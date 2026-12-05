@@ -2,7 +2,7 @@
 // Renders a frontmatter string, showing any [[WRITE: …]] markers the same way
 // the Markdown plugin does. Every frontmatter string that reaches a page goes
 // through this component.
-import { splitMarkers } from "../lib/markers";
+import { splitMarkers } from "./markers";
 
 interface Props {
   value: string;

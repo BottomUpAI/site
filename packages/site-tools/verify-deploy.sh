@@ -4,7 +4,9 @@
 # Run it in the site's directory.
 #
 #   verify-deploy.sh                                  # the live site
-#   SITE_URL=https://blog.bottomuplabs.ai verify-deploy.sh
+#   SITE_URL=https://… verify-deploy.sh               # another site; but the
+#     /about and www checks below are still the apex's, so a site without
+#     them cannot pass yet
 #   ORIGIN=http://localhost:4321 verify-deploy.sh     # serve.mjs
 set -euo pipefail
 

@@ -1,0 +1,46 @@
+{
+  "name": "@bottomuplabs/ui",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "keywords": [
+    "astro-component"
+  ],
+  "exports": {
+    "./Base.astro": "./src/Base.astro",
+    "./SiteNav.astro": "./src/SiteNav.astro",
+    "./Text.astro": "./src/Text.astro",
+    "./config": "./src/config.ts",
+    "./contrast": "./src/contrast.ts",
+    "./fonts": "./src/fonts.ts",
+    "./markers": "./src/markers.ts",
+    "./nav": "./src/nav.ts",
+    "./rehype-write-markers": "./src/rehype-write-markers.ts",
+    "./shiki": "./src/shiki.ts"
+  },
+  "scripts": {
+    "check": "astro check && tsc --noEmit",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.5",
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.0"
+  },
+  "peerDependencies": {
+    "astro": "^7.4.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/hast": "3.0.5",
+    "@types/node": "26.6.6",
+    "happy-dom": "21.0.4",
+    "rehype-stringify": "10.0.1",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "typescript": "6.0.3",
+    "unified": "11.0.5",
+    "vitest": "5.1.0"
+  }
+}

@@ -1,20 +1,24 @@
 ---
-// "Research" and "Work" join once those pages have something on them (spec §4).
-const items = [
-  { label: "Notebooks", href: "/notebooks/" },
-  { label: "About", href: "/about/" },
-];
+// A site's navigation: its home link, then its items. Each site passes its own.
+import { currentState, type NavItem } from "./nav";
+
+interface Props {
+  home: NavItem;
+  items: NavItem[];
+}
+
+const { home, items } = Astro.props;
 const current = Astro.url.pathname;
 ---
 
 <header class="site-nav">
   <nav aria-label="Site">
-    <a class="home" href="/">Nathan Douglas</a>
+    <a class="home" href={home.href}>{home.label}</a>
     <ul>
       {
         items.map((item) => (
           <li>
-            <a href={item.href} aria-current={current === item.href ? "page" : current.startsWith(item.href) ? "true" : undefined}>
+            <a href={item.href} aria-current={currentState(item.href, current)}>
               {item.label}
             </a>
           </li>

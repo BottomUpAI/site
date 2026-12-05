@@ -3,7 +3,7 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { expect, test } from "vitest";
-import { rehypeWriteMarkers } from "../../src/lib/rehype-write-markers";
+import { rehypeWriteMarkers } from "../src/rehype-write-markers";
 
 async function render(markdown: string): Promise<string> {
   const file = await unified()
