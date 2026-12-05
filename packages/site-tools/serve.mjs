@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Serves dist/ the way CloudFront serves bottomuplabs.ai, so browser tests see
+// Serves ./dist the way CloudFront serves the bottomuplabs.ai sites, so browser tests see
 // what readers see:
 //   - /x and /x/ are rewritten to /x/index.html (the viewer-request function);
 //   - a missing file gets /404.html with status 404 (custom error response);
 //   - every response carries the production security headers.
 // SECURITY_HEADERS must match the response headers policy in BottomUpAI/terraform
-// (modules/static_site and site.tf); scripts/verify-deploy.sh checks every one
+// (modules/static_site and site.tf); verify-deploy.sh checks every one
 // of them against the live site after each deploy.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -26,7 +26,8 @@ export const SECURITY_HEADERS = {
   "permissions-policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
 };
 
-const ROOT = fileURLToPath(new URL("../dist/", import.meta.url));
+// The site being served: ./dist of the directory this is run in.
+const ROOT = join(process.cwd(), "dist", "/");
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",

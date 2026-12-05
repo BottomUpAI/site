@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
-const script = fileURLToPath(new URL("../../scripts/deploy.sh", import.meta.url));
+const script = fileURLToPath(new URL("../deploy.sh", import.meta.url));
 
-// Runs scripts/deploy.sh with a stub `aws` on PATH that records its arguments,
+// Runs deploy.sh with a stub `aws` on PATH that records its arguments,
 // under /bin/bash (3.2 on macOS, 5.x on CI runners), in a scratch directory
 // holding a minimal dist/.
 function deploy(...args: string[]) {

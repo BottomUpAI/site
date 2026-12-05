@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Checks that bottomuplabs.ai is serving exactly what was just built.
+# Checks that a site is serving exactly what was just built into ./dist.
 # Prints "ok <check>" per passing check; exits non-zero on the first failure.
+# Run it in the site's directory.
 #
-#   scripts/verify-deploy.sh                          # the live site
-#   ORIGIN=http://localhost:4321 scripts/verify-deploy.sh   # tests/serve.mjs
+#   verify-deploy.sh                                  # the live site
+#   SITE_URL=https://blog.bottomuplabs.ai verify-deploy.sh
+#   ORIGIN=http://localhost:4321 verify-deploy.sh     # serve.mjs
 set -euo pipefail
 
-PRODUCTION="https://bottomuplabs.ai"
+PRODUCTION="${SITE_URL:-https://bottomuplabs.ai}"
 ORIGIN="${ORIGIN:-$PRODUCTION}"
 
 fail() {
@@ -63,21 +65,18 @@ code=$(status "$ORIGIN/definitely-missing/")
 [[ $(fetch "$ORIGIN/definitely-missing/" | sha) == $(sha <dist/404.html) ]] || fail not-found "body differs from dist/404.html"
 ok not-found
 
-# Every security header the browser tests run under (tests/serve.mjs) is the
+# Every security header the browser tests run under (serve.mjs) is the
 # one actually being sent.
 live=$(curl -sS --max-time 20 -o /dev/null -D - "$ORIGIN/" | tr -d '\r')
 while IFS=$'\t' read -r name expected; do
   got=$(awk -F': ' -v n="$name" 'tolower($1) == n { sub(/^[^:]*: /, ""); print; exit }' <<<"$live")
   [[ $got == "$expected" ]] || fail "header $name" "got '$got', expected '$expected'"
   ok "header $name"
-done < <(node --input-type=module -e '
-  import { SECURITY_HEADERS } from "./tests/serve.mjs";
-  for (const [name, value] of Object.entries(SECURITY_HEADERS)) console.log(`${name}\t${value}`);
-')
+done < <(node "$(dirname "$0")/security-headers.mjs")
 
 # www redirects to the apex, keeping path and query (production only).
 if [[ $ORIGIN == "$PRODUCTION" ]]; then
-  location=$(curl -sS --max-time 20 -o /dev/null -w '%{redirect_url}' "https://www.bottomuplabs.ai/about/?x=1")
+  location=$(curl -sS --max-time 20 -o /dev/null -w '%{redirect_url}' "${PRODUCTION/:\/\//://www.}/about/?x=1")
   [[ $location == "$PRODUCTION/about/?x=1" ]] || fail www-redirect "redirect_url '$location'"
   ok www-redirect
 fi

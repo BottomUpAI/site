@@ -7,7 +7,7 @@
 // mistyped [[write: …]] is caught too. Markdown percent-encodes link targets,
 // so a marker used as a link URL arrives as %5B%5BWRITE: and is counted too.
 //
-//   node scripts/check-placeholders.mjs <dir> [--report]
+//   node check-placeholders.mjs <dir> [--report]
 //
 // Exit 1 if any marker is found, 0 otherwise; with --report, always 0.
 // Exit 2 if <dir> doesn't exist.

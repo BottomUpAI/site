@@ -1,0 +1,15 @@
+{
+  "name": "@bottomuplabs/site-tools",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": {
+    "./serve.mjs": "./serve.mjs"
+  },
+  "scripts": {
+    "test:unit": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "5.1.0"
+  }
+}

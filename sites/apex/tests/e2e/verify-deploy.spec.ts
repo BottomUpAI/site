@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 // the local server (which mirrors CloudFront), every check must pass, and each
 // check must actually run.
 test("verify-deploy passes against a faithful copy of production", ({ baseURL }) => {
-  const r = spawnSync("bash", ["scripts/verify-deploy.sh"], {
+  const r = spawnSync("bash", ["../../packages/site-tools/verify-deploy.sh"], {
     encoding: "utf8",
     env: { ...process.env, ORIGIN: baseURL ?? "" },
   });
