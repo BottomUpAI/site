@@ -9,8 +9,8 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import type { Element, Root } from "hast";
 import rehypeRaw from "rehype-raw";
 import { z } from "astro/zod";
-import { rehypeWriteMarkers } from "./rehype-write-markers";
-import { SHIKI } from "./shiki";
+import { rehypeWriteMarkers } from "@bottomuplabs/ui/rehype-write-markers";
+import { SHIKI } from "@bottomuplabs/ui/shiki";
 
 // ---------- nbformat 4, the subset we read ----------
 

@@ -76,3 +76,31 @@ test("a font of a different size fails", () => {
 test("changed CSS rules fail", () => {
   assert.equal(compare(SITE, { ...SITE, "_astro/Base.AAAA1111.css": "body{color:blue}" }).status, 1);
 });
+
+// Astro names each component's scoped styles after a hash of the component's
+// file path, so moving a component renames them everywhere.
+const SCOPED = {
+  "index.html": '<link rel="stylesheet" href="/_astro/Base.AAAA1111.css"><nav data-astro-cid-aaaa1111><p data-astro-cid-bbbb2222>hi</p></nav>',
+  "_astro/Base.AAAA1111.css": "nav[data-astro-cid-aaaa1111]{color:red}p[data-astro-cid-bbbb2222]{color:blue}",
+};
+
+test("scoped-style ids that are renamed consistently are equivalent", () => {
+  const moved = {
+    "index.html": SCOPED["index.html"].replaceAll("aaaa1111", "cccc3333").replaceAll("bbbb2222", "dddd4444"),
+    "_astro/Base.AAAA1111.css": SCOPED["_astro/Base.AAAA1111.css"].replaceAll("aaaa1111", "cccc3333").replaceAll("bbbb2222", "dddd4444"),
+  };
+  assert.equal(compare(SCOPED, moved).status, 0);
+});
+
+test("scoped-style ids that end up on different elements are not equivalent", () => {
+  const swapped = {
+    ...SCOPED,
+    "index.html": SCOPED["index.html"].replace("<nav data-astro-cid-aaaa1111>", "<nav data-astro-cid-bbbb2222>"),
+  };
+  assert.equal(compare(SCOPED, swapped).status, 1);
+  const merged = {
+    "index.html": SCOPED["index.html"].replaceAll("bbbb2222", "aaaa1111"),
+    "_astro/Base.AAAA1111.css": SCOPED["_astro/Base.AAAA1111.css"].replaceAll("bbbb2222", "aaaa1111"),
+  };
+  assert.equal(compare(SCOPED, merged).status, 1);
+});

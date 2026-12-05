@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { hasMarker } from "./markers";
+import { hasMarker } from "@bottomuplabs/ui/markers";
 
 // A link target is a real https/mailto URL, or a [[WRITE: …]] marker for one
 // Nathan hasn't supplied yet (the production gate catches those).

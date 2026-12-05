@@ -1,7 +1,9 @@
 ---
 import { getCollection } from "astro:content";
-import Text from "../../components/Text.astro";
+// Base first: stylesheets are linked in import order, and this page's own
+// styles must come after the shared ones.
 import Base from "../../layouts/Base.astro";
+import Text from "@bottomuplabs/ui/Text.astro";
 import { groupNotebooks } from "../../lib/notebook-groups";
 
 const notebooks = (await getCollection("notebooks")).sort((a, b) => a.data.title.localeCompare(b.data.title));

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hasMarker, MARKER_PREFIX, splitMarkers } from "../../src/lib/markers";
+import { hasMarker, MARKER_PREFIX, splitMarkers } from "../src/markers";
 
 describe("splitMarkers", () => {
   test("plain text is one text segment", () => {

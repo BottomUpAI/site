@@ -1,9 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import mono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
-import inter from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
-import serif from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
+import { FONT_FILES } from "@bottomuplabs/ui/fonts";
 import Base from "../../../layouts/Base.astro";
 
 export const getStaticPaths = (async () =>
@@ -23,7 +21,7 @@ const path = `/notebooks/${id}/`;
 const SCALE = 2;
 // The first screen is mostly text and code, which reflows when the web fonts
 // replace the fallbacks; preloading them keeps layout shift (CLS) down.
-const FONTS = [serif, inter, mono];
+const FONTS = [FONT_FILES.serif, FONT_FILES.ui, FONT_FILES.mono];
 ---
 
 <Base title={`${data.title} · Nathan Douglas`} description={data.description} path={path} preloadFonts={FONTS}>

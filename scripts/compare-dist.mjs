@@ -8,6 +8,8 @@
 // - Outside _astro/: the same files, each byte-identical once every
 //   /_astro/<name>.<hash>.<ext> reference in a text file is read as
 //   /_astro/<name>.<ext>.
+//   Scoped-style ids (data-astro-cid-…), which hash a component's file path,
+//   are compared by where they appear, not by name.
 // - Inside _astro/: the same number of files of each type; stylesheets with the
 //   same rules (same name once the hash is dropped, same text ignoring
 //   whitespace); fonts and images of the same sizes.
@@ -23,7 +25,19 @@ if (!reference || !candidate) {
 
 const TEXT = new Set([".html", ".css", ".md", ".txt", ".xml", ".json", ".svg"]);
 const HASHED = /(_astro\/[^"'\s()?#]*?)\.[A-Za-z0-9_-]{8}(\.[a-z0-9]+)/g;
-const unhash = (text) => text.replace(HASHED, "$1$2");
+// Astro names a component's scoped styles after a hash of its file path
+// (data-astro-cid-<8 chars>), so moving a component renames them. Within one
+// file, number them by first appearance: the same structure gives the same
+// numbers, while an id landing on a different element does not.
+const SCOPE = /data-astro-cid-[a-z0-9]{8}/g;
+function renumberScopes(text) {
+  const numbers = new Map();
+  return text.replace(SCOPE, (id) => {
+    if (!numbers.has(id)) numbers.set(id, numbers.size + 1);
+    return `data-astro-cid-#${numbers.get(id)}`;
+  });
+}
+const unhash = (text) => renumberScopes(text.replace(HASHED, "$1$2"));
 const unhashName = (name) => name.replace(/\.[A-Za-z0-9_-]{8}(\.[a-z0-9]+)$/, "$1");
 
 function files(root) {
