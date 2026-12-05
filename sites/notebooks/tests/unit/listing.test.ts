@@ -37,16 +37,23 @@ describe("recentlyCompleted", () => {
     entry("nes", "old", { status: "complete", completed: "2026-11-03", title: "Old" }),
     entry("nes", "wip"),
     entry("nes", "new", { status: "complete", completed: "2026-11-20", title: "New" }),
-    entry("nes", "tie-b", { status: "complete", completed: "2026-11-10", title: "B" }),
-    entry("nes", "tie-a", { status: "complete", completed: "2026-11-10", title: "A" }),
+    entry("nes", "tie-2", { status: "complete", completed: "2026-11-10", title: "Z, the later one", order: 2 }),
+    entry("nes", "tie-1", { status: "complete", completed: "2026-11-10", title: "A, the earlier one", order: 1 }),
+    entry("arrays", "tie-9", { status: "complete", completed: "2026-11-10", order: 9, subjectOrder: 1 }),
+    entry("arrays", "tie-10", { status: "complete", completed: "2026-11-10", order: 10, subjectOrder: 1 }),
   ];
 
-  test("only complete notebooks, newest first, ties by title", () => {
-    expect(recentlyCompleted(all).map((n) => n.name)).toEqual(["new", "tie-a", "tie-b", "old"]);
+  test("only complete notebooks, newest first", () => {
+    expect(recentlyCompleted(all).map((n) => n.name)).toEqual(["new", "tie-2", "tie-1", "tie-10", "tie-9", "old"]);
+  });
+
+  test("completed on the same day: a subject's notebooks stay together, the later in its index first", () => {
+    const sameDay = recentlyCompleted(all).filter((n) => n.completed === "2026-11-10");
+    expect(sameDay.map((n) => n.id)).toEqual(["nes/tie-2", "nes/tie-1", "arrays/tie-10", "arrays/tie-9"]);
   });
 
   test("at most the limit, 20 unless told otherwise", () => {
-    expect(recentlyCompleted(all, 2).map((n) => n.name)).toEqual(["new", "tie-a"]);
+    expect(recentlyCompleted(all, 2).map((n) => n.name)).toEqual(["new", "tie-2"]);
     const many = Array.from({ length: 25 }, (_, i) => entry("nes", `n${i}`, { status: "complete", completed: "2026-11-10" }));
     expect(recentlyCompleted(many)).toHaveLength(20);
   });
