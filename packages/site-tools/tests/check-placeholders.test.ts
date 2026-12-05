@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
-const script = fileURLToPath(new URL("../../scripts/check-placeholders.mjs", import.meta.url));
-const fixture = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+const script = fileURLToPath(new URL("../check-placeholders.mjs", import.meta.url));
+const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 
 function gate(dir: string, ...args: string[]) {
   const r = spawnSync(process.execPath, [script, dir, ...args], { encoding: "utf8" });

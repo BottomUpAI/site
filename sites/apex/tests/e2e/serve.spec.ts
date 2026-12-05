@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PRODUCTION_CSP } from "../serve.mjs";
+import { PRODUCTION_CSP } from "@bottomuplabs/site-tools/serve.mjs";
 
 test("missing paths get the 404 page with status 404", async ({ request }) => {
   const res = await request.get("/nope/");

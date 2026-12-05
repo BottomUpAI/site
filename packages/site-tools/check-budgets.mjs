@@ -3,40 +3,57 @@
 // (stylesheets, scripts, images, and the fonts those stylesheets reference).
 // Sizes are uncompressed bytes on disk, so the real transfer is smaller.
 //
-//   node scripts/check-budgets.mjs <dir>
+//   node check-budgets.mjs <dir> [--config <file>]
 //
+// The budgets are the site's own, in KB, in ./budgets.json (or --config):
+//   { "default": { "html": 30, "css": 30, "js": 0, "fonts": 170, "images": 100, "total": 250 },
+//     "overrides": [{ "name": "…", "match": "<regex on the page path>", "budgets": { "html": 200 } }] }
 // Exits 1, printing a per-page table, if any page is over a budget.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const KB = 1024;
-export const BUDGETS = {
-  html: 30 * KB,
-  css: 30 * KB,
-  js: 0,
-  fonts: 170 * KB,
-  images: 100 * KB,
-  total: 250 * KB,
-};
+const MEASURES = ["html", "css", "js", "fonts", "images", "total"];
 
-// Notebook pages (/notebooks/<slug>/) carry every highlighted code cell and
-// every output image the notebook has, shipped as the original PNGs, so they
-// get a larger allowance for those. einops-basics, the first, is about 106 KB
-// of HTML and 303 KB of images; pytorch-fundamentals (189 cells), the longest
-// so far, is about 185 KB of HTML.
-export const NOTEBOOK_BUDGETS = {
-  ...BUDGETS,
-  html: 200 * KB,
-  images: 400 * KB,
-  total: 750 * KB,
-};
-const NOTEBOOK_PAGE = /^notebooks\/[^/]+\/index\.html$/;
-
-const dir = process.argv[2];
+const args = process.argv.slice(2);
+const flag = args.indexOf("--config");
+const configPath = flag === -1 ? "budgets.json" : args[flag + 1];
+const dir = args.find((arg, i) => !arg.startsWith("--") && (flag === -1 || i !== flag + 1));
 if (!dir || !existsSync(dir)) {
   console.error(`check-budgets: no such directory: ${dir}`);
   process.exit(2);
 }
+if (!configPath || !existsSync(configPath)) {
+  console.error(`check-budgets: no budgets file: ${configPath} (each site keeps a budgets.json)`);
+  process.exit(2);
+}
+
+// A set of budgets in KB, as written in the file, checked and turned into bytes.
+function budgetsFrom(kb, where) {
+  for (const key of Object.keys(kb)) {
+    if (!MEASURES.includes(key)) {
+      console.error(`check-budgets: ${configPath}: ${where} has an unknown measure "${key}" (known: ${MEASURES.join(", ")})`);
+      process.exit(2);
+    }
+  }
+  return Object.fromEntries(Object.entries(kb).map(([key, value]) => [key, value * KB]));
+}
+const config = JSON.parse(readFileSync(configPath, "utf8"));
+const BUDGETS = budgetsFrom(config.default ?? {}, "default");
+for (const measure of MEASURES) {
+  if (BUDGETS[measure] === undefined) {
+    console.error(`check-budgets: ${configPath}: default has no "${measure}" budget`);
+    process.exit(2);
+  }
+}
+// Overrides replace individual measures for the pages their pattern matches;
+// the first match wins.
+const OVERRIDES = (config.overrides ?? []).map((override) => ({
+  name: override.name,
+  match: new RegExp(override.match),
+  budgets: { ...BUDGETS, ...budgetsFrom(override.budgets ?? {}, `override "${override.name}"`) },
+}));
+const budgetsFor = (page) => OVERRIDES.find((override) => override.match.test(page))?.budgets ?? BUDGETS;
 
 function* htmlFiles(root) {
   for (const entry of readdirSync(root, { withFileTypes: true })) {
@@ -75,7 +92,7 @@ const rows = [];
 for (const path of [...htmlFiles(dir)].sort()) {
   const sizes = measure(path);
   const page = relative(dir, path).split("\\").join("/");
-  const budgets = NOTEBOOK_PAGE.test(page) ? NOTEBOOK_BUDGETS : BUDGETS;
+  const budgets = budgetsFor(page);
   const failed = Object.keys(budgets).filter((k) => sizes[k] > budgets[k]);
   over ||= failed.length > 0;
   rows.push({
@@ -85,7 +102,7 @@ for (const path of [...htmlFiles(dir)].sort()) {
   });
 }
 console.table(rows);
-const describe = (budgets) => Object.entries(budgets).map(([k, v]) => `${k} ${v / KB}`).join(", ");
+const describe = (budgets) => MEASURES.map((k) => `${k} ${budgets[k] / KB}`).join(", ");
 console.log(`budgets (KB): ${describe(BUDGETS)}`);
-console.log(`notebook pages (KB): ${describe(NOTEBOOK_BUDGETS)}`);
+for (const override of OVERRIDES) console.log(`${override.name} (KB): ${describe(override.budgets)}`);
 process.exit(over ? 1 : 0);

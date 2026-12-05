@@ -8,8 +8,8 @@
     "check": "astro check && tsc --noEmit",
     "test:unit": "vitest run",
     "build": "astro build",
-    "build:production": "astro build && node scripts/check-placeholders.mjs dist",
-    "verify": "node scripts/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node scripts/check-budgets.mjs dist",
+    "build:production": "astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
+    "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
     "test:e2e": "playwright test",
     "preview": "astro preview",
     "notebook": "scripts/publish-notebook.sh",
@@ -26,6 +26,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.0",
+    "@bottomuplabs/site-tools": "*",
     "@lhci/cli": "0.16.0",
     "@playwright/test": "1.64.1",
     "@types/hast": "3.0.5",

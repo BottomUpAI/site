@@ -81,7 +81,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Node only, for verify-deploy.sh to read tests/serve.mjs; no npm install.
+      # Node only, for verify-deploy.sh to read the security headers; no npm install.
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -100,12 +100,12 @@ jobs:
 
       - name: Dry run
         if: ${{ env.DRYRUN == 'true' }}
-        run: ./scripts/deploy.sh --dryrun
+        run: ../../packages/site-tools/deploy.sh --dryrun
 
       - name: Deploy
         if: ${{ env.DRYRUN != 'true' }}
-        run: ./scripts/deploy.sh
+        run: ../../packages/site-tools/deploy.sh
 
       - name: Verify the live site
         if: ${{ env.DRYRUN != 'true' }}
-        run: ./scripts/verify-deploy.sh
+        run: ../../packages/site-tools/verify-deploy.sh

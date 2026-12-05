@@ -12,7 +12,7 @@ const notebooks = readdirSync(join(__dirname, "src/content/notebooks"), { withFi
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: "node tests/serve.mjs",
+      startServerCommand: "node ../../packages/site-tools/serve.mjs",
       startServerReadyPattern: "serving dist/",
       url: [`${BASE}/`, `${BASE}/about/`, `${BASE}/notebooks/`, ...notebooks, `${BASE}/404.html`],
       numberOfRuns: 3,

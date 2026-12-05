@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Uploads dist/ to the site bucket and invalidates CloudFront.
+# Uploads ./dist to a site's bucket and invalidates CloudFront.
 #
-#   SITE_BUCKET=… SITE_DISTRIBUTION_ID=… scripts/deploy.sh [--dryrun]
+#   SITE_BUCKET=… SITE_DISTRIBUTION_ID=… deploy.sh [--dryrun]   (run in the site's directory)
 #
 # Two passes, because the files differ in how long they may be cached:
 #   1. _astro/ holds content-hashed assets: cache for a year, never revalidate.
