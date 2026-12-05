@@ -1,0 +1,19 @@
+title: Basics
+description: Fixture notebooks, one for each kind of content the site shows.
+notebooks:
+  00-markdown:
+    status: complete
+    started: 2026-11-01
+    completed: 2026-11-03
+  01-outputs:
+    status: complete
+    started: 2026-11-08
+    completed: 2026-11-10
+    by: nathan
+    description: Every kind of output a code cell can leave behind.
+  02-rough-edges:
+    status: in-progress
+    started: 2026-11-12
+    by: claude
+  03-draft:
+    status: draft

@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import NotebookList from "../../components/NotebookList.astro";
+import { allNotebooks } from "../../lib/content.ts";
+import { subjects, type Listed, type SubjectGroup } from "../../lib/listing.ts";
+
+export const getStaticPaths = (async () =>
+  subjects(await allNotebooks()).map((subject) => ({ params: { subject: subject.id }, props: { subject } }))) satisfies GetStaticPaths;
+
+interface Props {
+  subject: SubjectGroup<Listed>;
+}
+
+const { subject } = Astro.props;
+---
+
+<Base title={subject.title} description={subject.description ?? `Notebooks: ${subject.title}.`} path={`/${subject.id}/`}>
+  <h1>{subject.title}</h1>
+  {subject.description !== undefined && <p class="description">{subject.description}</p>}
+  <NotebookList notebooks={subject.notebooks} />
+</Base>
+
+<style>
+  .description {
+    margin-bottom: var(--space-5);
+  }
+
+  h1 + :global(.notebook-list) {
+    margin-top: var(--space-5);
+  }
+</style>

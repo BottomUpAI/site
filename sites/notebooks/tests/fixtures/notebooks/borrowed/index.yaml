@@ -1,0 +1,10 @@
+title: Borrowed
+notebooks:
+  tutorial:
+    status: complete
+    started: 2026-10-18
+    completed: 2026-10-20
+    by: third-party
+    source: https://example.com/tutorial
+    licence: TUTORIAL-LICENSE
+    title: A tutorial, worked through

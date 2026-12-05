@@ -119,6 +119,18 @@ describe("a valid tree", () => {
     expect(catalog.ignored).toEqual(["tools"]);
   });
 
+  test("with no commit dates, updated is the completed date, else the started date", () => {
+    const fresh = loadCatalog(
+      tree({
+        "nes/index.yaml": index("  00-a:\n    status: complete\n    started: 2026-11-01\n    completed: 2026-11-03\n  01-b:\n    status: in-progress\n    started: 2026-11-02"),
+        "nes/00-a.ipynb": NOTEBOOK,
+        "nes/01-b.ipynb": NOTEBOOK,
+      }),
+      noDates,
+    );
+    expect(fresh.subjects[0]!.notebooks.map((n) => n.updated)).toEqual(["2026-11-03", "2026-11-02"]);
+  });
+
   test("with no dates known, started and updated are today", () => {
     const fresh = loadCatalog(tree({ "nes/index.yaml": index("  00-a:\n    status: in-progress"), "nes/00-a.ipynb": NOTEBOOK }), noDates);
     expect(fresh.subjects[0]!.notebooks[0]).toMatchObject({ started: TODAY, updated: TODAY });

@@ -1,0 +1,89 @@
+// What the pages show about a notebook, and the orderings they show it in.
+import type { Author, NotebookEntry } from "./catalog.ts";
+import type { Cell } from "./notebook.ts";
+
+/** A notebook as lists show it. */
+export type Listed = Pick<NotebookEntry, "subject" | "name" | "status" | "by" | "started" | "updated" | "order"> & {
+  completed?: string | undefined;
+  description?: string | undefined;
+  /** "<subject>/<name>": its URL is /<id>/. */
+  id: string;
+  subjectTitle: string;
+  subjectDescription?: string | undefined;
+  /** The subject's position on the site (most recently updated first). */
+  subjectOrder: number;
+  /** Plain text, and with its inline formatting. */
+  title: string;
+  titleHtml: string;
+  /** Its first paragraph, for lists when there's no description. */
+  summary: string;
+};
+
+/** A notebook as its own page shows it. */
+export type Notebook = Listed & {
+  /** The .ipynb, relative to the notebooks repo. */
+  file: string;
+  cells: Cell[];
+  /** Its image files' names, and the directory the build keeps them in. */
+  images: string[];
+  imageDir: string;
+  /** Third-party only. */
+  source?: string | undefined;
+  licenceText?: string | undefined;
+};
+
+export const BY_LABEL: Record<Author, string> = {
+  nathan: "Nathan Douglas",
+  "nathan-and-claude": "Nathan Douglas with Claude",
+  claude: "Claude",
+  "third-party": "Third-party",
+};
+
+export const STATUS_LABEL: Record<Listed["status"], string> = { "in-progress": "In progress", complete: "Complete" };
+
+export const REPOSITORY = "https://github.com/BottomUpAI/notebooks";
+
+export type SubjectGroup<T> = { id: string; title: string; description?: string | undefined; notebooks: T[] };
+
+/** Notebooks grouped by subject: subjects in site order, notebooks in index order. */
+export function subjects<T extends Listed>(notebooks: T[]): SubjectGroup<T>[] {
+  const groups = new Map<string, SubjectGroup<T> & { order: number }>();
+  for (const notebook of notebooks) {
+    const group = groups.get(notebook.subject) ?? {
+      id: notebook.subject,
+      title: notebook.subjectTitle,
+      description: notebook.subjectDescription,
+      order: notebook.subjectOrder,
+      notebooks: [],
+    };
+    group.notebooks.push(notebook);
+    groups.set(notebook.subject, group);
+  }
+  return [...groups.values()]
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+    .map(({ order: _, ...group }) => ({ ...group, notebooks: group.notebooks.sort((a, b) => a.order - b.order) }));
+}
+
+/** Complete notebooks, most recently completed first. */
+export function recentlyCompleted<T extends Listed>(notebooks: T[], limit = 20): T[] {
+  return notebooks
+    .filter((notebook) => notebook.status === "complete")
+    .sort((a, b) => (b.completed ?? "").localeCompare(a.completed ?? "") || a.title.localeCompare(b.title))
+    .slice(0, limit);
+}
+
+/** The notebooks before and after one, within its subject. */
+export function neighbours<T extends Listed>(notebooks: T[], notebook: T): { previous: T | undefined; next: T | undefined } {
+  const siblings = notebooks.filter((other) => other.subject === notebook.subject).sort((a, b) => a.order - b.order);
+  const at = siblings.findIndex((other) => other.id === notebook.id);
+  return { previous: siblings[at - 1], next: siblings[at + 1] };
+}
+
+/** The dates a notebook's page states: started; completed, when it is; and
+ *  updated, when it has changed since. */
+export function dateLine(notebook: Listed): { label: string; date: string }[] {
+  const line = [{ label: "Started", date: notebook.started }];
+  if (notebook.completed !== undefined) line.push({ label: "Completed", date: notebook.completed });
+  if (notebook.updated > (notebook.completed ?? notebook.started)) line.push({ label: "Updated", date: notebook.updated });
+  return line;
+}

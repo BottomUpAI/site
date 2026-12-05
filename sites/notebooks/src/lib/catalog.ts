@@ -34,7 +34,7 @@ export type NotebookEntry = {
   /** YYYY-MM-DD: from index.yaml, else its first commit, else today. */
   started: string;
   completed?: string;
-  /** YYYY-MM-DD: its last commit, else today. */
+  /** YYYY-MM-DD: its last commit, else its completed or started date, else today. */
   updated: string;
   title?: string;
   description?: string;
@@ -252,7 +252,7 @@ export function loadCatalog(root: string, dates: Dates = () => ({})): Catalog {
         by: by as Author,
         started: (started as string | undefined) ?? known.first ?? today,
         ...(completed === undefined ? {} : { completed: completed as string }),
-        updated: known.last ?? today,
+        updated: known.last ?? (completed as string | undefined) ?? (started as string | undefined) ?? known.first ?? today,
         ...(raw["title"] === undefined ? {} : { title: raw["title"] as string }),
         ...(raw["description"] === undefined ? {} : { description: raw["description"] as string }),
         ...(source === undefined ? {} : { source: source as string }),
