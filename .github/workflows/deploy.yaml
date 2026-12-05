@@ -29,6 +29,9 @@ jobs:
   build:
     name: "Build"
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/apex
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,7 +59,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
-          path: dist/
+          path: sites/apex/dist/
           retention-days: 1
 
   # Uploads the built files with the site deploy role: this bucket and
@@ -65,6 +68,9 @@ jobs:
     name: "Deploy"
     needs: [build]
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/apex
     permissions:
       id-token: write
       contents: read
@@ -85,7 +91,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
-          path: dist/
+          path: sites/apex/dist/
 
       - name: Assume IAM Role
         uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
