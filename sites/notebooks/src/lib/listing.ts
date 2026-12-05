@@ -64,11 +64,19 @@ export function subjects<T extends Listed>(notebooks: T[]): SubjectGroup<T>[] {
     .map(({ order: _, ...group }) => ({ ...group, notebooks: group.notebooks.sort((a, b) => a.order - b.order) }));
 }
 
-/** Complete notebooks, most recently completed first. */
+/** Complete notebooks, most recently completed first. Those completed on the
+ *  same day keep their subject together and run backwards through its index,
+ *  so a series reads 3, 2, 1 down the page like the dates do. */
 export function recentlyCompleted<T extends Listed>(notebooks: T[], limit = 20): T[] {
   return notebooks
     .filter((notebook) => notebook.status === "complete")
-    .sort((a, b) => (b.completed ?? "").localeCompare(a.completed ?? "") || a.title.localeCompare(b.title))
+    .sort(
+      (a, b) =>
+        (b.completed ?? "").localeCompare(a.completed ?? "") ||
+        a.subjectOrder - b.subjectOrder ||
+        a.subject.localeCompare(b.subject) ||
+        b.order - a.order,
+    )
     .slice(0, limit);
 }
 
