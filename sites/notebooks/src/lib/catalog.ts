@@ -80,6 +80,12 @@ const SKIPPED = new Set(["__pycache__", "node_modules"]);
 
 const isMapping = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+/** Whether parsed JSON is a notebook the site can publish. The renderer uses
+ *  this same test, so what the commit check accepts, the build renders. */
+export function isNotebook(value: unknown): value is { nbformat: 4; cells: unknown[] } & Record<string, unknown> {
+  return isMapping(value) && value["nbformat"] === 4 && Array.isArray(value["cells"]);
+}
+
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile();
 
 function isDate(value: unknown): value is string {
@@ -102,14 +108,16 @@ function notebooksUnder(root: string, dir: string): string[] {
 
 /**
  * Reads the catalog from a checkout of the notebooks repo.
+ * @param dates first and last commit dates, where known
+ * @param ignored which of some paths git ignores: those are never reported as unlisted
  * @throws CatalogError listing every problem found, not only the first.
  */
-export function loadCatalog(root: string, dates: Dates = () => ({})): Catalog {
+export function loadCatalog(root: string, dates: Dates = () => ({}), ignored: (paths: string[]) => string[] = () => []): Catalog {
   const problems: string[] = [];
   const subjects: Subject[] = [];
   const drafts: string[] = [];
   const unlisted: string[] = [];
-  const ignored: string[] = [];
+  const notSubjects: string[] = [];
   const today = new Date().toISOString().slice(0, 10);
 
   const folders = readdirSync(root, { withFileTypes: true })
@@ -120,7 +128,7 @@ export function loadCatalog(root: string, dates: Dates = () => ({})): Catalog {
   for (const id of folders) {
     const indexPath = `${id}/index.yaml`;
     if (!isFile(join(root, indexPath))) {
-      ignored.push(id);
+      notSubjects.push(id);
       continue;
     }
     if (RESERVED.has(id)) {
@@ -237,7 +245,7 @@ export function loadCatalog(root: string, dates: Dates = () => ({})): Catalog {
         problems.push(`${file}: not valid JSON`);
         continue;
       }
-      if (!isMapping(parsed) || parsed["nbformat"] !== 4 || !Array.isArray(parsed["cells"])) {
+      if (!isNotebook(parsed)) {
         problems.push(`${file}: not an nbformat 4 notebook`);
         continue;
       }
@@ -272,5 +280,6 @@ export function loadCatalog(root: string, dates: Dates = () => ({})): Catalog {
   // Most recently worked on first; a subject with nothing published yet goes last.
   const latest = (subject: Subject) => subject.notebooks.map((n) => n.updated).sort().at(-1) ?? "";
   subjects.sort((a, b) => latest(b).localeCompare(latest(a)) || a.id.localeCompare(b.id));
-  return { subjects, drafts: drafts.sort(), unlisted: unlisted.sort(), ignored };
+  const skipped = new Set(ignored(unlisted));
+  return { subjects, drafts: drafts.sort(), unlisted: unlisted.filter((path) => !skipped.has(path)).sort(), ignored: notSubjects };
 }

@@ -94,6 +94,16 @@ describe("check-content", () => {
     expect(run(root).err).toContain("nes/log.jsonl: private files");
   });
 
+  test("a notebook git ignores is not reported as unlisted", () => {
+    const root = tree({ ...GOOD, ".gitignore": "data/\n", "nes/data/old-copy.ipynb": NOTEBOOK });
+    expect(run(root).out).toContain("unlisted: nes/data/old-copy.ipynb");
+    git(root, "init", "-q", "-b", "main");
+    const r = run(root);
+    expect(r.out).not.toContain("old-copy");
+    expect(r.out).toContain("unlisted: nes/zz-scratch.ipynb");
+    expect(r.out).toContain("1 unlisted");
+  });
+
   test("no directory, or one that is not there: usage, exit 2", () => {
     expect(run().status).toBe(2);
     expect(run("/definitely/not/here").status).toBe(2);

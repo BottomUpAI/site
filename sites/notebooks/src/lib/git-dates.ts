@@ -15,3 +15,13 @@ export function gitDates(root: string): Dates {
     return first === undefined || last === undefined ? {} : { first, last };
   };
 }
+
+/** For a checkout at `root`: which of some paths git ignores. None, outside a checkout. */
+export function gitIgnored(root: string): (paths: string[]) => string[] {
+  return (paths) => {
+    if (paths.length === 0) return [];
+    const check = spawnSync("git", ["check-ignore", "-z", "--stdin"], { cwd: root, encoding: "utf8", input: paths.join("\0") });
+    // 0: some are ignored; 1: none are; anything else: not a checkout.
+    return check.status === 0 ? check.stdout.split("\0").filter((path) => path !== "") : [];
+  };
+}

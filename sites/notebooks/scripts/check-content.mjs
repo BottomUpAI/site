@@ -15,7 +15,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { CatalogError, loadCatalog } from "../src/lib/catalog.ts";
-import { gitDates } from "../src/lib/git-dates.ts";
+import { gitDates, gitIgnored } from "../src/lib/git-dates.ts";
 
 const args = process.argv.slice(2);
 const json = args.includes("--json");
@@ -51,7 +51,7 @@ const problems = files()
 
 let catalog;
 try {
-  catalog = loadCatalog(root, gitDates(root));
+  catalog = loadCatalog(root, gitDates(root), gitIgnored(root));
 } catch (error) {
   if (!(error instanceof CatalogError)) throw error;
   problems.unshift(...error.problems);

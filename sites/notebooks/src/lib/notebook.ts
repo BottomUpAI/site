@@ -14,6 +14,7 @@ import type { Element, ElementContent, Root } from "hast";
 import rehypeRaw from "rehype-raw";
 import { z } from "astro/zod";
 import { SHIKI } from "@bottomuplabs/ui/shiki";
+import { isNotebook } from "./catalog.ts";
 import { createSanitizer } from "./sanitize.ts";
 
 // ---------- nbformat 4, the subset we read ----------
@@ -53,11 +54,6 @@ const cellSchema = z.union([
   z.unknown().transform(typeOf("cell_type") as (value: unknown) => { cell_type: "unknown"; was: string }),
 ]);
 
-const notebookFileSchema = z.object({
-  nbformat: z.literal(4),
-  metadata: z.object({ language_info: z.object({ name: z.string() }).optional().catch(undefined) }).default({}),
-  cells: z.array(cellSchema),
-});
 
 // ---------- what a page renders ----------
 
@@ -115,6 +111,16 @@ export function pngSize(png: Buffer): { width: number; height: number } {
 /** An image's file extension (by its bytes, not its name) and, where the
  *  format records it, its size. */
 export function imageInfo(bytes: Buffer): { ext: string; width?: number | undefined; height?: number | undefined } | undefined {
+  // A truncated or mislabelled file reads past its end or fails its signature:
+  // then it isn't an image this can describe.
+  try {
+    return readImageInfo(bytes);
+  } catch {
+    return undefined;
+  }
+}
+
+function readImageInfo(bytes: Buffer): { ext: string; width?: number | undefined; height?: number | undefined } | undefined {
   const ascii = (start: number, end: number) => bytes.toString("ascii", start, end);
   if (ascii(1, 4) === "PNG") return { ext: "png", ...pngSize(bytes) };
   if (ascii(0, 4) === "GIF8") return { ext: "gif", width: bytes.readUInt16LE(6), height: bytes.readUInt16LE(8) };
@@ -380,10 +386,14 @@ export async function renderNotebook(json: string, where: string, options: Rende
   } catch {
     throw new Error(`${where}: not valid JSON`);
   }
-  const parsed = notebookFileSchema.safeParse(data);
-  if (!parsed.success) throw new Error(`${where}: not an nbformat 4 notebook`);
-  const notebook = parsed.data;
-  const language = notebook.metadata.language_info?.name ?? "python";
+  // The same test the catalog (and so the commit check) applies: whatever
+  // passes it renders, with anything unshowable left out and warned about.
+  if (!isNotebook(data)) throw new Error(`${where}: not an nbformat 4 notebook`);
+  const notebook = { cells: data.cells.map((cell) => cellSchema.parse(cell)) };
+  const metadata = isObject(data["metadata"]) ? data["metadata"] : {};
+  const languageInfo = isObject(metadata["language_info"]) ? metadata["language_info"]["name"] : undefined;
+  // It goes into a code fence, so it has to look like a language's name.
+  const language = typeof languageInfo === "string" && /^[\w+#.-]+$/.test(languageInfo) ? languageInfo : "python";
 
   let number = 0; // the cell being rendered, for warnings
   const warnings: string[] = [];
@@ -471,63 +481,78 @@ export async function renderNotebook(json: string, where: string, options: Rende
   // Rendered as a paragraph (so it isn't demoted or given an id), then unwrapped.
   // A leading "00." or "- " would start a list, so it's escaped. A file name
   // isn't Markdown, so it's shown as it is.
-  const titleHtml =
-    titleSource === undefined
-      ? escapeHtml(options.fallbackTitle ?? where)
-      : (await html(titleSource.replace(/^(\d+)([.)])/, "$1\\$2").replace(/^([-+*])(\s)/, "\\$1$2")))
-          .trim()
-          .replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+  const fallbackTitleHtml = escapeHtml(options.fallbackTitle ?? where);
+  let titleHtml = fallbackTitleHtml;
+  if (titleSource !== undefined) {
+    try {
+      const rendered = (await html(titleSource.replace(/^(\d+)([.)])/, "$1\\$2").replace(/^([-+*])(\s)/, "\\$1$2")))
+        .trim()
+        .replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+      // A title with no words left (it was only markup) is no title.
+      if (htmlToText(rendered).trim() !== "") titleHtml = rendered;
+    } catch {
+      // Unrenderable: the file's name stands in.
+    }
+  }
 
   const cells: Cell[] = [];
   for (const [index, cell] of notebook.cells.entries()) {
     number = index + 1;
-    if (cell.cell_type === "raw") continue;
-    if (cell.cell_type === "unknown") {
-      warn(`unknown cell type ${cell.was} skipped`);
-      continue;
-    }
+    // One cell that can't be rendered (markup nested thousands deep, say)
+    // costs that cell, not the notebook or the build.
+    try {
+      if (cell.cell_type === "raw") continue;
+      if (cell.cell_type === "unknown") {
+        warn(`unknown cell type ${cell.was} skipped`);
+        continue;
+      }
 
-    if (cell.cell_type === "markdown") {
-      attachments = cell.attachments;
-      const source = index === 0 && leadingTitle !== null ? cell.source.trimStart().slice(leadingTitle[0].length) : cell.source;
-      if (source.trim() !== "") cells.push({ kind: "markdown", html: await html(source) });
-      continue;
-    }
+      if (cell.cell_type === "markdown") {
+        attachments = cell.attachments;
+        const source = index === 0 && leadingTitle !== null ? cell.source.trimStart().slice(leadingTitle[0].length) : cell.source;
+        if (source.trim() !== "") cells.push({ kind: "markdown", html: await html(source) });
+        continue;
+      }
 
-    if (cell.source.trim() === "" && cell.outputs.length === 0) continue;
-    const outputs: Output[] = [];
-    const unrendered = (types: string[]) => {
-      warn(`output not shown (${types.join(", ")})`);
-      outputs.push({ kind: "unrendered", types });
-    };
-    for (const output of cell.outputs) {
-      if (output.output_type === "unknown") {
-        unrendered([output.was]);
-      } else if (output.output_type === "stream") {
-        const shown = terminalText(output.text);
-        if (shown !== "") outputs.push({ kind: "text", text: shown, stream: output.name });
-      } else if (output.output_type === "error") {
-        outputs.push({ kind: "text", text: terminalText(output.traceback.join("\n")), stream: "error" });
-      } else if (output.data[WIDGET] !== undefined) {
-        // A live widget needs a kernel and JavaScript; the static page notes
-        // that it was there rather than showing its text/plain repr.
-        outputs.push({ kind: "widget" });
-      } else {
-        const picture = mimeText(output.data, "image/png") ?? mimeText(output.data, "image/jpeg");
-        const bytes = picture === undefined ? undefined : Buffer.from(picture.replace(/\s/g, ""), "base64");
-        const info = bytes === undefined ? undefined : imageInfo(bytes);
-        const plain = mimeText(output.data, "text/plain");
-        if (bytes !== undefined && info?.width !== undefined && info.height !== undefined) {
-          outputs.push({ kind: "image", file: store(bytes, info.ext), width: info.width, height: info.height });
-        } else if (plain !== undefined) {
-          const shown = terminalText(plain);
-          if (shown !== "") outputs.push({ kind: "text", text: shown, stream: "result" });
+      if (cell.source.trim() === "" && cell.outputs.length === 0) continue;
+      const outputs: Output[] = [];
+      const unrendered = (types: string[]) => {
+        warn(`output not shown (${types.join(", ")})`);
+        outputs.push({ kind: "unrendered", types });
+      };
+      for (const output of cell.outputs) {
+        if (output.output_type === "unknown") {
+          unrendered([output.was]);
+        } else if (output.output_type === "stream") {
+          const shown = terminalText(output.text);
+          if (shown !== "") outputs.push({ kind: "text", text: shown, stream: output.name });
+        } else if (output.output_type === "error") {
+          outputs.push({ kind: "text", text: terminalText(output.traceback.join("\n")), stream: "error" });
+        } else if (output.data[WIDGET] !== undefined) {
+          // A live widget needs a kernel and JavaScript; the static page notes
+          // that it was there rather than showing its text/plain repr.
+          outputs.push({ kind: "widget" });
         } else {
-          unrendered(Object.keys(output.data));
+          const picture = mimeText(output.data, "image/png") ?? mimeText(output.data, "image/jpeg");
+          const bytes = picture === undefined ? undefined : Buffer.from(picture.replace(/\s/g, ""), "base64");
+          const info = bytes === undefined ? undefined : imageInfo(bytes);
+          const plain = mimeText(output.data, "text/plain");
+          if (bytes !== undefined && info?.width !== undefined && info.height !== undefined) {
+            outputs.push({ kind: "image", file: store(bytes, info.ext), width: info.width, height: info.height });
+          } else if (plain !== undefined) {
+            const shown = terminalText(plain);
+            if (shown !== "") outputs.push({ kind: "text", text: shown, stream: "result" });
+          } else {
+            unrendered(Object.keys(output.data));
+          }
         }
       }
+      cells.push({ kind: "code", number, html: await html(fence(cell.source.trimEnd(), language)), outputs });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message.split("\n")[0]! : String(error);
+      warn(`could not be shown (${reason})`);
+      cells.push({ kind: "markdown", html: '<p><span class="not-shown">This cell could not be shown.</span></p>' });
     }
-    cells.push({ kind: "code", number, html: await html(fence(cell.source.trimEnd(), language)), outputs });
   }
 
   return { title: htmlToText(titleHtml), titleHtml, cells, images: [...images.values()], summary: summarize(cells), warnings };

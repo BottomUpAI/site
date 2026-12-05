@@ -6,7 +6,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Loader } from "astro/loaders";
 import { loadCatalog } from "./catalog.ts";
-import { gitDates } from "./git-dates.ts";
+import { gitDates, gitIgnored } from "./git-dates.ts";
 import type { Notebook } from "./listing.ts";
 import { readFrom, renderNotebook } from "./notebook.ts";
 
@@ -26,7 +26,7 @@ export function notebooksLoader(): Loader {
         logger.info(`reading ${fixtures ? relative(site, root) : root}${fixtures ? " (fixtures: NOTEBOOKS_DIR is not set)" : ""}`);
         // The fixtures' dates are the ones written in them, so pages built from
         // them don't change with this repository's history.
-        const catalog = loadCatalog(root, fixtures ? undefined : gitDates(root));
+        const catalog = loadCatalog(root, fixtures ? undefined : gitDates(root), fixtures ? undefined : gitIgnored(root));
         store.clear();
         rmSync(imageRoot, { recursive: true, force: true });
 
