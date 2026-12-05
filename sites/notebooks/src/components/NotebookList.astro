@@ -25,13 +25,8 @@ const { notebooks, showSubject = false } = Astro.props;
           )}
           {STATUS_LABEL[notebook.status]}
           {" · "}
-          {notebook.completed === undefined ? (
-            <>
-              started <time datetime={notebook.started}>{notebook.started}</time>
-            </>
-          ) : (
-            <time datetime={notebook.completed}>{notebook.completed}</time>
-          )}
+          {notebook.completed === undefined && "started "}
+          <time datetime={notebook.completed ?? notebook.started}>{notebook.completed ?? notebook.started}</time>
           {" · "}
           {BY_LABEL[notebook.by]}
         </p>

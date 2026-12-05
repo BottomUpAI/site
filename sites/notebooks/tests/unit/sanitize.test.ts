@@ -61,7 +61,7 @@ describe("raw HTML in a Markdown cell", () => {
   test("what Markdown itself generates is untouched: task lists, footnotes, highlighted code", async () => {
     const { html, warnings } = await render("- [x] done\n- [ ] not\n\nNote.[^1]\n\n```python\nx = 1\n```\n\n[^1]: The note.");
     expect(html).toContain('class="contains-task-list"');
-    expect(html).toContain('<input type="checkbox" checked disabled>');
+    expect(html).toContain('<input type="checkbox" checked disabled aria-label="Done">');
     expect(html).toContain("data-footnote-ref");
     expect(html).toContain('data-language="python"');
     expect(warnings).toEqual([]);

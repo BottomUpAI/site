@@ -10,11 +10,17 @@ const script = fileURLToPath(new URL("../deploy.sh", import.meta.url));
 // Runs deploy.sh with a stub `aws` on PATH that records its arguments,
 // under /bin/bash (3.2 on macOS, 5.x on CI runners), in a scratch directory
 // holding a minimal dist/.
+const PAGE = (host: string) => `<!doctype html><title>x</title><link rel="canonical" href="https://${host}/">`;
+
 function deploy(...args: string[]) {
+  return deployWith({}, ...args);
+}
+
+function deployWith(options: { index?: string; notFound?: boolean; env?: Record<string, string> }, ...args: string[]) {
   const cwd = mkdtempSync(join(tmpdir(), "deploy-"));
   mkdirSync(join(cwd, "dist"));
-  writeFileSync(join(cwd, "dist", "index.html"), "<!doctype html>");
-  writeFileSync(join(cwd, "dist", "404.html"), "<!doctype html>");
+  writeFileSync(join(cwd, "dist", "index.html"), options.index ?? PAGE("x.example"));
+  if (options.notFound !== false) writeFileSync(join(cwd, "dist", "404.html"), "<!doctype html>");
   const bin = mkdtempSync(join(tmpdir(), "aws-stub-"));
   const log = join(bin, "calls.log");
   writeFileSync(
@@ -25,7 +31,7 @@ function deploy(...args: string[]) {
   const r = spawnSync("/bin/bash", [script, ...args], {
     cwd,
     encoding: "utf8",
-    env: { ...process.env, PATH: `${bin}:${process.env["PATH"]}`, SITE_BUCKET: "b", SITE_DISTRIBUTION_ID: "D" },
+    env: { ...process.env, PATH: `${bin}:${process.env["PATH"]}`, SITE_BUCKET: "b", SITE_DISTRIBUTION_ID: "D", SITE_URL: "https://x.example", ...options.env },
   });
   let calls: string[] = [];
   try {
@@ -55,4 +61,33 @@ test("a real deploy syncs assets, then the rest with --delete, then text exports
   expect(r.calls[2]).toContain("--content-type text/plain; charset=utf-8");
   expect(r.calls[3]).toContain("create-invalidation --distribution-id D --paths /*");
   expect(r.calls[4]).toContain("wait invalidation-completed --distribution-id D --id I123");
+});
+
+test("a build of another site is refused before anything is uploaded", () => {
+  const r = deployWith({ index: PAGE("blog.bottomuplabs.ai"), env: { SITE_URL: "https://notebooks.bottomuplabs.ai" } });
+  expect(r.status).toBe(1);
+  expect(r.out).toContain("deploy: dist/ is a build of blog.bottomuplabs.ai, not notebooks.bottomuplabs.ai");
+  expect(r.calls).toEqual([]);
+});
+
+test("the same site is recognised whatever SITE_URL's trailing slash, and whichever way the page orders its attributes", () => {
+  const index = '<!doctype html><link href="https://x.example/" rel="canonical">';
+  expect(deployWith({ index, env: { SITE_URL: "https://x.example/" } }, "--dryrun").status).toBe(0);
+});
+
+test("a build with no canonical address, or no SITE_URL to compare it with, is refused", () => {
+  const none = deployWith({ index: "<!doctype html>" });
+  expect(none.status).toBe(1);
+  expect(none.out).toContain("deploy: dist/index.html has no canonical address");
+  const unset = deployWith({ env: { SITE_URL: "" } });
+  expect(unset.status).not.toBe(0);
+  expect(unset.out).toContain("SITE_URL is required");
+  expect([...none.calls, ...unset.calls]).toEqual([]);
+});
+
+test("an incomplete build is still refused", () => {
+  const r = deployWith({ notFound: false });
+  expect(r.status).toBe(1);
+  expect(r.out).toContain("deploy: dist/ is not a complete build");
+  expect(r.calls).toEqual([]);
 });

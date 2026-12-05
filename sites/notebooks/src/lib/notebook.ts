@@ -235,6 +235,38 @@ function rehypeWebLinks(removed: (href: string) => void) {
   return () => (tree: Root) => walk(tree);
 }
 
+/** Rehype plugin: a table column's alignment as a class ("align-right"). GFM
+ *  tables write it as the `align` attribute, which HTML has dropped. */
+function rehypeTableAlign() {
+  const walk = (node: Root | Element) => {
+    for (const child of node.children) {
+      if (child.type !== "element") continue;
+      const align = child.properties["align"];
+      if ((child.tagName === "td" || child.tagName === "th") && typeof align === "string" && /^(left|center|right)$/.test(align)) {
+        child.properties["className"] = [`align-${align}`];
+      }
+      delete child.properties["align"];
+      walk(child);
+    }
+  };
+  return (tree: Root) => walk(tree);
+}
+
+/** Rehype plugin: names a task list's checkboxes ("Done", "Not done"). GFM
+ *  writes them with no label, which a screen reader announces as just "checkbox". */
+function rehypeTaskLabels() {
+  const walk = (node: Root | Element) => {
+    for (const child of node.children) {
+      if (child.type !== "element") continue;
+      if (child.tagName === "input" && child.properties["type"] === "checkbox") {
+        child.properties["ariaLabel"] = child.properties["checked"] === true ? "Done" : "Not done";
+      }
+      walk(child);
+    }
+  };
+  return (tree: Root) => walk(tree);
+}
+
 /** Rehype plugin: every id in a notebook is unique. Cells are rendered one at
  *  a time, so two headings with the same text would otherwise share an id; the
  *  second becomes "<id>-2". Links within the cell follow a renamed id. */
@@ -426,6 +458,8 @@ export async function renderNotebook(json: string, where: string, options: Rende
       sanitizer.sanitize((removed) => warn(`removed from raw HTML: ${removed.join(", ")}`)),
       [rehypeShiki, SHIKI],
       rehypeDemoteH1,
+      rehypeTableAlign,
+      rehypeTaskLabels,
       rehypeWebLinks((href) => warn(`link to ${href} removed (only web addresses and #fragments work on the site)`)),
       rehypeLocalImages(markdownImage),
       rehypeHeadingIds,

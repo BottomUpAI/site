@@ -35,6 +35,14 @@ jobs:
       - run: npm run build
       - run: npm run verify
 
+      # The notebooks site, built from its fixture notebooks.
+      - name: Build the notebooks site
+        run: npm run build
+        working-directory: sites/notebooks
+      - name: Verify the notebooks site
+        run: npm run verify
+        working-directory: sites/notebooks
+
       - name: Test the repo tools
         run: npm run test:tools
         working-directory: .
@@ -45,11 +53,17 @@ jobs:
           args: --config sites/apex/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/apex/dist sites/apex/dist
           fail: true
 
+      - name: Check internal links (notebooks site)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config sites/notebooks/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/notebooks/dist sites/notebooks/dist
+          fail: true
+
   browser:
     name: "Browser tests"
     runs-on: ubuntu-latest
     # Visual baselines are rendered here, in this exact image, so they match
-    # run to run. Keep the tag in step with @playwright/test in sites/apex/package.json.
+    # run to run. Keep the tag in step with @playwright/test in each site's package.json.
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
     defaults:
@@ -73,6 +87,16 @@ jobs:
         env:
           HOME: /root
 
+      - name: Build the notebooks site
+        run: npm run build
+        working-directory: sites/notebooks
+
+      - name: Browser tests (notebooks site)
+        run: npx playwright test
+        working-directory: sites/notebooks
+        env:
+          HOME: /root
+
       - name: Upload test results
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -81,6 +105,8 @@ jobs:
           path: |
             sites/apex/test-results/
             sites/apex/playwright-report/
+            sites/notebooks/test-results/
+            sites/notebooks/playwright-report/
 
   lighthouse:
     name: "Lighthouse"
@@ -101,6 +127,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx lhci autorun
+
+      - name: Build the notebooks site
+        run: npm run build
+        working-directory: sites/notebooks
+      - name: Lighthouse (notebooks site)
+        run: npx lhci autorun
+        working-directory: sites/notebooks
 
   # Deploys only from main, and only once every check above has passed.
   deploy:

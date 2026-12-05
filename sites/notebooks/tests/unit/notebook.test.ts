@@ -167,6 +167,21 @@ describe("renderNotebook", () => {
     expect(result.cells[0]).toMatchObject({ outputs: [{ kind: "image", file: expect.stringMatching(/\.jpg$/), width: 3, height: 2 }] });
   });
 
+  test("a table's column alignment is a class, not the deprecated align attribute", async () => {
+    const result = await render(markdown("# T"), markdown("| a | b | c |\n| :-- | :-: | --: |\n| 1 | 2 | 3 |"));
+    const html = htmlOf(result);
+    expect(html).not.toContain("align=");
+    expect(html).toContain('<th class="align-left">a</th>');
+    expect(html).toContain('<td class="align-center">2</td>');
+    expect(html).toContain('<td class="align-right">3</td>');
+  });
+
+  test("a task list's checkboxes say what they mean to a screen reader", async () => {
+    const html = htmlOf(await render(markdown("# T"), markdown("- [x] done\n- [ ] not yet")));
+    expect(html).toContain('<input type="checkbox" checked disabled aria-label="Done">');
+    expect(html).toContain('<input type="checkbox" disabled aria-label="Not done">');
+  });
+
   test("a second heading with the same text gets its own id", async () => {
     const result = await render(markdown("# T"), markdown("## Setup"), markdown("## Setup\n\n## Setup"));
     // Within one cell the second is "-1" (Astro's own numbering); across cells, the next free "-2".
