@@ -104,3 +104,64 @@ test("scoped-style ids that end up on different elements are not equivalent", ()
   };
   assert.equal(compare(SCOPED, merged).status, 1);
 });
+
+// ---- Cases a per-file comparison would miss ----
+
+test("a scoped-style id in a page that its stylesheet does not use is not equivalent", () => {
+  const detached = { ...SCOPED, "_astro/Base.AAAA1111.css": SCOPED["_astro/Base.AAAA1111.css"].replaceAll("aaaa1111", "zzzz9999") };
+  assert.equal(compare(SCOPED, detached).status, 1);
+});
+
+const TWO_PAGES = {
+  "index.html": '<link rel="stylesheet" href="/_astro/index.AAAA1111.css">',
+  "about/index.html": '<link rel="stylesheet" href="/_astro/index.BBBB2222.css">',
+  "_astro/index.AAAA1111.css": "h1{color:red}",
+  "_astro/index.BBBB2222.css": "h1{color:blue}",
+};
+
+test("two pages swapping same-named stylesheets is not equivalent", () => {
+  const swapped = {
+    ...TWO_PAGES,
+    "index.html": TWO_PAGES["about/index.html"],
+    "about/index.html": TWO_PAGES["index.html"],
+  };
+  const result = compare(TWO_PAGES, swapped);
+  assert.equal(result.status, 1, result.stdout);
+});
+
+test("same-named stylesheets under new hashes, each still on its own page, is equivalent", () => {
+  const rehashed = {
+    "index.html": '<link rel="stylesheet" href="/_astro/index.CCCC3333.css">',
+    "about/index.html": '<link rel="stylesheet" href="/_astro/index.DDDD4444.css">',
+    "_astro/index.CCCC3333.css": "h1{color:red}",
+    "_astro/index.DDDD4444.css": "h1{color:blue}",
+  };
+  const result = compare(TWO_PAGES, rehashed);
+  assert.equal(result.status, 0, result.stdout);
+});
+
+test("a reference to an asset that is not there is named", () => {
+  const { "_astro/Base.AAAA1111.css": _gone, ...rest } = SITE;
+  const result = compare(rest, rest);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Base\.AAAA1111\.css/);
+});
+
+test("a font of the same size but different bytes fails", () => {
+  assert.equal(compare(SITE, { ...SITE, "_astro/inter.BBBB2222.woff2": "FONT-BYTES" }).status, 1);
+});
+
+test("a font reached only through a stylesheet is compared too", () => {
+  const withFont = {
+    "index.html": '<link rel="stylesheet" href="/_astro/Base.AAAA1111.css">',
+    "_astro/Base.AAAA1111.css": "@font-face{src:url(/_astro/inter.BBBB2222.woff2)}",
+    "_astro/inter.BBBB2222.woff2": "font-bytes",
+  };
+  const changed = { ...withFont, "_astro/inter.BBBB2222.woff2": "FONT-BYTES" };
+  assert.equal(compare(withFont, withFont).status, 0);
+  assert.equal(compare(withFont, changed).status, 1);
+});
+
+test("two empty directories are not a site", () => {
+  assert.equal(compare({}, {}).status, 1);
+});

@@ -2,18 +2,28 @@
 
 Source for [bottomuplabs.ai](https://bottomuplabs.ai): an [Astro](https://astro.build) static site.
 
-The repo is an npm workspace. `sites/apex/` is bottomuplabs.ai; more sites and
-the packages they share are being added beside it. Install once at the root,
-then work inside a site:
+The repo is an npm workspace with one lockfile at the root:
+
+| Path | What it is |
+|------|------------|
+| `sites/apex/` | bottomuplabs.ai itself. |
+| `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, and `siteConfig({ site })` for a site's `astro.config.mjs`. |
+| `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`) and `serve.mjs`, the local stand-in for CloudFront. |
+| `scripts/compare-dist.mjs` | Says whether two builds are the same site apart from asset hashes and scoped-style ids. For changes that must not alter the output. |
+
+Two more sites follow, beside the apex: the blog and the notebooks site.
 
 ```sh
-npm ci             # at the root: one lockfile for everything
+npm ci                 # at the root, once
+npm run check          # type checks, every workspace
+npm run test:unit      # unit tests, every workspace
+npm run test:tools     # tests for scripts/
+
 cd sites/apex
-npm run dev        # local server
-npm run check      # astro check + tsc
-npm run test:unit  # vitest
-npm run build      # static build into dist/
-npm run verify     # post-build checks on dist/
+npm run dev            # local server
+npm run build          # static build into dist/
+npm run verify         # post-build checks on dist/
+npm run test:e2e       # browser tests (visual baselines only match in CI's container)
 ```
 
 ## Notebooks
