@@ -6,16 +6,5 @@
     "fonts": 170,
     "images": 100,
     "total": 250
-  },
-  "overrides": [
-    {
-      "name": "notebook pages",
-      "match": "^notebooks/[^/]+/index\\.html$",
-      "budgets": {
-        "html": 200,
-        "images": 400,
-        "total": 750
-      }
-    }
-  ]
+  }
 }

@@ -12,14 +12,11 @@
     "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
     "test:e2e": "playwright test",
     "preview": "astro preview",
-    "notebook": "scripts/publish-notebook.sh",
-    "baselines": "scripts/update-baselines.sh"
+    "baselines": "../../packages/site-tools/update-baselines.sh"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "7.3.5",
     "@bottomuplabs/ui": "*",
-    "astro": "7.4.5",
-    "rehype-raw": "7.0.0"
+    "astro": "7.4.5"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -27,15 +24,10 @@
     "@bottomuplabs/site-tools": "*",
     "@lhci/cli": "0.16.0",
     "@playwright/test": "1.64.1",
-    "@types/hast": "3.0.5",
     "@types/node": "26.6.6",
     "happy-dom": "21.0.4",
     "html-validate": "11.18.0",
-    "rehype-stringify": "10.0.1",
-    "remark-parse": "11.0.0",
-    "remark-rehype": "11.1.2",
     "typescript": "6.0.3",
-    "unified": "11.0.5",
     "vitest": "5.1.0",
     "yaml": "2.9.1"
   }
