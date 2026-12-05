@@ -1,0 +1,66 @@
+---
+// A list of notebooks: title, then status, date and author, then a line about it.
+import { BY_LABEL, STATUS_LABEL, type Listed } from "../lib/listing.ts";
+
+interface Props {
+  notebooks: Listed[];
+  /** Name each notebook's subject, on lists that mix subjects. */
+  showSubject?: boolean;
+}
+
+const { notebooks, showSubject = false } = Astro.props;
+---
+
+<ul class="notebook-list">
+  {
+    notebooks.map((notebook) => (
+      <li>
+        <a class="title" href={`/${notebook.id}/`} set:html={notebook.titleHtml} />
+        <p class="meta">
+          {showSubject && (
+            <>
+              <a href={`/${notebook.subject}/`}>{notebook.subjectTitle}</a>
+              {" · "}
+            </>
+          )}
+          {STATUS_LABEL[notebook.status]}
+          {" · "}
+          {notebook.completed === undefined && "started "}
+          <time datetime={notebook.completed ?? notebook.started}>{notebook.completed ?? notebook.started}</time>
+          {" · "}
+          {BY_LABEL[notebook.by]}
+        </p>
+        {(notebook.description ?? notebook.summary) !== "" && <p class="about">{notebook.description ?? notebook.summary}</p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .notebook-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: var(--measure);
+  }
+
+  li + li {
+    margin-top: var(--space-4);
+  }
+
+  .title {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .meta {
+    margin: var(--space-1) 0 0;
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  .about {
+    margin: var(--space-1) 0 0;
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+import Base from "../layouts/Base.astro";
+import NotebookList from "../components/NotebookList.astro";
+import { allNotebooks } from "../lib/content.ts";
+import { recentlyCompleted, subjects } from "../lib/listing.ts";
+
+const notebooks = await allNotebooks();
+const recent = recentlyCompleted(notebooks);
+const bySubject = subjects(notebooks);
+---
+
+<Base description="Jupyter notebooks by Nathan Douglas, by subject." path="/">
+  <h1>Notebooks</h1>
+  {
+    recent.length > 0 && (
+      <section aria-labelledby="recent">
+        <h2 id="recent">Recently completed</h2>
+        <NotebookList notebooks={recent} showSubject />
+      </section>
+    )
+  }
+  <section aria-labelledby="subjects">
+    <h2 id="subjects">Subjects</h2>
+    <ul class="subjects">
+      {
+        bySubject.map((subject) => (
+          <li>
+            <a class="title" href={`/${subject.id}/`}>{subject.title}</a>
+            <span class="count">{`${subject.notebooks.length} ${subject.notebooks.length === 1 ? "notebook" : "notebooks"}`}</span>
+            {subject.description !== undefined && <p>{subject.description}</p>}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="all"><a href="/all/">All notebooks</a></p>
+  </section>
+</Base>
+
+<style>
+  section {
+    margin-top: var(--space-6);
+  }
+
+  h2 {
+    margin-bottom: var(--space-3);
+  }
+
+  .subjects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: var(--measure);
+  }
+
+  .subjects li + li {
+    margin-top: var(--space-3);
+  }
+
+  .subjects .title {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .subjects p {
+    margin: var(--space-1) 0 0;
+  }
+
+  .count {
+    margin-left: var(--space-2);
+  }
+
+  .count,
+  .all {
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  .all {
+    margin-top: var(--space-4);
+  }
+</style>

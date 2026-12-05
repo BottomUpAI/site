@@ -4,6 +4,14 @@ name: Update Visual Baselines
 # so a run can never stand in for the required "Browser tests" check.
 on:
   workflow_dispatch:
+    inputs:
+      site:
+        description: "Which site's baselines to render"
+        type: choice
+        default: apex
+        options:
+          - apex
+          - notebooks
 
 permissions:
   contents: read
@@ -16,7 +24,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
     defaults:
       run:
-        working-directory: sites/apex
+        working-directory: sites/${{ inputs.site }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,4 +47,4 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: visual-baselines
-          path: sites/apex/tests/e2e/__screenshots__/
+          path: sites/${{ inputs.site }}/tests/e2e/__screenshots__/

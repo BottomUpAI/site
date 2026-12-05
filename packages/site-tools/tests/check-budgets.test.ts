@@ -64,3 +64,43 @@ test("a budgets file with an unknown measure is an error", () => {
   expect(r.status).toBe(2);
   expect(r.out).toContain("video");
 });
+
+test("--config=file works like --config file", () => {
+  const cwd = site({ "other.json": CONFIG, "dist/index.html": KB });
+  const r = run(cwd, "--config=other.json");
+  expect(r.status, r.out).toBe(0);
+  expect(r.out).toContain("budgets (KB): html 2,");
+});
+
+test("an unknown flag is an error, not ignored", () => {
+  const r = run(site({ "budgets.json": CONFIG, "dist/index.html": KB }), "--confg", "x.json");
+  expect(r.status).toBe(2);
+  expect(r.out).toContain("check-budgets: unknown option --confg");
+});
+
+test("a budget that isn't a number is an error, not a budget nothing can exceed", () => {
+  const config = JSON.stringify({ default: { html: "2", css: 30, js: 0, fonts: 170, images: 100, total: 250 } });
+  const r = run(site({ "budgets.json": config, "dist/index.html": KB.repeat(3) }));
+  expect(r.status).toBe(2);
+  expect(r.out).toContain('default: "html" must be a number of KB');
+});
+
+test("an override must say which pages it is for", () => {
+  const config = JSON.stringify({ ...JSON.parse(CONFIG), overrides: [{ name: "everything", budgets: { html: 500 } }] });
+  const r = run(site({ "budgets.json": config, "dist/index.html": KB }));
+  expect(r.status).toBe(2);
+  expect(r.out).toContain('override "everything" has no "match"');
+});
+
+test("a warn-only override reports a page over its budget without failing", () => {
+  const config = JSON.stringify({
+    ...JSON.parse(CONFIG),
+    overrides: [{ name: "notebook pages", match: "^notebooks/", warn: true, budgets: { html: 2 } }],
+  });
+  const r = run(site({ "budgets.json": config, "dist/index.html": KB, "dist/notebooks/a/index.html": KB.repeat(3) }));
+  expect(r.status, r.out).toBe(0);
+  expect(r.out).toContain("warn: notebooks/a/index.html is over its html budget (notebook pages)");
+  // The same page under a budget that isn't warn-only still fails.
+  const strict = run(site({ "budgets.json": CONFIG, "dist/index.html": KB, "dist/notebooks/a/index.html": KB.repeat(6) }));
+  expect(strict.status).toBe(1);
+});

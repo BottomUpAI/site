@@ -13,3 +13,7 @@ test("every site is built the same way, apart from its address", () => {
     markdown: { rehypePlugins: [rehypeWriteMarkers], shikiConfig: SHIKI },
   });
 });
+
+test("a site whose text isn't Nathan's to write leaves out the [[WRITE: …]] markers", () => {
+  expect(siteConfig({ site: "https://x.example", markers: false }).markdown).toEqual({ rehypePlugins: [], shikiConfig: SHIKI });
+});

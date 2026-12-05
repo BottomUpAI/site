@@ -1,0 +1,24 @@
+---
+// The notebooks site's pages: the shared layout with this site's navigation.
+import SharedBase from "@bottomuplabs/ui/Base.astro";
+import type { NavItem } from "@bottomuplabs/ui/nav";
+
+interface Props {
+  /** The page's own title; the site's name is added. Omit for the front page. */
+  title?: string;
+  description: string;
+  path: string;
+  preloadFonts?: string[];
+}
+
+const { title, ...rest } = Astro.props;
+// The home link is Nathan's own site; this site's front page is "Notebooks".
+const HOME: NavItem = { label: "Nathan Douglas", href: "https://bottomuplabs.ai/" };
+const NAV: NavItem[] = [
+  { label: "Notebooks", href: "/" },
+  { label: "All", href: "/all/" },
+];
+const SITE = "Notebooks · Nathan Douglas";
+---
+
+<SharedBase {...rest} title={title === undefined ? SITE : `${title} · ${SITE}`} home={HOME} nav={NAV}><slot /></SharedBase>

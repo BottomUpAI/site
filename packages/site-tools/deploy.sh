@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Uploads ./dist to a site's bucket and invalidates CloudFront.
 #
-#   SITE_BUCKET=… SITE_DISTRIBUTION_ID=… deploy.sh [--dryrun]   (run in the site's directory)
+#   SITE_URL=https://… SITE_BUCKET=… SITE_DISTRIBUTION_ID=… deploy.sh [--dryrun]
+#   (run in the site's directory)
+#
+# SITE_URL is the address the bucket serves. The upload deletes whatever isn't
+# in dist/, so a build of a different site must never reach this bucket: the
+# address dist/ was built for (its home page's canonical link) has to match.
 #
 # Two passes, because the files differ in how long they may be cached:
 #   1. _astro/ holds content-hashed assets: cache for a year, never revalidate.
@@ -12,6 +17,7 @@ set -euo pipefail
 
 : "${SITE_BUCKET:?SITE_BUCKET is required}"
 : "${SITE_DISTRIBUTION_ID:?SITE_DISTRIBUTION_ID is required}"
+: "${SITE_URL:?SITE_URL is required}"
 
 dryrun=()
 if [[ ${1:-} == --dryrun ]]; then
@@ -19,6 +25,16 @@ if [[ ${1:-} == --dryrun ]]; then
 fi
 
 [[ -f dist/index.html && -f dist/404.html ]] || { echo "deploy: dist/ is not a complete build" >&2; exit 1; }
+
+host() {
+  sed -E 's#^[a-z]+://##; s#[/?\#].*$##' <<<"$1"
+}
+canonical=$(grep -oE '<link[^>]*rel="canonical"[^>]*>' dist/index.html | grep -oE 'href="[^"]*"' | head -n 1 | sed 's/^href="//; s/"$//' || true)
+[[ -n $canonical ]] || { echo "deploy: dist/index.html has no canonical address" >&2; exit 1; }
+[[ $(host "$canonical") == "$(host "$SITE_URL")" ]] || {
+  echo "deploy: dist/ is a build of $(host "$canonical"), not $(host "$SITE_URL")" >&2
+  exit 1
+}
 
 # ${dryrun[@]+…} expands to nothing for an empty array; plain "${dryrun[@]}"
 # is an unbound-variable error under set -u in bash 3.2 (macOS).

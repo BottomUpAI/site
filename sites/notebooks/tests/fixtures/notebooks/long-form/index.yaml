@@ -1,0 +1,16 @@
+title: Long Form
+description: Where a long notebook and its neighbours live.
+notebooks:
+  00-long:
+    status: in-progress
+    started: 2026-11-15
+  01-short:
+    status: complete
+    started: 2026-11-18
+    completed: 2026-11-20
+    description: A short one, described in the index.
+  02-next:
+    status: complete
+    started: 2026-11-24
+    completed: 2026-11-25
+    by: claude

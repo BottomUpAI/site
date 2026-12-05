@@ -7,7 +7,7 @@
 //
 // The budgets are the site's own, in KB, in ./budgets.json (or --config):
 //   { "default": { "html": 30, "css": 30, "js": 0, "fonts": 170, "images": 100, "total": 250 },
-//     "overrides": [{ "name": "…", "match": "<regex on the page path>", "budgets": { "html": 200 } }] }
+//     "overrides": [{ "name": "…", "match": "<regex on the page path>", "budgets": { "html": 200 }, "warn": false }] }
 // Exits 1, printing a per-page table, if any page is over a budget.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -15,10 +15,22 @@ import { join, relative } from "node:path";
 const KB = 1024;
 const MEASURES = ["html", "css", "js", "fonts", "images", "total"];
 
+let configPath = "budgets.json";
+let dir;
 const args = process.argv.slice(2);
-const flag = args.indexOf("--config");
-const configPath = flag === -1 ? "budgets.json" : args[flag + 1];
-const dir = args.find((arg, i) => !arg.startsWith("--") && (flag === -1 || i !== flag + 1));
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  if (arg === "--config") configPath = args[++i];
+  else if (arg.startsWith("--config=")) configPath = arg.slice("--config=".length);
+  else if (arg.startsWith("-")) {
+    console.error(`check-budgets: unknown option ${arg}`);
+    process.exit(2);
+  } else if (dir === undefined) dir = arg;
+  else {
+    console.error(`check-budgets: one directory at a time (got ${dir} and ${arg})`);
+    process.exit(2);
+  }
+}
 if (!dir || !existsSync(dir)) {
   console.error(`check-budgets: no such directory: ${dir}`);
   process.exit(2);
@@ -36,6 +48,12 @@ function budgetsFrom(kb, where) {
       process.exit(2);
     }
   }
+  for (const [key, value] of Object.entries(kb)) {
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+      console.error(`check-budgets: ${configPath}: ${where}: "${key}" must be a number of KB`);
+      process.exit(2);
+    }
+  }
   return Object.fromEntries(Object.entries(kb).map(([key, value]) => [key, value * KB]));
 }
 const config = JSON.parse(readFileSync(configPath, "utf8"));
@@ -47,13 +65,21 @@ for (const measure of MEASURES) {
   }
 }
 // Overrides replace individual measures for the pages their pattern matches;
-// the first match wins.
-const OVERRIDES = (config.overrides ?? []).map((override) => ({
-  name: override.name,
-  match: new RegExp(override.match),
-  budgets: { ...BUDGETS, ...budgetsFrom(override.budgets ?? {}, `override "${override.name}"`) },
-}));
-const budgetsFor = (page) => OVERRIDES.find((override) => override.match.test(page))?.budgets ?? BUDGETS;
+// the first match wins. A "warn": true override reports a page over its
+// budget without failing: for pages whose size isn't the site's to choose.
+const OVERRIDES = (config.overrides ?? []).map((override) => {
+  if (typeof override.match !== "string" || override.match === "") {
+    console.error(`check-budgets: ${configPath}: override "${override.name}" has no "match" (a pattern for the pages it is for)`);
+    process.exit(2);
+  }
+  return {
+    name: override.name,
+    match: new RegExp(override.match),
+    warn: override.warn === true,
+    budgets: { ...BUDGETS, ...budgetsFrom(override.budgets ?? {}, `override "${override.name}"`) },
+  };
+});
+const overrideFor = (page) => OVERRIDES.find((override) => override.match.test(page));
 
 function* htmlFiles(root) {
   for (const entry of readdirSync(root, { withFileTypes: true })) {
@@ -89,12 +115,18 @@ function measure(htmlPath) {
 
 let over = false;
 const rows = [];
+const warnings = [];
 for (const path of [...htmlFiles(dir)].sort()) {
   const sizes = measure(path);
   const page = relative(dir, path).split("\\").join("/");
-  const budgets = budgetsFor(page);
+  const override = overrideFor(page);
+  const budgets = override?.budgets ?? BUDGETS;
   const failed = Object.keys(budgets).filter((k) => sizes[k] > budgets[k]);
-  over ||= failed.length > 0;
+  if (failed.length > 0 && override?.warn) {
+    warnings.push(`warn: ${page} is over its ${failed.join(", ")} budget (${override.name})`);
+  } else {
+    over ||= failed.length > 0;
+  }
   rows.push({
     page,
     ...Object.fromEntries(Object.entries(sizes).map(([k, v]) => [k, `${(v / KB).toFixed(1)}`])),
@@ -104,5 +136,6 @@ for (const path of [...htmlFiles(dir)].sort()) {
 console.table(rows);
 const describe = (budgets) => MEASURES.map((k) => `${k} ${budgets[k] / KB}`).join(", ");
 console.log(`budgets (KB): ${describe(BUDGETS)}`);
-for (const override of OVERRIDES) console.log(`${override.name} (KB): ${describe(override.budgets)}`);
+for (const override of OVERRIDES) console.log(`${override.name} (KB${override.warn ? ", warn only" : ""}): ${describe(override.budgets)}`);
+for (const warning of warnings) console.log(warning);
 process.exit(over ? 1 : 0);

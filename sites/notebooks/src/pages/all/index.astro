@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import NotebookList from "../../components/NotebookList.astro";
+import { allNotebooks } from "../../lib/content.ts";
+import { subjects } from "../../lib/listing.ts";
+
+const bySubject = subjects(await allNotebooks());
+---
+
+<Base title="All notebooks" description="Every notebook on this site, by subject." path="/all/">
+  <h1>All notebooks</h1>
+  {
+    bySubject.map((subject) => (
+      <section aria-labelledby={`subject-${subject.id}`}>
+        <h2 id={`subject-${subject.id}`}>
+          <a href={`/${subject.id}/`}>{subject.title}</a>
+        </h2>
+        <NotebookList notebooks={subject.notebooks} />
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  section {
+    margin-top: var(--space-6);
+  }
+
+  h2 {
+    margin-bottom: var(--space-3);
+  }
+</style>
