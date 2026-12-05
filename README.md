@@ -2,8 +2,13 @@
 
 Source for [bottomuplabs.ai](https://bottomuplabs.ai): an [Astro](https://astro.build) static site.
 
+The repo is an npm workspace. `sites/apex/` is bottomuplabs.ai; more sites and
+the packages they share are being added beside it. Install once at the root,
+then work inside a site:
+
 ```sh
-npm ci
+npm ci             # at the root: one lockfile for everything
+cd sites/apex
 npm run dev        # local server
 npm run check      # astro check + tsc
 npm run test:unit  # vitest
@@ -12,6 +17,9 @@ npm run verify     # post-build checks on dist/
 ```
 
 ## Notebooks
+
+> Publishing is paused while notebooks move to their own site
+> (notebooks.bottomuplabs.ai). The commands below are from before the move.
 
 `/notebooks/<slug>/` pages are built from Jupyter notebooks copied in from
 [BottomUpAI/notebooks](https://github.com/BottomUpAI/notebooks). Each lives in

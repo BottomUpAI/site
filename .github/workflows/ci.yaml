@@ -12,6 +12,9 @@ jobs:
   static:
     name: "Static checks"
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/apex
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,19 +31,26 @@ jobs:
       - run: npm run build
       - run: npm run verify
 
+      - name: Test the repo tools
+        run: npm run test:tools
+        working-directory: .
+
       - name: Check internal links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config lychee.toml --offline --root-dir ${{ github.workspace }}/dist dist
+          args: --config sites/apex/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/apex/dist sites/apex/dist
           fail: true
 
   browser:
     name: "Browser tests"
     runs-on: ubuntu-latest
     # Visual baselines are rendered here, in this exact image, so they match
-    # run to run. Keep the tag in step with @playwright/test in package.json.
+    # run to run. Keep the tag in step with @playwright/test in sites/apex/package.json.
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
+    defaults:
+      run:
+        working-directory: sites/apex
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,12 +75,15 @@ jobs:
         with:
           name: test-results
           path: |
-            test-results/
-            playwright-report/
+            sites/apex/test-results/
+            sites/apex/playwright-report/
 
   lighthouse:
     name: "Lighthouse"
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/apex
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

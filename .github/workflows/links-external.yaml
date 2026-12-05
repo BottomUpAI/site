@@ -11,6 +11,9 @@ jobs:
   links:
     name: "External links"
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/apex
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,5 +30,5 @@ jobs:
       - name: Check external links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config lychee.toml --root-dir ${{ github.workspace }}/dist --exclude "^file://" dist
+          args: --config sites/apex/lychee.toml --root-dir ${{ github.workspace }}/sites/apex/dist --exclude "^file://" sites/apex/dist
           fail: true

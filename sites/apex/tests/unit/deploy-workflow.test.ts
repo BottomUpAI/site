@@ -5,7 +5,7 @@ import { parse } from "yaml";
 type Step = { run?: string; uses?: string };
 type Job = { permissions?: Record<string, string>; steps?: Step[]; needs?: string | string[] };
 
-const workflow = parse(readFileSync(new URL("../../.github/workflows/deploy.yaml", import.meta.url), "utf8")) as {
+const workflow = parse(readFileSync(new URL("../../../../.github/workflows/deploy.yaml", import.meta.url), "utf8")) as {
   permissions?: Record<string, string>;
   jobs: Record<string, Job>;
 };
