@@ -165,6 +165,12 @@ const FONTS = [FONT_FILES.serif, FONT_FILES.ui, FONT_FILES.mono];
     font-style: italic;
   }
 
+  /* A task list's checkbox stands in for its bullet. */
+  .markdown-cell :global(.contains-task-list) {
+    list-style: none;
+    padding-left: var(--space-3);
+  }
+
   .markdown-cell :global(.align-left) {
     text-align: left;
   }
