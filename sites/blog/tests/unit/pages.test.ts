@@ -106,13 +106,14 @@ describe("the fixture site", () => {
   });
 
   test("each post links to the newer and the older one", () => {
-    const nav = (path: string) => links(/<nav\b[^>]*aria-label="Posts"[^>]*>[\s\S]*?<\/nav>/.exec(main(path))?.[0] ?? "");
-    expect(nav(DAY)).toEqual([
-      ["/2026/01/03/plain/", "Newer A plain fixture post"],
-      ["/2026/01/01/long/", "Older A long fixture post"],
+    const nav = (path: string) => /<nav\b[^>]*aria-label="Posts"[^>]*>[\s\S]*?<\/nav>/.exec(main(path))?.[0] ?? "";
+    expect(links(nav(DAY))).toEqual([
+      ["/2026/01/03/plain/", "A plain fixture post"],
+      ["/2026/01/01/long/", "A long fixture post"],
     ]);
-    expect(nav(PLAIN)).toEqual([["/2026/01/02/with-day-data/", "Older A fixture post with day data"]]);
-    expect(nav(LONG)).toEqual([["/2026/01/02/with-day-data/", "Newer A fixture post with day data"]]);
+    expect(text(nav(DAY))).toBe("Newer A plain fixture post Older A long fixture post");
+    expect(text(nav(PLAIN))).toBe("Older A fixture post with day data");
+    expect(text(nav(LONG))).toBe("Newer A fixture post with day data");
   });
 
   test("days.json holds every published day, with its post's address", () => {

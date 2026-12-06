@@ -16,6 +16,8 @@ on:
 permissions:
   contents: read
 
+# The apex and the blog are deployed by separate pairs of jobs: neither waits
+# for, nor is stopped by, the other.
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -99,6 +101,112 @@ jobs:
         uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
         with:
           role-to-assume: ${{ vars.SITE_DEPLOY_ROLE }}
+
+      - name: Dry run
+        if: ${{ env.DRYRUN == 'true' }}
+        run: ../../packages/site-tools/deploy.sh --dryrun
+
+      - name: Deploy
+        if: ${{ env.DRYRUN != 'true' }}
+        run: ../../packages/site-tools/deploy.sh
+
+      - name: Verify the live site
+        if: ${{ env.DRYRUN != 'true' }}
+        run: ../../packages/site-tools/verify-deploy.sh
+
+  # The blog. While it has no published post these two jobs do nothing: the
+  # blog goes live with Nathan's first post, not before.
+  build-blog:
+    name: "Build the blog"
+    runs-on: ubuntu-latest
+    outputs:
+      posts: ${{ steps.count.outputs.posts }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Count the published posts
+        id: count
+        run: |
+          posts=$(node packages/site-tools/count-posts.mjs sites/blog/src/content/posts)
+          echo "posts=$posts" >>"$GITHUB_OUTPUT"
+          echo "published posts: $posts"
+          [[ $posts != 0 ]] || echo "::notice::The blog has no published post yet, so it is not deployed."
+
+      - name: Set up Node
+        if: ${{ steps.count.outputs.posts != '0' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        if: ${{ steps.count.outputs.posts != '0' }}
+        run: npm ci
+
+      # Fails while any [[WRITE: …]] marker remains in a post. A dry run skips
+      # that gate: it uploads nothing.
+      - name: Build (production)
+        if: ${{ steps.count.outputs.posts != '0' && env.DRYRUN != 'true' }}
+        run: npm run build:production
+        working-directory: sites/blog
+
+      - name: Build (dry run)
+        if: ${{ steps.count.outputs.posts != '0' && env.DRYRUN == 'true' }}
+        run: npm run build
+        working-directory: sites/blog
+
+      - name: Upload build
+        if: ${{ steps.count.outputs.posts != '0' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-blog
+          path: sites/blog/dist/
+          retention-days: 1
+
+  # Uploads the built files with the blog's deploy role: its bucket and
+  # distribution only, from main only. Runs only repo scripts and the AWS CLI.
+  # Nothing is added here that would change the token's subject, which the role
+  # trusts by exact match.
+  deploy-blog:
+    name: "Deploy the blog"
+    needs: [build-blog]
+    if: ${{ needs.build-blog.outputs.posts != '0' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/blog
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      SITE_BUCKET: ${{ vars.BLOG_BUCKET }}
+      SITE_DISTRIBUTION_ID: ${{ vars.BLOG_DISTRIBUTION_ID }}
+      # The address this bucket serves: deploy.sh refuses a build of any other site.
+      SITE_URL: https://blog.bottomuplabs.ai
+      VERIFY_PAGES: "/"
+      VERIFY_STYLED_PAGE: /
+      VERIFY_WWW: "false"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node only, for verify-deploy.sh to read the security headers; nothing is installed.
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-blog
+          path: sites/blog/dist/
+
+      - name: Assume IAM Role
+        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        with:
+          role-to-assume: ${{ vars.BLOG_DEPLOY_ROLE }}
 
       - name: Dry run
         if: ${{ env.DRYRUN == 'true' }}

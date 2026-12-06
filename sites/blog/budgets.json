@@ -1,0 +1,10 @@
+{
+  "default": {
+    "html": 30,
+    "css": 30,
+    "js": 0,
+    "fonts": 170,
+    "images": 100,
+    "total": 250
+  }
+}

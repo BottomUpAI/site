@@ -38,6 +38,7 @@ const TYPES = {
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml",
+  ".json": "application/json",
 };
 
 /** Maps a request path to a file under dist/, like the CloudFront function. */

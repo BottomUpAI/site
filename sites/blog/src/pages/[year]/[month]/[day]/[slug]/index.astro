@@ -37,14 +37,16 @@ const { Content } = await render(post.entry);
     (newer !== undefined || older !== undefined) && (
       <nav class="neighbours" aria-label="Posts">
         {newer !== undefined && (
-          <a href={newer.url}>
-            <span class="which">Newer</span> <Text value={newer.title} />
-          </a>
+          <p>
+            <span class="which">Newer</span>
+            <a href={newer.url}><Text value={newer.title} /></a>
+          </p>
         )}
         {older !== undefined && (
-          <a href={older.url}>
-            <span class="which">Older</span> <Text value={older.title} />
-          </a>
+          <p>
+            <span class="which">Older</span>
+            <a href={older.url}><Text value={older.title} /></a>
+          </p>
         )}
       </nav>
     )
@@ -66,9 +68,6 @@ const { Content } = await render(post.entry);
   }
 
   .neighbours {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
     max-width: var(--measure);
     margin-top: var(--space-6);
     padding-top: var(--space-4);
@@ -77,9 +76,18 @@ const { Content } = await render(post.entry);
     font-size: var(--step--1);
   }
 
+  .neighbours p {
+    display: flex;
+    margin: 0;
+  }
+
+  .neighbours p + p {
+    margin-top: var(--space-2);
+  }
+
   .which {
-    display: inline-block;
-    min-width: 3.5rem;
+    flex: none;
+    width: 3.75rem;
     color: var(--color-muted);
   }
 </style>
