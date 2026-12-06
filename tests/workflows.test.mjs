@@ -344,3 +344,15 @@ test("the weekly check of external links covers the apex, the blog and the wiki"
   }
   assert.ok(!weekly.includes("--offline"));
 });
+
+test("the wiki's quick count of pages leaves out the template", () => {
+  assert.ok(deployJobs["build-wiki"].includes("find sites/wiki/src/content/pages -maxdepth 1 -type f -name '*.md' ! -name '_*' | wc -l"));
+});
+
+// A post or page is started by copying _template.md, not by a script.
+test("there is no script for starting a post or a page", () => {
+  for (const site of ["blog", "wiki"]) {
+    const scripts = JSON.parse(readFileSync(new URL(`../sites/${site}/package.json`, import.meta.url), "utf8")).scripts;
+    assert.ok(!("post" in scripts) && !("page" in scripts), site);
+  }
+});

@@ -1,6 +1,7 @@
 // The pages folder: which pages there are.
 //
 //   mathematics.md      a page, at /mathematics/
+//   _template.md        not a page: copy it to start one
 //
 // A page's address is its file name, so a title can change without moving it.
 import { existsSync, readdirSync } from "node:fs";
@@ -35,7 +36,8 @@ export function loadPageFiles(dir: string): PageFile[] {
   const pages: PageFile[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const name = entry.name;
-    if (name.startsWith(".")) continue;
+    // Hidden files, and _template.md (what a new page is copied from).
+    if (name.startsWith(".") || name.startsWith("_")) continue;
     if (entry.isDirectory()) problems.push(`${name}: pages are files directly in this folder, not in folders inside it`);
     else if (!name.endsWith(".md")) problems.push(`${name}: must end in .md`);
     else {

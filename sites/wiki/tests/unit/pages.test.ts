@@ -21,8 +21,8 @@ const problems = (files: Record<string, string>, folders: string[] = []): string
 };
 
 describe("loadPageFiles", () => {
-  test("pages in slug order, each with its address; dotfiles are not looked at", () => {
-    expect(loadPageFiles(dir({ "mathematics.md": "", "anki.md": "", "2-things.md": "", ".gitkeep": "", ".DS_Store": "" }))).toEqual([
+  test("pages in slug order, each with its address; dotfiles and _files (the template) are not looked at", () => {
+    expect(loadPageFiles(dir({ "mathematics.md": "", "anki.md": "", "2-things.md": "", ".gitkeep": "", ".DS_Store": "", "_template.md": "" }))).toEqual([
       { slug: "2-things", file: "2-things.md", url: "/2-things/" },
       { slug: "anki", file: "anki.md", url: "/anki/" },
       { slug: "mathematics", file: "mathematics.md", url: "/mathematics/" },
@@ -38,7 +38,6 @@ describe("loadPageFiles", () => {
     ["Maths_History.md", "Maths_History.md: must be named slug.md (a-z, 0-9, -)"],
     ["-anki.md", "-anki.md: must be named slug.md (a-z, 0-9, -)"],
     ["sitemap.xml.md", "sitemap.xml.md: must be named slug.md (a-z, 0-9, -)"],
-    ["_astro.md", "_astro.md: must be named slug.md (a-z, 0-9, -)"],
     ["404.md", "404.md: this name is used by the site"],
     ["notes.markdown", "notes.markdown: must end in .md"],
     ["anki.json", "anki.json: must end in .md"],

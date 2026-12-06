@@ -6,7 +6,8 @@ import { postsDir } from "./lib/posts-dir.ts";
 // Nathan's posts: Markdown files named YYYY-MM-DD-slug.md (see src/lib/posts.ts
 // for the naming rules and the day data that may sit beside each).
 const posts = defineCollection({
-  loader: glob({ pattern: "*.md", base: postsDir() }),
+  // Not _template.md, or any other file whose name starts with _.
+  loader: glob({ pattern: "[^_]*.md", base: postsDir() }),
   schema: z
     .object({
       title: z.string().min(1),

@@ -23,7 +23,7 @@ const problems = (files: Record<string, string>): string[] => {
 describe("loadPostFiles", () => {
   test("posts newest first, each with its URL parts, and its day data when there is some", () => {
     const posts = loadPostFiles(
-      dir({ "2026-12-05-first-day.md": "", "2026-12-05-first-day.json": day("2026-12-05", { focus: 2 }), "2026-12-06-second.md": "", ".gitkeep": "", ".DS_Store": "", "notes.txt": "" }),
+      dir({ "2026-12-05-first-day.md": "", "2026-12-05-first-day.json": day("2026-12-05", { focus: 2 }), "2026-12-06-second.md": "", ".gitkeep": "", ".DS_Store": "", "notes.txt": "", "_template.md": "", "_template.json": "not day data" }),
     );
     expect(posts.map((p) => p.id)).toEqual(["2026-12-06-second", "2026-12-05-first-day"]);
     expect(posts[0]).toMatchObject({ date: "2026-12-06", year: "2026", month: "12", day: "06", slug: "second", url: "/2026/12/06/second/", file: "2026-12-06-second.md" });
