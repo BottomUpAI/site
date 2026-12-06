@@ -51,6 +51,102 @@ test("the notebooks site is built from its fixtures in CI, never from a checkout
   assert.ok(!ci.includes("NOTEBOOKS_DIR"));
 });
 
+// The blog: its tests, screenshots and Lighthouse runs use fixture posts, so
+// they change only with the code. The real posts are built and checked too.
+for (const id of ["static", "browser", "lighthouse"]) {
+  test(`the ${id} job runs for the blog`, () => {
+    assert.match(job(id), /working-directory: sites\/blog/);
+  });
+}
+
+test("the blog's browser tests and Lighthouse run on the fixture posts", () => {
+  for (const id of ["browser", "lighthouse"]) {
+    const text = job(id);
+    const build = text.indexOf("run: npm run build:fixtures");
+    assert.notEqual(build, -1, `${id}: no fixture build`);
+    assert.match(text.slice(build, build + 80), /working-directory: sites\/blog/);
+    assert.ok(!/run: npm run build\n\s+working-directory: sites\/blog/.test(text), `${id}: builds the real posts`);
+  }
+});
+
+test("the static job builds the real posts, verifies them and checks their links, including links to the other sites", () => {
+  const text = job("static");
+  assert.match(text, /run: npm run build\n\s+working-directory: sites\/blog/);
+  assert.match(text, /run: npm run verify\n\s+working-directory: sites\/blog/);
+  assert.match(text, /--offline --root-dir \$\{\{ github\.workspace \}\}\/sites\/blog\/dist sites\/blog\/dist/);
+  const online = text.split("\n").find((line) => line.includes("sites/blog/dist") && !line.includes("--offline"));
+  assert.ok(online, "no online link check for the blog");
+  assert.match(online, /--include '\^https:\/\/\(notebooks\\\.\)\?bottomuplabs\\\.ai\/'/);
+  // lychee's --include only overrides excludes: without excluding everything
+  // else it checks every link, the blog's own not-yet-deployed pages included.
+  assert.match(online, /--exclude '\.\*' --include/);
+});
+
+const deployJobs = (() => {
+  const text = readFileSync(new URL("../.github/workflows/deploy.yaml", import.meta.url), "utf8");
+  const lines = text.split("\n");
+  const jobs = {};
+  let current = null;
+  for (const line of lines.slice(lines.indexOf("jobs:") + 1)) {
+    const header = /^  ([a-z-]+):$/.exec(line);
+    if (header) current = header[1];
+    else if (current) jobs[current] = `${jobs[current] ?? ""}${line}\n`;
+  }
+  return jobs;
+})();
+
+test("the blog deploys in its own two jobs, independent of the apex's", () => {
+  assert.deepEqual(Object.keys(deployJobs), ["build", "deploy", "build-blog", "deploy-blog"]);
+  assert.match(deployJobs["deploy"], /needs: \[build\]/);
+  assert.match(deployJobs["deploy-blog"], /needs: \[build-blog\]/);
+  assert.ok(!/needs:/.test(deployJobs["build"]) && !/needs:/.test(deployJobs["build-blog"]));
+});
+
+test("with no published post the blog jobs do nothing, and say so", () => {
+  const build = deployJobs["build-blog"];
+  assert.match(build, /count-posts\.mjs sites\/blog\/src\/content\/posts/);
+  // Every step between the count and the final tally is conditional on there being a post.
+  const steps = build.split(/\n      - /).slice(1);
+  const from = steps.findIndex((step) => step.includes("id: count")) + 1;
+  const to = steps.findIndex((step) => step.includes("id: built"));
+  assert.ok(to - from >= 3);
+  for (const step of steps.slice(from, to)) assert.match(step, /if: \$\{\{ steps\.count\.outputs\.posts != '0'/, step.split("\n")[0]);
+});
+
+// The count before the build reads front matter by itself and can be wrong
+// (`draft: True`). What decides a deploy is what the build actually produced.
+test("the blog is deployed only if the build produced a post's page", () => {
+  const build = deployJobs["build-blog"];
+  assert.match(build, /posts: \$\{\{ steps\.built\.outputs\.posts \}\}/);
+  const steps = build.split(/\n      - /).slice(1);
+  const built = steps.find((step) => step.includes("id: built"));
+  assert.match(built, /if: \$\{\{ always\(\) \}\}|if: \$\{\{ !cancelled\(\) \}\}/);
+  assert.match(built, /sites\/blog\/dist/);
+  const upload = steps.find((step) => step.includes("upload-artifact"));
+  assert.match(upload, /if: \$\{\{ steps\.built\.outputs\.posts != '0' && steps\.built\.outputs\.posts != '' \}\}/);
+  assert.ok(steps.indexOf(upload) > steps.indexOf(built));
+  // Fail closed: an empty output deploys nothing.
+  assert.match(deployJobs["deploy-blog"], /if: \$\{\{ needs\.build-blog\.outputs\.posts != '0' && needs\.build-blog\.outputs\.posts != '' \}\}/);
+});
+
+test("the blog deploy uses the blog's own role, bucket and address, no environment, and no package code", () => {
+  const text = deployJobs["deploy-blog"];
+  assert.match(text, /role-to-assume: \$\{\{ vars\.BLOG_DEPLOY_ROLE \}\}/);
+  assert.match(text, /SITE_BUCKET: \$\{\{ vars\.BLOG_BUCKET \}\}/);
+  assert.match(text, /SITE_DISTRIBUTION_ID: \$\{\{ vars\.BLOG_DISTRIBUTION_ID \}\}/);
+  assert.match(text, /SITE_URL: https:\/\/blog\.bottomuplabs\.ai\s*$/m);
+  assert.match(text, /VERIFY_PAGES: "\/"/);
+  assert.match(text, /VERIFY_STYLED_PAGE: \//);
+  assert.match(text, /VERIFY_WWW: "false"/);
+  assert.ok(!/environment:/.test(text));
+  assert.ok(!/\bnpm\b|\bnpx\b/.test(text.replace(/#.*$/gm, "")));
+  assert.ok(!/BLOG_/.test(deployJobs["deploy"]) && !/vars\.SITE_/.test(text));
+});
+
+test("the blog's production build is the one with the placeholder gate", () => {
+  assert.match(deployJobs["build-blog"], /run: npm run build:production/);
+});
+
 const deploy = readFileSync(new URL("../.github/workflows/deploy.yaml", import.meta.url), "utf8");
 test("the apex deploy says which site its bucket serves, so another site's build is refused", () => {
   assert.match(deploy, /SITE_URL: https:\/\/bottomuplabs\.ai\s*$/m);
@@ -58,6 +154,8 @@ test("the apex deploy says which site its bucket serves, so another site's build
 
 const baselines = readFileSync(new URL("../.github/workflows/visual-baselines.yaml", import.meta.url), "utf8");
 test("baselines are rendered for one named site at a time", () => {
-  assert.match(baselines, /options:\s*\n\s*- apex\s*\n\s*- notebooks/);
+  assert.match(baselines, /options:\s*\n\s*- apex\s*\n\s*- notebooks\s*\n\s*- blog/);
+  // The blog's screenshots are of its fixture posts.
+  assert.match(baselines, /inputs\.site == 'blog' && 'build:fixtures' \|\| 'build'/);
   assert.ok(baselines.includes("working-directory: sites/${{ inputs.site }}"));
 });

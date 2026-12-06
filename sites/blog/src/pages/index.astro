@@ -1,0 +1,60 @@
+---
+import Text from "@bottomuplabs/ui/Text.astro";
+import Base from "../layouts/Base.astro";
+import { publishedPosts } from "../lib/content.ts";
+
+const posts = await publishedPosts();
+---
+
+<Base title="Blog · Nathan Douglas" description="Blog · Nathan Douglas" path="/">
+  <h1>Blog</h1>
+  {
+    posts.length > 0 && (
+      <ul class="posts">
+        {posts.map((post) => (
+          <li>
+            <time datetime={post.date}>{post.date}</time>
+            <a class="title" href={post.url}>
+              <Text value={post.title} />
+            </a>
+            {post.description !== undefined && (
+              <p>
+                <Text value={post.description} />
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    max-width: var(--measure);
+  }
+
+  li + li {
+    margin-top: var(--space-4);
+  }
+
+  time {
+    display: block;
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .title {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  p {
+    margin: var(--space-1) 0 0;
+  }
+</style>

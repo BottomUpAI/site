@@ -43,6 +43,15 @@ jobs:
         run: npm run verify
         working-directory: sites/notebooks
 
+      # The blog, built from Nathan's real posts (the browser tests and
+      # Lighthouse use its fixture posts instead).
+      - name: Build the blog
+        run: npm run build
+        working-directory: sites/blog
+      - name: Verify the blog
+        run: npm run verify
+        working-directory: sites/blog
+
       - name: Test the repo tools
         run: npm run test:tools
         working-directory: .
@@ -57,6 +66,22 @@ jobs:
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --config sites/notebooks/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/notebooks/dist sites/notebooks/dist
+          fail: true
+
+      - name: Check internal links (blog)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config sites/blog/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
+          fail: true
+
+      # Posts link to notebooks and to the apex: those links, and only those,
+      # are checked against the live sites. (--include overrides --exclude, so
+      # this is "nothing except". The blog's own pages are checked offline
+      # above: a new post is not live yet when its pull request is checked.)
+      - name: Check the blog's links to the other sites
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config sites/blog/lychee.toml --exclude '.*' --include '^https://(notebooks\.)?bottomuplabs\.ai/' --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
           fail: true
 
   browser:
@@ -97,6 +122,16 @@ jobs:
         env:
           HOME: /root
 
+      - name: Build the blog from its fixture posts
+        run: npm run build:fixtures
+        working-directory: sites/blog
+
+      - name: Browser tests (blog)
+        run: npx playwright test
+        working-directory: sites/blog
+        env:
+          HOME: /root
+
       - name: Upload test results
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -107,6 +142,8 @@ jobs:
             sites/apex/playwright-report/
             sites/notebooks/test-results/
             sites/notebooks/playwright-report/
+            sites/blog/test-results/
+            sites/blog/playwright-report/
 
   lighthouse:
     name: "Lighthouse"
@@ -134,6 +171,13 @@ jobs:
       - name: Lighthouse (notebooks site)
         run: npx lhci autorun
         working-directory: sites/notebooks
+
+      - name: Build the blog from its fixture posts
+        run: npm run build:fixtures
+        working-directory: sites/blog
+      - name: Lighthouse (blog)
+        run: npx lhci autorun
+        working-directory: sites/blog
 
   # Deploys only from main, and only once every check above has passed.
   deploy:
