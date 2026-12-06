@@ -10,7 +10,8 @@
 // For every link in a site's pages that names one of the given hosts (its own
 // included; http or https), the page must be in that host's build (as
 // CloudFront would resolve it: /x and /x/ are x/index.html), and a #fragment
-// must be an id on that page. Relative links, and links to hosts not given,
+// must be an id (or an <a name>) on that page; a text fragment (:~:text=…) is
+// left to the browser. Relative links, and links to hosts not given,
 // are other checks' business.
 //
 // Exit 0 with "ok N cross-site links"; 1 with a line per broken link; 2 if
@@ -76,7 +77,9 @@ function served(dir, pathname) {
   } catch {
     return undefined;
   }
-  if (path.includes("\0")) return undefined;
+  // Nothing outside the build: the address was already resolved, so a ".."
+  // left here was spelt with escapes (..%2F), which no site serves as a way up.
+  if (path.includes("\0") || path.split(/[\\/]/).includes("..")) return undefined;
   if (path.endsWith("/")) return isFile(join(dir, path, "index.html")) ? join(dir, path, "index.html") : undefined;
   if (isFile(join(dir, path))) return join(dir, path);
   return isFile(join(dir, path, "index.html")) ? join(dir, path, "index.html") : undefined;
@@ -84,7 +87,11 @@ function served(dir, pathname) {
 
 const ids = new Map();
 function idsOf(file) {
-  if (!ids.has(file)) ids.set(file, file.endsWith(".html") ? new Set(attributes(readFileSync(file, "utf8"), "id")) : new Set());
+  if (!ids.has(file)) {
+    const html = file.endsWith(".html") ? readFileSync(file, "utf8") : "";
+    // An id on anything, or the older <a name>.
+    ids.set(file, new Set([...attributes(html, "id"), ...attributes(html, "name", "a")]));
+  }
   return ids.get(file);
 }
 
@@ -106,7 +113,9 @@ for (const [host, dir] of sites) {
       checked += 1;
       const shown = `${href.startsWith("//") ? "" : `${url.protocol}`}//${url.hostname}${url.pathname}${url.hash}`;
       const page = served(target, url.pathname);
-      let fragment = url.hash.slice(1);
+      // A text fragment (#:~:text=…, or #heading:~:text=…) is a directive to
+      // the browser, not part of the place linked to.
+      let fragment = url.hash.slice(1).split(":~:")[0];
       try {
         fragment = decodeURIComponent(fragment);
       } catch {

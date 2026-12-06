@@ -12,20 +12,36 @@ export const NO_REVISION = "[no-revision]";
 export type Revisions = (file: string) => string | undefined;
 
 /**
- * A `Revisions` for a pages folder inside a checkout. The date is the
- * author's, in the author's own zone, as git recorded it: not this machine's.
+ * A `Revisions` for a pages folder inside a checkout. The date is the day a
+ * change was committed to the branch that is checked out, in the zone git
+ * recorded for it (not this machine's):
+ * - the committer's date, since a rebased or amended commit keeps the date it
+ *   was first written as its author's;
+ * - along first parents only, so a branch merged with a merge commit revises
+ *   its pages on the day of the merge.
+ * A merge commit's subject is not the author's to write ("Merge pull request
+ * #7 from …"), so for one the marker counts anywhere in its message: GitHub
+ * puts the pull request's title in the body.
  * Knows nothing outside a checkout, or about a file with no revising commit.
  * A shallow clone would give wrong dates: see isShallow.
  */
 export function gitRevisions(dir: string): Revisions {
   return (file) => {
-    // Every commit that touched the file, newest first, each with its subject.
+    // Every commit on the branch that changed the file, newest first: its
+    // date, its parents, its subject and its body.
     // (Not git's own --grep: filtering there hides renames from --follow.)
-    const log = spawnSync("git", ["log", "--follow", "--format=%as%x00%s", "--", file], { cwd: dir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+    const log = spawnSync("git", ["log", "--follow", "--first-parent", "--format=%x01%cs%x00%P%x00%s%x00%b", "--", file], {
+      cwd: dir,
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+    });
     if (log.status !== 0) return undefined;
-    for (const line of log.stdout.split("\n")) {
-      const [date, subject] = line.split("\0");
-      if (date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(date) && !(subject ?? "").includes(NO_REVISION)) return date;
+    for (const record of log.stdout.split("\x01")) {
+      const [date, parents, subject, body] = record.split("\0");
+      if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+      const merge = (parents ?? "").trim().includes(" ");
+      const marked = (subject ?? "").includes(NO_REVISION) || (merge && (body ?? "").includes(NO_REVISION));
+      if (!marked) return date;
     }
     return undefined;
   };

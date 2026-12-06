@@ -9,14 +9,21 @@ permissions:
 
 jobs:
   links:
-    name: "External links"
+    name: "External links (${{ matrix.site }})"
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: sites/apex
+    strategy:
+      # One site's dead link must not hide another's.
+      fail-fast: false
+      matrix:
+        # Every site whose words are in this repo. (The notebooks site is
+        # built from fixtures here; its real pages are another repo's.)
+        site: [apex, blog, wiki]
     steps:
+      # Full history: a wiki page's last-revised date is read from its commits.
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -25,10 +32,12 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build
+      - name: Build the site
+        run: npm run build
+        working-directory: sites/${{ matrix.site }}
 
       - name: Check external links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config sites/apex/lychee.toml --root-dir ${{ github.workspace }}/sites/apex/dist --exclude "^file://" sites/apex/dist
+          args: --config sites/${{ matrix.site }}/lychee.toml --root-dir ${{ github.workspace }}/sites/${{ matrix.site }}/dist --exclude "^file://" sites/${{ matrix.site }}/dist
           fail: true
