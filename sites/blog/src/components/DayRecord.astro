@@ -1,0 +1,124 @@
+---
+// A day's record, shown as data: figures and lists, set apart from the post's
+// prose. Everything here comes from the JSON file beside the post; none of it
+// is Nathan's writing, and the template adds no sentences of its own.
+import { type Day, groupByKind } from "../lib/day.ts";
+
+interface Props {
+  day: Day;
+}
+
+const { day } = Astro.props;
+const figures = [
+  { label: "Focus", value: day.focus },
+  { label: "Energy", value: day.energy },
+].filter((figure): figure is { label: string; value: number } => typeof figure.value === "number");
+const groups = groupByKind(day.items);
+---
+
+<aside class="day-record" aria-labelledby="day-record">
+  <h2 id="day-record">Day record</h2>
+  {
+    figures.length > 0 && (
+      <dl class="figures">
+        {figures.map((figure) => (
+          <div>
+            <dt>{figure.label}</dt>
+            <dd>{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  {
+    groups.map((group) => (
+      <section>
+        <h3>{group.kind}</h3>
+        <ul>
+          {group.items.map((item) => (
+            <li>
+              {item.href === undefined ? <span class="title">{item.title}</span> : <a class="title" href={item.href}>{item.title}</a>}
+              {item.detail !== undefined && <span class="detail">{item.detail}</span>}
+              {item.done !== undefined && <span class="done">{item.done ? "Done" : "Not done"}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</aside>
+
+<style>
+  .day-record {
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .figures {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0 0 var(--space-4);
+  }
+
+  dt {
+    color: var(--color-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--step-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  section + section {
+    margin-top: var(--space-4);
+  }
+
+  h3 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .title {
+    flex: 1 1 14rem;
+    overflow-wrap: anywhere;
+  }
+
+  .detail,
+  .done {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

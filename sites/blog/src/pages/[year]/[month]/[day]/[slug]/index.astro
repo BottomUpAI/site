@@ -1,0 +1,85 @@
+---
+import { render } from "astro:content";
+import Text from "@bottomuplabs/ui/Text.astro";
+import DayRecord from "../../../../../components/DayRecord.astro";
+import Base from "../../../../../layouts/Base.astro";
+import { type Post, publishedPosts } from "../../../../../lib/content.ts";
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post, index) => ({
+    params: { year: post.year, month: post.month, day: post.day, slug: post.slug },
+    // Newest first, so the newer post is the one before.
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer: Post | undefined;
+  older: Post | undefined;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post.entry);
+---
+
+<Base title={`${post.title} · Nathan Douglas`} description={post.description ?? post.title} path={post.url}>
+  <article>
+    <header>
+      <time datetime={post.date}>{post.date}</time>
+      <h1><Text value={post.title} /></h1>
+    </header>
+    <div class="prose"><Content /></div>
+    {post.data !== undefined && <DayRecord day={post.data} />}
+  </article>
+  {
+    (newer !== undefined || older !== undefined) && (
+      <nav class="neighbours" aria-label="Posts">
+        {newer !== undefined && (
+          <a href={newer.url}>
+            <span class="which">Newer</span> <Text value={newer.title} />
+          </a>
+        )}
+        {older !== undefined && (
+          <a href={older.url}>
+            <span class="which">Older</span> <Text value={older.title} />
+          </a>
+        )}
+      </nav>
+    )
+  }
+</Base>
+
+<style>
+  header time {
+    display: block;
+    margin-bottom: var(--space-2);
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose {
+    margin-top: var(--space-5);
+  }
+
+  .neighbours {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  .which {
+    display: inline-block;
+    min-width: 3.5rem;
+    color: var(--color-muted);
+  }
+</style>
