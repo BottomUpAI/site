@@ -63,6 +63,9 @@ code does, not with each post.
 themselves live in [BottomUpAI/notebooks](https://github.com/BottomUpAI/notebooks),
 and a push there publishes: that repo's workflow checks out this one, builds
 with `NOTEBOOKS_DIR` pointing at its own checkout, and deploys.
+A merge here publishes too: this repo's deploy workflow builds the notebooks
+site from that repo's `main` and deploys it, so a change to the code is live
+without waiting for the next notebook.
 
 In that repo, a top-level folder with an `index.yaml` is a subject, and a
 notebook listed there as `in-progress` or `complete` gets a page at
