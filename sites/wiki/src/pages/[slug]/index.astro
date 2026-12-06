@@ -1,0 +1,92 @@
+---
+import { render } from "astro:content";
+import Text from "@bottomuplabs/ui/Text.astro";
+import Base from "../../layouts/Base.astro";
+import { type Page, publishedPages } from "../../lib/content.ts";
+
+export async function getStaticPaths() {
+  return (await publishedPages()).map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: Page;
+}
+
+/** How many sections a page needs before it lists them. */
+const CONTENTS_FROM = 3;
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page.entry);
+const sections = headings.filter((heading) => heading.depth === 2);
+---
+
+<Base title={`${page.title} · Nathan Douglas`} description={page.description ?? page.title} path={page.url}>
+  <article>
+    <header>
+      <h1><Text value={page.title} /></h1>
+      <p class="revised">
+        <span class="label">Last revised</span>
+        <time datetime={page.revised}>{page.revised}</time> · <a href={page.history}>History</a>
+      </p>
+    </header>
+    {
+      sections.length >= CONTENTS_FROM && (
+        <nav class="contents" aria-label="Contents">
+          <p class="label">Contents</p>
+          <ol>
+            {sections.map((section) => (
+              <li>
+                <a href={`#${section.slug}`}>
+                  <Text value={section.text} />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+
+<style>
+  .revised,
+  .contents {
+    max-width: var(--measure);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  .revised {
+    margin: var(--space-2) 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label {
+    color: var(--color-muted);
+  }
+
+  .contents {
+    margin-top: var(--space-5);
+    padding: var(--space-3) 0;
+    border-block: 1px solid var(--color-rule);
+  }
+
+  .contents p {
+    margin: 0 0 var(--space-2);
+  }
+
+  .contents ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .contents li + li {
+    margin-top: var(--space-1);
+  }
+
+  .prose {
+    margin-top: var(--space-5);
+  }
+</style>

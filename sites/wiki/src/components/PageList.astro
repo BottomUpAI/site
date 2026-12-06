@@ -1,0 +1,69 @@
+---
+// A list of pages: each with its title, when it was last revised, and its
+// description if it has one.
+import Text from "@bottomuplabs/ui/Text.astro";
+import type { Page } from "../lib/content.ts";
+
+interface Props {
+  pages: Page[];
+  /** Which list this is: "all" or "recent". */
+  name: string;
+}
+
+const { pages, name } = Astro.props;
+---
+
+<ul class:list={["pages", name]}>
+  {
+    pages.map((page) => (
+      <li>
+        <a class="title" href={page.url}>
+          <Text value={page.title} />
+        </a>
+        <time datetime={page.revised}>{page.revised}</time>
+        {page.description !== undefined && (
+          <p>
+            <Text value={page.description} />
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: var(--measure);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: var(--space-4);
+  }
+
+  li + li {
+    margin-top: var(--space-3);
+  }
+
+  .title {
+    font-weight: 600;
+  }
+
+  time {
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    flex-basis: 100%;
+    margin: var(--space-1) 0 0;
+  }
+</style>
