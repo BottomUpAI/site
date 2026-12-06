@@ -8,20 +8,20 @@ import { gitRevisions, historyUrl, isCheckout, isShallow } from "../../src/lib/r
 /** A scratch repository; commits are made at a stated time, with a stated offset. */
 function repo() {
   const root = mkdtempSync(join(tmpdir(), "revised-"));
-  const git = (args: string[], when?: string, input = "") =>
+  const git = (args: string[], when?: string, input = "", authored?: string) =>
     execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], {
       cwd: root,
       encoding: "utf8",
       input,
       stdio: ["pipe", "pipe", "pipe"],
-      env: { ...process.env, ...(when === undefined ? {} : { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when }) },
+      env: { ...process.env, ...(when === undefined ? {} : { GIT_AUTHOR_DATE: authored ?? when, GIT_COMMITTER_DATE: when }) },
     });
   git(["init", "-q", "-b", "main"]);
-  const commit = (files: Record<string, string>, when: string, message = "change") => {
+  const commit = (files: Record<string, string>, when: string, message = "change", authored?: string) => {
     for (const [name, content] of Object.entries(files)) writeFileSync(join(root, name), content);
     git(["add", "-A"]);
     // The message on standard input: one too long to be an argument must still work.
-    git(["commit", "-q", "-F", "-"], when, message);
+    git(["commit", "-q", "-F", "-"], when, message, authored);
   };
   return { root, git, commit };
 }
@@ -56,6 +56,52 @@ describe("gitRevisions", () => {
     commit({ "a.md": "0" }, "2026-02-03T12:00:00+00:00");
     for (let n = 1; n <= 3; n++) commit({ "a.md": String(n) }, `2026-03-0${n}T12:00:00+00:00`, `Reformat [no-revision]\n\n${"x".repeat(600_000)}`);
     expect(gitRevisions(root)("a.md")).toBe("2026-02-03");
+  });
+
+  test("the date is when the change was committed here, not when it was first written", () => {
+    // A rebased or amended commit keeps the date it was first written.
+    const { root, commit } = repo();
+    commit({ "a.md": "1" }, "2026-02-03T12:00:00+00:00");
+    commit({ "a.md": "2" }, "2026-03-04T12:00:00+00:00", "change", "2026-02-20T12:00:00+00:00");
+    expect(gitRevisions(root)("a.md")).toBe("2026-03-04");
+  });
+
+  test("a branch merged with a merge commit revises the page on the day of the merge", () => {
+    const { root, git, commit } = repo();
+    commit({ "a.md": "1", "b.md": "1" }, "2026-02-03T12:00:00+00:00");
+    git(["checkout", "-q", "-b", "work"]);
+    commit({ "a.md": "2" }, "2026-02-10T12:00:00+00:00");
+    git(["checkout", "-q", "main"]);
+    commit({ "b.md": "2" }, "2026-02-11T12:00:00+00:00");
+    git(["merge", "-q", "--no-ff", "-m", "Merge pull request #7 from x/work", "-m", "Revise a", "work"], "2026-03-04T12:00:00+00:00");
+    const revised = gitRevisions(root);
+    expect(revised("a.md")).toBe("2026-03-04");
+    expect(revised("b.md")).toBe("2026-02-11");
+  });
+
+  test("a merge commit's subject is GitHub's, so its marker is the pull request's title, in its body", () => {
+    const { root, git, commit } = repo();
+    commit({ "a.md": "1", "b.md": "1" }, "2026-02-03T12:00:00+00:00");
+    git(["checkout", "-q", "-b", "work"]);
+    commit({ "a.md": "2" }, "2026-02-10T12:00:00+00:00");
+    git(["checkout", "-q", "main"]);
+    commit({ "b.md": "2" }, "2026-02-11T12:00:00+00:00");
+    git(["merge", "-q", "--no-ff", "-m", "Merge pull request #7 from x/work", "-m", "Reformat every page [no-revision]", "work"], "2026-03-04T12:00:00+00:00");
+    expect(gitRevisions(root)("a.md")).toBe("2026-02-03");
+  });
+
+  test("a page renamed on a merged branch keeps its history", () => {
+    const { root, git, commit } = repo();
+    const body = "a page long enough for git to see the rename as a rename\n".repeat(5);
+    commit({ "old.md": body, "b.md": "1" }, "2026-02-03T12:00:00+00:00");
+    git(["checkout", "-q", "-b", "work"]);
+    renameSync(join(root, "old.md"), join(root, "new.md"));
+    git(["add", "-A"]);
+    git(["commit", "-q", "-m", "rename"], "2026-02-10T12:00:00+00:00");
+    git(["checkout", "-q", "main"]);
+    commit({ "b.md": "2" }, "2026-02-11T12:00:00+00:00");
+    git(["merge", "-q", "--no-ff", "-m", "Merge pull request #8 from x/work", "-m", "Rename old [no-revision]", "work"], "2026-03-04T12:00:00+00:00");
+    expect(gitRevisions(root)("new.md")).toBe("2026-02-03");
   });
 
   test("a commit that touches only other files does not move it", () => {

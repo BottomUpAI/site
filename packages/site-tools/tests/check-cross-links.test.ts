@@ -153,3 +153,40 @@ test("usage, a build that is not there, and a single site are errors of their ow
   expect(missing.status).toBe(2);
   expect(missing.err).toContain("no-such-dist: no such folder (build that site first)");
 });
+
+test("a text fragment is the browser's business; what comes before it is still a heading", () => {
+  const wiki = dist(WIKI);
+  const blog = dist({
+    "index.html": [
+      a("https://wiki.bottomuplabs.ai/anki/#:~:text=spaced%20repetition"),
+      a("https://wiki.bottomuplabs.ai/anki/#why:~:text=spaced"),
+      a("https://wiki.bottomuplabs.ai/anki/#gone:~:text=spaced"),
+    ].join("\n"),
+  });
+  expect(check(`blog.bottomuplabs.ai=${blog}`, `wiki.bottomuplabs.ai=${wiki}`)).toEqual({
+    status: 1,
+    out: "",
+    err: "blog.bottomuplabs.ai: index.html: https://wiki.bottomuplabs.ai/anki/#gone:~:text=spaced: no such heading\n1 broken cross-site link",
+  });
+});
+
+test("an anchor's name is a place to link to, as an id is", () => {
+  const wiki = dist({ ...WIKI, "old/index.html": '<h1>Old</h1><a name="top"></a><p name="not-an-anchor">x</p>' });
+  const blog = dist({ "index.html": [a("https://wiki.bottomuplabs.ai/old/#top"), a("https://wiki.bottomuplabs.ai/old/#not-an-anchor")].join("\n") });
+  expect(check(`blog.bottomuplabs.ai=${blog}`, `wiki.bottomuplabs.ai=${wiki}`)).toEqual({
+    status: 1,
+    out: "",
+    err: "blog.bottomuplabs.ai: index.html: https://wiki.bottomuplabs.ai/old/#not-an-anchor: no such heading\n1 broken cross-site link",
+  });
+});
+
+test("a path cannot leave the build by spelling its slashes or dots as escapes", () => {
+  const root = dist({ "wiki/index.html": "<h1>Wiki</h1>", "secret/index.html": "<h1>Not the wiki's</h1>", "blog/index.html": [
+    a("https://wiki.bottomuplabs.ai/..%2Fsecret/"),
+    a("https://wiki.bottomuplabs.ai/%2e%2e%2fsecret/index.html"),
+    a("https://wiki.bottomuplabs.ai/x/..%2F..%2Fsecret/"),
+  ].join("\n") });
+  const run = check(`blog.bottomuplabs.ai=${join(root, "blog")}`, `wiki.bottomuplabs.ai=${join(root, "wiki")}`);
+  expect(run.status).toBe(1);
+  expect(run.err.split("\n").filter((line) => line.endsWith(": no such page"))).toHaveLength(3);
+});

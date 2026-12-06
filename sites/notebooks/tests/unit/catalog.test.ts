@@ -17,7 +17,8 @@ function tree(files: Record<string, string>): string {
 }
 
 const noDates: Dates = () => ({});
-const TODAY = new Date().toISOString().slice(0, 10);
+/** Today, as the catalog reckons it. (Read before and after: a run may cross midnight.) */
+const today = () => new Date().toISOString().slice(0, 10);
 
 /** The problems loading a tree reports. */
 function problems(files: Record<string, string>): string[] {
@@ -132,8 +133,11 @@ describe("a valid tree", () => {
   });
 
   test("with no dates known, started and updated are today", () => {
+    const before = today();
     const fresh = loadCatalog(tree({ "nes/index.yaml": index("  00-a:\n    status: in-progress"), "nes/00-a.ipynb": NOTEBOOK }), noDates);
-    expect(fresh.subjects[0]!.notebooks[0]).toMatchObject({ started: TODAY, updated: TODAY });
+    const entry = fresh.subjects[0]!.notebooks[0]!;
+    expect([before, today()]).toContain(entry.started);
+    expect(entry.updated).toBe(entry.started);
   });
 });
 

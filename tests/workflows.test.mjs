@@ -71,7 +71,9 @@ test("the blog's browser tests and Lighthouse run on the fixture posts", () => {
 
 test("the static job builds the real posts, verifies them and checks their links, including links to the other sites", () => {
   const text = job("static");
-  assert.match(text, /run: npm run build\n\s+working-directory: sites\/blog/);
+  // With the placeholder gate: a [[WRITE: …]] marker left in a post fails the
+  // pull request, not only the deploy after it is merged.
+  assert.match(text, /run: npm run build:production\n\s+working-directory: sites\/blog/);
   assert.match(text, /run: npm run verify\n\s+working-directory: sites\/blog/);
   assert.match(text, /--offline --root-dir \$\{\{ github\.workspace \}\}\/sites\/blog\/dist sites\/blog\/dist/);
   const online = text.split("\n").find((line) => line.includes("sites/blog/dist") && line.includes("lychee.toml") && !line.includes("--offline"));
@@ -103,7 +105,7 @@ test("the static job builds the real pages with the repository's history, verifi
   const text = job("static");
   // A page's last-revised date is read from git: a shallow clone would lie.
   assert.match(text, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n\s+fetch-depth: 0/);
-  assert.match(text, /run: npm run build\n\s+working-directory: sites\/wiki/);
+  assert.match(text, /run: npm run build:production\n\s+working-directory: sites\/wiki/);
   assert.match(text, /run: npm run verify\n\s+working-directory: sites\/wiki/);
   assert.match(text, /--offline --root-dir \$\{\{ github\.workspace \}\}\/sites\/wiki\/dist sites\/wiki\/dist/);
   const online = text.split("\n").find((line) => line.includes("sites/wiki/dist") && line.includes("lychee.toml") && !line.includes("--offline"));
@@ -128,7 +130,7 @@ test("links between the apex, the blog and the wiki are checked against this com
   const cross = text.indexOf("run: node packages/site-tools/check-cross-links.mjs bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist");
   assert.notEqual(cross, -1, "no cross-site link check");
   assert.match(text.slice(cross, cross + 220), /working-directory: \.\s*$/m);
-  for (const build of [/- run: npm run build\n/, /run: npm run build\n\s+working-directory: sites\/blog/, /run: npm run build\n\s+working-directory: sites\/wiki/]) {
+  for (const build of [/- run: npm run build\n/, /run: npm run build:production\n\s+working-directory: sites\/blog/, /run: npm run build:production\n\s+working-directory: sites\/wiki/]) {
     const at = text.search(build);
     assert.ok(at !== -1 && at < cross, `${build} must come before the cross-site check`);
   }
@@ -287,4 +289,30 @@ test("baselines are rendered for one named site at a time", () => {
   // The blog's and the wiki's screenshots are of their fixtures, not Nathan's writing.
   assert.match(baselines, /run: npm run \$\{\{ \(inputs\.site == 'blog' \|\| inputs\.site == 'wiki'\) && 'build:fixtures' \|\| 'build' \}\}/);
   assert.ok(baselines.includes("working-directory: sites/${{ inputs.site }}"));
+});
+
+// External links rot without any change here, so they are checked on a
+// schedule: for every site whose words are in this repo.
+test("the weekly check of external links covers the apex, the blog and the wiki", () => {
+  const weekly = readFileSync(new URL("../.github/workflows/links-external.yaml", import.meta.url), "utf8");
+  assert.match(weekly, /site: \[apex, blog, wiki\]/);
+  // One site's dead link must not hide another's.
+  assert.match(weekly, /fail-fast: false/);
+  // The wiki's build reads its dates from the repository's history.
+  assert.match(weekly, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n\s+fetch-depth: 0/);
+  assert.match(weekly, /run: npm run build\n\s+working-directory: sites\/\$\{\{ matrix\.site \}\}/);
+  const args = weekly.split("\n").find((line) => line.trim().startsWith("args:"));
+  assert.ok(args.includes("--config sites/${{ matrix.site }}/lychee.toml --root-dir ${{ github.workspace }}/sites/${{ matrix.site }}/dist"));
+  assert.ok(args.endsWith(" sites/${{ matrix.site }}/dist"));
+  // Links to the sites built here are checked against each commit's builds
+  // (check-cross-links), and a site that is not live yet must not fail this.
+  const own = /--exclude '([^']+)'/.exec(args)?.[1];
+  assert.ok(own, "the sites built here are not excluded");
+  for (const url of ["https://bottomuplabs.ai/", "https://bottomuplabs.ai", "https://blog.bottomuplabs.ai/2026/", "https://wiki.bottomuplabs.ai/404.html"]) {
+    assert.match(url, new RegExp(own), url);
+  }
+  for (const url of ["https://notebooks.bottomuplabs.ai/", "https://bottomuplabs.ai.example/", "https://example.com/?u=https://bottomuplabs.ai/"]) {
+    assert.doesNotMatch(url, new RegExp(own), url);
+  }
+  assert.ok(!weekly.includes("--offline"));
 });

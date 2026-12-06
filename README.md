@@ -41,9 +41,10 @@ npm run post -- first-day        # creates today's post, with [[WRITE: …]] pla
 npm run dev                      # write it; drafts and placeholders are visible here
 ```
 
-Publishing is a pull request like any other. The deploy fails while a
-`[[WRITE: …]]` marker remains anywhere in a post, and does nothing at all while
-there is no published post.
+Publishing is a pull request like any other. Its checks fail while a
+`[[WRITE: …]]` marker remains anywhere in a published post (a draft may keep
+its markers), and the deploy does nothing at all while there is no published
+post.
 
 **Day data.** A post may have a JSON file beside it with the same name
 (`2026-12-05-first-day.json`), written by the boot-camp tooling, never by hand.
@@ -62,8 +63,8 @@ code does, not with each post.
 `sites/wiki/src/content/pages/` named `<slug>.md`; its address is `/<slug>/`,
 so a title can change without moving the page. Front matter: `title`, and
 optionally `description` and `draft: true`. There is no date: each page shows
-"Last revised", the date of the last commit that changed its file, and
-"History", a link to that file's commits on GitHub.
+"Last revised", the day the last change to its file was merged into `main`,
+and "History", a link to that file's commits on GitHub.
 
 ```sh
 cd sites/wiki
@@ -76,10 +77,14 @@ npm run dev                      # write it; drafts and placeholders are visible
 - **A change to a page that does not revise it** (a reformat, a mechanical
   rename) is a pull request of its own with `[no-revision]` in its title, and
   moves no date. Only a commit's subject line counts, which for a squashed
-  pull request is its title.
+  pull request is its title. (For a pull request merged with a merge commit,
+  the title is in the commit's body, and counts there.)
 - **Builds of the real pages need the repo's full history.** In CI the build
   fails in a shallow clone (`fetch-depth: 0` fixes it), or for a page that no
   commit revises, instead of guessing a date.
+- **Links out of these sites** (the apex's, the blog's and the wiki's) are
+  checked every Monday by `links-external.yaml`, since they break without
+  any change here.
 - **Links** between pages are ordinary Markdown links (`[text](/mathematics/#school)`).
   Links between the wiki, the blog and the apex are checked against what the
   same commit builds, so renaming a page or heading that a post links to fails
@@ -87,9 +92,10 @@ npm run dev                      # write it; drafts and placeholders are visible
 - A page with three or more `##` sections lists them under "Contents"; the
   front page adds "Recently revised" once there are more than ten pages.
 
-Publishing is a pull request like any other. The deploy fails while a
-`[[WRITE: …]]` marker remains anywhere in a page, and does nothing at all while
-there is no published page. Tests, screenshots and Lighthouse run on the
+Publishing is a pull request like any other. Its checks fail while a
+`[[WRITE: …]]` marker remains anywhere in a published page (a draft may keep
+its markers), and the deploy does nothing at all while there is no published
+page. Tests, screenshots and Lighthouse run on the
 fixture pages in `tests/fixtures/pages/` (`npm run build:fixtures`), whose
 dates are stated in `tests/fixtures/revisions.json`.
 

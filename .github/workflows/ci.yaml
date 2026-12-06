@@ -47,18 +47,20 @@ jobs:
         working-directory: sites/notebooks
 
       # The blog, built from Nathan's real posts (the browser tests and
-      # Lighthouse use its fixture posts instead).
+      # Lighthouse use its fixture posts instead). The production build: a
+      # [[WRITE: …]] marker left in a post fails here, before it is merged.
       - name: Build the blog
-        run: npm run build
+        run: npm run build:production
         working-directory: sites/blog
       - name: Verify the blog
         run: npm run verify
         working-directory: sites/blog
 
       # The wiki, built from Nathan's real pages (the browser tests and
-      # Lighthouse use its fixture pages instead).
+      # Lighthouse use its fixture pages instead). The production build, as
+      # the blog's.
       - name: Build the wiki
-        run: npm run build
+        run: npm run build:production
         working-directory: sites/wiki
       - name: Verify the wiki
         run: npm run verify

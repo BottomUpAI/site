@@ -10,7 +10,8 @@ const site = fileURLToPath(new URL("../..", import.meta.url));
 const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../fixtures/pages", import.meta.url));
 const REVISIONS = fileURLToPath(new URL("../fixtures/revisions.json", import.meta.url));
-const TODAY = new Date().toISOString().slice(0, 10);
+/** Today, as the build reckons it. (Read before and after: a run may cross midnight.) */
+const today = () => new Date().toISOString().slice(0, 10);
 
 function build(pages: string, env: Record<string, string> = {}) {
   const out = mkdtempSync(join(tmpdir(), "wiki-site-"));
@@ -163,12 +164,15 @@ describe("other builds", () => {
   const md = (title: string, more = "") => `---\ntitle: ${title}\n${more}---\n\nBody.\n`;
 
   test("with ten pages or fewer there is no Recently revised; a page git knows nothing of is revised today", () => {
+    const before = today();
     const built = build(scratch({ "b.md": md("Bee"), "a.md": md("Ay"), "c.md": md("Sea") }));
+    const after = today();
     expect(built.status, built.log).toBe(0);
     const index = mainOf(readFileSync(join(built.out, "index.html"), "utf8"));
     expect(index).not.toContain("Recently revised");
     expect(links(index)).toEqual([["/a/", "Ay"], ["/b/", "Bee"], ["/c/", "Sea"]]);
-    expect(text(mainOf(readFileSync(join(built.out, "a/index.html"), "utf8")))).toContain(`Last revised ${TODAY} · History`);
+    const page = text(mainOf(readFileSync(join(built.out, "a/index.html"), "utf8")));
+    expect([before, after].some((day) => page.includes(`Last revised ${day} · History`)), page).toBe(true);
   }, 180_000);
 
   test("dates come from the repository the pages are in", () => {
