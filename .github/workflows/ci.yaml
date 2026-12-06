@@ -74,11 +74,14 @@ jobs:
           args: --config sites/blog/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
           fail: true
 
-      # Posts link to notebooks and to the apex: those links are checked against the live sites.
+      # Posts link to notebooks and to the apex: those links, and only those,
+      # are checked against the live sites. (--include overrides --exclude, so
+      # this is "nothing except". The blog's own pages are checked offline
+      # above: a new post is not live yet when its pull request is checked.)
       - name: Check the blog's links to the other sites
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config sites/blog/lychee.toml --include '^https://(notebooks\.)?bottomuplabs\.ai/' --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
+          args: --config sites/blog/lychee.toml --exclude '.*' --include '^https://(notebooks\.)?bottomuplabs\.ai/' --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
           fail: true
 
   browser:
