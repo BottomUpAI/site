@@ -166,24 +166,52 @@ test("with no published post the blog jobs do nothing, and say so", () => {
   const from = steps.findIndex((step) => step.includes("id: count")) + 1;
   const to = steps.findIndex((step) => step.includes("id: built"));
   assert.ok(to - from >= 3);
-  for (const step of steps.slice(from, to)) assert.match(step, /if: \$\{\{ steps\.count\.outputs\.posts != '0'/, step.split("\n")[0]);
+  for (const step of steps.slice(from, to)) {
+    assert.ok(step.includes("if: ${{ (steps.count.outputs.posts != '0' || steps.live.outputs.live == 'true')"), step.split("\n")[0]);
+  }
 });
 
 // The count before the build reads front matter by itself and can be wrong
 // (`draft: True`). What decides a deploy is what the build actually produced.
 test("the blog is deployed only if the build produced a post's page", () => {
   const build = deployJobs["build-blog"];
-  assert.match(build, /posts: \$\{\{ steps\.built\.outputs\.posts \}\}/);
   const steps = build.split(/\n      - /).slice(1);
   const built = steps.find((step) => step.includes("id: built"));
   assert.match(built, /if: \$\{\{ always\(\) \}\}|if: \$\{\{ !cancelled\(\) \}\}/);
   assert.match(built, /sites\/blog\/dist/);
   const upload = steps.find((step) => step.includes("upload-artifact"));
-  assert.match(upload, /if: \$\{\{ steps\.built\.outputs\.posts != '0' && steps\.built\.outputs\.posts != '' \}\}/);
+  assert.ok(upload.includes("if: ${{ steps.built.outputs.deploy == 'true' }}"));
   assert.ok(steps.indexOf(upload) > steps.indexOf(built));
-  // Fail closed: an empty output deploys nothing.
-  assert.match(deployJobs["deploy-blog"], /if: \$\{\{ needs\.build-blog\.outputs\.posts != '0' && needs\.build-blog\.outputs\.posts != '' \}\}/);
+  // Fail closed: only the word "true" deploys.
+  assert.ok(build.includes("deploy: ${{ steps.built.outputs.deploy }}"));
+  assert.ok(deployJobs["deploy-blog"].includes("if: ${{ needs.build-blog.outputs.deploy == 'true' }}"));
 });
+
+// Once a site is live, unpublishing its last post or page must take that page
+// down: so a live site is built and deployed whatever it holds. Before its
+// first post it is not live, and nothing is deployed.
+for (const [id, host, things, dist] of [
+  ["blog", "blog.bottomuplabs.ai", "posts", "sites/blog/dist"],
+  ["wiki", "wiki.bottomuplabs.ai", "pages", "sites/wiki/dist"],
+]) {
+  test(`a live ${id} is deployed even with nothing published; one that is not live is not`, () => {
+    const build = deployJobs[`build-${id}`];
+    const steps = build.split(/\n      - /).slice(1);
+    const live = steps.find((step) => step.includes("id: live"));
+    assert.ok(live, "no step asks whether the site is live");
+    assert.ok(live.includes(`echo "live=$(packages/site-tools/is-live.sh https://${host}/)" >>"$GITHUB_OUTPUT"`));
+    assert.ok(steps.indexOf(live) < steps.findIndex((step) => step.includes("npm ci")));
+    const built = steps.find((step) => step.includes("id: built"));
+    assert.ok(built.includes("LIVE: ${{ steps.live.outputs.live }}"));
+    // Something published; or live, and the build is there to replace it.
+    assert.ok(built.includes(`if [[ $${things} != 0 ]]; then`));
+    assert.ok(built.includes(`elif [[ $LIVE == true && -f ${dist}/index.html ]]; then`));
+    assert.ok(built.includes(`echo "deploy=$deploy" >>"$GITHUB_OUTPUT"`));
+    // A failed build deploys nothing: the deploy job needs this one to succeed.
+    assert.ok(deployJobs[`deploy-${id}`].includes(`needs: [build-${id}]`));
+    assert.ok(!/always\(\)|!cancelled\(\)|failure\(\)/.test(deployJobs[`deploy-${id}`]));
+  });
+}
 
 test("the blog deploy uses the blog's own role, bucket and address, no environment, and no package code", () => {
   const text = deployJobs["deploy-blog"];
@@ -248,14 +276,14 @@ test("the wiki is built with the repository's history and the placeholder gate",
 
 test("the wiki is deployed only if the build produced a page, and says so when it did not", () => {
   const build = deployJobs["build-wiki"];
-  assert.match(build, /outputs:\n\s+pages: \$\{\{ steps\.built\.outputs\.pages \}\}/);
+  assert.ok(build.includes("deploy: ${{ steps.built.outputs.deploy }}"));
   const built = build.slice(build.indexOf("id: built"));
   // Counted from what was built (a draft builds no page), even if a step before failed.
   assert.match(built, /if: \$\{\{ !cancelled\(\) \}\}/);
   assert.match(built, /find sites\/wiki\/dist -mindepth 2 -maxdepth 2 -name index\.html -path 'sites\/wiki\/dist\/\[a-z0-9\]\*\/index\.html'/);
   assert.match(built, /::notice::The wiki has no published page, so it is not deployed\./);
-  assert.match(build, /name: Upload build\n\s+if: \$\{\{ steps\.built\.outputs\.pages != '0' && steps\.built\.outputs\.pages != '' \}\}/);
-  assert.match(deployJobs["deploy-wiki"], /if: \$\{\{ needs\.build-wiki\.outputs\.pages != '0' && needs\.build-wiki\.outputs\.pages != '' \}\}/);
+  assert.ok(build.includes("name: Upload build\n        if: ${{ steps.built.outputs.deploy == 'true' }}"));
+  assert.ok(deployJobs["deploy-wiki"].includes("if: ${{ needs.build-wiki.outputs.deploy == 'true' }}"));
 });
 
 test("the wiki deploy uses the wiki's own role, bucket and address, no environment, and no package code", () => {

@@ -114,19 +114,28 @@ jobs:
         if: ${{ env.DRYRUN != 'true' }}
         run: ../../packages/site-tools/verify-deploy.sh
 
-  # The blog. While it has no published post these two jobs do nothing: the
-  # blog goes live with Nathan's first post, not before.
+  # The blog. Until its first published post these two jobs do nothing: the
+  # blog goes live with Nathan's first post, not before. After that they
+  # deploy whatever is built, even no posts at all.
   build-blog:
     name: "Build the blog"
     runs-on: ubuntu-latest
     outputs:
-      posts: ${{ steps.built.outputs.posts }}
+      deploy: ${{ steps.built.outputs.deploy }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Before its first post the blog is not live, and nothing is deployed.
+      # Once it is live it is built and deployed whatever it holds: otherwise
+      # unpublishing its last post would leave that post up.
+      - name: See whether the blog is live
+        id: live
+        run: echo "live=$(packages/site-tools/is-live.sh https://blog.bottomuplabs.ai/)" >>"$GITHUB_OUTPUT"
+
       # A quick look before installing anything, to skip the work while the
-      # folder is empty. It does not decide the deploy: "Count the posts built" does.
+      # folder is empty and the blog is not live. It does not decide the
+      # deploy: "Count the posts built" does.
       - name: Count the posts in the folder
         id: count
         run: |
@@ -135,25 +144,25 @@ jobs:
           echo "posts in the folder that are not drafts: $posts"
 
       - name: Set up Node
-        if: ${{ steps.count.outputs.posts != '0' }}
+        if: ${{ (steps.count.outputs.posts != '0' || steps.live.outputs.live == 'true') }}
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install
-        if: ${{ steps.count.outputs.posts != '0' }}
+        if: ${{ (steps.count.outputs.posts != '0' || steps.live.outputs.live == 'true') }}
         run: npm ci
 
       # Fails while any [[WRITE: …]] marker remains in a post. A dry run skips
       # that gate: it uploads nothing.
       - name: Build (production)
-        if: ${{ steps.count.outputs.posts != '0' && env.DRYRUN != 'true' }}
+        if: ${{ (steps.count.outputs.posts != '0' || steps.live.outputs.live == 'true') && env.DRYRUN != 'true' }}
         run: npm run build:production
         working-directory: sites/blog
 
       - name: Build (dry run)
-        if: ${{ steps.count.outputs.posts != '0' && env.DRYRUN == 'true' }}
+        if: ${{ (steps.count.outputs.posts != '0' || steps.live.outputs.live == 'true') && env.DRYRUN == 'true' }}
         run: npm run build
         working-directory: sites/blog
 
@@ -162,6 +171,8 @@ jobs:
       - name: Count the posts built
         id: built
         if: ${{ !cancelled() }}
+        env:
+          LIVE: ${{ steps.live.outputs.live }}
         run: |
           posts=0
           if [[ -d sites/blog/dist ]]; then
@@ -169,10 +180,20 @@ jobs:
           fi
           echo "posts=$posts" >>"$GITHUB_OUTPUT"
           echo "posts built: $posts"
-          [[ $posts != 0 ]] || echo "::notice::The blog has no published post, so it is not deployed."
+          # Something published; or live, and the build is there to replace it.
+          deploy=false
+          if [[ $posts != 0 ]]; then
+            deploy=true
+          elif [[ $LIVE == true && -f sites/blog/dist/index.html ]]; then
+            deploy=true
+            echo "::notice::The blog is live and has no published post: it is deployed empty."
+          else
+            echo "::notice::The blog has no published post, so it is not deployed."
+          fi
+          echo "deploy=$deploy" >>"$GITHUB_OUTPUT"
 
       - name: Upload build
-        if: ${{ steps.built.outputs.posts != '0' && steps.built.outputs.posts != '' }}
+        if: ${{ steps.built.outputs.deploy == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-blog
@@ -186,7 +207,7 @@ jobs:
   deploy-blog:
     name: "Deploy the blog"
     needs: [build-blog]
-    if: ${{ needs.build-blog.outputs.posts != '0' && needs.build-blog.outputs.posts != '' }}
+    if: ${{ needs.build-blog.outputs.deploy == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -343,7 +364,7 @@ jobs:
     name: "Build the wiki"
     runs-on: ubuntu-latest
     outputs:
-      pages: ${{ steps.built.outputs.pages }}
+      deploy: ${{ steps.built.outputs.deploy }}
     steps:
       # Full history: a page's last-revised date is read from its commits, and
       # the build refuses to guess one from a shallow clone.
@@ -352,8 +373,16 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Before its first page the wiki is not live, and nothing is deployed.
+      # Once it is live it is built and deployed whatever it holds: otherwise
+      # unpublishing its last page would leave that page up.
+      - name: See whether the wiki is live
+        id: live
+        run: echo "live=$(packages/site-tools/is-live.sh https://wiki.bottomuplabs.ai/)" >>"$GITHUB_OUTPUT"
+
       # A quick look before installing anything, to skip the work while the
-      # folder is empty. It does not decide the deploy: "Count the pages built" does.
+      # folder is empty and the wiki is not live. It does not decide the
+      # deploy: "Count the pages built" does.
       - name: Count the pages in the folder
         id: count
         run: |
@@ -362,25 +391,25 @@ jobs:
           echo "pages in the folder: $pages"
 
       - name: Set up Node
-        if: ${{ steps.count.outputs.pages != '0' }}
+        if: ${{ (steps.count.outputs.pages != '0' || steps.live.outputs.live == 'true') }}
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install
-        if: ${{ steps.count.outputs.pages != '0' }}
+        if: ${{ (steps.count.outputs.pages != '0' || steps.live.outputs.live == 'true') }}
         run: npm ci
 
       # Fails while any [[WRITE: …]] marker remains in a page. A dry run skips
       # that gate: it uploads nothing.
       - name: Build (production)
-        if: ${{ steps.count.outputs.pages != '0' && env.DRYRUN != 'true' }}
+        if: ${{ (steps.count.outputs.pages != '0' || steps.live.outputs.live == 'true') && env.DRYRUN != 'true' }}
         run: npm run build:production
         working-directory: sites/wiki
 
       - name: Build (dry run)
-        if: ${{ steps.count.outputs.pages != '0' && env.DRYRUN == 'true' }}
+        if: ${{ (steps.count.outputs.pages != '0' || steps.live.outputs.live == 'true') && env.DRYRUN == 'true' }}
         run: npm run build
         working-directory: sites/wiki
 
@@ -389,6 +418,8 @@ jobs:
       - name: Count the pages built
         id: built
         if: ${{ !cancelled() }}
+        env:
+          LIVE: ${{ steps.live.outputs.live }}
         run: |
           pages=0
           if [[ -d sites/wiki/dist ]]; then
@@ -396,10 +427,20 @@ jobs:
           fi
           echo "pages=$pages" >>"$GITHUB_OUTPUT"
           echo "pages built: $pages"
-          [[ $pages != 0 ]] || echo "::notice::The wiki has no published page, so it is not deployed."
+          # Something published; or live, and the build is there to replace it.
+          deploy=false
+          if [[ $pages != 0 ]]; then
+            deploy=true
+          elif [[ $LIVE == true && -f sites/wiki/dist/index.html ]]; then
+            deploy=true
+            echo "::notice::The wiki is live and has no published page: it is deployed empty."
+          else
+            echo "::notice::The wiki has no published page, so it is not deployed."
+          fi
+          echo "deploy=$deploy" >>"$GITHUB_OUTPUT"
 
       - name: Upload build
-        if: ${{ steps.built.outputs.pages != '0' && steps.built.outputs.pages != '' }}
+        if: ${{ steps.built.outputs.deploy == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-wiki
@@ -413,7 +454,7 @@ jobs:
   deploy-wiki:
     name: "Deploy the wiki"
     needs: [build-wiki]
-    if: ${{ needs.build-wiki.outputs.pages != '0' && needs.build-wiki.outputs.pages != '' }}
+    if: ${{ needs.build-wiki.outputs.deploy == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
