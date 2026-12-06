@@ -8,18 +8,20 @@ import { gitRevisions, historyUrl, isCheckout, isShallow } from "../../src/lib/r
 /** A scratch repository; commits are made at a stated time, with a stated offset. */
 function repo() {
   const root = mkdtempSync(join(tmpdir(), "revised-"));
-  const git = (args: string[], when?: string) =>
+  const git = (args: string[], when?: string, input = "") =>
     execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], {
       cwd: root,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
+      input,
+      stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, ...(when === undefined ? {} : { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when }) },
     });
   git(["init", "-q", "-b", "main"]);
   const commit = (files: Record<string, string>, when: string, message = "change") => {
     for (const [name, content] of Object.entries(files)) writeFileSync(join(root, name), content);
     git(["add", "-A"]);
-    git(["commit", "-q", "-m", message], when);
+    // The message on standard input: one too long to be an argument must still work.
+    git(["commit", "-q", "-F", "-"], when, message);
   };
   return { root, git, commit };
 }
