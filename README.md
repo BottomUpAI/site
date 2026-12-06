@@ -11,7 +11,7 @@ The repo is an npm workspace with one lockfile at the root:
 | `sites/blog/` | blog.bottomuplabs.ai: Nathan's posts, each optionally with a JSON file of that day's data beside it. Not live until its first post. See below. |
 | `sites/wiki/` | wiki.bottomuplabs.ai: one page per topic, revised in place, each showing when it was last revised and linking to its history. Not live until its first page. See below. |
 | `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, and `siteConfig({ site })` for a site's `astro.config.mjs`. |
-| `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `update-baselines.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`), `check-cross-links.mjs` (links between the sites built here, checked against this commit's builds) and `serve.mjs`, the local stand-in for CloudFront. |
+| `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `update-baselines.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`), `is-live.sh` (whether a site answers 200: the deploy's test of whether the blog or wiki has launched), `check-cross-links.mjs` (links between the sites built here, checked against this commit's builds) and `serve.mjs`, the local stand-in for CloudFront. |
 | `scripts/compare-dist.mjs` | Says whether two builds are the same site apart from asset hashes and scoped-style ids. For changes that must not alter the output. |
 
 ```sh
@@ -43,8 +43,9 @@ npm run dev                      # write it; drafts and placeholders are visible
 
 Publishing is a pull request like any other. Its checks fail while a
 `[[WRITE: …]]` marker remains anywhere in a published post (a draft may keep
-its markers), and the deploy does nothing at all while there is no published
-post.
+its markers). Nothing is deployed until the first published post. Once the
+blog is live it is deployed whatever it holds, so marking its last post a
+draft, or deleting it, takes that post down and leaves an empty front page.
 
 **Day data.** A post may have a JSON file beside it with the same name
 (`2026-12-05-first-day.json`), written by the boot-camp tooling, never by hand.
@@ -94,8 +95,9 @@ npm run dev                      # write it; drafts and placeholders are visible
 
 Publishing is a pull request like any other. Its checks fail while a
 `[[WRITE: …]]` marker remains anywhere in a published page (a draft may keep
-its markers), and the deploy does nothing at all while there is no published
-page. Tests, screenshots and Lighthouse run on the
+its markers). Nothing is deployed until the first published page. Once the
+wiki is live it is deployed whatever it holds, so marking its last page a
+draft, or deleting it, takes that page down and leaves an empty front page. Tests, screenshots and Lighthouse run on the
 fixture pages in `tests/fixtures/pages/` (`npm run build:fixtures`), whose
 dates are stated in `tests/fixtures/revisions.json`.
 
