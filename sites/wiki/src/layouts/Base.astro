@@ -1,0 +1,22 @@
+---
+// The wiki's pages: the shared layout with this site's navigation.
+import SharedBase from "@bottomuplabs/ui/Base.astro";
+import type { NavItem } from "@bottomuplabs/ui/nav";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  preloadFonts?: string[];
+}
+
+// The home link is Nathan's own site; this site's front page is "Wiki".
+// ("Blog" joins these when the blog is live.)
+const HOME: NavItem = { label: "Nathan Douglas", href: "https://bottomuplabs.ai/" };
+const NAV: NavItem[] = [
+  { label: "Wiki", href: "/" },
+  { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
+];
+---
+
+<SharedBase {...Astro.props} home={HOME} nav={NAV}><slot /></SharedBase>

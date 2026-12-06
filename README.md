@@ -9,11 +9,10 @@ The repo is an npm workspace with one lockfile at the root:
 | `sites/apex/` | bottomuplabs.ai itself. |
 | `sites/notebooks/` | notebooks.bottomuplabs.ai: every notebook listed in [BottomUpAI/notebooks](https://github.com/BottomUpAI/notebooks), built from a checkout of that repo (`NOTEBOOKS_DIR`). See below. |
 | `sites/blog/` | blog.bottomuplabs.ai: Nathan's posts, each optionally with a JSON file of that day's data beside it. Not live until its first post. See below. |
+| `sites/wiki/` | wiki.bottomuplabs.ai: one page per topic, revised in place, each showing when it was last revised and linking to its history. Not live until its first page. See below. |
 | `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, and `siteConfig({ site })` for a site's `astro.config.mjs`. |
-| `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `update-baselines.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`) and `serve.mjs`, the local stand-in for CloudFront. |
+| `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `update-baselines.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`), `check-cross-links.mjs` (links between the sites built here, checked against this commit's builds) and `serve.mjs`, the local stand-in for CloudFront. |
 | `scripts/compare-dist.mjs` | Says whether two builds are the same site apart from asset hashes and scoped-style ids. For changes that must not alter the output. |
-
-The blog follows as a third site.
 
 ```sh
 npm ci                 # at the root, once
@@ -56,6 +55,43 @@ post, or whose date differs from its file name, fails the build.
 Tests, screenshots and Lighthouse run on the fixture posts in
 `tests/fixtures/posts/` (`npm run build:fixtures`), so they change when the
 code does, not with each post.
+
+## The wiki
+
+`sites/wiki/` is wiki.bottomuplabs.ai. A page is a Markdown file in
+`sites/wiki/src/content/pages/` named `<slug>.md`; its address is `/<slug>/`,
+so a title can change without moving the page. Front matter: `title`, and
+optionally `description` and `draft: true`. There is no date: each page shows
+"Last revised", the date of the last commit that changed its file, and
+"History", a link to that file's commits on GitHub.
+
+```sh
+cd sites/wiki
+npm run page -- mathematics      # creates the page, with [[WRITE: …]] placeholders
+npm run dev                      # write it; drafts and placeholders are visible here
+```
+
+- **Everything committed is public**, drafts and earlier versions included:
+  this repo is public, and "History" links straight to it.
+- **A change to a page that does not revise it** (a reformat, a mechanical
+  rename) is a pull request of its own with `[no-revision]` in its title, and
+  moves no date. Only a commit's subject line counts, which for a squashed
+  pull request is its title.
+- **Builds of the real pages need the repo's full history.** In CI the build
+  fails in a shallow clone (`fetch-depth: 0` fixes it), or for a page that no
+  commit revises, instead of guessing a date.
+- **Links** between pages are ordinary Markdown links (`[text](/mathematics/#school)`).
+  Links between the wiki, the blog and the apex are checked against what the
+  same commit builds, so renaming a page or heading that a post links to fails
+  that pull request, and a post can arrive together with the page it links to.
+- A page with three or more `##` sections lists them under "Contents"; the
+  front page adds "Recently revised" once there are more than ten pages.
+
+Publishing is a pull request like any other. The deploy fails while a
+`[[WRITE: …]]` marker remains anywhere in a page, and does nothing at all while
+there is no published page. Tests, screenshots and Lighthouse run on the
+fixture pages in `tests/fixtures/pages/` (`npm run build:fixtures`), whose
+dates are stated in `tests/fixtures/revisions.json`.
 
 ## The notebooks site
 

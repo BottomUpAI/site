@@ -16,8 +16,11 @@ jobs:
       run:
         working-directory: sites/apex
     steps:
+      # Full history: a wiki page's last-revised date is read from its commits.
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -52,6 +55,22 @@ jobs:
         run: npm run verify
         working-directory: sites/blog
 
+      # The wiki, built from Nathan's real pages (the browser tests and
+      # Lighthouse use its fixture pages instead).
+      - name: Build the wiki
+        run: npm run build
+        working-directory: sites/wiki
+      - name: Verify the wiki
+        run: npm run verify
+        working-directory: sites/wiki
+
+      # Links between the sites built here are checked against these builds,
+      # not the live sites: so a renamed page or heading fails the change that
+      # breaks another site's link, and a post can arrive with the page it links to.
+      - name: Check links between the apex, the blog and the wiki
+        run: node packages/site-tools/check-cross-links.mjs bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist
+        working-directory: .
+
       - name: Test the repo tools
         run: npm run test:tools
         working-directory: .
@@ -74,14 +93,38 @@ jobs:
           args: --config sites/blog/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
           fail: true
 
-      # Posts link to notebooks and to the apex: those links, and only those,
-      # are checked against the live sites. (--include overrides --exclude, so
-      # this is "nothing except". The blog's own pages are checked offline
-      # above: a new post is not live yet when its pull request is checked.)
-      - name: Check the blog's links to the other sites
+      - name: Check internal links (wiki)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config sites/blog/lychee.toml --exclude '.*' --include '^https://(notebooks\.)?bottomuplabs\.ai/' --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
+          args: --config sites/wiki/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/wiki/dist sites/wiki/dist
+          fail: true
+
+      # Posts and pages link to notebooks, which are built from another repo:
+      # those links, and only those, are checked against the live site.
+      # (--include overrides --exclude, so this is "nothing except". Links to
+      # the sites built here are checked above, against these builds.)
+      - name: Check the blog's links to the notebooks site
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config sites/blog/lychee.toml --exclude '.*' --include '^https://notebooks\.bottomuplabs\.ai/' --root-dir ${{ github.workspace }}/sites/blog/dist sites/blog/dist
+          fail: true
+
+      - name: Check the wiki's links to the notebooks site
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config sites/wiki/lychee.toml --exclude '.*' --include '^https://notebooks\.bottomuplabs\.ai/' --root-dir ${{ github.workspace }}/sites/wiki/dist sites/wiki/dist
+          fail: true
+
+      # Nathan's pages may not yet hold every kind of link. The fixture pages
+      # do (a link to a section of another page), so the check above is known
+      # to accept what it should. Last: this build replaces the real one.
+      - name: Build the wiki from its fixture pages
+        run: npm run build:fixtures
+        working-directory: sites/wiki
+      - name: Check internal links (wiki, fixture pages)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config sites/wiki/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/wiki/dist sites/wiki/dist
           fail: true
 
   browser:
@@ -132,6 +175,16 @@ jobs:
         env:
           HOME: /root
 
+      - name: Build the wiki from its fixture pages
+        run: npm run build:fixtures
+        working-directory: sites/wiki
+
+      - name: Browser tests (wiki)
+        run: npx playwright test
+        working-directory: sites/wiki
+        env:
+          HOME: /root
+
       - name: Upload test results
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -144,6 +197,8 @@ jobs:
             sites/notebooks/playwright-report/
             sites/blog/test-results/
             sites/blog/playwright-report/
+            sites/wiki/test-results/
+            sites/wiki/playwright-report/
 
   lighthouse:
     name: "Lighthouse"
@@ -178,6 +233,13 @@ jobs:
       - name: Lighthouse (blog)
         run: npx lhci autorun
         working-directory: sites/blog
+
+      - name: Build the wiki from its fixture pages
+        run: npm run build:fixtures
+        working-directory: sites/wiki
+      - name: Lighthouse (wiki)
+        run: npx lhci autorun
+        working-directory: sites/wiki
 
   # Deploys only from main, and only once every check above has passed.
   deploy:

@@ -74,12 +74,66 @@ test("the static job builds the real posts, verifies them and checks their links
   assert.match(text, /run: npm run build\n\s+working-directory: sites\/blog/);
   assert.match(text, /run: npm run verify\n\s+working-directory: sites\/blog/);
   assert.match(text, /--offline --root-dir \$\{\{ github\.workspace \}\}\/sites\/blog\/dist sites\/blog\/dist/);
-  const online = text.split("\n").find((line) => line.includes("sites/blog/dist") && !line.includes("--offline"));
+  const online = text.split("\n").find((line) => line.includes("sites/blog/dist") && line.includes("lychee.toml") && !line.includes("--offline"));
   assert.ok(online, "no online link check for the blog");
-  assert.match(online, /--include '\^https:\/\/\(notebooks\\\.\)\?bottomuplabs\\\.ai\/'/);
+  // Only the notebooks site is checked live: it is built from another repo.
+  assert.match(online, /--include '\^https:\/\/notebooks\\\.bottomuplabs\\\.ai\/'/);
   // lychee's --include only overrides excludes: without excluding everything
   // else it checks every link, the blog's own not-yet-deployed pages included.
   assert.match(online, /--exclude '\.\*' --include/);
+});
+
+// The wiki: as the blog. Its fixture pages carry stated dates, so only the
+// builds of the real pages need the repository's history.
+for (const id of ["static", "browser", "lighthouse"]) {
+  test(`the ${id} job runs for the wiki`, () => {
+    assert.match(job(id), /working-directory: sites\/wiki/);
+  });
+}
+
+test("the wiki's browser tests and Lighthouse run on the fixture pages", () => {
+  for (const id of ["browser", "lighthouse"]) {
+    const text = job(id);
+    assert.match(text, /run: npm run build:fixtures\n\s+working-directory: sites\/wiki/, `${id}: no fixture build`);
+    assert.ok(!/run: npm run build\n\s+working-directory: sites\/wiki/.test(text), `${id}: builds the real pages`);
+  }
+});
+
+test("the static job builds the real pages with the repository's history, verifies them and checks their links", () => {
+  const text = job("static");
+  // A page's last-revised date is read from git: a shallow clone would lie.
+  assert.match(text, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n\s+fetch-depth: 0/);
+  assert.match(text, /run: npm run build\n\s+working-directory: sites\/wiki/);
+  assert.match(text, /run: npm run verify\n\s+working-directory: sites\/wiki/);
+  assert.match(text, /--offline --root-dir \$\{\{ github\.workspace \}\}\/sites\/wiki\/dist sites\/wiki\/dist/);
+  const online = text.split("\n").find((line) => line.includes("sites/wiki/dist") && line.includes("lychee.toml") && !line.includes("--offline"));
+  assert.ok(online, "no online link check for the wiki");
+  assert.match(online, /--exclude '\.\*' --include '\^https:\/\/notebooks\\\.bottomuplabs\\\.ai\/'/);
+});
+
+test("the link check itself is tried on the wiki's fixture pages, which link to each other's sections", () => {
+  const text = job("static");
+  const fixtures = text.indexOf("run: npm run build:fixtures\n        working-directory: sites/wiki");
+  assert.notEqual(fixtures, -1, "the static job does not build the wiki's fixtures");
+  // After every check of the real pages: this build replaces theirs.
+  for (const real of ["check-cross-links.mjs", "Check the wiki's links to the notebooks site", "Check internal links (wiki)\n"]) {
+    const at = text.indexOf(real);
+    assert.ok(at !== -1 && at < fixtures, `"${real}" must come before the fixture build`);
+  }
+  assert.match(text.slice(fixtures), /name: Check internal links \(wiki, fixture pages\)\n[\s\S]*--config sites\/wiki\/lychee\.toml --offline --root-dir \$\{\{ github\.workspace \}\}\/sites\/wiki\/dist sites\/wiki\/dist/);
+});
+
+test("links between the apex, the blog and the wiki are checked against this commit's builds, after all three", () => {
+  const text = job("static");
+  const cross = text.indexOf("run: node packages/site-tools/check-cross-links.mjs bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist");
+  assert.notEqual(cross, -1, "no cross-site link check");
+  assert.match(text.slice(cross, cross + 220), /working-directory: \.\s*$/m);
+  for (const build of [/- run: npm run build\n/, /run: npm run build\n\s+working-directory: sites\/blog/, /run: npm run build\n\s+working-directory: sites\/wiki/]) {
+    const at = text.search(build);
+    assert.ok(at !== -1 && at < cross, `${build} must come before the cross-site check`);
+  }
+  // No site's links to another are fetched from the live apex, blog or wiki.
+  assert.ok(!/--include '[^']*\(notebooks/.test(text));
 });
 
 const deployJobs = (() => {
@@ -96,7 +150,7 @@ const deployJobs = (() => {
 })();
 
 test("the blog deploys in its own two jobs, independent of the apex's", () => {
-  assert.deepEqual(Object.keys(deployJobs), ["build", "deploy", "build-blog", "deploy-blog", "build-notebooks", "deploy-notebooks"]);
+  assert.deepEqual(Object.keys(deployJobs), ["build", "deploy", "build-blog", "deploy-blog", "build-notebooks", "deploy-notebooks", "build-wiki", "deploy-wiki"]);
   assert.match(deployJobs["deploy"], /needs: \[build\]/);
   assert.match(deployJobs["deploy-blog"], /needs: \[build-blog\]/);
   assert.ok(!/needs:/.test(deployJobs["build"]) && !/needs:/.test(deployJobs["build-blog"]));
@@ -174,6 +228,49 @@ test("the notebooks deploy uses the notebooks role, bucket and address, no envir
   assert.ok(!/BottomUpAI\/notebooks/.test(text));
 });
 
+// The wiki: as the blog, held until Nathan's first page exists.
+test("the wiki deploys in its own two jobs, which nothing else waits for", () => {
+  assert.ok(!/needs:/.test(deployJobs["build-wiki"]));
+  assert.match(deployJobs["deploy-wiki"], /needs: \[build-wiki\]/);
+  for (const [id, text] of Object.entries(deployJobs)) {
+    if (id !== "deploy-wiki") assert.ok(!/needs:.*wiki/.test(text), `${id} waits for the wiki`);
+  }
+});
+
+test("the wiki is built with the repository's history and the placeholder gate", () => {
+  const build = deployJobs["build-wiki"];
+  assert.match(build, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n\s+fetch-depth: 0/);
+  assert.match(build, /run: npm run build:production\n\s+working-directory: sites\/wiki/);
+  assert.ok(!/id-token/.test(build));
+});
+
+test("the wiki is deployed only if the build produced a page, and says so when it did not", () => {
+  const build = deployJobs["build-wiki"];
+  assert.match(build, /outputs:\n\s+pages: \$\{\{ steps\.built\.outputs\.pages \}\}/);
+  const built = build.slice(build.indexOf("id: built"));
+  // Counted from what was built (a draft builds no page), even if a step before failed.
+  assert.match(built, /if: \$\{\{ !cancelled\(\) \}\}/);
+  assert.match(built, /find sites\/wiki\/dist -mindepth 2 -maxdepth 2 -name index\.html -path 'sites\/wiki\/dist\/\[a-z0-9\]\*\/index\.html'/);
+  assert.match(built, /::notice::The wiki has no published page, so it is not deployed\./);
+  assert.match(build, /name: Upload build\n\s+if: \$\{\{ steps\.built\.outputs\.pages != '0' && steps\.built\.outputs\.pages != '' \}\}/);
+  assert.match(deployJobs["deploy-wiki"], /if: \$\{\{ needs\.build-wiki\.outputs\.pages != '0' && needs\.build-wiki\.outputs\.pages != '' \}\}/);
+});
+
+test("the wiki deploy uses the wiki's own role, bucket and address, no environment, and no package code", () => {
+  const text = deployJobs["deploy-wiki"];
+  assert.match(text, /role-to-assume: \$\{\{ vars\.WIKI_DEPLOY_ROLE \}\}/);
+  assert.match(text, /SITE_BUCKET: \$\{\{ vars\.WIKI_BUCKET \}\}/);
+  assert.match(text, /SITE_DISTRIBUTION_ID: \$\{\{ vars\.WIKI_DISTRIBUTION_ID \}\}/);
+  assert.match(text, /SITE_URL: https:\/\/wiki\.bottomuplabs\.ai\s*$/m);
+  assert.match(text, /VERIFY_PAGES: "\/"/);
+  assert.match(text, /VERIFY_STYLED_PAGE: \/\s*$/m);
+  assert.match(text, /VERIFY_WWW: "false"/);
+  assert.match(text, /name: dist-wiki/);
+  assert.ok(!/environment:/.test(text));
+  assert.ok(!/\bnpm\b|\bnpx\b/.test(text.replace(/#.*$/gm, "")));
+  for (const id of ["deploy", "deploy-blog", "deploy-notebooks"]) assert.ok(!/WIKI_/.test(deployJobs[id]), id);
+});
+
 test("the blog's production build is the one with the placeholder gate", () => {
   assert.match(deployJobs["build-blog"], /run: npm run build:production/);
 });
@@ -185,8 +282,9 @@ test("the apex deploy says which site its bucket serves, so another site's build
 
 const baselines = readFileSync(new URL("../.github/workflows/visual-baselines.yaml", import.meta.url), "utf8");
 test("baselines are rendered for one named site at a time", () => {
-  assert.match(baselines, /options:\s*\n\s*- apex\s*\n\s*- notebooks\s*\n\s*- blog/);
+  assert.match(baselines, /options:\s*\n\s*- apex\s*\n\s*- notebooks\s*\n\s*- blog\s*\n\s*- wiki\s*\n/);
   // The blog's screenshots are of its fixture posts.
-  assert.match(baselines, /inputs\.site == 'blog' && 'build:fixtures' \|\| 'build'/);
+  // The blog's and the wiki's screenshots are of their fixtures, not Nathan's writing.
+  assert.match(baselines, /run: npm run \$\{\{ \(inputs\.site == 'blog' \|\| inputs\.site == 'wiki'\) && 'build:fixtures' \|\| 'build' \}\}/);
   assert.ok(baselines.includes("working-directory: sites/${{ inputs.site }}"));
 });

@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import PageList from "../components/PageList.astro";
+import { publishedPages, recentlyRevised } from "../lib/content.ts";
+
+const pages = await publishedPages();
+const recent = recentlyRevised(pages);
+---
+
+<Base title="Wiki · Nathan Douglas" description="Wiki · Nathan Douglas" path="/">
+  <h1>Wiki</h1>
+  {
+    recent.length > 0 && (
+      <section class="recent" aria-labelledby="recently-revised">
+        <h2 id="recently-revised">Recently revised</h2>
+        <PageList pages={recent} name="recent" />
+      </section>
+    )
+  }
+  {
+    pages.length > 0 && (
+      <div class:list={["all", { after: recent.length > 0 }]}>
+        <PageList pages={pages} name="all" />
+      </div>
+    )
+  }
+</Base>
+
+<style>
+  .recent,
+  .all {
+    max-width: var(--measure);
+    margin-top: var(--space-5);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .all.after {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-rule);
+  }
+</style>
