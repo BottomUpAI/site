@@ -120,18 +120,19 @@ jobs:
     name: "Build the blog"
     runs-on: ubuntu-latest
     outputs:
-      posts: ${{ steps.count.outputs.posts }}
+      posts: ${{ steps.built.outputs.posts }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Count the published posts
+      # A quick look before installing anything, to skip the work while the
+      # folder is empty. It does not decide the deploy: "Count the posts built" does.
+      - name: Count the posts in the folder
         id: count
         run: |
           posts=$(node packages/site-tools/count-posts.mjs sites/blog/src/content/posts)
           echo "posts=$posts" >>"$GITHUB_OUTPUT"
-          echo "published posts: $posts"
-          [[ $posts != 0 ]] || echo "::notice::The blog has no published post yet, so it is not deployed."
+          echo "posts in the folder that are not drafts: $posts"
 
       - name: Set up Node
         if: ${{ steps.count.outputs.posts != '0' }}
@@ -156,8 +157,22 @@ jobs:
         run: npm run build
         working-directory: sites/blog
 
+      # What the build actually published: the pages at /YYYY/MM/DD/<slug>/.
+      # This, not the count above, decides whether anything is deployed.
+      - name: Count the posts built
+        id: built
+        if: ${{ !cancelled() }}
+        run: |
+          posts=0
+          if [[ -d sites/blog/dist ]]; then
+            posts=$(find sites/blog/dist -mindepth 5 -maxdepth 5 -name index.html -path 'sites/blog/dist/[0-9][0-9][0-9][0-9]/[0-9][0-9]/[0-9][0-9]/*/index.html' | wc -l | tr -d ' ')
+          fi
+          echo "posts=$posts" >>"$GITHUB_OUTPUT"
+          echo "posts built: $posts"
+          [[ $posts != 0 ]] || echo "::notice::The blog has no published post, so it is not deployed."
+
       - name: Upload build
-        if: ${{ steps.count.outputs.posts != '0' }}
+        if: ${{ steps.built.outputs.posts != '0' && steps.built.outputs.posts != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-blog
@@ -171,7 +186,7 @@ jobs:
   deploy-blog:
     name: "Deploy the blog"
     needs: [build-blog]
-    if: ${{ needs.build-blog.outputs.posts != '0' }}
+    if: ${{ needs.build-blog.outputs.posts != '0' && needs.build-blog.outputs.posts != '' }}
     runs-on: ubuntu-latest
     defaults:
       run:

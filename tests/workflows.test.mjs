@@ -103,14 +103,30 @@ test("the blog deploys in its own two jobs, independent of the apex's", () => {
 });
 
 test("with no published post the blog jobs do nothing, and say so", () => {
-  assert.match(deployJobs["build-blog"], /posts: \$\{\{ steps\.count\.outputs\.posts \}\}/);
-  assert.match(deployJobs["build-blog"], /count-posts\.mjs sites\/blog\/src\/content\/posts/);
-  assert.match(deployJobs["deploy-blog"], /if: \$\{\{ needs\.build-blog\.outputs\.posts != '0' \}\}/);
-  // Every step of the build after the count is conditional on there being a post.
-  const steps = deployJobs["build-blog"].split(/\n      - /).slice(1);
-  const afterCount = steps.slice(steps.findIndex((step) => step.includes("id: count")) + 1);
-  assert.ok(afterCount.length >= 3);
-  for (const step of afterCount) assert.match(step, /if: \$\{\{ steps\.count\.outputs\.posts != '0'/, step.split("\n")[0]);
+  const build = deployJobs["build-blog"];
+  assert.match(build, /count-posts\.mjs sites\/blog\/src\/content\/posts/);
+  // Every step between the count and the final tally is conditional on there being a post.
+  const steps = build.split(/\n      - /).slice(1);
+  const from = steps.findIndex((step) => step.includes("id: count")) + 1;
+  const to = steps.findIndex((step) => step.includes("id: built"));
+  assert.ok(to - from >= 3);
+  for (const step of steps.slice(from, to)) assert.match(step, /if: \$\{\{ steps\.count\.outputs\.posts != '0'/, step.split("\n")[0]);
+});
+
+// The count before the build reads front matter by itself and can be wrong
+// (`draft: True`). What decides a deploy is what the build actually produced.
+test("the blog is deployed only if the build produced a post's page", () => {
+  const build = deployJobs["build-blog"];
+  assert.match(build, /posts: \$\{\{ steps\.built\.outputs\.posts \}\}/);
+  const steps = build.split(/\n      - /).slice(1);
+  const built = steps.find((step) => step.includes("id: built"));
+  assert.match(built, /if: \$\{\{ always\(\) \}\}|if: \$\{\{ !cancelled\(\) \}\}/);
+  assert.match(built, /sites\/blog\/dist/);
+  const upload = steps.find((step) => step.includes("upload-artifact"));
+  assert.match(upload, /if: \$\{\{ steps\.built\.outputs\.posts != '0' && steps\.built\.outputs\.posts != '' \}\}/);
+  assert.ok(steps.indexOf(upload) > steps.indexOf(built));
+  // Fail closed: an empty output deploys nothing.
+  assert.match(deployJobs["deploy-blog"], /if: \$\{\{ needs\.build-blog\.outputs\.posts != '0' && needs\.build-blog\.outputs\.posts != '' \}\}/);
 });
 
 test("the blog deploy uses the blog's own role, bucket and address, no environment, and no package code", () => {
