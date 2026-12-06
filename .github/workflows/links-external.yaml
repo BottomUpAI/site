@@ -39,5 +39,8 @@ jobs:
       - name: Check external links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --config sites/${{ matrix.site }}/lychee.toml --root-dir ${{ github.workspace }}/sites/${{ matrix.site }}/dist --exclude "^file://" sites/${{ matrix.site }}/dist
+          # Not the sites built here: their links to themselves and each other
+          # are checked against every commit's own builds (check-cross-links
+          # in ci.yaml), and one that is not live yet has nothing to fetch.
+          args: --config sites/${{ matrix.site }}/lychee.toml --root-dir ${{ github.workspace }}/sites/${{ matrix.site }}/dist --exclude "^file://" --exclude '^https://((blog|wiki)\.)?bottomuplabs\.ai(/|$)' sites/${{ matrix.site }}/dist
           fail: true

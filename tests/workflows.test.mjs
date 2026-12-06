@@ -301,9 +301,18 @@ test("the weekly check of external links covers the apex, the blog and the wiki"
   // The wiki's build reads its dates from the repository's history.
   assert.match(weekly, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+\n\s+with:\n\s+fetch-depth: 0/);
   assert.match(weekly, /run: npm run build\n\s+working-directory: sites\/\$\{\{ matrix\.site \}\}/);
-  assert.match(
-    weekly,
-    /args: --config sites\/\$\{\{ matrix\.site \}\}\/lychee\.toml --root-dir \$\{\{ github\.workspace \}\}\/sites\/\$\{\{ matrix\.site \}\}\/dist --exclude "\^file:\/\/" sites\/\$\{\{ matrix\.site \}\}\/dist/,
-  );
+  const args = weekly.split("\n").find((line) => line.trim().startsWith("args:"));
+  assert.ok(args.includes("--config sites/${{ matrix.site }}/lychee.toml --root-dir ${{ github.workspace }}/sites/${{ matrix.site }}/dist"));
+  assert.ok(args.endsWith(" sites/${{ matrix.site }}/dist"));
+  // Links to the sites built here are checked against each commit's builds
+  // (check-cross-links), and a site that is not live yet must not fail this.
+  const own = /--exclude '([^']+)'/.exec(args)?.[1];
+  assert.ok(own, "the sites built here are not excluded");
+  for (const url of ["https://bottomuplabs.ai/", "https://bottomuplabs.ai", "https://blog.bottomuplabs.ai/2026/", "https://wiki.bottomuplabs.ai/404.html"]) {
+    assert.match(url, new RegExp(own), url);
+  }
+  for (const url of ["https://notebooks.bottomuplabs.ai/", "https://bottomuplabs.ai.example/", "https://example.com/?u=https://bottomuplabs.ai/"]) {
+    assert.doesNotMatch(url, new RegExp(own), url);
+  }
   assert.ok(!weekly.includes("--offline"));
 });
