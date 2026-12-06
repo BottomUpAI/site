@@ -77,6 +77,9 @@ test("the static job builds the real posts, verifies them and checks their links
   const online = text.split("\n").find((line) => line.includes("sites/blog/dist") && !line.includes("--offline"));
   assert.ok(online, "no online link check for the blog");
   assert.match(online, /--include '\^https:\/\/\(notebooks\\\.\)\?bottomuplabs\\\.ai\/'/);
+  // lychee's --include only overrides excludes: without excluding everything
+  // else it checks every link, the blog's own not-yet-deployed pages included.
+  assert.match(online, /--exclude '\.\*' --include/);
 });
 
 const deployJobs = (() => {
