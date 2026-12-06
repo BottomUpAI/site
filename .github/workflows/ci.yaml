@@ -115,6 +115,18 @@ jobs:
           args: --config sites/wiki/lychee.toml --exclude '.*' --include '^https://notebooks\.bottomuplabs\.ai/' --root-dir ${{ github.workspace }}/sites/wiki/dist sites/wiki/dist
           fail: true
 
+      # Nathan's pages may not yet hold every kind of link. The fixture pages
+      # do (a link to a section of another page), so the check above is known
+      # to accept what it should. Last: this build replaces the real one.
+      - name: Build the wiki from its fixture pages
+        run: npm run build:fixtures
+        working-directory: sites/wiki
+      - name: Check internal links (wiki, fixture pages)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config sites/wiki/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/wiki/dist sites/wiki/dist
+          fail: true
+
   browser:
     name: "Browser tests"
     runs-on: ubuntu-latest

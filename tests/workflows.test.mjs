@@ -111,6 +111,18 @@ test("the static job builds the real pages with the repository's history, verifi
   assert.match(online, /--exclude '\.\*' --include '\^https:\/\/notebooks\\\.bottomuplabs\\\.ai\/'/);
 });
 
+test("the link check itself is tried on the wiki's fixture pages, which link to each other's sections", () => {
+  const text = job("static");
+  const fixtures = text.indexOf("run: npm run build:fixtures\n        working-directory: sites/wiki");
+  assert.notEqual(fixtures, -1, "the static job does not build the wiki's fixtures");
+  // After every check of the real pages: this build replaces theirs.
+  for (const real of ["check-cross-links.mjs", "Check the wiki's links to the notebooks site", "Check internal links (wiki)\n"]) {
+    const at = text.indexOf(real);
+    assert.ok(at !== -1 && at < fixtures, `"${real}" must come before the fixture build`);
+  }
+  assert.match(text.slice(fixtures), /name: Check internal links \(wiki, fixture pages\)\n[\s\S]*--config sites\/wiki\/lychee\.toml --offline --root-dir \$\{\{ github\.workspace \}\}\/sites\/wiki\/dist sites\/wiki\/dist/);
+});
+
 test("links between the apex, the blog and the wiki are checked against this commit's builds, after all three", () => {
   const text = job("static");
   const cross = text.indexOf("run: node packages/site-tools/check-cross-links.mjs bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist");
