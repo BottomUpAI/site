@@ -96,7 +96,7 @@ const deployJobs = (() => {
 })();
 
 test("the blog deploys in its own two jobs, independent of the apex's", () => {
-  assert.deepEqual(Object.keys(deployJobs), ["build", "deploy", "build-blog", "deploy-blog"]);
+  assert.deepEqual(Object.keys(deployJobs), ["build", "deploy", "build-blog", "deploy-blog", "build-notebooks", "deploy-notebooks"]);
   assert.match(deployJobs["deploy"], /needs: \[build\]/);
   assert.match(deployJobs["deploy-blog"], /needs: \[build-blog\]/);
   assert.ok(!/needs:/.test(deployJobs["build"]) && !/needs:/.test(deployJobs["build-blog"]));
@@ -141,6 +141,37 @@ test("the blog deploy uses the blog's own role, bucket and address, no environme
   assert.ok(!/environment:/.test(text));
   assert.ok(!/\bnpm\b|\bnpx\b/.test(text.replace(/#.*$/gm, "")));
   assert.ok(!/BLOG_/.test(deployJobs["deploy"]) && !/vars\.SITE_/.test(text));
+});
+
+// The notebooks site is published from two repos: a push to the notebooks repo
+// (its own workflow), and a merge here, since this repo holds its code.
+test("a merge here republishes the notebooks site, from the notebooks repo's main, independent of the other sites", () => {
+  const build = deployJobs["build-notebooks"];
+  const deploy = deployJobs["deploy-notebooks"];
+  assert.ok(!/needs:/.test(build));
+  assert.match(deploy, /needs: \[build-notebooks\]/);
+  assert.match(build, /repository: BottomUpAI\/notebooks\n\s+ref: main\n\s+path: content\n\s+fetch-depth: 0/);
+  assert.match(build, /check-content\.mjs "\$GITHUB_WORKSPACE\/content"/);
+  assert.match(build, /NOTEBOOKS_DIR: \$\{\{ github\.workspace \}\}\/content/);
+  // The half-hourly check in the notebooks repo reads this to see what is live.
+  assert.match(build, /git rev-parse HEAD >sites\/notebooks\/dist\/site-version\.txt/);
+  assert.ok(!/id-token/.test(build));
+});
+
+test("the notebooks deploy uses the notebooks role, bucket and address, no environment, and no package code", () => {
+  const text = deployJobs["deploy-notebooks"];
+  assert.match(text, /role-to-assume: \$\{\{ vars\.NOTEBOOKS_DEPLOY_ROLE \}\}/);
+  assert.match(text, /SITE_BUCKET: \$\{\{ vars\.NOTEBOOKS_BUCKET \}\}/);
+  assert.match(text, /SITE_DISTRIBUTION_ID: \$\{\{ vars\.NOTEBOOKS_DISTRIBUTION_ID \}\}/);
+  assert.match(text, /SITE_URL: https:\/\/notebooks\.bottomuplabs\.ai\s*$/m);
+  assert.match(text, /VERIFY_PAGES: "\/ \/all\/"/);
+  assert.match(text, /VERIFY_STYLED_PAGE: \/all\//);
+  assert.match(text, /VERIFY_WWW: "false"/);
+  assert.ok(!/environment:/.test(text));
+  assert.ok(!/\bnpm\b|\bnpx\b/.test(text.replace(/#.*$/gm, "")));
+  assert.ok(!/NOTEBOOKS_/.test(deployJobs["deploy"]) && !/NOTEBOOKS_/.test(deployJobs["deploy-blog"]));
+  // The notebooks themselves are never checked out where the role can be assumed.
+  assert.ok(!/BottomUpAI\/notebooks/.test(text));
 });
 
 test("the blog's production build is the one with the placeholder gate", () => {
