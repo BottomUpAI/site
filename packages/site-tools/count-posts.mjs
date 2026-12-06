@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Prints how many posts a folder would publish: its .md files, less those
-// whose front matter says `draft: true`. The deploy workflow uses it to do
+// whose front matter says `draft: true` and those named _something (the
+// template). The deploy workflow uses it to do
 // nothing while the blog has no post, and it runs before anything is
 // installed, so it reads front matter itself and depends on nothing.
 //
@@ -23,6 +24,6 @@ function isDraft(source) {
 }
 
 const posts = existsSync(dir)
-  ? readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith(".md") && !isDraft(readFileSync(join(dir, entry.name), "utf8")))
+  ? readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isFile() && entry.name.endsWith(".md") && !entry.name.startsWith("_") && !isDraft(readFileSync(join(dir, entry.name), "utf8")))
   : [];
 console.log(posts.length);

@@ -12,8 +12,7 @@
     "build:production": "astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
     "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
     "test:e2e": "playwright test",
-    "preview": "astro preview",
-    "page": "scripts/new-page.sh"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@bottomuplabs/ui": "*",

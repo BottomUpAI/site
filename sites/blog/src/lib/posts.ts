@@ -45,7 +45,8 @@ export function loadPostFiles(dir: string): PostFile[] {
   const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
 
   for (const entry of entries) {
-    if (entry.name.startsWith(".")) continue;
+    // Hidden files, and _template.md (what a new post is copied from).
+    if (entry.name.startsWith(".") || entry.name.startsWith("_")) continue;
     if (entry.isDirectory()) {
       problems.push(`${entry.name}: posts are files directly in this folder, not in folders inside it`);
       continue;
@@ -67,7 +68,7 @@ export function loadPostFiles(dir: string): PostFile[] {
   }
 
   for (const entry of entries) {
-    if (entry.name.startsWith(".") || entry.isDirectory() || !entry.name.endsWith(".json")) continue;
+    if (entry.name.startsWith(".") || entry.name.startsWith("_") || entry.isDirectory() || !entry.name.endsWith(".json")) continue;
     const id = entry.name.slice(0, -".json".length);
     const post = posts.get(id);
     if (post === undefined) {

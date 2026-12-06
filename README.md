@@ -35,9 +35,12 @@ npm run test:e2e       # browser tests (visual baselines only match in CI's cont
 name), and optionally `description` and `draft: true`. A draft shows in
 `npm run dev` and is left out of every build.
 
+To start a post, copy `_template.md` in that folder to a file named for the
+day and the post (`2026-12-06-first-day.md`), and set its `date`. The template
+is not a post: a file whose name starts with `_` is never built.
+
 ```sh
 cd sites/blog
-npm run post -- first-day        # creates today's post, with [[WRITE: …]] placeholders
 npm run dev                      # write it; drafts and placeholders are visible here
 ```
 
@@ -67,9 +70,12 @@ optionally `description` and `draft: true`. There is no date: each page shows
 "Last revised", the day the last change to its file was merged into `main`,
 and "History", a link to that file's commits on GitHub.
 
+To start a page, copy `_template.md` in that folder to `<slug>.md`
+(`mathematics.md`). The template is not a page: a file whose name starts with
+`_` is never built.
+
 ```sh
 cd sites/wiki
-npm run page -- mathematics      # creates the page, with [[WRITE: …]] placeholders
 npm run dev                      # write it; drafts and placeholders are visible here
 ```
 

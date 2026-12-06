@@ -41,3 +41,8 @@ test("draft: false, and the word draft in a post's body, still count", () => {
 test("no folder named: usage, exit 2", () => {
   expect(count().status).toBe(2);
 });
+
+test("the template, and any other _file, is not a post", () => {
+  expect(count(dir({ "_template.md": post(), "2026-01-01-a.md": post() }))).toMatchObject({ status: 0, out: "1" });
+  expect(count(dir({ "_template.md": post() }))).toMatchObject({ status: 0, out: "0" });
+});
