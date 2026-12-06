@@ -198,6 +198,14 @@ describe("other builds", () => {
     expect(refused.log).toContain("the wiki needs the repository's full history for its revision dates");
   }, 360_000);
 
+  test("in CI, pages that are not in a repository at all are refused too", () => {
+    const refused = build(scratch({ "a.md": md("Ay") }), { CI: "true" });
+    expect(refused.status, refused.log).not.toBe(0);
+    expect(refused.log).toContain("the wiki needs the repository's full history for its revision dates");
+    // With no pages there are no dates to get wrong.
+    expect(build(scratch({}), { CI: "true" }).status).toBe(0);
+  }, 180_000);
+
   test.each([
     ["an unknown front matter key", { "x.md": md("T", "tags: [a]\n") }, 'Unrecognized key: "tags"'],
     ["a date in the front matter", { "x.md": md("T", "date: 2026-01-05\n") }, 'Unrecognized key: "date"'],

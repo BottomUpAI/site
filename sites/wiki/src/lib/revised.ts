@@ -28,6 +28,12 @@ export function gitRevisions(dir: string): Revisions {
   };
 }
 
+/** Whether `dir` is in a git checkout that git here can read. */
+export function isCheckout(dir: string): boolean {
+  const inside = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: dir, encoding: "utf8" });
+  return inside.status === 0 && inside.stdout.trim() === "true";
+}
+
 /** Whether `dir` is in a clone that lacks its history. False outside a checkout. */
 export function isShallow(dir: string): boolean {
   const shallow = spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: dir, encoding: "utf8" });

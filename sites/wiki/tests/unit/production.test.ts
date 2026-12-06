@@ -11,12 +11,13 @@ const site = fileURLToPath(new URL("../..", import.meta.url));
 const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
 const check = fileURLToPath(new URL("../../../../packages/site-tools/check-placeholders.mjs", import.meta.url));
 
-/** What `npm run build:production` does, into a scratch folder. */
+/** What `npm run build:production` does, into a scratch folder. (Not as CI:
+ *  there the pages must be in the repository, for their dates.) */
 function production(post: string) {
   const posts = mkdtempSync(join(tmpdir(), "wiki-pages-"));
   writeFileSync(join(posts, "x.md"), post);
   const out = mkdtempSync(join(tmpdir(), "wiki-production-"));
-  const build = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, PAGES_DIR: posts } });
+  const build = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, CI: "", PAGES_DIR: posts } });
   expect(build.status, build.stdout + build.stderr).toBe(0);
   const gate = spawnSync("node", [check, out], { encoding: "utf8" });
   return { status: gate.status, log: gate.stdout + gate.stderr };

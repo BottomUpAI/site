@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { PagesError, loadPageFiles } from "./pages.ts";
 import { pagesDir } from "./pages-dir.ts";
-import { type Revisions, gitRevisions, historyUrl, isShallow } from "./revised.ts";
+import { type Revisions, gitRevisions, historyUrl, isCheckout, isShallow } from "./revised.ts";
 
 export type Page = {
   slug: string;
@@ -18,15 +18,18 @@ export type Page = {
 
 /** Where revision dates come from: git, or (for the tests' fixtures, which
  *  share one commit) a JSON file of file name to date, named by REVISIONS_FILE. */
-function revisions(dir: string): Revisions {
+function revisions(dir: string, pages: number): Revisions {
   const named = process.env["REVISIONS_FILE"];
   if (named !== undefined && named !== "") {
     const dates = JSON.parse(readFileSync(named, "utf8")) as Record<string, string>;
     return (file) => dates[file];
   }
-  // A clone without its history knows only its last commit, and would date
-  // every page by it. In CI that is a mistake in the workflow: say so.
-  if (process.env["CI"] !== undefined && process.env["CI"] !== "" && isShallow(dir)) {
+  // Without the repository's history (a shallow clone, or a checkout git
+  // cannot read) every page would be dated by the last commit, or by today.
+  // In CI that is a mistake in the workflow, and what it builds is published:
+  // refuse rather than guess.
+  const ci = process.env["CI"] !== undefined && process.env["CI"] !== "";
+  if (ci && pages > 0 && (!isCheckout(dir) || isShallow(dir))) {
     throw new Error("the wiki needs the repository's full history for its revision dates (check out with fetch-depth: 0)");
   }
   return gitRevisions(dir);
@@ -43,7 +46,7 @@ export const byTitle = (a: { title: string; slug: string }, b: { title: string; 
 export async function publishedPages(): Promise<Page[]> {
   const dir = pagesDir();
   const files = loadPageFiles(dir);
-  const revised = revisions(dir);
+  const revised = revisions(dir, files.length);
   const today = new Date().toISOString().slice(0, 10);
   const entries = new Map((await getCollection("pages")).map((entry) => [entry.id, entry]));
   const problems: string[] = [];

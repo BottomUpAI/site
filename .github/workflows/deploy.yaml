@@ -336,3 +336,128 @@ jobs:
       - name: Verify the live site
         if: ${{ env.DRYRUN != 'true' }}
         run: ../../packages/site-tools/verify-deploy.sh
+
+  # The wiki. Like the blog, it is not deployed until Nathan's first page is
+  # in the repo, and its jobs are independent of every other site's.
+  build-wiki:
+    name: "Build the wiki"
+    runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.built.outputs.pages }}
+    steps:
+      # Full history: a page's last-revised date is read from its commits, and
+      # the build refuses to guess one from a shallow clone.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # A quick look before installing anything, to skip the work while the
+      # folder is empty. It does not decide the deploy: "Count the pages built" does.
+      - name: Count the pages in the folder
+        id: count
+        run: |
+          pages=$(find sites/wiki/src/content/pages -maxdepth 1 -type f -name '*.md' | wc -l | tr -d ' ')
+          echo "pages=$pages" >>"$GITHUB_OUTPUT"
+          echo "pages in the folder: $pages"
+
+      - name: Set up Node
+        if: ${{ steps.count.outputs.pages != '0' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        if: ${{ steps.count.outputs.pages != '0' }}
+        run: npm ci
+
+      # Fails while any [[WRITE: …]] marker remains in a page. A dry run skips
+      # that gate: it uploads nothing.
+      - name: Build (production)
+        if: ${{ steps.count.outputs.pages != '0' && env.DRYRUN != 'true' }}
+        run: npm run build:production
+        working-directory: sites/wiki
+
+      - name: Build (dry run)
+        if: ${{ steps.count.outputs.pages != '0' && env.DRYRUN == 'true' }}
+        run: npm run build
+        working-directory: sites/wiki
+
+      # What the build actually published: the pages at /<slug>/. This, not
+      # the count above, decides whether anything is deployed.
+      - name: Count the pages built
+        id: built
+        if: ${{ !cancelled() }}
+        run: |
+          pages=0
+          if [[ -d sites/wiki/dist ]]; then
+            pages=$(find sites/wiki/dist -mindepth 2 -maxdepth 2 -name index.html -path 'sites/wiki/dist/[a-z0-9]*/index.html' | wc -l | tr -d ' ')
+          fi
+          echo "pages=$pages" >>"$GITHUB_OUTPUT"
+          echo "pages built: $pages"
+          [[ $pages != 0 ]] || echo "::notice::The wiki has no published page, so it is not deployed."
+
+      - name: Upload build
+        if: ${{ steps.built.outputs.pages != '0' && steps.built.outputs.pages != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-wiki
+          path: sites/wiki/dist/
+          retention-days: 1
+
+  # Uploads the built files with the wiki's deploy role: its bucket and
+  # distribution only, from main only. Runs only repo scripts and the AWS CLI.
+  # Nothing is added here that would change the token's subject, which the role
+  # trusts by exact match.
+  deploy-wiki:
+    name: "Deploy the wiki"
+    needs: [build-wiki]
+    if: ${{ needs.build-wiki.outputs.pages != '0' && needs.build-wiki.outputs.pages != '' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/wiki
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      SITE_BUCKET: ${{ vars.WIKI_BUCKET }}
+      SITE_DISTRIBUTION_ID: ${{ vars.WIKI_DISTRIBUTION_ID }}
+      # The address this bucket serves: deploy.sh refuses a build of any other site.
+      SITE_URL: https://wiki.bottomuplabs.ai
+      VERIFY_PAGES: "/"
+      VERIFY_STYLED_PAGE: /
+      VERIFY_WWW: "false"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node only, for verify-deploy.sh to read the security headers; nothing is installed.
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-wiki
+          path: sites/wiki/dist/
+
+      - name: Assume IAM Role
+        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        with:
+          role-to-assume: ${{ vars.WIKI_DEPLOY_ROLE }}
+
+      - name: Dry run
+        if: ${{ env.DRYRUN == 'true' }}
+        run: ../../packages/site-tools/deploy.sh --dryrun
+
+      - name: Deploy
+        if: ${{ env.DRYRUN != 'true' }}
+        run: ../../packages/site-tools/deploy.sh
+
+      - name: Verify the live site
+        if: ${{ env.DRYRUN != 'true' }}
+        run: ../../packages/site-tools/verify-deploy.sh

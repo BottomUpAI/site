@@ -3,7 +3,7 @@ import { mkdtempSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { gitRevisions, historyUrl, isShallow } from "../../src/lib/revised.ts";
+import { gitRevisions, historyUrl, isCheckout, isShallow } from "../../src/lib/revised.ts";
 
 /** A scratch repository; commits are made at a stated time, with a stated offset. */
 function repo() {
@@ -89,6 +89,8 @@ describe("gitRevisions", () => {
     writeFileSync(join(root, "a.md"), "1");
     expect(gitRevisions(root)("a.md")).toBeUndefined();
     expect(isShallow(root)).toBe(false);
+    expect(isCheckout(root)).toBe(false);
+    expect(isCheckout(repo().root)).toBe(true);
   });
 });
 

@@ -1,6 +1,6 @@
-// Lighthouse CI, on the site built from the fixture posts.
+// Lighthouse CI, on the site built from the fixture pages.
 const BASE = "http://localhost:4321";
-const PATHS = ["/", "/2026/01/02/with-day-data/", "/2026/01/03/plain/", "/2026/01/01/long/", "/404.html"];
+const PATHS = ["/", "/long/", "/short/", "/described/", "/404.html"];
 
 module.exports = {
   ci: {
