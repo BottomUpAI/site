@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { PagesError, loadPageFiles } from "./pages.ts";
 import { pagesDir } from "./pages-dir.ts";
-import { type Revisions, gitRevisions, historyUrl, isCheckout, isShallow } from "./revised.ts";
+import { NO_REVISION, type Revisions, gitRevisions, historyUrl, isCheckout, isShallow } from "./revised.ts";
 
 export type Page = {
   slug: string;
@@ -18,11 +18,11 @@ export type Page = {
 
 /** Where revision dates come from: git, or (for the tests' fixtures, which
  *  share one commit) a JSON file of file name to date, named by REVISIONS_FILE. */
-function revisions(dir: string, pages: number): Revisions {
+function revisions(dir: string, pages: number): { revised: Revisions; strict: boolean } {
   const named = process.env["REVISIONS_FILE"];
   if (named !== undefined && named !== "") {
     const dates = JSON.parse(readFileSync(named, "utf8")) as Record<string, string>;
-    return (file) => dates[file];
+    return { revised: (file) => dates[file], strict: false };
   }
   // Without the repository's history (a shallow clone, or a checkout git
   // cannot read) every page would be dated by the last commit, or by today.
@@ -32,7 +32,8 @@ function revisions(dir: string, pages: number): Revisions {
   if (ci && pages > 0 && (!isCheckout(dir) || isShallow(dir))) {
     throw new Error("the wiki needs the repository's full history for its revision dates (check out with fetch-depth: 0)");
   }
-  return gitRevisions(dir);
+  // strict: in CI a page with no date is an error too, not "today".
+  return { revised: gitRevisions(dir), strict: ci };
 }
 
 /** By title, as a reader would look one up: case and accents aside. */
@@ -46,7 +47,7 @@ export const byTitle = (a: { title: string; slug: string }, b: { title: string; 
 export async function publishedPages(): Promise<Page[]> {
   const dir = pagesDir();
   const files = loadPageFiles(dir);
-  const revised = revisions(dir, files.length);
+  const { revised, strict } = revisions(dir, files.length);
   const today = new Date().toISOString().slice(0, 10);
   const entries = new Map((await getCollection("pages")).map((entry) => [entry.id, entry]));
   const problems: string[] = [];
@@ -61,12 +62,17 @@ export async function publishedPages(): Promise<Page[]> {
     // Only the dev server shows drafts. (MODE, not DEV: DEV follows NODE_ENV,
     // which a build can inherit from whatever ran it.)
     if (entry.data.draft === true && import.meta.env.MODE !== "development") continue;
+    const date = revised(file.file);
+    if (date === undefined && strict) {
+      problems.push(`${file.file}: no commit revises it, so it has no last-revised date (is its only commit marked ${NO_REVISION}?)`);
+      continue;
+    }
     pages.push({
       slug: file.slug,
       url: file.url,
       title: entry.data.title,
       description: entry.data.description,
-      revised: revised(file.file) ?? today,
+      revised: date ?? today,
       history: historyUrl(file.file),
       entry,
     });

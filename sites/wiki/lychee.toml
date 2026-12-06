@@ -1,6 +1,9 @@
 # Link checking. CI runs it twice: --offline on every PR (internal links in
 # dist/), and weekly against external links (links-external.yaml).
 include_fragments = "full"
+# A link to a folder is a link to its index.html, as the site serves it. Without
+# this, a link to a section of another page (/page/#section) is refused.
+index_files = ["index.html"]
 max_retries = 3
 accept = ["200..=299", "429"]
 

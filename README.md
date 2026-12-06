@@ -73,10 +73,13 @@ npm run dev                      # write it; drafts and placeholders are visible
 
 - **Everything committed is public**, drafts and earlier versions included:
   this repo is public, and "History" links straight to it.
-- **A commit that changes a page without revising it** (a reformat, a
-  mechanical rename) carries `[no-revision]` in its message, and moves no date.
+- **A change to a page that does not revise it** (a reformat, a mechanical
+  rename) is a pull request of its own with `[no-revision]` in its title, and
+  moves no date. Only a commit's subject line counts, which for a squashed
+  pull request is its title.
 - **Builds of the real pages need the repo's full history.** In CI the build
-  fails in a shallow clone (`fetch-depth: 0` fixes it) instead of guessing dates.
+  fails in a shallow clone (`fetch-depth: 0` fixes it), or for a page that no
+  commit revises, instead of guessing a date.
 - **Links** between pages are ordinary Markdown links (`[text](/mathematics/#school)`).
   Links between the wiki, the blog and the apex are checked against what the
   same commit builds, so renaming a page or heading that a post links to fails

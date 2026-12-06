@@ -7,10 +7,11 @@
 //   node check-cross-links.mjs <host>=<dist folder> <host>=<dist folder> …
 //   node check-cross-links.mjs bottomuplabs.ai=sites/apex/dist wiki.bottomuplabs.ai=sites/wiki/dist
 //
-// For every https link in one site's pages to another of the given hosts, the
-// page must be in that host's build (as CloudFront would resolve it: /x and
-// /x/ are x/index.html), and a #fragment must be an id on that page. A site's
-// links to itself, and to hosts not given, are other checks' business.
+// For every link in a site's pages that names one of the given hosts (its own
+// included; http or https), the page must be in that host's build (as
+// CloudFront would resolve it: /x and /x/ are x/index.html), and a #fragment
+// must be an id on that page. Relative links, and links to hosts not given,
+// are other checks' business.
 //
 // Exit 0 with "ok N cross-site links"; 1 with a line per broken link; 2 if
 // misused, or if a build is not there.
@@ -43,8 +44,15 @@ const decodeEntities = (text) =>
 const markup = (html) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, "");
 /** The values of an attribute, on any tag (or on tags of one name), in order. */
 function attributes(html, attribute, tag = "[a-zA-Z][\\w:-]*") {
-  const pattern = new RegExp(`<${tag}\\b[^<>]*?\\s${attribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "gi");
-  return [...markup(html).matchAll(pattern)].map((match) => decodeEntities(match[1] ?? match[2] ?? ""));
+  // A tag: its name, then attributes whose quoted values may hold anything, > included.
+  const tags = new RegExp(`<${tag}(?=[\\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>`, "gi");
+  const found = [];
+  for (const [, inside] of markup(html).matchAll(tags)) {
+    for (const [, name, double, single, bare] of inside.matchAll(/([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+      if (name.toLowerCase() === attribute) found.push(decodeEntities(double ?? single ?? bare ?? ""));
+    }
+  }
+  return found;
 }
 
 function htmlFiles(root) {
@@ -85,16 +93,18 @@ let checked = 0;
 for (const [host, dir] of sites) {
   for (const file of htmlFiles(dir)) {
     for (const href of attributes(readFileSync(join(dir, file), "utf8"), "href", "a")) {
+      // Only a link that names its host: a relative one is that site's own check's.
+      if (!/^(https?:)?\/\//i.test(href)) continue;
       let url;
       try {
-        url = new URL(href);
+        url = new URL(href, "https://relative.invalid/");
       } catch {
-        continue; // A relative link: this site's own.
+        continue;
       }
       const target = sites.get(url.hostname);
-      if (url.protocol !== "https:" || target === undefined || url.hostname === host) continue;
+      if (target === undefined || (url.port !== "" && url.port !== "443" && url.port !== "80")) continue;
       checked += 1;
-      const shown = `${url.origin}${url.pathname}${url.hash}`;
+      const shown = `${href.startsWith("//") ? "" : `${url.protocol}`}//${url.hostname}${url.pathname}${url.hash}`;
       const page = served(target, url.pathname);
       let fragment = url.hash.slice(1);
       try {

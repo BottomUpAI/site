@@ -1,8 +1,11 @@
 // When each page was last revised, from this repository's history.
 import { spawnSync } from "node:child_process";
 
-/** In a commit message: this commit changed page files without revising them
- *  (a reformat, a mechanical rename), so it moves no page's date. */
+/** In a commit's subject line: this commit changed page files without
+ *  revising them (a reformat, a mechanical rename), so it moves no page's date.
+ *  Only the subject counts: a squashed pull request's body lists the message of
+ *  every commit in it, and one marked commit must not hide the others. So a
+ *  marked change is a pull request of its own, with the marker in its title. */
 export const NO_REVISION = "[no-revision]";
 
 /** The date (YYYY-MM-DD) of the last commit that revised a file in the pages folder, where known. */
@@ -16,13 +19,13 @@ export type Revisions = (file: string) => string | undefined;
  */
 export function gitRevisions(dir: string): Revisions {
   return (file) => {
-    // Every commit that touched the file, newest first, each with its message.
+    // Every commit that touched the file, newest first, each with its subject.
     // (Not git's own --grep: filtering there hides renames from --follow.)
-    const log = spawnSync("git", ["log", "--follow", "--format=%as%x00%B%x1e", "--", file], { cwd: dir, encoding: "utf8" });
+    const log = spawnSync("git", ["log", "--follow", "--format=%as%x00%s", "--", file], { cwd: dir, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
     if (log.status !== 0) return undefined;
-    for (const record of log.stdout.split("\x1e")) {
-      const [date, message] = record.trim().split("\0");
-      if (date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(date) && !(message ?? "").includes(NO_REVISION)) return date;
+    for (const line of log.stdout.split("\n")) {
+      const [date, subject] = line.split("\0");
+      if (date !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(date) && !(subject ?? "").includes(NO_REVISION)) return date;
     }
     return undefined;
   };

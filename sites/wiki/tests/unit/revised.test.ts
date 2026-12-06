@@ -34,11 +34,25 @@ describe("gitRevisions", () => {
     expect(revised("b.md")).toBe("2026-01-02");
   });
 
-  test("a commit marked [no-revision] does not move it, wherever the marker is in the message", () => {
+  test("a commit whose subject line is marked [no-revision] does not move it", () => {
     const { root, commit } = repo();
     commit({ "a.md": "1" }, "2026-02-03T12:00:00+00:00");
     commit({ "a.md": "2" }, "2026-03-04T12:00:00+00:00", "Reformat everything [no-revision]");
-    commit({ "a.md": "3" }, "2026-03-05T12:00:00+00:00", "Reformat again\n\nNothing was reworded.\n[no-revision]");
+    commit({ "a.md": "3" }, "2026-03-05T12:00:00+00:00", "[no-revision] Reformat again\n\nNothing was reworded.");
+    expect(gitRevisions(root)("a.md")).toBe("2026-02-03");
+  });
+
+  test("the marker counts only in the subject: a squashed pull request lists every commit's message in its body", () => {
+    const { root, commit } = repo();
+    commit({ "a.md": "1" }, "2026-02-03T12:00:00+00:00");
+    commit({ "a.md": "2" }, "2026-03-04T12:00:00+00:00", "Revise a (#12)\n\n* Reformat every page [no-revision]\n\n* Revise a");
+    expect(gitRevisions(root)("a.md")).toBe("2026-03-04");
+  });
+
+  test("a long history is read whole", () => {
+    const { root, commit } = repo();
+    commit({ "a.md": "0" }, "2026-02-03T12:00:00+00:00");
+    for (let n = 1; n <= 3; n++) commit({ "a.md": String(n) }, `2026-03-0${n}T12:00:00+00:00`, `Reformat [no-revision]\n\n${"x".repeat(600_000)}`);
     expect(gitRevisions(root)("a.md")).toBe("2026-02-03");
   });
 

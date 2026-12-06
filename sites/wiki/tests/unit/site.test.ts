@@ -188,6 +188,20 @@ describe("other builds", () => {
     expect(built.status, built.log).toBe(0);
     expect(text(mainOf(readFileSync(join(built.out, "a/index.html"), "utf8")))).toContain("Last revised 2026-02-03 · History");
 
+    // A page no commit revises has no date. Locally it shows today's; CI,
+    // whose build is the one published, refuses and names it.
+    // (Unlike a.md: git takes a new file much like another for a copy of it, with its history.)
+    writeFileSync(join(root, "pages/mech.md"), "---\ntitle: Mech\ndescription: Something else entirely.\n---\n\nNothing in common with the other page at all.\n");
+    git(["add", "-A"]);
+    git(["commit", "-q", "-m", "Import a page [no-revision]"]);
+    const undated = build(join(root, "pages"), { CI: "true" });
+    expect(undated.status, undated.log).not.toBe(0);
+    expect(undated.log).toContain("mech.md: no commit revises it");
+    expect(undated.log).not.toContain("a.md: no commit");
+    expect(build(join(root, "pages")).status).toBe(0);
+    git(["rm", "-q", "pages/mech.md"]);
+    git(["commit", "-q", "-m", "Remove it"]);
+
     // The same repository cloned without its history: CI must refuse, not guess.
     writeFileSync(join(root, "pages/a.md"), md("Ay", "description: Changed.\n"));
     git(["commit", "-q", "-am", "revise"]);
