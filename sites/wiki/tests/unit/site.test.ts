@@ -145,7 +145,7 @@ describe("the fixture site", () => {
     }
   });
 
-  test("pages are this site's: canonical address, description, home link, navigation without the blog", () => {
+  test("pages are this site's: canonical address, description, home link, navigation", () => {
     expect(page("long/index.html")).toContain('<link rel="canonical" href="https://wiki.bottomuplabs.ai/long/"');
     expect(page("index.html")).toContain('<link rel="canonical" href="https://wiki.bottomuplabs.ai/"');
     expect(page("described/index.html")).toContain('<meta name="description" content="Fixture description of a page."');
@@ -154,6 +154,7 @@ describe("the fixture site", () => {
     expect(links(header)).toEqual([
       ["https://bottomuplabs.ai/", "Nathan Douglas"],
       ["/", "Wiki"],
+      ["https://blog.bottomuplabs.ai/", "Blog"],
       ["https://notebooks.bottomuplabs.ai/", "Notebooks"],
     ]);
     expect(text(main("404.html"))).toBe("404 Page not found. Wiki");

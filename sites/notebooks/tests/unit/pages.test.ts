@@ -181,9 +181,9 @@ describe("the fixture site", () => {
     expect([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort()).toEqual(expected.sort());
   });
 
-  test("navigation leads to the apex, the front page and the full list", () => {
+  test("navigation leads to the apex, the front page, the full list and the blog", () => {
     const nav = /<header[\s\S]*?<\/header>/.exec(page("all/index.html"))?.[0] ?? "";
-    expect([...nav.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(["https://bottomuplabs.ai/", "/", "/all/"]);
+    expect([...nav.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(["https://bottomuplabs.ai/", "/", "/all/", "https://blog.bottomuplabs.ai/"]);
   });
 });
 
