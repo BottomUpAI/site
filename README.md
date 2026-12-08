@@ -44,7 +44,8 @@ cd sites/blog
 npm run dev                      # write it; drafts and placeholders are visible here
 ```
 
-Publishing is a pull request like any other. Its checks fail while a
+A copy of the template is a draft. To publish it, delete its `draft: true`
+line and save: see [Publishing](#publishing). The checks fail while a
 `[[WRITE: …]]` marker remains anywhere in a published post (a draft may keep
 its markers). Nothing is deployed until the first published post. Once the
 blog is live it is deployed whatever it holds, so marking its last post a
@@ -80,7 +81,9 @@ npm run dev                      # write it; drafts and placeholders are visible
 ```
 
 - **Everything committed is public**, drafts and earlier versions included:
-  this repo is public, and "History" links straight to it.
+  this repo is public, and "History" links straight to it. A new draft is not
+  committed by the publishing agent (see [Publishing](#publishing)); a page
+  that was once published is, whatever it says.
 - **A change to a page that does not revise it** (a reformat, a mechanical
   rename) is a pull request of its own with `[no-revision]` in its title, and
   moves no date. Only a commit's subject line counts, which for a squashed
@@ -99,13 +102,46 @@ npm run dev                      # write it; drafts and placeholders are visible
 - A page with three or more `##` sections lists them under "Contents"; the
   front page adds "Recently revised" once there are more than ten pages.
 
-Publishing is a pull request like any other. Its checks fail while a
+A copy of the template is a draft. To publish it, delete its `draft: true`
+line and save: see [Publishing](#publishing). The checks fail while a
 `[[WRITE: …]]` marker remains anywhere in a published page (a draft may keep
 its markers). Nothing is deployed until the first published page. Once the
 wiki is live it is deployed whatever it holds, so marking its last page a
 draft, or deleting it, takes that page down and leaves an empty front page. Tests, screenshots and Lighthouse run on the
 fixture pages in `tests/fixtures/pages/` (`npm run build:fixtures`), whose
 dates are stated in `tests/fixtures/revisions.json`.
+
+## Publishing
+
+Posts and pages publish themselves. A launchd agent on Nathan's Mac runs
+`tools/autopublish/autopublish.sh` in this checkout every five minutes. It
+commits changed `.md` and `.json` files in the two content folders (and
+nothing else in the tree) to `main` here, pushes them to the `autopublish`
+branch, and opens a pull request set to merge itself, with a merge commit,
+once the three required checks pass. The merge deploys. From saving a file to
+seeing it live is about twenty minutes, most of it the checks.
+
+- **A new file that says `draft: true` is left alone**: it stays on this
+  machine, uncommitted, until that line is deleted. A file already in the repo
+  is committed whatever it says, so adding `draft: true` to a published post
+  takes it down, and so does deleting the file.
+- **A file with a `[[WRITE: …]]` placeholder is held back**, and one saved in
+  the last two minutes makes the agent wait for its next run.
+- **It says what happened** in a macOS notification, once per message: that
+  something was published, that a file is held back, or that a check failed
+  (fix the file and save; the fix goes to the same pull request). The log is
+  `~/Library/Logs/site-autopublish.log`.
+- **It only acts on `main`**, so other work happens in a separate worktree
+  (`git worktree add`), never by switching this checkout's branch. It also
+  fast-forwards this checkout when `main` moves on GitHub.
+- **It never sends anything but posts and pages.** If `main` here holds any
+  other commit, it stops and says so.
+
+```sh
+tools/autopublish/install.sh             # start it (again after moving the repo)
+tools/autopublish/uninstall.sh           # stop it
+tools/autopublish/autopublish.sh --dry-run   # what it would do now
+```
 
 ## The notebooks site
 
