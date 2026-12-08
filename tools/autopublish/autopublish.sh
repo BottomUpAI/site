@@ -76,7 +76,8 @@ blocked() {
 }
 
 mtime() {
-  stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"
+  # GNU stat first: there, -f means something else and prints before failing.
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"
 }
 
 is_draft() {
