@@ -38,7 +38,9 @@ function repo(name = "notebooks") {
     `#!/bin/sh
 echo "$*" >> "${log}"
 case "$1 $2" in
-  "run list") echo 42;;
+  "workflow run") touch "${log}.started";;
+  # Before the run is started: the runs there already. After: the new one.
+  "run list") if [ -e "${log}.started" ]; then echo 42; else echo "[41]"; fi;;
   "run download")
     while [ $# -gt 0 ]; do [ "$1" = "--dir" ] && dir=$2; shift; done
     printf new > "$dir/home.png"; printf new > "$dir/all.png";;
@@ -84,7 +86,11 @@ test("renders the baselines for the site it is run in, and commits and pushes wh
   git(work, "push", "--quiet", "-u", "origin", "feature");
   const r = run();
   expect(r.status, r.out).toBe(0);
-  expect(r.calls[0]).toBe("workflow run visual-baselines.yaml --ref feature -f site=notebooks");
+  expect(r.calls[1]).toBe("workflow run visual-baselines.yaml --ref feature -f site=notebooks");
+  // A run that was there before this one started (another site's, on the same
+  // commit) is never taken for it.
+  expect(r.calls[0]).toContain("run list");
+  expect(r.calls[2]).toContain("(.databaseId | IN([41][]) | not)");
   expect(readFileSync(join(site, "tests/e2e/__screenshots__/home.png"), "utf8")).toBe("new");
   expect(git(work, "status", "--porcelain")).toBe("");
   expect(git(work, "show", "--stat", "--format=%s", "HEAD")).toContain("sites/notebooks/tests/e2e/__screenshots__/all.png");

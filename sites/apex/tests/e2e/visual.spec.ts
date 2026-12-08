@@ -20,7 +20,10 @@ for (const colorScheme of ["light", "dark"] as const) {
           await page.evaluate(() => document.fonts.ready);
           await expect(page).toHaveScreenshot(`${name}-${colorScheme}-${viewport.label}.png`, {
             fullPage: true,
-            maxDiffPixelRatio: 0.001,
+            // An absolute count, not a share of the page: on a tall page a share
+            // lets a whole changed word through. Baselines are rendered in the
+            // container CI compares in, so only stray antialiasing is allowed.
+            maxDiffPixels: 20,
             timeout: 30_000,
           });
         });

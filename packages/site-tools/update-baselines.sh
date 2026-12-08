@@ -30,13 +30,17 @@ git fetch --quiet origin "$branch"
 }
 
 head=$(git rev-parse HEAD)
+# Runs that already exist. Another site's run on this same commit is one of
+# them when its baselines came back unchanged, and must not be taken for ours.
+earlier=$(gh run list --workflow "$WORKFLOW" --branch "$branch" --event workflow_dispatch --limit 20 \
+  --json databaseId --jq '[.[].databaseId]')
 gh workflow run "$WORKFLOW" --ref "$branch" -f "site=$site"
 
-# `gh workflow run` doesn't return the run id; wait for the run on this commit to appear.
+# `gh workflow run` doesn't return the run id; wait for a new run on this commit to appear.
 run=""
 for _ in $(seq 1 30); do
   run=$(gh run list --workflow "$WORKFLOW" --branch "$branch" --event workflow_dispatch --limit 5 \
-    --json databaseId,headSha,status --jq "[.[] | select(.headSha == \"$head\")][0].databaseId // empty")
+    --json databaseId,headSha,status --jq "[.[] | select(.headSha == \"$head\" and (.databaseId | IN($earlier[]) | not))][0].databaseId // empty")
   [[ -n $run ]] && break
   sleep 4
 done
