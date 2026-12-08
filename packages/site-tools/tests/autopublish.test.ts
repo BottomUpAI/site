@@ -1,0 +1,260 @@
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { beforeEach, expect, test } from "vitest";
+
+// Each case runs tools/autopublish/autopublish.sh in a scratch clone with a
+// local bare "origin" and a stand-in `gh` that records what it was asked.
+const SCRIPT = fileURLToPath(new URL("../../../tools/autopublish/autopublish.sh", import.meta.url));
+const POSTS = "sites/blog/src/content/posts";
+const PAGES = "sites/wiki/src/content/pages";
+
+const GH = `#!/usr/bin/env bash
+echo "$*" >>"$GH_STUB/calls"
+case "$1 $2" in
+  "pr list") cat "$GH_STUB/open" 2>/dev/null || true ;;
+  "pr create") echo 7 >"$GH_STUB/open"; echo "https://github.com/o/r/pull/7" ;;
+  "pr merge") ;;
+  "pr view") cat "$GH_STUB/mergeable" 2>/dev/null || echo MERGEABLE ;;
+  "pr checks") cat "$GH_STUB/failing" 2>/dev/null || true ;;
+esac
+`;
+
+let root: string;
+let work: string;
+let stub: string;
+
+const git = (cwd: string, ...args: string[]) => {
+  const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+  if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
+  return result.stdout.trim();
+};
+const write = (path: string, content: string) => {
+  mkdirSync(dirname(join(work, path)), { recursive: true });
+  writeFileSync(join(work, path), content);
+};
+const post = (body = "Words.", frontMatter = "") => `---\ntitle: "T"\n${frontMatter}---\n\n${body}\n`;
+const run = (...args: string[]) => {
+  const result = spawnSync("bash", [SCRIPT, ...args], {
+    cwd: work,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: `${join(root, "bin")}:${process.env["PATH"]}`,
+      GH_STUB: stub,
+      AUTOPUBLISH_LOG: join(root, "log"),
+      AUTOPUBLISH_NO_NOTIFY: "1",
+      AUTOPUBLISH_QUIET_SECONDS: "0",
+    },
+  });
+  return { status: result.status, out: (result.stdout + result.stderr).trim() };
+};
+const calls = () => (existsSync(join(stub, "calls")) ? readFileSync(join(stub, "calls"), "utf8") : "");
+const log = () => (existsSync(join(root, "log")) ? readFileSync(join(root, "log"), "utf8") : "");
+const origin = (ref: string) => git(join(root, "origin.git"), "rev-parse", ref);
+const head = () => git(work, "rev-parse", "HEAD");
+/** What GitHub does when the pull request merges: a merge commit on main. */
+const mergeOnOrigin = () => {
+  const other = join(root, "other");
+  git(root, "clone", "-q", join(root, "origin.git"), other);
+  git(other, "-c", "user.email=g@example.com", "-c", "user.name=G", "merge", "-q", "--no-ff", "-m", "Merge pull request #7", "origin/autopublish");
+  git(other, "push", "-q", "origin", "main", ":autopublish");
+  rmSync(other, { recursive: true });
+  rmSync(join(stub, "open"), { force: true });
+};
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "autopublish-"));
+  work = join(root, "work");
+  stub = join(root, "gh");
+  mkdirSync(stub);
+  mkdirSync(join(root, "bin"));
+  writeFileSync(join(root, "bin", "gh"), GH);
+  chmodSync(join(root, "bin", "gh"), 0o755);
+  git(root, "init", "-q", "--bare", "-b", "main", "origin.git");
+  git(root, "clone", "-q", "origin.git", "work");
+  git(work, "config", "user.email", "t@example.com");
+  git(work, "config", "user.name", "T");
+  git(work, "checkout", "-q", "-B", "main");
+  write(`${POSTS}/_template.md`, post("[[WRITE: the post]]", "draft: true\n"));
+  write(`${PAGES}/_template.md`, post("[[WRITE: the page]]", "draft: true\n"));
+  write(`${POSTS}/2026-01-01-old.md`, post());
+  write("README.md", "readme\n");
+  git(work, "add", "-A");
+  git(work, "commit", "-q", "-m", "init");
+  git(work, "push", "-q", "-u", "origin", "main");
+});
+
+test("nothing changed: clean, and GitHub is not asked anything", () => {
+  expect(run()).toEqual({ status: 0, out: "skip: clean" });
+  expect(calls()).toBe("");
+});
+
+test("not on main, or in the middle of a merge: does nothing", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  writeFileSync(join(work, ".git", "MERGE_HEAD"), "");
+  expect(run().out).toBe("skip: a merge is in progress");
+  rmSync(join(work, ".git", "MERGE_HEAD"));
+  git(work, "checkout", "-q", "-b", "feature");
+  expect(run().out).toBe("skip: on feature, not main");
+  expect(git(work, "status", "--porcelain")).toContain("2026-01-02-new.md");
+});
+
+test("a new post and a changed page are committed, pushed to the autopublish branch, and a self-merging pull request is opened", () => {
+  const before = head();
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  write(`${PAGES}/maths.md`, post());
+  write(`${POSTS}/2026-01-02-new.json`, "{}");
+  const result = run();
+  expect(result.status).toBe(0);
+  expect(result.out).toMatch(/^pushed: [0-9a-f]{7} \(pull request #7\)$/);
+  expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: blog/2026-01-02-new, wiki/maths");
+  expect(git(work, "show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([
+    `${POSTS}/2026-01-02-new.json`,
+    `${POSTS}/2026-01-02-new.md`,
+    `${PAGES}/maths.md`,
+  ]);
+  expect(origin("autopublish")).toBe(head());
+  expect(origin("main")).toBe(before);
+  expect(calls()).toContain("pr create --head autopublish --base main --title Publish: blog/2026-01-02-new, wiki/maths --body");
+  expect(calls()).toContain("pr merge 7 --auto --merge");
+  expect(log()).toContain("pushed:");
+});
+
+test("only posts and pages are committed: other changes in the checkout stay as they are", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  write("README.md", "changed\n");
+  write("notes.txt", "mine\n");
+  write(`${POSTS}/picture.png`, "not text");
+  git(work, "add", "README.md");
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${POSTS}/2026-01-02-new.md`);
+  expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? notes.txt", `?? ${POSTS}/picture.png`, "M  README.md"].sort());
+});
+
+test("a new draft stays on this machine; removing the line publishes it", () => {
+  write(`${PAGES}/maths.md`, post("Private so far.", "draft: true   # not yet\n"));
+  expect(run()).toEqual({ status: 0, out: "skip: clean" });
+  expect(git(work, "status", "--porcelain")).toBe(`?? ${PAGES}/maths.md`);
+  write(`${PAGES}/maths.md`, post("Ready."));
+  expect(run().out).toMatch(/^pushed: /);
+});
+
+test("`draft: true` in the body, not the front matter, is not a draft", () => {
+  write(`${PAGES}/maths.md`, post("draft: true"));
+  expect(run().out).toMatch(/^pushed: /);
+});
+
+test("a published post marked draft is committed, which unpublishes it; so is a deleted one", () => {
+  write(`${POSTS}/2026-01-01-old.md`, post("Words.", "draft: true\n"));
+  expect(run().out).toMatch(/^pushed: /);
+  rmSync(join(work, `${POSTS}/2026-01-01-old.md`));
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "ls-files", POSTS)).toBe(`${POSTS}/_template.md`);
+});
+
+test("a file with a placeholder is held back, said once, and does not hold up the others", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post("[[WRITE: the post]]"));
+  expect(run()).toEqual({ status: 0, out: `skip: held back: ${POSTS}/2026-01-02-new.md` });
+  expect(run().status).toBe(0);
+  expect(log().match(/blog\/2026-01-02-new still has a \[\[WRITE: …\]\] placeholder/g)).toHaveLength(1);
+  write(`${PAGES}/maths.md`, post());
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${PAGES}/maths.md`);
+});
+
+test("a file saved a moment ago is left for the next run", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  const result = spawnSync("bash", [SCRIPT], {
+    cwd: work,
+    encoding: "utf8",
+    env: { ...process.env, PATH: `${join(root, "bin")}:${process.env["PATH"]}`, GH_STUB: stub, AUTOPUBLISH_LOG: join(root, "log"), AUTOPUBLISH_NO_NOTIFY: "1" },
+  });
+  expect(result.stdout.trim()).toBe(`skip: still being edited (${POSTS}/2026-01-02-new.md)`);
+  expect(git(work, "status", "--porcelain")).toContain("?? ");
+});
+
+test("--dry-run changes nothing", () => {
+  const before = head();
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  expect(run("--dry-run")).toEqual({ status: 0, out: "would commit: Publish: blog/2026-01-02-new" });
+  expect(head()).toBe(before);
+  expect(calls()).toBe("");
+  expect(log()).toBe("");
+});
+
+test("while the checks run it waits; when the pull request merges it says so once and this checkout catches up", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  run();
+  const sent = head();
+  expect(run()).toEqual({ status: 0, out: "waiting: pull request #7" });
+  mergeOnOrigin();
+  expect(run()).toEqual({ status: 0, out: "published: blog/2026-01-02-new" });
+  expect(log()).toContain("Published: blog/2026-01-02-new is merged and will be live in a few minutes");
+  expect(head()).toBe(origin("main"));
+  expect(git(work, "rev-list", "--count", `${sent}..HEAD`)).toBe("1");
+  expect(run()).toEqual({ status: 0, out: "skip: clean" });
+  expect(log().match(/Published:/g)).toHaveLength(1);
+});
+
+test("more writing while a pull request is open goes to the same one", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  run();
+  write(`${POSTS}/2026-01-02-new.md`, post("Better words."));
+  expect(run().out).toMatch(/^pushed: [0-9a-f]{7} \(pull request #7\)$/);
+  expect(origin("autopublish")).toBe(head());
+  expect(calls().match(/pr create/g)).toHaveLength(1);
+});
+
+test("a failed check is reported once, with its name and link, and a fix is sent to the same pull request", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  run();
+  writeFileSync(join(stub, "failing"), "Static checks: https://github.com/o/r/runs/1\n");
+  const result = run();
+  expect(result.status).toBe(1);
+  expect(result.out).toBe("blocked: a check failed on pull request #7 (Static checks: https://github.com/o/r/runs/1). Fix the file and save it; it will be sent again");
+  expect(run().status).toBe(1);
+  expect(log().match(/Not published: a check failed/g)).toHaveLength(1);
+  write(`${POSTS}/2026-01-02-new.md`, post("Fixed."));
+  expect(run().out).toMatch(/^pushed: /);
+});
+
+test("a conflict with main is reported", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  run();
+  writeFileSync(join(stub, "mergeable"), "CONFLICTING\n");
+  expect(run()).toEqual({ status: 1, out: "blocked: pull request #7 conflicts with main" });
+});
+
+test("a commit on main here that is not a post or a page is never sent", () => {
+  write("README.md", "changed\n");
+  git(work, "commit", "-q", "-am", "Something else");
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  const result = run();
+  expect(result).toEqual({ status: 1, out: "blocked: main in this checkout has a commit that changes README.md, which is not a post or a page" });
+  expect(spawnSync("git", ["rev-parse", "autopublish"], { cwd: join(root, "origin.git") }).status).not.toBe(0);
+  expect(calls()).toBe("");
+});
+
+test("GitHub out of reach: the commit is made and kept, and sent on a later run", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  git(work, "remote", "set-url", "origin", join(root, "nowhere.git"));
+  expect(run()).toEqual({ status: 0, out: "skip: could not reach GitHub; anything committed is kept here and sent next time" });
+  expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: blog/2026-01-02-new");
+  git(work, "remote", "set-url", "origin", join(root, "origin.git"));
+  expect(run().out).toMatch(/^pushed: /);
+});
+
+test("main moving on GitHub for other reasons reaches this checkout, even with unpublished drafts in it", () => {
+  const other = join(root, "other");
+  git(root, "clone", "-q", join(root, "origin.git"), other);
+  writeFileSync(join(other, "README.md"), "newer\n");
+  git(other, "-c", "user.email=g@example.com", "-c", "user.name=G", "commit", "-q", "-am", "Newer");
+  git(other, "push", "-q", "origin", "main");
+  write(`${PAGES}/maths.md`, post("Private.", "draft: true\n"));
+  expect(run()).toEqual({ status: 0, out: "skip: clean" });
+  expect(head()).toBe(origin("main"));
+  expect(existsSync(join(work, `${PAGES}/maths.md`))).toBe(true);
+});
