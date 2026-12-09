@@ -146,6 +146,7 @@ describe("the fixture site", () => {
     expect(links(header)).toEqual([
       ["https://bottomuplabs.ai/", "Nathan Douglas"],
       ["/", "Blog"],
+      ["https://wiki.bottomuplabs.ai/", "Wiki"],
       ["https://notebooks.bottomuplabs.ai/", "Notebooks"],
     ]);
     expect(page(DAY)).toContain('content="Fixture description of the post with day data."');

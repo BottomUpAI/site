@@ -183,7 +183,7 @@ describe("the fixture site", () => {
 
   test("navigation leads to the apex, the front page, the full list and the blog", () => {
     const nav = /<header[\s\S]*?<\/header>/.exec(page("all/index.html"))?.[0] ?? "";
-    expect([...nav.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(["https://bottomuplabs.ai/", "/", "/all/", "https://blog.bottomuplabs.ai/"]);
+    expect([...nav.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1])).toEqual(["https://bottomuplabs.ai/", "/", "/all/", "https://blog.bottomuplabs.ai/", "https://wiki.bottomuplabs.ai/"]);
   });
 });
 
