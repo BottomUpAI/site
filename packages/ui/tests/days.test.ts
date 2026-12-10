@@ -207,7 +207,7 @@ describe("the grid", () => {
       // On the light page four of the hues are under 3:1 by design: each day's text label, and the day pages, carry the same information.
       expect(contrast(dark!, darkBg!), `${group.key} dark`).toBeGreaterThanOrEqual(3);
       expect(contrast(light!, lightBg!), `${group.key} light`).toBeGreaterThanOrEqual(1.9);
-      for (const level of [0, 1, 2, 3, 4]) expect(css + readFileSync(new URL("../src/DayGrid.astro", import.meta.url), "utf8"), `${group.letter}${level}`).toContain(`.${group.letter}${level}`);
+      for (const level of [1, 2, 3, 4]) expect(css, `${group.letter}${level}`).toContain(`.day-sq.${group.letter}${level} `);
     }
   });
 });

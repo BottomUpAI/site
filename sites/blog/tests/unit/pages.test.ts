@@ -161,7 +161,9 @@ describe("the fixture site", () => {
     // Jan 3 has a post and no record: a plain box, marked for the post.
     expect(grid).toMatch(/<span\b[^>]*class="day-sq m0 n0 c0 s0 q0 e0 r0 a0 p[ "]/);
     expect(grid).not.toMatch(/<script/);
-    expect([...grid.matchAll(/<input\b[^>]*type="radio"/g)]).toHaveLength(9);
+    // Nothing on the page says what a square means: no months, no key, no controls.
+    expect(text(grid)).toBe("Skip the grid");
+    expect(grid).not.toMatch(/<input|<label|<time/);
   });
 
   test("a post without day data has no such block", () => {

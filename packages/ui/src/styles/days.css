@@ -1,7 +1,7 @@
 /* A day's square: the grid of days (DayGrid.astro) and the glyph on a day page
    (DayGlyph.astro). A square's classes say what the day held: a group's letter
-   and its level, 0 to 4 (m3: MathAcademy at level 3); `a` and the number of
-   groups with anything; `p` for a post. See squareClasses in days.ts.
+   and its level, 0 to 4 (m3: MathAcademy at level 3); `p` for a post. See
+   squareClasses in days.ts.
 
    The seven hues are checked as a set, in each scheme, for separation under
    the common color-vision deficiencies. Position in the mosaic and the text
@@ -80,10 +80,6 @@
 .day-sq.r2 { --r: color-mix(in srgb, var(--day-r) 55%, var(--day-empty)); }
 .day-sq.r3 { --r: color-mix(in srgb, var(--day-r) 78%, var(--day-empty)); }
 .day-sq.r4 { --r: var(--day-r); }
-.day-sq.a1 { --a: color-mix(in srgb, var(--color-fg) 25%, var(--day-empty)); }
-.day-sq.a2 { --a: color-mix(in srgb, var(--color-fg) 45%, var(--day-empty)); }
-.day-sq.a3 { --a: color-mix(in srgb, var(--color-fg) 68%, var(--day-empty)); }
-.day-sq.a4 { --a: var(--color-fg); }
 .day-sq.p { --p: var(--color-fg); }
 
 @media print {

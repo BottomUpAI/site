@@ -69,11 +69,11 @@ files lives in that folder, and no JSON lives beside a post.
 - **The grid of days** on the front page: a square a day from the first record
   to the last, in week columns that wrap to the page. A day with a record is a
   link named by its date and figures: to its post when the day has exactly
-  one, otherwise to its day page. The default view is a mosaic, each kind of
-  work in its own cell of the square; the other views shade the whole square
-  by one kind, or by how many kinds the day had. It is radio buttons and CSS:
-  there is no script. Squares are 24 pixels because the accessibility checks
-  hold every link to that size.
+  one, otherwise to its day page. Each square is a mosaic, each kind of work
+  in its own cell. Nothing on the page is labeled, by Nathan's choice: no
+  months, no key. A square's name shows at the foot of the window under a
+  pointer or the keyboard's focus. There is no script. Squares are 24 pixels
+  because the accessibility checks hold every link to that size.
 - **`/days.json`** is every record in one file, oldest first.
 - With no records in the folder there is no grid, no day page and an empty
   `/days.json`.
