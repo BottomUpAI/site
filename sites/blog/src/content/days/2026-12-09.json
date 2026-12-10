@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "date": "2026-12-09",
+  "mathacademy": {
+    "xp": 62,
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Linear Transformations and Their Inverses, and Areas of Transformed Objects",
+        "xp": -1
+      },
+      {
+        "type": "Lesson",
+        "name": "Parametric Equations of Circles",
+        "xp": 5
+      },
+      {
+        "type": "Review",
+        "name": "The Geometric Distribution",
+        "xp": 5
+      },
+      {
+        "type": "Review",
+        "name": "Area Scale Factors of Linear Transformations",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Expanding a Binomial Using Binomial Coefficients",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Modeling With the Geometric Distribution",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Further Convergence of Geometric Sequences",
+        "xp": 0
+      },
+      {
+        "type": "Review",
+        "name": "Solving Inequalities Involving Positive and Negative Factors",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 26",
+        "xp": 12
+      },
+      {
+        "type": "Review",
+        "name": "Further Convergence of Geometric Sequences",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Inverse Trigonometric Functions",
+        "xp": 6
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 23,
+    "dsa": 30,
+    "lean": 8
+  },
+  "notebooks": [
+    {
+      "id": "tensors/01-index-sentences",
+      "title": "Tensors · 1 · Index sentences",
+      "event": "completed"
+    }
+  ],
+  "system_design": 3,
+  "questions": 5,
+  "rowing": {
+    "km": 10,
+    "minutes": 50
+  },
+  "posts": [
+    {
+      "title": "Where I'm Going",
+      "href": "https://blog.bottomuplabs.ai/2026/12/09/where-im-going/"
+    }
+  ]
+}
