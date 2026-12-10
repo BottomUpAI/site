@@ -16,4 +16,5 @@ So this is why I've had a [MathAcademy](https://www.mathacademy.com/) subscripti
 - **How Does MathAcademy Work?**: It implements a form of spaced repetition with reworking problems. The system schedules reviews (open-book) and quizzes (closed-book, timed) of completed lessons, and missed questions on quizzes trigger reviews of the corresponding subject. They also seem to have an excellent connected graph of subjects and their prerequisites, so you never seem to go too long without building on a previous subject.
 
 - **Why Does MathAcademy Suit Me?**: I think there are a few contributing factors:
-- _Linear Assignment_: I find it difficult to organize the process of work _ex nihilo_. I didn't really discover the power of a simple checklist until I was in my twenties. MathAcademy assessed
+  - _Checklists_: MathAcademy assessed my abilities and then gave me an essentially endless list of things to do.
+  - _Spaced repetition_
