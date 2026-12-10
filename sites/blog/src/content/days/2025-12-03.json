@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2025-12-03",
+  "mathacademy": {
+    "xp": 84,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Finding Zeros and Extrema of Transformed Sine and Cosine Functions",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Tangent and Cotangent Functions",
+        "xp": 11
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 25",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Trigonometric Functions",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Reciprocal Trigonometric Functions",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Piecewise Functions",
+        "xp": 14
+      },
+      {
+        "type": "Multistep",
+        "name": "Modeling Particle Motion Using Trigonometric Functions",
+        "xp": 6
+      }
+    ]
+  }
+}

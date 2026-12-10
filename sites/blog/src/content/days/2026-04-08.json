@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-04-08",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Sum and Constant Multiple Rules for Differentiation",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "The Antiderivative",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Interpreting the Meaning of the Derivative in Context",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Constant Multiple Rule for Indefinite Integrals",
+        "xp": 9
+      }
+    ]
+  }
+}

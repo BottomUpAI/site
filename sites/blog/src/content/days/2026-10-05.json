@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-10-05",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Sums of Infinite Geometric Series Given in Sigma Notation",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "Expressing Rational Functions with Repeated Factors as Sums of Partial Fractions",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Defining Definite Integrals Using Left and Right Riemann Sums",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Elementary Trigonometric Equations Containing Secant",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplying a Matrix by a Column Vector",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Equations of Circles Centered at the Origin",
+        "xp": 9
+      }
+    ]
+  }
+}

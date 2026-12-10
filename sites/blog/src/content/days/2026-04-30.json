@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-04-30",
+  "mathacademy": {
+    "xp": 53,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations Containing the Natural Logarithm",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Elementary Cubic Functions",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Equation of a Tangent Line Using Differentiation",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Multiplying Complex Numbers",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing the Cube Root Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Logarithmic Functions",
+        "xp": 9
+      }
+    ]
+  }
+}

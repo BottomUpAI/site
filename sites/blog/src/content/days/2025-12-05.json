@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2025-12-05",
+  "mathacademy": {
+    "xp": 16,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Secant and Cosecant Functions",
+        "xp": 16
+      }
+    ]
+  }
+}

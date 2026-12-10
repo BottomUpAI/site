@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2026-05-05",
+  "mathacademy": {
+    "xp": 10,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Equations Containing the Exponential Function",
+        "xp": 10
+      }
+    ]
+  }
+}

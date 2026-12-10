@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-08-12",
+  "mathacademy": {
+    "xp": 42,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 47",
+        "xp": 18
+      },
+      {
+        "type": "Multistep",
+        "name": "Modeling Particle Motion Using Trigonometric Functions",
+        "xp": 3
+      },
+      {
+        "type": "Review",
+        "name": "Properties of Transformed Secant and Cosecant Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Sine and Cosine",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations Using the Laws of Logarithms",
+        "xp": 9
+      }
+    ]
+  }
+}

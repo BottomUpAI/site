@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "date": "2026-11-24",
+  "notebooks": [
+    {
+      "id": "arrays/09-prefix-suffix",
+      "title": "Arrays 9: prefix and suffix values",
+      "event": "completed"
+    },
+    {
+      "id": "cnns/01-modules-to-mlp",
+      "title": "CNNs 1: modules to a trained MLP",
+      "event": "started"
+    }
+  ]
+}

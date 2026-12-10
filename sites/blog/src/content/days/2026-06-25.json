@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-06-25",
+  "mathacademy": {
+    "xp": 33,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Vieta's Formulas",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Modeling Downwards Vertical Motion",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "The Product Rule for Differentiation",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Exponential Functions",
+        "xp": 7
+      }
+    ]
+  }
+}

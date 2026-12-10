@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-10-28",
+  "rowing": {
+    "km": 12,
+    "minutes": 62.17
+  },
+  "reading": [
+    {
+      "kind": "read",
+      "title": "We need a Science of Evals",
+      "href": "https://www.apolloresearch.ai/blog/we-need-a-science-of-evals"
+    },
+    {
+      "kind": "read",
+      "title": "AI models can be dangerous before public deployment",
+      "href": "https://metr.org/blog/2025-01-17-ai-models-dangerous-before-public-deployment/"
+    },
+    {
+      "kind": "read",
+      "title": "When AI Chooses Harm Over Failure",
+      "href": "https://civai.org/p/agentic-misalignment"
+    },
+    {
+      "kind": "read",
+      "title": "Self-preservation or Instruction Ambiguity? Examining the Causes of Shutdown Resistance",
+      "href": "https://www.alignmentforum.org/posts/wnzkjSmrgWZaBa2aC/self-preservation-or-instruction-ambiguity-examining-the"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-08-04",
+  "mathacademy": {
+    "xp": 53,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Cotangent Function",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Secant and Cosecant",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Residuals and Residual Plots",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Sine and Cosine Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Zeros and Extrema of Transformed Sine and Cosine Functions",
+        "xp": 14
+      }
+    ]
+  }
+}

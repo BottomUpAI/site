@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2025-12-04",
+  "mathacademy": {
+    "xp": 57,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Defining Continuity at a Point",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Left and Right Continuity",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Continuity Over an Interval",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Derivatives From Data and Tables",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Derivatives From Graphs",
+        "xp": 14
+      }
+    ]
+  }
+}

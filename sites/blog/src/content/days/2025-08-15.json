@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2025-08-15",
+  "mathacademy": {
+    "xp": 19,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Sets",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Compound Events in Probability From Experimental Data",
+        "xp": 10
+      }
+    ]
+  }
+}

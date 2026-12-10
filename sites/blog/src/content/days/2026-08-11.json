@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-08-11",
+  "mathacademy": {
+    "xp": 53,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Inverses of Exponential and Logarithmic Functions",
+        "xp": 12
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "The Remainder Theorem",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Dividing Polynomials by Manipulating Rational Expressions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Selecting Procedures for Calculating Derivatives",
+        "xp": 24
+      }
+    ]
+  }
+}

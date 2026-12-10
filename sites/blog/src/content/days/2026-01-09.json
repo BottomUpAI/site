@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-01-09",
+  "mathacademy": {
+    "xp": 22,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Writing Geometric Series in Sigma Notation",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Acceleration for Straight-Line Motion Using Differentiation",
+        "xp": 5
+      },
+      {
+        "type": "Review",
+        "name": "Converting from Polar Coordinates to Cartesian Coordinates",
+        "xp": 6
+      }
+    ]
+  }
+}

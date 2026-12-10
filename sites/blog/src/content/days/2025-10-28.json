@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "date": "2025-10-28",
+  "mathacademy": {
+    "xp": 136,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Sums of Squares",
+        "xp": 15,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Exponential Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "30-60-90 Triangles",
+        "xp": 9,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Compound Inequalities",
+        "xp": 10,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Exponential Functions",
+        "xp": 13,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Exponential Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Isosceles Right Triangles",
+        "xp": 13,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Lowest Common Multiples Using Prime Factorization",
+        "xp": 10,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Special Trigonometric Ratios",
+        "xp": 18,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Corresponding Angles",
+        "xp": 9,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "Complementary Angles",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Compound OR Inequalities",
+        "xp": 15,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

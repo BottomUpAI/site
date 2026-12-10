@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "date": "2026-12-08",
+  "cards": {
+    "tensors": 22,
+    "dsa": 29,
+    "lean": 8
+  },
+  "notebooks": [
+    {
+      "id": "tensors/01-index-sentences",
+      "title": "Tensors · 1 · Index sentences",
+      "event": "started"
+    }
+  ],
+  "system_design": 5,
+  "questions": 5,
+  "rowing": {
+    "km": 10,
+    "minutes": 50
+  }
+}

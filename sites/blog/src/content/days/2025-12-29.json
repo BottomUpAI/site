@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2025-12-29",
+  "mathacademy": {
+    "xp": 57,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Dividing Complex Numbers",
+        "xp": 21
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding the Sum of an Arithmetic Series",
+        "xp": 18
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 3",
+        "xp": 18
+      }
+    ]
+  }
+}

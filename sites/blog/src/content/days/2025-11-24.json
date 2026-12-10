@@ -1,0 +1,85 @@
+{
+  "version": 2,
+  "date": "2025-11-24",
+  "mathacademy": {
+    "xp": 116,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Horizontal Translations of Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Stretches of Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Sine Function",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Solving Logarithmic Equations by Combining the Laws of Logarithms",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Roots of Transformed Radical Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Cosine Function",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Cotangent Function",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Surface Areas of Cylinders",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Pythagorean Identity to All Quadrants",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Secant and Cosecant",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Horizontal Stretches of Trigonometric Functions",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Cosecant Function",
+        "xp": 9
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 23",
+        "xp": 12
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Trigonometric Ratios to Large Angles",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Inverses of Radical Functions",
+        "xp": 6
+      }
+    ]
+  }
+}

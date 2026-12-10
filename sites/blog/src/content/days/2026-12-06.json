@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "date": "2026-12-06",
+  "cards": {
+    "tensors": 24,
+    "dsa": 31,
+    "lean": 3
+  },
+  "notebooks": [
+    {
+      "id": "arrays/14-index-as-hash",
+      "title": "Arrays 14: the index as a hash, in place (the smallest missing positive)",
+      "event": "started"
+    },
+    {
+      "id": "arrays/14-index-as-hash",
+      "title": "Arrays 14: the index as a hash, in place (the smallest missing positive)",
+      "event": "completed"
+    }
+  ]
+}

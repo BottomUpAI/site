@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2025-10-08",
+  "mathacademy": {
+    "xp": 70,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Recursive Formula for a Geometric Sequence",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits at Infinity from Graphs",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Nth Term of a Geometric Sequence",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Invertible Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum Rule for Limits",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Inverse of a Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Product and Quotient Rules for Limits",
+        "xp": 10
+      }
+    ]
+  }
+}

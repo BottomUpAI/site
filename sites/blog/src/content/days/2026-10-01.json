@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-10-01",
+  "mathacademy": {
+    "xp": 60,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Defining Definite Integrals Using Left and Right Riemann Sums",
+        "xp": 20
+      },
+      {
+        "type": "Lesson",
+        "name": "Simplifying Expressions Using the Secant-Tangent Identity",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Zero, Square, Diagonal and Identity Matrices",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "The Geometric Interpretation of the 2x2 Determinant",
+        "xp": 4
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 14",
+        "xp": 18
+      }
+    ]
+  }
+}

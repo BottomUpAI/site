@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-04-17",
+  "mathacademy": {
+    "xp": 59,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 15
+      },
+      {
+        "type": "Lesson",
+        "name": "The Natural Logarithm",
+        "xp": 10
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 28",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Polynomial Equations Using the GCF",
+        "xp": 16
+      }
+    ]
+  }
+}

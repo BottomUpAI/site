@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-07-22",
+  "mathacademy": {
+    "xp": 61,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Sine and Cosine",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Graph Transformations of Tangent and Cotangent",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Reflections of Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Derivatives From Data and Tables",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Trigonometric Functions",
+        "xp": 13
+      }
+    ]
+  }
+}

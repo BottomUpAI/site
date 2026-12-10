@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "date": "2025-12-30",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Elementary Trigonometric Equations Containing Sine",
+        "xp": 25,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Derivatives From Graphs",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Elementary Trigonometric Equations Containing Cosine",
+        "xp": 21,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

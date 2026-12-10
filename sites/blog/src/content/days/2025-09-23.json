@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2025-09-23",
+  "mathacademy": {
+    "xp": 22,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Finding the Nth Term of an Arithmetic Sequence Given Two Terms",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "The Factor Theorem",
+        "xp": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-10-27",
+  "rowing": {
+    "km": 12,
+    "minutes": 62.43
+  },
+  "reading": [
+    {
+      "kind": "read",
+      "title": "What is input data filtration in AI safety?",
+      "href": "https://blog.bluedot.org/p/data-filtration"
+    },
+    {
+      "kind": "read",
+      "title": "Deep Ignorance",
+      "href": "https://deepignorance.ai/"
+    },
+    {
+      "kind": "read",
+      "title": "Enhancing Model Safety through Pretraining Data Filtering",
+      "href": "https://alignment.anthropic.com/2025/pretraining-data-filtering/"
+    },
+    {
+      "kind": "read",
+      "title": "A simple technical explanation of RLH(AI)F",
+      "href": "https://kairos.fm/simple-technical-rlhaif/"
+    },
+    {
+      "kind": "read",
+      "title": "Problems with Reinforcement Learning from Human Feedback (RLHF) for AI safety",
+      "href": "https://blog.bluedot.org/p/rlhf-limitations-for-ai-safety/"
+    },
+    {
+      "kind": "read",
+      "title": "What is AI debate, and can it make systems safer?",
+      "href": "https://blog.bluedot.org/p/what-is-ai-debate-and-can-it-make-systems-safer"
+    }
+  ]
+}

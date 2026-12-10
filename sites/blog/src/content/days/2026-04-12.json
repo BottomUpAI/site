@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "date": "2026-04-12",
+  "mathacademy": {
+    "xp": 27,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Combining the Rules of Exponents With Algebraic Expressions",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Z-Score",
+        "xp": 15,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

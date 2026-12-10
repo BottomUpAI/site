@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-09-29",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Sums of Finite Geometric Series Given in Sigma Notation",
+        "xp": 19
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 13 (Retake)",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "The Geometric Interpretation of the 2x2 Determinant",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Sums of Finite Geometric Series Given in Sigma Notation",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Introduction to Linear Transformations",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Circles in the Coordinate Plane",
+        "xp": 11
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2026-11-17",
+  "mathacademy": {
+    "xp": 77,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Inequalities Involving Powers of Binomials",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "General Solutions of Trigonometric Equations With Transformed Functions",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Secant and Cosecant",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating a Scalar Projection",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Global vs. Local Extrema and Critical Points",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating a Vector Projection",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to Differential Equations",
+        "xp": 9
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 49,
+    "dsa": 14
+  },
+  "system_design": 7,
+  "questions": 5
+}

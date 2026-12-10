@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2025-10-16",
+  "mathacademy": {
+    "xp": 94,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Translating Between Explicit and Recursive Formulas for Geometric Sequences",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Instantaneous Rate of Change of a Function at a Point",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Cubic Curves Containing One Distinct Real Root",
+        "xp": 15
+      },
+      {
+        "type": "Lesson",
+        "name": "Defining the Derivative Using Derivative Notation",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "End Behavior of Polynomials",
+        "xp": 9
+      },
+      {
+        "type": "Multistep",
+        "name": "Limits and Continuity of Functions From Graphs",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits at Infinity of Polynomials",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "The Power Rule for Differentiation",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Reciprocal Functions",
+        "xp": 7
+      }
+    ]
+  }
+}

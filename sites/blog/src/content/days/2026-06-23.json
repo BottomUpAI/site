@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-06-23",
+  "mathacademy": {
+    "xp": 49,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Combining the Laws of Logarithms",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 39 (Retake)",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Second and Higher-Order Derivatives",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Exponential Functions",
+        "xp": 9
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-09-16",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Writing Geometric Series in Sigma Notation",
+        "xp": 11,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "The Discriminant of a Quadratic Function",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Linear Rational Functions Using Substitution",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Evaluating Limits at Infinity by Comparing Relative Magnitudes of Functions",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to Polar Coordinates",
+        "xp": 10,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Convergence of Geometric Sequences",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

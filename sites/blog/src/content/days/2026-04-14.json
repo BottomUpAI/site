@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-04-14",
+  "mathacademy": {
+    "xp": 55,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Determining the Roots of Polynomials",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Evaluating Logarithms",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Coterminal Angles",
+        "xp": 11
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 27",
+        "xp": 17
+      },
+      {
+        "type": "Lesson",
+        "name": "Similarity and Similar Polygons",
+        "xp": 8
+      }
+    ]
+  }
+}

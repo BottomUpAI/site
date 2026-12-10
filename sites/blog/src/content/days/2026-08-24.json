@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-08-24",
+  "mathacademy": {
+    "xp": 57,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graphing Cubic Curves Containing a Double Root",
+        "xp": 19
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Cubic Curves Containing One Distinct Real Root",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Solving Logarithmic Equations by Combining the Laws of Logarithms",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Differentiating Reciprocal Trigonometric Functions",
+        "xp": 8
+      },
+      {
+        "type": "Lesson",
+        "name": "End Behavior of Polynomials",
+        "xp": 9
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-07-07",
+  "mathacademy": {
+    "xp": 45,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Exponential Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Logarithmic Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "The Magnitude of a Complex Number",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Exponential Functions",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "The Rational Roots Theorem",
+        "xp": 5
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Pythagorean Identity to All Quadrants",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Solving Exponential Equations With Different Bases Using Logarithms",
+        "xp": 7
+      }
+    ]
+  }
+}

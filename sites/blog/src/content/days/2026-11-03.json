@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "date": "2026-11-03",
+  "mathacademy": {
+    "xp": 54,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 18",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Combinations",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating dy/dx Using dx/dy",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Alternate Forms of the Pythagorean Identity",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Piecewise Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Evaluating Expressions Containing Inverse Trigonometric Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Trigonometric Equations Containing Transformed Tangent Functions",
+        "xp": 10,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  },
+  "rowing": {
+    "km": 11,
+    "minutes": 57
+  }
+}

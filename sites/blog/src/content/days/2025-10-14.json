@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "date": "2025-10-14",
+  "mathacademy": {
+    "xp": 102,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 9",
+        "xp": 14
+      },
+      {
+        "type": "Multistep",
+        "name": "Limits and Continuity of Functions From Graphs",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Roots of Rational Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "The Power and Root Rules for Limits",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Logarithmic Functions",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Invertible Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Square Root Functions",
+        "xp": 12
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Reciprocal Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Domain of a Transformed Radical Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Factoring Cubic Polynomials Using the Factor Theorem",
+        "xp": 26
+      }
+    ]
+  }
+}

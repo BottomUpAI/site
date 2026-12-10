@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2025-08-22",
+  "mathacademy": {
+    "xp": 32,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Graphs of Linear Equations, Parallel and Perpendicular Lines",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Roots of Rational Functions",
+        "xp": 10
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 1",
+        "xp": 13
+      }
+    ]
+  }
+}

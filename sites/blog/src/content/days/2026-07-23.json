@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-07-23",
+  "mathacademy": {
+    "xp": 60,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Secant and Cosecant",
+        "xp": 19
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 44",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Derivatives From Graphs",
+        "xp": 23
+      }
+    ]
+  }
+}

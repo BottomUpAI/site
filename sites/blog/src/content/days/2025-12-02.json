@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2025-12-02",
+  "mathacademy": {
+    "xp": 59,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Sine and Cosine",
+        "xp": 14
+      },
+      {
+        "type": "Multistep",
+        "name": "Graphs of Trigonometric Functions, Indefinite Integrals, and Tangent Lines",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Secant and Cosecant",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Reflections of Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Sine and Cosine Functions",
+        "xp": 9
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-10-25",
+  "rowing": {
+    "km": 12,
+    "minutes": 62.67
+  },
+  "reading": [
+    {
+      "kind": "read",
+      "title": "What is AI alignment?",
+      "href": "https://blog.bluedot.org/p/what-is-ai-alignment"
+    },
+    {
+      "kind": "watched",
+      "title": "Specification Gaming: How AI Can Turn Your Wishes Against You",
+      "href": "https://www.youtube.com/watch?v=jQOBaGka7O0"
+    },
+    {
+      "kind": "read",
+      "title": "Why AI alignment could be hard with modern deep learning",
+      "href": "https://www.cold-takes.com/why-ai-alignment-could-be-hard-with-modern-deep-learning/"
+    }
+  ]
+}

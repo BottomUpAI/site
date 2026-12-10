@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2025-08-25",
+  "mathacademy": {
+    "xp": 30,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Discriminant of a Quadratic Equation",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Converting From Logarithmic to Exponential Form",
+        "xp": 9
+      },
+      {
+        "type": "Multistep",
+        "name": "Exploring Function Arithmetic Using Graphs",
+        "xp": 7
+      }
+    ]
+  }
+}

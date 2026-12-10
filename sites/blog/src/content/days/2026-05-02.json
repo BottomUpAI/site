@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-05-02",
+  "mathacademy": {
+    "xp": 35,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Limits of Logarithmic Functions",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Square Root Functions",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Power Rule for Logarithms",
+        "xp": 9
+      }
+    ]
+  }
+}

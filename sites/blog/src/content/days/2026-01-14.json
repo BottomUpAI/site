@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2026-01-14",
+  "mathacademy": {
+    "xp": 7,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "L'Hopital's Rule",
+        "xp": 7
+      }
+    ]
+  }
+}

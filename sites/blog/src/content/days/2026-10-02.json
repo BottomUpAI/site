@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-10-02",
+  "mathacademy": {
+    "xp": 58,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Applying Definitions of Derivatives and Definite Integrals",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplying Square Matrices",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Euler's Formula",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Introduction to Polar Coordinates",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Solving Inequalities Involving Geometric Sequences",
+        "xp": 8
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Infinite Series",
+        "xp": 9
+      }
+    ]
+  }
+}

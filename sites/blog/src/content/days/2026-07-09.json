@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-07-09",
+  "mathacademy": {
+    "xp": 56,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Dividing Polynomials Using Long Division",
+        "xp": 26
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Trigonometric Ratios to Large Angles",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Estimating Means and Variances For Grouped Data",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Dividing Polynomials Using Synthetic Division",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Trigonometric Ratios of Quadrantal Angles Outside the Standard Range",
+        "xp": 9
+      }
+    ]
+  }
+}

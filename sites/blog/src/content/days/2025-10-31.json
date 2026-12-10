@@ -1,0 +1,78 @@
+{
+  "version": 2,
+  "date": "2025-10-31",
+  "mathacademy": {
+    "xp": 133,
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Tiling the Plane With Regular Polygons",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Areas of Circles",
+        "xp": 9,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Areas of Triangles",
+        "xp": 9,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Areas of Trapezoids",
+        "xp": 10,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Areas and Perimeters of Composite Shapes",
+        "xp": 16,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Distance From a Speed-Time Graph",
+        "xp": 16,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 15",
+        "xp": 18
+      },
+      {
+        "type": "Multistep",
+        "name": "Quadratic Profit Functions",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Solving Exponential Equations Using the Zero-Product Property",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Angles in the Coordinate Plane",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Least Common Multiple of Two Monomials",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Negative Angles in the Coordinate Plane",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

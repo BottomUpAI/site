@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2025-12-09",
+  "mathacademy": {
+    "xp": 55,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating Limits of Radical Functions Using Conjugate Multiplication",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Integration Using Substitution",
+        "xp": 19
+      },
+      {
+        "type": "Lesson",
+        "name": "Evaluating Limits at Infinity by Comparing Relative Magnitudes of Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Rates of Change in Applied Contexts",
+        "xp": 14
+      }
+    ]
+  }
+}

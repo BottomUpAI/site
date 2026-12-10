@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-11-02",
+  "mathacademy": {
+    "xp": 53,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Standard Matrix of a Linear Transformation",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating Inverse Functions",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Properties of Matrix Addition",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Inverse of a 3x3 Matrix Using the Cofactor Method",
+        "xp": 25
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2026-09-24",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating the Magnitude of Cartesian Vectors in 3D",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Continuity Over an Interval",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Polar Form of a Complex Number",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Cross Product of Two Vectors",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Further Extensions of the Special Trigonometric Ratios",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Writing an Infinite Geometric Series in Sigma Notation",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Inverses of Radical Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

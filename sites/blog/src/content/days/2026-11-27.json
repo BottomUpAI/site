@@ -1,0 +1,69 @@
+{
+  "version": 2,
+  "date": "2026-11-27",
+  "mathacademy": {
+    "xp": 80,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Differentiating Inverse Trigonometric Functions",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "Properties of Infinite Series",
+        "xp": 6
+      },
+      {
+        "type": "Multistep",
+        "name": "Applications of the Dot Product",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "The Rational Roots Theorem",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Solving Rational Inequalities",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "Modeling With First-Order ODEs",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Using Differentiation to Calculate Critical Points",
+        "xp": 25
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 65,
+    "dsa": 23
+  },
+  "notebooks": [
+    {
+      "id": "arrays/10-triple-reversal",
+      "title": "Arrays 10: rotating in place (three reversals)",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/11-dutch-flag",
+      "title": "Arrays 11: three groups in one pass (the Dutch flag)",
+      "event": "started"
+    },
+    {
+      "id": "cnns/01-modules-to-mlp",
+      "title": "CNNs 1: modules to a trained MLP",
+      "event": "completed"
+    }
+  ],
+  "rowing": {
+    "km": 10,
+    "minutes": 53.67
+  }
+}

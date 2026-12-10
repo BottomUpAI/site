@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "date": "2025-10-13",
+  "mathacademy": {
+    "xp": 146,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Power Rule for Logarithms",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving One-Step Linear Inequalities",
+        "xp": 4,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining the Laws of Logarithms",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Exponential Growth Problems",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations Using Logarithms",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Equations With Even Exponents Using the Nth Root Method",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Equations Containing the Exponential Function",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing the Square Root Function",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations With Different Bases",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing the Cube Root Function",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Unbounded Behavior of Functions Near a Point",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Graph Transformations of Square Root Functions",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Logarithmic Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Infinite Limits from Graphs",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Logarithmic Functions",
+        "xp": 12,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Quadratic Equations with Purely Imaginary Solutions",
+        "xp": 8,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining Continuity from Graphs",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

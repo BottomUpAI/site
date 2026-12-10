@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2025-11-20",
+  "mathacademy": {
+    "xp": 98,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Linear Combinations of Vectors and Their Properties",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing the Position Vector of a Point Using Known Vectors",
+        "xp": 20
+      },
+      {
+        "type": "Lesson",
+        "name": "Two-Dimensional Vectors Expressed in Component Form",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Addition and Scalar Multiplication of Cartesian Vectors in 2D",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Residuals and Residual Plots",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Magnitude of Cartesian Vectors in 2D",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Inverses of Exponential and Logarithmic Functions",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Determining Polynomial Coefficients Using the Factor Theorem",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations Using the Laws of Logarithms",
+        "xp": 11
+      }
+    ]
+  }
+}

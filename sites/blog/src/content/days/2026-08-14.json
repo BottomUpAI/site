@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-08-14",
+  "mathacademy": {
+    "xp": 56,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Determining Polynomial Coefficients Using the Factor Theorem",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Derivatives From Graphs",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Inverses of Exponential and Logarithmic Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations by Combining the Laws of Logarithms",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Inverses of Radical Functions",
+        "xp": 18
+      }
+    ]
+  }
+}

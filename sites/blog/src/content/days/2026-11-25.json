@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2026-11-25",
+  "mathacademy": {
+    "xp": 63,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Normal Distribution",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 23",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Defining Definite Integrals Using Left and Right Riemann Sums",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Determining Limits of Sequences Using Relative Magnitudes",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Properties of Infinite Series",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 23 (Retake)",
+        "xp": 15
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 81,
+    "dsa": 29
+  },
+  "notebooks": [
+    {
+      "id": "arrays/10-triple-reversal",
+      "title": "Arrays 10: rotating in place (three reversals)",
+      "event": "started"
+    }
+  ]
+}

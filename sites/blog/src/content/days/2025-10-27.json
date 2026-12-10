@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2025-10-27",
+  "mathacademy": {
+    "xp": 103,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Chain Rule With Exponential Functions",
+        "xp": 15
+      },
+      {
+        "type": "Lesson",
+        "name": "Dividing Rational Expressions",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Radical Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Making Predictions Using Trend Lines",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum Rule for Indefinite Integrals",
+        "xp": 16
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 14",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Determining Indexes of Terms in Arithmetic Sequences",
+        "xp": 6
+      },
+      {
+        "type": "Multistep",
+        "name": "Radical Functions and Polynomials in Geometrical Settings",
+        "xp": 13
+      }
+    ]
+  }
+}

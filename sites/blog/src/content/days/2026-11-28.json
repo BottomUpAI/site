@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2026-11-28",
+  "cards": {
+    "tensors": 26,
+    "dsa": 7
+  },
+  "notebooks": [
+    {
+      "id": "arrays/11-dutch-flag",
+      "title": "Arrays 11: three groups in one pass (the Dutch flag)",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/12-two-states",
+      "title": "Arrays 12: two states in one cell (the Game of Life)",
+      "event": "started"
+    }
+  ]
+}

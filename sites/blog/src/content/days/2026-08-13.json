@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-08-13",
+  "mathacademy": {
+    "xp": 26,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Roots of Transformed Radical Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Equations of Parallel Lines",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Selecting Procedures for Calculating Derivatives",
+        "xp": 8
+      }
+    ]
+  }
+}

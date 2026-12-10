@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2025-08-18",
+  "mathacademy": {
+    "xp": 32,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Radical Equations",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "The Average Rate of Change of a Function",
+        "xp": 19
+      }
+    ]
+  }
+}

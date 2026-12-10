@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2026-09-17",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Differentiating Parametric Curves",
+        "xp": 12,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Three-Dimensional Vectors in Component Form",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Dividing Polynomials Using Long Division",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Sums of Finite Geometric Series Given in Sigma Notation",
+        "xp": 15,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Dot Product Using Components",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

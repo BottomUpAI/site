@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "date": "2026-04-13",
+  "mathacademy": {
+    "xp": 54,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Dividing Rational Expressions",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Rational Equations With Three Terms",
+        "xp": 16,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Determining Indexes of Terms in Arithmetic Sequences",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Interpreting Exponential Growth",
+        "xp": 4,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Multistep",
+        "name": "Exploring Function Arithmetic Using Graphs",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Converting From Logarithmic to Exponential Form",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

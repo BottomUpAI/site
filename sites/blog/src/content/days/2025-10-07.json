@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2025-10-07",
+  "mathacademy": {
+    "xp": 98,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating Trigonometric Ratios Using the Pythagorean Theorem",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Z-Score",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Reciprocal Trigonometric Ratios",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Elementary Cubic Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Reflections of Exponential Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Product Rule for Logarithms",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Power Functions, and the Constant Rule for Limits",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "The Quotient Rule for Logarithms",
+        "xp": 7
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 7",
+        "xp": 18
+      }
+    ]
+  }
+}

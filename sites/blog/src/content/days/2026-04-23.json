@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-04-23",
+  "mathacademy": {
+    "xp": 60,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Differentiating Logarithmic Functions",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 30",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Equation of a Tangent Line Using Differentiation",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Radical Equations",
+        "xp": 18
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2026-04-29",
+  "mathacademy": {
+    "xp": 49,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Midpoints in the Coordinate Plane",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Consecutive Angles",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Logarithmic Functions",
+        "xp": 16,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 31",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Using the Pythagorean Identity in the First Quadrant",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2026-08-20",
+  "mathacademy": {
+    "xp": 49,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Finding Equations of Parallel Lines",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Equations of Lines in Standard Form",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Writing the Equation of a Parabola in Vertex Form",
+        "xp": 13,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Plotting X as a Function of Y",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Five Platonic Solids",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Interpreting Exponential Growth",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

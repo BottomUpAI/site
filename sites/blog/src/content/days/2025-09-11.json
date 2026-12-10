@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "date": "2025-09-11",
+  "mathacademy": {
+    "xp": 11,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 4",
+        "xp": 11
+      }
+    ]
+  }
+}

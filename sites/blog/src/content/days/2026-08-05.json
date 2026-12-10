@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-08-05",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Remainder Theorem",
+        "xp": 19
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Secant and Cosecant Functions",
+        "xp": 16
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 46",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Graphing Cubic Curves Containing Three Distinct Real Roots",
+        "xp": 6
+      }
+    ]
+  }
+}

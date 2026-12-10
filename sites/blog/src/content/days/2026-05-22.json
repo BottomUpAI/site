@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-05-22",
+  "mathacademy": {
+    "xp": 40,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Power and Root Rules for Limits",
+        "xp": 19
+      },
+      {
+        "type": "Review",
+        "name": "Completing the Square With Leading Coefficients",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Using the Pythagorean Identity in the First Quadrant",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Radical Functions",
+        "xp": 9
+      }
+    ]
+  }
+}

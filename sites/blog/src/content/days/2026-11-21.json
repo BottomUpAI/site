@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "date": "2026-11-21",
+  "mathacademy": {
+    "xp": 59,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Modeling With the Binomial Distribution",
+        "xp": 24
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Inequalities Involving Logarithmic Functions",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "The Binomial Distribution",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Rational Inequalities",
+        "xp": 15
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 57,
+    "dsa": 20
+  },
+  "questions": 5
+}

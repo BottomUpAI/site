@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-08-28",
+  "mathacademy": {
+    "xp": 60,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "L'Hopital's Rule",
+        "xp": 1,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Simplifying Expressions Using the Pythagorean Identity",
+        "xp": 11,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Graphing Cubic Curves Containing One Distinct Real Root",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Alternate Forms of the Pythagorean Identity",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Dot Product Using Angle and Magnitude",
+        "xp": 14,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum and Difference Formulas for Sine",
+        "xp": 19,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

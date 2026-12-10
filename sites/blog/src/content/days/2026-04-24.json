@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2026-04-24",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating Areas of Right Triangles Using Trigonometry",
+        "xp": 21,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Shortest Distance Between a Point and a Line",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Absolute Value Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Vieta's Formulas",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Product Rule for Logarithms",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

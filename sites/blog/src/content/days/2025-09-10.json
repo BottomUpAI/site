@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2025-09-10",
+  "mathacademy": {
+    "xp": 37,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Finding Equations of Perpendicular Lines",
+        "xp": 0,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Multistep",
+        "name": "Graphs of Linear Equations, Parallel and Perpendicular Lines",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Translations of Exponential Growth Functions",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Simplifying Linear Expressions Containing Fractions",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Shortest Distance Between a Point and a Line",
+        "xp": 14,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

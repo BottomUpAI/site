@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-04-18",
+  "mathacademy": {
+    "xp": 49,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Distance-Time Graphs",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "Computing Probabilities of Events Containing Complements Using Venn Diagrams",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Expressing Rational Functions as Sums of Partial Fractions",
+        "xp": 0,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Factoring Higher-Order Polynomials as a Difference of Squares",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Cubic Equations by Grouping",
+        "xp": 15,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Change of Base Formula for Logarithms",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

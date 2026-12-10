@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2026-04-09",
+  "mathacademy": {
+    "xp": 51,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Compound AND Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Slope of a Tangent Line Using Differentiation",
+        "xp": 12,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Equations With Even Exponents Using the Nth Root Method",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Distance Formula in Three Dimensions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Modeling With Inverse Variation",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Negative Angles in the Coordinate Plane",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Fibonacci Sequences",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

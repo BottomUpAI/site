@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "date": "2025-09-09",
+  "mathacademy": {
+    "xp": 39,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Combinations",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Quadratic Equations With Leading Coefficients by Completing the Square",
+        "xp": 24,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Distance-Time Graphs",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

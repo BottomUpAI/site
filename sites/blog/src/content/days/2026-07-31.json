@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "date": "2026-07-31",
+  "mathacademy": {
+    "xp": 42,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graphing Cubic Curves Containing Three Distinct Real Roots",
+        "xp": 16,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Multistep",
+        "name": "Graphs of Trigonometric Functions, Indefinite Integrals, and Tangent Lines",
+        "xp": 12
+      },
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Tangent and Cotangent",
+        "xp": 8,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Modeling With Inverse Variation",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

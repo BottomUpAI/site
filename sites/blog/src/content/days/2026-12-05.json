@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "date": "2026-12-05",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Inverting Linear Transformations",
+        "xp": 11
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 25",
+        "xp": 10
+      },
+      {
+        "type": "Review",
+        "name": "Velocity and Acceleration for Plane Motion",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Differentiating Inverse Trigonometric Functions",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 25 (Retake)",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Unit Vectors",
+        "xp": 6
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 15,
+    "dsa": 13,
+    "lean": 1
+  },
+  "notebooks": [
+    {
+      "id": "arrays/13-maxima-both-ends",
+      "title": "Arrays 13: running maxima from both ends (trapped rain water)",
+      "event": "started"
+    },
+    {
+      "id": "arrays/13-maxima-both-ends",
+      "title": "Arrays 13: running maxima from both ends (trapped rain water)",
+      "event": "completed"
+    },
+    {
+      "id": "shaders/00-one-pixel-at-a-time",
+      "title": "00 · One pixel at a time",
+      "event": "started"
+    },
+    {
+      "id": "shaders/01-the-same-shaders-in-wgsl",
+      "title": "01 · The same shaders in WGSL",
+      "event": "started"
+    }
+  ],
+  "questions": 5,
+  "rowing": {
+    "km": 4,
+    "minutes": 20
+  }
+}

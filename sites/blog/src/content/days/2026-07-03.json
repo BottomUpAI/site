@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "date": "2026-07-03",
+  "mathacademy": {
+    "xp": 84,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Rational Roots Theorem",
+        "xp": 17
+      },
+      {
+        "type": "Review",
+        "name": "Solving Polynomial Equations Using the GCF",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "The Arithmetic of Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Second and Higher-Order Derivatives",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating the Reciprocal Function",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "The Product Rule for Differentiation",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Unit Vectors",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Exponential Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Dividing Polynomials by Linear Binomials Using Long Division",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Determining Unknown Parameters in Quadratic Equations With One Real Solution",
+        "xp": 6
+      }
+    ]
+  }
+}

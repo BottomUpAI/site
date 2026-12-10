@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2025-08-19",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Converting From Exponential to Logarithmic Form",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Factoring Cubic Expressions by Grouping",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "The Complement of an Event",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "The Union of Sets",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Intersection of Sets",
+        "xp": 9
+      }
+    ]
+  }
+}

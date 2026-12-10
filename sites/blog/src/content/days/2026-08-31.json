@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2026-08-31",
+  "mathacademy": {
+    "xp": 58,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 6",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Trigonometric Functions of Complementary Angles",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Sum and Difference Formulas for Sine",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Rates of Change in Applied Contexts",
+        "xp": 12,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Double-Angle Formula for Sine",
+        "xp": 18,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

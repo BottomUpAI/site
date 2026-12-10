@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-06-17",
+  "mathacademy": {
+    "xp": 25,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Finding Trigonometric Ratios of Special Angles Using the Unit Circle",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Differentiating Logarithmic Functions",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "The Factor Theorem",
+        "xp": 10
+      }
+    ]
+  }
+}

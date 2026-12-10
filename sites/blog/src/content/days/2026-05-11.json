@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-05-11",
+  "mathacademy": {
+    "xp": 53,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Area of a General Triangle",
+        "xp": 15
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 33",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Dilations of Figures in the Coordinate Plane",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 6
+      }
+    ]
+  }
+}

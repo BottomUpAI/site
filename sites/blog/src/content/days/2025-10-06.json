@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2025-10-06",
+  "mathacademy": {
+    "xp": 18,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Variance and Standard Deviation",
+        "xp": 18
+      }
+    ]
+  }
+}

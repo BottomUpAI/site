@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-06-22",
+  "mathacademy": {
+    "xp": 60,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Differentiating Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Estimating Means and Variances For Grouped Data",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Exponential Functions",
+        "xp": 13
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 39",
+        "xp": 10
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Trigonometric Ratios to Large Angles",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Solving Exponential Equations Using the Zero-Product Property",
+        "xp": 6
+      }
+    ]
+  }
+}

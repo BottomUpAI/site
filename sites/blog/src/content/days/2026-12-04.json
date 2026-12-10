@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "date": "2026-12-04",
+  "mathacademy": {
+    "xp": 21,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Differentiating Inverse Reciprocal Trigonometric Functions",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Right-Angle Rotations as Linear Transformations",
+        "xp": 11
+      },
+      {
+        "type": "Multistep",
+        "name": "Applications of the Dot Product",
+        "xp": 6
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 12,
+    "dsa": 10
+  }
+}

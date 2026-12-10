@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2026-09-30",
+  "mathacademy": {
+    "xp": 51,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Transpose of a Matrix",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Minors of a 3x3 Matrix",
+        "xp": 10,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Unit Vectors",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Cross Product of Two Vectors",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Writing an Infinite Geometric Series in Sigma Notation",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Left and Right Riemann Sums in Sigma Notation",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "The Polar Form of a Complex Number",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

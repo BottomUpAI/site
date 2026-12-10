@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "date": "2026-11-14",
+  "cards": {
+    "tensors": 88,
+    "dsa": 15
+  },
+  "notebooks": [
+    {
+      "id": "arrays/08-running-values",
+      "title": "Arrays 8: running values",
+      "event": "started"
+    }
+  ],
+  "system_design": 2
+}

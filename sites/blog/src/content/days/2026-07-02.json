@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-07-02",
+  "mathacademy": {
+    "xp": 49,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Multiplicities of the Roots of Polynomials",
+        "xp": 15
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 40",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "Even and Odd Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 2
+      },
+      {
+        "type": "Review",
+        "name": "Expressing Rational Functions as Sums of Partial Fractions",
+        "xp": 8
+      }
+    ]
+  }
+}

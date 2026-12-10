@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2025-10-15",
+  "mathacademy": {
+    "xp": 137,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Periodic Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplicities of the Roots of Polynomials",
+        "xp": 15
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Cubic Curves Containing Three Distinct Real Roots",
+        "xp": 16
+      },
+      {
+        "type": "Multistep",
+        "name": "Graphs of Linear Equations, Parallel and Perpendicular Lines",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Complex Numbers",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Rational Roots Theorem",
+        "xp": 21
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 10",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Dividing Polynomials Using Long Division",
+        "xp": 23
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Cubic Curves Containing a Double Root",
+        "xp": 15
+      }
+    ]
+  }
+}

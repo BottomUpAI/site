@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2026-05-21",
+  "mathacademy": {
+    "xp": 30,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Quadratic Equations With Leading Coefficients by Completing the Square",
+        "xp": 24
+      },
+      {
+        "type": "Review",
+        "name": "Solving Exponential Equations Using Logarithms",
+        "xp": 6
+      }
+    ]
+  }
+}

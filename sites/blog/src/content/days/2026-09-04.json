@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-09-04",
+  "mathacademy": {
+    "xp": 49,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Graphs of Linear Equations and Inequalities",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Acceleration for Straight-Line Motion Using Differentiation",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "The Double-Angle Formula for Cosine",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "L'Hopital's Rule",
+        "xp": 17
+      }
+    ]
+  }
+}

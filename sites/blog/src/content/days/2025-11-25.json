@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2025-11-25",
+  "mathacademy": {
+    "xp": 94,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Secant Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "The Product Rule for Differentiation",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Second and Higher-Order Derivatives",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "The Quotient Rule for Differentiation",
+        "xp": 15
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating Reciprocal Trigonometric Functions",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Chain Rule With Trigonometric Functions",
+        "xp": 13
+      }
+    ]
+  }
+}

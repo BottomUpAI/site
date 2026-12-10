@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-05-12",
+  "mathacademy": {
+    "xp": 37,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Limits of Logarithmic Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations With Different Bases Using Logarithms",
+        "xp": 0
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Stretches of Geometric Figures",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Translating Between Explicit and Recursive Formulas for Geometric Sequences",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding the Common Ratio of a Geometric Sequence Given Two Terms",
+        "xp": 10
+      }
+    ]
+  }
+}

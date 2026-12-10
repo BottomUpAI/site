@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2026-08-03",
+  "mathacademy": {
+    "xp": 11,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Dividing Polynomials by Manipulating Rational Expressions",
+        "xp": 11
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "date": "2025-09-06",
+  "mathacademy": {
+    "xp": 59,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Arcs, Segments, and Sectors of Circles",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Ordering Objects",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Complementary Angles",
+        "xp": 4,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "Volumes of Rectangular Solids",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Systems of Linear Equations With Fractional Coefficients",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 15,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Permutations",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Multiplying Polynomials",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

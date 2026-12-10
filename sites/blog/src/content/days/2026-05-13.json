@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-05-13",
+  "mathacademy": {
+    "xp": 40,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Determining Indexes of Terms in Geometric Sequences",
+        "xp": 19
+      },
+      {
+        "type": "Lesson",
+        "name": "Plotting X as a Function of Y",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Solving Equations Containing the Exponential Function",
+        "xp": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2025-09-03",
+  "mathacademy": {
+    "xp": 50,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Solving Polynomial Equations Using the GCF",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Equations With Even Exponents Using the Nth Root Method",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to Geometric Sequences",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Combining Radical Expressions Using the Product Rule",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Domain and Range of Transformed Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Nth Term of an Arithmetic Sequence",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

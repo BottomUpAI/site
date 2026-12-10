@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-05-20",
+  "mathacademy": {
+    "xp": 62,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Completing the Square With Leading Coefficients",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Similarity Transformations",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Chain Rule With Exponential Functions",
+        "xp": 19
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 35",
+        "xp": 18
+      }
+    ]
+  }
+}

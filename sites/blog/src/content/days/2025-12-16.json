@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "date": "2025-12-16",
+  "mathacademy": {
+    "xp": 33,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Law of Total Probability",
+        "xp": 20,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Reciprocal Trigonometric Functions",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Multistep",
+        "name": "Graphs of Linear Equations and Inequalities",
+        "xp": 9
+      }
+    ]
+  }
+}

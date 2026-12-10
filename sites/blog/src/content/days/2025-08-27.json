@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2025-08-27",
+  "mathacademy": {
+    "xp": 31,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Finding the Existence of a Limit Using One-Sided Limits",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Polynomial Equations Using the GCF",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "Finding Equations of Perpendicular Lines",
+        "xp": 0
+      },
+      {
+        "type": "Review",
+        "name": "Finding Equations of Parallel Lines",
+        "xp": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2025-11-21",
+  "mathacademy": {
+    "xp": 97,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations by Combining the Laws of Logarithms",
+        "xp": 16
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 22",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Logarithmic Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Trigonometric Ratios of Special Angles Using the Unit Circle",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Evaluating Trigonometric Expressions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Further Extensions of the Special Trigonometric Ratios",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Tangent and Cotangent",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Sine and Cosine",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Tangent Function",
+        "xp": 7
+      }
+    ]
+  }
+}

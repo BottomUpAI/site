@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "date": "2026-02-05",
+  "mathacademy": {
+    "xp": 9,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Trigonometric Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Polar Form of a Complex Number",
+        "xp": 3,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

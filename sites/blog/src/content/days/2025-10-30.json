@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "date": "2025-10-30",
+  "mathacademy": {
+    "xp": 131,
+    "course": "Mathematical Foundations I",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Inverse Variation",
+        "xp": 15
+      },
+      {
+        "type": "Multistep",
+        "name": "Factoring Polynomials Using Various Techniques",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Absolute Value Inequalities",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Domain and Range of Absolute Value Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Modeling with Direct Variation",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Modeling With Inverse Variation",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "The Triangle Inequality",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Rectangles and Squares",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Compound OR Inequalities",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Areas of Rectangles and Squares",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Compound AND Inequalities",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 2",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Classifying Quadrilaterals",
+        "xp": 6
+      }
+    ]
+  }
+}

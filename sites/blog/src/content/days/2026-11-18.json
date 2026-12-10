@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "date": "2026-11-18",
+  "mathacademy": {
+    "xp": 61,
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Applying the Rules of Differentiation and Integration",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Binomial Distribution",
+        "xp": 21
+      },
+      {
+        "type": "Review",
+        "name": "Continuity and Differentiability of Functions",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 22",
+        "xp": 18
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 40
+  },
+  "questions": 5
+}

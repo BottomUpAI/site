@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "date": "2026-11-10",
+  "mathacademy": {
+    "xp": 61,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Equations of Ellipses Centered at a General Point",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Estimating Means and Variances For Grouped Data",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Differentiating an Inverse Function at a Point",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Continuity of Functions",
+        "xp": 11,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Even and Odd Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Standard Normal Distribution",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Fundamental Theorem of Calculus",
+        "xp": 16,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 2,
+    "dsa": 4
+  }
+}

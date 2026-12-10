@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "date": "2026-11-08",
+  "notebooks": [
+    {
+      "id": "arrays/01-traversal",
+      "title": "Arrays 1: traversal",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/02-while-loops",
+      "title": "Arrays 2: while loops",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/03-ranges",
+      "title": "Arrays 3: ranges",
+      "event": "started"
+    }
+  ],
+  "questions": 1
+}

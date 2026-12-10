@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-01-06",
+  "mathacademy": {
+    "xp": 33,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Introduction to Polar Coordinates",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Integration Using Substitution",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum and Difference Formulas for Cosine",
+        "xp": 18
+      }
+    ]
+  }
+}

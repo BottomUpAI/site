@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "date": "2025-09-15",
+  "mathacademy": {
+    "xp": 29,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Natural Logarithm",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Shortest Distance Between a Point and a Line",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Many-Variable Equations",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Distance Formula in Three Dimensions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

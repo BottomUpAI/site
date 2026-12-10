@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "date": "2026-11-04",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Trigonometric Functions of Complementary Angles",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Inverse of a 3x3 Matrix Using the Cofactor Method",
+        "xp": 10,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating an Inverse Function at a Point",
+        "xp": 19,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Pythagorean Identity to All Quadrants",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Systems of Linear Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Writing Sums of Trigonometric Functions in Amplitude-Phase Form",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  },
+  "notebooks": [
+    {
+      "id": "arena-preparation/einops-basics",
+      "title": "Einops tutorial, part 1: basics",
+      "event": "started"
+    }
+  ],
+  "rowing": {
+    "km": 11,
+    "minutes": 59
+  }
+}

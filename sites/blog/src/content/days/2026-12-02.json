@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2026-12-02",
+  "notebooks": [
+    {
+      "id": "arrays/12-two-states",
+      "title": "Arrays 12: two states in one cell (the Game of Life)",
+      "event": "completed"
+    }
+  ],
+  "rowing": {
+    "km": 10,
+    "minutes": 53.88
+  }
+}

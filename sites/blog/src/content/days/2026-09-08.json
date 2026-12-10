@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-09-08",
+  "mathacademy": {
+    "xp": 51,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Law of Total Probability",
+        "xp": 20
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to Matrices",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "The Double-Angle Formula for Sine",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "L'Hopital's Rule",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Adding and Subtracting Matrices",
+        "xp": 9
+      }
+    ]
+  }
+}

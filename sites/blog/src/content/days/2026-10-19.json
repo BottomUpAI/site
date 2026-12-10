@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "date": "2026-10-19",
+  "mathacademy": {
+    "xp": 50,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Multiplying Matrices",
+        "xp": 2,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "The Geometric Interpretation of the 2x2 Determinant",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "General Solutions of Trigonometric Equations With Transformed Functions",
+        "xp": -1,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Graphing General Polynomials",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "General Solutions of Elementary Trigonometric Equations",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Multistep",
+        "name": "Combinatorics in Context",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing the Inverse Tangent Function",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Piecewise Functions",
+        "xp": 2,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplying Matrices",
+        "xp": 10,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

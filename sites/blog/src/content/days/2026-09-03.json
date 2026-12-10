@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-09-03",
+  "mathacademy": {
+    "xp": 54,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Expressing an Arithmetic Series in Sigma Notation",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Curves Defined Parametrically",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding the Sum of an Arithmetic Series",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Strict Two-Variable Linear Inequalities",
+        "xp": 9
+      }
+    ]
+  }
+}

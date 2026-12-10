@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2026-01-12",
+  "mathacademy": {
+    "xp": 21,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Sums of Finite Geometric Series Given in Sigma Notation",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Introduction to Polar Coordinates",
+        "xp": 6
+      }
+    ]
+  }
+}

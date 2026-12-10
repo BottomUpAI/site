@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-05-14",
+  "mathacademy": {
+    "xp": 58,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graph Transformations of Reciprocal Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations Using the Zero-Product Property",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Reciprocal Functions",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Stretches of Geometric Figures",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations With Different Bases Using Logarithms",
+        "xp": 20
+      }
+    ]
+  }
+}

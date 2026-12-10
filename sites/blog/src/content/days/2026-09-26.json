@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "date": "2026-09-26",
+  "mathacademy": {
+    "xp": 14,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Index Notation for Matrices",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "The Rational Roots Theorem",
+        "xp": 5,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-08-26",
+  "mathacademy": {
+    "xp": 66,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "The Discriminant of a Quadratic Function",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Piecewise Functions",
+        "xp": 16
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 50",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "The Area of a General Triangle",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Defining Continuity at a Point",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Left and Right Continuity",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Continuity Over an Interval",
+        "xp": 7
+      }
+    ]
+  }
+}

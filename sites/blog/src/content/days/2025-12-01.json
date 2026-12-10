@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "date": "2025-12-01",
+  "mathacademy": {
+    "xp": 105,
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Applying the Rules of Differentiation and Integration",
+        "xp": 19
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 24",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "Horizontal Stretches of Trigonometric Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Evaluating Trigonometric Expressions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 2,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Translations of Trigonometric Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Further Extensions of the Special Trigonometric Ratios",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Compound OR Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Secant and Cosecant",
+        "xp": 13,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Graph Transformations of Tangent and Cotangent",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Tangent and Cotangent",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2026-10-30",
+  "rowing": {
+    "km": 10,
+    "minutes": 52.17
+  },
+  "reading": [
+    {
+      "kind": "read",
+      "title": "Gradual Disempowerment",
+      "href": "https://arxiv.org/abs/2501.16946"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "date": "2026-11-07",
+  "cards": {
+    "tensors": 12
+  },
+  "notebooks": [
+    {
+      "id": "arena-preparation/einops-basics",
+      "title": "Einops tutorial, part 1: basics",
+      "event": "completed"
+    },
+    {
+      "id": "arena-preparation/torch-nn-really",
+      "title": "What is `torch.nn` *really*?",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/01-traversal",
+      "title": "Arrays 1: traversal",
+      "event": "started"
+    },
+    {
+      "id": "arrays/02-while-loops",
+      "title": "Arrays 2: while loops",
+      "event": "started"
+    }
+  ],
+  "questions": 4,
+  "rowing": {
+    "km": 1.08,
+    "minutes": 5
+  }
+}

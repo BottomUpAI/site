@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "date": "2025-10-22",
+  "mathacademy": {
+    "xp": 104,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 12",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating Logarithmic Functions",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Adding and Subtracting Complex Numbers",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations Using the Zero-Product Property",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplying Complex Numbers",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Complex Plane",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Quadratic Equations With Complex Roots",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "The Magnitude of a Complex Number",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Recursive Formulas for Arithmetic Sequences",
+        "xp": 9
+      },
+      {
+        "type": "Multistep",
+        "name": "Radical Functions and Polynomials in Geometrical Settings",
+        "xp": 10
+      }
+    ]
+  }
+}
