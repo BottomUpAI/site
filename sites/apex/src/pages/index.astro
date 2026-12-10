@@ -1,13 +1,18 @@
 ---
 import { getEntry, render } from "astro:content";
 import LinkRow from "../components/LinkRow.astro";
+import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
 import Text from "@bottomuplabs/ui/Text.astro";
+import { BLOG, loadDays } from "@bottomuplabs/ui/days";
 import Base from "../layouts/Base.astro";
+import { daysDir } from "../lib/days-dir.ts";
 
 const home = await getEntry("home", "home");
 if (!home) throw new Error("src/content/pages/home.md is missing");
 const { Content: Bio } = await render(home);
 const { name, focus, description, links } = home.data;
+// The grid of days, from the blog's day records: each square leads to the blog.
+const { days, index } = loadDays(daysDir());
 ---
 
 <Base title={name} description={description} path="/">
@@ -17,6 +22,7 @@ const { name, focus, description, links } = home.data;
     <div class="prose bio"><Bio /></div>
     <LinkRow links={links} />
   </section>
+  {index !== undefined && <DayGrid days={days} index={index} base={BLOG} />}
 </Base>
 
 <style>

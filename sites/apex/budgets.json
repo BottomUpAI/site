@@ -6,5 +6,12 @@
     "fonts": 170,
     "images": 100,
     "total": 250
-  }
+  },
+  "overrides": [
+    {
+      "name": "the front page, with the grid of days: a linked, labeled square for every day on record",
+      "match": "^index\\.html$",
+      "budgets": { "html": 150, "total": 370 }
+    }
+  ]
 }

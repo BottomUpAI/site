@@ -8,6 +8,7 @@
     "check": "astro check && tsc --noEmit",
     "test:unit": "vitest run",
     "build": "astro build",
+    "build:fixtures": "DAYS_DIR=../blog/tests/fixtures/days astro build",
     "build:production": "astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
     "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
     "test:e2e": "playwright test",
