@@ -368,3 +368,28 @@ test("there is no script for starting a post or a page", () => {
     assert.ok(!("post" in scripts) && !("page" in scripts), site);
   }
 });
+
+// A change that is only posts, pages and day records skips the two jobs that
+// run on fixtures. Everything about that is arranged to fail towards running.
+test("the fixture-only jobs are skipped for a content-only change, and for nothing else", () => {
+  for (const id of ["browser", "lighthouse"]) {
+    const text = job(id);
+    assert.match(text, /needs: \[scope\]/, id);
+    // always(): a scope job that fails must not skip these.
+    assert.ok(text.includes("if: ${{ always() && needs.scope.outputs.content_only != 'true' }}"), id);
+  }
+  // The static checks build the real pages: they wait for nothing and are never skipped.
+  assert.ok(!/^    (needs|if):/m.test(job("static")));
+  const scope = job("scope");
+  assert.ok(scope.includes("packages/site-tools/content-only.sh"));
+  assert.ok(scope.includes("|| files=unknown"));
+  assert.ok(scope.includes('>= 300 then "too-many"'));
+});
+
+test("the deploy needs the static checks to pass, and the other two to pass or be skipped", () => {
+  const text = job("deploy");
+  assert.match(text, /needs: \[static, browser, lighthouse\]/);
+  assert.ok(text.includes("github.event_name == 'push' && github.ref == 'refs/heads/main'"));
+  assert.ok(text.includes("needs.static.result == 'success'"));
+  for (const id of ["browser", "lighthouse"]) assert.ok(text.includes(`(needs.${id}.result == 'success' || needs.${id}.result == 'skipped')`), id);
+});
