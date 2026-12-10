@@ -10,6 +10,7 @@ import { beforeEach, expect, test } from "vitest";
 const SCRIPT = fileURLToPath(new URL("../../../tools/autopublish/autopublish.sh", import.meta.url));
 const POSTS = "sites/blog/src/content/posts";
 const PAGES = "sites/wiki/src/content/pages";
+const DAYS = "sites/blog/src/content/days";
 
 const GH = `#!/usr/bin/env bash
 echo "$*" >>"$GH_STUB/calls"
@@ -123,6 +124,22 @@ test("a new post and a changed page are committed, pushed to the autopublish bra
   expect(log()).toContain("pushed:");
 });
 
+test("day records copied into the days folder are committed with the rest, under one name however many there are", () => {
+  write(`${DAYS}/2026-01-01.json`, "{}");
+  write(`${DAYS}/2026-01-02.json`, "{}");
+  write(`${DAYS}/index.json`, "{}");
+  write(`${POSTS}/2026-01-02-new.md`, post());
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: blog/2026-01-02-new, blog/days");
+  expect(git(work, "show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([`${DAYS}/2026-01-01.json`, `${DAYS}/2026-01-02.json`, `${DAYS}/index.json`, `${POSTS}/2026-01-02-new.md`].sort());
+  // A record removed here is removed there, and the commit is still one this script may send.
+  mergeOnOrigin();
+  run();
+  rmSync(join(work, DAYS, "2026-01-02.json"));
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: blog/days");
+});
+
 test("only posts and pages are committed: other changes in the checkout stay as they are", () => {
   write(`${POSTS}/2026-01-02-new.md`, post());
   write("README.md", "changed\n");
@@ -228,12 +245,12 @@ test("a conflict with main is reported", () => {
   expect(run()).toEqual({ status: 1, out: "blocked: pull request #7 conflicts with main" });
 });
 
-test("a commit on main here that is not a post or a page is never sent", () => {
+test("a commit on main here that is not a post, a page or a day record is never sent", () => {
   write("README.md", "changed\n");
   git(work, "commit", "-q", "-am", "Something else");
   write(`${POSTS}/2026-01-02-new.md`, post());
   const result = run();
-  expect(result).toEqual({ status: 1, out: "blocked: main in this checkout has a commit that changes README.md, which is not a post or a page" });
+  expect(result).toEqual({ status: 1, out: "blocked: main in this checkout has a commit that changes README.md, which is not a post, a page or a day record" });
   expect(spawnSync("git", ["rev-parse", "autopublish"], { cwd: join(root, "origin.git") }).status).not.toBe(0);
   expect(calls()).toBe("");
 });

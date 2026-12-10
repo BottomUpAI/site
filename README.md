@@ -135,8 +135,8 @@ dates are stated in `tests/fixtures/revisions.json`.
 
 Posts and pages publish themselves. A launchd agent on Nathan's Mac runs
 `tools/autopublish/autopublish.sh` in this checkout every five minutes. It
-commits changed `.md` and `.json` files in the two content folders (and
-nothing else in the tree) to `main` here, pushes them to the `autopublish`
+commits changed `.md` and `.json` files in the three content folders (posts,
+wiki pages and the blog's day records; nothing else in the tree) to `main` here, pushes them to the `autopublish`
 branch, and opens a pull request set to merge itself, with a merge commit,
 once the three required checks pass. The merge deploys. From saving a file to
 seeing it live is about twenty minutes, most of it the checks.
@@ -154,7 +154,11 @@ seeing it live is about twenty minutes, most of it the checks.
 - **It only acts on `main`**, so other work happens in a separate worktree
   (`git worktree add`), never by switching this checkout's branch. It also
   fast-forwards this checkout when `main` moves on GitHub.
-- **It never sends anything but posts and pages.** If `main` here holds any
+- **Day records go out the same way.** The boot-camp tooling copies them into
+  `sites/blog/src/content/days/` (`public_record.py publish --write`, run in
+  the private repo); that copy is the act of publishing them. They are
+  committed together as `blog/days`.
+- **It never sends anything but posts, pages and day records.** If `main` here holds any
   other commit, it stops and says so.
 
 ```sh
