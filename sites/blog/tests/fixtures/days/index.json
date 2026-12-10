@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "since": {
+    "mathacademy": "2025-12-20",
+    "notebooks": "2026-01-02",
+    "tensors": "2026-01-02",
+    "dsa": "2026-01-02",
+    "lean": "2026-01-02",
+    "shaders": "2026-01-05",
+    "system_design": "2026-01-02",
+    "questions": "2026-01-02",
+    "rowing": "2026-01-02",
+    "reading": "2026-01-02"
+  },
+  "facets": [
+    "mathacademy",
+    "notebooks",
+    "tensors",
+    "dsa",
+    "lean",
+    "ml",
+    "shaders",
+    "system_design",
+    "questions",
+    "rowing",
+    "reading"
+  ],
+  "posts": [
+    "2026-01-02"
+  ],
+  "days": {
+    "2025-12-20": "10000000000",
+    "2026-01-02": "32231001342",
+    "2026-01-05": "00000010010"
+  }
+}

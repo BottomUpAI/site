@@ -1,0 +1,24 @@
+---
+// One day's square, large: the mosaic at a size where its cells can be read.
+import { type Day, type DayIndex, squareClasses, summary } from "./days.ts";
+import "./styles/days.css";
+
+interface Props {
+  day: Day;
+  index: DayIndex;
+  hasPost: boolean;
+}
+
+const { day, index, hasPost } = Astro.props;
+---
+
+<span class:list={["day-sq", "glyph", ...squareClasses(day.date, index, hasPost)]} role="img" aria-label={summary(day)}></span>
+
+<style>
+  .glyph {
+    flex: none;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 6px;
+  }
+</style>

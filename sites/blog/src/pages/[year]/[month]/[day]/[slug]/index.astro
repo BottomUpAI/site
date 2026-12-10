@@ -3,24 +3,28 @@ import { render } from "astro:content";
 import Text from "@bottomuplabs/ui/Text.astro";
 import DayRecord from "../../../../../components/DayRecord.astro";
 import Base from "../../../../../layouts/Base.astro";
-import { type Post, publishedPosts } from "../../../../../lib/content.ts";
+import { type Day, dayPath } from "@bottomuplabs/ui/days";
+import { type Post, publishedDays, publishedPosts } from "../../../../../lib/content.ts";
 
 export async function getStaticPaths() {
   const posts = await publishedPosts();
+  const days = new Map(publishedDays().days.map((day) => [day.date, day]));
   return posts.map((post, index) => ({
     params: { year: post.year, month: post.month, day: post.day, slug: post.slug },
     // Newest first, so the newer post is the one before.
-    props: { post, newer: posts[index - 1], older: posts[index + 1] },
+    props: { post, record: days.get(post.date), newer: posts[index - 1], older: posts[index + 1] },
   }));
 }
 
 interface Props {
   post: Post;
+  /** The record of the post's day, when that day has one. */
+  record: Day | undefined;
   newer: Post | undefined;
   older: Post | undefined;
 }
 
-const { post, newer, older } = Astro.props;
+const { post, record, newer, older } = Astro.props;
 const { Content } = await render(post.entry);
 ---
 
@@ -31,7 +35,16 @@ const { Content } = await render(post.entry);
       <h1><Text value={post.title} /></h1>
     </header>
     <div class="prose"><Content /></div>
-    {post.data !== undefined && <DayRecord day={post.data} />}
+    {
+      record !== undefined && (
+        <>
+          <DayRecord day={record} />
+          <p class="day-link">
+            <a href={dayPath(record.date)}>This day's record</a>
+          </p>
+        </>
+      )
+    }
   </article>
   {
     (newer !== undefined || older !== undefined) && (
@@ -65,6 +78,13 @@ const { Content } = await render(post.entry);
 
   .prose {
     margin-top: var(--space-5);
+  }
+
+  .day-link {
+    max-width: var(--measure);
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
   }
 
   .neighbours {

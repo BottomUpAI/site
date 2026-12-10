@@ -1,5 +1,6 @@
 import { type CollectionEntry, getCollection } from "astro:content";
-import type { Day } from "./day.ts";
+import { type Days, loadDays } from "@bottomuplabs/ui/days";
+import { daysDir } from "./days-dir.ts";
 import { PostsError, frontMatterProblems, loadPostFiles } from "./posts.ts";
 import { postsDir } from "./posts-dir.ts";
 
@@ -13,7 +14,6 @@ export type Post = {
   day: string;
   slug: string;
   url: string;
-  data?: Day | undefined;
   entry: CollectionEntry<"posts">;
 };
 
@@ -42,4 +42,20 @@ export async function publishedPosts(): Promise<Post[]> {
   }
   if (problems.length > 0) throw new PostsError(problems);
   return posts;
+}
+
+let loaded: Days | undefined;
+
+/** The day records a build publishes, oldest first, and the grid's index.
+ *  Throws, failing the build, if the days folder breaks a rule. */
+export function publishedDays(): Days {
+  loaded ??= loadDays(daysDir());
+  return loaded;
+}
+
+/** Posts by their date, each date's posts in the order given. */
+export function postsByDate(posts: Post[]): Map<string, Post[]> {
+  const byDate = new Map<string, Post[]>();
+  for (const post of posts) byDate.set(post.date, [...(byDate.get(post.date) ?? []), post]);
+  return byDate;
 }

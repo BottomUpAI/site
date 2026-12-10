@@ -1,50 +1,117 @@
 ---
-// A day's record, shown as data: figures and lists, set apart from the post's
-// prose. Everything here comes from the JSON file beside the post; none of it
-// is Nathan's writing, and the template adds no sentences of its own.
-import { type Day, groupByKind } from "../lib/day.ts";
+// A day's record, shown as data: figures and lists, set apart from any prose.
+// Everything here comes from that day's JSON file; none of it is Nathan's
+// writing, and the template adds labels and no sentences of its own. Posts are
+// not listed here: a day page shows them above the record, under his name.
+import { type Day, NOTEBOOKS, SUBJECTS, SUBJECT_LABELS, cardTotal, duration } from "@bottomuplabs/ui/days";
 
 interface Props {
   day: Day;
 }
 
 const { day } = Astro.props;
-const figures = [
-  { label: "Focus", value: day.focus },
-  { label: "Energy", value: day.energy },
-].filter((figure): figure is { label: string; value: number } => typeof figure.value === "number");
-const groups = groupByKind(day.items);
+const cards = SUBJECTS.filter((subject) => day.cards?.[subject] !== undefined).map((subject) => ({ label: SUBJECT_LABELS[subject], count: day.cards![subject]! }));
+const EVENT = { started: "Started", completed: "Completed" };
+const KIND = { read: "Read", watched: "Watched" };
 ---
 
 <aside class="day-record" aria-labelledby="day-record">
   <h2 id="day-record">Day record</h2>
   {
-    figures.length > 0 && (
-      <dl class="figures">
-        {figures.map((figure) => (
-          <div>
-            <dt>{figure.label}</dt>
-            <dd>{figure.value}</dd>
-          </div>
-        ))}
-      </dl>
-    )
-  }
-  {
-    groups.map((group) => (
+    day.mathacademy !== undefined && (
       <section>
-        <h3>{group.kind}</h3>
+        <h3>
+          MathAcademy <span class="figure">{day.mathacademy.xp} XP</span>
+        </h3>
+        {day.mathacademy.course !== undefined && <p class="detail">{day.mathacademy.course}</p>}
         <ul>
-          {group.items.map((item) => (
+          {day.mathacademy.tasks.map((task) => (
             <li>
-              {item.href === undefined ? <span class="title">{item.title}</span> : <a class="title" href={item.href}>{item.title}</a>}
-              {item.detail !== undefined && <span class="detail">{item.detail}</span>}
-              {item.done !== undefined && <span class="done">{item.done ? "Done" : "Not done"}</span>}
+              <span class="detail kind">{task.type}</span>
+              <span class="title">{task.name}</span>
+              <span class="detail">{task.xp} XP</span>
             </li>
           ))}
         </ul>
       </section>
-    ))
+    )
+  }
+  {
+    cards.length > 0 && (
+      <section>
+        <h3>
+          Cards <span class="figure">{cardTotal(day)}</span>
+        </h3>
+        <ul>
+          {cards.map((subject) => (
+            <li>
+              <span class="title">{subject.label}</span>
+              <span class="detail">{subject.count}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {
+    day.notebooks !== undefined && (
+      <section>
+        <h3>Notebooks</h3>
+        <ul>
+          {day.notebooks.map((notebook) => (
+            <li>
+              <span class="detail kind">{EVENT[notebook.event]}</span>
+              <a class="title" href={`${NOTEBOOKS}/${notebook.id}/`}>
+                {notebook.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {
+    day.system_design !== undefined && (
+      <section>
+        <h3>
+          System design <span class="figure">{day.system_design}</span>
+        </h3>
+      </section>
+    )
+  }
+  {
+    day.questions !== undefined && (
+      <section>
+        <h3>
+          Questions <span class="figure">{day.questions}</span>
+        </h3>
+      </section>
+    )
+  }
+  {
+    day.rowing !== undefined && (
+      <section>
+        <h3>
+          Rowing <span class="figure">{day.rowing.km} km</span>
+          {day.rowing.minutes !== undefined && <span class="detail">{duration(day.rowing.minutes)}</span>}
+        </h3>
+      </section>
+    )
+  }
+  {
+    day.reading !== undefined && (
+      <section>
+        <h3>Reading</h3>
+        <ul>
+          {day.reading.map((item) => (
+            <li>
+              <span class="detail kind">{KIND[item.kind]}</span>
+              {item.href === undefined ? <span class="title">{item.title}</span> : <a class="title" href={item.href}>{item.title}</a>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
   }
 </aside>
 
@@ -68,32 +135,30 @@ const groups = groupByKind(day.items);
     color: var(--color-muted);
   }
 
-  .figures {
-    display: flex;
-    gap: var(--space-5);
-    margin: 0 0 var(--space-4);
-  }
-
-  dt {
-    color: var(--color-muted);
-  }
-
-  dd {
-    margin: 0;
-    font-size: var(--step-2);
-    font-variant-numeric: tabular-nums;
-  }
-
   section + section {
     margin-top: var(--space-4);
   }
 
   h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
     margin: 0 0 var(--space-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: var(--step--1);
-    font-weight: 500;
-    color: var(--color-muted);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .figure {
+    font-size: var(--step-1);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    margin: 0 0 var(--space-2);
   }
 
   ul {
@@ -113,12 +178,19 @@ const groups = groupByKind(day.items);
 
   .title {
     flex: 1 1 14rem;
+    min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  .detail,
-  .done {
+  .detail {
     color: var(--color-muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+  }
+
+  .kind {
+    flex: none;
+    width: 5.5rem;
   }
 </style>

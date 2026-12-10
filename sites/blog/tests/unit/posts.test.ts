@@ -9,7 +9,6 @@ function dir(files: Record<string, string>): string {
   for (const [name, content] of Object.entries(files)) writeFileSync(join(root, name), content);
   return root;
 }
-const day = (date: string, more: object = {}) => JSON.stringify({ version: 1, date, items: [], ...more });
 const problems = (files: Record<string, string>): string[] => {
   try {
     loadPostFiles(dir(files));
@@ -21,14 +20,10 @@ const problems = (files: Record<string, string>): string[] => {
 };
 
 describe("loadPostFiles", () => {
-  test("posts newest first, each with its URL parts, and its day data when there is some", () => {
-    const posts = loadPostFiles(
-      dir({ "2026-12-05-first-day.md": "", "2026-12-05-first-day.json": day("2026-12-05", { focus: 2 }), "2026-12-06-second.md": "", ".gitkeep": "", ".DS_Store": "", "notes.txt": "", "_template.md": "", "_template.json": "not day data" }),
-    );
+  test("posts newest first, each with its URL parts", () => {
+    const posts = loadPostFiles(dir({ "2026-12-05-first-day.md": "", "2026-12-06-second.md": "", ".gitkeep": "", ".DS_Store": "", "notes.txt": "", "_template.md": "", "_template.json": "not a post" }));
     expect(posts.map((p) => p.id)).toEqual(["2026-12-06-second", "2026-12-05-first-day"]);
     expect(posts[0]).toMatchObject({ date: "2026-12-06", year: "2026", month: "12", day: "06", slug: "second", url: "/2026/12/06/second/", file: "2026-12-06-second.md" });
-    expect(posts[0]).not.toHaveProperty("data");
-    expect(posts[1]!.data).toEqual({ version: 1, date: "2026-12-05", items: [], focus: 2 });
   });
 
   test("two posts on one day are both kept, in slug order", () => {
@@ -50,20 +45,15 @@ describe("loadPostFiles", () => {
     [{ "first-day.md": "" }, "first-day.md: must be named YYYY-MM-DD-slug.md"],
     [{ "2026-12-05-First_Day.md": "" }, "2026-12-05-First_Day.md: must be named YYYY-MM-DD-slug.md"],
     [{ "2026-02-30-x.md": "" }, "2026-02-30-x.md: 2026-02-30 is not a date"],
-    [{ "2026-12-05-x.json": day("2026-12-05") }, "2026-12-05-x.json: no post beside it (2026-12-05-x.md)"],
-    [{ "2026-12-05-x.md": "", "2026-12-05-x.json": day("2026-12-04") }, "2026-12-05-x.json: date: 2026-12-04 does not match the file name"],
-    [{ "2026-12-05-x.md": "", "2026-12-05-x.json": "{ nope" }, "2026-12-05-x.json: not valid JSON"],
-    [{ "2026-12-05-x.md": "", "2026-12-05-x.json": day("2026-12-05", { mood: 1 }) }, '2026-12-05-x.json: unknown key "mood"'],
+    // Day records have their own folder: a JSON file here is a mistake, with a post beside it or not.
+    [{ "2026-12-05-x.md": "", "2026-12-05-x.json": "{}" }, "2026-12-05-x.json: day records live in the days folder (src/content/days), named YYYY-MM-DD.json, not beside a post"],
+    [{ "2026-12-05.json": "{}" }, "2026-12-05.json: day records live in the days folder (src/content/days), named YYYY-MM-DD.json, not beside a post"],
   ])("%j", (files, problem) => {
     expect(problems(files)).toEqual([problem]);
   });
 
   test("every problem in the folder is reported at once", () => {
-    expect(problems({ "bad.md": "", "2026-12-05-x.json": day("2026-12-05"), "2026-12-06-y.md": "", "2026-12-06-y.json": day("2026-12-06", { version: 2 }) })).toEqual([
-      "2026-12-05-x.json: no post beside it (2026-12-05-x.md)",
-      "2026-12-06-y.json: version: must be 1",
-      "bad.md: must be named YYYY-MM-DD-slug.md",
-    ]);
+    expect(problems({ "bad.md": "", "2026-02-30-x.md": "", "2026-12-06-y.md": "" })).toEqual(["2026-02-30-x.md: 2026-02-30 is not a date", "bad.md: must be named YYYY-MM-DD-slug.md"]);
   });
 });
 

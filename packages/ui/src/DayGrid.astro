@@ -1,0 +1,277 @@
+---
+// The grid of days: one square a day from the first record to the last, in
+// week columns (Sunday at the top) that wrap to the width of the page. A day
+// with a record is a link, named by its date and figures; a day without is a
+// plain box. Everything here comes from the day records; the template adds
+// labels and no sentences.
+//
+// No script: the views are radio buttons and CSS. The default view is the
+// mosaic (each group in its own cell of the square); the others shade the
+// whole square by one group's level, or by how many groups have anything. In
+// a one-group view a day before that group's record begins is an outline.
+import { type Day, type DayIndex, GROUPS, dayPath, shortDate, summary, weeks } from "./days.ts";
+import "./styles/days.css";
+
+interface Props {
+  days: Day[];
+  index: DayIndex;
+  /** What a day page's address starts with: "" on the blog, the blog's origin elsewhere. */
+  base?: string;
+  /** This site's own posts by date (their addresses). Without it, a day's posts are the ones its record names. */
+  posts?: Record<string, string[]>;
+}
+
+const { days, index, base = "", posts } = Astro.props;
+const postsOn = (day: Day | undefined, date: string) => posts?.[date] ?? (posts === undefined ? (day?.posts ?? []).map((post) => post.href) : []);
+const withPosts = new Set(posts === undefined ? index.posts : Object.keys(posts));
+const columns = weeks(days, index, withPosts);
+// A day with one post goes straight to it; any other day with a record, to its day page.
+const href = (day: Day, date: string) => {
+  const urls = postsOn(day, date);
+  return urls.length === 1 ? urls[0] : `${base}${dayPath(date)}`;
+};
+const first = days[0]?.date;
+const last = days.at(-1)?.date;
+---
+
+{
+  first !== undefined && last !== undefined && (
+    <section class="day-grid" aria-labelledby="day-grid">
+      <h2 id="day-grid">Days</h2>
+      <p class="range">
+        <time datetime={first}>{shortDate(first)}</time> to <time datetime={last}>{shortDate(last)}</time>
+      </p>
+      <a class="skip" href="#day-grid-end">Skip the grid</a>
+      <fieldset class="views">
+        <legend>View</legend>
+        <label>
+          <input type="radio" name="day-view" id="dv-mosaic" checked /> Mosaic
+        </label>
+        <label>
+          <input type="radio" name="day-view" id="dv-all" /> All
+        </label>
+        {GROUPS.map((group) => (
+          <label>
+            <input type="radio" name="day-view" id={`dv-${group.letter}`} class="one" />
+            <span class={`swatch k-${group.letter}`} />
+            {group.label}
+          </label>
+        ))}
+      </fieldset>
+      <div class="key" aria-hidden="true">
+        {GROUPS.map((group) => (
+          <span>
+            <span class={`swatch k-${group.letter}`} />
+            {group.label}
+          </span>
+        ))}
+        <span />
+        <span>
+          <span class="swatch k-p" />
+          Post
+        </span>
+      </div>
+      <div class="weeks">
+        {columns.map((week) => (
+          <div class="wk">
+            <span class="mo">{week.label}</span>
+            {Array.from({ length: week.pad }, () => (
+              <span class="pad" />
+            ))}
+            {week.squares.map(({ date, day, classes }) =>
+              day === undefined ? (
+                <span class:list={["day-sq", ...classes]} />
+              ) : (
+                <a class:list={["day-sq", ...classes]} href={href(day, date)} aria-label={`${shortDate(date)}: ${summary(day)}`} />
+              ),
+            )}
+          </div>
+        ))}
+      </div>
+      <span id="day-grid-end" tabindex="-1" />
+    </section>
+  )
+}
+
+<style>
+  .day-grid {
+    max-width: var(--measure);
+    margin: var(--space-5) 0;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .range {
+    margin: 0 0 var(--space-2);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skip {
+    position: absolute;
+    left: -100vw;
+  }
+
+  .skip:focus-visible {
+    position: static;
+  }
+
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    color: var(--color-muted);
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 1.5rem;
+  }
+
+  input {
+    margin: 0;
+    accent-color: var(--color-link);
+  }
+
+  .swatch {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+  }
+
+  .k-m { background: var(--day-m); }
+  .k-n { background: var(--day-n); }
+  .k-c { background: var(--day-c); }
+  .k-s { background: var(--day-s); }
+  .k-q { background: var(--day-q); }
+  .k-e { background: var(--day-e); }
+  .k-r { background: var(--day-r); }
+  .k-p { background: var(--color-fg); }
+
+  /* Which cell of a square is which group: laid out as the square is. */
+  .key {
+    display: none;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: var(--space-1) var(--space-3);
+    margin: 0 0 var(--space-3);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+
+  .key > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .day-grid:has(#dv-mosaic:checked) .key {
+    display: grid;
+  }
+
+  .weeks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) 2px;
+    /* Room for a focus outline on a square at the edge; a month's label on
+       the last column of a row is cut short instead of widening the page. */
+    margin: -4px;
+    padding: 4px;
+    overflow-x: clip;
+  }
+
+  .wk {
+    display: grid;
+    grid-template-columns: 1.5rem;
+    grid-template-rows: 1rem repeat(7, 1.5rem);
+    gap: 2px;
+  }
+
+  .mo {
+    grid-row: 1;
+    /* Wider than its column: it runs over the columns after it. */
+    min-width: 0;
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  /* Any text that lands in a square takes no room. */
+  .day-sq {
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  a.day-sq:hover {
+    outline: 2px solid var(--color-fg);
+    outline-offset: 1px;
+  }
+
+  /* The day's label, at the foot of the window, for a pointer or the keyboard. */
+  a.day-sq:is(:hover, :focus-visible)::after {
+    content: attr(aria-label);
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--space-3));
+    padding: var(--space-2) var(--space-3);
+    border-radius: 4px;
+    background: var(--color-fg);
+    color: var(--color-bg);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  /* One group: its level over the whole square, and an outline before its record begins. */
+  .day-grid:has(.one:checked) .day-sq {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--day-empty);
+  }
+
+  .day-grid:has(#dv-m:checked) .day-sq:is(.m0, .m1, .m2, .m3, .m4) { background: var(--m, var(--day-empty)); box-shadow: none; }
+  .day-grid:has(#dv-n:checked) .day-sq:is(.n0, .n1, .n2, .n3, .n4) { background: var(--n, var(--day-empty)); box-shadow: none; }
+  .day-grid:has(#dv-c:checked) .day-sq:is(.c0, .c1, .c2, .c3, .c4) { background: var(--c, var(--day-empty)); box-shadow: none; }
+  .day-grid:has(#dv-s:checked) .day-sq:is(.s0, .s1, .s2, .s3, .s4) { background: var(--s, var(--day-empty)); box-shadow: none; }
+  .day-grid:has(#dv-q:checked) .day-sq:is(.q0, .q1, .q2, .q3, .q4) { background: var(--q, var(--day-empty)); box-shadow: none; }
+  .day-grid:has(#dv-e:checked) .day-sq:is(.e0, .e1, .e2, .e3, .e4) { background: var(--e, var(--day-empty)); box-shadow: none; }
+  .day-grid:has(#dv-r:checked) .day-sq:is(.r0, .r1, .r2, .r3, .r4) { background: var(--r, var(--day-empty)); box-shadow: none; }
+
+  /* All: how many groups have anything. */
+  .day-grid:has(#dv-all:checked) .day-sq {
+    background: var(--a, var(--day-empty));
+  }
+
+  @media print {
+    .views,
+    .skip {
+      display: none;
+    }
+  }
+</style>

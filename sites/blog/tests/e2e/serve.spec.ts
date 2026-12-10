@@ -17,7 +17,7 @@ test("days.json is served as JSON", async ({ request }) => {
   const res = await request.get("/days.json");
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("application/json");
-  expect(await res.json()).toHaveLength(1);
+  expect(await res.json()).toHaveLength(3);
 });
 
 test("every response carries the production CSP", async ({ request }) => {

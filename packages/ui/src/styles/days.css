@@ -1,0 +1,95 @@
+/* A day's square: the grid of days (DayGrid.astro) and the glyph on a day page
+   (DayGlyph.astro). A square's classes say what the day held: a group's letter
+   and its level, 0 to 4 (m3: MathAcademy at level 3); `a` and the number of
+   groups with anything; `p` for a post. See squareClasses in days.ts.
+
+   The seven hues are checked as a set, in each scheme, for separation under
+   the common color-vision deficiencies. Position in the mosaic and the text
+   label say which group and how much; hue never carries that alone. */
+:root {
+  --day-m: #257de0;
+  --day-n: #f47230;
+  --day-c: #00b894;
+  --day-s: #f2a600;
+  --day-q: #ee7fac;
+  --day-r: #008a17;
+  --day-e: #6a4ce2;
+  --day-empty: #ebe6dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --day-m: #338ced;
+    --day-n: #e76624;
+    --day-c: #00a888;
+    --day-s: #d28e05;
+    --day-q: #e24d8b;
+    --day-r: #0aac23;
+    --day-e: #9887ef;
+    --day-empty: #2a2723;
+  }
+}
+
+.day-sq {
+  display: block;
+  border-radius: 3px;
+  /* The mosaic: nine cells, one per group, and the post in the last. */
+  background-color: var(--day-empty);
+  background-image:
+    linear-gradient(var(--m, transparent), var(--m, transparent)), linear-gradient(var(--n, transparent), var(--n, transparent)),
+    linear-gradient(var(--c, transparent), var(--c, transparent)), linear-gradient(var(--s, transparent), var(--s, transparent)),
+    linear-gradient(var(--q, transparent), var(--q, transparent)), linear-gradient(var(--e, transparent), var(--e, transparent)),
+    linear-gradient(var(--r, transparent), var(--r, transparent)), linear-gradient(var(--p, transparent), var(--p, transparent));
+  background-position:
+    0 0,
+    50% 0,
+    100% 0,
+    0 50%,
+    50% 50%,
+    100% 50%,
+    0 100%,
+    100% 100%;
+  background-size: 33.34% 33.34%;
+  background-repeat: no-repeat;
+}
+
+.day-sq.m1 { --m: color-mix(in srgb, var(--day-m) 35%, var(--day-empty)); }
+.day-sq.m2 { --m: color-mix(in srgb, var(--day-m) 55%, var(--day-empty)); }
+.day-sq.m3 { --m: color-mix(in srgb, var(--day-m) 78%, var(--day-empty)); }
+.day-sq.m4 { --m: var(--day-m); }
+.day-sq.n1 { --n: color-mix(in srgb, var(--day-n) 35%, var(--day-empty)); }
+.day-sq.n2 { --n: color-mix(in srgb, var(--day-n) 55%, var(--day-empty)); }
+.day-sq.n3 { --n: color-mix(in srgb, var(--day-n) 78%, var(--day-empty)); }
+.day-sq.n4 { --n: var(--day-n); }
+.day-sq.c1 { --c: color-mix(in srgb, var(--day-c) 35%, var(--day-empty)); }
+.day-sq.c2 { --c: color-mix(in srgb, var(--day-c) 55%, var(--day-empty)); }
+.day-sq.c3 { --c: color-mix(in srgb, var(--day-c) 78%, var(--day-empty)); }
+.day-sq.c4 { --c: var(--day-c); }
+.day-sq.s1 { --s: color-mix(in srgb, var(--day-s) 35%, var(--day-empty)); }
+.day-sq.s2 { --s: color-mix(in srgb, var(--day-s) 55%, var(--day-empty)); }
+.day-sq.s3 { --s: color-mix(in srgb, var(--day-s) 78%, var(--day-empty)); }
+.day-sq.s4 { --s: var(--day-s); }
+.day-sq.q1 { --q: color-mix(in srgb, var(--day-q) 35%, var(--day-empty)); }
+.day-sq.q2 { --q: color-mix(in srgb, var(--day-q) 55%, var(--day-empty)); }
+.day-sq.q3 { --q: color-mix(in srgb, var(--day-q) 78%, var(--day-empty)); }
+.day-sq.q4 { --q: var(--day-q); }
+.day-sq.e1 { --e: color-mix(in srgb, var(--day-e) 35%, var(--day-empty)); }
+.day-sq.e2 { --e: color-mix(in srgb, var(--day-e) 55%, var(--day-empty)); }
+.day-sq.e3 { --e: color-mix(in srgb, var(--day-e) 78%, var(--day-empty)); }
+.day-sq.e4 { --e: var(--day-e); }
+.day-sq.r1 { --r: color-mix(in srgb, var(--day-r) 35%, var(--day-empty)); }
+.day-sq.r2 { --r: color-mix(in srgb, var(--day-r) 55%, var(--day-empty)); }
+.day-sq.r3 { --r: color-mix(in srgb, var(--day-r) 78%, var(--day-empty)); }
+.day-sq.r4 { --r: var(--day-r); }
+.day-sq.a1 { --a: color-mix(in srgb, var(--color-fg) 25%, var(--day-empty)); }
+.day-sq.a2 { --a: color-mix(in srgb, var(--color-fg) 45%, var(--day-empty)); }
+.day-sq.a3 { --a: color-mix(in srgb, var(--color-fg) 68%, var(--day-empty)); }
+.day-sq.a4 { --a: var(--color-fg); }
+.day-sq.p { --p: var(--color-fg); }
+
+@media print {
+  .day-sq {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

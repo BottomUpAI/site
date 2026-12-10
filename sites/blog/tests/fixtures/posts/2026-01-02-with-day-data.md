@@ -6,4 +6,4 @@ description: Fixture description of the post with day data.
 
 Fixture post for tests. Not published.
 
-The day record below this paragraph comes from the JSON file beside this post.
+The day record below this paragraph comes from that day's file in the days folder.

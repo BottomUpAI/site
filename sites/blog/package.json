@@ -8,7 +8,7 @@
     "check": "astro check && tsc --noEmit",
     "test:unit": "vitest run && TZ=Pacific/Kiritimati vitest run tests/unit/posts.test.ts && TZ=Pacific/Pago_Pago vitest run tests/unit/posts.test.ts",
     "build": "astro build",
-    "build:fixtures": "POSTS_DIR=tests/fixtures/posts astro build",
+    "build:fixtures": "POSTS_DIR=tests/fixtures/posts DAYS_DIR=tests/fixtures/days astro build",
     "build:production": "astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
     "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
     "test:e2e": "playwright test",

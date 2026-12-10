@@ -1,13 +1,14 @@
-// The posts folder: which posts there are, and the day data beside them.
+// The posts folder: which posts there are.
 //
 //   2026-12-05-first-day.md      a post, at /2026/12/05/first-day/
-//   2026-12-05-first-day.json    its day data (optional; see day.ts)
+//
+// A day's record is found by the post's date, in the days folder
+// (src/content/days; see @bottomuplabs/ui/days). Nothing but posts lives here.
 //
 // Dates are text (YYYY-MM-DD) from start to finish, so a post's address and
 // the date it shows never depend on the time zone of the machine that builds.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { type Day, isDate, parseDay } from "./day.ts";
+import { existsSync, readdirSync } from "node:fs";
+import { isDate } from "@bottomuplabs/ui/days";
 
 export type PostFile = {
   /** The file name without .md: "2026-12-05-first-day". */
@@ -20,7 +21,6 @@ export type PostFile = {
   /** The .md, relative to the posts folder. */
   file: string;
   url: string;
-  data?: Day;
 };
 
 export class PostsError extends Error {
@@ -69,16 +69,7 @@ export function loadPostFiles(dir: string): PostFile[] {
 
   for (const entry of entries) {
     if (entry.name.startsWith(".") || entry.name.startsWith("_") || entry.isDirectory() || !entry.name.endsWith(".json")) continue;
-    const id = entry.name.slice(0, -".json".length);
-    const post = posts.get(id);
-    if (post === undefined) {
-      problems.push(`${entry.name}: no post beside it (${id}.md)`);
-      continue;
-    }
-    const parsed = parseDay(readFileSync(join(dir, entry.name), "utf8"), entry.name);
-    if ("problems" in parsed) problems.push(...parsed.problems);
-    else if (parsed.day.date !== post.date) problems.push(`${entry.name}: date: ${parsed.day.date} does not match the file name`);
-    else post.data = parsed.day;
+    problems.push(`${entry.name}: day records live in the days folder (src/content/days), named YYYY-MM-DD.json, not beside a post`);
   }
 
   if (problems.length > 0) throw new PostsError(problems.sort());
