@@ -63,6 +63,16 @@ a:visited {
   max-width: var(--measure);
 }
 
+/* A list item written as a paragraph, with a list under it: the list sits
+   close under the paragraph, and the room a paragraph leaves goes below it. */
+.prose li > p:has(+ :is(ul, ol)) {
+  margin-bottom: var(--space-1);
+}
+
+.prose li > p + :is(ul, ol) {
+  margin-bottom: var(--space-3);
+}
+
 /* Unwritten prose. Loud on purpose; never ships (scripts/check-placeholders.mjs). */
 .write-marker {
   background: var(--color-marker-bg);
