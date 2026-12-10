@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-12-01",
+  "mathacademy": {
+    "xp": 59,
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Payoff Matrices and Discrete Random Variables",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Modeling With the Geometric Distribution",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Using Differentiation to Calculate Critical Points",
+        "xp": 8
+      },
+      {
+        "type": "Lesson",
+        "name": "Applying the Fundamental Theorem of Calculus to Exponential and Trigonometric Functions",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "The Extreme Value Theorem",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Displacement for Plane Motion",
+        "xp": 11
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 34,
+    "dsa": 12,
+    "lean": 6
+  },
+  "system_design": 1
+}

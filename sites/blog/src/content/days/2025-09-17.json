@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2025-09-17",
+  "mathacademy": {
+    "xp": 49,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Closure Properties of Polynomials",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Combining the Rules of Exponents With Algebraic Expressions",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Triangle Law for the Addition of Two Vectors",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Factor Theorem",
+        "xp": 5,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving One-Step Linear Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Problem Solving Using Vector Diagrams",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 5",
+        "xp": 3
+      }
+    ]
+  }
+}

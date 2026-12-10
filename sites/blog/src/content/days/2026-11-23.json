@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "date": "2026-11-23",
+  "mathacademy": {
+    "xp": 60,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Equations of Ellipses Centered at a General Point",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Reciprocal Trigonometric Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Modeling With the Binomial Distribution",
+        "xp": 7
+      },
+      {
+        "type": "Multistep",
+        "name": "Payoff Matrices and Discrete Random Variables",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Verifying Solutions of Differential Equations",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Calculating a Vector Projection",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Symmetry Properties of the Standard Normal Distribution",
+        "xp": 14
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 45,
+    "dsa": 20
+  },
+  "system_design": 3,
+  "questions": 5,
+  "rowing": {
+    "km": 10,
+    "minutes": 52.78
+  }
+}

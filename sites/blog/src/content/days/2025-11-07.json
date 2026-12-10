@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "date": "2025-11-07",
+  "mathacademy": {
+    "xp": 104,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Linear Correlation",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Distance From a Speed-Time Graph",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Selecting a Regression Model",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Triangle Inequality",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Remainder Theorem",
+        "xp": 19,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Linear Correlation Coefficient",
+        "xp": 13,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Discriminant of a Quadratic Function",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Linear Regression",
+        "xp": 23,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Surface Areas of Cylinders",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

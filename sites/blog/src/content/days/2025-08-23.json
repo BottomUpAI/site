@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2025-08-23",
+  "mathacademy": {
+    "xp": 61,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Quadratic Equations Using a Difference of Squares",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Splitting Rational Expressions Into Separate Terms",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Rules of Sum and Product",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Fibonacci Sequences",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 2,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Quadratic Equations by Completing the Square",
+        "xp": 18,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Factoring Sums and Differences of Cubes",
+        "xp": 14,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

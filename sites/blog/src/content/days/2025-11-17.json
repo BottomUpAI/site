@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "date": "2025-11-17",
+  "mathacademy": {
+    "xp": 92,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Inverses of Quadratic Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Using the Pythagorean Identity in the First Quadrant",
+        "xp": 16,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Sums of Squares",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Roots of Rational Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Finding the Common Ratio of a Geometric Sequence Given Two Terms",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Surface Areas of Spheres",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 20",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "Writing Repeating Decimals as Fractions",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Linear Correlation Coefficient",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Modeling With Inverse Variation",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

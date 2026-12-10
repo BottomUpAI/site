@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "date": "2025-12-17",
+  "mathacademy": {
+    "xp": 76,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Properties of Transformed Tangent and Cotangent Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Conditional Probabilities From Venn Diagrams",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Expressing an Arithmetic Series in Sigma Notation",
+        "xp": 13,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Limits of Radical Functions Using Conjugate Multiplication",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Properties of Transformed Secant and Cosecant Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Sum and Difference Formulas for Sine",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 2",
+        "xp": 17
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Curves Defined Parametrically",
+        "xp": 14,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

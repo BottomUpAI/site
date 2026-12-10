@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2025-09-28",
+  "mathacademy": {
+    "xp": 43,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Translations of Exponential Decay Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Angles and Sides in Right Triangles",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Modeling Downwards Vertical Motion",
+        "xp": 16
+      }
+    ]
+  }
+}

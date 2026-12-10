@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2025-08-20",
+  "mathacademy": {
+    "xp": 53,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Venn Diagrams in Probability",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Rational Equations Using the Flip Method",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Computing Probabilities for Compound Events Using Venn Diagrams",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Midpoints in the Coordinate Plane",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Computing Probabilities of Events Containing Complements Using Venn Diagrams",
+        "xp": 13,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Adding Rational Expressions With No Common Factors in the Denominator",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

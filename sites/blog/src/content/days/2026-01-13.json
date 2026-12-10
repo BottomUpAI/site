@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-01-13",
+  "mathacademy": {
+    "xp": 26,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Calculating Acceleration for Straight-Line Motion Using Differentiation",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Differentiating Parametric Curves",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Infinite Series and Partial Sums",
+        "xp": 12
+      }
+    ]
+  }
+}

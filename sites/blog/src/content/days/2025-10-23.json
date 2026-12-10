@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2025-10-23",
+  "mathacademy": {
+    "xp": 87,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Translating Between Explicit and Recursive Formulas for Arithmetic Sequences",
+        "xp": 12
+      },
+      {
+        "type": "Lesson",
+        "name": "Factorials in Variable Expressions",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Equation of a Normal Line Using Differentiation",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Determining Indexes of Terms in Geometric Sequences",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining Indexes of Terms in Arithmetic Sequences",
+        "xp": 19
+      },
+      {
+        "type": "Lesson",
+        "name": "Covariance",
+        "xp": 13
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 13",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Further Rationalizing Denominators of Algebraic Expressions",
+        "xp": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-09-21",
+  "mathacademy": {
+    "xp": 54,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Addition and Scalar Multiplication of Cartesian Vectors in 3D",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Integration Using Substitution",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Solving Quartic Equations With Complex Roots",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to Linear Transformations",
+        "xp": 20
+      }
+    ]
+  }
+}

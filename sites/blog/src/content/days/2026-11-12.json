@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "date": "2026-11-12",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Polynomial Inequalities Using the Sign Table Method",
+        "xp": 25
+      },
+      {
+        "type": "Lesson",
+        "name": "Global vs. Local Extrema and Critical Points",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Polar Equations of Radial Lines",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving 2x2 Systems of Equations Using Inverse Matrices",
+        "xp": 9
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 48,
+    "dsa": 13
+  },
+  "notebooks": [
+    {
+      "id": "arena-preparation/pytorch-fundamentals",
+      "title": "00. PyTorch Fundamentals",
+      "event": "started"
+    },
+    {
+      "id": "arena-preparation/pytorch-fundamentals",
+      "title": "00. PyTorch Fundamentals",
+      "event": "completed"
+    },
+    {
+      "id": "nes/01-one-neuron",
+      "title": "01 · One neuron draws a line",
+      "event": "started"
+    },
+    {
+      "id": "nes/02-the-scroll-question",
+      "title": "02 · The scroll question",
+      "event": "started"
+    }
+  ],
+  "questions": 5,
+  "rowing": {
+    "km": 12.16,
+    "minutes": 60.67
+  }
+}

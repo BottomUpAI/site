@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2026-11-30",
+  "mathacademy": {
+    "xp": 59,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Roots of Unity",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Inequalities Involving Positive and Negative Factors",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Pascal's Triangle and the Binomial Coefficients",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 24",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Similarity Transformations",
+        "xp": 6
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 32,
+    "dsa": 8,
+    "lean": 4
+  },
+  "system_design": 2,
+  "questions": 5,
+  "rowing": {
+    "km": 10,
+    "minutes": 54.67
+  }
+}

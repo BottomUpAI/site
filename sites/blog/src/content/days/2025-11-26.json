@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2025-11-26",
+  "mathacademy": {
+    "xp": 38,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Selecting Procedures for Calculating Derivatives",
+        "xp": 20
+      },
+      {
+        "type": "Review",
+        "name": "Horizontal Stretches of Trigonometric Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "The Rational Roots Theorem",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Trigonometric Functions",
+        "xp": 9
+      }
+    ]
+  }
+}

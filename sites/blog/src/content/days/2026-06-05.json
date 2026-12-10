@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2026-06-05",
+  "mathacademy": {
+    "xp": 34,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Compound AND Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Unit Vectors",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Logarithmic Equations With Logarithms on Both Sides",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Equation of a Normal Line Using Differentiation",
+        "xp": 8,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

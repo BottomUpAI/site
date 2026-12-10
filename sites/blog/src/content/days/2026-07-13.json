@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "date": "2026-07-13",
+  "mathacademy": {
+    "xp": 46,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Law of Sines",
+        "xp": 21,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Quotient Rule for Differentiation",
+        "xp": 19,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Comparing Fractions, Percents, and Decimals",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "date": "2026-10-22",
+  "mathacademy": {
+    "xp": 50,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "L'Hopital's Rule",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Powers of Matrices",
+        "xp": 13,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Representing 2x2 Systems of Equations Using a Matrix Product",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to the Inverse of a Matrix",
+        "xp": 15,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  },
+  "rowing": {
+    "km": 10,
+    "minutes": 55
+  }
+}

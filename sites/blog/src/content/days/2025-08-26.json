@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2025-08-26",
+  "mathacademy": {
+    "xp": 28,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Systems of Nonlinear Equations",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "Evaluating Logarithms",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "The Distance Formula in Three Dimensions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining the Roots of Polynomials",
+        "xp": 10
+      }
+    ]
+  }
+}

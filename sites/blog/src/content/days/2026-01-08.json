@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "date": "2026-01-08",
+  "mathacademy": {
+    "xp": 38,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Translating Between Explicit and Recursive Formulas for Arithmetic Sequences",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Equating Polynomial Coefficients",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum of a Finite Geometric Series",
+        "xp": 23,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

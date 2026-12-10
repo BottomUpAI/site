@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2026-09-25",
+  "mathacademy": {
+    "xp": 54,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Euler's Formula",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Graphing Cubic Curves Containing One Distinct Real Root",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Second Derivatives of Parametric Equations",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding the Sum of an Infinite Geometric Series",
+        "xp": 14,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Approximating Areas With the Right Riemann Sum",
+        "xp": 18,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

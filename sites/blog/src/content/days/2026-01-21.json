@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "date": "2026-01-21",
+  "mathacademy": {
+    "xp": 40,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Infinite Series and Partial Sums",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 5",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "The Sum and Difference Formulas for Cosine",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Vieta's Formulas",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

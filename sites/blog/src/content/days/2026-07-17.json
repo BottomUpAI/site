@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-07-17",
+  "mathacademy": {
+    "xp": 39,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Vertical Translations of Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Sine Function",
+        "xp": 9
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 43",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Radical Functions",
+        "xp": 6
+      }
+    ]
+  }
+}

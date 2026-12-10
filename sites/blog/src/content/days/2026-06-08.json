@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-06-08",
+  "mathacademy": {
+    "xp": 50,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Linear Combinations of Vectors and Their Properties",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining Unknown Parameters in Quadratic Equations With One Real Solution",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing the Position Vector of a Point Using Known Vectors",
+        "xp": 31
+      }
+    ]
+  }
+}

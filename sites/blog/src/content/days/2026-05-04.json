@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-05-04",
+  "mathacademy": {
+    "xp": 44,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Permutations",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 32",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations Using Logarithms",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Areas of Right Triangles Using Trigonometry",
+        "xp": 6
+      }
+    ]
+  }
+}

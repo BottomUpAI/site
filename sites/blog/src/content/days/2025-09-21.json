@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2025-09-21",
+  "mathacademy": {
+    "xp": 33,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Vertical Translations of Exponential Growth Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Shortest Distance Between a Point and a Line",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Introduction to Geometric Sequences",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Quadratic Equations With Leading Coefficients by Completing the Square",
+        "xp": 8,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Systems of Linear Equations With Fractional Coefficients",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

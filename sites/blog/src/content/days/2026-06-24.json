@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-06-24",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Domain and Range of Transformed Reciprocal Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Exponential Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Factoring Cubic Polynomials Using the Factor Theorem",
+        "xp": 30
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Radical Functions",
+        "xp": 6
+      }
+    ]
+  }
+}

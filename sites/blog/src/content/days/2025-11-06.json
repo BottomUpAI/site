@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2025-11-06",
+  "mathacademy": {
+    "xp": 76,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Factoring Quartic Polynomials Using the Factor Theorem",
+        "xp": 24
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 17",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "The Law of Sines",
+        "xp": 21
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Intersections of Lines and Reciprocal Functions",
+        "xp": 13
+      }
+    ]
+  }
+}

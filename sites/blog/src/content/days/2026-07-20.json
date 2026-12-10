@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-07-20",
+  "mathacademy": {
+    "xp": 30,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Cosine Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Horizontal Translations of Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "The Law of Sines",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Pythagorean Identity to All Quadrants",
+        "xp": 6
+      }
+    ]
+  }
+}

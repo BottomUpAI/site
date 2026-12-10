@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2025-10-02",
+  "mathacademy": {
+    "xp": 35,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Simplifying Logarithmic Expressions",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "The Trigonometric Ratios",
+        "xp": 10
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 6",
+        "xp": 18
+      }
+    ]
+  }
+}

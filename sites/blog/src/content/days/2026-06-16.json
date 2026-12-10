@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-06-16",
+  "mathacademy": {
+    "xp": 54,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Closure Properties of Polynomials",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining the Laws of Logarithms",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Unit Vectors",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Trigonometric Ratios of Quadrantal Angles",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Dividing Polynomials Using Synthetic Division",
+        "xp": 13
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2026-08-06",
+  "mathacademy": {
+    "xp": 21,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Horizontal Asymptotes of Rational Functions",
+        "xp": 6
+      },
+      {
+        "type": "Multistep",
+        "name": "Applying the Rules of Differentiation and Integration",
+        "xp": 15
+      }
+    ]
+  }
+}

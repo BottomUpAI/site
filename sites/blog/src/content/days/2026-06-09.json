@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2026-06-09",
+  "mathacademy": {
+    "xp": 15,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Extending the Trigonometric Ratios Using Angles in Radians",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Two-Dimensional Vectors Expressed in Component Form",
+        "xp": 9
+      }
+    ]
+  }
+}

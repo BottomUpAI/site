@@ -1,0 +1,61 @@
+{
+  "version": 2,
+  "date": "2026-11-06",
+  "mathacademy": {
+    "xp": 53,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 19",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Equations of Ellipses Centered at the Origin",
+        "xp": 4,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Residuals and Residual Plots",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits at Infinity and Horizontal Asymptotes of Rational Functions",
+        "xp": 8,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Continuity of Functions",
+        "xp": 2,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Sequences",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Equations of Ellipses Centered at a General Point",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  },
+  "notebooks": [
+    {
+      "id": "nes/00-meet-mario",
+      "title": "00 · Meet Mario",
+      "event": "completed"
+    }
+  ],
+  "rowing": {
+    "km": 1,
+    "minutes": 5
+  }
+}

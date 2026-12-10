@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-09-01",
+  "mathacademy": {
+    "xp": 57,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating Velocity for Straight-Line Motion Using Differentiation",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "Rates of Change in Applied Contexts",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum and Difference Formulas for Cosine",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Extending Polynomial Identities to the Complex Numbers",
+        "xp": 14
+      }
+    ]
+  }
+}

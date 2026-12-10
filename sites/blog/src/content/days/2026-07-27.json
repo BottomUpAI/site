@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-07-27",
+  "mathacademy": {
+    "xp": 48,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Secant Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Tangent and Cotangent",
+        "xp": 19
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating Reciprocal Trigonometric Functions",
+        "xp": 20
+      }
+    ]
+  }
+}

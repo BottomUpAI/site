@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2025-10-20",
+  "mathacademy": {
+    "xp": 37,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating the Slope of a Tangent Line Using Differentiation",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding the Common Ratio of a Geometric Sequence Given Two Terms",
+        "xp": 8
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Equation of a Tangent Line Using Differentiation",
+        "xp": 1
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining Indexes of Terms in Geometric Sequences",
+        "xp": 15
+      }
+    ]
+  }
+}

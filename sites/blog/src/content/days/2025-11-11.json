@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "date": "2025-11-11",
+  "mathacademy": {
+    "xp": 105,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Inverses of Reciprocal Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Trigonometric Functions of Complementary Angles",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Inverses of Quadratic Functions",
+        "xp": 15,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Inverses of Radical Functions",
+        "xp": 18,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Linear Regression",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Compound AND Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Writing the Equation of a Parabola in Vertex Form",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Determining Indexes of Terms in Geometric Sequences",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 19",
+        "xp": 15
+      }
+    ]
+  }
+}

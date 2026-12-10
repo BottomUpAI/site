@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-06-03",
+  "mathacademy": {
+    "xp": 57,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Horizontal Asymptotes of Rational Functions",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Determining Indexes of Terms in Geometric Sequences",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Parallel Vectors",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Finding the Common Ratio of a Geometric Sequence Given Two Terms",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 9
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 37",
+        "xp": 18
+      }
+    ]
+  }
+}

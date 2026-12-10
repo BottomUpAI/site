@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "date": "2025-11-03",
+  "mathacademy": {
+    "xp": 99,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Rational Equations With Three Terms",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Coterminal Angles",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Sums of Squares",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Even and Odd Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Reference Angles",
+        "xp": 10
+      },
+      {
+        "type": "Review",
+        "name": "The Five Platonic Solids",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "The Argument of a Complex Number",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Least Common Multiple of Two Polynomials",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Dividing Polynomials by Manipulating Rational Expressions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Advanced Rational Equations",
+        "xp": 15
+      }
+    ]
+  }
+}

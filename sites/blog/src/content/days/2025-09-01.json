@@ -1,0 +1,79 @@
+{
+  "version": 2,
+  "date": "2025-09-01",
+  "mathacademy": {
+    "xp": 86,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 2",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Adding Rational Expressions With No Common Factors in the Denominator",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Factoring Sums and Differences of Cubes",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Common Logarithm",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Arithmetic Sequences",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Stretches of Absolute Value Graphs",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "Finding Equations of Perpendicular Lines",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Combining the Rules of Exponents With Algebraic Expressions",
+        "xp": 4,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Cubic Equations by Grouping",
+        "xp": 12,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Multistep",
+        "name": "Graphs of Linear Equations, Parallel and Perpendicular Lines",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Classifying Quadrilaterals",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

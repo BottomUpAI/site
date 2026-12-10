@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-05-26",
+  "mathacademy": {
+    "xp": 50,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Equating Polynomial Coefficients",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Intersections of Lines and Quadratic Functions",
+        "xp": 23
+      },
+      {
+        "type": "Review",
+        "name": "Solving Quadratic Equations With Leading Coefficients by Completing the Square",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Similarity Transformations",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 6
+      }
+    ]
+  }
+}

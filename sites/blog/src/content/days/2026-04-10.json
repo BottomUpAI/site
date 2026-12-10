@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2026-04-10",
+  "mathacademy": {
+    "xp": 54,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Adding Rational Expressions With No Common Factors in the Denominator",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Constructing Functions Using Transformations",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Systems of Nonlinear Equations",
+        "xp": 25,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Multistep",
+        "name": "Quadratic Profit Functions",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Solving Rational Equations Using the Flip Method",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2025-10-26",
+  "mathacademy": {
+    "xp": 35,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Systems of Nonlinear Equations",
+        "xp": 25
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplying Rational Expressions",
+        "xp": 10
+      }
+    ]
+  }
+}

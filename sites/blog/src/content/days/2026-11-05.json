@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "date": "2026-11-05",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Angle Between Two Vectors",
+        "xp": 23
+      },
+      {
+        "type": "Review",
+        "name": "General Solutions of Trigonometric Equations With Transformed Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Properties of Infinite Series",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 10
+      },
+      {
+        "type": "Multistep",
+        "name": "Applications of the Dot Product",
+        "xp": 9
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 15
+  },
+  "notebooks": [
+    {
+      "id": "arena-preparation/torch-nn-really",
+      "title": "What is `torch.nn` *really*?",
+      "event": "started"
+    },
+    {
+      "id": "nes/00-meet-mario",
+      "title": "00 · Meet Mario",
+      "event": "started"
+    }
+  ],
+  "rowing": {
+    "km": 11,
+    "minutes": 57
+  }
+}

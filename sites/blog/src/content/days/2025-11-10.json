@@ -1,0 +1,74 @@
+{
+  "version": 2,
+  "date": "2025-11-10",
+  "mathacademy": {
+    "xp": 96,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Estimating Means and Variances For Grouped Data",
+        "xp": 13,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 18",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "The Shortest Distance Between a Point and a Line",
+        "xp": 5,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Polynomial Equations Using the GCF",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Exponential Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Compound OR Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Linear Correlation Coefficient",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Finding Intersections of Lines and Reciprocal Functions",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Residuals and Residual Plots",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining Polynomial Coefficients Using the Factor Theorem",
+        "xp": 13,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

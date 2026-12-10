@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-04-21",
+  "mathacademy": {
+    "xp": 60,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Average of the Roots Formula",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Using the Pythagorean Identity in the First Quadrant",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating Exponential Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Shortest Distance Between a Point and a Line",
+        "xp": 20
+      }
+    ]
+  }
+}

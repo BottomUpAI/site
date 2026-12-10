@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-10-06",
+  "mathacademy": {
+    "xp": 66,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Equations of Circles",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Left and Right Riemann Sums in Sigma Notation",
+        "xp": 9
+      },
+      {
+        "type": "Multistep",
+        "name": "Combinatorics in Context",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Elementary Trigonometric Equations Containing Cotangent",
+        "xp": 23
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 15",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "The Transpose of a Matrix",
+        "xp": 4
+      }
+    ]
+  }
+}

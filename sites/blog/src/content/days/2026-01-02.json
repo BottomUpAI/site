@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-01-02",
+  "mathacademy": {
+    "xp": 55,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Elementary Trigonometric Equations Containing Tangent",
+        "xp": 20
+      },
+      {
+        "type": "Review",
+        "name": "Expressing an Arithmetic Series in Sigma Notation",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Acceleration for Straight-Line Motion Using Differentiation",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "L'Hopital's Rule",
+        "xp": 24
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "date": "2026-12-07",
+  "mathacademy": {
+    "xp": 58,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Solving Inequalities Involving Exponential Functions and Polynomials",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Alternate Forms of the Secant-Tangent Identity",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Displacement for Plane Motion",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Cartesian Equations of Parametric Curves",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Area Scale Factors of Linear Transformations",
+        "xp": 9
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 10,
+    "dsa": 37,
+    "lean": 8
+  },
+  "notebooks": [
+    {
+      "id": "shaders/01-the-same-shaders-in-wgsl",
+      "title": "01 · The same shaders in WGSL",
+      "event": "completed"
+    }
+  ],
+  "rowing": {
+    "km": 10,
+    "minutes": 52.67
+  },
+  "posts": [
+    {
+      "title": "The Story So Far",
+      "href": "https://blog.bottomuplabs.ai/2026/12/07/the-story-so-far/"
+    }
+  ]
+}

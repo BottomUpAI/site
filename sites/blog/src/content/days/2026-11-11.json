@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "date": "2026-11-11",
+  "mathacademy": {
+    "xp": 51,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 20",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Selecting Procedures for Calculating Derivatives",
+        "xp": 8,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Graphing the Inverse Cosine Function",
+        "xp": 4,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 20 (Retake)",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Inverse of a 3x3 Matrix Using the Cofactor Method",
+        "xp": 10,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Continuity and Differentiability of Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 31,
+    "dsa": 22
+  },
+  "notebooks": [
+    {
+      "id": "arrays/04-index-arithmetic",
+      "title": "Arrays 4: index arithmetic",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/05-two-pointers",
+      "title": "Arrays 5: two pointers from the ends",
+      "event": "completed"
+    }
+  ],
+  "system_design": 3,
+  "rowing": {
+    "km": 10,
+    "minutes": 52.33
+  }
+}

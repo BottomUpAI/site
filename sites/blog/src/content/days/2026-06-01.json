@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "date": "2026-06-01",
+  "mathacademy": {
+    "xp": 38,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating the Equation of a Normal Line Using Differentiation",
+        "xp": 19,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Finding Original Values From Percentage Decreases",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Law of Cosines",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-06-02",
+  "mathacademy": {
+    "xp": 42,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Magnitude of a Vector",
+        "xp": 20
+      },
+      {
+        "type": "Review",
+        "name": "Solving Quadratic Equations With Leading Coefficients by Completing the Square",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Equation of a Normal Line Using Differentiation",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Residuals and Residual Plots",
+        "xp": 6
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2026-05-06",
+  "mathacademy": {
+    "xp": 63,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Domain of a Transformed Radical Function",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Limits of Logarithmic Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Factorials in Variable Expressions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Exponential Equations With Different Bases",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations With Logarithms on Both Sides",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Invertible Functions",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Reciprocal Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Inverse of a Function",
+        "xp": 9
+      }
+    ]
+  }
+}

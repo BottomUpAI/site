@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "date": "2026-08-19",
+  "mathacademy": {
+    "xp": 54,
+    "tasks": [
+      {
+        "type": "Multistep",
+        "name": "Graphs of Linear Equations, Parallel and Perpendicular Lines",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Logarithmic Equations Using the Laws of Logarithms",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Trigonometric Functions of Complementary Angles",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Trigonometric Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Equations of Lines in Standard Form",
+        "xp": 4,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Rational Roots Theorem",
+        "xp": 0,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Inverses of Quadratic Functions",
+        "xp": 12,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

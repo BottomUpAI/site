@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2025-12-08",
+  "mathacademy": {
+    "xp": 61,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating Velocity for Straight-Line Motion Using Differentiation",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Conditional Probabilities From Venn Diagrams",
+        "xp": 8
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Algebraic Functions Using Substitution",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Approximating Areas With the Left Riemann Sum",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Linear Rational Functions Using Substitution",
+        "xp": 9
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2025-09-04",
+  "mathacademy": {
+    "xp": 22,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Dividing Polynomials Using Synthetic Division",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding the Common Difference of an Arithmetic Sequence",
+        "xp": 9
+      }
+    ]
+  }
+}

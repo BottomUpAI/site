@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "date": "2025-09-22",
+  "mathacademy": {
+    "xp": 38,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 5 (Retake)",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "The Average Rate of Change of a Function over a Varying Interval",
+        "xp": 20
+      }
+    ]
+  }
+}

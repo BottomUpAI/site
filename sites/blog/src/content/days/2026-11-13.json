@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2026-11-13",
+  "mathacademy": {
+    "xp": 65,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Linear Transformations of Points and Lines in the Plane",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Systems of Equations Using Inverse Matrices",
+        "xp": 20
+      },
+      {
+        "type": "Lesson",
+        "name": "Linear Transformations of Objects in the Plane",
+        "xp": 9
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 21",
+        "xp": 18
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 37,
+    "dsa": 19
+  },
+  "notebooks": [
+    {
+      "id": "arrays/06-write-pointer",
+      "title": "Arrays 6: the write pointer",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/07-building-results",
+      "title": "Arrays 7: building results",
+      "event": "started"
+    }
+  ],
+  "questions": 5,
+  "rowing": {
+    "km": 12.17,
+    "minutes": 61.67
+  }
+}

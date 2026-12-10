@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2026-08-25",
+  "mathacademy": {
+    "xp": 55,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graphing General Polynomials",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits at Infinity of Polynomials",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Equations of Lines in Standard Form",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Multistep",
+        "name": "Radical Functions and Polynomials in Geometrical Settings",
+        "xp": 10
+      },
+      {
+        "type": "Review",
+        "name": "Writing the Equation of a Parabola in Vertex Form",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Quadratic Equations With Complex Roots",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Reciprocal Functions",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

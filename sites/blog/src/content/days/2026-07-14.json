@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-07-14",
+  "mathacademy": {
+    "xp": 36,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Dividing Polynomials Using Long Division",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Determining Continuity from Graphs",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Further Extensions of the Special Trigonometric Ratios",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Estimating Means and Variances For Grouped Data",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Midpoints in the Coordinate Plane",
+        "xp": 6
+      }
+    ]
+  }
+}

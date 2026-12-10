@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "date": "2025-11-18",
+  "mathacademy": {
+    "xp": 84,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Extending the Trigonometric Ratios Using Angles in Radians",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Trigonometric Functions of Complementary Angles",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Trigonometric Ratios of Quadrantal Angles",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "The Law of Sines",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "The Power and Root Rules for Limits",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Trigonometric Ratios of Quadrantal Angles Outside the Standard Range",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule for Differentiation",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Extending the Trigonometric Ratios to Negative Angles",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Extending the Pythagorean Identity to All Quadrants",
+        "xp": 18
+      }
+    ]
+  }
+}

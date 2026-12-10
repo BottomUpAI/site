@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "date": "2026-09-10",
+  "mathacademy": {
+    "xp": 72,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Solving Equations by Equating Real and Imaginary Parts",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Inverses of Quadratic Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Expected Values of Discrete Random Variables",
+        "xp": 6,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Equations of Hyperbolas Centered at a General Point",
+        "xp": 18,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Solving Exponential Equations With Different Bases Using Logarithms",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Limits of Radical Functions Using Conjugate Multiplication",
+        "xp": 8,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 9",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Modeling Downwards Vertical Motion",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

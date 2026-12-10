@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-06-10",
+  "mathacademy": {
+    "xp": 22,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Addition and Scalar Multiplication of Cartesian Vectors in 2D",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Unit Vectors",
+        "xp": 2
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Magnitude of Cartesian Vectors in 2D",
+        "xp": 11
+      }
+    ]
+  }
+}

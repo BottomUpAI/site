@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2026-04-11",
+  "mathacademy": {
+    "xp": 53,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Perpendicular Lines in the Coordinate Plane",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Splitting Rational Expressions Into Separate Terms",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 26",
+        "xp": 10
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Slope of a Tangent Line Using Differentiation",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Compound AND Inequalities",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Translations of Exponential Decay Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplying Rational Expressions",
+        "xp": 10,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

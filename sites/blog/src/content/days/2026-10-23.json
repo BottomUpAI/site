@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "date": "2026-10-23",
+  "mathacademy": {
+    "xp": 30,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Representing 3x3 Systems of Equations Using a Matrix Product",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Determinant of a 3x3 Matrix",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Inverses of 2x2 Matrices",
+        "xp": 10
+      }
+    ]
+  },
+  "rowing": {
+    "km": 12.05,
+    "minutes": 65
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-08-18",
+  "mathacademy": {
+    "xp": 56,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Inverses of Reciprocal Functions",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "Finding Intersections of Lines and Reciprocal Functions",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Transformed Tangent and Cotangent Functions",
+        "xp": 11
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 48",
+        "xp": 17
+      },
+      {
+        "type": "Review",
+        "name": "Determining Polynomial Coefficients Using the Factor Theorem",
+        "xp": 7
+      }
+    ]
+  }
+}

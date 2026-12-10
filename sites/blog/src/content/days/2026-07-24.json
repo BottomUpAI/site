@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-07-24",
+  "mathacademy": {
+    "xp": 43,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Horizontal Stretches of Trigonometric Functions",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Limits of Reciprocal Trigonometric Functions",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "The Rational Roots Theorem",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Dividing Polynomials Using Long Division",
+        "xp": 9
+      },
+      {
+        "type": "Multistep",
+        "name": "Limits of Trigonometric Functions and Instantaneous Rates of Change",
+        "xp": 9
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "date": "2025-08-14",
+  "mathacademy": {
+    "xp": 69,
+    "tasks": [
+      {
+        "type": "Diagnostic",
+        "name": "Mathematical Foundations I: Placement Exam",
+        "xp": 52
+      },
+      {
+        "type": "Diagnostic",
+        "name": "Mathematical Foundations II: Placement Exam",
+        "xp": 17
+      }
+    ]
+  }
+}

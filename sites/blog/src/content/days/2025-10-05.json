@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2025-10-05",
+  "mathacademy": {
+    "xp": 58,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Similarity Transformations",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Sums and Products of Rational and Irrational Numbers",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Computing Probabilities Using Combinatorics",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Volumes of Spheres",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Vertical Translations of Exponential Decay Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Angles in Right Triangles Using Trigonometry",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Mean of a Data Set",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Side Lengths of Right Triangles Using Trigonometry",
+        "xp": 11
+      }
+    ]
+  }
+}

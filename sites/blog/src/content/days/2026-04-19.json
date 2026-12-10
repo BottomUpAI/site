@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-04-19",
+  "mathacademy": {
+    "xp": 63,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating the Equation of a Tangent Line Using Differentiation",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Problem Solving Using Vector Diagrams",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Expressing Rational Functions as Sums of Partial Fractions",
+        "xp": 19
+      },
+      {
+        "type": "Lesson",
+        "name": "The Chain Rule for Differentiation",
+        "xp": 21
+      }
+    ]
+  }
+}

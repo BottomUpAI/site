@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-04-16",
+  "mathacademy": {
+    "xp": 55,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Introduction to Geometric Sequences",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Magnitude of a Complex Number",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Modeling Downwards Vertical Motion",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Advanced Rational Equations",
+        "xp": 12
+      },
+      {
+        "type": "Lesson",
+        "name": "The Common Logarithm",
+        "xp": 9
+      }
+    ]
+  }
+}

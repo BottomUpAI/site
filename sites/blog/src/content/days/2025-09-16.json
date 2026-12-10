@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "date": "2025-09-16",
+  "mathacademy": {
+    "xp": 47,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Change of Base Formula for Logarithms",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Finding a Total Given a Part and a Percentage",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "Further Rationalizing Denominators of Algebraic Expressions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Computing Probabilities Using Combinatorics",
+        "xp": 24,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

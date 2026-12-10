@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2025-09-05",
+  "mathacademy": {
+    "xp": 43,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Introduction to Radians",
+        "xp": 7
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 3",
+        "xp": 18
+      },
+      {
+        "type": "Multistep",
+        "name": "Exploring Function Arithmetic Using Graphs",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Factorials",
+        "xp": 9
+      }
+    ]
+  }
+}

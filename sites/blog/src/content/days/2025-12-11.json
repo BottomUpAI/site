@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2025-12-11",
+  "mathacademy": {
+    "xp": 74,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Integrating Trigonometric Functions",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Combining Graph Transformations of Secant and Cosecant",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Limits of Radical Functions Using Conjugate Multiplication",
+        "xp": 5,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Extending Polynomial Identities to the Complex Numbers",
+        "xp": 11,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Multiplication Law for Conditional Probability",
+        "xp": 19,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Independent Events",
+        "xp": 11,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Addition Law of Probability",
+        "xp": 16,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}

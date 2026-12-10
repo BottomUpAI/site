@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "date": "2025-11-19",
+  "mathacademy": {
+    "xp": 100,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Volumes of Cylinders",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Five Platonic Solids",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "30-60-90 Triangles",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Law of Cosines",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Magnitude of a Vector",
+        "xp": 20,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 21",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Extending the Trigonometric Ratios to Large Angles",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations Containing the Natural Logarithm",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Parallel Vectors",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Unit Vectors",
+        "xp": 8,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

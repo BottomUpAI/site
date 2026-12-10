@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2025-09-14",
+  "mathacademy": {
+    "xp": 34,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Midpoints in the Coordinate Plane",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Arcs, Segments, and Sectors of Circles",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "Vertical Asymptotes of Rational Functions",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Supplemental Diagnostic",
+        "name": "Mathematical Foundations II: Supplemental Diagnostic Exam",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Factoring Higher-Order Polynomials as a Difference of Squares",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

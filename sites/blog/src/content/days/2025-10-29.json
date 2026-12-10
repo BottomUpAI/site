@@ -1,0 +1,80 @@
+{
+  "version": 2,
+  "date": "2025-10-29",
+  "mathacademy": {
+    "xp": 143,
+    "course": "Mathematical Foundations I",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Absolute Value Inequalities",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "Angle Bisectors",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Compound OR Inequalities",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Solving Compound Inequalities",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Alternate Angles",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Writing Repeating Decimals as Fractions",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Consecutive Angles",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Transformations of Absolute Value Graphs",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Intersections of Intervals",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Understanding Proportional Relationships Using Tables",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Compound AND Inequalities",
+        "xp": 16
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 1",
+        "xp": 17
+      },
+      {
+        "type": "Lesson",
+        "name": "Understanding Proportional Relationships From Descriptions",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Understanding Proportional Relationships Using Graphs",
+        "xp": 9
+      }
+    ]
+  }
+}

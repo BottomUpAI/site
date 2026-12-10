@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2025-11-04",
+  "mathacademy": {
+    "xp": 76,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Integrating the Reciprocal Function",
+        "xp": 10
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 16",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Volumes of Cylinders",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Graph Transformations of Reciprocal Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Surface Areas Using Nets",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Reciprocal Functions",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Surface Areas of Cubes",
+        "xp": 9
+      }
+    ]
+  }
+}

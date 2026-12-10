@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2025-12-22",
+  "mathacademy": {
+    "xp": 48,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Equations of Hyperbolas Centered at the Origin",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Equations of Hyperbolas Centered at a General Point",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Finding Intercepts and Intersections of Hyperbolas",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Complex Conjugate",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Special Properties of the Complex Conjugate",
+        "xp": 7
+      }
+    ]
+  }
+}

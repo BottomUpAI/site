@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2025-12-19",
+  "mathacademy": {
+    "xp": 53,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating Acceleration for Straight-Line Motion Using Differentiation",
+        "xp": 8
+      },
+      {
+        "type": "Lesson",
+        "name": "Differentiating Parametric Curves",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to Ellipses",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Introduction to Matrices",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Adding and Subtracting Matrices",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Determinant of a 2x2 Matrix",
+        "xp": 7
+      }
+    ]
+  }
+}

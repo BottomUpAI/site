@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "date": "2026-01-29",
+  "mathacademy": {
+    "xp": 21,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "The Polar Form of a Complex Number",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "The Law of Total Probability",
+        "xp": 7,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Selecting Procedures for Calculating Derivatives",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

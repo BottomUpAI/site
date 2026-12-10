@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "date": "2025-11-05",
+  "mathacademy": {
+    "xp": 99,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Horizontal Asymptotes of Rational Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Surface Areas of Spheres",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "Domain and Range of Transformed Reciprocal Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining Unknown Parameters in Quadratic Equations With One Real Solution",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Areas of Right Triangles Using Trigonometry",
+        "xp": 21
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations With Logarithms on Both Sides",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "The Area of a General Triangle",
+        "xp": 15
+      },
+      {
+        "type": "Lesson",
+        "name": "Expressing Rational Functions as Sums of Partial Fractions",
+        "xp": 19
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-07-21",
+  "mathacademy": {
+    "xp": 47,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Tangent Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Vertical Stretches of Trigonometric Functions",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Horizontal Stretches of Trigonometric Functions",
+        "xp": 14
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Trigonometric Ratios to Large Angles",
+        "xp": 6
+      },
+      {
+        "type": "Multistep",
+        "name": "Graphs of Trigonometric Functions, Indefinite Integrals, and Tangent Lines",
+        "xp": 9
+      }
+    ]
+  }
+}

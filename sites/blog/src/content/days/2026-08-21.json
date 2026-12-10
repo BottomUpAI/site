@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "date": "2026-08-21",
+  "mathacademy": {
+    "xp": 57,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Discriminant of a Quadratic Function",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Finding Equations of Parallel Lines",
+        "xp": 6
+      },
+      {
+        "type": "Multistep",
+        "name": "Modeling Particle Motion Using Trigonometric Functions",
+        "xp": 13
+      },
+      {
+        "type": "Review",
+        "name": "Properties of Transformed Tangent and Cotangent Functions",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Inverses of Quadratic Functions",
+        "xp": 4
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 49",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Calculating Derivatives From Graphs",
+        "xp": 6
+      }
+    ]
+  }
+}

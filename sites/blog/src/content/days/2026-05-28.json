@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2026-05-28",
+  "mathacademy": {
+    "xp": 35,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Sums and Products of Rational and Irrational Numbers",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Residuals and Residual Plots",
+        "xp": 0,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Simplifying Linear Expressions Containing Fractions",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Law of Cosines",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Five Platonic Solids",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Converting Units of Area to Larger Units",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 2,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-07-15",
+  "mathacademy": {
+    "xp": 27,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graphing Sine and Cosine",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Tangent and Cotangent",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Graphing Secant and Cosecant",
+        "xp": 9
+      }
+    ]
+  }
+}

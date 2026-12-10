@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-04-15",
+  "mathacademy": {
+    "xp": 50,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Midpoints in the Coordinate Plane",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Roots of Quadratic Functions",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "The Z-Score",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Roots of Rational Functions",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "The Complex Plane",
+        "xp": 9
+      }
+    ]
+  }
+}

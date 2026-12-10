@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "date": "2025-10-17",
+  "mathacademy": {
+    "xp": 102,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graphing General Polynomials",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum and Constant Multiple Rules for Differentiation",
+        "xp": 11,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 11",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Computing Probabilities Using Combinatorics",
+        "xp": 7,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "The Nth Term of a Geometric Sequence",
+        "xp": 4,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Variance and Standard Deviation",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Review",
+        "name": "Combining Radical Expressions Using the Product Rule",
+        "xp": 6,
+        "course": "Mathematical Foundations I"
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 11 (Retake)",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "The Antiderivative",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Interpreting the Meaning of the Derivative in Context",
+        "xp": 16,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "The Constant Multiple Rule for Indefinite Integrals",
+        "xp": 9,
+        "course": "Mathematical Foundations II"
+      }
+    ]
+  }
+}

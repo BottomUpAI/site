@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-07-28",
+  "mathacademy": {
+    "xp": 56,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Solving Quadratic Equations With Leading Coefficients by Completing the Square",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Factoring Quartic Polynomials Using the Factor Theorem",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Describing Properties of the Cosecant Function",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Extending the Trigonometric Ratios to Negative Angles",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Horizontal Stretches of Trigonometric Functions",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 45",
+        "xp": 18
+      }
+    ]
+  }
+}

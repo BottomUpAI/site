@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "date": "2026-06-11",
+  "mathacademy": {
+    "xp": 9,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Domain and Range of Transformed Reciprocal Functions",
+        "xp": 9
+      }
+    ]
+  }
+}

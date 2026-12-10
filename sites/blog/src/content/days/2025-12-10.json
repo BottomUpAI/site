@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2025-12-10",
+  "mathacademy": {
+    "xp": 60,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graphing Strict Two-Variable Linear Inequalities",
+        "xp": 7
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum and Difference Formulas for Sine",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Dot Product Using Angle and Magnitude",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "The Double-Angle Formula for Sine",
+        "xp": 14
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 1",
+        "xp": 15
+      }
+    ]
+  }
+}

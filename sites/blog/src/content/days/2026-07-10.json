@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "date": "2026-07-10",
+  "mathacademy": {
+    "xp": 69,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Factoring Quartic Polynomials Using the Factor Theorem",
+        "xp": 26
+      },
+      {
+        "type": "Lesson",
+        "name": "Extending the Trigonometric Ratios to Negative Angles",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "Evaluating Trigonometric Expressions",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "The Rational Roots Theorem",
+        "xp": 7
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 42",
+        "xp": 18
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-05-08",
+  "mathacademy": {
+    "xp": 39,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Translating Between Explicit and Recursive Formulas for Geometric Sequences",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "Invertible Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Dilations of Geometric Figures",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Expressing Rational Functions as Sums of Partial Fractions",
+        "xp": 10
+      }
+    ]
+  }
+}

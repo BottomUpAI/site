@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "date": "2026-11-16",
+  "mathacademy": {
+    "xp": 17,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Velocity and Acceleration for Plane Motion",
+        "xp": 12
+      },
+      {
+        "type": "Review",
+        "name": "Solving Systems of Equations Using Inverse Matrices",
+        "xp": 5
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 59,
+    "dsa": 13
+  },
+  "notebooks": [
+    {
+      "id": "arrays/07-building-results",
+      "title": "Arrays 7: building results",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/08-running-values",
+      "title": "Arrays 8: running values",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/09-prefix-suffix",
+      "title": "Arrays 9: prefix and suffix values",
+      "event": "started"
+    }
+  ],
+  "system_design": 3,
+  "questions": 5,
+  "rowing": {
+    "km": 1.02,
+    "minutes": 5
+  }
+}

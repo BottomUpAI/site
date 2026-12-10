@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-09-22",
+  "mathacademy": {
+    "xp": 51,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Geometric Interpretation of the 2x2 Determinant",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Sums of Finite Geometric Series Given in Sigma Notation",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Converting from Polar Coordinates to Cartesian Coordinates",
+        "xp": 16
+      },
+      {
+        "type": "Lesson",
+        "name": "Infinite Series and Partial Sums",
+        "xp": 23
+      }
+    ]
+  }
+}

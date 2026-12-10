@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-09-18",
+  "mathacademy": {
+    "xp": 62,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Second Derivatives of Parametric Equations",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Expressing Rational Functions with Repeated Factors as Sums of Partial Fractions",
+        "xp": 24
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 11",
+        "xp": 18
+      },
+      {
+        "type": "Supplemental Diagnostic",
+        "name": "Mathematical Foundations III: Supplemental Diagnostic Exam",
+        "xp": 2
+      }
+    ]
+  }
+}

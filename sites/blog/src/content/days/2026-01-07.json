@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "date": "2026-01-07",
+  "mathacademy": {
+    "xp": 34,
+    "course": "Mathematical Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Converting from Polar Coordinates to Cartesian Coordinates",
+        "xp": 13
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 4",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Finding the Sum of an Arithmetic Series",
+        "xp": 6
+      }
+    ]
+  }
+}

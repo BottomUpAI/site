@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-05-18",
+  "mathacademy": {
+    "xp": 48,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "The Range of a Transformed Radical Function",
+        "xp": 9
+      },
+      {
+        "type": "Lesson",
+        "name": "The Sum Rule for Indefinite Integrals",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "The Area of a General Triangle",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Plotting X as a Function of Y",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Calculating the Equation of a Tangent Line Using Differentiation",
+        "xp": 3
+      },
+      {
+        "type": "Lesson",
+        "name": "Rotating Objects in the Coordinate Plane Using Functions",
+        "xp": 9
+      }
+    ]
+  }
+}

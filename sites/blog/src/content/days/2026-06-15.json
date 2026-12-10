@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-06-15",
+  "mathacademy": {
+    "xp": 40,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Extending the Trigonometric Ratios to Large Angles",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Completing the Square With Leading Coefficients",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "The Chain Rule With Logarithmic Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Horizontal Asymptotes of Rational Functions",
+        "xp": 4
+      },
+      {
+        "type": "Lesson",
+        "name": "Combining Graph Transformations of Exponential Functions",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Describing the Position Vector of a Point Using Known Vectors",
+        "xp": 9
+      }
+    ]
+  }
+}

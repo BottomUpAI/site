@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-04-28",
+  "mathacademy": {
+    "xp": 52,
+    "course": "Mathematical Foundations II",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Graph Transformations of Square Root Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "The Quotient Rule for Logarithms",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Further Rationalizing Denominators of Algebraic Expressions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Domain and Range of Quadratic Functions",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "The Argument of a Complex Number",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Solving Logarithmic Equations",
+        "xp": 10
+      }
+    ]
+  }
+}

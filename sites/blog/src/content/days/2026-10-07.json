@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2026-10-07",
+  "mathacademy": {
+    "xp": 51,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Polar Equations of Circles Centered at the Origin",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Review",
+        "name": "Combinations",
+        "xp": 6,
+        "course": "Mathematical Foundations II"
+      },
+      {
+        "type": "Lesson",
+        "name": "Multiplying a Matrix by the Identity Matrix",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Defining Vector-Valued Functions",
+        "xp": 9,
+        "course": "Mathematical Foundations III"
+      },
+      {
+        "type": "Lesson",
+        "name": "Simplifying Trigonometric Expressions Using the Cotangent-Cosecant Identity",
+        "xp": 18,
+        "course": "Mathematical Foundations III"
+      }
+    ]
+  }
+}
