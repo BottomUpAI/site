@@ -9,14 +9,14 @@
 # Run every few minutes by a launchd agent (see install.sh). It looks only at
 # .md and .json files in the three content folders below, and:
 #
-#   - commits a wiki draft (front matter `draft: true`) like any page, so
-#     that other pages can link to it. It is not built into the wiki, but its
-#     text is in the public repo.
-#   - leaves alone a new blog post that is a draft: it stays on this machine
-#     until that line is removed. (A file already in the repo is committed
-#     whatever it says, so adding the line to anything published unpublishes it.)
-#   - holds back a file that still has a [[WRITE: …]] placeholder, and a wiki
-#     page with a [[link]] to no page (a draft is held back for neither)
+#   - commits a draft (front matter `draft: true`) like anything else, so
+#     that pages and posts can link to it. It is not built into the sites, but
+#     its text is in the public repo. Adding the line to something published
+#     unpublishes it.
+#   - leaves alone a new draft post whose `date` is not yet its file name's:
+#     the blog's build refuses one, and a fresh copy of the template is one
+#   - holds back a file that still has a [[WRITE: …]] placeholder, or a
+#     [[link]] to no page or post (a draft is held back for neither)
 #   - waits while any of the files was saved in the last two minutes
 #
 # Each run prints one line:
@@ -50,6 +50,7 @@ LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
 CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages)
 WIKI=sites/wiki/src/content/pages
+BLOG=sites/blog/src/content/posts
 gitdir=$(git rev-parse --absolute-git-dir)
 STATE="$gitdir/autopublish"
 mkdir -p "$STATE"
@@ -93,6 +94,13 @@ is_draft() {
        NR > 1 && /^---[[:space:]]*$/ { exit 1 }
        NR > 1 && /^draft:[[:space:]]*true[[:space:]]*(#.*)?$/ { found = 1; exit 0 }
        END { if (!found) exit 1 }' "$1"
+}
+
+# Whether a post's front matter `date` is the day its file is named for.
+dated() {
+  local name
+  name=$(basename "$1")
+  grep -q -E "^date:[[:space:]]*[\"']?${name:0:10}[\"']?[[:space:]]*(#.*)?\$" "$1"
 }
 
 # blog/2026-12-07-the-story-so-far, wiki/mathematics. Day records, which come
@@ -142,17 +150,18 @@ while IFS= read -r -d '' path; do
   if [[ -e $path ]]; then
     draft=false
     [[ $path == *.md ]] && is_draft "$path" && draft=true
-    # A draft post that has never been committed stays here.
-    if $draft && [[ $path != "$WIKI"/* ]] && ! git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then continue; fi
+    # A new draft post is left until its date is its file name's: until
+    # then the blog's build refuses it.
+    if $draft && [[ $path == "$BLOG"/* ]] && ! dated "$path" && ! git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then continue; fi
     if ! $draft && grep -qF '[[WRITE:' "$path"; then
       held+=("$path")
       [[ -n $why ]] || why="$(short "$path") still has a [[WRITE: …]] placeholder"
       continue
     fi
-    # A wiki page may only link to pages that exist, drafts included. (The
-    # build checks this again; without node here, it alone does.)
-    if ! $draft && [[ $path == "$WIKI"/*.md && -f $LINKS ]] && command -v node >/dev/null; then
-      problem=$(node "$LINKS" check "$WIKI" "$path" 2>/dev/null) || true
+    # A [[link]] may only name a page or post that exists, drafts included.
+    # (The build checks this again; without node here, it alone does.)
+    if ! $draft && [[ ( $path == "$WIKI"/*.md || $path == "$BLOG"/*.md ) && -f $LINKS ]] && command -v node >/dev/null; then
+      problem=$(node "$LINKS" check "$WIKI" "$BLOG" "$path" 2>/dev/null) || true
       if [[ -n $problem ]]; then
         held+=("$path")
         [[ -n $why ]] || why=$(head -n 1 <<<"$problem")

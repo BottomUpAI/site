@@ -16,18 +16,21 @@ const TEMPLATE = fileURLToPath(new URL("../../src/content/pages/_template.md", i
 
 /** What `npm run build:production` does, into a scratch folder. (Not as CI:
  *  there the pages must be in the repository, for their dates.) */
-function build(post: string, withTemplate = false, others: Record<string, string> = {}) {
+function build(post: string, withTemplate = false, others: Record<string, string> = {}, blog: Record<string, string> = {}) {
   const posts = mkdtempSync(join(tmpdir(), "wiki-pages-"));
   writeFileSync(join(posts, "x.md"), post);
   for (const [name, source] of Object.entries(others)) writeFileSync(join(posts, name), source);
   if (withTemplate) copyFileSync(TEMPLATE, join(posts, "_template.md"));
+  // The blog's posts, which a page may link to.
+  const blogPosts = mkdtempSync(join(tmpdir(), "wiki-blog-posts-"));
+  for (const [name, source] of Object.entries(blog)) writeFileSync(join(blogPosts, name), source);
   const out = mkdtempSync(join(tmpdir(), "wiki-production-"));
-  const result = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, CI: "", PAGES_DIR: posts } });
+  const result = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, CI: "", PAGES_DIR: posts, POSTS_DIR: blogPosts } });
   return { status: result.status, log: result.stdout + result.stderr, out };
 }
 
-function production(post: string, withTemplate = false, others: Record<string, string> = {}) {
-  const built = build(post, withTemplate, others);
+function production(post: string, withTemplate = false, others: Record<string, string> = {}, blog: Record<string, string> = {}) {
+  const built = build(post, withTemplate, others, blog);
   expect(built.status, built.log).toBe(0);
   const out = built.out;
   const gate = spawnSync("node", [check, out], { encoding: "utf8" });
@@ -88,10 +91,21 @@ test("a [[link]] to a draft is its words, unlinked, and the draft is not built",
 test("a [[link]] to no page fails the build and names the page and the link", () => {
   const built = build(post({ body: "See [[Nowhere]]." }));
   expect(built.status).not.toBe(0);
-  expect(built.log).toContain("x.md: [[Nowhere]] links to no page. Create the page first; a draft will do");
+  expect(built.log).toContain("x.md: [[Nowhere]] links to no page or post. Create it first; a draft will do");
 }, 180_000);
 
 test("a draft may link to no page: it is not published, so it is not checked yet", () => {
   const draft = `---\ntitle: "D"\ndraft: true\n---\n\nSee [[Nowhere]].\n`;
   expect(production(post({}), false, { "d.md": draft }).status).toBe(0);
+}, 180_000);
+
+test("a [[link]] to a blog post goes to the blog, by the post's title or its file name; a draft post is only words", () => {
+  const blogPost = (title: string, draft = false) => `---\ntitle: "${title}"\ndate: 2026-01-05\n${draft ? "draft: true\n" : ""}---\n\nWords.\n`;
+  const body = "See [[Where I'm Going]], [[where-im-going|there]] and [[Not Yet]].";
+  const built = production(post({ body }), false, {}, { "2026-01-05-where-im-going.md": blogPost("Where I'm Going"), "2026-01-06-not-yet.md": blogPost("Not Yet", true) });
+  expect(built.status).toBe(0);
+  const html = readFileSync(join(built.out, "x", "index.html"), "utf8");
+  expect(html).toContain('<a href="https://blog.bottomuplabs.ai/2026/01/05/where-im-going/">Where I’m Going</a>');
+  expect(html).toContain('<a href="https://blog.bottomuplabs.ai/2026/01/05/where-im-going/">there</a>');
+  expect(html).toContain("and Not Yet.");
 }, 180_000);

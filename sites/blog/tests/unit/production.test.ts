@@ -15,13 +15,27 @@ const check = fileURLToPath(new URL("../../../../packages/site-tools/check-place
 const TEMPLATE = fileURLToPath(new URL("../../src/content/posts/_template.md", import.meta.url));
 
 /** What `npm run build:production` does, into a scratch folder. */
-function production(post: string, withTemplate = false) {
+function build(post: string, withTemplate = false, others: Record<string, string> = {}, wiki: Record<string, string> = {}) {
   const posts = mkdtempSync(join(tmpdir(), "blog-posts-"));
   writeFileSync(join(posts, "2026-01-05-x.md"), post);
+  for (const [name, source] of Object.entries(others)) writeFileSync(join(posts, name), source);
   if (withTemplate) copyFileSync(TEMPLATE, join(posts, "_template.md"));
+  // The wiki's pages, which a post may link to.
+  const pages = mkdtempSync(join(tmpdir(), "blog-wiki-pages-"));
+  for (const [name, source] of Object.entries(wiki)) writeFileSync(join(pages, name), source);
   const out = mkdtempSync(join(tmpdir(), "blog-production-"));
-  const build = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: mkdtempSync(join(tmpdir(), "blog-days-")) } });
-  expect(build.status, build.stdout + build.stderr).toBe(0);
+  const result = spawnSync(astro, ["build", "--outDir", out], {
+    cwd: site,
+    encoding: "utf8",
+    env: { ...process.env, POSTS_DIR: posts, PAGES_DIR: pages, DAYS_DIR: mkdtempSync(join(tmpdir(), "blog-days-")) },
+  });
+  return { status: result.status, log: result.stdout + result.stderr, out };
+}
+
+function production(post: string, withTemplate = false, others: Record<string, string> = {}, wiki: Record<string, string> = {}) {
+  const built = build(post, withTemplate, others, wiki);
+  expect(built.status, built.log).toBe(0);
+  const out = built.out;
   const gate = spawnSync("node", [check, out], { encoding: "utf8" });
   return { status: gate.status, log: gate.stdout + gate.stderr, out };
 }
@@ -51,4 +65,30 @@ test("the template is in the posts folder, holds only placeholders, and is never
   expect(built.status).toBe(0);
   expect(existsSync(join(built.out, "_template"))).toBe(false);
   expect(readdirSync(built.out).filter((entry) => entry.includes("template"))).toEqual([]);
+}, 180_000);
+
+// [[Links]] to posts and to the wiki's pages: see packages/site-tools/wikilinks.mjs.
+const dated = (title: string, date: string, draft = false) => `---\ntitle: "${title}"\ndate: ${date}\n${draft ? "draft: true\n" : ""}---\n\nWords.\n`;
+const page = (title: string, draft = false) => `---\ntitle: "${title}"\n${draft ? "draft: true\n" : ""}---\n\nWords.\n`;
+
+test("a [[link]] in a post: to another post, to a wiki page, and to drafts of either", () => {
+  const body = "See [[Where I'm Going]], [[2026-01-06-where-im-going|there]], [[Mathematics]], [[Draft Post]] and [[Draft Page]].";
+  const built = production(
+    post({ body }),
+    false,
+    { "2026-01-06-where-im-going.md": dated("Where I'm Going", "2026-01-06"), "2026-01-07-draft-post.md": dated("Draft Post", "2026-01-07", true) },
+    { "mathematics.md": page("Mathematics"), "draft-page.md": page("Draft Page", true) },
+  );
+  expect(built.status).toBe(0);
+  const html = readFileSync(join(built.out, "2026", "01", "05", "x", "index.html"), "utf8");
+  expect(html).toContain('<a href="/2026/01/06/where-im-going/">Where I’m Going</a>');
+  expect(html).toContain('<a href="/2026/01/06/where-im-going/">there</a>');
+  expect(html).toContain('<a href="https://wiki.bottomuplabs.ai/mathematics/">Mathematics</a>');
+  expect(html).toContain("Draft Post and Draft Page.");
+}, 180_000);
+
+test("a [[link]] to nothing fails the build and names the post and the link", () => {
+  const built = build(post({ body: "See [[Nowhere]]." }));
+  expect(built.status).not.toBe(0);
+  expect(built.log).toContain("2026-01-05-x.md: [[Nowhere]] links to no page or post. Create it first; a draft will do");
 }, 180_000);

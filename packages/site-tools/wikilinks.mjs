@@ -1,30 +1,34 @@
 #!/usr/bin/env node
-// [[Wiki links]] between the wiki's pages.
+// [[Links]] between the wiki's pages and the blog's posts, from either site.
 //
-//   [[Mathematics]]                  a page, by its title or its file name
+//   [[Mathematics]]                  a page or post, by its title or file name
 //   [[Mathematics|a long history]]   the same, with other words shown
 //   [[Mathematics#School]]           a heading on it
 //
-// What a link becomes depends on the page it names:
+// What a link becomes depends on what it names:
 //
-//   a published page    a link to it
-//   a draft             its words, unlinked, until the draft is published
-//   no page at all      an error: the build fails, and nothing is published
+//   a published page or post   a link to it (to the other site, if it is there)
+//   a draft                    its words, unlinked, until the draft is published
+//   nothing at all             an error: the build fails, and nothing is published
 //
 // So a page must exist, at least as a draft, before another can point at it.
+// When a page and a post share a title, a link means the one on its own site.
 // [[WRITE: …]] placeholders are not links and are left alone.
 //
 // As a command, checks files without building anything:
 //
-//   node wikilinks.mjs check <pages folder> [file.md ...]
+//   node wikilinks.mjs check <wiki pages folder> <blog posts folder> [file.md ...]
 //
-// prints one line for each link to no page and exits 1 if there are any. With
-// no files named, every page that is not a draft is checked.
+// prints one line for each link to nothing and exits 1 if there are any. With
+// no files named, every page and post that is not a draft is checked.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** @typedef {{ slug: string, title: string, draft: boolean }} WikiPage */
+/** @typedef {{ site: "wiki" | "blog", file: string, names: string[], title: string, draft: boolean, path: string }} WikiPage */
+
+const ORIGIN = { wiki: "https://wiki.bottomuplabs.ai", blog: "https://blog.bottomuplabs.ai" };
+const POST = /^(\d{4})-(\d{2})-(\d{2})-(.+)$/;
 
 const LINK = /\[\[(?!WRITE:)([^\[\]|\n]+?)(?:\|([^\[\]\n]+?))?\]\]/g;
 
@@ -34,6 +38,7 @@ const key = (text) =>
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\s_-]+/g, " ")
     .trim();
 
@@ -49,29 +54,43 @@ function frontMatter(source) {
   return /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1] ?? "";
 }
 
-/** Every page in a folder, drafts included, with what a link needs to know. */
-export function readPages(dir) {
-  if (!existsSync(dir)) return [];
+function readFolder(site, dir) {
+  if (dir === undefined || !existsSync(dir)) return [];
   /** @type {WikiPage[]} */
   const pages = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".md") || entry.name.startsWith(".") || entry.name.startsWith("_")) continue;
+    const stem = entry.name.slice(0, -".md".length);
+    const dated = POST.exec(stem);
+    // A post is named for its day; anything else in the posts folder is not one.
+    if (site === "blog" && dated === null) continue;
     const head = frontMatter(readFileSync(join(dir, entry.name), "utf8"));
-    const slug = entry.name.slice(0, -".md".length);
     const title = /^title:\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|(.*?))\s*$/m.exec(head);
     pages.push({
-      slug,
-      title: (title?.[1]?.replace(/\\(.)/g, "$1") ?? title?.[2]?.replace(/''/g, "'") ?? title?.[3] ?? slug).trim(),
+      site,
+      file: entry.name,
+      // A post may be named with or without its date.
+      names: dated === null || site === "wiki" ? [stem] : [dated[4], stem],
+      title: (title?.[1]?.replace(/\\(.)/g, "$1") ?? title?.[2]?.replace(/''/g, "'") ?? title?.[3] ?? stem).trim(),
       draft: /^draft:\s*true\s*(#.*)?$/m.test(head),
+      path: site === "wiki" ? `/${stem}/` : `/${dated[1]}/${dated[2]}/${dated[3]}/${dated[4]}/`,
     });
   }
-  return pages.sort((a, b) => (a.slug < b.slug ? -1 : 1));
+  return pages.sort((a, b) => (a.file < b.file ? -1 : 1));
 }
 
-/** The page a link names: by title first, then by file name. */
-export function findPage(target, pages) {
+/** Every page and post, drafts included, with what a link needs to know. */
+export function readPages({ wiki, blog }) {
+  return [...readFolder("wiki", wiki), ...readFolder("blog", blog)];
+}
+
+/** What a link names: by title first, then by file name; on `site` first. */
+export function findPage(target, pages, site) {
   const wanted = key(target);
-  return pages.find((page) => key(page.title) === wanted) ?? pages.find((page) => key(page.slug) === wanted);
+  const own = pages.filter((page) => page.site === site);
+  const titled = (page) => key(page.title) === wanted;
+  const named = (page) => page.names.some((name) => key(name) === wanted);
+  return own.find(titled) ?? own.find(named) ?? pages.find(titled) ?? pages.find(named);
 }
 
 /**
@@ -92,7 +111,7 @@ export function splitLinks(text) {
   return parts;
 }
 
-export const missing = (file, raw) => `${file}: ${raw} links to no page. Create the page first; a draft will do`;
+export const missing = (file, raw) => `${file}: ${raw} links to no page or post. Create it first; a draft will do`;
 
 /** Markdown with its code taken out: what is in code is not a link. */
 const prose = (source) =>
@@ -101,23 +120,24 @@ const prose = (source) =>
     .replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, "")
     .replace(/`[^`\n]*`/g, "");
 
-/** Every link in a Markdown file that names no page, as lines to show. */
-export function problemsIn(file, source, pages) {
+/** Every link in a Markdown file that names nothing, as lines to show. */
+export function problemsIn(file, source, pages, site) {
   const problems = [];
   for (const part of splitLinks(prose(source))) {
-    if ("target" in part && findPage(part.target, pages) === undefined) problems.push(missing(file, part.raw));
+    if ("target" in part && findPage(part.target, pages, site) === undefined) problems.push(missing(file, part.raw));
   }
   return problems;
 }
 
 /**
- * The remark plugin. `dir` is the pages folder. With `lenient` (the dev
- * server) a draft is linked like any page, and a link to no page is left as
- * its words: writing is not interrupted, publishing is.
+ * The remark plugin, for the site named (`wiki` or `blog`). `wiki` and `blog`
+ * are the two content folders. With `lenient` (the dev server) a draft on
+ * this site is linked like any page, and a link to nothing is left as its
+ * words: writing is not interrupted, publishing is.
  */
-export function remarkWikiLinks({ dir, lenient = false }) {
+export function remarkWikiLinks({ site, wiki, blog, lenient = false }) {
   return () => (tree, file) => {
-    const pages = readPages(dir);
+    const pages = readPages({ wiki, blog });
     const name = file.path ? basename(file.path) : "a page";
     // A draft is not published, so what it links to is not checked yet.
     const draft = file.data?.astro?.frontmatter?.draft === true;
@@ -131,10 +151,11 @@ export function remarkWikiLinks({ dir, lenient = false }) {
         }
         return splitLinks(child.value).map((part) => {
           if ("text" in part) return { type: "text", value: part.text };
-          const page = findPage(part.target, pages);
+          const page = findPage(part.target, pages, site);
           if (page === undefined && !lenient && !draft) problems.push(missing(name, part.raw));
-          if (page === undefined || (page.draft && !lenient)) return { type: "text", value: part.shown };
-          const url = `/${page.slug}/${part.heading === undefined ? "" : `#${headingId(part.heading)}`}`;
+          // Only the dev server shows drafts, and only this site's.
+          if (page === undefined || (page.draft && !(lenient && page.site === site))) return { type: "text", value: part.shown };
+          const url = `${page.site === site ? "" : ORIGIN[page.site]}${page.path}${part.heading === undefined ? "" : `#${headingId(part.heading)}`}`;
           return { type: "link", url, children: [{ type: "text", value: part.shown }] };
         });
       });
@@ -145,17 +166,17 @@ export function remarkWikiLinks({ dir, lenient = false }) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [command, dir, ...files] = process.argv.slice(2);
-  if (command !== "check" || dir === undefined) {
-    console.error("usage: wikilinks.mjs check <pages folder> [file.md ...]");
+  const [command, wiki, blog, ...files] = process.argv.slice(2);
+  if (command !== "check" || wiki === undefined || blog === undefined) {
+    console.error("usage: wikilinks.mjs check <wiki pages folder> <blog posts folder> [file.md ...]");
     process.exit(2);
   }
-  const pages = readPages(dir);
-  const drafts = new Set(pages.filter((page) => page.draft).map((page) => `${page.slug}.md`));
-  const names = files.length > 0 ? files.map((file) => basename(file)) : pages.filter((page) => !page.draft).map((page) => `${page.slug}.md`);
-  const problems = names
-    .filter((file) => !drafts.has(file) && existsSync(join(dir, file)))
-    .flatMap((file) => problemsIn(file, readFileSync(join(dir, file), "utf8"), pages));
+  const pages = readPages({ wiki, blog });
+  const folder = { wiki: resolve(wiki), blog: resolve(blog) };
+  const wanted = files.length === 0 ? undefined : new Set(files.map((file) => resolve(file)));
+  const problems = pages
+    .filter((page) => !page.draft && (wanted === undefined || wanted.has(join(folder[page.site], page.file))))
+    .flatMap((page) => problemsIn(page.file, readFileSync(join(folder[page.site], page.file), "utf8"), pages, page.site));
   for (const problem of problems) console.log(problem);
   process.exit(problems.length > 0 ? 1 : 0);
 }

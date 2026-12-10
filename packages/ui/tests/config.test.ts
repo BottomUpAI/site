@@ -10,10 +10,15 @@ test("every site is built the same way, apart from its address", () => {
     trailingSlash: "always",
     build: { format: "directory", inlineStylesheets: "never" },
     compressHTML: true,
-    markdown: { rehypePlugins: [rehypeWriteMarkers], shikiConfig: SHIKI },
+    markdown: { remarkPlugins: [], rehypePlugins: [rehypeWriteMarkers], shikiConfig: SHIKI },
   });
 });
 
+test("a site may add to how its Markdown is read (the [[links]] of the wiki and the blog)", () => {
+  const plugin = () => () => {};
+  expect(siteConfig({ site: "https://x.example", remarkPlugins: [plugin] }).markdown?.remarkPlugins).toEqual([plugin]);
+});
+
 test("a site whose text isn't Nathan's to write leaves out the [[WRITE: …]] markers", () => {
-  expect(siteConfig({ site: "https://x.example", markers: false }).markdown).toEqual({ rehypePlugins: [], shikiConfig: SHIKI });
+  expect(siteConfig({ site: "https://x.example", markers: false }).markdown).toEqual({ remarkPlugins: [], rehypePlugins: [], shikiConfig: SHIKI });
 });
