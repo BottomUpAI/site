@@ -47,6 +47,19 @@ for (const id of ["static", "browser", "lighthouse"]) {
   });
 }
 
+// The apex's front page shows the grid of days. Its browser tests and Lighthouse
+// build with the blog's fixture days, so they change only with the code; the
+// static job builds it as it is deployed, from the real days.
+test("the apex's browser tests and Lighthouse run on the fixture days", () => {
+  for (const id of ["browser", "lighthouse"]) {
+    assert.match(job(id), /- run: npm ci\n(\s+#.*\n)*\s+- run: npm run build:fixtures\n/, `${id}: no fixture build of the apex`);
+    assert.ok(!/- run: npm run build\n/.test(job(id)), `${id}: builds the apex from the real days`);
+  }
+  assert.match(job("static"), /- run: npm run build\n/);
+  const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
+  assert.equal(scripts["build:fixtures"], "DAYS_DIR=../blog/tests/fixtures/days astro build");
+});
+
 test("the notebooks site is built from its fixtures in CI, never from a checkout of the notebooks repo", () => {
   assert.ok(!ci.includes("NOTEBOOKS_DIR"));
 });
@@ -62,9 +75,7 @@ for (const id of ["static", "browser", "lighthouse"]) {
 test("the blog's browser tests and Lighthouse run on the fixture posts", () => {
   for (const id of ["browser", "lighthouse"]) {
     const text = job(id);
-    const build = text.indexOf("run: npm run build:fixtures");
-    assert.notEqual(build, -1, `${id}: no fixture build`);
-    assert.match(text.slice(build, build + 80), /working-directory: sites\/blog/);
+    assert.match(text, /run: npm run build:fixtures\n\s+working-directory: sites\/blog/, `${id}: no fixture build`);
     assert.ok(!/run: npm run build\n\s+working-directory: sites\/blog/.test(text), `${id}: builds the real posts`);
   }
 });
@@ -313,9 +324,10 @@ test("the apex deploy says which site its bucket serves, so another site's build
 const baselines = readFileSync(new URL("../.github/workflows/visual-baselines.yaml", import.meta.url), "utf8");
 test("baselines are rendered for one named site at a time", () => {
   assert.match(baselines, /options:\s*\n\s*- apex\s*\n\s*- notebooks\s*\n\s*- blog\s*\n\s*- wiki\s*\n/);
-  // The blog's screenshots are of its fixture posts.
-  // The blog's and the wiki's screenshots are of their fixtures, not Nathan's writing.
-  assert.match(baselines, /run: npm run \$\{\{ \(inputs\.site == 'blog' \|\| inputs\.site == 'wiki'\) && 'build:fixtures' \|\| 'build' \}\}/);
+  // The blog's and the wiki's screenshots are of their fixtures, not Nathan's writing,
+  // and the apex's have the blog's fixture days in the grid. Only the notebooks
+  // site's plain build is already its fixtures.
+  assert.match(baselines, /run: npm run \$\{\{ inputs\.site == 'notebooks' && 'build' \|\| 'build:fixtures' \}\}/);
   assert.ok(baselines.includes("working-directory: sites/${{ inputs.site }}"));
 });
 

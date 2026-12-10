@@ -150,7 +150,9 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build
+      # The apex's front page shows the grid of days: built here from the
+      # blog's fixture days, so these tests change with the code, not each day.
+      - run: npm run build:fixtures
 
       - name: Browser tests
         run: npx playwright test
@@ -219,7 +221,9 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build
+      # The apex's front page shows the grid of days: built here from the
+      # blog's fixture days, so these tests change with the code, not each day.
+      - run: npm run build:fixtures
       - run: npx lhci autorun
 
       - name: Build the notebooks site

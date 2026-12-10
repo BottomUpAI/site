@@ -38,8 +38,9 @@ jobs:
           cache: npm
 
       - run: npm ci
-      # The blog's and the wiki's screenshots are of their fixtures, not Nathan's writing.
-      - run: npm run ${{ (inputs.site == 'blog' || inputs.site == 'wiki') && 'build:fixtures' || 'build' }}
+      # The blog's and the wiki's screenshots are of their fixtures, not Nathan's writing;
+      # the apex's are of his pages with the blog's fixture days in the grid.
+      - run: npm run ${{ inputs.site == 'notebooks' && 'build' || 'build:fixtures' }}
 
       - name: Re-render visual baselines
         run: npx playwright test tests/e2e/visual.spec.ts --update-snapshots

@@ -74,6 +74,9 @@ files lives in that folder, and no JSON lives beside a post.
   months, no key. A square's name shows at the foot of the window under a
   pointer or the keyboard's focus. There is no script. Squares are 24 pixels
   because the accessibility checks hold every link to that size.
+- **The apex front page** shows the same grid, read from this same folder, each
+  square a link to the blog. Its browser tests and screenshots build with the
+  blog's fixture days (`npm run build:fixtures` in `sites/apex`).
 - **`/days.json`** is every record in one file, oldest first.
 - With no records in the folder there is no grid, no day page and an empty
   `/days.json`.
