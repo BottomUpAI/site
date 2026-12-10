@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Publishes what Nathan writes. It commits changed posts and pages in this
-# checkout and sends them to main through a pull request that merges itself
-# once the checks pass; the merge deploys the blog and the wiki.
+# Publishes what Nathan writes, and the day records his boot-camp tooling
+# copies in. It commits changed posts, pages and day records in this checkout
+# and sends them to main through a pull request that merges itself once the
+# checks pass; the merge deploys the sites.
 #
 #   tools/autopublish/autopublish.sh [--dry-run]
 #
 # Run every few minutes by a launchd agent (see install.sh). It looks only at
-# .md and .json files in the two content folders below, and:
+# .md and .json files in the three content folders below, and:
 #
 #   - leaves alone a new file whose front matter says `draft: true`: a draft
 #     stays on this machine until that line is removed. (A file that is already
@@ -22,7 +23,7 @@
 #   waiting: …     the pull request's checks are still running
 #   published: …   the pull request merged; the deploy has started
 #   blocked: …     something needs Nathan: a check failed, a conflict, or main
-#                  here holds commits that are not posts or pages. Exit 1.
+#                  here holds commits that are not posts, pages or day records. Exit 1.
 #
 # A macOS notification says the same for published, blocked and held files,
 # once per distinct message. It never rewrites or discards anything on main,
@@ -41,7 +42,7 @@ dryrun=false
 QUIET="${AUTOPUBLISH_QUIET_SECONDS:-120}"
 LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
-CONTENT=(sites/blog/src/content/posts sites/wiki/src/content/pages)
+CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages)
 gitdir=$(git rev-parse --absolute-git-dir)
 STATE="$gitdir/autopublish"
 mkdir -p "$STATE"
@@ -87,10 +88,15 @@ is_draft() {
        END { if (!found) exit 1 }' "$1"
 }
 
-# blog/2026-12-07-the-story-so-far, wiki/mathematics
+# blog/2026-12-07-the-story-so-far, wiki/mathematics. Day records, which come
+# hundreds at a time, are all "blog/days".
 short() {
   local site=${1#sites/} name
   site=${site%%/*}
+  if [[ $1 == sites/blog/src/content/days/* ]]; then
+    echo "$site/days"
+    return
+  fi
   name=$(basename "$1")
   echo "$site/${name%.*}"
 }
@@ -120,7 +126,7 @@ if $online && [[ -s $STATE/pending ]] && git merge-base --is-ancestor "$(cat "$S
   fi
 fi
 
-# 3. What would be committed: changed, deleted and new posts and pages.
+# 3. What would be committed: changed, deleted and new posts, pages and day records.
 ready=()
 held=()
 while IFS= read -r -d '' path; do
@@ -176,13 +182,13 @@ if [[ $ahead -eq 0 ]]; then
   skip "clean"
 fi
 
-# 6. Only posts and pages go out this way. Anything else on main here was not
+# 6. Only posts, pages and day records go out this way. Anything else on main here was not
 #    made by this script and needs a pull request of its own.
 if [[ $(git rev-list --count --merges origin/main..HEAD) -gt 0 ]]; then
   blocked "main in this checkout has a merge commit GitHub lacks; it needs sorting out by hand"
 fi
 other=$(git log --format= --name-only origin/main..HEAD | sed '/^$/d' | grep -v -E "^($(IFS='|'; echo "${CONTENT[*]}"))/" | head -n 1 || true)
-[[ -z $other ]] || blocked "main in this checkout has a commit that changes $other, which is not a post or a page"
+[[ -z $other ]] || blocked "main in this checkout has a commit that changes $other, which is not a post, a page or a day record"
 
 head=$(git rev-parse HEAD)
 if $dryrun; then
