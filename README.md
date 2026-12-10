@@ -104,9 +104,9 @@ npm run dev                      # write it; drafts and placeholders are visible
 ```
 
 - **Everything committed is public**, drafts and earlier versions included:
-  this repo is public, and "History" links straight to it. A new draft is not
-  committed by the publishing agent (see [Publishing](#publishing)); a page
-  that was once published is, whatever it says.
+  this repo is public, and "History" links straight to it. That includes a
+  draft page: the publishing agent commits it (see [Publishing](#publishing))
+  so that other pages can link to it, though the wiki does not show it.
 - **A change to a page that does not revise it** (a reformat, a mechanical
   rename) is a pull request of its own with `[no-revision]` in its title, and
   moves no date. Only a commit's subject line counts, which for a squashed
@@ -118,7 +118,15 @@ npm run dev                      # write it; drafts and placeholders are visible
 - **Links out of these sites** (the apex's, the blog's and the wiki's) are
   checked every Monday by `links-external.yaml`, since they break without
   any change here.
-- **Links** between pages are ordinary Markdown links (`[text](/mathematics/#school)`).
+- **Links** between pages are `[[Mathematics]]`: a page's title or its file
+  name, whatever the case. `[[Mathematics|other words]]` shows other words and
+  `[[Mathematics#School]]` goes to a heading. A link to a published page is a
+  link; a link to a draft is its words, unlinked, until the draft is
+  published; a link to no page fails the build. So a page must exist, at
+  least as a draft, before another points at it. (`npm run dev` links to
+  drafts and lets a link to no page stand.) Ordinary Markdown links
+  (`[text](/mathematics/#school)`) work too. See
+  `packages/site-tools/wikilinks.mjs`.
   Links between the wiki, the blog and the apex are checked against what the
   same commit builds, so renaming a page or heading that a post links to fails
   that pull request, and a post can arrive together with the page it links to.
@@ -144,12 +152,15 @@ branch, and opens a pull request set to merge itself, with a merge commit,
 once the three required checks pass. The merge deploys. From saving a file to
 seeing it live is about twenty minutes, most of it the checks.
 
-- **A new file that says `draft: true` is left alone**: it stays on this
-  machine, uncommitted, until that line is deleted. A file already in the repo
-  is committed whatever it says, so adding `draft: true` to a published post
-  takes it down, and so does deleting the file.
-- **A file with a `[[WRITE: …]]` placeholder is held back**, and one saved in
-  the last two minutes makes the agent wait for its next run.
+- **A wiki draft is committed** like any page, so that others can link to
+  it: it is not on the wiki, but its text is in this public repo.
+- **A new blog post that says `draft: true` is left alone**: it stays on this
+  machine, uncommitted, until that line is deleted.
+- **Adding `draft: true` to anything published takes it down**, and so does
+  deleting the file.
+- **A file with a `[[WRITE: …]]` placeholder is held back**, and so is a wiki
+  page with a `[[link]]` to no page (a draft is held back for neither). One
+  saved in the last two minutes makes the agent wait for its next run.
 - **It says what happened** in a macOS notification, once per message: that
   something was published, that a file is held back, or that a check failed
   (fix the file and save; the fix goes to the same pull request). The log is

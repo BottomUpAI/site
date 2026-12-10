@@ -16,13 +16,20 @@ const TEMPLATE = fileURLToPath(new URL("../../src/content/pages/_template.md", i
 
 /** What `npm run build:production` does, into a scratch folder. (Not as CI:
  *  there the pages must be in the repository, for their dates.) */
-function production(post: string, withTemplate = false) {
+function build(post: string, withTemplate = false, others: Record<string, string> = {}) {
   const posts = mkdtempSync(join(tmpdir(), "wiki-pages-"));
   writeFileSync(join(posts, "x.md"), post);
+  for (const [name, source] of Object.entries(others)) writeFileSync(join(posts, name), source);
   if (withTemplate) copyFileSync(TEMPLATE, join(posts, "_template.md"));
   const out = mkdtempSync(join(tmpdir(), "wiki-production-"));
-  const build = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, CI: "", PAGES_DIR: posts } });
-  expect(build.status, build.stdout + build.stderr).toBe(0);
+  const result = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, CI: "", PAGES_DIR: posts } });
+  return { status: result.status, log: result.stdout + result.stderr, out };
+}
+
+function production(post: string, withTemplate = false, others: Record<string, string> = {}) {
+  const built = build(post, withTemplate, others);
+  expect(built.status, built.log).toBe(0);
+  const out = built.out;
   const gate = spawnSync("node", [check, out], { encoding: "utf8" });
   return { status: gate.status, log: gate.stdout + gate.stderr, out };
 }
@@ -52,4 +59,39 @@ test("the template is in the pages folder, holds only placeholders, and is never
   expect(built.status).toBe(0);
   expect(existsSync(join(built.out, "_template"))).toBe(false);
   expect(readdirSync(built.out).filter((entry) => entry.includes("template"))).toEqual([]);
+}, 180_000);
+
+// [[Links]] between pages: see packages/site-tools/wikilinks.mjs.
+const other = (title: string, draft = false) => `---\ntitle: "${title}"\n${draft ? "draft: true\n" : ""}---\n\n## A Heading\n\nWords.\n`;
+
+test("a [[link]] to a published page is a link, by title or file name, with other words or to a heading", () => {
+  const body = "See [[Other Page]], [[other-page|that one]], [[other page#A Heading]] and `[[not a link]]`.";
+  const built = production(post({ body }), false, { "other-page.md": other("Other Page") });
+  expect(built.status).toBe(0);
+  const html = readFileSync(join(built.out, "x", "index.html"), "utf8");
+  expect(html).toContain('<a href="/other-page/">Other Page</a>');
+  expect(html).toContain('<a href="/other-page/">that one</a>');
+  expect(html).toContain('<a href="/other-page/#a-heading">other page#A Heading</a>');
+  expect(html).toContain("<code>[[not a link]]</code>");
+  expect(readFileSync(join(built.out, "other-page", "index.html"), "utf8")).toContain('id="a-heading"');
+}, 180_000);
+
+test("a [[link]] to a draft is its words, unlinked, and the draft is not built", () => {
+  const built = production(post({ body: "See [[Later|what comes later]] and [[Later]]." }), false, { "later.md": other("Later", true) });
+  expect(built.status).toBe(0);
+  const html = readFileSync(join(built.out, "x", "index.html"), "utf8");
+  expect(html).toContain("See what comes later and Later.");
+  expect(html).not.toContain("/later/");
+  expect(existsSync(join(built.out, "later"))).toBe(false);
+}, 180_000);
+
+test("a [[link]] to no page fails the build and names the page and the link", () => {
+  const built = build(post({ body: "See [[Nowhere]]." }));
+  expect(built.status).not.toBe(0);
+  expect(built.log).toContain("x.md: [[Nowhere]] links to no page. Create the page first; a draft will do");
+}, 180_000);
+
+test("a draft may link to no page: it is not published, so it is not checked yet", () => {
+  const draft = `---\ntitle: "D"\ndraft: true\n---\n\nSee [[Nowhere]].\n`;
+  expect(production(post({}), false, { "d.md": draft }).status).toBe(0);
 }, 180_000);

@@ -9,10 +9,14 @@
 # Run every few minutes by a launchd agent (see install.sh). It looks only at
 # .md and .json files in the three content folders below, and:
 #
-#   - leaves alone a new file whose front matter says `draft: true`: a draft
-#     stays on this machine until that line is removed. (A file that is already
-#     in the repo is committed whatever it says, so adding the line unpublishes.)
-#   - holds back a file that still has a [[WRITE: …]] placeholder
+#   - commits a wiki draft (front matter `draft: true`) like any page, so
+#     that other pages can link to it. It is not built into the wiki, but its
+#     text is in the public repo.
+#   - leaves alone a new blog post that is a draft: it stays on this machine
+#     until that line is removed. (A file already in the repo is committed
+#     whatever it says, so adding the line to anything published unpublishes it.)
+#   - holds back a file that still has a [[WRITE: …]] placeholder, and a wiki
+#     page with a [[link]] to no page (a draft is held back for neither)
 #   - waits while any of the files was saved in the last two minutes
 #
 # Each run prints one line:
@@ -35,6 +39,8 @@
 #   AUTOPUBLISH_NO_NOTIFY      set to silence the macOS notification
 set -euo pipefail
 
+# The link checker that sits beside this script in the repo.
+LINKS="$(cd "$(dirname "$0")/../.." && pwd)/packages/site-tools/wikilinks.mjs"
 cd "$(git rev-parse --show-toplevel)"
 
 dryrun=false
@@ -43,6 +49,7 @@ QUIET="${AUTOPUBLISH_QUIET_SECONDS:-120}"
 LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
 CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages)
+WIKI=sites/wiki/src/content/pages
 gitdir=$(git rev-parse --absolute-git-dir)
 STATE="$gitdir/autopublish"
 mkdir -p "$STATE"
@@ -129,25 +136,35 @@ fi
 # 3. What would be committed: changed, deleted and new posts, pages and day records.
 ready=()
 held=()
+why=""
 while IFS= read -r -d '' path; do
   [[ $path == *.md || $path == *.json ]] || continue
   if [[ -e $path ]]; then
-    tracked=true
-    git ls-files --error-unmatch -- "$path" >/dev/null 2>&1 || tracked=false
     draft=false
     [[ $path == *.md ]] && is_draft "$path" && draft=true
-    # A draft that has never been committed stays here.
-    if $draft && ! $tracked; then continue; fi
+    # A draft post that has never been committed stays here.
+    if $draft && [[ $path != "$WIKI"/* ]] && ! git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then continue; fi
     if ! $draft && grep -qF '[[WRITE:' "$path"; then
       held+=("$path")
+      [[ -n $why ]] || why="$(short "$path") still has a [[WRITE: …]] placeholder"
       continue
+    fi
+    # A wiki page may only link to pages that exist, drafts included. (The
+    # build checks this again; without node here, it alone does.)
+    if ! $draft && [[ $path == "$WIKI"/*.md && -f $LINKS ]] && command -v node >/dev/null; then
+      problem=$(node "$LINKS" check "$WIKI" "$path" 2>/dev/null) || true
+      if [[ -n $problem ]]; then
+        held+=("$path")
+        [[ -n $why ]] || why=$(head -n 1 <<<"$problem")
+        continue
+      fi
     fi
   fi
   ready+=("$path")
 done < <( { git ls-files -z --modified --deleted --others --exclude-standard -- "${CONTENT[@]}"; git diff --cached --name-only -z -- "${CONTENT[@]}"; } | sort -zu)
 
 if [[ ${#held[@]} -gt 0 ]]; then
-  say "Not published yet" "$(short "${held[0]}") still has a [[WRITE: …]] placeholder"
+  say "Not published yet" "$why"
 fi
 
 if [[ ${#ready[@]} -gt 0 ]]; then

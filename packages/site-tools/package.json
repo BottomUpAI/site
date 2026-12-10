@@ -4,7 +4,8 @@
   "type": "module",
   "license": "UNLICENSED",
   "exports": {
-    "./serve.mjs": "./serve.mjs"
+    "./serve.mjs": "./serve.mjs",
+    "./wikilinks.mjs": "./wikilinks.mjs"
   },
   "scripts": {
     "check": "tsc --noEmit",

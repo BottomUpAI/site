@@ -151,12 +151,27 @@ test("only posts and pages are committed: other changes in the checkout stay as 
   expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? notes.txt", `?? ${POSTS}/picture.png`, "M  README.md"].sort());
 });
 
-test("a new draft stays on this machine; removing the line publishes it", () => {
-  write(`${PAGES}/maths.md`, post("Private so far.", "draft: true   # not yet\n"));
+test("a new draft post stays on this machine; removing the line publishes it", () => {
+  write(`${POSTS}/2026-01-02-new.md`, post("Private so far.", "draft: true   # not yet\n"));
   expect(run()).toEqual({ status: 0, out: "skip: clean" });
-  expect(git(work, "status", "--porcelain")).toBe(`?? ${PAGES}/maths.md`);
-  write(`${PAGES}/maths.md`, post("Ready."));
+  expect(git(work, "status", "--porcelain")).toBe(`?? ${POSTS}/2026-01-02-new.md`);
+  write(`${POSTS}/2026-01-02-new.md`, post("Ready."));
   expect(run().out).toMatch(/^pushed: /);
+});
+
+test("a wiki draft is committed, placeholders and all, so that pages can link to it", () => {
+  write(`${PAGES}/later.md`, post("[[WRITE: the page]] and [[Nowhere Yet]]", "draft: true   # delete this line to publish\n"));
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${PAGES}/later.md`);
+});
+
+test("a page that links to no page is held back and says which link; a draft to link to lets it go", () => {
+  write(`${PAGES}/maths.md`, post("See [[T]] and [[Later On]]."));
+  expect(run()).toEqual({ status: 0, out: `skip: held back: ${PAGES}/maths.md` });
+  expect(log()).toContain("Not published yet: maths.md: [[Later On]] links to no page. Create the page first; a draft will do");
+  write(`${PAGES}/later-on.md`, post("Not yet.", "draft: true\n"));
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([`${PAGES}/later-on.md`, `${PAGES}/maths.md`]);
 });
 
 test("`draft: true` in the body, not the front matter, is not a draft", () => {
@@ -270,8 +285,8 @@ test("main moving on GitHub for other reasons reaches this checkout, even with u
   writeFileSync(join(other, "README.md"), "newer\n");
   git(other, "-c", "user.email=g@example.com", "-c", "user.name=G", "commit", "-q", "-am", "Newer");
   git(other, "push", "-q", "origin", "main");
-  write(`${PAGES}/maths.md`, post("Private.", "draft: true\n"));
+  write(`${POSTS}/2026-01-02-new.md`, post("Private.", "draft: true\n"));
   expect(run()).toEqual({ status: 0, out: "skip: clean" });
   expect(head()).toBe(origin("main"));
-  expect(existsSync(join(work, `${PAGES}/maths.md`))).toBe(true);
+  expect(existsSync(join(work, `${POSTS}/2026-01-02-new.md`))).toBe(true);
 });
