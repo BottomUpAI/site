@@ -141,8 +141,10 @@ Posts and pages publish themselves. A launchd agent on Nathan's Mac runs
 commits changed `.md` and `.json` files in the three content folders (posts,
 wiki pages and the blog's day records; nothing else in the tree) to `main` here, pushes them to the `autopublish`
 branch, and opens a pull request set to merge itself, with a merge commit,
-once the three required checks pass. The merge deploys. From saving a file to
-seeing it live is about twenty minutes, most of it the checks.
+once the three required checks pass. The merge deploys. A change that is only
+posts, pages and day records skips the browser tests and Lighthouse, which run
+on fixtures and cannot change with it (see the `scope` job in `ci.yaml`), so
+from saving a file to seeing it live is about ten minutes.
 
 - **A new file that says `draft: true` is left alone**: it stays on this
   machine, uncommitted, until that line is deleted. A file already in the repo

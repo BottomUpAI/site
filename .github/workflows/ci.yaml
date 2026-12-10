@@ -9,6 +9,33 @@ permissions:
   contents: read
 
 jobs:
+  # Whether this change is only Nathan's writing and day records. The browser
+  # tests and Lighthouse run on fixtures, so such a change cannot alter what
+  # they see, and they are skipped: a post is live in minutes. The static
+  # checks, which build the real pages, always run.
+  scope:
+    name: "Scope"
+    runs-on: ubuntu-latest
+    outputs:
+      content_only: ${{ steps.scope.outputs.content_only }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Is this only posts, pages and day records?
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        # A list that cannot be read, or is too long to be complete, is not
+        # content only: when in doubt, everything runs.
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq 'if (.files | length) >= 300 then "too-many" else .files[].filename end') || files=unknown
+          answer=$(printf '%s\n' "$files" | packages/site-tools/content-only.sh)
+          echo "content_only=$answer" >> "$GITHUB_OUTPUT"
+          echo "content only: $answer"
+
   static:
     name: "Static checks"
     runs-on: ubuntu-latest
@@ -131,6 +158,9 @@ jobs:
 
   browser:
     name: "Browser tests"
+    needs: [scope]
+    # always(): if the scope job itself fails, this still runs.
+    if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
     runs-on: ubuntu-latest
     # Visual baselines are rendered here, in this exact image, so they match
     # run to run. Keep the tag in step with @playwright/test in each site's package.json.
@@ -206,6 +236,8 @@ jobs:
 
   lighthouse:
     name: "Lighthouse"
+    needs: [scope]
+    if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -247,11 +279,16 @@ jobs:
         run: npx lhci autorun
         working-directory: sites/wiki
 
-  # Deploys only from main, and only once every check above has passed.
+  # Deploys only from main, and only once every check above has passed (or,
+  # for the two that a content-only change skips, been skipped).
   deploy:
     name: "Deploy"
     needs: [static, browser, lighthouse]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: >-
+      ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.static.result == 'success'
+      && (needs.browser.result == 'success' || needs.browser.result == 'skipped')
+      && (needs.lighthouse.result == 'success' || needs.lighthouse.result == 'skipped') }}
     permissions:
       id-token: write
       contents: read
