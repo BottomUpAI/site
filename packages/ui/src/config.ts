@@ -6,7 +6,11 @@ import { SHIKI } from "./shiki.ts";
  *  differs. A site's astro.config.mjs is `defineConfig(siteConfig({ site }))`.
  *  `markers: false` is for a site with no [[WRITE: …]] placeholders (the
  *  notebooks site, whose text isn't Nathan's alone to write). */
-export function siteConfig({ site, markers = true }: { site: string; markers?: boolean }): AstroUserConfig {
+type RemarkPlugins = NonNullable<NonNullable<AstroUserConfig["markdown"]>["remarkPlugins"]>;
+
+/** `remarkPlugins` are a site's own additions to how its Markdown is read
+ *  (the wiki's [[links]]). */
+export function siteConfig({ site, markers = true, remarkPlugins = [] }: { site: string; markers?: boolean; remarkPlugins?: RemarkPlugins }): AstroUserConfig {
   return {
     site,
     trailingSlash: "always",
@@ -16,6 +20,7 @@ export function siteConfig({ site, markers = true }: { site: string; markers?: b
     },
     compressHTML: true,
     markdown: {
+      remarkPlugins,
       rehypePlugins: markers ? [rehypeWriteMarkers] : [],
       shikiConfig: SHIKI,
     },

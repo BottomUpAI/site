@@ -104,9 +104,9 @@ npm run dev                      # write it; drafts and placeholders are visible
 ```
 
 - **Everything committed is public**, drafts and earlier versions included:
-  this repo is public, and "History" links straight to it. A new draft is not
-  committed by the publishing agent (see [Publishing](#publishing)); a page
-  that was once published is, whatever it says.
+  this repo is public, and "History" links straight to it. That includes
+  drafts: the publishing agent commits them (see [Publishing](#publishing))
+  so that pages and posts can link to them, though the sites do not show them.
 - **A change to a page that does not revise it** (a reformat, a mechanical
   rename) is a pull request of its own with `[no-revision]` in its title, and
   moves no date. Only a commit's subject line counts, which for a squashed
@@ -118,7 +118,18 @@ npm run dev                      # write it; drafts and placeholders are visible
 - **Links out of these sites** (the apex's, the blog's and the wiki's) are
   checked every Monday by `links-external.yaml`, since they break without
   any change here.
-- **Links** between pages are ordinary Markdown links (`[text](/mathematics/#school)`).
+- **Links** are `[[Mathematics]]`: a page's title or its file name, whatever
+  the case. `[[Mathematics|other words]]` shows other words and
+  `[[Mathematics#School]]` goes to a heading. The same works in blog posts,
+  and for blog posts: `[[Where I'm Going]]` links to that post from either
+  site (by its title, or its file name with or without the date). When a page
+  and a post share a title, a link means the one on its own site.
+  A link to something published is a link; a link to a draft is its words,
+  unlinked, until the draft is published; a link to nothing fails the build.
+  So a page or post must exist, at least as a draft, before another points at
+  it. (`npm run dev` links to its own site's drafts and lets a link to nothing
+  stand.) Ordinary Markdown links (`[text](/mathematics/#school)`) work too.
+  See `packages/site-tools/wikilinks.mjs`.
   Links between the wiki, the blog and the apex are checked against what the
   same commit builds, so renaming a page or heading that a post links to fails
   that pull request, and a post can arrive together with the page it links to.
@@ -146,12 +157,16 @@ posts, pages and day records skips the browser tests and Lighthouse, which run
 on fixtures and cannot change with it (see the `scope` job in `ci.yaml`), so
 from saving a file to seeing it live is about ten minutes.
 
-- **A new file that says `draft: true` is left alone**: it stays on this
-  machine, uncommitted, until that line is deleted. A file already in the repo
-  is committed whatever it says, so adding `draft: true` to a published post
-  takes it down, and so does deleting the file.
-- **A file with a `[[WRITE: …]]` placeholder is held back**, and one saved in
-  the last two minutes makes the agent wait for its next run.
+- **A draft is committed** like anything else, so that pages and posts can
+  link to it: it is not on the sites, but its text is in this public repo.
+  The one exception is a new draft post whose `date` is not yet set to its
+  file name's day (a fresh copy of the template): the blog's build refuses
+  that, so it waits on this machine.
+- **Adding `draft: true` to anything published takes it down**, and so does
+  deleting the file.
+- **A file with a `[[WRITE: …]]` placeholder is held back**, and so is one
+  with a `[[link]]` to no page or post (a draft is held back for neither).
+  One saved in the last two minutes makes the agent wait for its next run.
 - **It says what happened** in a macOS notification, once per message: that
   something was published, that a file is held back, or that a check failed
   (fix the file and save; the fix goes to the same pull request). The log is

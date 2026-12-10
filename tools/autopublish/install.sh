@@ -17,8 +17,10 @@ for tool in git gh; do
   command -v "$tool" >/dev/null || { echo "install: $tool is not on PATH" >&2; exit 1; }
 done
 gh auth status >/dev/null 2>&1 || { echo "install: gh is not signed in (gh auth login)" >&2; exit 1; }
-# launchd starts with almost no PATH: give the agent where git and gh are now.
+# launchd starts with almost no PATH: give the agent where git and gh are now,
+# and node, which checks a wiki page's [[links]] before it is sent.
 path="$(dirname "$(command -v gh)"):$(dirname "$(command -v git)"):/usr/bin:/bin"
+if command -v node >/dev/null; then path="$(dirname "$(command -v node)"):$path"; fi
 
 mkdir -p "$(dirname "$target")"
 sed -e "s#@REPO@#$repo#g" -e "s#@PATH@#$path#g" "$here/$LABEL.plist" >"$target"
