@@ -146,24 +146,9 @@ describe("the fixture site", () => {
     expect(text(nav(TWO))).toBe("Earlier Jan 2, 2026");
   });
 
-  test("the grid on the front page: a square a day from the first record to the last, a link where there is a record", () => {
-    const grid = /<section\b[^>]*class="day-grid[\s\S]*?<\/section>/.exec(main("index.html"))![0];
-    expect(grid.indexOf("day-grid")).toBeLessThan(main("index.html").indexOf('class="posts'));
-    // Dec 20, 2025 to Jan 5, 2026 is 17 days.
-    expect([...grid.matchAll(/<(a|span)\b[^>]*class="day-sq[ "]/g)]).toHaveLength(17);
-    const squares = [...grid.matchAll(/<a\b[^>]*class="(day-sq[^"]*)"[^>]*href="([^"]+)"[^>]*aria-label="([^"]+)"/g)].map((m) => [m[2], m[3], m[1]!.replace(/ astro-\S+/g, "")]);
-    expect(squares).toEqual([
-      ["/2025/12/20/", "Dec 20, 2025: MathAcademy 12 XP", "day-sq m1 a1"],
-      // One post that day: the square goes straight to it.
-      ["/2026/01/02/with-day-data/", "Jan 2, 2026: MathAcademy 58 XP, 55 cards, 2 notebooks, 1 system design piece, 5 questions, rowed 10 km, 2 read or watched, 1 post", "day-sq m3 n2 c3 s1 q3 e2 r4 a4 p"],
-      ["/2026/01/05/", "Jan 5, 2026: 3 cards, rowed 2.5 km", "day-sq m0 n0 c1 s0 q0 e0 r1 a2"],
-    ]);
-    // Jan 3 has a post and no record: a plain box, marked for the post.
-    expect(grid).toMatch(/<span\b[^>]*class="day-sq m0 n0 c0 s0 q0 e0 r0 a0 p[ "]/);
-    expect(grid).not.toMatch(/<script/);
-    // Nothing on the page says what a square means: no months, no key, no controls.
-    expect(text(grid)).toBe("Skip the grid");
-    expect(grid).not.toMatch(/<input|<label|<time/);
+  test("the front page has no grid of days: the posts are the page", () => {
+    expect(main("index.html")).not.toContain("day-grid");
+    expect(main("index.html")).toContain('class="posts');
   });
 
   test("a post without day data has no such block", () => {
@@ -251,15 +236,12 @@ describe("builds that must fail, or must not", () => {
     expect(built.log).toContain(message);
   }, 180_000);
 
-  test("a day with a record and no post still gets its page; the front page has no grid when there are no days", () => {
+  test("a day with a record and no post still gets its page; the front page has no grid", () => {
     const index = JSON.stringify({ version: 2, since: { questions: "2026-01-06" }, facets: ["mathacademy", "notebooks", "tensors", "dsa", "lean", "ml", "shaders", "system_design", "questions", "rowing", "reading"], posts: [], days: { "2026-01-06": "00000000100" } });
     const built = build(scratch(X), scratch({ "2026-01-06.json": day("2026-01-06"), "index.json": index }));
     expect(built.status, built.log).toBe(0);
     expect(readFileSync(join(built.out, "2026/01/06/index.html"), "utf8")).toContain("Day record");
-    expect(readFileSync(join(built.out, "index.html"), "utf8")).toContain("day-grid");
-    const none = build(scratch(X));
-    expect(none.status, none.log).toBe(0);
-    expect(readFileSync(join(none.out, "index.html"), "utf8")).not.toContain("day-grid");
+    expect(readFileSync(join(built.out, "index.html"), "utf8")).not.toContain("day-grid");
   }, 180_000);
 
   test("no posts at all still builds, with an index that lists nothing", () => {

@@ -81,6 +81,12 @@ describe("dateLine", () => {
       { label: "Updated", date: "2026-12-01" },
     ]);
   });
+
+  test("a reset notebook states only its reset", () => {
+    expect(dateLine(entry("nes", "a", { status: "complete", started: "2026-11-01", completed: "2026-11-03", reset: "2026-12-06", updated: "2026-12-06" }))).toEqual([
+      { label: "Reset", date: "2026-12-06" },
+    ]);
+  });
 });
 
 test("every author and status has a label", () => {

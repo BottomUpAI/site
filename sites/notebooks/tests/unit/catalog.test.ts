@@ -258,3 +258,19 @@ describe("problems, each named", () => {
     ]);
   });
 });
+
+describe("a reset notebook", () => {
+  const files = (entry: string) => ({ "nes/index.yaml": index(`  00-a:\n${entry}`), "nes/00-a.ipynb": NOTEBOOK });
+
+  test("keeps its entry and its dates, and is reported", () => {
+    const catalog = loadCatalog(tree(files("    status: complete\n    started: 2026-11-01\n    completed: 2026-11-03\n    reset: 2026-12-06")), noDates);
+    expect(catalog.subjects[0]!.notebooks[0]).toMatchObject({ name: "00-a", status: "complete", completed: "2026-11-03", reset: "2026-12-06" });
+    expect(catalog.resets).toEqual(["nes/00-a"]);
+  });
+
+  test("only a complete notebook can be reset, on a real date, not before it was completed", () => {
+    expect(problems(files("    status: in-progress\n    reset: 2026-12-06")).join("\n")).toContain("reset is only for complete notebooks");
+    expect(problems(files("    status: complete\n    completed: 2026-11-03\n    reset: soon")).join("\n")).toContain("reset must be a date like 2026-11-05");
+    expect(problems(files("    status: complete\n    completed: 2026-11-03\n    reset: 2026-11-02")).join("\n")).toContain("reset (2026-11-02) is before completed (2026-11-03)");
+  });
+});

@@ -2,14 +2,15 @@
 import type { GetStaticPaths } from "astro";
 import { FONT_FILES } from "@bottomuplabs/ui/fonts";
 import Base from "../../../layouts/Base.astro";
-import { allNotebooks } from "../../../lib/content.ts";
+import { allNotebooks, everyNotebook } from "../../../lib/content.ts";
 import { BY_LABEL, REPOSITORY, STATUS_LABEL, dateLine, neighbours, type Notebook } from "../../../lib/listing.ts";
 
 export const getStaticPaths = (async () => {
-  const notebooks = await allNotebooks();
-  return notebooks.map((notebook) => ({
+  // A reset notebook has a page, but is nobody's neighbour and has none.
+  const listed = await allNotebooks();
+  return (await everyNotebook()).map((notebook) => ({
     params: { subject: notebook.subject, notebook: notebook.name },
-    props: { notebook, ...neighbours(notebooks, notebook) },
+    props: { notebook, ...(notebook.reset === undefined ? neighbours(listed, notebook) : { previous: undefined, next: undefined }) },
   }));
 }) satisfies GetStaticPaths;
 
@@ -35,11 +36,11 @@ const FONTS = [FONT_FILES.serif, FONT_FILES.ui, FONT_FILES.mono];
     <p class="crumbs"><a href={`/${notebook.subject}/`}>{notebook.subjectTitle}</a></p>
     <h1 set:html={notebook.titleHtml} />
     <p class="facts">
-      {STATUS_LABEL[notebook.status]}
       {
-        dateLine(notebook).map(({ label, date }) => (
+        dateLine(notebook).map(({ label, date }, at) => (
           <>
-            {" · "}
+            {at === 0 && notebook.reset === undefined && `${STATUS_LABEL[notebook.status]} · `}
+            {at > 0 && " · "}
             {label} <time datetime={date}>{date}</time>
           </>
         ))

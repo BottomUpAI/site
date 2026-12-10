@@ -56,7 +56,7 @@ describe("check-content", () => {
   test("a good tree: a summary, the drafts and the unlisted, exit 0", () => {
     const r = run(tree(GOOD));
     expect(r.status, r.err).toBe(0);
-    expect(r.out).toContain("2 subjects, 2 published, 1 draft, 1 unlisted");
+    expect(r.out).toContain("2 subjects, 2 published, 1 draft, 0 reset, 1 unlisted");
     expect(r.out).toContain("draft: nes/02-c");
     expect(r.out).toContain("unlisted: nes/zz-scratch.ipynb");
     expect(r.out).toContain("ignored folders: tools");

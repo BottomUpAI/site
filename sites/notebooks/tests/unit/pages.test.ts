@@ -74,7 +74,7 @@ describe("the fixture site", () => {
 
   test("the build says what it read, what it left out and what it couldn't show", () => {
     expect(log).toContain("tests/fixtures/notebooks");
-    expect(log).toContain("4 subjects, 7 published, 1 draft, 1 unlisted");
+    expect(log).toContain("4 subjects, 7 published, 1 draft, 0 reset, 1 unlisted");
     expect(log).toContain("draft: basics/03-draft");
     expect(log).toContain("unlisted: basics/zz-scratch.ipynb");
     expect(log).toContain("basics/02-rough-edges.ipynb: cell 3: image https://example.com/figure.png not shown");
@@ -196,5 +196,31 @@ describe("a notebooks checkout with a problem", () => {
     const built = build({ NOTEBOOKS_DIR: root });
     expect(built.status).not.toBe(0);
     expect(built.log).toContain("nes/00-a.ipynb: not valid JSON");
+  }, 120_000);
+});
+
+describe("a reset notebook", () => {
+  test("keeps a page with its title and no contents, and is in no list", () => {
+    const root = mkdtempSync(join(tmpdir(), "reset-notebooks-"));
+    mkdirSync(join(root, "nes"));
+    writeFileSync(
+      join(root, "nes/index.yaml"),
+      "title: NES\nnotebooks:\n  00-a:\n    status: complete\n    completed: 2026-11-03\n  01-b:\n    status: complete\n    started: 2026-11-04\n    completed: 2026-11-05\n    reset: 2026-12-06\n",
+    );
+    const notebook = (title: string, body: string) =>
+      JSON.stringify({ nbformat: 4, nbformat_minor: 5, metadata: {}, cells: [{ cell_type: "markdown", metadata: {}, source: `# ${title}\n\n${body}` }] });
+    writeFileSync(join(root, "nes/00-a.ipynb"), notebook("Kept", "Shown words."));
+    writeFileSync(join(root, "nes/01-b.ipynb"), notebook("Blanked", "Hidden words."));
+    const built = build({ NOTEBOOKS_DIR: root });
+    expect(built.status, built.log).toBe(0);
+    const read = (path: string) => readFileSync(join(built.out, path), "utf8");
+    const page = read("nes/01-b/index.html");
+    expect(page).toContain("Blanked");
+    expect(page).toMatch(/Reset\s*<time datetime="2026-12-06"/);
+    expect(page).not.toContain("Hidden words.");
+    expect(page).not.toMatch(/Complete|Started|rel="prev"/);
+    for (const list of ["index.html", "all/index.html", "nes/index.html", "sitemap.xml"]) expect(read(list), list).not.toContain("nes/01-b");
+    expect(read("nes/00-a/index.html")).toContain("Shown words.");
+    expect(read("nes/00-a/index.html")).not.toContain('rel="next"');
   }, 120_000);
 });

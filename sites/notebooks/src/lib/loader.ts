@@ -33,9 +33,10 @@ export function notebooksLoader(): Loader {
         const published = catalog.subjects.reduce((sum, subject) => sum + subject.notebooks.length, 0);
         const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
         logger.info(
-          `${count(catalog.subjects.length, "subject")}, ${published} published, ${count(catalog.drafts.length, "draft")}, ${catalog.unlisted.length} unlisted`,
+          `${count(catalog.subjects.length, "subject")}, ${published - catalog.resets.length} published, ${count(catalog.drafts.length, "draft")}, ${catalog.resets.length} reset, ${catalog.unlisted.length} unlisted`,
         );
         for (const draft of catalog.drafts) logger.info(`draft: ${draft}`);
+        for (const reset of catalog.resets) logger.info(`reset: ${reset}`);
         for (const path of catalog.unlisted) logger.info(`unlisted: ${path}`);
 
         for (const [subjectOrder, subject] of catalog.subjects.entries()) {
@@ -48,11 +49,14 @@ export function notebooksLoader(): Loader {
               title: entry.title,
               fallbackTitle: entry.name,
             });
-            for (const warning of rendered.warnings) logger.warn(warning);
+            // A reset notebook keeps its page and its title, and nothing else.
+            const shown = entry.reset === undefined;
+            if (shown) for (const warning of rendered.warnings) logger.warn(warning);
+            const images = shown ? rendered.images : [];
 
             const imageDir = join(imageRoot, id);
             mkdirSync(imageDir, { recursive: true });
-            for (const image of rendered.images) writeFileSync(join(imageDir, image.file), Buffer.from(image.base64, "base64"));
+            for (const image of images) writeFileSync(join(imageDir, image.file), Buffer.from(image.base64, "base64"));
 
             const licenceText = entry.licence === undefined ? undefined : readFileSync(join(root, entry.dir, entry.licence), "utf8").trim();
             const data: Notebook = {
@@ -63,6 +67,7 @@ export function notebooksLoader(): Loader {
               by: entry.by,
               started: entry.started,
               completed: entry.completed,
+              reset: entry.reset,
               updated: entry.updated,
               description: entry.description,
               order: entry.order,
@@ -71,10 +76,10 @@ export function notebooksLoader(): Loader {
               subjectOrder,
               title: rendered.title,
               titleHtml: rendered.titleHtml,
-              summary: rendered.summary,
+              summary: shown ? rendered.summary : "",
               file: entry.file,
-              cells: rendered.cells,
-              images: rendered.images.map((image) => image.file),
+              cells: shown ? rendered.cells : [],
+              images: images.map((image) => image.file),
               imageDir,
               source: entry.source,
               licenceText,

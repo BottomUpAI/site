@@ -68,9 +68,10 @@ if (json) {
   const published = catalog.subjects.reduce((sum, subject) => sum + subject.notebooks.length, 0);
   const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   console.log(
-    `${count(catalog.subjects.length, "subject")}, ${published} published, ${count(catalog.drafts.length, "draft")}, ${catalog.unlisted.length} unlisted`,
+    `${count(catalog.subjects.length, "subject")}, ${published - catalog.resets.length} published, ${count(catalog.drafts.length, "draft")}, ${catalog.resets.length} reset, ${catalog.unlisted.length} unlisted`,
   );
   for (const draft of catalog.drafts) console.log(`draft: ${draft}`);
+  for (const reset of catalog.resets) console.log(`reset: ${reset}`);
   for (const path of catalog.unlisted) console.log(`unlisted: ${path}`);
   if (catalog.ignored.length > 0) console.log(`ignored folders: ${catalog.ignored.join(", ")}`);
 }

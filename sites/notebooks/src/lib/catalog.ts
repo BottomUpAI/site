@@ -7,8 +7,11 @@
 //
 // A top-level folder is a subject only if it has an index.yaml. A notebook is
 // published only if it is listed there as in-progress or complete; drafts and
-// unlisted notebooks get no page and are reported. Anything else in a subject
-// folder (helper modules, data) is ignored.
+// unlisted notebooks get no page and are reported. A complete notebook with a
+// `reset` date has been blanked to be worked through again: it keeps its
+// address (other pages link to it) but shows none of its contents and is in no
+// list, until the line is taken out. Anything else in a subject folder (helper
+// modules, data) is ignored.
 //
 // This file is also run directly by Node (scripts/check-content.mjs), so it
 // uses only syntax Node can strip: no enums, no parameter properties, and
@@ -34,6 +37,8 @@ export type NotebookEntry = {
   /** YYYY-MM-DD: from index.yaml, else its first commit, else today. */
   started: string;
   completed?: string;
+  /** YYYY-MM-DD: the day it was blanked to be worked through again. */
+  reset?: string;
   /** YYYY-MM-DD: its last commit, else its completed or started date, else today. */
   updated: string;
   title?: string;
@@ -52,6 +57,8 @@ export type Catalog = {
   subjects: Subject[];
   /** Listed as draft: "<subject>/<name>". */
   drafts: string[];
+  /** Listed with a reset date: "<subject>/<name>". */
+  resets: string[];
   /** .ipynb files in a subject folder that index.yaml doesn't list. */
   unlisted: string[];
   /** Top-level folders with no index.yaml. */
@@ -74,7 +81,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 /** Paths the site itself serves at its root. */
 const RESERVED = new Set(["all", "404", "_astro", "sitemap.xml", "favicon.svg"]);
 const SUBJECT_KEYS = new Set(["title", "description", "notebooks"]);
-const ENTRY_KEYS = new Set(["status", "by", "started", "completed", "title", "description", "source", "licence"]);
+const ENTRY_KEYS = new Set(["status", "by", "started", "completed", "reset", "title", "description", "source", "licence"]);
 /** Folders inside a subject that never hold notebooks worth reporting. */
 const SKIPPED = new Set(["__pycache__", "node_modules"]);
 
@@ -116,6 +123,7 @@ export function loadCatalog(root: string, dates: Dates = () => ({}), ignored: (p
   const problems: string[] = [];
   const subjects: Subject[] = [];
   const drafts: string[] = [];
+  const resets: string[] = [];
   const unlisted: string[] = [];
   const notSubjects: string[] = [];
   const today = new Date().toISOString().slice(0, 10);
@@ -197,7 +205,7 @@ export function loadCatalog(root: string, dates: Dates = () => ({}), ignored: (p
       const by = raw["by"] ?? "nathan-and-claude";
       if (!AUTHORS.includes(by as Author)) problem(`by must be one of ${AUTHORS.join(", ")}`);
 
-      for (const key of ["started", "completed"] as const) {
+      for (const key of ["started", "completed", "reset"] as const) {
         if (raw[key] !== undefined && !isDate(raw[key])) problem(`${key} must be a date like 2026-11-05`);
       }
       const [started, completed] = [raw["started"], raw["completed"]];
@@ -205,6 +213,11 @@ export function loadCatalog(root: string, dates: Dates = () => ({}), ignored: (p
       if (status !== "complete" && completed !== undefined) problem("completed is only for complete notebooks");
       if (isDate(started) && isDate(completed) && completed < started) {
         problem(`completed (${completed}) is before started (${started})`);
+      }
+      const reset = raw["reset"];
+      if (status !== "complete" && reset !== undefined) problem("reset is only for complete notebooks");
+      if (isDate(completed) && isDate(reset) && reset < completed) {
+        problem(`reset (${reset}) is before completed (${completed})`);
       }
 
       for (const key of ["title", "description"] as const) {
@@ -250,6 +263,7 @@ export function loadCatalog(root: string, dates: Dates = () => ({}), ignored: (p
         continue;
       }
 
+      if (reset !== undefined) resets.push(`${id}/${name}`);
       const known = dates(file);
       notebooks.push({
         subject: id,
@@ -260,6 +274,7 @@ export function loadCatalog(root: string, dates: Dates = () => ({}), ignored: (p
         by: by as Author,
         started: (started as string | undefined) ?? known.first ?? today,
         ...(completed === undefined ? {} : { completed: completed as string }),
+        ...(reset === undefined ? {} : { reset: reset as string }),
         updated: known.last ?? (completed as string | undefined) ?? (started as string | undefined) ?? known.first ?? today,
         ...(raw["title"] === undefined ? {} : { title: raw["title"] as string }),
         ...(raw["description"] === undefined ? {} : { description: raw["description"] as string }),
@@ -281,5 +296,5 @@ export function loadCatalog(root: string, dates: Dates = () => ({}), ignored: (p
   const latest = (subject: Subject) => subject.notebooks.map((n) => n.updated).sort().at(-1) ?? "";
   subjects.sort((a, b) => latest(b).localeCompare(latest(a)) || a.id.localeCompare(b.id));
   const skipped = new Set(ignored(unlisted));
-  return { subjects, drafts: drafts.sort(), unlisted: unlisted.filter((path) => !skipped.has(path)).sort(), ignored: notSubjects };
+  return { subjects, drafts: drafts.sort(), resets: resets.sort(), unlisted: unlisted.filter((path) => !skipped.has(path)).sort(), ignored: notSubjects };
 }

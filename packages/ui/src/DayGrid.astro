@@ -1,6 +1,8 @@
 ---
 // The grid of days: one square a day from the first record to the last, in
-// week columns (Sunday at the top) that wrap to the width of the page. A day
+// week columns (Sunday at the top) that wrap to the width of the page. The
+// newest week comes first, and each week before it is fainter, down to
+// OLDEST for the first week on record. A day
 // with a record is a link, named by its date and figures; a day without is a
 // plain box. Each square is a mosaic: each kind of work in its own cell.
 //
@@ -22,7 +24,11 @@ interface Props {
 const { days, index, base = "", posts } = Astro.props;
 const postsOn = (day: Day | undefined, date: string) => posts?.[date] ?? (posts === undefined ? (day?.posts ?? []).map((post) => post.href) : []);
 const withPosts = new Set(posts === undefined ? index.posts : Object.keys(posts));
-const columns = weeks(days, index, withPosts);
+// Newest week first.
+const columns = weeks(days, index, withPosts).reverse();
+/** How much of the oldest week shows. */
+const OLDEST = 0.1;
+const fade = (at: number) => (columns.length < 2 ? 1 : 1 - (1 - OLDEST) * (at / (columns.length - 1))).toFixed(3);
 // A day with one post goes straight to it; any other day with a record, to its day page.
 const href = (day: Day, date: string) => {
   const urls = postsOn(day, date);
@@ -37,8 +43,8 @@ const last = days.at(-1)?.date;
     <section class="day-grid" aria-label={`Days, ${shortDate(first)} to ${shortDate(last)}`}>
       <a class="skip" href="#day-grid-end">Skip the grid</a>
       <div class="weeks">
-        {columns.map((week) => (
-          <div class="wk">
+        {columns.map((week, at) => (
+          <div class="wk" style={`--fade:${fade(at)}`}>
             {Array.from({ length: week.pad }, () => (
               <span class="pad" />
             ))}
@@ -97,6 +103,15 @@ const last = days.at(-1)?.date;
     line-height: 0;
   }
 
+  .wk .day-sq {
+    opacity: var(--fade, 1);
+  }
+
+  /* A square under the pointer or the focus shows in full, and so does its label. */
+  .wk a.day-sq:is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+
   a.day-sq:hover {
     outline: 1px solid var(--color-fg);
   }
@@ -121,6 +136,10 @@ const last = days.at(-1)?.date;
   }
 
   @media print {
+    .wk .day-sq {
+      opacity: 1;
+    }
+
     .skip {
       display: none;
     }
