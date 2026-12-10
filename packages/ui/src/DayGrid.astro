@@ -1,0 +1,128 @@
+---
+// The grid of days: one square a day from the first record to the last, in
+// week columns (Sunday at the top) that wrap to the width of the page. A day
+// with a record is a link, named by its date and figures; a day without is a
+// plain box. Each square is a mosaic: each kind of work in its own cell.
+//
+// Nothing is labeled on the page: no months, no key. A square's name shows at
+// the foot of the window under a pointer or the keyboard's focus, and its
+// link leads to the day. No script.
+import { type Day, type DayIndex, dayPath, shortDate, summary, weeks } from "./days.ts";
+import "./styles/days.css";
+
+interface Props {
+  days: Day[];
+  index: DayIndex;
+  /** What a day page's address starts with: "" on the blog, the blog's origin elsewhere. */
+  base?: string;
+  /** This site's own posts by date (their addresses). Without it, a day's posts are the ones its record names. */
+  posts?: Record<string, string[]>;
+}
+
+const { days, index, base = "", posts } = Astro.props;
+const postsOn = (day: Day | undefined, date: string) => posts?.[date] ?? (posts === undefined ? (day?.posts ?? []).map((post) => post.href) : []);
+const withPosts = new Set(posts === undefined ? index.posts : Object.keys(posts));
+const columns = weeks(days, index, withPosts);
+// A day with one post goes straight to it; any other day with a record, to its day page.
+const href = (day: Day, date: string) => {
+  const urls = postsOn(day, date);
+  return urls.length === 1 ? urls[0] : `${base}${dayPath(date)}`;
+};
+const first = days[0]?.date;
+const last = days.at(-1)?.date;
+---
+
+{
+  first !== undefined && last !== undefined && (
+    <section class="day-grid" aria-label={`Days, ${shortDate(first)} to ${shortDate(last)}`}>
+      <a class="skip" href="#day-grid-end">Skip the grid</a>
+      <div class="weeks">
+        {columns.map((week) => (
+          <div class="wk">
+            {Array.from({ length: week.pad }, () => (
+              <span class="pad" />
+            ))}
+            {week.squares.map(({ date, day, classes }) =>
+              day === undefined ? (
+                <span class:list={["day-sq", ...classes]} />
+              ) : (
+                <a class:list={["day-sq", ...classes]} href={href(day, date)} aria-label={`${shortDate(date)}: ${summary(day)}`} />
+              ),
+            )}
+          </div>
+        ))}
+      </div>
+      <span id="day-grid-end" tabindex="-1" />
+    </section>
+  )
+}
+
+<style>
+  .day-grid {
+    max-width: var(--measure);
+    margin: var(--space-5) 0;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+  }
+
+  .skip {
+    position: absolute;
+    left: -100vw;
+  }
+
+  .skip:focus-visible {
+    position: static;
+  }
+
+  .weeks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) 1px;
+    /* Room for a focus outline on a square at the edge. */
+    margin: -4px;
+    padding: 4px;
+  }
+
+  .wk {
+    display: grid;
+    grid-template-columns: 1.5rem;
+    grid-template-rows: repeat(7, 1.5rem);
+    gap: 1px;
+  }
+
+  /* Any text that lands in a square takes no room. */
+  .day-sq {
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  a.day-sq:hover {
+    outline: 1px solid var(--color-fg);
+  }
+
+  /* The day's label, at the foot of the window, for a pointer or the keyboard. */
+  a.day-sq:is(:hover, :focus-visible)::after {
+    content: attr(aria-label);
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--space-3));
+    padding: var(--space-1) var(--space-2);
+    border-radius: 2px;
+    background: var(--color-fg);
+    color: var(--color-bg);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  @media print {
+    .skip {
+      display: none;
+    }
+  }
+</style>

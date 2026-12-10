@@ -1,0 +1,155 @@
+---
+// A day's page: its date, Nathan's posts of that day (as links; a post's text
+// stays at its own address), then the day's record. One page per day that has
+// a record. Nathan's words and the record are separate blocks, each labeled.
+import DayGlyph from "@bottomuplabs/ui/DayGlyph.astro";
+import Text from "@bottomuplabs/ui/Text.astro";
+import { type Day, type DayIndex, dayPath, longDate, shortDate, summary } from "@bottomuplabs/ui/days";
+import DayRecord from "../../../../components/DayRecord.astro";
+import Base from "../../../../layouts/Base.astro";
+import { type Post, postsByDate, publishedDays, publishedPosts } from "../../../../lib/content.ts";
+
+export async function getStaticPaths() {
+  const { days, index } = publishedDays();
+  const posts = postsByDate(await publishedPosts());
+  return days.map((day, at) => ({
+    params: { year: day.date.slice(0, 4), month: day.date.slice(5, 7), day: day.date.slice(8, 10) },
+    // Oldest first, so the earlier day is the one before.
+    props: { record: day, index, posts: posts.get(day.date) ?? [], earlier: days[at - 1], later: days[at + 1] },
+  }));
+}
+
+interface Props {
+  record: Day;
+  index: DayIndex | undefined;
+  posts: Post[];
+  earlier: Day | undefined;
+  later: Day | undefined;
+}
+
+const { record, index, posts, earlier, later } = Astro.props;
+const title = longDate(record.date);
+---
+
+<Base title={`${title} · Nathan Douglas`} description={`${shortDate(record.date)}: ${summary(record)}`} path={dayPath(record.date)}>
+  <article>
+    <header>
+      {index !== undefined && <DayGlyph day={record} index={index} hasPost={posts.length > 0} />}
+      <h1><time datetime={record.date}>{title}</time></h1>
+    </header>
+    {
+      posts.length > 0 && (
+        <section class="posts" aria-labelledby="posts">
+          <h2 id="posts">{posts.length === 1 ? "Nathan's post" : "Nathan's posts"}</h2>
+          <ul>
+            {posts.map((post) => (
+              <li>
+                <a class="title" href={post.url}>
+                  <Text value={post.title} />
+                </a>
+                {post.description !== undefined && (
+                  <p>
+                    <Text value={post.description} />
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <DayRecord day={record} />
+  </article>
+  {
+    (later !== undefined || earlier !== undefined) && (
+      <nav class="neighbours" aria-label="Days">
+        {later !== undefined && (
+          <p>
+            <span class="which">Later</span>
+            <a href={dayPath(later.date)}>{shortDate(later.date)}</a>
+          </p>
+        )}
+        {earlier !== undefined && (
+          <p>
+            <span class="which">Earlier</span>
+            <a href={dayPath(earlier.date)}>{shortDate(earlier.date)}</a>
+          </p>
+        )}
+      </nav>
+    )
+  }
+</Base>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    max-width: var(--measure);
+  }
+
+  h1 {
+    flex: 1 1 12rem;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .posts {
+    max-width: var(--measure);
+    margin-top: var(--space-5);
+  }
+
+  .posts h2 {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .posts ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .posts li + li {
+    margin-top: var(--space-4);
+  }
+
+  .posts .title {
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .posts p {
+    margin: var(--space-1) 0 0;
+  }
+
+  .neighbours {
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  .neighbours p {
+    display: flex;
+    margin: 0;
+  }
+
+  .neighbours p + p {
+    margin-top: var(--space-2);
+  }
+
+  .which {
+    flex: none;
+    width: 3.75rem;
+    color: var(--color-muted);
+  }
+</style>

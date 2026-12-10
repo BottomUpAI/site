@@ -8,10 +8,13 @@
   ],
   "exports": {
     "./Base.astro": "./src/Base.astro",
+    "./DayGlyph.astro": "./src/DayGlyph.astro",
+    "./DayGrid.astro": "./src/DayGrid.astro",
     "./SiteNav.astro": "./src/SiteNav.astro",
     "./Text.astro": "./src/Text.astro",
     "./config": "./src/config.ts",
     "./contrast": "./src/contrast.ts",
+    "./days": "./src/days.ts",
     "./fonts": "./src/fonts.ts",
     "./markers": "./src/markers.ts",
     "./nav": "./src/nav.ts",

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "date": "2026-01-05",
+  "cards": {
+    "shaders": 3
+  },
+  "rowing": {
+    "km": 2.5
+  }
+}

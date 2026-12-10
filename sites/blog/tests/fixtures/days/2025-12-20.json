@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "date": "2025-12-20",
+  "mathacademy": {
+    "xp": 12,
+    "tasks": [
+      {
+        "type": "Diagnostic",
+        "name": "Fixture placement exam",
+        "xp": 12
+      }
+    ]
+  }
+}

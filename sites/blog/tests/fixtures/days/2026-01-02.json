@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "date": "2026-01-02",
+  "mathacademy": {
+    "xp": 58,
+    "course": "Fixture Foundations III",
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Fixture lesson one",
+        "xp": 40
+      },
+      {
+        "type": "Review",
+        "name": "<b>bold</b> & <script>alert(1)</script>",
+        "xp": 18
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 10,
+    "dsa": 37,
+    "lean": 8
+  },
+  "notebooks": [
+    {
+      "id": "arrays/01-fixture",
+      "title": "Fixture notebook <i>one</i>",
+      "event": "completed"
+    },
+    {
+      "id": "arrays/02-fixture",
+      "title": "Fixture notebook two",
+      "event": "started"
+    }
+  ],
+  "system_design": 1,
+  "questions": 5,
+  "rowing": {
+    "km": 10,
+    "minutes": 52.67
+  },
+  "reading": [
+    {
+      "kind": "watched",
+      "title": "Fixture video",
+      "href": "https://example.com/video"
+    },
+    {
+      "kind": "read",
+      "title": "Fixture paper"
+    }
+  ],
+  "posts": [
+    {
+      "title": "A fixture post with day data",
+      "href": "https://blog.bottomuplabs.ai/2026/01/02/with-day-data/"
+    }
+  ]
+}

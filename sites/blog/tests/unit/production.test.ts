@@ -20,7 +20,7 @@ function production(post: string, withTemplate = false) {
   writeFileSync(join(posts, "2026-01-05-x.md"), post);
   if (withTemplate) copyFileSync(TEMPLATE, join(posts, "_template.md"));
   const out = mkdtempSync(join(tmpdir(), "blog-production-"));
-  const build = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts } });
+  const build = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: mkdtempSync(join(tmpdir(), "blog-days-")) } });
   expect(build.status, build.stdout + build.stderr).toBe(0);
   const gate = spawnSync("node", [check, out], { encoding: "utf8" });
   return { status: gate.status, log: gate.stdout + gate.stderr, out };

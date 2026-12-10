@@ -1,4 +1,4 @@
-// Builds the site from the fixture posts and reads what came out.
+// Builds the site from the fixture posts and days and reads what came out.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,10 +9,12 @@ import { beforeAll, describe, expect, test } from "vitest";
 const site = fileURLToPath(new URL("../..", import.meta.url));
 const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../fixtures/posts", import.meta.url));
+const FIXTURE_DAYS = fileURLToPath(new URL("../fixtures/days", import.meta.url));
 
-function build(posts: string) {
+// Always from a named days folder, never the real one: an empty one unless a test brings its own.
+function build(posts: string, days: string = scratch({})) {
   const out = mkdtempSync(join(tmpdir(), "blog-site-"));
-  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts } });
+  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: days } });
   return { out, status: run.status, log: run.stdout + run.stderr };
 }
 
@@ -43,25 +45,30 @@ const links = (html: string) => [...html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"[^>
 const DAY = "2026/01/02/with-day-data/index.html";
 const PLAIN = "2026/01/03/plain/index.html";
 const LONG = "2026/01/01/long/index.html";
+// Day pages: every facet and a post; MathAcademy only; two facets and no post.
+const FULL = "2026/01/02/index.html";
+const MATH = "2025/12/20/index.html";
+const TWO = "2026/01/05/index.html";
+const postList = () => /<ul\b[^>]*class="posts[\s\S]*?<\/ul>/.exec(main("index.html"))![0];
 
 beforeAll(() => {
-  const built = build(FIXTURES);
+  const built = build(FIXTURES, FIXTURE_DAYS);
   expect(built.status, built.log).toBe(0);
   out = built.out;
 }, 180_000);
 
 describe("the fixture site", () => {
   test("has exactly these files: no draft, no archive pages", () => {
-    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", LONG, DAY, PLAIN, "days.json", "favicon.svg", "index.html", "sitemap.xml"].sort());
+    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "favicon.svg", "index.html", "sitemap.xml"].sort());
   });
 
   test("the index lists the published posts newest first, each with its date", () => {
-    expect(links(main("index.html"))).toEqual([
+    expect(links(postList())).toEqual([
       ["/2026/01/03/plain/", "A plain fixture post"],
       ["/2026/01/02/with-day-data/", "A fixture post with day data"],
       ["/2026/01/01/long/", "A long fixture post"],
     ]);
-    expect([...main("index.html").matchAll(/<time datetime="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]])).toEqual([
+    expect([...postList().matchAll(/<time datetime="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]])).toEqual([
       ["2026-01-03", "2026-01-03"],
       ["2026-01-02", "2026-01-02"],
       ["2026-01-01", "2026-01-01"],
@@ -78,26 +85,85 @@ describe("the fixture site", () => {
     expect(page(PLAIN)).toContain("<title>A plain fixture post · Nathan Douglas</title>");
   });
 
-  test("day data is a block of its own after the post's prose", () => {
+  test("a post's day record is a block of its own after the post's prose, with a link to the day's page", () => {
     const html = main(DAY);
     const aside = /<aside\b[^>]*aria-labelledby="([^"]+)"[^>]*>([\s\S]*)<\/aside>/.exec(html)!;
     expect(aside).not.toBeNull();
-    expect(html.indexOf("comes from the JSON file beside this post")).toBeLessThan(aside.index);
-    expect(html.slice(aside.index + aside[0].length)).not.toContain("<p>Fixture");
+    expect(html.indexOf("in the days folder")).toBeLessThan(aside.index);
     const block = aside[2]!;
     expect(block).toMatch(new RegExp(`<h2[^>]*id="${aside[1]}"[^>]*>Day record</h2>`));
-    expect(text(block)).toMatch(/Focus 4 Energy 2\.5/);
-    // One list per kind, kinds in first-appearance order, headed as written.
-    expect([...block.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1])).toEqual(["mathacademy", "notebook", "anki"]);
-    expect(links(block)).toEqual([["https://notebooks.bottomuplabs.ai/", "Fixture lesson one"]]);
-    expect(text(block)).toMatch(/Fixture lesson one 40 XP Done Fixture lesson two Review notebook Fixture notebook Not done/);
+    expect([...block.matchAll(/<h3[^>]*>\s*([^<]+?)\s*</g)].map((m) => m[1])).toEqual(["MathAcademy", "Cards", "Notebooks", "System design", "Questions", "Rowing", "Reading"]);
+    expect(text(block)).toMatch(/MathAcademy 58 XP Fixture Foundations III Lesson Fixture lesson one 40 XP Review/);
+    expect(text(block)).toMatch(/Cards 55 Tensors 10 DSA 37 Lean 8 Notebooks Completed/);
+    expect(text(block)).toMatch(/System design 1 Questions 5 Rowing 10 km 52:40 Reading Watched Fixture video Read Fixture paper/);
+    expect(links(block)).toEqual([
+      ["https://notebooks.bottomuplabs.ai/arrays/01-fixture/", "Fixture notebook &lt;i&gt;one&lt;/i&gt;"],
+      ["https://notebooks.bottomuplabs.ai/arrays/02-fixture/", "Fixture notebook two"],
+      ["https://example.com/video", "Fixture video"],
+    ]);
+    // The record never lists the day's posts: those are Nathan's, and shown as his.
+    expect(text(block)).not.toContain("A fixture post with day data");
+    expect(links(html.slice(aside.index + aside[0].length))).toContainEqual(["/2026/01/02/", "This day's record"]);
   });
 
-  test("markup in day data is shown as text, never as HTML", () => {
+  test("markup in a day record is shown as text, never as HTML", () => {
     const block = /<aside\b[\s\S]*<\/aside>/.exec(main(DAY))![0];
     expect(block).not.toMatch(/<b>|<script|<i>/);
     expect(block).toContain("&lt;b&gt;bold&lt;/b&gt; &amp; &lt;script&gt;alert(1)&lt;/script&gt;");
-    expect(block).toContain("&lt;i&gt;120&lt;/i&gt; cards");
+    expect(block).toContain("Fixture notebook &lt;i&gt;one&lt;/i&gt;");
+  });
+
+  test("a day page: the date, Nathan's post as a link under his name, then the record", () => {
+    const html = main(FULL);
+    expect(html).toMatch(/<h1[^>]*><time datetime="2026-01-02"[^>]*>Friday, January 2, 2026<\/time><\/h1>/);
+    expect(page(FULL)).toContain("<title>Friday, January 2, 2026 · Nathan Douglas</title>");
+    expect(page(FULL)).toContain('<link rel="canonical" href="https://blog.bottomuplabs.ai/2026/01/02/"');
+    expect(page(FULL)).toContain('content="Jan 2, 2026: MathAcademy 58 XP, 55 cards, 2 notebooks, 1 system design piece, 5 questions, rowed 10 km, 2 read or watched, 1 post"');
+    const posts = /<section\b[^>]*aria-labelledby="posts"[^>]*>[\s\S]*?<\/section>/.exec(html)!;
+    expect(text(posts[0])).toBe("Nathan&#39;s post A fixture post with day data Fixture description of the post with day data.");
+    expect(links(posts[0])).toEqual([["/2026/01/02/with-day-data/", "A fixture post with day data"]]);
+    // The post's own text stays at its address.
+    expect(html).not.toContain("in the days folder");
+    expect(posts.index).toBeLessThan(html.indexOf("<aside"));
+    expect(text(/<aside\b[\s\S]*<\/aside>/.exec(html)![0])).toMatch(/^Day record MathAcademy 58 XP/);
+    // The glyph is the day's square, named by its figures.
+    expect(html).toMatch(/<span class="day-sq glyph[^"]* m3 n2 c3 s1 q3 e2 r4 a4 p[^"]*" role="img" aria-label="MathAcademy 58 XP,/);
+  });
+
+  test("a day with nothing but MathAcademy has a page too, and a day without a post has no post block", () => {
+    expect(text(/<aside\b[\s\S]*<\/aside>/.exec(main(MATH))![0])).toBe("Day record MathAcademy 12 XP Diagnostic Fixture placement exam 12 XP");
+    expect(main(MATH)).not.toContain("Nathan's post");
+    expect(text(/<aside\b[\s\S]*<\/aside>/.exec(main(TWO))![0])).toBe("Day record Cards 3 Shaders 3 Rowing 2.5 km");
+  });
+
+  test("each day page links to the later and the earlier day that has a record", () => {
+    const nav = (path: string) => /<nav\b[^>]*aria-label="Days"[^>]*>[\s\S]*?<\/nav>/.exec(main(path))?.[0] ?? "";
+    expect(links(nav(FULL))).toEqual([
+      ["/2026/01/05/", "Jan 5, 2026"],
+      ["/2025/12/20/", "Dec 20, 2025"],
+    ]);
+    expect(text(nav(MATH))).toBe("Later Jan 2, 2026");
+    expect(text(nav(TWO))).toBe("Earlier Jan 2, 2026");
+  });
+
+  test("the grid on the front page: a square a day from the first record to the last, a link where there is a record", () => {
+    const grid = /<section\b[^>]*class="day-grid[\s\S]*?<\/section>/.exec(main("index.html"))![0];
+    expect(grid.indexOf("day-grid")).toBeLessThan(main("index.html").indexOf('class="posts'));
+    // Dec 20, 2025 to Jan 5, 2026 is 17 days.
+    expect([...grid.matchAll(/<(a|span)\b[^>]*class="day-sq[ "]/g)]).toHaveLength(17);
+    const squares = [...grid.matchAll(/<a\b[^>]*class="(day-sq[^"]*)"[^>]*href="([^"]+)"[^>]*aria-label="([^"]+)"/g)].map((m) => [m[2], m[3], m[1]!.replace(/ astro-\S+/g, "")]);
+    expect(squares).toEqual([
+      ["/2025/12/20/", "Dec 20, 2025: MathAcademy 12 XP", "day-sq m1 a1"],
+      // One post that day: the square goes straight to it.
+      ["/2026/01/02/with-day-data/", "Jan 2, 2026: MathAcademy 58 XP, 55 cards, 2 notebooks, 1 system design piece, 5 questions, rowed 10 km, 2 read or watched, 1 post", "day-sq m3 n2 c3 s1 q3 e2 r4 a4 p"],
+      ["/2026/01/05/", "Jan 5, 2026: 3 cards, rowed 2.5 km", "day-sq m0 n0 c1 s0 q0 e0 r1 a2"],
+    ]);
+    // Jan 3 has a post and no record: a plain box, marked for the post.
+    expect(grid).toMatch(/<span\b[^>]*class="day-sq m0 n0 c0 s0 q0 e0 r0 a0 p[ "]/);
+    expect(grid).not.toMatch(/<script/);
+    // Nothing on the page says what a square means: no months, no key, no controls.
+    expect(text(grid)).toBe("Skip the grid");
+    expect(grid).not.toMatch(/<input|<label|<time/);
   });
 
   test("a post without day data has no such block", () => {
@@ -116,20 +182,26 @@ describe("the fixture site", () => {
     expect(text(nav(LONG))).toBe("Newer A fixture post with day data");
   });
 
-  test("days.json holds every published day, with its post's address", () => {
+  test("days.json holds every published day, oldest first, with its day page's address", () => {
     const days = JSON.parse(page("days.json"));
-    expect(days).toHaveLength(1);
-    expect(days[0]).toMatchObject({ version: 1, date: "2026-01-02", focus: 4, energy: 2.5, url: "https://blog.bottomuplabs.ai/2026/01/02/with-day-data/" });
-    expect(days[0].items).toHaveLength(4);
-    expect(days[0].items[3].title).toBe("<b>bold</b> & <script>alert(1)</script>");
+    expect(days.map((day: { date: string; url: string }) => [day.date, day.url])).toEqual([
+      ["2025-12-20", "https://blog.bottomuplabs.ai/2025/12/20/"],
+      ["2026-01-02", "https://blog.bottomuplabs.ai/2026/01/02/"],
+      ["2026-01-05", "https://blog.bottomuplabs.ai/2026/01/05/"],
+    ]);
+    expect(days[1]).toMatchObject({ version: 2, questions: 5, rowing: { km: 10, minutes: 52.67 } });
+    expect(days[1].mathacademy.tasks[1].name).toBe("<b>bold</b> & <script>alert(1)</script>");
   });
 
-  test("the sitemap lists the index and the published posts", () => {
+  test("the sitemap lists the index, the published posts and the day pages", () => {
     expect([...page("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual([
       "https://blog.bottomuplabs.ai/",
       "https://blog.bottomuplabs.ai/2026/01/03/plain/",
       "https://blog.bottomuplabs.ai/2026/01/02/with-day-data/",
       "https://blog.bottomuplabs.ai/2026/01/01/long/",
+      "https://blog.bottomuplabs.ai/2026/01/05/",
+      "https://blog.bottomuplabs.ai/2026/01/02/",
+      "https://blog.bottomuplabs.ai/2025/12/20/",
     ]);
   });
 
@@ -155,18 +227,39 @@ describe("the fixture site", () => {
 
 describe("builds that must fail, or must not", () => {
   const post = (date: string, more = "") => `---\ntitle: T\ndate: ${date}\n${more}---\n\nBody.\n`;
-  const day = (date: string) => JSON.stringify({ version: 1, date, items: [] });
+  const day = (date: string, more: object = { questions: 1 }) => JSON.stringify({ version: 2, date, ...more });
+  const X = { "2026-01-05-x.md": post("2026-01-05") };
 
   test.each([
     ["a front matter date that disagrees with the file name", { "2026-01-05-x.md": post("2026-01-06") }, "2026-01-05-x.md: date: 2026-01-06 does not match the file name"],
-    ["day data with no post", { "2026-01-05-x.md": post("2026-01-05"), "2026-01-06-y.json": day("2026-01-06") }, "2026-01-06-y.json: no post beside it (2026-01-06-y.md)"],
-    ["day data that fails the schema", { "2026-01-05-x.md": post("2026-01-05"), "2026-01-05-x.json": '{"version":1,"date":"2026-01-05","items":[{"kind":"a"}]}' }, "2026-01-05-x.json: items.0.title: required"],
+    ["a day record beside a post", { ...X, "2026-01-05-x.json": day("2026-01-05") }, "2026-01-05-x.json: day records live in the days folder"],
     ["an unknown front matter key", { "2026-01-05-x.md": post("2026-01-05", "tags: [a]\n") }, "tags"],
     ["a post with no title", { "2026-01-05-x.md": "---\ndate: 2026-01-05\n---\n\nBody.\n" }, "title"],
   ])("%s fails the build, named", (_, tree, message) => {
     const built = build(scratch(tree));
     expect(built.status, built.log).not.toBe(0);
     expect(built.log).toContain(message);
+  }, 180_000);
+
+  test.each([
+    ["a day record that fails the schema", { "2026-01-05.json": day("2026-01-05", { focus: 3 }), "index.json": "{}" }, '2026-01-05.json: unknown key "focus"'],
+    ["a day record of the retired version", { "2026-01-05.json": '{"version":1,"date":"2026-01-05","items":[]}', "index.json": "{}" }, "2026-01-05.json: version: must be 2"],
+    ["day records with no index", { "2026-01-05.json": day("2026-01-05") }, "index.json: missing"],
+  ])("%s fails the build, named", (_, days, message) => {
+    const built = build(scratch(X), scratch(days));
+    expect(built.status, built.log).not.toBe(0);
+    expect(built.log).toContain(message);
+  }, 180_000);
+
+  test("a day with a record and no post still gets its page; the front page has no grid when there are no days", () => {
+    const index = JSON.stringify({ version: 2, since: { questions: "2026-01-06" }, facets: ["mathacademy", "notebooks", "tensors", "dsa", "lean", "ml", "shaders", "system_design", "questions", "rowing", "reading"], posts: [], days: { "2026-01-06": "00000000100" } });
+    const built = build(scratch(X), scratch({ "2026-01-06.json": day("2026-01-06"), "index.json": index }));
+    expect(built.status, built.log).toBe(0);
+    expect(readFileSync(join(built.out, "2026/01/06/index.html"), "utf8")).toContain("Day record");
+    expect(readFileSync(join(built.out, "index.html"), "utf8")).toContain("day-grid");
+    const none = build(scratch(X));
+    expect(none.status, none.log).toBe(0);
+    expect(readFileSync(join(none.out, "index.html"), "utf8")).not.toContain("day-grid");
   }, 180_000);
 
   test("no posts at all still builds, with an index that lists nothing", () => {
