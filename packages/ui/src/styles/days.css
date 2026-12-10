@@ -14,7 +14,7 @@
   --day-q: #ee7fac;
   --day-r: #008a17;
   --day-e: #6a4ce2;
-  --day-empty: #ebe6dc;
+  --day-empty: #f2eee6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,13 +26,12 @@
     --day-q: #e24d8b;
     --day-r: #0aac23;
     --day-e: #9887ef;
-    --day-empty: #2a2723;
+    --day-empty: #211f1c;
   }
 }
 
 .day-sq {
   display: block;
-  border-radius: 3px;
   /* The mosaic: nine cells, one per group, and the post in the last. */
   background-color: var(--day-empty);
   background-image:

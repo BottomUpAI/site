@@ -36,11 +36,7 @@ const last = days.at(-1)?.date;
 
 {
   first !== undefined && last !== undefined && (
-    <section class="day-grid" aria-labelledby="day-grid">
-      <h2 id="day-grid">Days</h2>
-      <p class="range">
-        <time datetime={first}>{shortDate(first)}</time> to <time datetime={last}>{shortDate(last)}</time>
-      </p>
+    <section class="day-grid" aria-label={`Days, ${shortDate(first)} to ${shortDate(last)}`}>
       <a class="skip" href="#day-grid-end">Skip the grid</a>
       <fieldset class="views">
         <legend>View</legend>
@@ -58,19 +54,6 @@ const last = days.at(-1)?.date;
           </label>
         ))}
       </fieldset>
-      <div class="key" aria-hidden="true">
-        {GROUPS.map((group) => (
-          <span>
-            <span class={`swatch k-${group.letter}`} />
-            {group.label}
-          </span>
-        ))}
-        <span />
-        <span>
-          <span class="swatch k-p" />
-          Post
-        </span>
-      </div>
       <div class="weeks">
         {columns.map((week) => (
           <div class="wk">
@@ -98,23 +81,7 @@ const last = days.at(-1)?.date;
     max-width: var(--measure);
     margin: var(--space-5) 0;
     font-family: var(--font-ui);
-    font-size: var(--step--1);
-  }
-
-  h2 {
-    margin: 0 0 var(--space-1);
-    font-family: var(--font-ui);
-    font-size: var(--step--1);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-
-  .range {
-    margin: 0 0 var(--space-2);
-    color: var(--color-muted);
-    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
   }
 
   .skip {
@@ -126,37 +93,57 @@ const last = days.at(-1)?.date;
     position: static;
   }
 
+  /* The views: words in a line, the chosen one underlined. The radio buttons
+     are there for the keyboard and a screen reader, and not drawn. */
   .views {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    margin: 0 0 var(--space-3);
+    gap: 0 var(--space-3);
+    margin: 0 0 var(--space-2);
     padding: 0;
     border: 0;
+    color: var(--color-muted);
   }
 
   legend {
-    padding: 0;
-    color: var(--color-muted);
+    position: absolute;
+    left: -100vw;
   }
 
   label {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: 0.375rem;
     min-height: 1.5rem;
+    cursor: pointer;
   }
 
   input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     margin: 0;
-    accent-color: var(--color-link);
+    opacity: 0;
+  }
+
+  label:has(input:checked) {
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  label:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
   .swatch {
     flex: none;
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 2px;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
   }
 
   .k-m { background: var(--day-m); }
@@ -166,34 +153,11 @@ const last = days.at(-1)?.date;
   .k-q { background: var(--day-q); }
   .k-e { background: var(--day-e); }
   .k-r { background: var(--day-r); }
-  .k-p { background: var(--color-fg); }
-
-  /* Which cell of a square is which group: laid out as the square is. */
-  .key {
-    display: none;
-    grid-template-columns: repeat(3, auto);
-    justify-content: start;
-    gap: var(--space-1) var(--space-3);
-    margin: 0 0 var(--space-3);
-    color: var(--color-muted);
-    font-size: 0.75rem;
-  }
-
-  .key > span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-width: 0;
-  }
-
-  .day-grid:has(#dv-mosaic:checked) .key {
-    display: grid;
-  }
 
   .weeks {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) 2px;
+    gap: var(--space-2) 1px;
     /* Room for a focus outline on a square at the edge; a month's label on
        the last column of a row is cut short instead of widening the page. */
     margin: -4px;
@@ -205,7 +169,7 @@ const last = days.at(-1)?.date;
     display: grid;
     grid-template-columns: 1.5rem;
     grid-template-rows: 1rem repeat(7, 1.5rem);
-    gap: 2px;
+    gap: 1px;
   }
 
   .mo {
@@ -226,8 +190,7 @@ const last = days.at(-1)?.date;
   }
 
   a.day-sq:hover {
-    outline: 2px solid var(--color-fg);
-    outline-offset: 1px;
+    outline: 1px solid var(--color-fg);
   }
 
   /* The day's label, at the foot of the window, for a pointer or the keyboard. */
@@ -240,8 +203,8 @@ const last = days.at(-1)?.date;
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100vw - 2 * var(--space-3));
-    padding: var(--space-2) var(--space-3);
-    border-radius: 4px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: 2px;
     background: var(--color-fg);
     color: var(--color-bg);
     font-size: var(--step--1);
