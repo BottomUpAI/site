@@ -22,11 +22,17 @@ test("the front page shows the grid of days, each recorded day a link to the blo
   const grid = /<section\b[^>]*class="day-grid[\s\S]*?<\/section>/.exec(html)![0];
   expect(html.indexOf("day-grid")).toBeGreaterThan(html.indexOf('id="name"'));
   expect([...grid.matchAll(/<a\b[^>]*class="day-sq[^"]*"[^>]*href="([^"]+)"[^>]*aria-label="([^":]+):/g)].map((m) => [m[1], m[2]])).toEqual([
-    ["https://blog.bottomuplabs.ai/2025/12/20/", "Dec 20, 2025"],
+    // Newest week first.
+    ["https://blog.bottomuplabs.ai/2026/01/05/", "Jan 5, 2026"],
     // One post that day, named in the record: the square goes straight to it.
     ["https://blog.bottomuplabs.ai/2026/01/02/with-day-data/", "Jan 2, 2026"],
-    ["https://blog.bottomuplabs.ai/2026/01/05/", "Jan 5, 2026"],
+    ["https://blog.bottomuplabs.ai/2025/12/20/", "Dec 20, 2025"],
   ]);
+  // Each week back is fainter: the newest shows in full, the oldest barely.
+  const fades = [...grid.matchAll(/class="wk[^"]*"[^>]*style="--fade:([\d.]+)"/g)].map((m) => Number(m[1]));
+  expect(fades[0]).toBe(1);
+  expect(fades.at(-1)).toBe(0.1);
+  expect(fades).toEqual([...fades].sort((x, y) => y - x));
   expect(grid).not.toMatch(/<script/);
 }, 180_000);
 

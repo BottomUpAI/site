@@ -8,7 +8,7 @@ The repo is an npm workspace with one lockfile at the root:
 |------|------------|
 | `sites/apex/` | bottomuplabs.ai itself. |
 | `sites/notebooks/` | notebooks.bottomuplabs.ai: every notebook listed in [BottomUpAI/notebooks](https://github.com/BottomUpAI/notebooks), built from a checkout of that repo (`NOTEBOOKS_DIR`). See below. |
-| `sites/blog/` | blog.bottomuplabs.ai: Nathan's posts, and the day records: a page of data for each day on record, and the grid of days on the front page. See below. |
+| `sites/blog/` | blog.bottomuplabs.ai: Nathan's posts, and the day records: a page of data for each day on record. See below. |
 | `sites/wiki/` | wiki.bottomuplabs.ai: one page per topic, revised in place, each showing when it was last revised and linking to its history. Not live until its first page. See below. |
 | `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, the day records' schema with the grid of days (`days.ts`, `DayGrid.astro`, `DayGlyph.astro`), and `siteConfig({ site })` for a site's `astro.config.mjs`. |
 | `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `update-baselines.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`), `is-live.sh` (whether a site answers 200: the deploy's test of whether the blog or wiki has launched), `check-cross-links.mjs` (links between the sites built here, checked against this commit's builds) and `serve.mjs`, the local stand-in for CloudFront. |
@@ -66,17 +66,19 @@ files lives in that folder, and no JSON lives beside a post.
   interface's typeface, and the template adds no sentences.
 - **A post** shows its day's record under its prose, with a link to the day
   page. The post is found by its date; a day needs no post, and a post no record.
-- **The grid of days** on the front page: a square a day from the first record
-  to the last, in week columns that wrap to the page. A day with a record is a
-  link named by its date and figures: to its post when the day has exactly
-  one, otherwise to its day page. Each square is a mosaic, each kind of work
-  in its own cell. Nothing on the page is labeled, by Nathan's choice: no
-  months, no key. A square's name shows at the foot of the window under a
-  pointer or the keyboard's focus. There is no script. Squares are 24 pixels
-  because the accessibility checks hold every link to that size.
-- **The apex front page** shows the same grid, read from this same folder, each
-  square a link to the blog. Its browser tests and screenshots build with the
-  blog's fixture days (`npm run build:fixtures` in `sites/apex`).
+- **The grid of days** on the apex front page (not the blog's, which lists
+  posts and nothing else): a square a day from the first record to the last,
+  read from this same folder, in week columns that wrap to the page. The
+  newest week comes first, and each week before it is fainter, down to a tenth
+  for the oldest. A day with a record is a link to the blog, named by its date
+  and figures: to its post when the day has exactly one, otherwise to its day
+  page. Each square is a mosaic, each kind of work in its own cell. Nothing on
+  the page is labeled, by Nathan's choice: no months, no key. A square's name
+  shows at the foot of the window under a pointer or the keyboard's focus, and
+  the square then shows in full. There is no script. Squares are 24 pixels
+  because the accessibility checks hold every link to that size. The apex's
+  browser tests and screenshots build with the blog's fixture days
+  (`npm run build:fixtures` in `sites/apex`).
 - **`/days.json`** is every record in one file, oldest first.
 - With no records in the folder there is no grid, no day page and an empty
   `/days.json`.
@@ -199,7 +201,12 @@ without waiting for the next notebook.
 
 In that repo, a top-level folder with an `index.yaml` is a subject, and a
 notebook listed there as `in-progress` or `complete` gets a page at
-`/<subject>/<notebook>/`. Drafts and unlisted notebooks get none. The only
+`/<subject>/<notebook>/`. Drafts and unlisted notebooks get none. A complete
+notebook that has been blanked to be worked through again gets a line
+`reset: YYYY-MM-DD` under its entry: its dates stay (the day records are built
+from them), its address stays (day pages link to it) with only its title and
+the reset date, and it is in no list and not in the sitemap. Finishing it again
+means taking the line out. The only
 thing in a notebook that fails a build is a file that isn't nbformat 4;
 anything else that can't be shown becomes a note on the page and a warning in
 the build log.

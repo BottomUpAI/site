@@ -1,17 +1,13 @@
 ---
-import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
 import Text from "@bottomuplabs/ui/Text.astro";
 import Base from "../layouts/Base.astro";
-import { postsByDate, publishedDays, publishedPosts } from "../lib/content.ts";
+import { publishedPosts } from "../lib/content.ts";
 
 const posts = await publishedPosts();
-const { days, index } = publishedDays();
-const postUrls = Object.fromEntries([...postsByDate(posts)].map(([date, on]) => [date, on.map((post) => post.url)]));
 ---
 
 <Base title="Blog · Nathan Douglas" description="Blog · Nathan Douglas" path="/">
   <h1>Blog</h1>
-  {index !== undefined && <DayGrid days={days} index={index} posts={postUrls} />}
   {
     posts.length > 0 && (
       <ul class="posts">

@@ -5,6 +5,8 @@ import type { Cell } from "./notebook.ts";
 /** A notebook as lists show it. */
 export type Listed = Pick<NotebookEntry, "subject" | "name" | "status" | "by" | "started" | "updated" | "order"> & {
   completed?: string | undefined;
+  /** The day it was blanked to be worked through again: it is in no list, and its page shows no cells. */
+  reset?: string | undefined;
   description?: string | undefined;
   /** "<subject>/<name>": its URL is /<id>/. */
   id: string;
@@ -88,8 +90,9 @@ export function neighbours<T extends Listed>(notebooks: T[], notebook: T): { pre
 }
 
 /** The dates a notebook's page states: started; completed, when it is; and
- *  updated, when it has changed since. */
+ *  updated, when it has changed since. A reset notebook states only its reset. */
 export function dateLine(notebook: Listed): { label: string; date: string }[] {
+  if (notebook.reset !== undefined) return [{ label: "Reset", date: notebook.reset }];
   const line = [{ label: "Started", date: notebook.started }];
   if (notebook.completed !== undefined) line.push({ label: "Completed", date: notebook.completed });
   if (notebook.updated > (notebook.completed ?? notebook.started)) line.push({ label: "Updated", date: notebook.updated });
