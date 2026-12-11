@@ -2,7 +2,6 @@
 title: "Where I'm Going"
 date: 2026-12-09
 description: Thoughts on what I want to do.
-draft: true
 ---
 We seem to have created a sort of widget that is smarter than any human, at least in some certain narrow ways.
 
