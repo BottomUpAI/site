@@ -1,7 +1,7 @@
 ---
 name: "Nathan Douglas"
 focus: "Interpretability of model organisms and model communities"
-description: "Nathan Douglas is a software engineer moving into AI safety, working on interpretability, machine psychology and model organisms, from single models to many."
+description: "Nathan Douglas is a soft machine of loving grace."
 links:
   - label: GitHub
     href: "https://github.com/ndouglas/"
@@ -12,4 +12,4 @@ links:
   - label: Bluesky
     href: "https://bsky.app/profile/tenesm.us"
 ---
-I'm a software engineer of nearly fifteen years moving into AI safety, working on mechanistic interpretability, machine psychology and sociology, and model organisms. My method: build the smallest system that still produces a failure, where ground truth is knowable, then intervene and measure.
+Hi! I'm Nate. I like asking questions. I try to find answers. Then I have more questions. Sometimes, my questions are too big. That caused big problems. Now I ask about questions.
