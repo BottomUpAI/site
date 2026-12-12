@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-12-11",
+  "mathacademy": {
+    "xp": 51,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Parametric Equations of Parabolas",
+        "xp": 14
+      },
+      {
+        "type": "Lesson",
+        "name": "Singular Linear Transformations in the Plane",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Determining Intervals on Which a Function Is Increasing or Decreasing",
+        "xp": 20
+      },
+      {
+        "type": "Review",
+        "name": "Solving Systems of Equations Using Inverse Matrices",
+        "xp": 5
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 24,
+    "dsa": 22,
+    "lean": 8
+  },
+  "posts": [
+    {
+      "title": "What I've Learned",
+      "href": "https://blog.bottomuplabs.ai/2026/12/11/what-ive-learned/"
+    }
+  ]
+}
