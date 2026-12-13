@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "date": "2026-12-12",
+  "mathacademy": {
+    "xp": 53,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Mean and Variance of the Normal Distribution",
+        "xp": 25
+      },
+      {
+        "type": "Review",
+        "name": "Solving Inequalities Involving Geometric Sequences",
+        "xp": 8
+      },
+      {
+        "type": "Multistep",
+        "name": "Linear Transformations and Their Inverses, and Areas of Transformed Objects",
+        "xp": 20
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 16,
+    "dsa": 19,
+    "lean": 4,
+    "ml": 2
+  }
+}
