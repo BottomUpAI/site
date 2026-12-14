@@ -11,5 +11,6 @@ I don't think that's necessarily a bad thing. I think it is bad if I'm viewing m
 
 But rather, I see my day as raw material for sculpting.
 
-I wasn't in the Navy for very long, but I was in long enough to learn how long a day is. It is very long. And there is much we can do with a day.
+I wasn't in the Navy for very long, but I was in long enough to learn how long a day is. It is very long. And there is much we can do with a day. And I don't know how many days I have left, but I would like to use them well.
 
+There is some number of days until the relationship between humanity and AI concludes. I don't know how that relationship will end. I will probably not live to see it end. But I want to shape it - I want to be a force for what I see as the best human values - patience, generosity, kindness, and positivity.
