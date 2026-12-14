@@ -30,11 +30,5 @@
     "tensors": 24,
     "dsa": 22,
     "lean": 8
-  },
-  "posts": [
-    {
-      "title": "What I've Learned",
-      "href": "https://blog.bottomuplabs.ai/2026/12/11/what-ive-learned/"
-    }
-  ]
+  }
 }
