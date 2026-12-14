@@ -38,8 +38,13 @@
   },
   "notebooks": [
     {
+      "id": "shaders/00-one-pixel-at-a-time",
+      "title": "Shaders 0: one pixel at a time",
+      "event": "completed"
+    },
+    {
       "id": "shaders/01-the-same-shaders-in-wgsl",
-      "title": "01 · The same shaders in WGSL",
+      "title": "Shaders 1: the same shaders in WGSL",
       "event": "completed"
     }
   ],

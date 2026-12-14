@@ -44,12 +44,12 @@
     },
     {
       "id": "nes/01-one-neuron",
-      "title": "01 · One neuron draws a line",
+      "title": "NES 1: one neuron draws a line",
       "event": "started"
     },
     {
       "id": "nes/02-the-scroll-question",
-      "title": "02 · The scroll question",
+      "title": "NES 2: the scroll question",
       "event": "started"
     }
   ],
