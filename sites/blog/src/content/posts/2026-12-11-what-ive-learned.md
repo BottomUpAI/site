@@ -11,9 +11,5 @@ I don't think that's necessarily a bad thing. I think it is bad if I'm viewing m
 
 But rather, I see my day as raw material for sculpting.
 
-I was in the Navy for one year, seven months, and 23 days, which at the time served as some sort of record for me. I didn't hate the Navy; in fact, I wanted to stay in. I found some aspects of the structure appealing, but I had not developed coping mechanisms for my autism and ADHD yet, and things spiraled until I was suicidal. But I learned a lot from the service, and one of the things I learned was that I could actually be effective for a good amount of time each day.
-
-
-
-I thought I was an autodidact, but I think I just read a lot. And because my reading was rather scattered, I could appear intelligent on a number of subjects while actually possessing rather little integral knowledge.
+I wasn't in the Navy for very long, but I was in long enough to learn how long a day is. It is very long. And there is much we can do with a day.
 
