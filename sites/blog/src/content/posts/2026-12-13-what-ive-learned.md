@@ -25,4 +25,4 @@ Claude also suggests the following:
 
 > One structural idea: your opening already makes the case. A blog fails every test on your list: feedback is slow, nothing checks it, and a post is never all-or-nothing done. One sentence connecting the opening to the list would tie the post together.
 
-which reminds me, I need to write out that [[AI Policy]].
+which reminds me, I need to write out that [[Generative AI Policy]].
