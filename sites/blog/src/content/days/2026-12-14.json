@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-12-14",
+  "mathacademy": {
+    "xp": 57,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Calculating the Inverse of a 3x3 Matrix Using the Cofactor Method",
+        "xp": 10
+      },
+      {
+        "type": "Review",
+        "name": "Solving Systems of Equations Using Inverse Matrices",
+        "xp": 7
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 27",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "The Special Case of the Binomial Theorem",
+        "xp": 13
+      },
+      {
+        "type": "Lesson",
+        "name": "Intervals of Concavity",
+        "xp": 9
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 20,
+    "dsa": 37,
+    "lean": 2,
+    "shaders": 1
+  }
+}
