@@ -142,7 +142,7 @@ describe("the fixture site", () => {
 
   test("a third-party notebook links to where it came from and shows its licence; the index's title wins", () => {
     const tutorial = text("borrowed/tutorial/index.html");
-    expect(page("borrowed/tutorial/index.html")).toContain("<title>A tutorial, worked through · Notebooks · Nathan Douglas</title>");
+    expect(page("borrowed/tutorial/index.html")).toContain("<title>A tutorial, worked through · Notebooks · Bottom-Up Labs</title>");
     expect(tutorial).not.toContain("The original title");
     expect(tutorial).toContain("Third-party");
     expect(links("borrowed/tutorial/index.html")).toContain("https://example.com/tutorial");
@@ -162,7 +162,7 @@ describe("the fixture site", () => {
 
   test("what can't be shown is said on the page", () => {
     const rough = text("basics/02-rough-edges/index.html");
-    expect(page("basics/02-rough-edges/index.html")).toContain("<title>02-rough-edges · Notebooks · Nathan Douglas</title>");
+    expect(page("basics/02-rough-edges/index.html")).toContain("<title>02-rough-edges · Notebooks · Bottom-Up Labs</title>");
     expect(rough).toContain("Image not shown: https://example.com/figure.png");
     expect(rough).toContain("Image not shown: images/gone.png");
     expect(rough).toContain("the helper");

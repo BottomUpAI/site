@@ -28,7 +28,7 @@ const { post, record, newer, older } = Astro.props;
 const { Content } = await render(post.entry);
 ---
 
-<Base title={`${post.title} · Nathan Douglas`} description={post.description ?? post.title} path={post.url}>
+<Base title={`${post.title} · Bottom-Up Labs`} description={post.description ?? post.title} path={post.url}>
   <article>
     <header>
       <time datetime={post.date}>{post.date}</time>

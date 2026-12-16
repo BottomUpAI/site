@@ -82,7 +82,7 @@ describe("the fixture site", () => {
     expect(html).toContain('<time datetime="2026-01-03"');
     expect(html).toMatch(/<h2[^>]*>A heading<\/h2>/);
     expect(html).toContain("astro-code");
-    expect(page(PLAIN)).toContain("<title>A plain fixture post · Nathan Douglas</title>");
+    expect(page(PLAIN)).toContain("<title>A plain fixture post · Bottom-Up Labs</title>");
   });
 
   test("a post's day record is a block of its own after the post's prose, with a link to the day's page", () => {
@@ -116,7 +116,7 @@ describe("the fixture site", () => {
   test("a day page: the date, Nathan's post as a link under his name, then the record", () => {
     const html = main(FULL);
     expect(html).toMatch(/<h1[^>]*><time datetime="2026-01-02"[^>]*>Friday, January 2, 2026<\/time><\/h1>/);
-    expect(page(FULL)).toContain("<title>Friday, January 2, 2026 · Nathan Douglas</title>");
+    expect(page(FULL)).toContain("<title>Friday, January 2, 2026 · Bottom-Up Labs</title>");
     expect(page(FULL)).toContain('<link rel="canonical" href="https://blog.bottomuplabs.ai/2026/01/02/"');
     expect(page(FULL)).toContain('content="Jan 2, 2026: MathAcademy 58 XP, 55 cards, 2 notebooks, 1 system design piece, 5 questions, rowed 10 km, 2 read or watched, 1 post"');
     const posts = /<section\b[^>]*aria-labelledby="posts"[^>]*>[\s\S]*?<\/section>/.exec(html)!;
@@ -201,7 +201,7 @@ describe("the fixture site", () => {
     expect(page("index.html")).toContain('<link rel="canonical" href="https://blog.bottomuplabs.ai/"');
     const header = /<header[\s\S]*?<\/header>/.exec(page("index.html"))![0];
     expect(links(header)).toEqual([
-      ["https://bottomuplabs.ai/", "Nathan Douglas"],
+      ["https://bottomuplabs.ai/", "Bottom-Up Labs"],
       ["/", "Blog"],
       ["https://wiki.bottomuplabs.ai/", "Wiki"],
       ["https://notebooks.bottomuplabs.ai/", "Notebooks"],

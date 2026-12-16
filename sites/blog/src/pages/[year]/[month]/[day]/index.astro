@@ -31,7 +31,7 @@ const { record, index, posts, earlier, later } = Astro.props;
 const title = longDate(record.date);
 ---
 
-<Base title={`${title} · Nathan Douglas`} description={`${shortDate(record.date)}: ${summary(record)}`} path={dayPath(record.date)}>
+<Base title={`${title} · Bottom-Up Labs`} description={`${shortDate(record.date)}: ${summary(record)}`} path={dayPath(record.date)}>
   <article>
     <header>
       {index !== undefined && <DayGlyph day={record} index={index} hasPost={posts.length > 0} />}
