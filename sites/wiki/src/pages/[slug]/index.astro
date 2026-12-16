@@ -20,7 +20,7 @@ const { Content, headings } = await render(page.entry);
 const sections = headings.filter((heading) => heading.depth === 2);
 ---
 
-<Base title={`${page.title} · Nathan Douglas`} description={page.description ?? page.title} path={page.url}>
+<Base title={`${page.title} · Bottom-Up Labs`} description={page.description ?? page.title} path={page.url}>
   <article>
     <header>
       <h1><Text value={page.title} /></h1>

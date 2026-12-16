@@ -74,7 +74,7 @@ describe("the fixture site", () => {
     expect(html.indexOf("<h1")).toBeLessThan(line.index);
     expect(line.index).toBeLessThan(html.indexOf("Fixture page for tests."));
     expect(html).toContain("astro-code");
-    expect(page("long/index.html")).toContain("<title>Long fixture page · Nathan Douglas</title>");
+    expect(page("long/index.html")).toContain("<title>Long fixture page · Bottom-Up Labs</title>");
   });
 
   test("a page with three or more sections lists them under Contents, each linked to its heading", () => {
@@ -130,7 +130,7 @@ describe("the fixture site", () => {
       ["/two-headings/", "Two-heading fixture page"],
     ]);
     expect(html.indexOf(recent)).toBeLessThan(html.indexOf(list(html, "all")));
-    expect(page("index.html")).toContain("<title>Wiki · Nathan Douglas</title>");
+    expect(page("index.html")).toContain("<title>Wiki · Bottom-Up Labs</title>");
   });
 
   test("the sitemap lists the front page and the published pages", () => {
