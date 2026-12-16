@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "date": "2026-12-15",
+  "mathacademy": {
+    "xp": 53,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Differentiating Inverse Reciprocal Trigonometric Functions",
+        "xp": 17
+      },
+      {
+        "type": "Review",
+        "name": "Further Convergence of Geometric Sequences",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Parametric Equations of Ellipses",
+        "xp": 10
+      },
+      {
+        "type": "Lesson",
+        "name": "Percentage Points of the Standard Normal Distribution",
+        "xp": 11
+      },
+      {
+        "type": "Lesson",
+        "name": "Integration Using Inverse Trigonometric Functions",
+        "xp": 9
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 18,
+    "dsa": 37,
+    "lean": 6,
+    "ml": 13,
+    "shaders": 1
+  },
+  "notebooks": [
+    {
+      "id": "rust/01-a-reference-and-what-it-points-to",
+      "title": "Rust 1: a reference and what it points to",
+      "event": "started"
+    },
+    {
+      "id": "rust/01-a-reference-and-what-it-points-to",
+      "title": "Rust 1: a reference and what it points to",
+      "event": "completed"
+    }
+  ],
+  "rowing": {
+    "km": 4.1,
+    "minutes": 20.23
+  }
+}
