@@ -152,7 +152,7 @@ describe("the fixture site", () => {
     expect(page("short/index.html")).toContain('<meta name="description" content="Short fixture page"');
     const header = /<header[\s\S]*?<\/header>/.exec(page("index.html"))![0];
     expect(links(header)).toEqual([
-      ["https://bottomuplabs.ai/", "Nathan Douglas"],
+      ["https://bottomuplabs.ai/", "Bottom-Up Labs"],
       ["/", "Wiki"],
       ["https://blog.bottomuplabs.ai/", "Blog"],
       ["https://notebooks.bottomuplabs.ai/", "Notebooks"],

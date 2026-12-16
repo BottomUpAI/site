@@ -201,7 +201,7 @@ describe("the fixture site", () => {
     expect(page("index.html")).toContain('<link rel="canonical" href="https://blog.bottomuplabs.ai/"');
     const header = /<header[\s\S]*?<\/header>/.exec(page("index.html"))![0];
     expect(links(header)).toEqual([
-      ["https://bottomuplabs.ai/", "Nathan Douglas"],
+      ["https://bottomuplabs.ai/", "Bottom-Up Labs"],
       ["/", "Blog"],
       ["https://wiki.bottomuplabs.ai/", "Wiki"],
       ["https://notebooks.bottomuplabs.ai/", "Notebooks"],
