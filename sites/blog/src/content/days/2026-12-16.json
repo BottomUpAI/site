@@ -32,5 +32,9 @@
     "lean": 4,
     "ml": 12,
     "shaders": 1
+  },
+  "rowing": {
+    "km": 7.5,
+    "minutes": 38
   }
 }

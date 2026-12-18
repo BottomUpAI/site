@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2026-12-17",
+  "mathacademy": {
+    "xp": 60,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 28",
+        "xp": 18
+      },
+      {
+        "type": "Review",
+        "name": "The Geometric Interpretation of the 2x2 Determinant",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Approximating Functions Using Local Linearity and Linearization",
+        "xp": 18
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Definite Integrals Involving the Limits of Integration",
+        "xp": 18
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 16,
+    "dsa": 42,
+    "lean": 3,
+    "ml": 12
+  },
+  "rowing": {
+    "km": 2.13,
+    "minutes": 10.25
+  }
+}
