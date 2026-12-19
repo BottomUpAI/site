@@ -53,13 +53,13 @@
       "event": "completed"
     },
     {
-      "id": "shaders/00-one-pixel-at-a-time",
-      "title": "Shaders 0: one pixel at a time",
+      "id": "shaders/01-one-pixel-at-a-time",
+      "title": "Shaders 1: one pixel at a time",
       "event": "started"
     },
     {
-      "id": "shaders/01-the-same-shaders-in-wgsl",
-      "title": "Shaders 1: the same shaders in WGSL",
+      "id": "shaders/02-the-same-shaders-in-wgsl",
+      "title": "Shaders 2: the same shaders in WGSL",
       "event": "started"
     }
   ],

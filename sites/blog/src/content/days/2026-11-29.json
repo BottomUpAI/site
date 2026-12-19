@@ -5,5 +5,12 @@
     "tensors": 34,
     "dsa": 12
   },
+  "notebooks": [
+    {
+      "id": "nes/02-one-neuron",
+      "title": "NES 2: one neuron draws a line",
+      "event": "completed"
+    }
+  ],
   "questions": 5
 }
