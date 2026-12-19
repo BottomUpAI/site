@@ -4,6 +4,10 @@
 # installed.
 #
 #   tools/autopublish/install.sh
+#   AUTOPUBLISH_PUSH=/path/to/push tools/autopublish/install.sh
+#
+# With AUTOPUBLISH_PUSH set, the agent passes a problem that lasts three hours
+# to that command (autopublish.sh, Settings).
 #
 # To stop it: tools/autopublish/uninstall.sh
 set -euo pipefail
@@ -24,6 +28,9 @@ if command -v node >/dev/null; then path="$(dirname "$(command -v node)"):$path"
 
 mkdir -p "$(dirname "$target")"
 sed -e "s#@REPO@#$repo#g" -e "s#@PATH@#$path#g" "$here/$LABEL.plist" >"$target"
+if [[ -n ${AUTOPUBLISH_PUSH:-} ]]; then
+  plutil -insert EnvironmentVariables.AUTOPUBLISH_PUSH -string "$AUTOPUBLISH_PUSH" "$target"
+fi
 
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$target"

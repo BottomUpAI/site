@@ -37,7 +37,7 @@ const write = (path: string, content: string) => {
   writeFileSync(join(work, path), content);
 };
 const post = (body = "Words.", frontMatter = "") => `---\ntitle: "T"\n${frontMatter}---\n\n${body}\n`;
-const run = (...args: string[]) => {
+const run = (extra: Record<string, string> = {}, ...args: string[]) => {
   const result = spawnSync("bash", [SCRIPT, ...args], {
     cwd: work,
     encoding: "utf8",
@@ -48,6 +48,7 @@ const run = (...args: string[]) => {
       AUTOPUBLISH_LOG: join(root, "log"),
       AUTOPUBLISH_NO_NOTIFY: "1",
       AUTOPUBLISH_QUIET_SECONDS: "0",
+      ...extra,
     },
   });
   return { status: result.status, out: (result.stdout + result.stderr).trim() };
@@ -214,6 +215,65 @@ test("a file with a placeholder is held back, said once, and does not hold up th
   expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${PAGES}/maths.md`);
 });
 
+test("two problems that take turns are each said once while neither is resolved", () => {
+  const a = `${POSTS}/2026-01-02-a.md`;
+  const b = `${POSTS}/2026-01-03-b.md`;
+  const said = (what: string) => log().split("\n").filter((l) => l.includes(what)).length;
+  write(a, post("[[WRITE: a]]"));
+  run();
+  rmSync(join(work, a));
+  write(b, post("[[WRITE: b]]"));
+  run();
+  rmSync(join(work, b));
+  write(a, post("[[WRITE: a]]"));
+  run();
+  expect(said("blog/2026-01-02-a still has")).toBe(1);
+  expect(said("blog/2026-01-03-b still has")).toBe(1);
+});
+
+test("once nothing is held or blocked, the same problem is said again", () => {
+  const a = `${POSTS}/2026-01-02-a.md`;
+  write(a, post("[[WRITE: a]]"));
+  run();
+  rmSync(join(work, a));
+  expect(run().out).toBe("skip: clean");
+  write(a, post("[[WRITE: a]]"));
+  run();
+  expect(log().match(/blog\/2026-01-02-a still has/g)).toHaveLength(2);
+});
+
+test("a problem unresolved for longer than AUTOPUBLISH_PUSH_AFTER is pushed once through AUTOPUBLISH_PUSH", () => {
+  const pushed = join(root, "pushed");
+  const push = join(root, "push.sh");
+  writeFileSync(push, `#!/usr/bin/env bash\nprintf '%s|%s\\n' "$1" "$2" >>"${pushed}"\n`);
+  chmodSync(push, 0o755);
+  const env = { AUTOPUBLISH_PUSH: push, AUTOPUBLISH_PUSH_AFTER: "0" };
+  write(`${POSTS}/2026-01-02-a.md`, post("[[WRITE: a]]"));
+  run(env);
+  run(env);
+  const lines = readFileSync(pushed, "utf8").trim().split("\n");
+  expect(lines).toEqual(["Not published for 0 minutes|blog/2026-01-02-a still has a [[WRITE: …]] placeholder"]);
+});
+
+test("a message the old one-line record holds is not said again after the upgrade", () => {
+  const said = join(work, ".git", "autopublish", "said");
+  mkdirSync(dirname(said), { recursive: true });
+  writeFileSync(said, "Not published yet: blog/2026-01-02-a still has a [[WRITE: …]] placeholder\n");
+  write(`${POSTS}/2026-01-02-a.md`, post("[[WRITE: a]]"));
+  run();
+  expect(log()).not.toContain("blog/2026-01-02-a still has");
+});
+
+test("a publish ends the episode: a file still held back is said again", () => {
+  write(`${POSTS}/2026-01-02-a.md`, post("[[WRITE: a]]"));
+  write(`${PAGES}/maths.md`, post());
+  expect(run().out).toMatch(/^pushed: /);
+  mergeOnOrigin();
+  expect(run().out).toBe("published: wiki/maths");
+  expect(log()).toContain("Published: wiki/maths is merged");
+  expect(log().match(/blog\/2026-01-02-a still has/g)).toHaveLength(2);
+});
+
 test("a file saved a moment ago is left for the next run", () => {
   write(`${POSTS}/2026-01-02-new.md`, post());
   const result = spawnSync("bash", [SCRIPT], {
@@ -228,7 +288,7 @@ test("a file saved a moment ago is left for the next run", () => {
 test("--dry-run changes nothing", () => {
   const before = head();
   write(`${POSTS}/2026-01-02-new.md`, post());
-  expect(run("--dry-run")).toEqual({ status: 0, out: "would commit: Publish: blog/2026-01-02-new" });
+  expect(run({}, "--dry-run")).toEqual({ status: 0, out: "would commit: Publish: blog/2026-01-02-new" });
   expect(head()).toBe(before);
   expect(calls()).toBe("");
   expect(log()).toBe("");
