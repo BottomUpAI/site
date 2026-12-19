@@ -30,10 +30,12 @@
 #                  here holds commits that are not posts, pages or day records. Exit 1.
 #
 # A macOS notification says the same for published, blocked and held files,
-# once per distinct message in an episode: from the first problem until a run
-# finds nothing held or blocked, or a publish, a message already said is not
-# said again, however problems take turns. A problem that lasts AUTOPUBLISH_PUSH_AFTER
-# seconds is passed once to AUTOPUBLISH_PUSH, if set. It never rewrites or discards anything on main,
+# once per distinct message in an episode. An episode runs from the first
+# problem until a run finds nothing held or blocked, or a publish; a message
+# already said is not said again in it, however problems take turns. An
+# episode that lasts AUTOPUBLISH_PUSH_AFTER seconds is passed once to
+# AUTOPUBLISH_PUSH, if set. (A publish starts the clock again, so a file held
+# back across several publishes is not pushed.) It never rewrites or discards anything on main,
 # here or on GitHub; the one thing it overwrites is its own branch, autopublish.
 #
 # Settings (environment):
@@ -100,13 +102,15 @@ resolved() {
 # Passes a problem that has lasted PUSH_AFTER seconds to AUTOPUBLISH_PUSH, once
 # an episode.
 push_if_long() {
-  local since
+  local since long
   [[ -n ${AUTOPUBLISH_PUSH:-} && ! -e $STATE/pushed ]] || return 0
   $dryrun && return 0
   since=$(cat "$STATE/since" 2>/dev/null) || return 0
-  (( $(date +%s) - since >= PUSH_AFTER )) || return 0
+  long=$(( $(date +%s) - since ))
+  (( long >= PUSH_AFTER )) || return 0
   touch "$STATE/pushed"
-  "$AUTOPUBLISH_PUSH" "Not published for $(( PUSH_AFTER / 3600 )) hours" "$1" >/dev/null 2>&1 || true
+  if (( long >= 3600 )); then long="over $(( long / 3600 )) hours"; else long="$(( long / 60 )) minutes"; fi
+  "$AUTOPUBLISH_PUSH" "Not published for $long" "$1" >/dev/null 2>&1 || true
 }
 
 blocked() {

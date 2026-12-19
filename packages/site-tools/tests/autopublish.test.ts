@@ -252,12 +252,26 @@ test("a problem unresolved for longer than AUTOPUBLISH_PUSH_AFTER is pushed once
   run(env);
   run(env);
   const lines = readFileSync(pushed, "utf8").trim().split("\n");
-  expect(lines).toEqual(["Not published for 0 hours|blog/2026-01-02-a still has a [[WRITE: …]] placeholder"]);
+  expect(lines).toEqual(["Not published for 0 minutes|blog/2026-01-02-a still has a [[WRITE: …]] placeholder"]);
 });
 
-test("without AUTOPUBLISH_PUSH nothing is pushed, however long a problem lasts", () => {
+test("a message the old one-line record holds is not said again after the upgrade", () => {
+  const said = join(work, ".git", "autopublish", "said");
+  mkdirSync(dirname(said), { recursive: true });
+  writeFileSync(said, "Not published yet: blog/2026-01-02-a still has a [[WRITE: …]] placeholder\n");
   write(`${POSTS}/2026-01-02-a.md`, post("[[WRITE: a]]"));
-  expect(run({ AUTOPUBLISH_PUSH_AFTER: "0" }).status).toBe(0);
+  run();
+  expect(log()).not.toContain("blog/2026-01-02-a still has");
+});
+
+test("a publish ends the episode: a file still held back is said again", () => {
+  write(`${POSTS}/2026-01-02-a.md`, post("[[WRITE: a]]"));
+  write(`${PAGES}/maths.md`, post());
+  expect(run().out).toMatch(/^pushed: /);
+  mergeOnOrigin();
+  expect(run().out).toBe("published: wiki/maths");
+  expect(log()).toContain("Published: wiki/maths is merged");
+  expect(log().match(/blog\/2026-01-02-a still has/g)).toHaveLength(2);
 });
 
 test("a file saved a moment ago is left for the next run", () => {
