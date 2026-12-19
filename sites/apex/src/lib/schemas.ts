@@ -42,3 +42,11 @@ export const aboutSchema = z.object({
 
 export type Link = z.infer<typeof linkSchema>;
 export type TimelineEntry = z.infer<typeof timelineEntrySchema>;
+
+// Nathan's words for one page of the learning window. `hide: true` is the
+// switch that publishes the page without them: no paragraph, and the page's
+// own label as its description. It is his words or nothing, never a stand-in.
+export const learningWordsSchema = z.object({
+  description: z.string(),
+  hide: z.boolean().default(false),
+});

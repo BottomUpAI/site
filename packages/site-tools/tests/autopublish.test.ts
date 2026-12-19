@@ -11,6 +11,7 @@ const SCRIPT = fileURLToPath(new URL("../../../tools/autopublish/autopublish.sh"
 const POSTS = "sites/blog/src/content/posts";
 const PAGES = "sites/wiki/src/content/pages";
 const DAYS = "sites/blog/src/content/days";
+const LEARNING = "sites/apex/src/data/learning";
 
 const GH = `#!/usr/bin/env bash
 echo "$*" >>"$GH_STUB/calls"
@@ -158,6 +159,38 @@ test("the apex site's home and about pages are never committed, placeholder or n
   expect(run()).toEqual({ status: 0, out: "skip: clean" });
   expect(calls()).toBe("");
   expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? sites/apex/"]);
+});
+
+test("of the apex, only the learning feed is committed: never its words, nor anything else in the feed's folder", () => {
+  write(`${LEARNING}/feed.json`, '{"version":2}\n');
+  write(`${LEARNING}/other.json`, "{}\n");
+  write(`${LEARNING}/README.md`, "changed\n");
+  write("sites/apex/src/content/learning/window.md", post("[[WRITE: words]]", "hide: true\n"));
+  write("sites/apex/src/content/pages/home.md", post("Finished words."));
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: apex/learning");
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${LEARNING}/feed.json`);
+  // A later feed is one more commit of that one file.
+  mergeOnOrigin();
+  run();
+  write(`${LEARNING}/feed.json`, '{"version":2,"later":true}\n');
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${LEARNING}/feed.json`);
+});
+
+test("a learning feed with a [[WRITE: …]] marker in it is held back like any file", () => {
+  write(`${LEARNING}/feed.json`, '{"front":"[[WRITE: x]]"}\n');
+  expect(run()).toEqual({ status: 0, out: `skip: held back: ${LEARNING}/feed.json` });
+});
+
+test("a commit on main here that changes anything else of the apex is never sent, even beside the feed", () => {
+  write(`${LEARNING}/feed.json`, "{}\n");
+  write(`${LEARNING}/README.md`, "mine\n");
+  git(work, "add", "-A");
+  git(work, "commit", "-q", "-m", "By hand");
+  const result = run();
+  expect(result).toEqual({ status: 1, out: `blocked: main in this checkout has a commit that changes ${LEARNING}/README.md, which is not a post, a page, a day record or the learning feed` });
+  expect(calls()).toBe("");
 });
 
 test("a fresh copy of the post template stays on this machine until its date is set; then it is committed, as a draft", () => {
@@ -337,12 +370,12 @@ test("a conflict with main is reported", () => {
   expect(run()).toEqual({ status: 1, out: "blocked: pull request #7 conflicts with main" });
 });
 
-test("a commit on main here that is not a post, a page or a day record is never sent", () => {
+test("a commit on main here that is not a post, a page, a day record or the learning feed is never sent", () => {
   write("README.md", "changed\n");
   git(work, "commit", "-q", "-am", "Something else");
   write(`${POSTS}/2026-01-02-new.md`, post());
   const result = run();
-  expect(result).toEqual({ status: 1, out: "blocked: main in this checkout has a commit that changes README.md, which is not a post, a page or a day record" });
+  expect(result).toEqual({ status: 1, out: "blocked: main in this checkout has a commit that changes README.md, which is not a post, a page, a day record or the learning feed" });
   expect(spawnSync("git", ["rev-parse", "autopublish"], { cwd: join(root, "origin.git") }).status).not.toBe(0);
   expect(calls()).toBe("");
 });

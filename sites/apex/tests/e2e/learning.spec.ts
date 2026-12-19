@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-// The learning window, built from the synthetic fixture feed: one page of each
-// depth. Kept out of PAGES so the visual baselines are untouched until the
-// window goes live.
+// The learning window, built from the synthetic fixture feed (`npm run
+// build:fixtures` names it in LEARNING_FEED): one page of each depth. The
+// header's Learning link is in every page's baseline; the window's own pages
+// are kept out of PAGES, since their charts are of the fixture.
 const LEARNING = [
   { name: "learning overview", path: "/learning/" },
   { name: "learning subject", path: "/learning/widgets/" },
@@ -58,4 +59,11 @@ test("heartbeat: Replay runs under the production CSP", async ({ page }) => {
   await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "true");
   expect(violations).toEqual([]);
+});
+
+test("the header links to the window, and marks it current inside it", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Learning" })).toHaveAttribute("href", "/learning/");
+  await page.goto("/learning/widgets/");
+  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Learning" })).toHaveAttribute("aria-current", "true");
 });

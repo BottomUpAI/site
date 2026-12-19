@@ -7,14 +7,18 @@
 // replay the stream: dots appear when their cards were added and pulse when
 // they were reviewed, and the clock says it is a replay and which day it is.
 // Nothing plays by itself, and nothing moves that is not an event in the feed.
-import Text from "@bottomuplabs/ui/Text.astro";
+import { getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Raster from "../../components/learning/Raster.astro";
 import { STATE_LABELS, STATES, type State, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
 import { fieldCounts, heartbeat } from "../../lib/heartbeat";
+import { words } from "../../lib/learning-words";
 import "../../styles/learning.css";
 
 const L = loadLearning();
+const entry = await getEntry("learning", "heartbeat");
+const w = words(entry, "Heartbeat: every review, card by card, and a replay of the record.");
+const Words = entry && w.show ? (await render(entry)).Content : undefined;
 const H = L ? heartbeat(L) : undefined;
 const COLS = 32;
 const GAP = 20;
@@ -34,10 +38,10 @@ const data = H ? JSON.stringify({ days: H.days, beats: H.beats, states: STATES }
 const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
 ---
 
-<Base title="Heartbeat · Learning · Bottom-Up Labs" description="[[WRITE: one line on the heartbeat]]" path="/learning/heartbeat/">
+<Base title="Heartbeat · Learning · Bottom-Up Labs" description={w.description} path="/learning/heartbeat/">
   <nav class="lw-crumbs" aria-label="Breadcrumbs"><a href="/learning/">Learning</a> /</nav>
   <h1>Heartbeat</h1>
-  <div class="prose"><p><Text value="[[WRITE: what the heartbeat shows, in your words]]" /></p></div>
+  {Words && <div class="prose"><Words /></div>}
   {
     L && H && H.days.length > 0 ? (
       <>

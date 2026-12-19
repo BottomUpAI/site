@@ -55,9 +55,11 @@ test("the apex's browser tests and Lighthouse run on the fixture days", () => {
     assert.match(job(id), /- run: npm ci\n(\s+#.*\n)*\s+- run: npm run build:fixtures\n/, `${id}: no fixture build of the apex`);
     assert.ok(!/- run: npm run build\n/.test(job(id)), `${id}: builds the apex from the real days`);
   }
-  assert.match(job("static"), /- run: npm run build\n/);
+  // The static job builds the apex as it is deployed, so a [[WRITE: …]] marker fails it.
+  assert.match(job("static"), /- run: npm run build:production\n/);
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
-  assert.equal(scripts["build:fixtures"], "DAYS_DIR=../blog/tests/fixtures/days astro build");
+  // The fixtures: the blog's days in the grid, and the synthetic learning feed, never the real one.
+  assert.equal(scripts["build:fixtures"], "DAYS_DIR=../blog/tests/fixtures/days LEARNING_FEED=tests/fixtures/learning/feed.json astro build");
 });
 
 test("the notebooks site is built from its fixtures in CI, never from a checkout of the notebooks repo", () => {
@@ -141,7 +143,7 @@ test("links between the apex, the blog and the wiki are checked against this com
   const cross = text.indexOf("run: node packages/site-tools/check-cross-links.mjs bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist");
   assert.notEqual(cross, -1, "no cross-site link check");
   assert.match(text.slice(cross, cross + 220), /working-directory: \.\s*$/m);
-  for (const build of [/- run: npm run build\n/, /run: npm run build:production\n\s+working-directory: sites\/blog/, /run: npm run build:production\n\s+working-directory: sites\/wiki/]) {
+  for (const build of [/- run: npm run build:production\n/, /run: npm run build:production\n\s+working-directory: sites\/blog/, /run: npm run build:production\n\s+working-directory: sites\/wiki/]) {
     const at = text.search(build);
     assert.ok(at !== -1 && at < cross, `${build} must come before the cross-site check`);
   }

@@ -4,7 +4,7 @@
 #   printf '%s\n' <changed files> | content-only.sh
 #
 # Prints "true" if there is at least one file and every one is a post, a wiki
-# page or a day record; otherwise "false". CI uses it to skip the browser
+# page, a day record or the learning feed; otherwise "false". CI uses it to skip the browser
 # tests and Lighthouse, which run on fixtures and so cannot change with these
 # files. Anything it does not recognise, an empty list included, is "false":
 # when in doubt, everything runs.
@@ -17,6 +17,7 @@ while IFS= read -r file; do
   case $file in
     sites/blog/src/content/posts/*/* | sites/wiki/src/content/pages/*/* | sites/blog/src/content/days/*/*) echo false; exit 0 ;;
     sites/blog/src/content/posts/*.md | sites/wiki/src/content/pages/*.md | sites/blog/src/content/days/*.json) ;;
+    sites/apex/src/data/learning/feed.json) ;;
     *) echo false; exit 0 ;;
   esac
 done

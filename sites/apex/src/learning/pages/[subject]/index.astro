@@ -1,7 +1,7 @@
 ---
 // A subject: its grasp, large; its notebooks in order, each a door; and the
 // cards that came before the rule that every card has a notebook, by source.
-import Text from "@bottomuplabs/ui/Text.astro";
+import { getEntry, render } from "astro:content";
 import Base from "../../../layouts/Base.astro";
 import GraspChart from "../../../components/learning/GraspChart.astro";
 import StateBar from "../../../components/learning/StateBar.astro";
@@ -9,6 +9,7 @@ import CardSquares from "../../../components/learning/CardSquares.astro";
 import { STACK, STATE_LABELS, type Subject, loadLearning, notebookPath, shortDay } from "../../../lib/learning";
 import "../../../styles/learning.css";
 import { clip } from "../../../lib/learning";
+import { words } from "../../../lib/learning-words";
 
 export function getStaticPaths() {
   const L = loadLearning();
@@ -21,6 +22,9 @@ interface Props {
 
 const { subject } = Astro.props;
 const L = loadLearning()!;
+const entry = await getEntry("learning", `subjects/${subject.id}`);
+const w = words(entry, `${subject.title}: notebooks, cards and reviews.`);
+const Words = entry && w.show ? (await render(entry)).Content : undefined;
 const cards = L.cardsOf((c) => c.subject === subject.id);
 const notebooks = subject.notebooks.map((id) => L.notebook.get(id)).filter((n) => n !== undefined);
 const rows = notebooks.map((nb) => ({ nb, cards: cards.filter((c) => c.notebook === nb.id) }));
@@ -30,10 +34,10 @@ const anyExercises = notebooks.some((nb) => nb.exercises.length > 0);
 const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].filter(Boolean).join(" – ");
 ---
 
-<Base title={clip(`${subject.title} · Learning · Bottom-Up Labs`)} description={`[[WRITE: one line on ${subject.title}]]`} path={`/learning/${subject.id}/`}>
+<Base title={clip(`${subject.title} · Learning · Bottom-Up Labs`)} description={w.description} path={`/learning/${subject.id}/`}>
   <nav class="lw-crumbs" aria-label="Breadcrumbs"><a href="/learning/">Learning</a> /</nav>
   <h1>{subject.title}</h1>
-  <div class="prose"><p><Text value={`[[WRITE: what ${subject.title} is for you]]`} /></p></div>
+  {Words && <div class="prose"><Words /></div>}
 
   <p class="lw-eyebrow">{subject.title} cards, by state at each day's end</p>
   <GraspChart grasp={L.grasp(subject.id)} days={L.days} label={`${subject.title} cards`} />

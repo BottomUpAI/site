@@ -1,24 +1,28 @@
 ---
 // The learning window, on top: one chart, a few figures, a row per subject.
 // Everything else is a door. The words are Nathan's (the holes) or labels.
-import Text from "@bottomuplabs/ui/Text.astro";
+import { getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import GraspChart from "../../components/learning/GraspChart.astro";
 import StateBar from "../../components/learning/StateBar.astro";
 import Raster from "../../components/learning/Raster.astro";
 import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
+import { words } from "../../lib/learning-words";
 import "../../styles/learning.css";
 
 const L = loadLearning();
+const entry = await getEntry("learning", "window");
+const w = words(entry, "Learning: cards, reviews and notebooks, day by day.");
+const Words = entry && w.show ? (await render(entry)).Content : undefined;
 const t = L?.feed.totals;
 const rows = (L?.subjects ?? []).map((s) => ({ s, cards: L?.cardsOf((c) => c.subject === s.id) ?? [] }));
 const live = (cards: Card[]) => cards.filter((c) => !c.suspended).length;
 const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended).length));
 ---
 
-<Base title="Learning · Bottom-Up Labs" description="[[WRITE: one line on what the learning window is]]" path="/learning/">
+<Base title="Learning · Bottom-Up Labs" description={w.description} path="/learning/">
   <h1>Learning</h1>
-  <div class="prose"><p><Text value="[[WRITE: what this window shows, in your words]]" /></p></div>
+  {Words && <div class="prose"><Words /></div>}
   {
     L && t ? (
       <>

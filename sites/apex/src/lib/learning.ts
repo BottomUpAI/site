@@ -11,11 +11,13 @@
 // notebook's status) is folded out of the stream here, by derive(), the same
 // fold as the emitter's derive(). The site never re-decides the rule.
 //
-// The feed is named by LEARNING_FEED. Without it the build uses the synthetic
-// fixture in tests/fixtures/learning/, so CI and the screenshots never see
-// real data. Dates are text (YYYY-MM-DD) throughout.
+// The feed is src/data/learning/feed.json when the boot-camp tooling has
+// published one, or the file LEARNING_FEED names (the tests' synthetic
+// fixture); see learning-feed.mjs. Without either there is no window: the
+// pages are not built (astro.config.mjs) and the header has no link.
+// Dates are text (YYYY-MM-DD) throughout.
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { feedPath } from "./learning-feed.mjs";
 
 export const VERSION = 2;
 export const STATES = ["missed", "learning", "rebuilt", "settled", "overdue"] as const;
@@ -98,10 +100,7 @@ export type Learning = {
   grasp: (subject?: string) => Grasp;
 };
 
-export function feedPath(): string {
-  const named = process.env["LEARNING_FEED"];
-  return resolve(named === undefined || named === "" ? "tests/fixtures/learning/feed.json" : named);
-}
+export { feedPath, hasFeed } from "./learning-feed.mjs";
 
 const FEED_KEYS = ["version", "through", "rules", "kinds", "subjects", "notebooks", "cards", "events"];
 const EVENT_KEYS: Record<Event["event"], string[]> = {

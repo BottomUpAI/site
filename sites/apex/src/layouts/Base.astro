@@ -2,6 +2,7 @@
 // The apex site's pages: the shared layout with this site's navigation.
 import SharedBase from "@bottomuplabs/ui/Base.astro";
 import type { NavItem } from "@bottomuplabs/ui/nav";
+import { hasFeed } from "../lib/learning-feed.mjs";
 
 interface Props {
   title: string;
@@ -15,6 +16,8 @@ const NAV: NavItem[] = [
   { label: "Blog", href: "https://blog.bottomuplabs.ai/" },
   { label: "Wiki", href: "https://wiki.bottomuplabs.ai/" },
   { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
+  // Only in a build that has the learning window (src/lib/learning-feed.mjs).
+  ...(hasFeed() ? [{ label: "Learning", href: "/learning/" }] : []),
   { label: "About", href: "/about/" },
 ];
 const HOME: NavItem = { label: "Bottom-Up Labs", href: "/" };
