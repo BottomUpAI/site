@@ -49,8 +49,8 @@
   },
   "notebooks": [
     {
-      "id": "nes/00-meet-mario",
-      "title": "NES 0: meet Mario",
+      "id": "nes/01-meet-mario",
+      "title": "NES 1: meet Mario",
       "event": "completed"
     }
   ],

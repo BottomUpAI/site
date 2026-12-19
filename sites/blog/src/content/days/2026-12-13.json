@@ -6,11 +6,5 @@
     "dsa": 30,
     "lean": 9,
     "shaders": 2
-  },
-  "posts": [
-    {
-      "title": "What I've Learned",
-      "href": "https://blog.bottomuplabs.ai/2026/12/13/what-ive-learned/"
-    }
-  ]
+  }
 }
