@@ -5,6 +5,7 @@
 // where the feed says it was added, and its resting color is the state its
 // latest event left. A day's events are spaced evenly through that day in the
 // order they happened, because the feed carries days, not times of day.
+export type { Beat } from "./replay";
 import { GRADES, type Card, type Learning, STATES, type State, type Subject, daysBetween } from "./learning";
 
 /** What happened, in the compact form the page's script reads. */
@@ -13,8 +14,7 @@ export const OVERDUE = 5;
 /** 1 to 4 are reviews: again, hard, good, easy. */
 export const gradeCode = (g: (typeof GRADES)[number]) => GRADES.indexOf(g) + 1;
 
-/** [day index, dot index, what, state index after (or -1)] */
-export type Beat = [number, number, number, number];
+import type { Beat } from "./replay";
 
 export type Field = { subject: Subject; cards: Card[]; reviewed: number };
 

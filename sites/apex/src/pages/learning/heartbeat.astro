@@ -42,9 +42,10 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
     L && H && H.days.length > 0 ? (
       <>
         <p class="lw rule">
-          Each dot is a card, in the color of its state. In a replay, a dot appears on the day its card was made and pulses at each review: warm for a miss,
-          green for a pass. The ticks under each field are the same reviews, one row per card. Only reviews in Anki's history move anything; a day's reviews are
-          spaced evenly in the order they happened, since the time of day is not published.
+          Each dot is a card, in the color of its state. In a replay, a dot appears on the day its card was made (cards made before the first review appear on
+          that first day), pulses at each review, warm for a miss and green for a pass, and changes color only when a review or an overdue day in the record
+          changes its state. The ticks under each field are the same reviews, one row per card. A day's events are spaced evenly in the order they happened,
+          since the time of day is not published.
         </p>
         <ul class="lw-key lw">
           {key.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
@@ -56,7 +57,7 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
           <label class="hb-scrub">
             <input type="range" id="hb-day" aria-label="Day" min="0" max={H.days.length - 1} value={H.days.length - 1} step="1" />
           </label>
-          <p class="hb-clock" id="hb-clock" aria-live="polite">
+          <p class="hb-clock" id="hb-clock" aria-live="polite" aria-atomic="true">
             <span class="hb-mode" id="hb-mode">Latest</span>
             <time id="hb-date" datetime={through}>{shortDay(through, true)}</time>
           </p>
@@ -71,6 +72,7 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
             <svg class="hb-dots" viewBox={`0 0 ${COLS * GAP} ${f.height}`} width={COLS * GAP} height={f.height} role="img" aria-label={`${f.subject.title}, ${fmt(f.cards.length)} cards on ${shortDay(through, true)}: ${f.said}`}>
               {f.dots.map((d) => <circle class={`hb-dot g-${d.state}`} data-i={d.i} cx={d.x} cy={d.y} r={R} />)}
             </svg>
+            <p class="lw rule hb-counts" data-from={f.dots[0]?.i} data-to={(f.dots.at(-1)?.i ?? -1) + 1}>{`${fmt(f.cards.length)} cards on ${shortDay(through, true)}: ${f.said}.`}</p>
             <Raster L={L} cards={f.cards} label={`${f.subject.title}, every review`} />
           </section>
         ))}
@@ -89,88 +91,100 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
 </Base>
 
 <script>
-  // The replay. Every change it makes comes from a beat in the page's data:
-  // [day index, dot index, what (0 added, 1-4 again/hard/good/easy, 5 overdue), state after].
+  // The replay. Every change it makes comes from a beat in the page's data
+  // (see src/lib/replay.ts, where the clock and the record are tested).
+  import { type Beat, beatTimes, dayAt, endOf, recordAt } from "../../lib/replay";
+
   const MS_PER_DAY = 700;
   const PULSE_MS = 420;
+  const R = 5.5;
   const GRADES = ["", "again", "hard", "good", "easy"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const label = (d: string) => {
+    const [y, m, day] = d.split("-").map(Number);
+    return `${MONTHS[(m ?? 1) - 1]} ${day}, ${y}`;
+  };
 
   const source = document.getElementById("hb-data");
   const bar = document.getElementById("hb-bar");
   if (source && bar) {
-    const { days, beats, states } = JSON.parse(source.textContent ?? "{}") as { days: string[]; beats: [number, number, number, number][]; states: string[] };
+    const { days, beats, states } = JSON.parse(source.textContent ?? "{}") as { days: string[]; beats: Beat[]; states: string[] };
     const dots: SVGCircleElement[] = [];
     document.querySelectorAll<SVGCircleElement>(".hb-dot").forEach((el) => (dots[Number(el.dataset["i"])] = el));
     const play = document.getElementById("hb-play") as HTMLButtonElement;
     const scrub = document.getElementById("hb-day") as HTMLInputElement;
+    const clock = document.getElementById("hb-clock")!;
     const mode = document.getElementById("hb-mode")!;
     const date = document.getElementById("hb-date") as HTMLTimeElement;
     const still = document.getElementById("hb-still")!;
     const last = days.length - 1;
-    const R = 5.5;
+    const when = beatTimes(beats);
 
-    // When each beat falls: its day, plus its place among that day's beats.
-    const perDay = new Map<number, number>();
-    for (const b of beats) perDay.set(b[0], (perDay.get(b[0]) ?? 0) + 1);
-    const seen = new Map<number, number>();
-    const when = beats.map((b) => {
-      const k = seen.get(b[0]) ?? 0;
-      seen.set(b[0], k + 1);
-      return b[0] + (k + 0.5) / (perDay.get(b[0]) ?? 1);
-    });
+    let t = endOf(last); // at rest: the latest day, whole
+    let playing = false;
+    let replayed = false; // the page reached this moment by a replay, not by choosing a day
+    let prev = 0;
+    let record = recordAt(beats, when, t, dots.length);
+    const pulses = new Map<number, { start: number; grade: string }>();
 
-    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const label = (d: string) => {
-      const [y, m, day] = d.split("-").map(Number);
-      return `${MONTHS[(m ?? 1) - 1]} ${day}, ${y}`;
-    };
-
-    // A dot's look at rest: hidden until its card is added, then its state's color.
-    const born = new Uint8Array(dots.length);
-    const state = new Int8Array(dots.length).fill(-1);
+    // A dot at rest: hidden until its card is added, then its state's color.
     const paint = (i: number) => {
-      const el = dots[i];
-      if (!el) return;
-      el.setAttribute("class", `hb-dot ${born[i] ? `g-${state[i]! >= 0 ? states[state[i]!] : "waiting"}` : "hb-unborn"}`);
+      const s = record.state[i]!;
+      dots[i]?.setAttribute("class", `hb-dot ${record.born[i] ? `g-${s >= 0 ? states[s] : "waiting"}` : "hb-unborn"}`);
     };
-    const apply = (b: [number, number, number, number]) => {
-      born[b[1]] = 1;
-      if (b[3] >= 0) state[b[1]] = b[3];
-    };
-    // The record as it stood at the end of a day (or, mid-replay, at a moment).
-    let cursor = 0;
-    const restAt = (t: number) => {
-      born.fill(0);
-      state.fill(-1);
-      cursor = 0;
-      while (cursor < beats.length && when[cursor]! <= t) apply(beats[cursor++]!);
+    const restAt = (at: number) => {
+      record = recordAt(beats, when, at, dots.length);
       dots.forEach((_, i) => paint(i));
     };
 
-    let t = last + 1; // at rest: the latest day, whole
-    let playing = false;
-    let prev = 0;
-    const pulses = new Map<number, { start: number; grade: string }>();
+    // Each field's counts, in words, for the moment shown: the same sentence the page was built with.
+    const ORDER = ["settled", "rebuilt", "learning", "missed", "overdue", "waiting"];
+    const captions = [...document.querySelectorAll<HTMLElement>(".hb-counts")];
+    const recount = (d: string) => {
+      for (const c of captions) {
+        const tally = new Map<string, number>();
+        let n = 0;
+        for (let i = Number(c.dataset["from"]); i < Number(c.dataset["to"]); i++) {
+          if (!record.born[i]) continue;
+          n += 1;
+          const s = record.state[i]! >= 0 ? states[record.state[i]!]! : "waiting";
+          tally.set(s, (tally.get(s) ?? 0) + 1);
+        }
+        const said = ORDER.filter((s) => tally.get(s)).map((s) => `${(tally.get(s) ?? 0).toLocaleString("en-US")} ${s === "waiting" ? "waiting for a first review" : s}`);
+        c.textContent = `${n.toLocaleString("en-US")} cards on ${label(d)}${said.length ? `: ${said.join(", ")}` : ""}.`;
+      }
+    };
 
-    const show = (atLatest: boolean) => {
-      const day = Math.min(last, Math.max(0, Math.floor(t)));
+    const show = () => {
+      const day = dayAt(t, last);
+      const atLatest = t >= endOf(last);
       scrub.value = String(day);
       const d = days[day] ?? "";
       date.dateTime = d;
       date.textContent = label(d);
-      mode.textContent = atLatest ? "Latest" : playing ? "Replay" : "Replay, paused";
-      bar.classList.toggle("replaying", !atLatest);
+      recount(d);
+      mode.textContent = atLatest ? "Latest" : playing ? "Replay" : replayed ? "Replay, paused" : "As of";
+      bar.classList.toggle("replaying", !atLatest && (playing || replayed));
       scrub.setAttribute("aria-valuetext", `${label(d)}${atLatest ? ", the latest day" : ""}`);
+    };
+
+    const clearPulses = () => {
+      for (const i of pulses.keys()) {
+        dots[i]?.setAttribute("r", String(R));
+        paint(i);
+      }
+      pulses.clear();
     };
 
     const frame = (now: number) => {
       if (!playing) return;
-      const dt = Math.min(100, now - prev);
+      const dayBefore = dayAt(t, last);
+      t = Math.min(endOf(last), t + Math.min(100, now - prev) / MS_PER_DAY);
       prev = now;
-      t += dt / MS_PER_DAY;
-      while (cursor < beats.length && when[cursor]! <= t) {
-        const b = beats[cursor++]!;
-        apply(b);
+      while (record.next < beats.length && when[record.next]! <= t) {
+        const b = beats[record.next++]!;
+        record.born[b[1]] = 1;
+        if (b[3] >= 0) record.state[b[1]] = b[3];
         paint(b[1]);
         if (b[2] >= 1 && b[2] <= 4) pulses.set(b[1], { start: now, grade: GRADES[b[2]]! });
       }
@@ -187,65 +201,58 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
         el.setAttribute("r", (R * (1 + 0.8 * Math.sin(Math.PI * k))).toFixed(2));
         el.setAttribute("class", `hb-dot p-${p.grade}`);
       }
-      const dayBefore = scrub.value;
-      if (t >= last + 1) {
-        t = last + 1;
-        stop(true);
-        return;
-      }
-      if (String(Math.floor(t)) !== dayBefore) show(false);
+      if (t >= endOf(last)) return stop();
+      if (dayAt(t, last) !== dayBefore) show();
       requestAnimationFrame(frame);
     };
 
-    const clearPulses = () => {
-      for (const i of pulses.keys()) dots[i]?.setAttribute("r", String(R));
-      pulses.clear();
-    };
-
-    const stop = (ended: boolean) => {
+    const stop = () => {
       playing = false;
+      clock.setAttribute("aria-live", "polite");
+      const ended = t >= endOf(last);
       play.textContent = ended ? "Replay" : "Resume";
       play.setAttribute("aria-pressed", "false");
       clearPulses();
-      if (ended) restAt(t);
-      dots.forEach((_, i) => paint(i));
-      show(ended);
+      if (ended) replayed = false;
+      show();
     };
 
     const start = () => {
-      if (t >= last + 1) {
+      if (t >= endOf(last)) {
         t = 0;
-        restAt(0);
+        restAt(t);
       }
       playing = true;
+      replayed = true;
+      clock.setAttribute("aria-live", "off"); // the date changes every day of the replay; announce it on pause, not each day
       play.textContent = "Pause";
       play.setAttribute("aria-pressed", "true");
-      show(false);
+      show();
       prev = performance.now();
       requestAnimationFrame(frame);
     };
 
-    play.addEventListener("click", () => (playing ? stop(false) : start()));
+    play.addEventListener("click", () => (playing ? stop() : start()));
     scrub.addEventListener("input", () => {
-      if (playing) stop(false);
-      const day = Number(scrub.value);
-      t = day + 1;
+      if (playing) stop();
+      replayed = false;
+      t = endOf(Number(scrub.value));
       clearPulses();
       restAt(t);
-      show(day === last);
-      if (day === last) play.textContent = "Replay";
+      play.textContent = t >= endOf(last) ? "Replay" : "Replay from here";
+      show();
     });
 
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const honor = () => {
-      if (reduce.matches && playing) stop(false);
+      if (reduce.matches && playing) stop();
       play.hidden = reduce.matches;
       still.hidden = !reduce.matches;
     };
     reduce.addEventListener("change", honor);
     honor();
     bar.hidden = false;
-    show(true);
+    show();
   }
 </script>
 
@@ -320,10 +327,14 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
 
   /* While the page shows anything but the latest day, the clock says so plainly. */
   .replaying .hb-mode {
-    color: var(--color-fg);
-    padding: 0 0.45rem;
-    border: 1px solid var(--color-fg);
-    border-radius: 0.6rem;
+    color: var(--color-bg);
+    background: var(--color-fg);
+    padding: 0 0.4rem;
+    font-weight: 600;
+  }
+
+  .hb-counts {
+    margin: 0 0 var(--space-2);
   }
 
   .hb-still {

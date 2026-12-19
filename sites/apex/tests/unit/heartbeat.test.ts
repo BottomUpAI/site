@@ -50,3 +50,29 @@ test("the raster has a tick for every review, inside its day", () => {
   expect(w.reduce((n, x) => n + x.reviews, 0)).toBe(ticks.length);
   expect(w.at(-1)!.to).toBe(L.days.at(-1));
 });
+
+import { beatTimes, dayAt, endOf, recordAt } from "../../src/lib/replay";
+
+test("choosing day d shows day d, and a replay's clock shows the day it is in", () => {
+  const last = 9;
+  for (let d = 0; d <= last; d++) expect(dayAt(endOf(d), last)).toBe(d);
+  expect(dayAt(0, last)).toBe(0);
+  expect(dayAt(3.4, last)).toBe(3);
+  expect(dayAt(endOf(last) + 5, last)).toBe(last);
+});
+
+test("a day's beats are spaced evenly through it, in stream order", () => {
+  expect(beatTimes([[0, 0, 0, -1], [0, 0, 1, 0], [2, 0, 3, 1]])).toEqual([0.25, 0.75, 2.5]);
+});
+
+test("the record at a moment holds only the beats before it", () => {
+  const beats: [number, number, number, number][] = [[0, 0, 0, -1], [0, 0, 1, 0], [1, 1, 0, -1], [2, 0, 3, 2]];
+  const when = beatTimes(beats);
+  const r1 = recordAt(beats, when, endOf(0), 2);
+  expect([...r1.born]).toEqual([1, 0]);
+  expect([...r1.state]).toEqual([0, -1]);
+  const r2 = recordAt(beats, when, endOf(2), 2);
+  expect([...r2.born]).toEqual([1, 1]);
+  expect([...r2.state]).toEqual([2, -1]);
+  expect(r2.next).toBe(4);
+});
