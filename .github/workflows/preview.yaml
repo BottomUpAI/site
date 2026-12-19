@@ -1,0 +1,206 @@
+name: Preview
+# A public preview of each pull request (Nathan's call, Dec 19), built from
+# fixtures only, at
+#   https://pr-<N>.preview.bottomuplabs.ai            the apex
+#   https://pr-<N>-blog.preview.bottomuplabs.ai       the blog
+#   https://pr-<N>-wiki.preview.bottomuplabs.ai       the wiki
+#   https://pr-<N>-notebooks.preview.bottomuplabs.ai  the notebooks site
+# Every preview answers noindex, and it is deleted when the pull request closes
+# (and expires after 30 days regardless). The bucket, distribution and role are
+# in BottomUpAI/terraform (preview.tf).
+#
+# Credentials: the preview role trusts only this repo's pull_request runs. Fork
+# and Dependabot pull requests get no OIDC token from GitHub, and are skipped
+# here as well. Nothing that installs or builds packages runs where the role is
+# assumed: the build job has no id-token permission, and the jobs that assume
+# the role check out nothing and run only the AWS and GitHub CLIs. (A branch
+# author could still edit this file to reach the role; it can touch only the
+# preview bucket's pr-* prefixes.)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+# A newer push replaces a preview still being built; nothing else is cancelled.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
+
+env:
+  PR: ${{ github.event.pull_request.number }}
+
+jobs:
+  build:
+    name: "Build the preview"
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      # Full history: a wiki page's last-revised date is read from its commits.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Fixtures only, as in the browser tests: never a new kind of real data
+      # (LAW, "Public PR previews"). The notebooks site's plain build uses its
+      # fixture notebooks.
+      - name: Build the apex from fixtures
+        run: npm run build:fixtures
+        working-directory: sites/apex
+      - name: Build the blog from its fixture posts
+        run: npm run build:fixtures
+        working-directory: sites/blog
+      - name: Build the wiki from its fixture pages
+        run: npm run build:fixtures
+        working-directory: sites/wiki
+      - name: Build the notebooks site from its fixture notebooks
+        run: npm run build
+        working-directory: sites/notebooks
+
+      - name: Gather the builds
+        run: |
+          mkdir preview
+          for site in apex blog wiki notebooks; do
+            cp -R "sites/$site/dist" "preview/$site"
+          done
+
+      - name: Upload the builds
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: preview/
+          retention-days: 1
+
+  deploy:
+    name: "Deploy the preview"
+    needs: [build]
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    env:
+      BUCKET: ${{ vars.PREVIEW_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.PREVIEW_DISTRIBUTION_ID }}
+    steps:
+      - name: Download the builds
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview
+          path: preview/
+
+      - name: Assume IAM Role
+        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        with:
+          role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE }}
+
+      # As deploy.sh does for the live sites: hashed assets cached for a year,
+      # everything else revalidated, text exports as UTF-8 text.
+      - name: Upload
+        run: |
+          for site in apex blog wiki notebooks; do
+            dest="s3://$BUCKET/pr-$PR/$site"
+            aws s3 sync "preview/$site" "$dest" --only-show-errors \
+              --exclude "*" --include "_astro/*" \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 sync "preview/$site" "$dest" --only-show-errors --delete \
+              --exclude "_astro/*" --exclude "*.txt" --exclude "*.md" \
+              --cache-control "public, max-age=0, must-revalidate"
+            aws s3 sync "preview/$site" "$dest" --only-show-errors --delete \
+              --exclude "*" --include "*.txt" --include "*.md" \
+              --content-type "text/plain; charset=utf-8" \
+              --cache-control "public, max-age=0, must-revalidate"
+          done
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/pr-$PR/*" --query Invalidation.Id --output text
+
+      - name: Check the apex preview answers
+        run: |
+          url="https://pr-$PR.preview.bottomuplabs.ai/"
+          for attempt in 1 2 3 4 5 6; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url" || true)
+            [[ $status == 200 ]] && { echo "ok $url"; exit 0; }
+            sleep 10
+          done
+          echo "::error::$url answered $status"
+          exit 1
+
+      - name: Comment the links
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body=$(cat <<EOF
+          <!-- preview -->
+          **Preview** of ${SHA:0:7}, built from fixtures (public, noindex, removed when this pull request closes):
+
+          - apex: https://pr-$PR.preview.bottomuplabs.ai/
+          - blog: https://pr-$PR-blog.preview.bottomuplabs.ai/
+          - wiki: https://pr-$PR-wiki.preview.bottomuplabs.ai/
+          - notebooks: https://pr-$PR-notebooks.preview.bottomuplabs.ai/
+          EOF
+          )
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- preview -->"))) | .id' | head -n 1)
+          if [[ -n $id ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null
+          fi
+
+  remove:
+    name: "Remove the preview"
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    env:
+      BUCKET: ${{ vars.PREVIEW_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.PREVIEW_DISTRIBUTION_ID }}
+    steps:
+      - name: Assume IAM Role
+        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        with:
+          role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE }}
+
+      - name: Delete
+        run: |
+          aws s3 rm "s3://$BUCKET/pr-$PR/" --recursive --only-show-errors
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/pr-$PR/*" --query Invalidation.Id --output text
+
+      - name: Say so on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- preview -->"))) | .id' | head -n 1)
+          [[ -n $id ]] || exit 0
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" \
+            -f body="<!-- preview -->
+          **Preview** removed: this pull request is closed." >/dev/null

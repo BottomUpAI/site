@@ -147,6 +147,17 @@ draft, or deleting it, takes that page down and leaves an empty front page. Test
 fixture pages in `tests/fixtures/pages/` (`npm run build:fixtures`), whose
 dates are stated in `tests/fixtures/revisions.json`.
 
+## Previews
+
+Every pull request from a branch of this repo gets a public preview, built
+from fixtures only (`.github/workflows/preview.yaml`): the apex at
+`https://pr-<N>.preview.bottomuplabs.ai/`, and the blog, wiki and notebooks
+site at `pr-<N>-blog.`, `pr-<N>-wiki.` and `pr-<N>-notebooks.preview.bottomuplabs.ai`.
+A comment on the pull request carries the links. Previews answer noindex, are
+deleted when the pull request closes and expire after 30 days. Fork and
+Dependabot pull requests get none. The bucket, distribution and role are in
+BottomUpAI/terraform (`preview.tf`).
+
 ## Publishing
 
 Posts and pages publish themselves. A launchd agent on Nathan's Mac runs
