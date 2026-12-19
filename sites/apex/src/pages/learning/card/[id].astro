@@ -55,8 +55,7 @@ const misses = reviews.filter((r) => r.grade === "again").length;
         <h2>Reviews</h2>
         <ReviewStrip reviews={reviews} through={L.feed.through ?? reviews.at(-1)?.day ?? ""} settledDays={L.feed.rules.settled_days} />
         <ul class="lw-key lw">
-          <li class="k-missed">again</li>
-          <li class="k-hard">hard</li>
+          <li class="k-missed">again, hard (a miss)</li>
           <li class="k-good">good, easy</li>
         </ul>
         <table class="lw-table lw">

@@ -3,8 +3,9 @@
    Grasp is one ramp in the cards' hue (the grid of days' --day-c family):
    learning pale, rebuilt middle, settled deep. A miss is the one warm color.
    Overdue is a neutral: nobody has seen whether it held.
-   Grades reuse the same two hues: again is the miss, and a pass (hard, good,
-   easy) is the cards' hue in three steps. Hue never carries meaning alone:
+   Grades reuse the same two hues: again and hard are the miss (Hard is a miss
+   in every era, weaver, Dec 19), and a pass (good, easy) is the cards' hue in
+   two steps. Hue never carries meaning alone:
    every chart has a table, every square a label. */
 :root {
   --g-missed: #d1532f;
@@ -13,7 +14,7 @@
   --g-settled: #0b6e55;
   --g-overdue: #b9b2a6;
   --g-waiting: transparent;
-  --g-hard: #8fcdb7;
+  --g-hard: var(--g-missed);
   --g-good: #2f9978;
   --g-easy: #0b6e55;
   --g-axis: var(--color-rule);
@@ -27,7 +28,7 @@
     --g-rebuilt: #2c8b6e;
     --g-settled: #49d1a5;
     --g-overdue: #5b564f;
-    --g-hard: #26624f;
+    --g-hard: var(--g-missed);
     --g-good: #35a986;
     --g-easy: #5fe0b6;
     --g-commit: #e76624;
