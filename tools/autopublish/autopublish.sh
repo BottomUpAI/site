@@ -30,13 +30,20 @@
 #                  here holds commits that are not posts, pages or day records. Exit 1.
 #
 # A macOS notification says the same for published, blocked and held files,
-# once per distinct message. It never rewrites or discards anything on main,
+# once per distinct message in an episode: from the first problem until a run
+# finds nothing held or blocked, or a publish, a message already said is not
+# said again, however problems take turns. A problem that lasts AUTOPUBLISH_PUSH_AFTER
+# seconds is passed once to AUTOPUBLISH_PUSH, if set. It never rewrites or discards anything on main,
 # here or on GitHub; the one thing it overwrites is its own branch, autopublish.
 #
 # Settings (environment):
 #   AUTOPUBLISH_QUIET_SECONDS  how long a file must be unchanged   (default 120)
 #   AUTOPUBLISH_LOG            (default ~/Library/Logs/site-autopublish.log)
 #   AUTOPUBLISH_NO_NOTIFY      set to silence the macOS notification
+#   AUTOPUBLISH_PUSH           a command run as `cmd TITLE MESSAGE` when a problem
+#                              outlasts the next setting (a phone push, say);
+#                              unset, nothing is pushed
+#   AUTOPUBLISH_PUSH_AFTER     seconds a problem lasts before it is pushed (default 10800)
 set -euo pipefail
 
 # The link checker that sits beside this script in the repo.
@@ -46,6 +53,7 @@ cd "$(git rev-parse --show-toplevel)"
 dryrun=false
 [[ ${1:-} == --dry-run ]] && dryrun=true
 QUIET="${AUTOPUBLISH_QUIET_SECONDS:-120}"
+PUSH_AFTER="${AUTOPUBLISH_PUSH_AFTER:-10800}"
 LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
 CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages)
@@ -60,12 +68,18 @@ record() {
   printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >>"$LOG"
 }
 
-# Logs and notifies, unless this exact message was the last one said.
+# Logs and notifies. A problem is said once an episode, and its first starts
+# the episode's clock; Published is said each time, and ends the episode.
 say() {
   local title=$1 message=$2
-  [[ $(cat "$STATE/said" 2>/dev/null) != "$title: $message" ]] || return 0
   $dryrun && return 0
-  printf '%s\n' "$title: $message" >"$STATE/said"
+  if [[ $title == Published ]]; then
+    resolved
+  else
+    [[ -s $STATE/since ]] || date +%s >"$STATE/since"
+    grep -qxF -- "$title: $message" "$STATE/said" 2>/dev/null && return 0
+    printf '%s\n' "$title: $message" >>"$STATE/said"
+  fi
   record "$title: $message"
   if [[ -z ${AUTOPUBLISH_NO_NOTIFY:-} ]] && command -v osascript >/dev/null; then
     # Both strings are passed as arguments, never spliced into the script.
@@ -78,9 +92,27 @@ skip() {
   exit 0
 }
 
+# Nothing held or blocked: the episode ends, and its messages may be said again.
+resolved() {
+  $dryrun || rm -f "$STATE/said" "$STATE/since" "$STATE/pushed"
+}
+
+# Passes a problem that has lasted PUSH_AFTER seconds to AUTOPUBLISH_PUSH, once
+# an episode.
+push_if_long() {
+  local since
+  [[ -n ${AUTOPUBLISH_PUSH:-} && ! -e $STATE/pushed ]] || return 0
+  $dryrun && return 0
+  since=$(cat "$STATE/since" 2>/dev/null) || return 0
+  (( $(date +%s) - since >= PUSH_AFTER )) || return 0
+  touch "$STATE/pushed"
+  "$AUTOPUBLISH_PUSH" "Not published for $(( PUSH_AFTER / 3600 )) hours" "$1" >/dev/null 2>&1 || true
+}
+
 blocked() {
   echo "blocked: $1"
   say "Not published" "$1"
+  push_if_long "$1"
   exit 1
 }
 
@@ -174,6 +206,7 @@ done < <( { git ls-files -z --modified --deleted --others --exclude-standard -- 
 
 if [[ ${#held[@]} -gt 0 ]]; then
   say "Not published yet" "$why"
+  push_if_long "$why"
 fi
 
 if [[ ${#ready[@]} -gt 0 ]]; then
@@ -205,6 +238,7 @@ ahead=$(git rev-list --count origin/main..HEAD)
 if [[ $ahead -eq 0 ]]; then
   [[ -z $published ]] || { echo "published: ${published#Publish: }"; exit 0; }
   [[ ${#held[@]} -eq 0 ]] || skip "held back: ${held[*]}"
+  resolved
   skip "clean"
 fi
 
