@@ -393,3 +393,52 @@ test("the deploy needs the static checks to pass, and the other two to pass or b
   assert.ok(text.includes("needs.static.result == 'success'"));
   for (const id of ["browser", "lighthouse"]) assert.ok(text.includes(`(needs.${id}.result == 'success' || needs.${id}.result == 'skipped')`), id);
 });
+
+// PR previews (preview.yaml): public, so fixtures only, and the preview role
+// never reachable from code the pull request installs or builds.
+const preview = readFileSync(new URL("../.github/workflows/preview.yaml", import.meta.url), "utf8");
+
+function previewJob(id) {
+  const lines = preview.split("\n");
+  const start = lines.findIndex((line) => line === `  ${id}:`);
+  assert.notEqual(start, -1, `no preview job ${id}`);
+  let end = start + 1;
+  while (end < lines.length && !/^  [a-z-]+:$/.test(lines[end])) end++;
+  return lines.slice(start, end).join("\n");
+}
+
+test("previews run only on pull_request, never pull_request_target", () => {
+  assert.match(preview, /^on:\n  pull_request:\n/m);
+  assert.ok(!preview.includes("pull_request_target"));
+  assert.match(preview, /^permissions:\n  contents: read\n/m);
+});
+
+test("the preview build has no credentials and builds from fixtures only", () => {
+  const text = previewJob("build");
+  assert.ok(!text.includes("id-token"), "the build job must not get an OIDC token");
+  assert.ok(!text.includes("assume-iam-role"));
+  assert.match(text, /persist-credentials: false/);
+  assert.ok(!/run: npm run build(:production)?\n\s+working-directory: sites\/(apex|blog|wiki)\b/.test(text), "a real-content build");
+  for (const site of ["apex", "blog", "wiki"]) {
+    assert.match(text, new RegExp(`run: npm run build:fixtures\\n\\s+working-directory: sites/${site}\\n`), site);
+  }
+  assert.ok(!text.includes("NOTEBOOKS_DIR"));
+});
+
+test("the jobs that assume the preview role check out and install nothing", () => {
+  for (const id of ["deploy", "remove"]) {
+    const text = previewJob(id);
+    assert.match(text, /role-to-assume: \$\{\{ vars\.PREVIEW_DEPLOY_ROLE \}\}/);
+    assert.ok(!text.includes("actions/checkout"), `${id} checks out code`);
+    assert.ok(!/\bnpm\b|\bnode\b|\bnpx\b/.test(text), `${id} runs package code`);
+  }
+});
+
+test("fork and Dependabot pull requests get no preview", () => {
+  for (const id of ["build", "remove"]) {
+    const text = previewJob(id);
+    assert.match(text, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/, id);
+    assert.match(text, /github\.event\.pull_request\.user\.login != 'dependabot\[bot\]'/, id);
+  }
+  assert.match(previewJob("deploy"), /needs: \[build\]/);
+});
