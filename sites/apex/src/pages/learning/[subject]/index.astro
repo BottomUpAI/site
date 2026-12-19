@@ -40,6 +40,7 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
   <ul class="lw-key lw">
     {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
   </ul>
+  {cards.some((c) => c.first) && <p class="lw"><a href={`/learning/heartbeat/#${subject.id}`}>{subject.title} on the heartbeat</a>: every review, card by card</p>}
 
   {
     rows.length > 0 && (

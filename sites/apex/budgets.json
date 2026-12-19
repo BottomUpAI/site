@@ -9,6 +9,15 @@
   },
   "overrides": [
     {
+      "name": "the learning window's heartbeat: a dot and a row of review ticks for every card, and the stream's beats (counted as script: they sit in a data block, about 13 bytes a beat) with the replay that reads them",
+      "match": "^learning/heartbeat/index\\.html$",
+      "budgets": {
+        "html": 220,
+        "js": 72,
+        "total": 460
+      }
+    },
+    {
       "name": "the front page, with the grid of days: a linked, labeled square for every day on record",
       "match": "^index\\.html$",
       "budgets": {

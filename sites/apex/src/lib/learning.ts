@@ -1,9 +1,15 @@
 // The learning window: one feed, emitted by the boot-camp tooling
-// (tools/learning_feed.py there), never written by hand. It says how each
-// notebook was made and arranged, which cards came from it, and every review
-// of those cards, with each card's state (missed, learning, rebuilt, settled)
-// worked out there. This file reads it and shapes it for the pages; it decides
-// nothing about Nathan's grasp itself.
+// (tools/learning_feed.py there), never written by hand. Since version 2 the
+// feed is a stream of happenings, in order: a notebook started, committed to,
+// finished or reset; a card added, reviewed, gone overdue. Beside it is a
+// catalog of what the events are about (subjects, notebooks, cards).
+//
+// Nothing in the feed is a state except the quality a happening leaves: each
+// review (and each overdue event) carries the card's state after it, decided
+// by the emitter's one rule. Everything the pages show as a state (a card's
+// state on any day, when it settled, the grasp series, the totals, a
+// notebook's status) is folded out of the stream here, by derive(), the same
+// fold as the emitter's derive(). The site never re-decides the rule.
 //
 // The feed is named by LEARNING_FEED. Without it the build uses the synthetic
 // fixture in tests/fixtures/learning/, so CI and the screenshots never see
@@ -11,7 +17,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const STATES = ["missed", "learning", "rebuilt", "settled", "overdue"] as const;
 export type State = (typeof STATES)[number];
 export const GRADES = ["again", "hard", "good", "easy"] as const;
@@ -22,52 +28,62 @@ export const STATE_LABELS: Record<State, string> = { missed: "Missed", learning:
 export const STACK: State[] = ["settled", "rebuilt", "learning", "missed", "overdue"];
 export const KIND_LABELS: Record<string, string> = { code: "Code", cell: "Cell", lean: "Lean", shader: "Shader", rust: "Rust", math: "Math" };
 
-export type Notebook = {
-  id: string;
-  subject: string;
-  title: string;
+/** A notebook as the catalog names it. */
+export type NotebookEntry = { id: string; subject: string; title: string; sections: string[]; exercises: { n: number; name: string }[]; href?: string };
+/** A notebook with what its events say about it. */
+export type Notebook = NotebookEntry & {
   status: "draft" | "in-progress" | "complete";
-  sections: string[];
-  exercises: { n: number; name: string }[];
   commits: Record<string, number>;
   started?: string;
   completed?: string;
   reset?: string;
-  href?: string;
 };
-export type Card = {
-  id: string;
-  subject: string;
-  kind: string;
-  front: string;
-  notebook?: string;
-  source?: string;
-  exercise?: string;
-  rung_of?: string;
-  suspended?: boolean;
-  first?: string;
-  settled?: string;
-  state?: State;
-  interval?: number;
-};
+/** A card as the catalog names it. */
+export type CardEntry = { id: string; subject: string; kind: string; front: string; notebook?: string; source?: string; exercise?: string; rung_of?: string; suspended?: boolean };
+/** A card with what its events say about it. */
+export type Card = CardEntry & { added?: string; first?: string; settled?: string; state?: State; interval?: number };
 export type Review = { card: string; day: string; grade: Grade; seconds: number; interval: number; misses: string[] };
 export type Subject = { id: string; title: string; notebooks: string[] };
 export type Grasp = Record<State, number[]>;
-export type Feed = {
-  version: 1;
+
+/** One happening. */
+export type Event =
+  | { day: string; event: "started" | "finished" | "reset"; notebook: string }
+  | { day: string; event: "commit"; notebook: string; count: number }
+  | { day: string; event: "added"; card: string }
+  | { day: string; event: "review"; card: string; grade: Grade; seconds: number; interval: number; misses: string[]; state: State }
+  | { day: string; event: "overdue"; card: string; state: "overdue" };
+
+/** The feed as emitted: the catalog and the stream. */
+export type Stream = {
+  version: 2;
   through: string | null;
   rules: { settled_days: number; rollover_hours: number };
-  totals: { cards_reviewed: number; settled: number; reviews: number; days_drilled: number; ever_missed: number; missed_then_settled: number; notebooks_complete: number };
+  kinds: string[];
+  subjects: Subject[];
+  notebooks: NotebookEntry[];
+  cards: CardEntry[];
+  events: Event[];
+};
+
+export type Totals = { cards_reviewed: number; settled: number; reviews: number; days_drilled: number; ever_missed: number; missed_then_settled: number; notebooks_complete: number };
+
+/** What the pages read: everything folded out of the stream. */
+export type Feed = {
+  through: string | null;
+  rules: Stream["rules"];
+  totals: Totals;
   kinds: string[];
   subjects: Subject[];
   notebooks: Notebook[];
   cards: Card[];
-  reviews: { columns: string[]; rows: [string, string, Grade, number, number, string[]][] };
+  reviews: { rows: [string, string, Grade, number, number, string[]][] };
   grasp: { days: string[]; states: State[]; subjects: Record<string, Grasp>; notebooks: Record<string, Grasp> };
 };
 
 /** The window's data, indexed for the pages. */
 export type Learning = {
+  stream: Stream;
   feed: Feed;
   days: string[];
   subjects: Subject[];
@@ -84,19 +100,138 @@ export function feedPath(): string {
   return resolve(named === undefined || named === "" ? "tests/fixtures/learning/feed.json" : named);
 }
 
-const FEED_KEYS = ["version", "through", "rules", "totals", "kinds", "subjects", "notebooks", "cards", "reviews", "grasp"];
+const FEED_KEYS = ["version", "through", "rules", "kinds", "subjects", "notebooks", "cards", "events"];
+const EVENT_KEYS: Record<Event["event"], string[]> = {
+  started: ["day", "event", "notebook"],
+  finished: ["day", "event", "notebook"],
+  reset: ["day", "event", "notebook"],
+  commit: ["day", "event", "notebook", "count"],
+  added: ["day", "event", "card"],
+  review: ["day", "event", "card", "grade", "seconds", "interval", "misses", "state"],
+  overdue: ["day", "event", "card", "state"],
+};
 
-export function parse(feed: unknown): Feed {
+/** The emitted feed, checked: an unknown key or an unknown kind of event is an error, and events are in day order. */
+export function parse(feed: unknown): Stream {
   if (typeof feed !== "object" || feed === null) throw new Error("learning feed: not an object");
   const keys = Object.keys(feed);
   const unknown = keys.filter((k) => !FEED_KEYS.includes(k));
   const missing = FEED_KEYS.filter((k) => !keys.includes(k));
   if (unknown.length || missing.length) throw new Error(`learning feed: unknown ${unknown.join(", ") || "-"}; missing ${missing.join(", ") || "-"}`);
-  const f = feed as Feed;
+  const f = feed as Stream;
   if (f.version !== VERSION) throw new Error(`learning feed: version ${String(f.version)}, expected ${VERSION}`);
-  const columns = ["card", "day", "grade", "seconds", "interval", "misses"];
-  if (f.reviews.columns.join() !== columns.join()) throw new Error("learning feed: review columns");
+  let last = "";
+  for (const e of f.events) {
+    const allowed = EVENT_KEYS[e.event];
+    if (!allowed) throw new Error(`learning feed: unknown event ${String(e.event)}`);
+    const extra = Object.keys(e).filter((k) => !allowed.includes(k));
+    if (extra.length) throw new Error(`learning feed: ${e.event} event with unknown ${extra.join(", ")}`);
+    if (e.day < last) throw new Error(`learning feed: events out of order at ${e.day}`);
+    last = e.day;
+  }
   return f;
+}
+
+/** Every day from a to b, both included. */
+export function dayRange(a: string, b: string): string[] {
+  const out: string[] = [];
+  for (let d = a; d <= b; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+const zeroGrasp = (n: number): Grasp => ({ missed: Array(n).fill(0), learning: Array(n).fill(0), rebuilt: Array(n).fill(0), settled: Array(n).fill(0), overdue: Array(n).fill(0) });
+
+/**
+ * Fold the stream into what the pages show. A card's state on a day is the
+ * state left by its latest review or overdue event on or before that day.
+ */
+export function derive(stream: Stream): Feed {
+  const cards = new Map<string, Card>(stream.cards.map((c) => [c.id, { ...c }]));
+  const notebooks = new Map<string, Notebook>(stream.notebooks.map((n) => [n.id, { ...n, status: "draft", commits: {} }]));
+  const marks = new Map<string, [string, State][]>();
+  const rows: Feed["reviews"]["rows"] = [];
+  const reviewDays = new Set<string>();
+  const missed = new Set<string>();
+  for (const e of stream.events) {
+    switch (e.event) {
+      case "added":
+        cards.get(e.card)!.added = e.day;
+        break;
+      case "review":
+      case "overdue": {
+        const c = cards.get(e.card)!;
+        c.state = e.state;
+        marks.set(e.card, [...(marks.get(e.card) ?? []), [e.day, e.state]]);
+        if (e.event === "review") {
+          rows.push([e.card, e.day, e.grade, e.seconds, e.interval, e.misses]);
+          reviewDays.add(e.day);
+          c.first ??= e.day;
+          c.interval = e.interval;
+          if (e.state === "settled") c.settled ??= e.day;
+          if (e.grade === "again") missed.add(e.card);
+        }
+        break;
+      }
+      case "commit":
+        notebooks.get(e.notebook)!.commits[e.day] = e.count;
+        break;
+      case "started": {
+        const nb = notebooks.get(e.notebook)!;
+        nb.started = e.day;
+        if (nb.status === "draft") nb.status = "in-progress";
+        break;
+      }
+      case "finished":
+        Object.assign(notebooks.get(e.notebook)!, { completed: e.day, status: "complete" });
+        break;
+      case "reset":
+        notebooks.get(e.notebook)!.reset = e.day;
+        break;
+    }
+  }
+
+  const first = [...reviewDays].sort()[0];
+  const days = first && stream.through ? dayRange(first, stream.through) : [];
+  const subjects: Record<string, Grasp> = {};
+  const byNotebook: Record<string, Grasp> = {};
+  for (const c of cards.values()) {
+    if (c.suspended) continue;
+    subjects[c.subject] ??= zeroGrasp(days.length);
+    if (c.notebook) byNotebook[c.notebook] ??= zeroGrasp(days.length);
+  }
+  for (const [id, seq] of marks) {
+    const c = cards.get(id)!;
+    if (c.suspended) continue;
+    const series = [subjects[c.subject]!, ...(c.notebook ? [byNotebook[c.notebook]!] : [])];
+    let at = 0;
+    let state: State | undefined;
+    days.forEach((day, i) => {
+      while (at < seq.length && seq[at]![0] <= day) state = seq[at++]![1];
+      if (state) for (const s of series) s[state][i]! += 1;
+    });
+  }
+
+  const live = [...cards.values()].filter((c) => c.state && !c.suspended);
+  const nbs = [...notebooks.values()];
+  return {
+    through: stream.through,
+    rules: stream.rules,
+    totals: {
+      cards_reviewed: live.length,
+      settled: live.filter((c) => c.state === "settled").length,
+      reviews: rows.length,
+      days_drilled: reviewDays.size,
+      ever_missed: live.filter((c) => missed.has(c.id)).length,
+      missed_then_settled: live.filter((c) => missed.has(c.id) && c.state === "settled").length,
+      notebooks_complete: nbs.filter((n) => n.status === "complete" && !n.reset).length,
+    },
+    kinds: stream.kinds,
+    subjects: stream.subjects,
+    notebooks: nbs,
+    cards: [...cards.values()],
+    reviews: { rows },
+    grasp: { days, states: [...STATES], subjects, notebooks: byNotebook },
+  };
 }
 
 let cached: Learning | undefined;
@@ -104,7 +239,8 @@ let cached: Learning | undefined;
 export function loadLearning(path = feedPath()): Learning | undefined {
   if (cached) return cached;
   if (!existsSync(path)) return undefined;
-  const feed = parse(JSON.parse(readFileSync(path, "utf8")));
+  const stream = parse(JSON.parse(readFileSync(path, "utf8")));
+  const feed = derive(stream);
   const reviewsOf = new Map<string, Review[]>();
   for (const [card, day, grade, seconds, interval, misses] of feed.reviews.rows) {
     const list = reviewsOf.get(card) ?? [];
@@ -112,14 +248,14 @@ export function loadLearning(path = feedPath()): Learning | undefined {
     reviewsOf.set(card, list);
   }
   const days = feed.grasp.days;
-  const zero = (): Grasp => ({ missed: days.map(() => 0), learning: days.map(() => 0), rebuilt: days.map(() => 0), settled: days.map(() => 0), overdue: days.map(() => 0) });
   const grasp = (subject?: string): Grasp => {
     const all = Object.entries(feed.grasp.subjects).filter(([id]) => subject === undefined || id === subject);
-    const out = zero();
+    const out = zeroGrasp(days.length);
     for (const [, g] of all) for (const s of STATES) g[s].forEach((n, i) => (out[s][i] = (out[s][i] ?? 0) + n));
     return out;
   };
   cached = {
+    stream,
     feed,
     days,
     subjects: feed.subjects,

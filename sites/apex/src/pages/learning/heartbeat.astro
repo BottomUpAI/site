@@ -1,0 +1,372 @@
+---
+// The heartbeat: every card a dot that pulses at each of its real reviews.
+//
+// Without script (and for readers who ask for reduced motion) the page is
+// still: each field shows every card in the state its latest event left, and
+// the raster under it shows every review as a tick. With script, a reader may
+// replay the stream: dots appear when their cards were added and pulse when
+// they were reviewed, and the clock says it is a replay and which day it is.
+// Nothing plays by itself, and nothing moves that is not an event in the feed.
+import Text from "@bottomuplabs/ui/Text.astro";
+import Base from "../../layouts/Base.astro";
+import Raster from "../../components/learning/Raster.astro";
+import { STATE_LABELS, STATES, type State, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
+import { fieldCounts, heartbeat } from "../../lib/heartbeat";
+import "../../styles/learning.css";
+
+const L = loadLearning();
+const H = L ? heartbeat(L) : undefined;
+const COLS = 32;
+const GAP = 20;
+const R = 5.5;
+let next = 0;
+const fields = (H?.fields ?? []).map((f) => {
+  const counts = fieldCounts(f.cards);
+  const said = (["settled", "rebuilt", "learning", "missed", "overdue", "waiting"] as const)
+    .filter((s) => counts[s] > 0)
+    .map((s) => `${fmt(counts[s])} ${s === "waiting" ? "waiting for a first review" : STATE_LABELS[s as State].toLowerCase()}`)
+    .join(", ");
+  const dots = f.cards.map((c, k) => ({ i: next++, x: (k % COLS) * GAP + GAP / 2, y: Math.floor(k / COLS) * GAP + GAP / 2, state: c.state ?? "waiting" }));
+  return { ...f, dots, height: Math.ceil(f.cards.length / COLS) * GAP, said };
+});
+const through = L?.feed.through ?? "";
+const data = H ? JSON.stringify({ days: H.days, beats: H.beats, states: STATES }) : "";
+const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
+---
+
+<Base title="Heartbeat · Learning · Bottom-Up Labs" description="[[WRITE: one line on the heartbeat]]" path="/learning/heartbeat/">
+  <nav class="lw-crumbs" aria-label="Breadcrumbs"><a href="/learning/">Learning</a> /</nav>
+  <h1>Heartbeat</h1>
+  <div class="prose"><p><Text value="[[WRITE: what the heartbeat shows, in your words]]" /></p></div>
+  {
+    L && H && H.days.length > 0 ? (
+      <>
+        <p class="lw rule">
+          Each dot is a card, in the color of its state. In a replay, a dot appears on the day its card was made and pulses at each review: warm for a miss,
+          green for a pass. The ticks under each field are the same reviews, one row per card. Only reviews in Anki's history move anything; a day's reviews are
+          spaced evenly in the order they happened, since the time of day is not published.
+        </p>
+        <ul class="lw-key lw">
+          {key.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+          <li class="k-waiting">waiting for a first review</li>
+        </ul>
+
+        <div class="hb-bar lw" id="hb-bar" hidden>
+          <button type="button" id="hb-play" aria-pressed="false">Replay</button>
+          <label class="hb-scrub">
+            <input type="range" id="hb-day" aria-label="Day" min="0" max={H.days.length - 1} value={H.days.length - 1} step="1" />
+          </label>
+          <p class="hb-clock" id="hb-clock" aria-live="polite">
+            <span class="hb-mode" id="hb-mode">Latest</span>
+            <time id="hb-date" datetime={through}>{shortDay(through, true)}</time>
+          </p>
+          <p class="hb-still" id="hb-still" hidden>Motion is off, as your system asks. Drag the day to step through the record.</p>
+        </div>
+
+        {fields.map((f) => (
+          <section class="hb-field" id={f.subject.id} aria-labelledby={`hb-${f.subject.id}`}>
+            <h2 id={`hb-${f.subject.id}`}>
+              <a href={subjectPath(f.subject.id)}>{f.subject.title}</a>
+            </h2>
+            <svg class="hb-dots" viewBox={`0 0 ${COLS * GAP} ${f.height}`} width={COLS * GAP} height={f.height} role="img" aria-label={`${f.subject.title}, ${fmt(f.cards.length)} cards on ${shortDay(through, true)}: ${f.said}`}>
+              {f.dots.map((d) => <circle class={`hb-dot g-${d.state}`} data-i={d.i} cx={d.x} cy={d.y} r={R} />)}
+            </svg>
+            <Raster L={L} cards={f.cards} label={`${f.subject.title}, every review`} />
+          </section>
+        ))}
+
+        {H.quiet.length > 0 && (
+          <p class="lw rule">
+            No reviews yet: {H.quiet.map((s, k) => <>{k > 0 && ", "}<a href={subjectPath(s.id)}>{s.title}</a></>)}.
+          </p>
+        )}
+        <script type="application/json" id="hb-data" set:html={data} />
+      </>
+    ) : (
+      <p class="lw">No reviews in this build's learning feed.</p>
+    )
+  }
+</Base>
+
+<script>
+  // The replay. Every change it makes comes from a beat in the page's data:
+  // [day index, dot index, what (0 added, 1-4 again/hard/good/easy, 5 overdue), state after].
+  const MS_PER_DAY = 700;
+  const PULSE_MS = 420;
+  const GRADES = ["", "again", "hard", "good", "easy"];
+
+  const source = document.getElementById("hb-data");
+  const bar = document.getElementById("hb-bar");
+  if (source && bar) {
+    const { days, beats, states } = JSON.parse(source.textContent ?? "{}") as { days: string[]; beats: [number, number, number, number][]; states: string[] };
+    const dots: SVGCircleElement[] = [];
+    document.querySelectorAll<SVGCircleElement>(".hb-dot").forEach((el) => (dots[Number(el.dataset["i"])] = el));
+    const play = document.getElementById("hb-play") as HTMLButtonElement;
+    const scrub = document.getElementById("hb-day") as HTMLInputElement;
+    const mode = document.getElementById("hb-mode")!;
+    const date = document.getElementById("hb-date") as HTMLTimeElement;
+    const still = document.getElementById("hb-still")!;
+    const last = days.length - 1;
+    const R = 5.5;
+
+    // When each beat falls: its day, plus its place among that day's beats.
+    const perDay = new Map<number, number>();
+    for (const b of beats) perDay.set(b[0], (perDay.get(b[0]) ?? 0) + 1);
+    const seen = new Map<number, number>();
+    const when = beats.map((b) => {
+      const k = seen.get(b[0]) ?? 0;
+      seen.set(b[0], k + 1);
+      return b[0] + (k + 0.5) / (perDay.get(b[0]) ?? 1);
+    });
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const label = (d: string) => {
+      const [y, m, day] = d.split("-").map(Number);
+      return `${MONTHS[(m ?? 1) - 1]} ${day}, ${y}`;
+    };
+
+    // A dot's look at rest: hidden until its card is added, then its state's color.
+    const born = new Uint8Array(dots.length);
+    const state = new Int8Array(dots.length).fill(-1);
+    const paint = (i: number) => {
+      const el = dots[i];
+      if (!el) return;
+      el.setAttribute("class", `hb-dot ${born[i] ? `g-${state[i]! >= 0 ? states[state[i]!] : "waiting"}` : "hb-unborn"}`);
+    };
+    const apply = (b: [number, number, number, number]) => {
+      born[b[1]] = 1;
+      if (b[3] >= 0) state[b[1]] = b[3];
+    };
+    // The record as it stood at the end of a day (or, mid-replay, at a moment).
+    let cursor = 0;
+    const restAt = (t: number) => {
+      born.fill(0);
+      state.fill(-1);
+      cursor = 0;
+      while (cursor < beats.length && when[cursor]! <= t) apply(beats[cursor++]!);
+      dots.forEach((_, i) => paint(i));
+    };
+
+    let t = last + 1; // at rest: the latest day, whole
+    let playing = false;
+    let prev = 0;
+    const pulses = new Map<number, { start: number; grade: string }>();
+
+    const show = (atLatest: boolean) => {
+      const day = Math.min(last, Math.max(0, Math.floor(t)));
+      scrub.value = String(day);
+      const d = days[day] ?? "";
+      date.dateTime = d;
+      date.textContent = label(d);
+      mode.textContent = atLatest ? "Latest" : playing ? "Replay" : "Replay, paused";
+      bar.classList.toggle("replaying", !atLatest);
+      scrub.setAttribute("aria-valuetext", `${label(d)}${atLatest ? ", the latest day" : ""}`);
+    };
+
+    const frame = (now: number) => {
+      if (!playing) return;
+      const dt = Math.min(100, now - prev);
+      prev = now;
+      t += dt / MS_PER_DAY;
+      while (cursor < beats.length && when[cursor]! <= t) {
+        const b = beats[cursor++]!;
+        apply(b);
+        paint(b[1]);
+        if (b[2] >= 1 && b[2] <= 4) pulses.set(b[1], { start: now, grade: GRADES[b[2]]! });
+      }
+      for (const [i, p] of pulses) {
+        const el = dots[i];
+        const k = (now - p.start) / PULSE_MS;
+        if (!el) continue;
+        if (k >= 1) {
+          pulses.delete(i);
+          el.setAttribute("r", String(R));
+          paint(i);
+          continue;
+        }
+        el.setAttribute("r", (R * (1 + 0.8 * Math.sin(Math.PI * k))).toFixed(2));
+        el.setAttribute("class", `hb-dot p-${p.grade}`);
+      }
+      const dayBefore = scrub.value;
+      if (t >= last + 1) {
+        t = last + 1;
+        stop(true);
+        return;
+      }
+      if (String(Math.floor(t)) !== dayBefore) show(false);
+      requestAnimationFrame(frame);
+    };
+
+    const clearPulses = () => {
+      for (const i of pulses.keys()) dots[i]?.setAttribute("r", String(R));
+      pulses.clear();
+    };
+
+    const stop = (ended: boolean) => {
+      playing = false;
+      play.textContent = ended ? "Replay" : "Resume";
+      play.setAttribute("aria-pressed", "false");
+      clearPulses();
+      if (ended) restAt(t);
+      dots.forEach((_, i) => paint(i));
+      show(ended);
+    };
+
+    const start = () => {
+      if (t >= last + 1) {
+        t = 0;
+        restAt(0);
+      }
+      playing = true;
+      play.textContent = "Pause";
+      play.setAttribute("aria-pressed", "true");
+      show(false);
+      prev = performance.now();
+      requestAnimationFrame(frame);
+    };
+
+    play.addEventListener("click", () => (playing ? stop(false) : start()));
+    scrub.addEventListener("input", () => {
+      if (playing) stop(false);
+      const day = Number(scrub.value);
+      t = day + 1;
+      clearPulses();
+      restAt(t);
+      show(day === last);
+      if (day === last) play.textContent = "Replay";
+    });
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const honor = () => {
+      if (reduce.matches && playing) stop(false);
+      play.hidden = reduce.matches;
+      still.hidden = !reduce.matches;
+    };
+    reduce.addEventListener("change", honor);
+    honor();
+    bar.hidden = false;
+    show(true);
+  }
+</script>
+
+<style>
+  .rule {
+    color: var(--color-muted);
+    max-width: var(--measure);
+  }
+
+  .hb-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-4) 0 var(--space-2);
+    padding: var(--space-2) 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .hb-bar[hidden],
+  .hb-bar [hidden] {
+    display: none;
+  }
+
+  .hb-bar button {
+    font: inherit;
+    min-width: 6.5rem;
+    min-height: 2rem;
+    padding: 0.2rem 0.9rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 1rem;
+    background: transparent;
+    color: var(--color-fg);
+    cursor: pointer;
+  }
+
+  .hb-bar button:focus-visible,
+  .hb-bar input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .hb-scrub {
+    flex: 1 1 12rem;
+    display: flex;
+  }
+
+  .hb-scrub input {
+    width: 100%;
+    accent-color: var(--g-good);
+  }
+
+  .hb-clock {
+    margin: 0;
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    min-width: 13rem;
+  }
+
+  .hb-clock time {
+    font-weight: 600;
+  }
+
+  .hb-mode {
+    color: var(--color-muted);
+  }
+
+  /* While the page shows anything but the latest day, the clock says so plainly. */
+  .replaying .hb-mode {
+    color: var(--color-fg);
+    padding: 0 0.45rem;
+    border: 1px solid var(--color-fg);
+    border-radius: 0.6rem;
+  }
+
+  .hb-still {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .hb-field h2 {
+    font-size: var(--step-1);
+    margin: var(--space-4) 0 var(--space-2);
+  }
+
+  .hb-field h2 a {
+    color: inherit;
+  }
+
+  .hb-dots {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 40rem;
+    margin-bottom: var(--space-2);
+    overflow: visible;
+  }
+
+  .hb-dot {
+    transition: opacity 0.3s;
+  }
+
+  .hb-unborn {
+    opacity: 0;
+  }
+
+  .hb-dot.g-waiting {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hb-dot {
+      transition: none;
+    }
+  }
+</style>

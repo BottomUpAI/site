@@ -45,6 +45,16 @@
 .g-good { fill: var(--g-good); background: var(--g-good); }
 .g-easy { fill: var(--g-easy); background: var(--g-easy); }
 
+/* The heartbeat: a review is a tick (still) or a pulse (replayed), in its grade's color. */
+.t-again { stroke: var(--g-missed); }
+.t-hard { stroke: var(--g-hard); }
+.t-good { stroke: var(--g-good); }
+.t-easy { stroke: var(--g-easy); }
+.hb-dot.p-again { fill: var(--g-missed); }
+.hb-dot.p-hard { fill: var(--g-hard); }
+.hb-dot.p-good { fill: var(--g-good); }
+.hb-dot.p-easy { fill: var(--g-easy); }
+
 /* Figures, labels and tables are in the interface's typeface. */
 .lw {
   font-family: var(--font-ui);
@@ -116,6 +126,7 @@
 .lw-key .k-hard { --swatch: var(--g-hard); }
 .lw-key .k-good { --swatch: var(--g-good); }
 .lw-key .k-commit { --swatch: var(--g-commit); }
+.lw-key .k-waiting::before { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--color-muted); }
 
 .lw-table {
   border-collapse: collapse;

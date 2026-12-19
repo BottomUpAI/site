@@ -5,6 +5,7 @@ import Text from "@bottomuplabs/ui/Text.astro";
 import Base from "../../layouts/Base.astro";
 import GraspChart from "../../components/learning/GraspChart.astro";
 import StateBar from "../../components/learning/StateBar.astro";
+import Raster from "../../components/learning/Raster.astro";
 import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
 import "../../styles/learning.css";
 
@@ -38,6 +39,11 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
           Settled: passed a review that came {L.feed.rules.settled_days} or more days after the one before, with no miss since. Rebuilt: passed after a miss.
           Overdue: more than {L.feed.rules.settled_days} days past its review. From Anki's review history through {shortDay(L.feed.through ?? "", true)}.
         </p>
+
+        <a class="hb-door lw" href="/learning/heartbeat/">
+          <Raster L={L} cards={L.cardsOf((c) => !c.suspended && c.first !== undefined).sort((a, b) => (a.first ?? "").localeCompare(b.first ?? ""))} label="Every card" small />
+          <span><b>Heartbeat</b> Every review, card by card, and a replay of the record</span>
+        </a>
 
         <h2>Subjects</h2>
         <table class="lw-table lw subjects">
@@ -77,6 +83,28 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
 
   .subjects td {
     vertical-align: middle;
+  }
+
+  .hb-door {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: fit-content;
+    margin: var(--space-3) 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .hb-door span {
+    display: flex;
+    flex-direction: column;
+    color: var(--color-muted);
+  }
+
+  .hb-door b {
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: underline;
   }
 
   .barcell {
