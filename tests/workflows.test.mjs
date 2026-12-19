@@ -435,7 +435,7 @@ test("the jobs that assume the preview role check out and install nothing", () =
 });
 
 test("fork and Dependabot pull requests get no preview", () => {
-  for (const id of ["build", "remove"]) {
+  for (const id of ["build", "deploy", "remove"]) {
     const text = previewJob(id);
     assert.match(text, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/, id);
     assert.match(text, /github\.event\.pull_request\.user\.login != 'dependabot\[bot\]'/, id);

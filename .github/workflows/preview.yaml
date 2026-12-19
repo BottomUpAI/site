@@ -11,9 +11,11 @@ name: Preview
 #
 # Credentials: the preview role trusts only this repo's pull_request runs. Fork
 # and Dependabot pull requests get no OIDC token from GitHub, and are skipped
-# here as well. Nothing that installs or builds packages can reach the role:
-# the build job has no id-token permission, and the jobs that assume the role
-# check out nothing and run only the AWS and GitHub CLIs.
+# here as well. Nothing that installs or builds packages runs where the role is
+# assumed: the build job has no id-token permission, and the jobs that assume
+# the role check out nothing and run only the AWS and GitHub CLIs. (A branch
+# author could still edit this file to reach the role; it can touch only the
+# preview bucket's pr-* prefixes.)
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -21,10 +23,10 @@ on:
 permissions:
   contents: read
 
-# A newer push replaces a preview still being built; a cleanup is never cancelled.
+# A newer push replaces a preview still being built; nothing else is cancelled.
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
-  cancel-in-progress: ${{ github.event.action != 'closed' }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
 
 env:
   PR: ${{ github.event.pull_request.number }}
@@ -87,6 +89,11 @@ jobs:
   deploy:
     name: "Deploy the preview"
     needs: [build]
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
