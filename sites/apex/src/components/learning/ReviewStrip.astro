@@ -1,0 +1,62 @@
+---
+// One card's reviews on a day axis: each review a square in its grade's color,
+// raised by the interval Anki set after it (log scale), so a card climbing
+// toward settled reads as a rising line of squares, and a miss drops to the floor.
+import { type Review, shortDay, daysBetween, fmt } from "../../lib/learning";
+import "../../styles/learning.css";
+
+interface Props {
+  reviews: Review[];
+  through: string;
+  settledDays: number;
+}
+
+const { reviews, through, settledDays } = Astro.props;
+const first = reviews[0]?.day ?? through;
+const span = Math.max(1, daysBetween(first, through));
+const W = 640;
+const H = 150;
+const pad = { l: 34, r: 12, t: 10, b: 22 };
+const S = 9;
+const maxIvl = Math.max(settledDays * 2, ...reviews.map((r) => r.interval));
+const lg = (v: number) => Math.log2(1 + v);
+const x = (day: string) => pad.l + (daysBetween(first, day) / span) * (W - pad.l - pad.r - S);
+const y = (ivl: number) => H - pad.b - S - (lg(ivl) / lg(maxIvl)) * (H - pad.t - pad.b - S);
+// Same-day reviews sit side by side.
+const seen = new Map<string, number>();
+const marks = reviews.map((r) => {
+  const k = seen.get(r.day) ?? 0;
+  seen.set(r.day, k + 1);
+  return { r, cx: x(r.day) + k * (S + 1), cy: y(r.interval) };
+});
+const ivlTicks = [0, settledDays, maxIvl];
+---
+
+<figure class="lw strip">
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${reviews.length} reviews from ${shortDay(first)} to ${shortDay(through)}`}>
+    {ivlTicks.map((t) => <line class="lw-axis" x1={pad.l} x2={W - pad.r} y1={y(t) + S / 2} y2={y(t) + S / 2} stroke-dasharray={t === settledDays ? "3 3" : undefined} />)}
+    {ivlTicks.map((t) => <text x={pad.l - 6} y={y(t) + S / 2 + 4} text-anchor="end">{`${fmt(t)}d`}</text>)}
+    {marks.map(({ r, cx, cy }) => (
+      <rect class={`g-${r.grade}`} x={cx.toFixed(1)} y={cy.toFixed(1)} width={S} height={S}>
+        <title>{`${shortDay(r.day)}: ${r.grade}${r.seconds > 0 ? `, ${r.seconds}s` : ""}, next in ${r.interval}d${r.misses.length ? ` (${r.misses.join(", ")})` : ""}`}</title>
+      </rect>
+    ))}
+    <text x={pad.l} y={H - 6}>{shortDay(first)}</text>
+    <text x={W - pad.r} y={H - 6} text-anchor="end">{shortDay(through)}</text>
+  </svg>
+  <figcaption class="lw-key">
+    <span>Height: days until the next review. Dashed: {settledDays} days.</span>
+  </figcaption>
+</figure>
+
+<style>
+  .strip {
+    margin: 0 0 var(--space-3);
+  }
+
+  .strip svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

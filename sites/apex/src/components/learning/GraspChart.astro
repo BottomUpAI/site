@@ -1,0 +1,98 @@
+---
+// Grasp over time: how many cards were in each state at each day's end,
+// stacked from settled at the ground up. Inline SVG made here; no script.
+// The large form has a day axis, a scale and a table behind it; the small
+// form is a sparkline for a row.
+import { type Grasp, STACK, STATE_LABELS, shortDay, fmt } from "../../lib/learning";
+import "../../styles/learning.css";
+
+interface Props {
+  grasp: Grasp;
+  days: string[];
+  label: string;
+  small?: boolean;
+}
+
+const { grasp, days, label, small = false } = Astro.props;
+const W = small ? 160 : 640;
+const H = small ? 36 : 200;
+const pad = small ? { l: 0, r: 0, t: 2, b: 0 } : { l: 34, r: 8, t: 8, b: 22 };
+const n = days.length;
+const totals = days.map((_, i) => STACK.reduce((sum, s) => sum + (grasp[s][i] ?? 0), 0));
+const max = Math.max(1, ...totals);
+const x = (i: number) => pad.l + (n < 2 ? 0 : (i / (n - 1)) * (W - pad.l - pad.r));
+const y = (v: number) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+
+// Each band's polygon: its top edge left to right, then the band below's top edge back.
+const below = days.map(() => 0);
+const bands = STACK.map((state) => {
+  const lower = [...below];
+  const upper = lower.map((v, i) => v + (grasp[state][i] ?? 0));
+  upper.forEach((v, i) => (below[i] = v));
+  const top = upper.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  const bottom = lower.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).reverse();
+  return { state, points: [...top, ...bottom].join(" "), last: grasp[state][n - 1] ?? 0 };
+}).filter((b) => grasp[b.state].some((v) => v > 0));
+
+const last = n - 1;
+const ticks = small ? [] : [0, Math.round(max / 2), max];
+const dayTicks = small || n === 0 ? [] : [0, Math.floor(last / 2), last];
+const summary = bands.map((b) => `${fmt(b.last)} ${STATE_LABELS[b.state].toLowerCase()}`).join(", ");
+---
+
+<figure class:list={["lw", "grasp", { small }]}>
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${label}: ${summary}${n ? ` on ${shortDay(days[last] ?? "", true)}` : ""}`}>
+    {ticks.map((t) => <line class="lw-axis" x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} />)}
+    {ticks.map((t) => <text x={pad.l - 6} y={y(t) + 4} text-anchor="end">{fmt(t)}</text>)}
+    {bands.map((b) => (
+      <polygon class={`g-${b.state}`} points={b.points}>
+        <title>{`${STATE_LABELS[b.state]}: ${fmt(b.last)} cards on the last day`}</title>
+      </polygon>
+    ))}
+    {dayTicks.map((i) => <text x={x(i)} y={H - 6} text-anchor={i === 0 ? "start" : i === last ? "end" : "middle"}>{shortDay(days[i] ?? "")}</text>)}
+  </svg>
+  {
+    !small && (
+      <details class="lw-behind">
+        <summary>Table</summary>
+        <table class="lw-table">
+          <thead>
+            <tr>
+              <th>Day</th>
+              {STACK.map((s) => <th class="num">{STATE_LABELS[s]}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((d, i) => (
+              <tr>
+                <td>{shortDay(d)}</td>
+                {STACK.map((s) => <td class="num">{grasp[s][i] ?? 0}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    )
+  }
+</figure>
+
+<style>
+  .grasp {
+    margin: 0 0 var(--space-3);
+  }
+
+  .grasp svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+  }
+
+  .grasp.small {
+    margin: 0;
+  }
+
+  .grasp.small svg {
+    width: 10rem;
+  }
+</style>

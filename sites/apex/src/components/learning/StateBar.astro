@@ -1,0 +1,52 @@
+---
+// A set of cards as one bar: a segment per state, as wide as its count, in the
+// order the grasp chart stacks them. Cards not yet reviewed are an outline.
+// Bars on one page share a scale, so their lengths compare.
+import { type Card, STACK, STATE_LABELS, stateCounts } from "../../lib/learning";
+import "../../styles/learning.css";
+
+interface Props {
+  cards: Card[];
+  /** The card count the full width stands for; defaults to this bar's own. */
+  scale?: number;
+}
+
+const { cards, scale } = Astro.props;
+const counts = stateCounts(cards);
+const order = [...STACK, "waiting"] as const;
+const total = order.reduce((n, s) => n + counts[s], 0);
+const unit = 100 / Math.max(1, scale ?? total);
+let at = 0;
+const segments = order
+  .filter((s) => counts[s] > 0)
+  .map((s) => {
+    const seg = { s, x: at, w: Math.max(0.4, counts[s] * unit - 0.3) };
+    at += counts[s] * unit;
+    return seg;
+  });
+const label =
+  order
+    .filter((s) => counts[s] > 0)
+    .map((s) => `${counts[s]} ${s === "waiting" ? "not yet reviewed" : STATE_LABELS[s].toLowerCase()}`)
+    .join(", ") || "no cards";
+---
+
+<svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label={label}>
+  <title>{label}</title>
+  {segments.map(({ s, x, w }) => <rect class={`g-${s}`} x={x.toFixed(2)} y={s === "waiting" ? 0.5 : 0} width={w.toFixed(2)} height={s === "waiting" ? 9 : 10} />)}
+</svg>
+
+<style>
+  .bar {
+    display: block;
+    width: 100%;
+    height: 0.75rem;
+  }
+
+  .bar :global(.g-waiting) {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 0.3;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

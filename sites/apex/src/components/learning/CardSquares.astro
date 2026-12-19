@@ -1,0 +1,69 @@
+---
+// Cards as squares in their state's color, each a door to its card page.
+// The same square as the grid of days, at the same 24px the link checks ask for,
+// and the same label: under the pointer or the focus, at the foot of the window.
+import { type Card, STATE_LABELS, KIND_LABELS, cardPath } from "../../lib/learning";
+import "../../styles/learning.css";
+
+interface Props {
+  cards: Card[];
+}
+
+const { cards } = Astro.props;
+const words = (text: string) => (text.length > 70 ? `${text.slice(0, 69).trimEnd()}…` : text).replace(/\s+/g, " ");
+const name = (c: Card) => `${KIND_LABELS[c.kind] ?? c.kind} card, ${c.state ? STATE_LABELS[c.state].toLowerCase() : "not yet reviewed"}${c.suspended ? ", suspended" : ""}: ${words(c.front)}`;
+---
+
+<ul class="squares">
+  {
+    cards.map((c) => (
+      <li>
+        <a class:list={["sq", `g-${c.state ?? "waiting"}`, { suspended: c.suspended }]} href={cardPath(c.id)} aria-label={name(c)} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .squares {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sq {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .sq:hover {
+    outline: 1px solid var(--color-fg);
+  }
+
+  .sq:is(:hover, :focus-visible)::after {
+    content: attr(aria-label);
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(40rem, calc(100vw - 2 * var(--space-3)));
+    padding: var(--space-1) var(--space-2);
+    border-radius: 2px;
+    background: var(--color-fg);
+    color: var(--color-bg);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  .sq.suspended {
+    opacity: 0.35;
+  }
+</style>

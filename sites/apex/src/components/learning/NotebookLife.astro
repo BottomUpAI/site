@@ -1,0 +1,108 @@
+---
+// A notebook's life on one day axis: above, the days it was committed (made
+// and arranged), with started and finished marked; below, its cards' grasp,
+// stacked as on every other page. Made, finished, carded, settling: one line of time.
+import { type Grasp, type Notebook, STACK, STATE_LABELS, addDays, daysBetween, shortDay } from "../../lib/learning";
+import "../../styles/learning.css";
+
+interface Props {
+  notebook: Notebook;
+  grasp?: Grasp | undefined;
+  days: string[];
+  through: string;
+}
+
+const { notebook, grasp, days, through } = Astro.props;
+const commitDays = Object.keys(notebook.commits);
+const starts = [notebook.started, commitDays[0], grasp ? days.find((_, i) => STACK.some((s) => (grasp[s][i] ?? 0) > 0)) : undefined].filter(
+  (d): d is string => d !== undefined,
+);
+const first = starts.sort()[0] ?? through;
+const span = Math.max(1, daysBetween(first, through));
+const W = 640;
+const pad = { l: 8, r: 8 };
+const LANE1 = 46;
+const LANE2 = 90;
+const H = LANE1 + LANE2 + 28;
+const dx = (W - pad.l - pad.r) / (span + 1);
+const x = (day: string) => pad.l + daysBetween(first, day) * dx;
+const maxCommits = Math.max(1, ...Object.values(notebook.commits));
+
+// The cards' grasp, on this axis.
+const gDays = grasp ? days.map((d, i) => ({ d, i })).filter(({ d }) => d >= first && d <= through) : [];
+const totals = gDays.map(({ i }) => STACK.reduce((n, s) => n + (grasp?.[s][i] ?? 0), 0));
+const maxCards = Math.max(1, ...totals);
+const gy = (v: number) => LANE1 + LANE2 - (v / maxCards) * (LANE2 - 14);
+const below = gDays.map(() => 0);
+const bands = grasp
+  ? STACK.map((state) => {
+      const lower = [...below];
+      const upper = lower.map((v, k) => v + (grasp[state][gDays[k]?.i ?? 0] ?? 0));
+      upper.forEach((v, k) => (below[k] = v));
+      const pts = (vals: number[]) => vals.map((v, k) => `${(x(gDays[k]?.d ?? first) + dx / 2).toFixed(1)},${gy(v).toFixed(1)}`);
+      return { state, points: [...pts(upper), ...pts(lower).reverse()].join(" ") };
+    }).filter((b) => grasp[b.state].some((v) => v > 0))
+  : [];
+const flags = [
+  notebook.started && { day: notebook.started, label: "started" },
+  notebook.completed && { day: notebook.completed, label: "finished" },
+  notebook.reset && { day: notebook.reset, label: "blanked for a second pass" },
+].filter((f): f is { day: string; label: string } => Boolean(f) && (f as { day: string }).day >= first);
+const mid = addDays(first, Math.floor(span / 2));
+---
+
+<figure class="lw life">
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${notebook.title}: committed on ${commitDays.length} days${notebook.started ? `, started ${shortDay(notebook.started)}` : ""}${notebook.completed ? `, finished ${shortDay(notebook.completed)}` : ""}`}>
+    <line class="lw-axis" x1={pad.l} x2={W - pad.r} y1={LANE1} y2={LANE1} />
+    {commitDays.map((d) => {
+      const h = 6 + ((notebook.commits[d] ?? 1) / maxCommits) * (LANE1 - 22);
+      return (
+        <rect class="commit" x={x(d).toFixed(1)} y={(LANE1 - h).toFixed(1)} width={Math.max(2, dx - 1).toFixed(1)} height={h.toFixed(1)}>
+          <title>{`${shortDay(d)}: ${notebook.commits[d]} commit${notebook.commits[d] === 1 ? "" : "s"}`}</title>
+        </rect>
+      );
+    })}
+    {flags.map((f, k) => (
+      <g>
+        <line class="flag" x1={x(f.day) + dx / 2} x2={x(f.day) + dx / 2} y1={4 + k * 12} y2={LANE1 + LANE2} />
+        <text x={x(f.day) + dx / 2 + 3} y={12 + k * 12}>{f.label}</text>
+      </g>
+    ))}
+    {bands.map((b) => (
+      <polygon class={`g-${b.state}`} points={b.points}>
+        <title>{STATE_LABELS[b.state]}</title>
+      </polygon>
+    ))}
+    <line class="lw-axis" x1={pad.l} x2={W - pad.r} y1={LANE1 + LANE2} y2={LANE1 + LANE2} />
+    <text x={pad.l} y={H - 8}>{shortDay(first)}</text>
+    <text x={x(mid)} y={H - 8} text-anchor="middle">{shortDay(mid)}</text>
+    <text x={W - pad.r} y={H - 8} text-anchor="end">{shortDay(through)}</text>
+  </svg>
+  <figcaption>
+    <ul class="lw-key">
+      <li class="k-commit">commits</li>
+      {STACK.filter((s) => grasp?.[s].some((v) => v > 0)).map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+    </ul>
+  </figcaption>
+</figure>
+
+<style>
+  .life {
+    margin: 0 0 var(--space-3);
+  }
+
+  .life svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .commit {
+    fill: var(--g-commit);
+  }
+
+  .flag {
+    stroke: var(--color-muted);
+    stroke-dasharray: 2 3;
+  }
+</style>

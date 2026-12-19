@@ -1,0 +1,108 @@
+---
+// A subject: its grasp, large; its notebooks in order, each a door; and the
+// cards that came before the rule that every card has a notebook, by source.
+import Text from "@bottomuplabs/ui/Text.astro";
+import Base from "../../../layouts/Base.astro";
+import GraspChart from "../../../components/learning/GraspChart.astro";
+import StateBar from "../../../components/learning/StateBar.astro";
+import CardSquares from "../../../components/learning/CardSquares.astro";
+import { STACK, STATE_LABELS, type Subject, loadLearning, notebookPath, shortDay } from "../../../lib/learning";
+import "../../../styles/learning.css";
+import { clip } from "../../../lib/learning";
+
+export function getStaticPaths() {
+  const L = loadLearning();
+  return (L?.subjects ?? []).map((subject) => ({ params: { subject: subject.id }, props: { subject } }));
+}
+
+interface Props {
+  subject: Subject;
+}
+
+const { subject } = Astro.props;
+const L = loadLearning()!;
+const cards = L.cardsOf((c) => c.subject === subject.id);
+const notebooks = subject.notebooks.map((id) => L.notebook.get(id)).filter((n) => n !== undefined);
+const rows = notebooks.map((nb) => ({ nb, cards: cards.filter((c) => c.notebook === nb.id) }));
+const scale = Math.max(1, ...rows.map((r) => r.cards.length));
+const sources = [...new Set(cards.filter((c) => !c.notebook).map((c) => c.source ?? "Other"))].sort();
+const anyExercises = notebooks.some((nb) => nb.exercises.length > 0);
+const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].filter(Boolean).join(" – ");
+---
+
+<Base title={clip(`${subject.title} · Learning · Bottom-Up Labs`)} description={`[[WRITE: one line on ${subject.title}]]`} path={`/learning/${subject.id}/`}>
+  <nav class="lw-crumbs" aria-label="Breadcrumbs"><a href="/learning/">Learning</a> /</nav>
+  <h1>{subject.title}</h1>
+  <div class="prose"><p><Text value={`[[WRITE: what ${subject.title} is for you]]`} /></p></div>
+
+  <p class="lw-eyebrow">{subject.title} cards, by state at each day's end</p>
+  <GraspChart grasp={L.grasp(subject.id)} days={L.days} label={`${subject.title} cards`} />
+  <ul class="lw-key lw">
+    {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+  </ul>
+
+  {
+    rows.length > 0 && (
+      <>
+        <h2>Notebooks</h2>
+        <table class="lw-table lw">
+          <thead>
+            <tr>
+              <th>Notebook</th>
+              <th>Worked</th>
+              <th class="num">Sections</th>
+              {anyExercises && <th class="num">Exercises</th>}
+              <th>Cards</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ nb, cards: mine }) => (
+              <tr>
+                <td>
+                  <a href={notebookPath(nb.id)}>{nb.title}</a>
+                  {nb.status !== "complete" && <span class="status"> · {nb.status === "draft" ? "draft" : "in progress"}</span>}
+                  {nb.reset && <span class="status"> · second pass</span>}
+                </td>
+                <td class="when">{dates(nb.started, nb.completed)}</td>
+                <td class="num">{nb.sections.length}</td>
+                {anyExercises && <td class="num">{nb.exercises.length || ""}</td>}
+                <td class="barcell">{mine.length > 0 && <StateBar cards={mine} scale={scale} />}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )
+  }
+
+  {
+    sources.length > 0 && (
+      <>
+        <h2>Cards from before notebooks</h2>
+        {sources.map((src) => (
+          <section class="source">
+            <h3 class="lw-eyebrow">{src}</h3>
+            <CardSquares cards={cards.filter((c) => !c.notebook && (c.source ?? "Other") === src)} />
+          </section>
+        ))}
+      </>
+    )
+  }
+</Base>
+
+<style>
+  .status,
+  .when {
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .barcell {
+    width: 28%;
+    vertical-align: middle;
+  }
+
+  .source {
+    margin-bottom: var(--space-4);
+  }
+</style>
