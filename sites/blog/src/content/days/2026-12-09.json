@@ -78,11 +78,5 @@
   "rowing": {
     "km": 10,
     "minutes": 50
-  },
-  "posts": [
-    {
-      "title": "Where I'm Going",
-      "href": "https://blog.bottomuplabs.ai/2026/12/09/where-im-going/"
-    }
-  ]
+  }
 }
