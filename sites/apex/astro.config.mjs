@@ -18,16 +18,16 @@ const LEARNING_ROUTES = [
   ["/learning/[subject]", "[subject]/index.astro"],
   ["/learning/[subject]/[notebook]", "[subject]/[notebook].astro"],
 ];
-config.integrations = [
-  {
-    name: "learning-window",
-    hooks: {
-      "astro:config:setup": ({ injectRoute }) => {
-        if (!hasFeed()) return;
-        for (const [pattern, file] of LEARNING_ROUTES) injectRoute({ pattern, entrypoint: `./src/learning/pages/${file}` });
-      },
+/** @type {import("astro").AstroIntegration} */
+const learningWindow = {
+  name: "learning-window",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (!hasFeed()) return;
+      for (const [pattern, file] of LEARNING_ROUTES) injectRoute({ pattern: String(pattern), entrypoint: `./src/learning/pages/${file}` });
     },
   },
-];
+};
+config.integrations = [learningWindow];
 
 export default defineConfig(config);
