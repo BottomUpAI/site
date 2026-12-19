@@ -11,6 +11,7 @@ const MOVED = {
   "/shaders/00-one-pixel-at-a-time/": "/shaders/01-one-pixel-at-a-time/",
   "/shaders/01-the-same-shaders-in-wgsl/": "/shaders/02-the-same-shaders-in-wgsl/",
 };
-const redirects = process.env["NOTEBOOKS_DIR"] ? MOVED : {};
+const config = siteConfig({ site: "https://notebooks.bottomuplabs.ai", markers: false });
+if (process.env["NOTEBOOKS_DIR"]) config.redirects = MOVED;
 
-export default defineConfig({ ...siteConfig({ site: "https://notebooks.bottomuplabs.ai", markers: false }), redirects });
+export default defineConfig(config);
