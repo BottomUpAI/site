@@ -442,3 +442,11 @@ test("fork and Dependabot pull requests get no preview", () => {
   }
   assert.match(previewJob("deploy"), /needs: \[build\]/);
 });
+
+test("a cleanup deletes only a pull request that is still closed", () => {
+  const text = previewJob("remove");
+  assert.match(text, /state=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/pulls\/\$PR" --jq \.state\)\n/);
+  for (const name of ["Assume IAM Role", "Delete", "Say so on the pull request"]) {
+    assert.match(text, new RegExp(`name: ${name}\\n\\s+if: \\$\\{\\{ steps\\.state\\.outputs\\.state == 'closed' \\}\\}`), name);
+  }
+});

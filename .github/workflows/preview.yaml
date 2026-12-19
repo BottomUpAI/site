@@ -183,18 +183,31 @@ jobs:
       BUCKET: ${{ vars.PREVIEW_BUCKET }}
       DISTRIBUTION_ID: ${{ vars.PREVIEW_DISTRIBUTION_ID }}
     steps:
+      # GitHub can start a close's run after the reopen's (seen on #82, Dec 19):
+      # delete only if the pull request is still closed now.
+      - name: Is it still closed?
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
+          echo "state=$state" >>"$GITHUB_OUTPUT"
+
       - name: Assume IAM Role
+        if: ${{ steps.state.outputs.state == 'closed' }}
         uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
         with:
           role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE }}
 
       - name: Delete
+        if: ${{ steps.state.outputs.state == 'closed' }}
         run: |
           aws s3 rm "s3://$BUCKET/pr-$PR/" --recursive --only-show-errors
           aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
             --paths "/pr-$PR/*" --query Invalidation.Id --output text
 
       - name: Say so on the pull request
+        if: ${{ steps.state.outputs.state == 'closed' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
