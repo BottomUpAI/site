@@ -151,6 +151,14 @@ test("only posts and pages are committed: other changes in the checkout stay as 
   expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? notes.txt", `?? ${POSTS}/picture.png`, "M  README.md"].sort());
 });
 
+test("the apex site's home and about pages are never committed, placeholder or not: they go out only by hand", () => {
+  write("sites/apex/src/content/pages/home.md", post("[[WRITE: home]]"));
+  write("sites/apex/src/content/pages/about.md", post("Finished words."));
+  expect(run()).toEqual({ status: 0, out: "skip: clean" });
+  expect(calls()).toBe("");
+  expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? sites/apex/"]);
+});
+
 test("a fresh copy of the post template stays on this machine until its date is set; then it is committed, as a draft", () => {
   write(`${POSTS}/2026-01-02-new.md`, post("[[WRITE: the post]]", "date: YYYY-MM-DD\ndraft: true   # delete this line to publish\n"));
   expect(run()).toEqual({ status: 0, out: "skip: clean" });
