@@ -3,7 +3,7 @@
 // drawn and then listed. The deepest layer: a review has no page of its own.
 import Base from "../../../layouts/Base.astro";
 import ReviewStrip from "../../../components/learning/ReviewStrip.astro";
-import { type Card, KIND_LABELS, STATE_LABELS, cardPath, loadLearning, notebookPath, shortDay, subjectPath } from "../../../lib/learning";
+import { type Card, KIND_LABELS, STATE_LABELS, cardPath, isMiss, loadLearning, notebookPath, shortDay, subjectPath } from "../../../lib/learning";
 import "../../../styles/learning.css";
 
 export function getStaticPaths() {
@@ -25,7 +25,7 @@ const rungs = L.cardsOf((c) => c.rung_of === card.id);
 const kind = KIND_LABELS[card.kind] ?? card.kind;
 // The front is Markdown; its code fences are markup, not content.
 const front = card.front.split("\n").filter((line) => !/^```\w*$/.test(line.trim())).join("\n").trim();
-const misses = reviews.filter((r) => r.grade === "again").length;
+const misses = reviews.filter((r) => isMiss(r.grade)).length;
 ---
 
 <Base title={`${kind} card · Learning · Bottom-Up Labs`} description={`A ${kind.toLowerCase()} card and its reviews`} path={cardPath(card.id)}>

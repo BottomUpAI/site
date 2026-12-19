@@ -23,6 +23,9 @@ export type State = (typeof STATES)[number];
 export const GRADES = ["again", "hard", "good", "easy"] as const;
 export type Grade = (typeof GRADES)[number];
 
+/** Again and Hard are misses in every era (weaver, Dec 19), as in the learning record. */
+export const isMiss = (grade: Grade): boolean => grade === "again" || grade === "hard";
+
 export const STATE_LABELS: Record<State, string> = { missed: "Missed", learning: "Learning", rebuilt: "Rebuilt", settled: "Settled", overdue: "Overdue" };
 /** The order the states stack in a chart, from the ground up. */
 export const STACK: State[] = ["settled", "rebuilt", "learning", "missed", "overdue"];
@@ -168,7 +171,7 @@ export function derive(stream: Stream): Feed {
           c.first ??= e.day;
           c.interval = e.interval;
           if (e.state === "settled") c.settled ??= e.day;
-          if (e.grade === "again") missed.add(e.card);
+          if (isMiss(e.grade)) missed.add(e.card);
         }
         break;
       }

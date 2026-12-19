@@ -1,11 +1,11 @@
 ---
 // The still heartbeat: a row per card, a tick at each of its reviews, days
-// running left to right. A miss is the warm tick; a pass is green in its
-// grade's step. A card that struggled shows as a burst of ticks; a card that
+// running left to right. A miss (again or hard) is the warm tick; a pass is
+// green in its grade's step. A card that struggled shows as a burst of ticks; a card that
 // settled shows as ticks spreading apart. Inline SVG made here; no script.
 // The large form has a day axis and a table behind it; the small form is a
 // thumbnail for a door.
-import { type Card, type Learning, fmt, shortDay } from "../../lib/learning";
+import { type Card, type Learning, fmt, isMiss, shortDay } from "../../lib/learning";
 import { raster, weeks } from "../../lib/heartbeat";
 import "../../styles/learning.css";
 
@@ -45,7 +45,7 @@ const paths = grades.map((g) => ({
 const days = L.days;
 const last = days.length - 1;
 const dayTicks = small || last < 0 ? [] : [0, Math.floor(last / 2), last];
-const misses = ticks.filter((t) => t.grade === "again").length;
+const misses = ticks.filter((t) => isMiss(t.grade)).length;
 const summary = `${label}: ${fmt(ticks.length)} reviews of ${fmt(rows)} cards, ${fmt(misses)} of them misses, ${days.length ? `${shortDay(days[0]!, true)} to ${shortDay(days[last]!, true)}` : "no days"}`;
 const table = small ? [] : weeks(L, cards);
 ---

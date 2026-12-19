@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { loadLearning } from "../../src/lib/learning";
+import { GRADES, isMiss, loadLearning } from "../../src/lib/learning";
 import { ADDED, OVERDUE, heartbeat, raster, weeks } from "../../src/lib/heartbeat";
 
 const L = loadLearning("tests/fixtures/learning/feed.json")!;
@@ -49,6 +49,12 @@ test("the raster has a tick for every review, inside its day", () => {
   const w = weeks(L, cards);
   expect(w.reduce((n, x) => n + x.reviews, 0)).toBe(ticks.length);
   expect(w.at(-1)!.to).toBe(L.days.at(-1));
+  // Hard is a miss in every era (weaver, Dec 19), as Again is.
+  expect(w.reduce((n, x) => n + x.misses, 0)).toBe(ticks.filter((t) => isMiss(t.grade)).length);
+});
+
+test("again and hard are misses; good and easy are passes", () => {
+  expect(GRADES.filter(isMiss)).toEqual(["again", "hard"]);
 });
 
 import { beatTimes, dayAt, endOf, recordAt } from "../../src/lib/replay";

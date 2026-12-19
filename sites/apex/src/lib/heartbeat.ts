@@ -6,7 +6,7 @@
 // latest event left. A day's events are spaced evenly through that day in the
 // order they happened, because the feed carries days, not times of day.
 export type { Beat } from "./replay";
-import { GRADES, type Card, type Learning, STATES, type State, type Subject, daysBetween } from "./learning";
+import { GRADES, isMiss, type Card, type Learning, STATES, type State, type Subject, daysBetween } from "./learning";
 
 /** What happened, in the compact form the page's script reads. */
 export const ADDED = 0;
@@ -103,7 +103,7 @@ export function weeks(L: Learning, cards: Card[]): { from: string; to: string; r
       const b = out[w];
       if (!b) continue;
       b.reviews += 1;
-      if (r.grade === "again") b.misses += 1;
+      if (isMiss(r.grade)) b.misses += 1;
       b.cards.add(c.id);
     }
   }
