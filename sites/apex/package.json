@@ -9,7 +9,7 @@
     "test:unit": "vitest run",
     "build": "astro build",
     "build:fixtures": "DAYS_DIR=../blog/tests/fixtures/days LEARNING_FEED=tests/fixtures/learning/feed.json astro build",
-    "build:production": "astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
+    "build:production": "LEARNING_FEED= astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
     "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
     "test:e2e": "playwright test",
     "preview": "astro preview",

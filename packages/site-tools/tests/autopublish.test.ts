@@ -178,9 +178,11 @@ test("of the apex, only the learning feed is committed: never its words, nor any
   expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${LEARNING}/feed.json`);
 });
 
-test("a learning feed with a [[WRITE: …]] marker in it is held back like any file", () => {
-  write(`${LEARNING}/feed.json`, '{"front":"[[WRITE: x]]"}\n');
-  expect(run()).toEqual({ status: 0, out: `skip: held back: ${LEARNING}/feed.json` });
+test("a learning feed with a [[WRITE: …]] marker in it, in any case or spacing, is held back like any file", () => {
+  for (const marker of ["[[WRITE: x]]", "[[write: x]]", "[[ Write : x]]"]) {
+    write(`${LEARNING}/feed.json`, `{"front":"${marker}"}\n`);
+    expect(run()).toEqual({ status: 0, out: `skip: held back: ${LEARNING}/feed.json` });
+  }
 });
 
 test("a commit on main here that changes anything else of the apex is never sent, even beside the feed", () => {

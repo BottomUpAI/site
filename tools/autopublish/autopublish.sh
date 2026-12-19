@@ -61,7 +61,11 @@ PUSH_AFTER="${AUTOPUBLISH_PUSH_AFTER:-10800}"
 LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
 LEARNING=sites/apex/src/data/learning/feed.json
-CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages "$LEARNING")
+FOLDERS=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages)
+CONTENT=("${FOLDERS[@]}" "$LEARNING")
+# A [[WRITE: …]] marker as the production builds' checker finds one: any case, any spacing.
+MARKER='\[\[[[:space:]]*[Ww][Rr][Ii][Tt][Ee][[:space:]]*:'
+
 WIKI=sites/wiki/src/content/pages
 BLOG=sites/blog/src/content/posts
 gitdir=$(git rev-parse --absolute-git-dir)
@@ -197,7 +201,7 @@ while IFS= read -r -d '' path; do
     # A new draft post is left until its date is its file name's: until
     # then the blog's build refuses it.
     if $draft && [[ $path == "$BLOG"/* ]] && ! dated "$path" && ! git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then continue; fi
-    if ! $draft && grep -qF '[[WRITE:' "$path"; then
+    if ! $draft && grep -qE "$MARKER" "$path"; then
       held+=("$path")
       [[ -n $why ]] || why="$(short "$path") still has a [[WRITE: …]] placeholder"
       continue
@@ -259,7 +263,7 @@ fi
 if [[ $(git rev-list --count --merges origin/main..HEAD) -gt 0 ]]; then
   blocked "main in this checkout has a merge commit GitHub lacks; it needs sorting out by hand"
 fi
-other=$(git log --format= --name-only origin/main..HEAD | sed '/^$/d' | grep -v -E "^($(IFS='|'; echo "${CONTENT[*]:0:3}"))/" | grep -v -x -F "$LEARNING" | head -n 1 || true)
+other=$(git log --format= --name-only origin/main..HEAD | sed '/^$/d' | grep -v -E "^($(IFS='|'; echo "${FOLDERS[*]}"))/" | grep -v -x -F "$LEARNING" | head -n 1 || true)
 [[ -z $other ]] || blocked "main in this checkout has a commit that changes $other, which is not a post, a page, a day record or the learning feed"
 
 head=$(git rev-parse HEAD)

@@ -60,6 +60,8 @@ test("the apex's browser tests and Lighthouse run on the fixture days", () => {
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
   // The fixtures: the blog's days in the grid, and the synthetic learning feed, never the real one.
   assert.equal(scripts["build:fixtures"], "DAYS_DIR=../blog/tests/fixtures/days LEARNING_FEED=tests/fixtures/learning/feed.json astro build");
+  // The production build reads only the published feed: a LEARNING_FEED left in the environment is cleared.
+  assert.match(scripts["build:production"], /^LEARNING_FEED= astro build && /);
 });
 
 test("the notebooks site is built from its fixtures in CI, never from a checkout of the notebooks repo", () => {
