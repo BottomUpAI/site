@@ -1,6 +1,6 @@
 ---
 title: "The Darkness of Future Past"
-date: 2026-10-22
+date: 2026-10-21
 description: "A brief history, backfilled, of what I've tried so far."
 draft: true
 ---
@@ -48,4 +48,4 @@ I tried using AI to generate the cards, but I found that 1) it was actually quit
 
 Nothing seemed to work. I was depressed and frustrated and discouraged. I felt stupid and hopeless.
 
-I'll
+I'll pick up in the next article with a history of the past two months.
