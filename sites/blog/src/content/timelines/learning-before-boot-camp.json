@@ -1,13 +1,7 @@
 {
-  "title": "Learning before boot camp, 2010 to 2026",
+  "title": "Learning before boot camp, 2019 to 2026",
   "note": "Compiled by an AI (Claude) from the git history of Nathan's repositories and other records: Anki logs, a MathAcademy export and earlier blog posts. The entries are in the AI's words. Nathan read the source notes they were drawn from before publishing them here.",
   "eras": [
-    {
-      "id": "degree",
-      "title": "Degree and early projects",
-      "from": 2010,
-      "to": 2018
-    },
     {
       "id": "tutorials",
       "title": "Tutorials and projects",
@@ -34,58 +28,6 @@
     }
   ],
   "entries": [
-    {
-      "date": {
-        "year": 2010,
-        "approx": true
-      },
-      "era": "degree",
-      "kind": "project",
-      "title": "MIPS Sudoku solver",
-      "description": "A Sudoku solver in MIPS R4K assembly. Its README dates it to about halfway through the CS degree; it was published to GitHub in 2021.",
-      "source": [
-        {
-          "name": "ndouglas/mips-sudoku-solver",
-          "detail": "README"
-        }
-      ]
-    },
-    {
-      "date": {
-        "year": 2011,
-        "month": 12
-      },
-      "era": "degree",
-      "kind": "degree",
-      "title": "BA in Computer Science, UNLV",
-      "description": "University of Nevada, Las Vegas, with minors in psychology and sociology.",
-      "source": [
-        {
-          "name": "ndouglas/resume",
-          "detail": "content/education.yaml"
-        }
-      ]
-    },
-    {
-      "date": {
-        "year": 2013,
-        "month": 3
-      },
-      "end": {
-        "year": 2015,
-        "month": 11
-      },
-      "era": "degree",
-      "kind": "project",
-      "title": "Objective-C and Swift libraries",
-      "description": "Open-source libraries, including NDDStateMachine, NDDTrampoline and SwiftNetService.",
-      "source": [
-        {
-          "name": "GitHub repository list for ndouglas",
-          "detail": "created and last-pushed dates"
-        }
-      ]
-    },
     {
       "date": {
         "year": 2019,

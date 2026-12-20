@@ -10,10 +10,11 @@ test("choosing a kind shows only its entries, and the eras that have them", asyn
   expect(total).toBeGreaterThan(10);
   await expect(entries.filter({ visible: true })).toHaveCount(total);
 
-  await page.getByRole("radio", { name: /^Degree/ }).check();
-  await expect(entries.filter({ visible: true })).toHaveCount(1);
+  // Writing: three entries, all in the last era.
+  await page.getByRole("radio", { name: /^Writing/ }).check();
+  await expect(entries.filter({ visible: true })).toHaveCount(3);
   await expect(page.locator(".tl .era").filter({ visible: true })).toHaveCount(1);
-  await expect(page.locator(".tl li.k-degree")).toBeVisible();
+  await expect(page.locator(".tl li.k-writing").first()).toBeVisible();
 
   await page.getByRole("radio", { name: /^All/ }).check();
   await expect(entries.filter({ visible: true })).toHaveCount(total);
@@ -32,7 +33,10 @@ test("the filter works from the keyboard", async ({ page }) => {
 
 test("the summary is a table with a caption, and a region the keyboard can scroll", async ({ page }) => {
   await page.goto(PATH, { waitUntil: "networkidle" });
-  await expect(page.getByRole("table", { name: /Entries per year, by kind/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: /Entries per year, by kind/ })).toHaveAttribute("tabindex", "0");
+  await expect(page.getByRole("table", { name: /Entries by kind and half-year/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Entries by kind and half-year/ })).toHaveAttribute("tabindex", "0");
   await expect(page.getByRole("columnheader", { name: "2026", exact: true })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "July to December 2026" })).toBeVisible();
+  // The French decks are dated only to 2020: an outline across the year, not a dot.
+  await expect(page.locator(".tl tr.k-cards td.yo")).toHaveCount(2);
 });

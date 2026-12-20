@@ -100,7 +100,7 @@ doesn't exist fails the build. The file's shape is checked at build
 as precise as its source (a year, a month or a day, and `approx` when the
 source is rough), an optional end, an era, a kind, a title, a description and
 at least one source, shown as text and never linked. The timeline has a
-summary of entries per kind per year, a filter by kind (radio buttons and CSS
+summary of entries per kind per half-year (an entry dated only to a year is an outline across that year), a filter by kind (radio buttons and CSS
 `:has()`, no script) and the entries by era. Its note, at the top, says who
 wrote the entries. The timelines folder is not one the publishing agent
 commits, so a change to one goes through a pull request. Posts with a timeline

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { EmbedError, splitEmbeds } from "../../src/lib/embeds.ts";
-import { KINDS, TimelineError, countsByKind, formatDate, isoDate, loadTimeline, timelineSchema } from "../../src/lib/timeline.ts";
+import { KINDS, TimelineError, formatDate, halfYearGrid, isoDate, loadTimeline, timelineSchema } from "../../src/lib/timeline.ts";
 
 const REAL = fileURLToPath(new URL("../../src/content/timelines", import.meta.url));
 
@@ -62,13 +62,51 @@ describe("the real timelines", () => {
     expect(note).toMatch(/repositories/);
   });
 
-  test("the summary counts every entry once, in the year it starts", () => {
+  test("the summary counts every entry once: by half-year, or across the year when dated only to a year", () => {
     const t = loadTimeline("learning-before-boot-camp", REAL);
-    const { years, rows, totals } = countsByKind(t);
+    const { years, rows, totals } = halfYearGrid(t);
     expect(years[0]).toBe(t.eras[0]!.from);
     expect(years.at(-1)).toBe(t.eras.at(-1)!.to);
     expect(totals.reduce((a, b) => a + b, 0)).toBe(t.entries.length);
+    let counted = 0;
+    for (const row of rows) {
+      expect(row.cells).toHaveLength(2 * years.length);
+      // yearOnly repeats on both halves of a year; count it once.
+      counted += row.cells.reduce((sum, cell, i) => sum + cell.count + (i % 2 === 0 ? cell.yearOnly : 0), 0);
+    }
+    expect(counted).toBe(t.entries.length);
     expect(rows.map((row) => row.kind)).toEqual(KINDS.filter((kind) => t.entries.some((e) => e.kind === kind)));
+  });
+
+  test("starts in 2019", () => {
+    const t = loadTimeline("learning-before-boot-camp", REAL);
+    expect(t.eras[0]!.from).toBe(2019);
+    expect(t.entries.every((e) => e.date.year >= 2019)).toBe(true);
+  });
+});
+
+describe("the half-year grid", () => {
+  test("June is the first half, July the second, and a year alone is neither", () => {
+    const t = timelineSchema.parse(
+      timeline([
+        entry({ date: { year: 2019 } }),
+        entry({ date: { year: 2019, month: 6, day: 30 } }),
+        entry({ date: { year: 2019, month: 7 } }),
+        entry({ date: { year: 2020, month: 1, approx: true } }),
+      ]),
+    );
+    const { years, rows, totals } = halfYearGrid(t);
+    expect(years).toEqual([2019, 2020, 2021]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.cells).toEqual([
+      { count: 1, yearOnly: 1 },
+      { count: 1, yearOnly: 1 },
+      { count: 1, yearOnly: 0 },
+      { count: 0, yearOnly: 0 },
+      { count: 0, yearOnly: 0 },
+      { count: 0, yearOnly: 0 },
+    ]);
+    expect(totals).toEqual([3, 1, 0]);
   });
 });
 

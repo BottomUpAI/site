@@ -121,16 +121,37 @@ export function formatDate(start: Point, end?: Point): string {
   return `${about}${show(start, !sameYear)} to ${show(end, true)}`;
 }
 
-/** Entries per kind per year, by the year each entry starts. */
-export function countsByKind(timeline: Timeline): { years: number[]; rows: { kind: Kind; counts: number[]; total: number }[]; totals: number[] } {
+/** One cell of the summary: a kind in one half of a year. */
+export type Cell = {
+  /** Entries dated to a month or a day in this half. */
+  count: number;
+  /** Entries dated only to this half's year (shown across both halves). */
+  yearOnly: number;
+};
+
+/** The summary: per kind, entries by the half-year each starts in. An entry
+ *  dated only to a year belongs to neither half, so it is counted apart, in
+ *  `yearOnly` on both halves of its year. Totals are per year. */
+export function halfYearGrid(timeline: Timeline): {
+  years: number[];
+  rows: { kind: Kind; cells: Cell[]; total: number }[];
+  totals: number[];
+} {
   const first = timeline.eras[0]!.from;
   const lastYear = timeline.eras.at(-1)!.to;
   const years = Array.from({ length: lastYear - first + 1 }, (_, i) => first + i);
   const rows = KINDS.map((kind) => {
-    const counts = years.map((year) => timeline.entries.filter((e) => e.kind === kind && e.date.year === year).length);
-    return { kind, counts, total: counts.reduce((a, b) => a + b, 0) };
+    const mine = timeline.entries.filter((e) => e.kind === kind);
+    const cells = years.flatMap((year) => {
+      const yearOnly = mine.filter((e) => e.date.year === year && e.date.month === undefined).length;
+      return [1, 2].map((half) => ({
+        count: mine.filter((e) => e.date.year === year && e.date.month !== undefined && (e.date.month <= 6 ? 1 : 2) === half).length,
+        yearOnly,
+      }));
+    });
+    return { kind, cells, total: mine.length };
   }).filter((row) => row.total > 0);
-  const totals = years.map((_, i) => rows.reduce((sum, row) => sum + row.counts[i]!, 0));
+  const totals = years.map((year) => timeline.entries.filter((e) => e.date.year === year).length);
   return { years, rows, totals };
 }
 

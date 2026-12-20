@@ -1,11 +1,11 @@
 ---
 // A timeline embedded in a post (see src/lib/embeds.ts): a summary of entries
-// per kind per year, a filter by kind, and the entries by era. Data, not prose:
+// per kind per half-year, a filter by kind, and the entries by era. Data, not prose:
 // everything shown comes from the timeline's JSON file, set in the interface's
 // typeface, and the template adds labels only. No script: the filter is radio
 // buttons and CSS :has(); without CSS the page reads as a table and lists, all
 // entries shown.
-import { KINDS, KIND_LABELS, countsByKind, formatDate, isoDate, loadTimeline } from "../lib/timeline.ts";
+import { KINDS, KIND_LABELS, formatDate, halfYearGrid, isoDate, loadTimeline } from "../lib/timeline.ts";
 
 interface Props {
   name: string;
@@ -13,22 +13,25 @@ interface Props {
 
 const { name } = Astro.props;
 const timeline = loadTimeline(name);
-const summary = countsByKind(timeline);
+const summary = halfYearGrid(timeline);
 const id = (part: string) => `tl-${name}-${part}`;
 const eras = timeline.eras.map((era, index) => ({
   ...era,
   number: index + 1,
   years: era.from === era.to ? String(era.from) : `${era.from} to ${era.to}`,
-  span: era.to - era.from + 1,
+  /** Columns: two halves a year. */
+  span: 2 * (era.to - era.from + 1),
   entries: timeline.entries.filter((entry) => entry.era === era.id),
 }));
 const kinds = KINDS.map((kind) => ({ kind, count: timeline.entries.filter((entry) => entry.kind === kind).length })).filter((k) => k.count > 0);
 // The summary's caption: read with the table, shown under its scrolling box.
-const CAPTION = "Entries per year, by kind. Counted from the list below, by the year each entry starts; a larger dot is more entries.";
+const CAPTION =
+  "Entries by kind and half-year, counted from the list below by the date each entry starts. A filled dot is entries dated to a month or a day, larger for more; an outline across a whole year is an entry dated only to that year. Totals are per year.";
+const MONTHS_LONG = ["January to June", "July to December"];
 const sourceText = (sources: { name: string; detail?: string | undefined }[]) =>
   sources.map((source) => (source.detail === undefined ? source.name : `${source.name}, ${source.detail}`)).join("; ");
-// Dot sizes: 1 to 5, the last meaning five or more.
-const size = (count: number) => `n${Math.min(count, 5)}`;
+// Dot sizes: 1 to 4, the last meaning four or more.
+const size = (count: number) => `n${Math.min(count, 4)}`;
 ---
 
 <section class="tl" aria-labelledby={id("title")}>
@@ -54,11 +57,11 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
         </tr>
         <tr class="years">
           <td></td>
-          {
-            summary.years.map((year) => (
-              <th scope="col" aria-label={String(year)}>{String(year).slice(2)}</th>
-            ))
-          }
+          {summary.years.map((year) => <th scope="col" colspan="2">{year}</th>)}
+        </tr>
+        <tr class="halves">
+          <td></td>
+          {summary.years.flatMap((year) => [1, 2].map((half) => <th scope="col" aria-label={`${MONTHS_LONG[half - 1]} ${year}`}>{half === 1 ? "Jan" : "Jul"}</th>))}
         </tr>
       </thead>
       <tbody>
@@ -66,8 +69,11 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
           summary.rows.map((row) => (
             <tr class={`k k-${row.kind}`}>
               <th scope="row">{KIND_LABELS[row.kind].many}</th>
-              {row.counts.map((count) => (
-                <td>{count > 0 && <span class={`dot ${size(count)}`}>{count}</span>}</td>
+              {row.cells.map((cell, i) => (
+                <td class={[i % 2 === 0 ? "h1" : "h2", cell.yearOnly > 0 && "yo"].filter(Boolean).join(" ")}>
+                  {cell.count > 0 && <span class={`dot ${size(cell.count)}`}>{cell.count}</span>}
+                  {i % 2 === 0 && cell.yearOnly > 0 && <span class="vh">{`${cell.yearOnly} dated only to ${summary.years[i / 2]}`}</span>}
+                </td>
               ))}
             </tr>
           ))
@@ -76,7 +82,7 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
       <tfoot>
         <tr>
           <th scope="row">All kinds</th>
-          {summary.totals.map((total) => <td>{total > 0 ? total : ""}</td>)}
+          {summary.totals.map((total) => <td colspan="2">{total > 0 ? total : ""}</td>)}
         </tr>
       </tfoot>
     </table>
@@ -99,7 +105,10 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
     eras.map((era) => (
       <section class="era" aria-labelledby={id(era.id)}>
         <h3 id={id(era.id)}>
-          <span class="era-number">{era.number}</span> {era.title}, <span class="era-years">{era.years}</span>
+          <span class="era-years">{era.years}</span>
+          <span>
+            <span class="era-number">{era.number}</span> {era.title}
+          </span>
         </h3>
         <ol>
           {era.entries.map((entry) => (
@@ -122,8 +131,8 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
   /* Global, every rule under .tl: scoped styles would add an attribute to
      each of the hundreds of elements here, a third of the page's HTML. */
   .tl {
-    /* Wider than the prose on a wide screen, so the summary's seventeen years
-       fit; the page's width on a narrow one. */
+    /* Wider than the prose on a wide screen, so the summary's sixteen
+       half-years fit; the page's width on a narrow one. */
     --tl-width: min(100vw - 2 * var(--space-4), 46rem);
     width: var(--tl-width);
     margin: var(--space-5) calc((100% - var(--tl-width)) / 2);
@@ -154,7 +163,7 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
     white-space: nowrap;
   }
 
-  /* The summary: kinds down, years across, eras as alternate bands. */
+  /* The summary: kinds down, half-years across, eras as alternate bands. */
   /* Right to left only so that, when the years don't fit, the box starts
      scrolled to the newest; the table inside reads left to right. */
   .tl .summary {
@@ -200,8 +209,20 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
   }
 
   .tl .years th {
-    min-width: 1.375rem;
+    color: var(--color-fg);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .tl .halves th {
+    min-width: 2.25rem;
     padding-bottom: var(--space-1);
+    font-size: 0.6875rem;
+  }
+
+  /* A hairline where each year starts. */
+  .tl :is(.halves th:nth-child(even), td.h1) {
+    border-left: 1px solid var(--color-rule);
   }
 
   .tl tbody th,
@@ -217,11 +238,37 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
   }
 
   .tl tbody td {
-    height: 1.75rem;
+    position: relative;
+    height: 2.25rem;
     opacity: var(--off-opacity, 1);
   }
 
+  /* An entry dated only to a year: an outline across both its halves, open
+     where the halves meet, so it reads as one mark for the whole year. */
+  .tl td.yo::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 0.5rem);
+    height: 1rem;
+    border: 1.5px solid var(--color-fg);
+  }
+
+  .tl td.yo.h1::before {
+    left: 0.375rem;
+    right: 0;
+    border-right: 0;
+    border-radius: 0.5rem 0 0 0.5rem;
+  }
+
+  .tl td.yo.h2::before {
+    left: 0;
+    right: 0.375rem;
+    border-left: 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+
   .tl .dot {
+    position: relative;
     display: inline-block;
     vertical-align: middle;
     border-radius: 50%;
@@ -233,24 +280,20 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
   }
 
   .tl .n1 {
-    width: 0.4375rem;
-    height: 0.4375rem;
-  }
-  .tl .n2 {
     width: 0.625rem;
     height: 0.625rem;
   }
-  .tl .n3 {
-    width: 0.75rem;
-    height: 0.75rem;
-  }
-  .tl .n4 {
+  .tl .n2 {
     width: 0.875rem;
     height: 0.875rem;
   }
-  .tl .n5 {
-    width: 1rem;
-    height: 1rem;
+  .tl .n3 {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+  .tl .n4 {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .tl tfoot th,
@@ -315,10 +358,14 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
     margin-top: var(--space-4);
   }
 
+  /* The era's years sit in the entries' date column, its title over theirs. */
   .tl .era h3 {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    gap: 0 var(--space-3);
+    margin-bottom: var(--space-1);
     font-family: var(--font-ui);
     font-size: var(--step-0);
-    margin-bottom: var(--space-2);
   }
 
   .tl .era-number,
@@ -373,7 +420,7 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
   }
 
   @media (max-width: 40rem) {
-    .tl li.k {
+    .tl :is(li.k, .era h3) {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -381,6 +428,9 @@ const size = (count: number) => `n${Math.min(count, 5)}`;
   @media (forced-colors: active) {
     .tl .dot {
       background: CanvasText;
+    }
+    .tl td.yo::before {
+      border-color: CanvasText;
     }
   }
 
