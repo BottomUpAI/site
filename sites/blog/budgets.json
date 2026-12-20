@@ -7,5 +7,13 @@
     "images": 100,
     "total": 250
   },
-  "overrides": []
+  "overrides": [
+    {
+      "name": "posts with a timeline",
+      "match": "^(2026/10/21/the-darkness-of-future-past|2025/12/31/timeline)/",
+      "budgets": {
+        "html": 50
+      }
+    }
+  ]
 }

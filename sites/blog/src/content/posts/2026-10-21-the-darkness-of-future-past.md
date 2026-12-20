@@ -16,6 +16,8 @@ I have worked at three different companies, all small, no household names, and I
 
 But there are no royal roads leading where I want to go anyway.
 
+<!-- timeline: learning-before-boot-camp -->
+
 I wanted to be better, but I didn't really know _how_ to become better, and so for a while I flailed around ineffectively:
 - I bought more books on technology from Manning, O'Reilly, No Starch Press, et al. I'd bought many books before, and read many books, but I felt... incomplete. Unsatisfied. I didn't feel like they helped me grow, even when I thought the book was wonderful! It felt like cramming, and I was generally either bored or simply didn't seem to retain the information.
 - I subscribed to LeetCode and a few other services along those lines. By `$DEITY`, I was going to **git gud**! I was going to be reversing linked lists in my sleep! I was gonna write red-black trees until they were black and blue! But I didn't feel like I learned much.

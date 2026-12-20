@@ -83,6 +83,32 @@ files lives in that folder, and no JSON lives beside a post.
 - With no records in the folder there is no grid, no day page and an empty
   `/days.json`.
 
+**Timelines.** A post can show a timeline: a line of its own, with a blank
+line before and after, reading
+
+```md
+<!-- timeline: learning-before-boot-camp -->
+```
+
+puts `sites/blog/src/content/timelines/learning-before-boot-camp.json` there.
+The marker is an HTML comment, so the post stays plain Markdown (no MDX) and
+shows nothing anywhere else; the post page splits the post's HTML at the marker
+(`src/lib/embeds.ts`) and renders `src/components/Timeline.astro` between the
+pieces. A misspelled marker, a marker inside a paragraph or a timeline that
+doesn't exist fails the build. The file's shape is checked at build
+(`src/lib/timeline.ts`): eras, then entries in date order, each with a date
+as precise as its source (a year, a month or a day, and `approx` when the
+source is rough), an optional end, an era, a kind, a title, a description and
+at least one source, shown as text and never linked. The timeline has a
+summary of entries per kind per year, a filter by kind (radio buttons and CSS
+`:has()`, no script) and the entries by era. Its note, at the top, says who
+wrote the entries. The timelines folder is not one the publishing agent
+commits, so a change to one goes through a pull request. Posts with a timeline
+have an HTML budget of their own in `budgets.json`. The fixture post
+`2025-12-31-timeline.md` embeds the real timeline, so pull request previews
+show it at `/2025/12/31/timeline/`; it is tested for layout, accessibility and
+the CSP but not screenshotted, so a change to the data needs no new baselines.
+
 Tests, screenshots and Lighthouse run on the fixture posts and days in
 `tests/fixtures/` (`npm run build:fixtures`), so they change when the
 code does, not with each post or day.
