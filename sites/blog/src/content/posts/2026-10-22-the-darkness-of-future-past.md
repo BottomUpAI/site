@@ -47,3 +47,5 @@ The process of creating the cards themselves was tedious, physically awkward (ke
 I tried using AI to generate the cards, but I found that 1) it was actually quite bad at making effective cards and 2) I lost the only benefit - the temporary understanding built from authoring the cards.
 
 Nothing seemed to work. I was depressed and frustrated and discouraged. I felt stupid and hopeless.
+
+I'll
