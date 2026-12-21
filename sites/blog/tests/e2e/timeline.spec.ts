@@ -40,3 +40,16 @@ test("the summary is a table with a caption, and a region the keyboard can scrol
   // The French decks are dated only to 2020: an outline across the year, not a dot.
   await expect(page.locator(".tl tr.k-cards td.yo")).toHaveCount(2);
 });
+
+test("the list runs newest first, eras and entries alike", async ({ page }) => {
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  const years = await page.locator(".tl .era h3 .era-years").allTextContents();
+  expect(years[0]).toBe("2026");
+  expect(years.at(-1)).toBe("2019 to 2022");
+  const dates = await page.locator(".tl li.k time").evaluateAll((els) => els.map((el) => el.getAttribute("datetime")!));
+  // Each entry starts no later than the one above it (comparing as far as both are precise).
+  for (let i = 1; i < dates.length; i++) {
+    const n = Math.min(dates[i - 1]!.length, dates[i]!.length);
+    expect(dates[i]!.slice(0, n) <= dates[i - 1]!.slice(0, n), `${dates[i]} after ${dates[i - 1]}`).toBe(true);
+  }
+});

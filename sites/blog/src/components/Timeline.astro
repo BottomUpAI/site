@@ -2,7 +2,7 @@
 // A timeline embedded in a post (see src/lib/embeds.ts): a summary of entries
 // per kind per half-year, a filter by kind, and the entries by era. Data, not prose:
 // everything shown comes from the timeline's JSON file, set in the interface's
-// typeface, and the template adds labels only. No script: the filter is radio
+// typeface, and the template adds labels only. The list is newest first. No script: the filter is radio
 // buttons and CSS :has(); without CSS the page reads as a table and lists, all
 // entries shown.
 import { KINDS, KIND_LABELS, formatDate, halfYearGrid, isoDate, loadTimeline } from "../lib/timeline.ts";
@@ -102,7 +102,9 @@ const size = (count: number) => `n${Math.min(count, 4)}`;
   </fieldset>
 
   {
-    eras.map((era) => (
+    // The list runs newest first: eras, and entries within each era. The
+    // summary above keeps time running left to right.
+    [...eras].reverse().map((era) => (
       <section class="era" aria-labelledby={id(era.id)}>
         <h3 id={id(era.id)}>
           <span class="era-years">{era.years}</span>
@@ -111,7 +113,7 @@ const size = (count: number) => `n${Math.min(count, 4)}`;
           </span>
         </h3>
         <ol>
-          {era.entries.map((entry) => (
+          {[...era.entries].reverse().map((entry) => (
             <li class={`k k-${entry.kind}`}>
               <time datetime={isoDate(entry.date)}>{formatDate(entry.date, entry.end)}</time>
               <div>
