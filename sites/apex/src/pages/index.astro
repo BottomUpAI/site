@@ -1,43 +1,27 @@
 ---
-import { getEntry, render } from "astro:content";
-import LinkRow from "../components/LinkRow.astro";
-import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
-import Text from "@bottomuplabs/ui/Text.astro";
-import { BLOG, loadDays } from "@bottomuplabs/ui/days";
+// The front page: the dashboard (Home.astro). From home.md only the name (the
+// hidden heading) and the description (the meta description) are used; his
+// file is left as he wrote it.
+import { getEntry } from "astro:content";
+import { HOME_ZONE, todayIn } from "@bottomuplabs/ui/live/check";
+import { loadDays } from "@bottomuplabs/ui/days";
+import { loadEntries } from "@bottomuplabs/ui/timeline/load";
+import Home from "../components/Home.astro";
 import Base from "../layouts/Base.astro";
 import { daysDir } from "../lib/days-dir.ts";
+import { latestLine } from "../lib/lines.ts";
 
 const home = await getEntry("home", "home");
 if (!home) throw new Error("src/content/pages/home.md is missing");
-const { Content: Bio } = await render(home);
-const { name, focus, description, links } = home.data;
+const { name, description } = home.data;
 // The grid of days, from the blog's day records: each square leads to the blog.
 const { days, index } = loadDays(daysDir());
+// This month in his time zone; HOME_MONTH fixes it for fixture builds, so
+// their screenshots don't move with the calendar.
+const month = process.env["HOME_MONTH"] || todayIn(HOME_ZONE, new Date()).slice(0, 7);
+if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`HOME_MONTH must be YYYY-MM, not ${JSON.stringify(month)}`);
 ---
 
 <Base title="Bottom-Up Labs" description={description} path="/">
-  <section class="identity" aria-labelledby="name">
-    <h1 id="name">{name}</h1>
-    <p class="focus"><Text value={focus} /></p>
-    <div class="prose bio"><Bio /></div>
-    <LinkRow links={links} />
-  </section>
-  {index !== undefined && <DayGrid days={days} index={index} base={BLOG} />}
+  <Home name={name} line={latestLine()} days={days} index={index} entries={loadEntries()} month={month} />
 </Base>
-
-<style>
-  .identity {
-    padding-top: var(--space-4);
-  }
-
-  .focus {
-    font-size: var(--step-1);
-    line-height: 1.35;
-    max-width: var(--measure);
-    margin-bottom: var(--space-4);
-  }
-
-  .bio {
-    margin-bottom: var(--space-4);
-  }
-</style>

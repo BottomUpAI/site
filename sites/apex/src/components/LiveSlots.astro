@@ -1,0 +1,34 @@
+---
+// Empty slots the live script (src/scripts/live.ts) fills from the snapshots,
+// each hidden until it has something to show; with `templates`, also the
+// markup the script clones, so every node it makes is this site's markup with
+// text set through textContent. The turn template is Turn.astro's markup with
+// its slots empty.
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+
+interface Props {
+  ids: readonly string[];
+  templates?: boolean;
+}
+
+const { ids, templates = false } = Astro.props;
+---
+
+{ids.map((id) => <div id={id} aria-live="off" hidden />)}
+{
+  templates && (
+    <>
+      <template id="tpl-dot">
+        <span class="dot" role="img" tabindex="0" />
+        <span class="card" role="tooltip" />
+      </template>
+      <template id="tpl-light">
+        <span class="light" role="img" tabindex="0" data-state="unknown" />
+        <span class="card" role="tooltip" />
+      </template>
+      <template id="tpl-turn">
+        <Turn voice="agent" by="" card="" idPrefix="tpl-turn" />
+      </template>
+    </>
+  )
+}

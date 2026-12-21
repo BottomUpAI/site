@@ -1,0 +1,33 @@
+---
+// Home is the dashboard, one scroll with time as distance and nothing
+// labeled: his line, the day's slots, the grid of days, the timeline's coarser
+// rows, then the council's and the systems' slots. The name is a heading for
+// screen readers only. Everything the build knows is drawn here; the live
+// slots stay empty and hidden until the live script fills them.
+import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
+import { BLOG, type Day, type DayIndex } from "@bottomuplabs/ui/days";
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import "@bottomuplabs/ui/styles/home.css";
+import Line from "./Line.astro";
+import LiveSlots from "./LiveSlots.astro";
+import TimelineRows from "./TimelineRows.astro";
+
+interface Props {
+  name: string;
+  line: { date: string; text: string } | undefined;
+  days: Day[];
+  index: DayIndex | undefined;
+  entries: Shown[];
+  /** This month, "YYYY-MM", for the timeline's month row. */
+  month: string;
+}
+
+const { name, line, days, index, entries, month } = Astro.props;
+---
+
+<h1 id="name" class="vh">{name}</h1>
+<Line line={line} />
+<LiveSlots ids={["dots", "cards", "notebook"]} />
+{index !== undefined && <DayGrid days={days} index={index} base={BLOG} />}
+<TimelineRows entries={entries} month={month} />
+<LiveSlots ids={["council-today", "council-week", "council-month", "lights", "incidents"]} templates />
