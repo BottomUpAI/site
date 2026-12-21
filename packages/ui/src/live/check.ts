@@ -2,7 +2,7 @@
 // and the never-list that keeps private things out of them.
 //
 // schema.json holds one JSON Schema per feed, in a small subset that this file
-// and plan 2's Python gate (on lefford) both implement, and must agree on over
+// and plan 2's Python gate (on the house server) both implement, and must agree on over
 // the shared fixtures in tests/live/fixtures:
 //
 //   type (object, array, string, integer, boolean), properties, required,

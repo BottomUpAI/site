@@ -5,7 +5,7 @@
   "at": "2026-12-21T14:05:00Z",
   "lights": [
     {
-      "id": "lefford-load",
+      "id": "server-load",
       "value": 7,
       "of": 8,
       "state": "warn",
