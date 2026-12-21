@@ -31,7 +31,7 @@ describe("loadStore", () => {
   test("id must equal file name", () => {
     const dir = only("a/b/ab000000-1111-4222-8333-444455556666.md");
     expect(() => loadStore(dir)).toThrow(StoreError);
-    expect(() => loadStore(dir)).toThrow(/ab000000-1111-4222-8333-444455556666\.md/);
+    expect(() => loadStore(dir)).toThrow(/ab000000-1111-4222-8333-444455556666\.md.*to match its id/);
   });
 
   test("rejects entry without by", () => {
@@ -42,7 +42,7 @@ describe("loadStore", () => {
 
   test("rejects file not at storePath", () => {
     const dir = only("e/f/8e910000-1111-4222-8333-444455556666.md");
-    expect(() => loadStore(dir)).toThrow(/8e910000-1111-4222-8333-444455556666\.md/);
+    expect(() => loadStore(dir)).toThrow(/8e910000-1111-4222-8333-444455556666\.md.*to match its id/);
   });
 
   test("a missing directory is an empty store", () => {
@@ -63,6 +63,11 @@ describe("voiceOf", () => {
     expect(voiceOf("THE GOLDENTOOTH WORKS")).toBe("agent");
     expect(voiceOf("Night's Watch")).toBe("agent");
     expect(voiceOf("Claude Code")).toBe("agent");
+  });
+  test("council seats are agents", () => {
+    expect(voiceOf("Master of Whisperers")).toBe("agent");
+    expect(voiceOf("the Greenseer")).toBe("agent");
+    expect(voiceOf("Greenseer")).toBe("agent");
   });
   test("people are human", () => {
     expect(voiceOf("Paul Batalden")).toBe("human");

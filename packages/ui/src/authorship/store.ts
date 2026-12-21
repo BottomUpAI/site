@@ -69,6 +69,7 @@ export const loadStore = (dir: string): Map<string, StoreEntry> => {
       if (item.isDirectory()) walk(path);
       else if (item.name.endsWith(".md")) {
         const entry = parseEntry(dir, path);
+        // Defensive: the path check in parseEntry already makes ids unique.
         if (entries.has(entry.id)) throw new StoreError(`${path}: duplicate id ${entry.id}`);
         entries.set(entry.id, entry);
       }

@@ -14,6 +14,18 @@ export const AGENTS: readonly string[] = [
   "the Library",
   "the Treasury",
   "the Night's Watch",
+  // The council's seats, which also author material.
+  "Hand of the King",
+  "the Hand",
+  "Master of Laws",
+  "Grand Maester",
+  "Master of Coin",
+  "Lord Commander of the Kingsguard",
+  "Master of Ships",
+  "Master of Whisperers",
+  "the Mentor",
+  "the Maker",
+  "the Greenseer",
 ];
 
 const normalize = (name: string) =>
