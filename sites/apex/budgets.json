@@ -9,9 +9,9 @@
   },
   "overrides": [
     {
-      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots, 65.5 KB at Dec 21 plus 30%; 12 KB of JS for the live script",
+      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; total is 241.7 KB measured plus that room; 12 KB of JS for the live script",
       "match": "^index\\.html$",
-      "budgets": { "html": 86, "js": 12, "total": 315 }
+      "budgets": { "html": 120, "js": 12, "total": 350 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry, about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",

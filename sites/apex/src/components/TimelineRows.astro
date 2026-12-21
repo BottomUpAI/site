@@ -1,7 +1,7 @@
 ---
 // The timeline at home's coarser scales, under the grid of days: a row of the
-// last twelve months, then a row of the years before this one, back to the
-// first entry's year. Newest first, as the grid's weeks are; each row fainter
+// last twelve months, then a row of the whole years before those, back to the
+// first entry's year. The rows never overlap. Newest first, as the grid's weeks are; each row fainter
 // than the one above (home.css). A cell is a square shaded by how many
 // entries start in it, and a link to /timeline/. Nothing is labeled: a cell's
 // name and its card (under the pointer or the focus) say the count, the time
@@ -32,10 +32,14 @@ const months: Cell[] = Array.from({ length: 12 }, (_, back) => {
   return { when: `${MONTHS[m - 1]} ${year}`, n: byMonth.get(`${year}-${String(m).padStart(2, "0")}`) ?? 0 };
 });
 
-// Every year before this one, back to the first entry's, empty years included.
+// Whole years that end before the month row starts, back to the first
+// entry's, empty years included. A year the month row cuts in two is in
+// neither row (nor are its months before the window): /timeline/ has them.
+const start = thisYear * 12 + (thisMonth - 1) - 11;
+const lastWholeYear = Math.floor(start / 12) - 1;
 const first = Math.min(...byYear.keys());
 const years: Cell[] = [];
-for (let year = thisYear - 1; year >= first; year--) years.push({ when: String(year), n: byYear.get(year) ?? 0 });
+for (let year = lastWholeYear; year >= first; year--) years.push({ when: String(year), n: byYear.get(year) ?? 0 });
 
 const count = (n: number) => `${n} timeline ${n === 1 ? "entry" : "entries"}`;
 /** Shade, 0 to 4, against the row's busiest cell. */

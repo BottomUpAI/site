@@ -163,13 +163,20 @@ test("timeline rows: 12 month cells and one cell per earlier year, each a link t
   expect(months[1]!.getAttribute("data-level")).toBe("4");
 });
 
-test("timeline rows: the months are the last twelve, and the years are those before this one", async () => {
-  const doc = await render({ month: "2027-03" });
-  const months = [...doc.querySelectorAll(".rows .months > a.cell")].map((m) => m.getAttribute("aria-label")!.split(":")[0]);
-  expect(months).toEqual(["Mar 2027", "Feb 2027", "Jan 2027", "Dec 2026", "Nov 2026", "Oct 2026", "Sep 2026", "Aug 2026", "Jul 2026", "Jun 2026", "May 2026", "Apr 2026"]);
-  const years = [...doc.querySelectorAll(".rows .years > a.cell")].map((y) => y.getAttribute("aria-label"));
-  expect(years[0]).toBe("2026: 2 timeline entries");
+test("timeline rows never overlap: with HOME_MONTH=2027-03, 2026 is not in the years row, and an entry dated 2026-01 is in neither row", async () => {
+  const entries = [...props().entries, { ...props().entries[0]!, id: "jan-2026", date: { year: 2026, month: 1 } }];
+  const doc = await render({ month: "2027-03", entries });
+  const months = [...doc.querySelectorAll(".rows .months > a.cell")].map((m) => m.getAttribute("aria-label")!);
+  expect(months.map((m) => m.split(":")[0])).toEqual(["Mar 2027", "Feb 2027", "Jan 2027", "Dec 2026", "Nov 2026", "Oct 2026", "Sep 2026", "Aug 2026", "Jul 2026", "Jun 2026", "May 2026", "Apr 2026"]);
+  expect(months.some((m) => m.startsWith("Jan 2026"))).toBe(false);
+  const years = [...doc.querySelectorAll(".rows .years > a.cell")].map((y) => y.getAttribute("aria-label")!);
+  expect(years.some((y) => y.startsWith("2026"))).toBe(false);
+  expect(years[0]).toBe("2025: 1 timeline entry");
+  // The year-only 2020 entry counts where its year is shown.
   expect(years.at(-1)).toBe("2020: 1 timeline entry");
+  // Every count on home: the two 2026 entries in the window, plus the whole years; jan-2026 is nowhere.
+  const total = [...months, ...years].reduce((sum, label) => sum + Number(/: (\d+)/.exec(label)![1]), 0);
+  expect(total).toBe(entries.length - 1);
 });
 
 test("timeline rows: no entries, no rows", async () => {
