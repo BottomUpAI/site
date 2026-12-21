@@ -87,3 +87,13 @@ test("cardText label is ◆ CLAUDE for agent entries and ✎ NATE for his", () =
   expect(his.body).toBe("His words, over two lines.");
   expect(cardText(entry("c", { author: "the Workshop" })).label).toBe("◆ THE WORKSHOP");
 });
+
+test("a timeline entry spanning years sits in its start year", () => {
+  const rows = yearRows([
+    entry("span", { date: { year: 2023, month: 11 }, end: { year: 2024, month: 2 } }),
+    entry("other", { date: { year: 2024, month: 5 } }),
+  ]);
+  const ids = (year: number) => rows.find((r) => r.year === year)!.months.flat().map((e) => e.id);
+  expect(ids(2023)).toContain("span");
+  expect(ids(2024)).not.toContain("span");
+});
