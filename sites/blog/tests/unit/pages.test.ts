@@ -13,9 +13,9 @@ const FIXTURE_DAYS = fileURLToPath(new URL("../fixtures/days", import.meta.url))
 const FIXTURE_STORE = fileURLToPath(new URL("../fixtures/store", import.meta.url));
 
 // Always from a named days folder, never the real one: an empty one unless a test brings its own.
-function build(posts: string, days: string = scratch({})) {
+function build(posts: string, days: string = scratch({}), env: Record<string, string> = {}) {
   const out = mkdtempSync(join(tmpdir(), "blog-site-"));
-  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: days, STORE_DIR: FIXTURE_STORE } });
+  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: days, STORE_DIR: FIXTURE_STORE, ...env } });
   return { out, status: run.status, log: run.stdout + run.stderr };
 }
 
@@ -271,6 +271,23 @@ describe("builds that must fail, or must not", () => {
     expect(built.status, built.log).toBe(0);
     expect(readFileSync(join(built.out, "2026/01/06/index.html"), "utf8")).toContain("Day record");
     expect(readFileSync(join(built.out, "index.html"), "utf8")).not.toContain("day-grid");
+  }, 180_000);
+
+  test("his ✎ file for an entry shows his words in the embed, marked as his (Ruling 10)", () => {
+    const timelinePost = readFileSync(join(FIXTURES, "2025-12-31-timeline.md"), "utf8");
+    const his = scratch({ "hork.md": "His *own* words about Hork.\n" });
+    const built = build(scratch({ "2025-12-31-timeline.md": timelinePost }), scratch({}), { HIS_TIMELINE_DIR: his });
+    expect(built.status, built.log).toBe(0);
+    const html = readFileSync(join(built.out, "2025/12/31/timeline/index.html"), "utf8");
+    const words = /<div class="words" data-voice="me">([\s\S]*?)<\/div>/.exec(html);
+    expect(words?.[1]).toBe("<p>His <em>own</em> words about Hork.</p>");
+    // His words replace the agent's description for that entry, and only there.
+    // The embed runs from its section to the next authorship turn (his paragraph after it).
+    const start = html.indexOf('<section class="tl"');
+    const embed = html.slice(start, html.indexOf('<div class="turn"', start));
+    expect(embed.match(/data-voice="me"/g)).toHaveLength(1);
+    expect(/<li\b[^>]*>(?:(?!<\/li>)[\s\S])*data-voice="me"/.exec(embed)?.[0]).toContain("<strong>Hork</strong>");
+    expect(html).not.toContain("A reimplementation of Zork in Haskell.");
   }, 180_000);
 
   test("no posts at all still builds, with an index that lists nothing", () => {
