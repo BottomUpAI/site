@@ -1,6 +1,8 @@
 import { getEntry } from "astro:content";
+import { plainLinks, readPages } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import { aboutEntries, type AboutText } from "./about-text";
+import { contentDirs } from "./content-dirs.mjs";
 
 // Said once per build, however many pages read About.
 let warned = false;
@@ -16,7 +18,8 @@ export async function aboutSource(site: URL | undefined): Promise<AboutText> {
   return {
     name: home.data.name,
     url: new URL("/about/", site).href,
-    body: about.body ?? "",
+    // [[Links]] as ordinary Markdown links, as the page shows them.
+    body: plainLinks(about.body ?? "", readPages(contentDirs()), "apex"),
     timeline: aboutEntries(loadEntries()),
     resume: about.data.resume,
   };

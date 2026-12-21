@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-// @ts-expect-error a plain .mjs with no types
-import { findPage, problemsIn, readPages, splitLinks } from "../wikilinks.mjs";
+import type { Site } from "../wikilinks.mjs";
+import { findPage, plainLinks, problemsIn, readPages, remarkWikiLinks, splitLinks } from "../wikilinks.mjs";
 
 const script = fileURLToPath(new URL("../wikilinks.mjs", import.meta.url));
 const page = (title: string, extra = "", body = "Words.") => `---\ntitle: ${title}\n${extra}---\n\n${body}\n`;
@@ -57,7 +57,7 @@ test("findPage: by title or file name, whatever the case, accents, apostrophes o
       { "2026-12-09-where-im-going.md": page(`"Where I'm Going"`), "2026-12-10-shared.md": page('"Shared"') },
     ),
   );
-  const found = (name: string, site: string) => findPage(name, pages, site)?.file;
+  const found = (name: string, site: Site) => findPage(name, pages, site)?.file;
   for (const name of ["Impunitive Math", "impunitive math", "impunitive-math", " Impunitive  Math "]) expect(found(name, "wiki"), name).toBe("impunitive-math.md");
   expect(found("mathacademy", "blog")).toBe("mathacademy.md");
   expect(found("cafe", "wiki")).toBe("cafe.md");
@@ -65,6 +65,9 @@ test("findPage: by title or file name, whatever the case, accents, apostrophes o
   // A page and a post with one title: a link means the one on its own site.
   expect(found("Shared", "wiki")).toBe("going.md");
   expect(found("Shared", "blog")).toBe("2026-12-10-shared.md");
+  // The apex has nothing of its own: the wiki's page first.
+  expect(found("Shared", "apex")).toBe("going.md");
+  expect(found("Where I'm Going", "apex")).toBe("2026-12-09-where-im-going.md");
   expect(found("Math", "wiki")).toBeUndefined();
 });
 
@@ -103,4 +106,38 @@ test("check: names each link to nothing and exits 1; drafts are not checked", ()
   expect(run("check", dirs.wiki, dirs.blog, join(dirs.wiki, "b.md"))).toEqual({ status: 0, out: "" });
   expect(run("check", dirs.wiki, dirs.blog, join(dirs.wiki, "gone.md"))).toEqual({ status: 0, out: "" });
   expect(run("check", dirs.wiki).status).toBe(2);
+});
+
+/** A paragraph of text, run through the plugin as `site` would. */
+function remark(text: string, dirs: { wiki: string; blog: string }, site: Site, options: { lenient?: boolean; draft?: boolean } = {}) {
+  const tree = { type: "root", children: [{ type: "paragraph", children: [{ type: "text", value: text }] }] };
+  remarkWikiLinks({ site, ...dirs, lenient: options.lenient })()(tree, { path: "/x/home.md", data: { astro: { frontmatter: { draft: options.draft } } } });
+  return tree.children[0]!.children;
+}
+
+test("from the apex: every link goes out to the wiki or the blog, and a draft is its words even in dev", () => {
+  const dirs = folders({ "maths.md": page('"Mathematics"'), "later.md": page('"Later"', "draft: true\n") }, { "2026-12-09-going.md": page('"Going"') });
+  const link = (url: string, value: string) => ({ type: "link", url, children: [{ type: "text", value }] });
+  const out = [
+    { type: "text", value: "See " },
+    link("https://wiki.bottomuplabs.ai/maths/#school-days", "Mathematics#School Days"),
+    { type: "text", value: ", " },
+    link("https://blog.bottomuplabs.ai/2026/12/09/going/", "a post"),
+    { type: "text", value: " and " },
+    { type: "text", value: "Later" },
+    { type: "text", value: "." },
+  ];
+  const text = "See [[Mathematics#School Days]], [[Going|a post]] and [[Later]].";
+  expect(remark(text, dirs, "apex")).toEqual(out);
+  expect(remark(text, dirs, "apex", { lenient: true })).toEqual(out);
+  expect(() => remark("[[Nowhere]]", dirs, "apex")).toThrow("home.md: [[Nowhere]] links to no page or post");
+  expect(remark("[[Nowhere]]", dirs, "apex", { lenient: true })).toEqual([{ type: "text", value: "Nowhere" }]);
+});
+
+test("plainLinks: ordinary Markdown links, words alone for a draft or nothing, code left as it is", () => {
+  const pages = readPages(folders({ "maths.md": page('"Mathematics"'), "later.md": page('"Later"', "draft: true\n") }, { "2026-12-09-going.md": page('"Going"') }));
+  const source = "[[Mathematics]], [[Going|a post]], [[Later]], [[Nowhere]], `[[Mathematics]]`\n\n```\n[[Going]]\n```\n\n[[WRITE: x]] [plain](https://x.example)\n";
+  expect(plainLinks(source, pages, "apex")).toBe(
+    "[Mathematics](https://wiki.bottomuplabs.ai/maths/), [a post](https://blog.bottomuplabs.ai/2026/12/09/going/), Later, Nowhere, `[[Mathematics]]`\n\n```\n[[Going]]\n```\n\n[[WRITE: x]] [plain](https://x.example)\n",
+  );
 });
