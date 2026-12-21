@@ -21,5 +21,11 @@
         "xp": 18
       }
     ]
-  }
+  },
+  "posts": [
+    {
+      "title": "Boot Camp",
+      "href": "https://blog.bottomuplabs.ai/2026/10/21/boot-camp/"
+    }
+  ]
 }
