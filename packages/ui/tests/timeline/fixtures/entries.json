@@ -1,0 +1,57 @@
+{
+  "entries": [
+    {
+      "id": "french-anki-decks",
+      "date": { "year": 2020, "approx": true },
+      "kind": "cards",
+      "title": "French Anki decks",
+      "description": "Built French decks.",
+      "author": "Claude",
+      "source": [{ "name": "owner/decks" }],
+      "tags": ["learning"]
+    },
+    {
+      "id": "a-course",
+      "date": { "year": 2021, "month": 3 },
+      "kind": "course",
+      "title": "A course",
+      "href": "https://example.com/course",
+      "description": "The agent's description of the course.",
+      "author": "Claude",
+      "source": [{ "name": "owner/repo", "detail": "README" }],
+      "tags": ["ai-safety", "learning"]
+    },
+    {
+      "id": "a-sprint",
+      "date": { "year": 2022, "month": 5, "day": 27 },
+      "end": { "year": 2022, "month": 6, "day": 2 },
+      "kind": "project",
+      "title": "A sprint",
+      "description": "A research sprint.",
+      "author": "the Citadel",
+      "source": [{ "name": "owner/sprint" }],
+      "tags": ["ai-safety", "research"]
+    },
+    {
+      "id": "a-cluster",
+      "date": { "year": 2023, "month": 1 },
+      "kind": "tool",
+      "title": "A cluster",
+      "description": "Set up a cluster.",
+      "author": "the Goldentooth Works",
+      "source": [{ "name": "owner/cluster" }],
+      "tags": ["infra"]
+    },
+    {
+      "id": "a-book",
+      "date": { "year": 2024, "month": 2, "day": 1 },
+      "kind": "book",
+      "title": "A book",
+      "description": "Read a book.",
+      "author": "Claude",
+      "source": [{ "name": "owner/notes" }],
+      "tags": ["learning"],
+      "visibility": "public"
+    }
+  ]
+}

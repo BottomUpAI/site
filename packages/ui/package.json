@@ -23,7 +23,9 @@
     "./markers": "./src/markers.ts",
     "./nav": "./src/nav.ts",
     "./rehype-write-markers": "./src/rehype-write-markers.ts",
-    "./shiki": "./src/shiki.ts"
+    "./shiki": "./src/shiki.ts",
+    "./timeline/load": "./src/timeline/load.ts",
+    "./timeline/schema": "./src/timeline/schema.ts"
   },
   "scripts": {
     "check": "astro check && tsc --noEmit",
