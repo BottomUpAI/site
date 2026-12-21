@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-// @ts-expect-error a plain .mjs with no types
+import type { Site } from "../wikilinks.mjs";
 import { findPage, plainLinks, problemsIn, readPages, remarkWikiLinks, splitLinks } from "../wikilinks.mjs";
 
 const script = fileURLToPath(new URL("../wikilinks.mjs", import.meta.url));
@@ -57,7 +57,7 @@ test("findPage: by title or file name, whatever the case, accents, apostrophes o
       { "2026-12-09-where-im-going.md": page(`"Where I'm Going"`), "2026-12-10-shared.md": page('"Shared"') },
     ),
   );
-  const found = (name: string, site: string) => findPage(name, pages, site)?.file;
+  const found = (name: string, site: Site) => findPage(name, pages, site)?.file;
   for (const name of ["Impunitive Math", "impunitive math", "impunitive-math", " Impunitive  Math "]) expect(found(name, "wiki"), name).toBe("impunitive-math.md");
   expect(found("mathacademy", "blog")).toBe("mathacademy.md");
   expect(found("cafe", "wiki")).toBe("cafe.md");
@@ -109,7 +109,7 @@ test("check: names each link to nothing and exits 1; drafts are not checked", ()
 });
 
 /** A paragraph of text, run through the plugin as `site` would. */
-function remark(text: string, dirs: { wiki: string; blog: string }, site: string, options: { lenient?: boolean; draft?: boolean } = {}) {
+function remark(text: string, dirs: { wiki: string; blog: string }, site: Site, options: { lenient?: boolean; draft?: boolean } = {}) {
   const tree = { type: "root", children: [{ type: "paragraph", children: [{ type: "text", value: text }] }] };
   remarkWikiLinks({ site, ...dirs, lenient: options.lenient })()(tree, { path: "/x/home.md", data: { astro: { frontmatter: { draft: options.draft } } } });
   return tree.children[0]!.children;

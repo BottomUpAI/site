@@ -1,5 +1,4 @@
 import { getEntry } from "astro:content";
-// @ts-expect-error a plain .mjs with no types
 import { plainLinks, readPages } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import type { AboutText } from "./about-text";
 import { contentDirs } from "./content-dirs.mjs";
