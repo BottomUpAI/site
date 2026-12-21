@@ -21,5 +21,11 @@
         "xp": 7
       }
     ]
-  }
+  },
+  "posts": [
+    {
+      "title": "The Darkness of Future Past",
+      "href": "https://blog.bottomuplabs.ai/2026/10/20/the-darkness-of-future-past/"
+    }
+  ]
 }
