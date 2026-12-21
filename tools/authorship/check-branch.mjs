@@ -5,15 +5,13 @@
 //
 // Run inside the repository. It compares <head> with its merge base with
 // <base>, like `git diff base...head`. The branch name comes from the third
-// argument (even if empty) or else GITHUB_HEAD_REF; two branches are exempt:
-//   autopublish           Nathan's own writing, published from his machine
-//   authorship/migration  the one-time migration that tags his posts (Task 8),
-//                         which he reviews by hand; remove after it merges
+// argument (even if empty) or else GITHUB_HEAD_REF; one branch is exempt:
+//   autopublish  Nathan's own writing, published from his machine
 // Exit 0 passes, 1 refuses (each refused file is listed), 2 is a usage error.
 import { execFileSync } from "node:child_process";
 import { GUARDED, RULE, allowedChange, guardedRelative } from "./guard.mjs";
 
-export const EXEMPT = ["autopublish", "authorship/migration"];
+export const EXEMPT = ["autopublish"];
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
 

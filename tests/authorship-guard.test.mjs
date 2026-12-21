@@ -307,9 +307,9 @@ test("check-branch: new, deleted and renamed files fail", () => {
   for (const name of ["agent/new", "agent/delete", "agent/rename", "agent/case"]) assert.equal(check(root, ["main", name]).code, 1, name);
 });
 
-test("check-branch: the autopublish and migration branches are exempt", () => {
+test("check-branch: only the autopublish branch is exempt", () => {
   const { root, branch } = branchRepo();
-  for (const name of ["autopublish", "authorship/migration"]) {
+  for (const name of ["autopublish"]) {
     branch(name, () => writeFileSync(postIn(root), POST.replace("his words", `words of ${name}`)));
     const byArgument = check(root, ["main", name, name]);
     assert.equal(byArgument.code, 0, byArgument.out);
@@ -319,6 +319,14 @@ test("check-branch: the autopublish and migration branches are exempt", () => {
     const emptyArgument = check(root, ["main", name, ""], { GITHUB_HEAD_REF: name });
     assert.equal(emptyArgument.code, 1, `${name}: an empty argument (a fork's branch) overrides GITHUB_HEAD_REF`);
   }
+});
+
+test("check-branch: the old migration branch name is not exempt", () => {
+  const { root, branch } = branchRepo();
+  const name = "authorship/migration";
+  branch(name, () => writeFileSync(postIn(root), POST.replace("his words", "words of the migration")));
+  assert.equal(check(root, ["main", name, name]).code, 1);
+  assert.equal(check(root, ["main", name], { GITHUB_HEAD_REF: name }).code, 1);
 });
 
 test("check-branch: usage and unknown refs fail", () => {
