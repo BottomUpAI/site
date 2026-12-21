@@ -105,6 +105,7 @@ type Schema = {
   anyOf?: Schema[];
 };
 type Rules = {
+  allowed: [string, string][];
   keys: string[];
   patterns: { name: string; regex: string; flags: string }[];
   words: string[];
@@ -146,10 +147,19 @@ const show = (v: unknown) => JSON.stringify(v);
  *  which would hide a word that the raw text (as published) still shows. */
 const fold = (s: string) => s.normalize("NFKC");
 
+const ranges = (list: [string, string][]) => list.map(([lo, hi]) => [parseInt(lo, 16), parseInt(hi, 16)] as const);
+const within = (cp: number, list: (readonly [number, number])[]) => list.some(([lo, hi]) => cp >= lo && cp <= hi);
+
+/** P16, the first screening rule: every snapshot string is printable ASCII
+ *  plus a short punctuation list (allowed in rules.json). Anything else, such
+ *  as combining marks, homoglyphs or ideographic stops, refuses the string. */
+const ALLOWED = ranges(RULES.allowed);
+const outside = (s: string) => [...s].some((ch) => !within(ch.codePointAt(0)!, ALLOWED));
+
 /** P14: code points no snapshot string may hold: control characters and
  *  default-ignorable (invisible) code points, as ranges in rules.json. */
-const INVISIBLE = RULES.invisible.map(([lo, hi]) => [parseInt(lo, 16), parseInt(hi, 16)] as const);
-const invisible = (s: string) => [...s].some((ch) => INVISIBLE.some(([lo, hi]) => ch.codePointAt(0)! >= lo && ch.codePointAt(0)! <= hi));
+const INVISIBLE = ranges(RULES.invisible);
+const invisible = (s: string) => [...s].some((ch) => within(ch.codePointAt(0)!, INVISIBLE));
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** P7: whole words, case-insensitive, with an optional plural `s` or `es`. */
@@ -187,6 +197,7 @@ type Context = { extra: RegExp[]; now: number };
 function textProblems(s: string, ctx: Context, patterns: boolean): string[] {
   const texts = [s, fold(s)];
   const out: string[] = [];
+  if (outside(s)) out.push("holds a character outside the allowed set");
   if (invisible(s)) out.push("holds an invisible or control character");
   if (patterns)
     for (const { name, re } of PATTERNS)

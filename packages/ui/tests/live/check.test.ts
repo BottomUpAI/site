@@ -34,7 +34,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(32);
+    expect(files.length).toBe(36);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -88,21 +88,27 @@ describe("the never-list", () => {
       expect(checkSnapshot("council", withSummary(s)), s).toEqual([`today.0.summary: refused word "${word}"`]);
   });
 
-  test("lookalikes fold to ASCII, and word edges are ASCII", () => {
-    expect(checkSnapshot("council", withSummary("The \u212aid slept"))).toEqual(['today.0.summary: refused word "kid"', 'today.0.summary: refused word "slept"']);
+  test("behind the allowed set, lookalikes still fold to ASCII, and word edges are ASCII", () => {
+    expect(checkSnapshot("council", withSummary("The \u212aid slept"))).toEqual(['today.0.summary: holds a character outside the allowed set', 'today.0.summary: refused word "kid"', 'today.0.summary: refused word "slept"']);
     expect(checkSnapshot("council", withSummary("Moved to \uff11\uff10.0.0.1"))).toContain("today.0.summary: looks like ipv4 (never-list pattern \"ipv4\")");
-    expect(checkSnapshot("council", withSummary("\u00e9son"))).toEqual(['today.0.summary: refused word "son"']);
+    expect(checkSnapshot("council", withSummary("\u00e9son"))).toEqual(['today.0.summary: holds a character outside the allowed set', 'today.0.summary: refused word "son"']);
   });
 
-  test("the raw text is screened too: a combining mark doesn't hide a word", () => {
-    expect(checkSnapshot("council", withSummary("Called my wife\u0301"))).toEqual(['today.0.summary: refused word "wife"']);
-    expect(checkSnapshot("council", withSummary("Saw the doctor\u0301"))).toEqual(['today.0.summary: refused word "doctor"']);
+  test("behind the allowed set, the raw text is screened too: a combining mark doesn't hide a word", () => {
+    expect(checkSnapshot("council", withSummary("Called my wife\u0301"))).toEqual(['today.0.summary: holds a character outside the allowed set', 'today.0.summary: refused word "wife"']);
+    expect(checkSnapshot("council", withSummary("Saw the doctor\u0301"))).toEqual(['today.0.summary: holds a character outside the allowed set', 'today.0.summary: refused word "doctor"']);
+  });
+
+  test("only printable ASCII and the punctuation list are allowed", () => {
+    expect(checkSnapshot("council", withSummary("It\u2019s \u2018done\u2019 \u201cnow\u201d \u2013 a \u2014 b\u2026 \u00b7 \u270e \u25c6"))).toEqual([]);
+    for (const s of ["wi\u0301fe", "10.0\u0301.0.1", "corvi\u0301d", "wif\u0435", "c\u043Ervid", "nas.l\u0430n", "nas\u3002lan", "caf\u00e9", "\u{1f600}"])
+      expect(checkSnapshot("council", withSummary(`Fixed ${s}`), { words: ["corvid"] }), JSON.stringify(s)).toContain("today.0.summary: holds a character outside the allowed set");
   });
 
   test("invisible and control characters are refused, even in a date-time", () => {
     for (const ch of ["\u200b", "\u00ad", "\u200d", "\ufeff", "\u0007", "\t", "\u{e0041}"])
       expect(checkSnapshot("council", withSummary(`Fixed${ch}it`)), JSON.stringify(ch)).toContain("today.0.summary: holds an invisible or control character");
-    expect(checkSnapshot("council", withSummary("Fixed it, caf\u00e9 style"))).toEqual([]);
+    expect(checkSnapshot("council", withSummary("Fixed it, cafe style"))).toEqual([]);
   });
 
   test("a dotted name is a host only with a known TLD; job interviews and clients", () => {
