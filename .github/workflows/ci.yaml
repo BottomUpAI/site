@@ -36,43 +36,6 @@ jobs:
           echo "content_only=$answer" >> "$GITHUB_OUTPUT"
           echo "content only: $answer"
 
-  # Agents may change Nathan's posts and pages only by adding or removing tags
-  # (tools/authorship/guard.mjs). The guard is read from the base branch, so a
-  # pull request can't loosen the check that judges it; until the base has a
-  # guard, this branch's own is used. The autopublish branch is his writing.
-  authorship:
-    name: "Authorship"
-    if: ${{ github.event_name == 'pull_request' && github.head_ref != 'autopublish' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-
-      - name: His posts and pages change only by tags
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          BRANCH: ${{ github.head_ref }}
-        run: |
-          trusted="$RUNNER_TEMP/authorship"
-          mkdir -p "$trusted"
-          if git cat-file -e "$BASE:tools/authorship/check-branch.mjs" 2>/dev/null; then
-            for file in guard.mjs check-branch.mjs; do
-              git show "$BASE:tools/authorship/$file" > "$trusted/$file"
-            done
-          else
-            echo "The base branch has no guard yet: using this branch's."
-            cp tools/authorship/guard.mjs tools/authorship/check-branch.mjs "$trusted/"
-          fi
-          node "$trusted/check-branch.mjs" "$BASE" "$HEAD" "$BRANCH"
-
   static:
     name: "Static checks"
     runs-on: ubuntu-latest

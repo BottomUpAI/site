@@ -5,7 +5,7 @@
 //
 // Run inside the repository. It compares <head> with its merge base with
 // <base>, like `git diff base...head`. The branch name comes from the third
-// argument or GITHUB_HEAD_REF; two branches are exempt:
+// argument (even if empty) or else GITHUB_HEAD_REF; two branches are exempt:
 //   autopublish           Nathan's own writing, published from his machine
 //   authorship/migration  the one-time migration that tags his posts (Task 8),
 //                         which he reviews by hand; remove after it merges
@@ -17,12 +17,15 @@ export const EXEMPT = ["autopublish", "authorship/migration"];
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
 
-const [base, head, branchArgument] = process.argv.slice(2);
-if (!base || !head) {
+const args = process.argv.slice(2);
+const [base, head] = args;
+if (!base || !head || args.length > 3) {
   console.error("usage: check-branch.mjs <base> <head> [branch]");
   process.exit(2);
 }
-const branch = branchArgument || process.env.GITHUB_HEAD_REF || "";
+// A branch argument, even an empty one, overrides GITHUB_HEAD_REF: the
+// workflow passes "" for a fork's branch, which may share an exempt name.
+const branch = args.length === 3 ? args[2] : (process.env.GITHUB_HEAD_REF ?? "");
 if (EXEMPT.includes(branch)) {
   console.log(`Authorship: branch ${branch} is exempt.`);
   process.exit(0);

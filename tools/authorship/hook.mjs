@@ -10,7 +10,10 @@
 // checkout, or outside the guarded folders.
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
-import { RULE, allowedChange, findSiteRoot, guardedPath, realPath } from "./guard.mjs";
+
+// Loaded inside the try below, not by a static import: if guard.mjs is missing
+// or broken, a static import would make Node exit 1, which lets the tool run.
+let RULE, allowedChange, findSiteRoot, guardedPath, realPath;
 
 const refuse = (message) => {
   process.stderr.write(`${message}\n`);
@@ -35,7 +38,8 @@ function readOrNull(file) {
   }
 }
 
-function main() {
+async function main() {
+  ({ RULE, allowedChange, findSiteRoot, guardedPath, realPath } = await import("./guard.mjs"));
   let input;
   try {
     input = JSON.parse(readFileSync(0, "utf8"));
@@ -82,7 +86,7 @@ function main() {
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   refuse(`Refused: the authorship guard failed (${error?.message ?? error}), so the change is not allowed.`);
 }

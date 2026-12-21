@@ -236,6 +236,19 @@ test("hook: anything it can't read is refused", () => {
   assert.equal(hook({ tool_name: "NotebookEdit", tool_input: { file_path: postIn(root) } }).code, 2);
 });
 
+test("hook blocks when guard.mjs fails to load", () => {
+  const root = siteRepo();
+  const input = JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(root, "README.md"), content: "x\n" } });
+  for (const guard of ["export const = broken;\n", null]) {
+    const dir = mkdtempSync(join(tmpdir(), "hook-copy-"));
+    writeFileSync(join(dir, "hook.mjs"), readFileSync(HOOK));
+    if (guard !== null) writeFileSync(join(dir, "guard.mjs"), guard);
+    const result = spawnSync(process.execPath, [join(dir, "hook.mjs")], { input, encoding: "utf8" });
+    assert.equal(result.status, 2, guard === null ? "missing guard.mjs" : "broken guard.mjs");
+    assert.match(result.stderr, /authorship guard failed/);
+  }
+});
+
 // --- The CI check ------------------------------------------------------------
 
 function branchRepo() {
@@ -303,6 +316,8 @@ test("check-branch: the autopublish and migration branches are exempt", () => {
     const byEnvironment = check(root, ["main", name], { GITHUB_HEAD_REF: name });
     assert.equal(byEnvironment.code, 0, byEnvironment.out);
     assert.equal(check(root, ["main", name]).code, 1, `${name}: no name given, no exemption`);
+    const emptyArgument = check(root, ["main", name, ""], { GITHUB_HEAD_REF: name });
+    assert.equal(emptyArgument.code, 1, `${name}: an empty argument (a fork's branch) overrides GITHUB_HEAD_REF`);
   }
 });
 
@@ -333,18 +348,31 @@ test("the repo's Claude Code settings run the hook, failing open only when it is
   assert.equal(run(mkdtempSync(join(tmpdir(), "no-guard-"))), 0, "no guard in the project: fail open");
 });
 
-test("CI runs the base branch's guard on pull requests, as the Authorship check", () => {
+test("the Authorship check runs from the base branch's workflow and never runs PR code", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/authorship.yaml", import.meta.url), "utf8");
+  assert.match(workflow, /^on:\n  pull_request_target:\n    types: \[opened, synchronize, reopened\]\n/m);
+  assert.ok(!/^\s+pull_request:/m.test(workflow), "not pull_request, which runs the PR's copy of the workflow");
+  assert.match(workflow, /^permissions:\n  contents: read\n/m);
+  assert.ok(!/secrets\./.test(workflow), "no secrets");
+  assert.match(workflow, /name: "Authorship"/);
+  // Checks out the base, fetches the head as objects only, runs the base's guard.
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+  assert.match(workflow, /persist-credentials: false/);
+  assert.equal((workflow.match(/actions\/checkout@/g) ?? []).length, 1, "one checkout, of the base");
+  assert.match(workflow, /git fetch --no-tags origin "\$HEAD"\n/);
+  assert.ok(!/git (checkout|switch|worktree|reset)/.test(workflow), "nothing of the PR is checked out");
+  assert.match(workflow, /node tools\/authorship\/check-branch\.mjs "\$BASE" "\$HEAD" "\$branch"/);
+  // Event values reach the shell only through env.
+  const run = workflow.slice(workflow.indexOf("run: |"));
+  assert.ok(!run.includes("${{"), "no expression inside the script");
+  assert.match(workflow, /HEAD_REF: \$\{\{ github\.event\.pull_request\.head\.ref \}\}/);
+  // Only a branch of this repository can claim an exempt name.
+  assert.match(workflow, /head\.repo\.full_name == github\.repository/);
+  assert.match(run, /if \[ "\$HEAD_REPO" = "\$GITHUB_REPOSITORY" \]; then branch="\$HEAD_REF"; fi/);
+});
+
+test("ci.yaml has no Authorship job: a pull request could edit it", () => {
   const ci = readFileSync(new URL("../.github/workflows/ci.yaml", import.meta.url), "utf8");
-  const lines = ci.split("\n");
-  const start = lines.indexOf("  authorship:");
-  assert.notEqual(start, -1, "an authorship job");
-  let end = start + 1;
-  while (end < lines.length && !/^  [a-z-]+:$/.test(lines[end])) end++;
-  const job = lines.slice(start, end).join("\n");
-  assert.match(job, /name: "Authorship"/);
-  assert.match(job, /github\.event_name == 'pull_request'/);
-  assert.match(job, /github\.head_ref != 'autopublish'/);
-  assert.match(job, /fetch-depth: 0/);
-  assert.match(job, /git show "\$BASE:tools\/authorship\/\$file"/, "the guard comes from the base branch");
-  assert.match(job, /check-branch\.mjs" "\$BASE" "\$HEAD" "\$BRANCH"/);
+  assert.ok(!ci.includes("Authorship"));
+  assert.ok(!ci.includes("tools/authorship"));
 });

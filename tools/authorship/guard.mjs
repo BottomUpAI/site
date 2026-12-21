@@ -1,3 +1,7 @@
+// Keep this file free of imports other than Node's builtins (node:*): the CI
+// check runs it without `npm ci`, and the Claude Code hook runs it in any
+// checkout, installed or not.
+//
 // The authorship guard. Agents may change Nathan's posts and pages only by
 // adding or removing tags, so no agent text can ever appear in his voice.
 //
@@ -11,8 +15,7 @@
 // end-quote and the one-liner): those carry text, so only he writes them.
 //
 // Pure functions here; the two adapters are hook.mjs (Claude Code) and
-// check-branch.mjs (CI). Only Node's standard library, so CI can run the base
-// branch's copy of these files without installing anything.
+// check-branch.mjs (CI).
 import { realpathSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
