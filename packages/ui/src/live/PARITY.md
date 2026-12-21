@@ -8,7 +8,10 @@
    - A boolean is never an integer. In Python, `isinstance(True, int)` is true, so test for `bool` first.
    - A number written with a fraction or an exponent (`1.0`, `1e3`) is refused, even when its value is whole. Python refuses it because `json` reads it as a float. TypeScript reads the text, because `JSON.parse` can't tell `1.0` from `1` (`numberProblems`, `checkText`). Every number in every feed is an integer.
 4. **Formats exempt from patterns, not from words.** A string that a `format` at its place in the schema accepts skips the `patterns`. That includes a format reached through `anyOf`. The `words` still apply to it.
-5. **NFKC first.** The never-list (patterns, words and private terms) reads each string after Unicode NFKC normalization. JavaScript does this with `s.normalize("NFKC")`, and Python with `unicodedata.normalize("NFKC", s)`. The Kelvin sign in `"\u212Aid"` reads as `K`, so the string is refused as "kid". Fullwidth digits read as ASCII digits. The schema's `maxLength` and `pattern` read the string as written.
+5. **Raw and NFKC, both.** The never-list (patterns, words and private terms) reads each string twice: as written, and after Unicode NFKC normalization (`s.normalize("NFKC")` in JavaScript, `unicodedata.normalize("NFKC", s)` in Python). A string is refused if either form hits.
+   - NFKC catches lookalikes. The Kelvin sign in `"\u212Aid"` reads as `K`, so the string is refused as "kid", and fullwidth digits read as ASCII digits.
+   - The raw form catches what NFKC would hide. In `"wife\u0301"`, NFKC composes `e` and the combining accent into `é`, but the published text still shows "wife".
+   - The schema's `maxLength` and `pattern` read the string as written.
 6. **ASCII regexes.**
    - Every regex is compiled ASCII-only: JavaScript without the `u` flag, Python with `re.ASCII`. So `\w`, `\d` and `\b` are ASCII.
    - The `i` flag is `re.IGNORECASE`. Each matching pattern gets the `g` flag in JavaScript, and `finditer` in Python.
@@ -19,13 +22,23 @@
    - A word is matched case-insensitively as a whole word. If the word starts with a word character, add `(?<!\w)` before it. If it ends with one, add `(?:e?s)?(?!\w)` after it, which allows a plural in `s` or `es` (kids, applications, appointments).
    - A word that starts or ends with something else gets no guard on that side. So `$` refuses any `$`, and `dr.` refuses "Dr. Smith" but not "addr.".
    - Private terms (`extra.words` here, `private-terms.txt` in plan 2) are matched the same way. They are reported without repeating the term.
-8. **Excused hosts.** A match of the pattern named `hostname` is excused when the whole match is an allowed host. A match of the pattern named `url` is excused when its group 1 (the authority) is exactly an allowed host, so a port or user part is refused. No other pattern is ever excused, so an email at an allowed host is still refused. `*.x` in `allowedHosts` means any host ending in `.x`. Hosts are compared in lower case.
-9. **Formats.** `date` is a real calendar `YYYY-MM-DD`, so `2026-02-30` fails. `date-time` is `YYYY-MM-DDTHH:MM:SS`, with an optional fraction of 1 to 9 digits, ending in `Z`, and it must be a real instant: hour under 24, minutes and seconds under 60, no leap second.
+8. **Excused hosts.** A match of the pattern named `hostname` counts only when its last label, in lower case, is in `tlds`, so `Node.js`, `nn.Linear` and `README.md` pass. A match that counts is still excused when the whole match is an allowed host. A match of the pattern named `url` is excused when its group 1 (the authority) is exactly an allowed host, so a port or user part is refused. No other pattern is ever excused, so an email at an allowed host is still refused. `*.x` in `allowedHosts` means any host ending in `.x`. Hosts are compared in lower case.
+9. **Formats.** Python must match dates with `re.fullmatch` (or end the regex with `(?![\s\S])`), never `re.match` with `$`, because `$` also matches before a final `\n`. `date` is a real calendar `YYYY-MM-DD`, so `2026-02-30` fails. `date-time` is `YYYY-MM-DDTHH:MM:SS`, with an optional fraction of 1 to 9 digits, ending in `Z`, and it must be a real instant: hour under 24, minutes and seconds under 60, no leap second.
 10. **The future.** Any `date-time` more than 5 minutes after the validator's clock is refused (`FUTURE_MINUTES`).
 11. **Forbidden keys.** The names in `keys` are refused as key names anywhere, compared case-insensitively. The only exception is `version` at the top level.
 12. **Nothing is echoed.** Problem lines land in logs and CI output, so they never repeat a value from the snapshot.
     - An enum problem lists the schema's own allowed values and leaves out the value given.
-    - An unknown key is named only when it matches `^[A-Za-z_][\w-]{0,40}$` and the never-list doesn't refuse it. Otherwise it appears as `(key #n)`, where n is its 0-based place among its object's keys.
+    - A key is named only when the schema knows it. An unknown key, forbidden or not, always appears as `(key #n)`, where n is its 0-based place among its object's keys after `$expect` is removed. Paths below it use the same form. A forbidden key is reported by its lower-case list name (`forbidden key "answer"`).
     - Bad JSON is reported as `not valid JSON`, without the parser's excerpt.
     - A private term is reported as `refused private term`.
 13. **Ordering.** `council.days` is written oldest first. No validator checks this, because the subset can't express it, so the writer must sort the days.
+14. **No invisible characters.** A string that holds any code point in `invisible` in `rules.json` is refused, wherever it is, including in date-times and enum values. The ranges are inclusive and written in hex. They are the control characters (Cc) and the Default_Ignorable_Code_Point property:
+
+    ```
+    0000–001F  007F–009F  00AD  034F  061C  115F–1160  17B4–17B5  180B–180F
+    200B–200F  202A–202E  2060–206F  3164  FE00–FE0F  FEFF  FFA0  FFF0–FFF8
+    1BCA0–1BCA3  1D173–1D17A  E0000–E0FFF
+    ```
+
+    Checked on Dec 21, 2026: these ranges match `/\p{Default_Ignorable_Code_Point}|\p{Cc}/u` in Node 26 exactly, over every code point. Python's `unicodedata` has no such property, so the gate reads the ranges from `rules.json`. The check uses the raw string, as written.
+15. **TLD list.** `tlds` in `rules.json` is the list rule 8 uses. Real house names that would escape it (a bare name, or a private suffix) belong in plan 2's private terms.

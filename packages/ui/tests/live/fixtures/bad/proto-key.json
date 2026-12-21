@@ -1,5 +1,5 @@
 {
-  "$expect": "__proto__: unknown key",
+  "$expect": "(key #8): unknown key",
   "version": 1,
   "feed": "today",
   "at": "2026-12-21T14:05:00Z",
@@ -23,7 +23,7 @@
     },
     {
       "kind": "system_design",
-      "title": "System design",
+      "title": "System design: Design Uber (Hello Interview)",
       "done": false
     },
     {
@@ -43,7 +43,12 @@
     },
     {
       "kind": "notebook",
-      "title": "Running values",
+      "title": "nn.Linear by hand",
+      "done": false
+    },
+    {
+      "kind": "reading",
+      "title": "Read: Node.js docs",
       "done": false
     }
   ],
@@ -66,7 +71,7 @@
   },
   "notebook": {
     "id": "arrays/08-running-values",
-    "title": "Running values",
+    "title": "nn.Linear by hand",
     "at": "2026-12-20T16:00:00Z",
     "source": "notebooks index"
   },

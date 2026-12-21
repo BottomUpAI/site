@@ -9,7 +9,7 @@
 //
 // Problems are `path: message` lines; the path is dotted (`items.0.title`),
 // and `(top)` names the file itself. No problem line ever repeats a value
-// from the snapshot, and a key is named only when it is plainly a key (P12):
+// from the snapshot, and a key is named only when the schema knows it (P12):
 // these lines land in logs and CI output.
 //
 // Keep this file to erasable TypeScript with explicit .ts imports: cli.ts runs
@@ -108,6 +108,8 @@ type Rules = {
   keys: string[];
   patterns: { name: string; regex: string; flags: string }[];
   words: string[];
+  tlds: string[];
+  invisible: [string, string][];
   allowedHosts: string[];
 };
 export type Extra = { words?: string[]; now?: Date };
@@ -138,9 +140,16 @@ const at = (path: string) => path || "(top)";
 const join = (path: string, key: string | number) => (path ? `${path}.${key}` : String(key));
 const show = (v: unknown) => JSON.stringify(v);
 
-/** P5: the never-list reads each string in NFKC form, so lookalikes such as
- *  the Kelvin sign or fullwidth digits read as their ASCII letters. */
+/** P5: the never-list reads each string twice, as written and in NFKC form,
+ *  and refuses it if either hits: NFKC turns lookalikes such as the Kelvin
+ *  sign into ASCII, but also composes "e" and a combining accent into "é",
+ *  which would hide a word that the raw text (as published) still shows. */
 const fold = (s: string) => s.normalize("NFKC");
+
+/** P14: code points no snapshot string may hold: control characters and
+ *  default-ignorable (invisible) code points, as ranges in rules.json. */
+const INVISIBLE = RULES.invisible.map(([lo, hi]) => [parseInt(lo, 16), parseInt(hi, 16)] as const);
+const invisible = (s: string) => [...s].some((ch) => INVISIBLE.some(([lo, hi]) => ch.codePointAt(0)! >= lo && ch.codePointAt(0)! <= hi));
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** P7: whole words, case-insensitive, with an optional plural `s` or `es`. */
@@ -160,11 +169,14 @@ function allowedHost(host: string): boolean {
 const PATTERNS = RULES.patterns.map((p) => ({ name: p.name, re: new RegExp(p.regex, `${p.flags}g`) }));
 const WORDS = RULES.words.map((w) => ({ word: w, re: wordRegex(w) }));
 const KEYS = new Set(RULES.keys.map((k) => k.toLowerCase()));
+const TLDS = new Set(RULES.tlds);
 
 /** P8: the hostname and url patterns are excused when the host (the whole
- *  match, or the url's group 1) is an allowed host. Others never are. */
+ *  match, or the url's group 1) is an allowed host; a hostname match also
+ *  counts only when its last label is in tlds (so Node.js, nn.Linear and
+ *  README.md pass). Others are never excused. */
 function refused(name: string, match: RegExpExecArray): boolean {
-  if (name === "hostname") return !allowedHost(match[0]);
+  if (name === "hostname") return TLDS.has(match[0].split(".").pop()!.toLowerCase()) && !allowedHost(match[0]);
   if (name === "url") return !allowedHost(match[1] ?? "");
   return true;
 }
@@ -172,22 +184,24 @@ function refused(name: string, match: RegExpExecArray): boolean {
 type Context = { extra: RegExp[]; now: number };
 
 /** Never-list problems with one string, as messages. */
-function textProblems(s: string, ctx: Context): string[] {
-  const text = fold(s);
+function textProblems(s: string, ctx: Context, patterns: boolean): string[] {
+  const texts = [s, fold(s)];
   const out: string[] = [];
-  for (const { name, re } of PATTERNS)
-    if ([...text.matchAll(re)].some((m) => refused(name, m))) out.push(name === "hostname" || name === "url" ? `names a host that is not allowed (never-list pattern ${show(name)})` : `looks like ${name} (never-list pattern ${show(name)})`);
-  for (const { word, re } of WORDS) if (re.test(text)) out.push(`refused word ${show(word)}`);
-  if (ctx.extra.some((re) => re.test(text))) out.push("refused private term");
+  if (invisible(s)) out.push("holds an invisible or control character");
+  if (patterns)
+    for (const { name, re } of PATTERNS)
+      if (texts.some((text) => [...text.matchAll(re)].some((m) => refused(name, m))))
+        out.push(name === "hostname" || name === "url" ? `names a host that is not allowed (never-list pattern ${show(name)})` : `looks like ${name} (never-list pattern ${show(name)})`);
+  for (const { word, re } of WORDS) if (texts.some((text) => re.test(text))) out.push(`refused word ${show(word)}`);
+  if (ctx.extra.some((re) => texts.some((text) => re.test(text)))) out.push("refused private term");
   return out;
 }
 
-/** P12: a key as it may appear in a path: itself when it is a plain name the
- *  never-list doesn't refuse, else its place among the object's keys. */
-const PLAIN_KEY = /^[A-Za-z_][\w-]{0,40}$/;
-function seg(key: string, index: number, ctx: Context): string {
-  return PLAIN_KEY.test(key) && textProblems(key, ctx).length === 0 ? key : `(key #${index})`;
-}
+const sub = (schema: Schema | undefined, key: string) => (schema?.properties && own(schema.properties, key) ? schema.properties[key] : undefined);
+
+/** P12: a key as it may appear in a path: itself when the schema knows it,
+ *  else only its place among the object's keys. */
+const seg = (schema: Schema | undefined, key: string, index: number) => (sub(schema, key) ? key : `(key #${index})`);
 
 /** Schema problems for one value. */
 function validate(schema: Schema, value: unknown, path: string, ctx: Context, out: string[]): void {
@@ -202,7 +216,7 @@ function validate(schema: Schema, value: unknown, path: string, ctx: Context, ou
       for (const key of schema.required ?? []) if (!own(value, key)) out.push(`${join(path, key)}: missing`);
       for (const [i, [key, v]] of Object.entries(value).entries()) {
         if (own(props, key)) validate(props[key]!, v, join(path, key), ctx, out);
-        else out.push(`${join(path, seg(key, i, ctx))}: unknown key`);
+        else out.push(`${join(path, seg(schema, key, i))}: unknown key`);
       }
       return;
     }
@@ -249,19 +263,17 @@ function exempt(schema: Schema | undefined, s: string): boolean {
   return (schema.anyOf ?? []).some((branch) => exempt(branch, s));
 }
 
-const sub = (schema: Schema | undefined, key: string) => (schema?.properties && own(schema.properties, key) ? schema.properties[key] : undefined);
 
 /** Never-list problems: forbidden keys, patterns and words. */
 function screen(schema: Schema | undefined, value: unknown, path: string, ctx: Context, out: string[]): void {
   if (typeof value === "string") {
-    const problems = exempt(schema, value) ? textProblems(value, ctx).filter((p) => !p.includes("never-list pattern")) : textProblems(value, ctx);
-    for (const p of problems) out.push(`${at(path)}: ${p}`);
+    for (const p of textProblems(value, ctx, !exempt(schema, value))) out.push(`${at(path)}: ${p}`);
   } else if (Array.isArray(value)) {
     for (const [i, v] of value.entries()) screen(schema?.items, v, join(path, i), ctx, out);
   } else if (isObject(value)) {
     for (const [i, [key, v]] of Object.entries(value).entries()) {
-      const name = seg(key, i, ctx);
-      if (KEYS.has(key.toLowerCase()) && !(path === "" && key === "version")) out.push(`${join(path, name)}: forbidden key ${show(key)}`);
+      const name = seg(schema, key, i);
+      if (KEYS.has(key.toLowerCase()) && !(path === "" && key === "version")) out.push(`${join(path, name)}: forbidden key ${show(key.toLowerCase())}`);
       screen(sub(schema, key), v, join(path, name), ctx, out);
     }
   }

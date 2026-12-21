@@ -34,7 +34,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(29);
+    expect(files.length).toBe(32);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -94,6 +94,25 @@ describe("the never-list", () => {
     expect(checkSnapshot("council", withSummary("\u00e9son"))).toEqual(['today.0.summary: refused word "son"']);
   });
 
+  test("the raw text is screened too: a combining mark doesn't hide a word", () => {
+    expect(checkSnapshot("council", withSummary("Called my wife\u0301"))).toEqual(['today.0.summary: refused word "wife"']);
+    expect(checkSnapshot("council", withSummary("Saw the doctor\u0301"))).toEqual(['today.0.summary: refused word "doctor"']);
+  });
+
+  test("invisible and control characters are refused, even in a date-time", () => {
+    for (const ch of ["\u200b", "\u00ad", "\u200d", "\ufeff", "\u0007", "\t", "\u{e0041}"])
+      expect(checkSnapshot("council", withSummary(`Fixed${ch}it`)), JSON.stringify(ch)).toContain("today.0.summary: holds an invisible or control character");
+    expect(checkSnapshot("council", withSummary("Fixed it, caf\u00e9 style"))).toEqual([]);
+  });
+
+  test("a dotted name is a host only with a known TLD; job interviews and clients", () => {
+    for (const s of ["Read Node.js docs", "nn.Linear by hand", "Edited README.md", "Fixed the HTTP client", "Design Uber (Hello Interview)", "Ran deploy.sh"])
+      expect(checkSnapshot("council", withSummary(s)), s).toEqual([]);
+    for (const s of ["Moved it to nas.lan", "Fixed printer.local", "See foo.example.com"])
+      expect(checkSnapshot("council", withSummary(s)), s).toEqual(['today.0.summary: names a host that is not allowed (never-list pattern "hostname")']);
+    expect(checkSnapshot("council", withSummary("Prepped for a job interview"))).toEqual(['today.0.summary: refused word "job interview"']);
+  });
+
   test("urls must be on an allowed host, emails and paths never pass", () => {
     expect(checkSnapshot("council", withSummary("See https://bottomuplabs.ai/x and arrays/08-running-values"))).toEqual([]);
     expect(checkSnapshot("council", withSummary("See https://bottomuplabs.ai:8443/x"))).toContain('today.0.summary: names a host that is not allowed (never-list pattern "url")');
@@ -111,7 +130,7 @@ describe("the never-list", () => {
   test("forbidden keys match case-insensitively; only the top-level version is exempt", () => {
     const value = structuredClone(good("systems")) as { lights: Record<string, unknown>[] };
     value.lights[0]!["Version"] = "x";
-    expect(checkSnapshot("systems", value)).toEqual(["lights.0.Version: unknown key", 'lights.0.Version: forbidden key "Version"']);
+    expect(checkSnapshot("systems", value)).toEqual(["lights.0.(key #7): unknown key", 'lights.0.(key #7): forbidden key "version"']);
   });
 });
 
@@ -150,10 +169,10 @@ describe("inherited names and numbers", () => {
     for (const key of ["constructor", "toString", "hasOwnProperty", "__proto__"]) {
       const top = JSON.parse(`{"${key}": {"text": "x"}}`) as object;
       const value = { ...good("today"), ...top };
-      expect(checkSnapshot("today", value), key).toContain(`${key}: unknown key`);
+      expect(checkSnapshot("today", value), key).toContain("(key #8): unknown key");
       const nested = structuredClone(good("today")) as { items: object[] };
       nested.items[0] = { ...nested.items[0], ...top };
-      expect(checkSnapshot("today", nested), key).toContain(`items.0.${key}: unknown key`);
+      expect(checkSnapshot("today", nested), key).toContain("items.0.(key #3): unknown key");
     }
   });
 
