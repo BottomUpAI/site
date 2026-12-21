@@ -9,7 +9,37 @@ const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 const QUOTE_TAG = /<!--\s*quote:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*-->/g;
 const MAX_BODY_LINES = 20;
 
-const ESCAPES = { n: "\n", t: "\t", r: "\r", '"': '"', "\\": "\\", "/": "/", 0: "\0" };
+// The YAML 1.2 double-quoted escapes with a fixed meaning; \x \u \U carry hex digits.
+const ESCAPES = {
+  0: "\0", a: "\x07", b: "\b", t: "\t", "\t": "\t", n: "\n", v: "\v", f: "\f", r: "\r", e: "\x1b",
+  " ": " ", '"': '"', "/": "/", "\\": "\\", N: "\x85", _: "\xa0", L: "\u2028", P: "\u2029",
+};
+const HEX_ESCAPE = { x: 2, u: 4, U: 8 };
+
+// Decodes the inside of a double-quoted scalar, or undefined for an escape it does not know.
+const unescape = (inner) => {
+  let out = "";
+  for (let i = 0; i < inner.length; i++) {
+    if (inner[i] !== "\\") {
+      out += inner[i];
+      continue;
+    }
+    const c = inner[++i];
+    if (c in HEX_ESCAPE) {
+      const digits = inner.slice(i + 1, i + 1 + HEX_ESCAPE[c]);
+      if (digits.length !== HEX_ESCAPE[c] || !/^[0-9a-fA-F]+$/.test(digits)) return undefined;
+      const code = parseInt(digits, 16);
+      if (code > 0x10ffff) return undefined;
+      out += String.fromCodePoint(code);
+      i += digits.length;
+    } else if (Object.hasOwn(ESCAPES, c)) {
+      out += ESCAPES[c];
+    } else {
+      return undefined;
+    }
+  }
+  return out;
+};
 const BLOCK_SCALAR = /^[|>][+-]?\d?[+-]?$/;
 
 // One-line values only: plain, "double-quoted" (YAML escapes) or 'single-quoted'.
@@ -18,11 +48,9 @@ const readValue = (raw) => {
   const value = raw.trim();
   if (BLOCK_SCALAR.test(value)) return undefined;
   if (value.startsWith('"')) {
-    const quoted = /^"((?:[^"\\]|\\.)*)"$/.exec(value);
+    const quoted = /^"((?:[^"\\]|\\[\s\S])*)"$/.exec(value);
     if (!quoted) return undefined;
-    return quoted[1].replace(/\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(.))/g, (m, u, x, c) =>
-      u || x ? String.fromCharCode(parseInt(u ?? x, 16)) : (ESCAPES[c] ?? m),
-    );
+    return unescape(quoted[1]);
   }
   if (value.startsWith("'")) {
     const quoted = /^'((?:[^']|'')*)'$/.exec(value);
@@ -38,7 +66,7 @@ export const parseEntry = (source) => {
   const fields = {};
   for (const line of match[1].split(/\r?\n/)) {
     if (/^\s/.test(line)) return undefined; // indented continuation: folded or nested YAML
-    const pair = /^([A-Za-z_]+):(.*)$/.exec(line);
+    const pair = /^([A-Za-z_]+):([\s\S]*)$/.exec(line);
     if (!pair) continue;
     const value = readValue(pair[2]);
     if (value === undefined) return undefined;

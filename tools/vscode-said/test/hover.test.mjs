@@ -93,6 +93,7 @@ test("round trip: what writeEntry stores, parseEntry reads back exactly", () => 
     "it's a back\\slash path C:\\temp\\x and \\n literal",
     "- leading dash, ends with colon:",
     "a \"double\" and 'single' mix",
+    "bell\x07 bs\b esc\x1b vt\v ff\f nul\0 nel\x85 ls\u2028 emoji 😀 tab\t end",
   ];
   for (const source of sources) {
     const dir = mkdtempSync(join(tmpdir(), "said-rt-"));
@@ -121,4 +122,12 @@ test("a hand-written block or folded scalar is unreadable, not wrong text", () =
   const root = store();
   writeFileSync(join(root, "content", "store", "c", "1", `${ID}.md`), block);
   assert.match(hoverFor(join(root, "content", "posts", "a.md"), ID), /unreadable/i);
+});
+
+test("a hand-written unknown escape is unreadable, a known one is decoded", () => {
+  const entry = (source) => `---\nid: ${ID}\nby: Claude\nsource: "${source}"\n---\n\nBody\n`;
+  assert.equal(parseEntry(entry("bad \\q escape")), undefined);
+  assert.equal(parseEntry(entry("short \\u12")), undefined);
+  assert.equal(parseEntry(entry("too big \\U00110000")), undefined);
+  assert.equal(parseEntry(entry("\\a\\e\\_\\L\\P\\N\\U0001F600")).source, "\x07\x1b\xa0\u2028\u2029\x85😀");
 });
