@@ -64,6 +64,13 @@ test("tagAt finds the uuid when the position is inside a quote tag, else undefin
   assert.equal(tagAt("<!-- begin-quote by=\"x\" -->", 5), undefined);
 });
 
+test("tagAt accepts whitespace after quote:, as the build and the guard do", () => {
+  const tag = `<!-- quote: ${ID} -->`;
+  assert.deepEqual(tagAt(tag, 12), { id: ID, start: 0, end: tag.length });
+  const tab = `<!--quote:\t${ID}-->`;
+  assert.deepEqual(tagAt(tab, 12), { id: ID, start: 0, end: tab.length });
+});
+
 test("findStore walks up from a document to the folder holding content/store", () => {
   const root = store();
   assert.equal(findStore(join(root, "content", "posts", "a.md")), join(root, "content", "store"));
