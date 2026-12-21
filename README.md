@@ -152,6 +152,11 @@ npm run dev                      # write it; drafts and placeholders are visible
   and for blog posts: `[[Where I'm Going]]` links to that post from either
   site (by its title, or its file name with or without the date). When a page
   and a post share a title, a link means the one on its own site.
+  The apex's Home and About pages take these links too, out to the wiki
+  and the blog (a page before a post, when they share a title); in its
+  `/about.md` and `/about.txt` they become ordinary links. An apex page is
+  not autopublished, so renaming a wiki page or post it links to fails that
+  page's pull request until the apex link is changed with it.
   A link to something published is a link; a link to a draft is its words,
   unlinked, until the draft is published; a link to nothing fails the build.
   So a page or post must exist, at least as a draft, before another points at

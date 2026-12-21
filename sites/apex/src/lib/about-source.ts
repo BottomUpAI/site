@@ -1,5 +1,8 @@
 import { getEntry } from "astro:content";
+// @ts-expect-error a plain .mjs with no types
+import { plainLinks, readPages } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import type { AboutText } from "./about-text";
+import { contentDirs } from "./content-dirs.mjs";
 
 export async function aboutSource(site: URL | undefined): Promise<AboutText> {
   const about = await getEntry("about", "about");
@@ -8,7 +11,8 @@ export async function aboutSource(site: URL | undefined): Promise<AboutText> {
   return {
     name: home.data.name,
     url: new URL("/about/", site).href,
-    body: about.body ?? "",
+    // [[Links]] as ordinary Markdown links, as the page shows them.
+    body: plainLinks(about.body ?? "", readPages(contentDirs()), "apex"),
     timeline: about.data.timeline,
     resume: about.data.resume,
   };
