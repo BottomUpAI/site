@@ -9,6 +9,7 @@
   "exports": {
     "./authorship/agents": "./src/authorship/agents.ts",
     "./authorship/store": "./src/authorship/store.ts",
+    "./authorship/tags": "./src/authorship/tags.ts",
     "./Base.astro": "./src/Base.astro",
     "./DayGlyph.astro": "./src/DayGlyph.astro",
     "./DayGrid.astro": "./src/DayGrid.astro",
