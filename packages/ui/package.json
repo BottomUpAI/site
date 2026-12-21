@@ -25,7 +25,9 @@
     "./nav": "./src/nav.ts",
     "./rehype-write-markers": "./src/rehype-write-markers.ts",
     "./shiki": "./src/shiki.ts",
+    "./styles/timeline.css": "./src/styles/timeline.css",
     "./timeline/load": "./src/timeline/load.ts",
+    "./timeline/scale": "./src/timeline/scale.ts",
     "./timeline/schema": "./src/timeline/schema.ts"
   },
   "scripts": {

@@ -1,0 +1,81 @@
+import { type Page, expect, test } from "@playwright/test";
+
+// Built with the fixture timeline (npm run build:fixtures): six entries, one
+// of them (fixture-span) with his words.
+
+const cardOf = async (page: Page, dot: ReturnType<Page["locator"]>) => page.locator(`[id="${await dot.getAttribute("aria-describedby")}"]`);
+
+/** A token's resolved color, as the browser writes colors. */
+const token = (page: Page, name: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, name);
+
+test("card shows on hover", async ({ page }) => {
+  await page.goto("/timeline/", { waitUntil: "networkidle" });
+  const dot = page.locator(".dot").first();
+  const card = await cardOf(page, dot);
+  await expect(card).toBeHidden();
+  await dot.hover();
+  await expect(card).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(card).toBeHidden();
+});
+
+test("card shows on focus (Tab reaches every dot)", async ({ page }) => {
+  await page.goto("/timeline/", { waitUntil: "networkidle" });
+  const dots = await page.locator(".dot").evaluateAll((all) => all.map((d) => d.getAttribute("aria-describedby")));
+  expect(dots).toHaveLength(6);
+  const reached = new Set<string>();
+  for (let i = 0; i < 40 && reached.size < dots.length; i++) {
+    await page.keyboard.press("Tab");
+    const card = await page.evaluate(() => document.activeElement?.closest(".dot")?.getAttribute("aria-describedby") ?? null);
+    if (card === null) continue;
+    reached.add(card);
+    await expect(page.locator(`[id="${card}"]`)).toBeVisible();
+  }
+  expect([...reached].sort()).toEqual([...dots].sort());
+});
+
+test("his card uses the me voice token, others the agent token", async ({ page }) => {
+  await page.goto("/timeline/", { waitUntil: "networkidle" });
+  const his = page.locator('.dot[data-voice="me"]');
+  await expect(his).toHaveCount(1);
+  const agent = page.locator('.dot[data-voice="agent"]').first();
+  const meText = await token(page, "--color-voice-me-text");
+  const me = await token(page, "--color-voice-me");
+  const agentText = await token(page, "--color-voice-agent-text");
+  const agentEdge = await token(page, "--color-voice-agent");
+  expect(meText).not.toBe(agentText);
+
+  await his.hover();
+  const hisCard = await cardOf(page, his);
+  await expect(hisCard.locator(".label")).toHaveText("✎ NATE");
+  await expect(hisCard.locator(".label")).toHaveCSS("color", meText);
+  await expect(hisCard).toHaveCSS("border-left-color", me);
+
+  await agent.hover();
+  const agentCard = await cardOf(page, agent);
+  await expect(agentCard.locator(".label")).toHaveText(/^◆ /);
+  await expect(agentCard.locator(".label")).toHaveCSS("color", agentText);
+  await expect(agentCard).toHaveCSS("border-left-color", agentEdge);
+
+  // The dots themselves are one color whatever the voice.
+  await page.mouse.move(0, 0);
+  const colors = await page.locator(".dot").evaluateAll((all) => [...new Set(all.map((d) => getComputedStyle(d).backgroundColor))]);
+  expect(colors).toHaveLength(1);
+});
+
+test("nothing shows as text until a dot is hovered or focused", async ({ page }) => {
+  await page.goto("/timeline/", { waitUntil: "networkidle" });
+  // innerText counts the visually hidden heading; it takes a single pixel.
+  const text = await page.locator("main").evaluate((main) => (main as HTMLElement).innerText.trim());
+  expect(text).toBe("Timeline");
+  const box = await page.locator("main h1").boundingBox();
+  expect(box!.width * box!.height).toBeLessThanOrEqual(1);
+});
