@@ -64,6 +64,13 @@ const cardText = (credit: Credit) => [credit.by, credit.model, credit.from, cred
 // Blocks that render nothing where they stand. They neither start a turn nor
 // end one; definitions are kept at the end, where they still resolve links.
 const DEFINITIONS = new Set(["definition", "footnoteDefinition", "yaml", "toml"]);
+// Link and footnote definitions resolve across the whole page, so quoted text
+// can't carry them: they could change the owner's links or render an agent's
+// footnote as his. Quoted text writes its links inline.
+const LINK_DEFINITIONS = new Set(["definition", "footnoteDefinition"]);
+const hasDefinition = (nodes: RootContent[]): boolean =>
+  nodes.some((node) => LINK_DEFINITIONS.has(node.type) || ("children" in node && hasDefinition(node.children as RootContent[])));
+const NO_DEFINITIONS = "quoted text can't hold link or footnote definitions ([x]: … or [^x]: …); write its links inline";
 const COMMENTS_ONLY = /^\s*(?:<!--[\s\S]*?-->\s*)+$/;
 const ANY_COMMENT = /<!--[\s\S]*?-->/g;
 
@@ -143,17 +150,20 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
       }) as never;
     };
 
-    /** Store text is the agent's alone: it can't carry tags of its own. */
+    /** Store text is the agent's alone: it can't carry tags or definitions. In lenient mode a
+     *  broken entry shows its errors in place of its text. */
     const storeBlocks = (node: Html, entry: StoreEntry): RootContent[] => {
       const blocks = parseMarkdown(entry.body);
-      const check = (children: RootContent[]) => {
-        for (const child of children) {
-          if (child.type === "html" && readTag(child) !== null) problem(node, `store entry ${entry.file} contains an authorship tag; store text can't quote`);
-          if ("children" in child) check(child.children as RootContent[]);
-        }
-      };
-      check(blocks);
-      return blocks;
+      const hasTag = (children: RootContent[]): boolean =>
+        children.some((child) => (child.type === "html" && readTag(child) !== null) || ("children" in child && hasTag(child.children as RootContent[])));
+      const issues: string[] = [];
+      if (hasTag(blocks)) issues.push(`store entry ${entry.file} contains an authorship tag; store text can't quote`);
+      if (hasDefinition(blocks)) issues.push(`store entry ${entry.file}: ${NO_DEFINITIONS}`);
+      if (issues.length === 0) return blocks;
+      return issues.flatMap((issue) => {
+        const shown = problem(node, issue);
+        return shown ? [errorBlock(shown)] : [];
+      });
     };
 
     // Build the turns.
@@ -189,14 +199,13 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
     const tagTurn = (tag: { by: string; from?: string }, said: RootContent[]) => startTurn(voiceOf(tag.by), tag, said);
 
     for (const node of tree.children) {
-      if (DEFINITIONS.has(node.type)) {
-        definitions.push(node);
-        continue;
-      }
       const tag = node.type === "html" ? readTag(node) : null;
 
       if (region) {
-        if (tag && "error" in tag) {
+        if (LINK_DEFINITIONS.has(node.type) || ("children" in node && hasDefinition(node.children as RootContent[]))) {
+          const shown = problem(node, NO_DEFINITIONS);
+          if (shown) region.said.push(errorBlock(shown));
+        } else if (tag && "error" in tag) {
           const shown = problem(node, tag.error);
           if (shown) region.said.push(errorBlock(shown));
         } else if (tag?.kind === "end") {
@@ -212,6 +221,12 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
         continue;
       }
 
+      if (DEFINITIONS.has(node.type)) {
+        // His footnotes can hold inline quotes too.
+        if ("children" in node) nested(node);
+        definitions.push(node);
+        continue;
+      }
       if (tag && "error" in tag) {
         fail(node, tag.error);
         continue;
@@ -244,9 +259,12 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
           startTurn(voiceOf(entry.by), { by: entry.by, model: entry.model, from: entry.source, made: entry.made }, storeBlocks(node as Html, entry));
           continue;
         }
-        case "line":
-          tagTurn(tag, parseMarkdown(tag.text));
+        case "line": {
+          const blocks = parseMarkdown(tag.text);
+          if (hasDefinition(blocks)) fail(node, NO_DEFINITIONS);
+          else tagTurn(tag, blocks);
           continue;
+        }
         case "begin":
           region = { node: node as Html, tag, said: [] };
           continue;

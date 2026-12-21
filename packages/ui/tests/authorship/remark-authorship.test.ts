@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { Window } from "happy-dom";
 import rehypeStringify from "rehype-stringify";
+import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
@@ -11,15 +12,18 @@ const STORE = join(import.meta.dirname, "fixtures/remark-store");
 const PLAN = "1a000000-1111-4222-8333-444455556666"; // Claude, with model, source and made
 const BACKUPS = "2b000000-1111-4222-8333-444455556666"; // the Castellan, nothing else
 const SECOND = "3c000000-1111-4222-8333-444455556666"; // Claude again
+const DEFINES = "4d000000-1111-4222-8333-444455556666"; // a body with [x]: and [^1]: definitions
+const TAGGED = "5e000000-1111-4222-8333-444455556666"; // a body holding a one-liner tag
 const MISSING = "99999999-1111-4222-8333-444455556666";
 
 type Options = { lenient?: boolean; me?: string };
 
-// The same pipeline the sites use, minus the plugins that don't matter here.
+// The same pipeline the sites use (GFM included), minus the plugins that don't matter here.
 const render = (markdown: string, options: Options = {}): string =>
   String(
     unified()
       .use(remarkParse)
+      .use(remarkGfm)
       .use(remarkAuthorship, { storeDir: STORE, ...options })
       .use(remarkRehype, { allowDangerousHtml: true })
       .use(rehypeStringify, { allowDangerousHtml: true })
@@ -30,6 +34,7 @@ const plain = (markdown: string): string =>
   String(
     unified()
       .use(remarkParse)
+      .use(remarkGfm)
       .use(remarkRehype, { allowDangerousHtml: true })
       .use(rehypeStringify, { allowDangerousHtml: true })
       .processSync(markdown),
@@ -232,5 +237,51 @@ describe("remarkAuthorship", () => {
     }
     // A second document starts again from 1.
     expect(render("Hello.\n")).toContain('id="said-1"');
+  });
+
+  test("store body definitions are an error", () => {
+    // His definitions use the same labels as the agent's; the agent's must never win.
+    const markdown = `<!-- quote:${DEFINES} -->\n\nMine, with [his link][x] and a note[^1].\n\n[^1]: His footnote.\n\n[x]: https://his.example\n`;
+    expect(() => render(markdown)).toThrow(/posts\/hello\.md:1: .*definitions/);
+    const body = dom(render(markdown, { lenient: true }));
+    expect(body.querySelector('.turn[data-voice="agent"] .turn[data-voice="error"]')?.textContent).toContain("definitions");
+    expect(body.querySelector('.turn[data-voice="me"] a[href^="https"]')?.getAttribute("href")).toBe("https://his.example");
+    expect(body.textContent).toContain("His footnote.");
+    expect(body.textContent).not.toContain("Agent footnote.");
+  });
+
+  test("his definitions keep working", () => {
+    const body = dom(render("Mine, with [a link][x] and a note[^1].\n\n[^1]: His footnote.\n\n[x]: https://his.example\n"));
+    expect(body.querySelector(".turn a[href^='https']")?.getAttribute("href")).toBe("https://his.example");
+    expect(body.querySelector("section[data-footnotes]")?.textContent).toContain("His footnote.");
+  });
+
+  test("region footnote definition is an error", () => {
+    const markdown = '<!-- begin-quote by="Claude" -->\n\nAgent text[^a].\n\n[^a]: Agent footnote.\n\n<!-- end-quote -->\n';
+    expect(() => render(markdown)).toThrow(/posts\/hello\.md:5: .*definitions/);
+    const body = dom(render(markdown, { lenient: true }));
+    expect(body.querySelector('.turn[data-voice="agent"] .turn[data-voice="error"]')?.textContent).toContain("posts/hello.md:5:");
+    expect(body.querySelector("section[data-footnotes]")).toBeNull();
+    // A link definition, and one nested in a blockquote, are errors too.
+    expect(() => render('<!-- begin-quote by="Claude" -->\n\n[x]: https://agent.example\n\n<!-- end-quote -->\n')).toThrow(/:3: .*definitions/);
+    expect(() => render('<!-- begin-quote by="Claude" -->\n\n> [x]: https://agent.example\n\n<!-- end-quote -->\n')).toThrow(/:3: .*definitions/);
+  });
+
+  test("one-liner definition is an error", () => {
+    expect(() => render('<!-- quote by="Claude": [x]: https://agent.example -->\n')).toThrow(/:1: .*definitions/);
+  });
+
+  test("tag inside his footnote is checked", () => {
+    expect(() => render(`Mine[^z].\n\n[^z]: <!-- quote:${PLAN} -->\n`)).toThrow(/posts\/hello\.md:3: .*top level/);
+    const q = dom(render('Mine[^z].\n\n[^z]: As <!-- quote by="Claude": hidden agent --> said.\n')).querySelector("section[data-footnotes] q.said-inline");
+    expect(q?.getAttribute("data-voice")).toBe("agent");
+    expect(q?.textContent).toBe("hidden agent");
+  });
+
+  test("store body tag error shows in lenient mode", () => {
+    expect(() => render(`<!-- quote:${TAGGED} -->\n`)).toThrow(/posts\/hello\.md:1: .*authorship tag/);
+    const body = dom(render(`<!-- quote:${TAGGED} -->\n`, { lenient: true }));
+    expect(body.querySelector('.turn[data-voice="error"]')?.textContent).toContain("authorship tag");
+    expect(body.textContent).not.toContain("Text");
   });
 });
