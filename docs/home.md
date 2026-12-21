@@ -1,0 +1,122 @@
+# Home
+
+The apex home page (`sites/apex/src/pages/index.astro`, body in
+`sites/apex/src/components/Home.astro`) is a dashboard with no captions: his
+line, the day, the grid of days, the timeline's coarser rows, the council and
+the systems. Every figure is a mark whose value, time and source show in a card
+on hover or focus. The build draws what it knows (his line, the grid, the
+timeline rows). Everything else comes from live snapshots, which a script on
+the page fetches after load.
+
+## The slots
+
+`LiveSlots.astro` puts down empty `<div hidden>` slots. The script
+(`sites/apex/src/scripts/live.ts`, drawing with `render.ts`) fills each one
+from its feed and shows it. A slot with nothing to draw stays empty and hidden.
+
+| Slot | Feed | What it draws |
+|---|---|---|
+| `#line` | (build) | His line for the day, as a ✎ turn. Hidden once its New York day is over. |
+| `#dots` | `today` | One dot per day-file item, filled when done. |
+| `#cards` | `today` | Cards due, new and settled. |
+| `#notebook` | `today` | The notebook he is on, by title. |
+| `#council-today` | `council` | Today's council actions, as ◆ turns by office. |
+| `#council-week`, `#council-month` | `council` | One cell per day for 7 and 31 days, shaded by count. |
+| `#lights` | `systems` | One light per system, with a spark line where there is one. |
+| `#incidents` | `incidents` | Open and closed incidents, with postmortem links. |
+
+The script builds marks only from the `tpl-dot`, `tpl-light` and `tpl-turn`
+templates and sets text with `textContent`, never as markup.
+
+## The snapshot contract
+
+The snapshots are four files at `/live/v1/<feed>.json`, same origin:
+`today`, `council`, `systems` and `incidents`. Plan 2's writer on lefford
+publishes them after its gate validates each one. The deploy never deletes
+anything under `live/`.
+
+- `packages/ui/src/live/schema.json` gives each feed's shape. The schema is
+  closed, so an unknown key fails.
+- `packages/ui/src/live/rules.json` holds the never-list: patterns, words,
+  forbidden keys, allowed hosts and the allowed characters.
+- `packages/ui/src/live/PARITY.md` lists the rules both validators share that
+  the JSON files don't spell out.
+- `packages/ui/src/live/check.ts` is the TypeScript validator, and the gate on
+  lefford is the Python one. Both must agree on every fixture in
+  `packages/ui/tests/live/fixtures/{good,bad}`.
+- `node packages/ui/src/live/cli.ts check <feed> <file>...` checks files by
+  hand.
+
+The page doesn't carry the validator. It checks only the shape it draws, and
+it treats a failed fetch, a 404, a timeout or a malformed file as missing.
+
+## Staleness
+
+A reading older than `STALE_MINUTES` (20, in `packages/ui/src/live/core.ts`)
+gets `data-stale` and is drawn faded. His day, which decides what counts as
+today and when his line goes away, is a New York day (`HOME_ZONE`). Card times
+are New York times whatever the reader's zone.
+
+## His line: `today`
+
+His line is his. He types it himself. No agent writes, drafts, suggests or
+runs it.
+
+```
+today "a line"   # save the day's line, exactly as typed
+today ""         # delete the day's line
+today            # print the day's line, if there is one
+```
+
+In Claude Code he types it as `! today "…"`, which runs in his own shell.
+
+- The command is `tools/today/today.sh`, installed on the Mac with
+  `ln -sf ~/Projects/BottomUpLabs/site/tools/today/today.sh ~/.local/bin/today`.
+- It writes `sites/apex/src/content/pages/lines/YYYY-MM-DD.md` in the checkout
+  the script lives in. The file holds the line byte for byte plus a newline,
+  and is named for New York's date.
+- It refuses more than one argument, a line break in the line, a line that is
+  only whitespace, and a checkout not on `main`.
+- It never commits. Autopublish carries the file.
+- `TODAY_DATE=YYYY-MM-DD` names another day, which the tests use. It must be a
+  real calendar date.
+
+Home shows the newest day file's line exactly as typed, minus the final
+newline (`sites/apex/src/lib/lines.ts`). The `lines/` folder is inside the
+authorship guard's apex pages folder, so the Edit/Write hook refuses agent
+edits there.
+
+## The guard
+
+`tools/authorship/today-guard.mjs` is a PreToolUse hook on `Bash`
+(`.claude/settings.json`). It refuses with `Refused: the daily line is his; …`
+any command that:
+
+- runs `today` as a command, bare or with a path. That covers the start of a
+  command, after `;`, `&&`, `|` or `$(`, and behind `env`, `xargs`, `sudo` or
+  `sh -c`.
+- names `today.sh` or `tools/today/`.
+- names `content/pages/lines`.
+
+`today` as an ordinary word, in a grep or a commit message, passes. The shell
+has other ways to hide a command. CI's authorship check refuses any branch but
+`autopublish` that touches the folder, but a line written in his live checkout
+would go out through autopublish, so the guard is the main protection there.
+
+To check whether he has written today's line (standup does this), use the Read
+or Glob tool. A Bash command naming the folder is refused.
+
+## Adding a light
+
+A new system light is a contract change, made in two repos.
+
+1. Here: add the id to `LIGHT_IDS` in `packages/ui/src/live/core.ts` and to
+   the `systems.lights[].id` enum in `schema.json`, and raise that array's
+   `maxItems`.
+2. Here: give it a card name in `WHAT` in `sites/apex/src/scripts/render.ts`.
+3. Here: add a good fixture that uses it.
+4. In plan 2's writer on lefford: add a collector that produces the reading.
+   The id publishes nothing until a collector exists.
+
+A light must not need anything on the never-list. A new kind of public data
+needs his yes first.

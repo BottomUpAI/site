@@ -1,0 +1,59 @@
+// Claude Code PreToolUse hook for Bash: his daily line is his. No agent runs
+// his `today` command (tools/today/today.sh) or writes the folder his lines
+// live in (sites/apex/src/content/pages/lines). He types it himself, with
+// `! today "…"`, which runs in his shell without going through a tool call.
+//
+// A command is refused when it
+//   - runs `today` as a command: at the start, or after ; & | ( $( ` { or a
+//     new line, after if/then/do/else/!, after xargs, env, exec, command,
+//     sudo, nohup or time, after VAR=value, or as sh -c '…'; bare or with a
+//     path (~/.local/bin/today, ./today);
+//   - names today.sh or tools/today/ anywhere;
+//   - names content/pages/lines anywhere.
+// `today` as an ordinary word (`grep today`, a commit message) passes. The
+// shell has endless ways to hide a command (eval of a built string, aliases),
+// and this catches the plain ones; CI's rule that only autopublish changes his
+// files is the backstop.
+//
+// Exit 0 lets the tool run; exit 2 blocks it and shows stderr to the model.
+// Keep this file free of imports other than Node's builtins (node:*).
+import { readFileSync } from "node:fs";
+
+const MESSAGE = 'Refused: the daily line is his; he types it with ! today "…". No agent runs today or writes content/pages/lines.';
+
+/** Where a command can start. */
+const START = String.raw`(?:^|[;&|(\x60{\n]|\$\(|(?:^|[\s/;&|(])(?:ba|da|k|z)?sh\s+(?:-\w+\s+)*-\w*c\w*\s+['"]?)`;
+/** Words that can stand before a command: keywords, wrappers with their
+ *  options, and variable assignments. */
+const PREFIX = String.raw`(?:(?:if|then|do|else|elif|while|until|!|xargs|env|exec|command|sudo|nohup|time|eval)\s+(?:-\S+\s+)*|[A-Za-z_]\w*=\S*\s+)*`;
+/** `today` itself, bare or with a path, ending the word. */
+const TODAY = String.raw`['"]?(?:[^\s;&|()<>'"\x60]*/)?today(?=\s|$|[;&|)\x60'"])`;
+
+const RUNS_TODAY = new RegExp(`${START}\\s*${PREFIX}${TODAY}`, "m");
+const NAMES = /today\.sh|tools\/today\/|content\/pages\/lines/;
+
+/** Whether an agent's Bash command must be refused. */
+function refused(command) {
+  return NAMES.test(command) || RUNS_TODAY.test(command);
+}
+
+const refuse = (message) => {
+  process.stderr.write(`${message}\n`);
+  process.exit(2);
+};
+
+try {
+  let input;
+  try {
+    input = JSON.parse(readFileSync(0, "utf8"));
+  } catch {
+    refuse("Refused: the today guard could not read the tool call.");
+  }
+  if (input?.tool_name !== "Bash") process.exit(0);
+  const command = input?.tool_input?.command;
+  if (typeof command !== "string") refuse("Refused: the today guard found no command in the Bash call.");
+  if (refused(command)) refuse(MESSAGE);
+  process.exit(0);
+} catch (error) {
+  refuse(`Refused: the today guard failed (${error?.message ?? error}), so the command is not allowed.`);
+}

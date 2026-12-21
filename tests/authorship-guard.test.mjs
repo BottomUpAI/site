@@ -91,6 +91,7 @@ test("guarded folders are his", () => {
   assert.ok(guardedPath(root, join(root, "sites/blog/src/content/posts/post.md")));
   assert.ok(guardedPath(root, join(root, "sites/wiki/src/content/pages/page.md")));
   assert.ok(guardedPath(root, join(root, "sites/apex/src/content/pages/about.md")));
+  assert.ok(guardedPath(root, join(root, "sites/apex/src/content/pages/lines/2026-12-22.md")), "his daily line");
   assert.ok(guardedPath(root, join(root, "sites/blog/src/content/posts/new.md")), "a file not yet written");
   assert.ok(!guardedPath(root, join(root, "sites/blog/src/content/posts/_template.md")), "templates are never published");
   assert.ok(!guardedPath(root, join(root, "sites/blog/src/content/posts-old/x.md")));
