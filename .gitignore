@@ -6,3 +6,4 @@ playwright-report/
 .lighthouseci/
 .DS_Store
 node_modules
+*.vsix
