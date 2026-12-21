@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { writeEntry } from "../../authorship/new-quote.mjs";
 import { findStore, hoverFor, hoverText, parseEntry, tagAt } from "../hover.mjs";
 
 const ID = "c1000000-1111-4222-8333-444455556666";
@@ -57,7 +58,7 @@ test("hoverText omits absent fields and cuts the body at 20 lines", () => {
 
 test("tagAt finds the uuid when the position is inside a quote tag, else undefined", () => {
   const line = `before <!-- quote:${ID} --> after`;
-  assert.equal(tagAt(line, 10), ID);
+  assert.deepEqual(tagAt(line, 10), { id: ID, start: 7, end: 7 + `<!-- quote:${ID} -->`.length });
   assert.equal(tagAt(line, 0), undefined);
   assert.equal(tagAt(line, line.length - 1), undefined);
   assert.equal(tagAt("<!-- begin-quote by=\"x\" -->", 5), undefined);
@@ -81,5 +82,43 @@ test("hoverFor reads the entry, and says so plainly when it is missing", () => {
 test("hoverFor does not throw on a malformed entry", () => {
   const root = store();
   writeFileSync(join(root, "content", "store", "c", "1", `${ID}.md`), "no front matter");
+  assert.match(hoverFor(join(root, "content", "posts", "a.md"), ID), /unreadable/i);
+});
+
+test("round trip: what writeEntry stores, parseEntry reads back exactly", () => {
+  const sources = [
+    "x".repeat(200),
+    `say "hi": ${"word ".repeat(40)}`.trim(),
+    "colon: here, # hash, and 'apostrophes' too",
+    "it's a back\\slash path C:\\temp\\x and \\n literal",
+    "- leading dash, ends with colon:",
+    "a \"double\" and 'single' mix",
+  ];
+  for (const source of sources) {
+    const dir = mkdtempSync(join(tmpdir(), "said-rt-"));
+    const { id } = writeEntry(dir, { by: "Claude: the \"agent\"", model: "m # 1", source, made: "2026-12-21" }, "Body text.");
+    const entry = parseEntry(readFileSync(join(dir, id.charAt(0), id.charAt(1), `${id}.md`), "utf8"));
+    assert.equal(entry.source, source);
+    assert.equal(entry.by, 'Claude: the "agent"');
+    assert.equal(entry.model, "m # 1");
+    assert.equal(entry.made, "2026-12-21");
+    assert.equal(entry.body, "Body text.");
+  }
+});
+
+test("writeEntry refuses metadata with a newline", () => {
+  const dir = mkdtempSync(join(tmpdir(), "said-nl-"));
+  for (const key of ["by", "model", "source", "made"]) {
+    assert.throws(() => writeEntry(dir, { by: "Claude", [key]: "two\nlines" }, "text"), /single line/);
+  }
+});
+
+test("a hand-written block or folded scalar is unreadable, not wrong text", () => {
+  const block = `---\nid: ${ID}\nby: Claude\nsource: |-\n  one\n  two\n---\n\nBody\n`;
+  const folded = `---\nid: ${ID}\nby: Claude\nsource: a long\n  continued line\n---\n\nBody\n`;
+  const openQuote = `---\nid: ${ID}\nby: Claude\nsource: "starts here\n  and ends there"\n---\n\nBody\n`;
+  for (const text of [block, folded, openQuote]) assert.equal(parseEntry(text), undefined);
+  const root = store();
+  writeFileSync(join(root, "content", "store", "c", "1", `${ID}.md`), block);
   assert.match(hoverFor(join(root, "content", "posts", "a.md"), ID), /unreadable/i);
 });

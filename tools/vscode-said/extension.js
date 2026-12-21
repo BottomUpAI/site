@@ -7,9 +7,14 @@ exports.activate = (context) => {
     vscode.languages.registerHoverProvider("markdown", {
       async provideHover(document, position) {
         const { tagAt, hoverFor } = await import("./hover.mjs");
-        const id = tagAt(document.lineAt(position.line).text, position.character);
-        if (!id) return undefined;
-        return new vscode.Hover(new vscode.MarkdownString(hoverFor(document.uri.fsPath, id)));
+        const tag = tagAt(document.lineAt(position.line).text, position.character);
+        if (!tag) return undefined;
+        const text = new vscode.MarkdownString(hoverFor(document.uri.fsPath, tag.id));
+        // The entry is agent text: never let it run commands or inject HTML.
+        text.isTrusted = false;
+        text.supportHtml = false;
+        const range = new vscode.Range(position.line, tag.start, position.line, tag.end);
+        return new vscode.Hover(text, range);
       },
     }),
   );

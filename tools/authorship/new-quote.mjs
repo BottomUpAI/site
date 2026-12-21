@@ -26,6 +26,10 @@ export const writeEntry = (storeDir, meta, body, newId = randomUUID) => {
   if (meta.source && SESSION_LIKE.test(meta.source)) {
     throw new Error("new-quote: --source must be a plain description (topic, file path or public URL), not a session id or claude.ai link");
   }
+  // Store metadata is one line per key: the VS Code hover reads it without a YAML parser.
+  for (const key of ["by", "model", "source", "made"]) {
+    if (/[\r\n]/.test(String(meta[key] ?? ""))) throw new Error(`new-quote: "${key}" must be a single line`);
+  }
   const id = newId();
   const file = storePath(storeDir, id);
   if (existsSync(file)) throw new Error(`new-quote: ${file} already exists`);
@@ -36,7 +40,7 @@ export const writeEntry = (storeDir, meta, body, newId = randomUUID) => {
   }
   mkdirSync(dirname(file), { recursive: true });
   // "wx" fails if the file appeared since the check: still never an overwrite.
-  writeFileSync(file, `---\n${stringify(front)}---\n\n${text}\n`, { flag: "wx" });
+  writeFileSync(file, `---\n${stringify(front, { lineWidth: 0 })}---\n\n${text}\n`, { flag: "wx" });
   return { id, tag: `<!-- quote:${id} -->` };
 };
 

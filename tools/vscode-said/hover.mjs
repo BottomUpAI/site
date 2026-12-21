@@ -9,23 +9,40 @@ const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 const QUOTE_TAG = /<!--\s*quote:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*-->/g;
 const MAX_BODY_LINES = 20;
 
-const unquote = (raw) => {
+const ESCAPES = { n: "\n", t: "\t", r: "\r", '"': '"', "\\": "\\", "/": "/", 0: "\0" };
+const BLOCK_SCALAR = /^[|>][+-]?\d?[+-]?$/;
+
+// One-line values only: plain, "double-quoted" (YAML escapes) or 'single-quoted'.
+// Returns undefined for anything else (block scalars, values that run onto another line).
+const readValue = (raw) => {
   const value = raw.trim();
-  if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
-    return value.slice(1, -1).replace(/\\(["\\nt])/g, (_, c) => ({ n: "\n", t: "\t" })[c] ?? c);
+  if (BLOCK_SCALAR.test(value)) return undefined;
+  if (value.startsWith('"')) {
+    const quoted = /^"((?:[^"\\]|\\.)*)"$/.exec(value);
+    if (!quoted) return undefined;
+    return quoted[1].replace(/\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|(.))/g, (m, u, x, c) =>
+      u || x ? String.fromCharCode(parseInt(u ?? x, 16)) : (ESCAPES[c] ?? m),
+    );
   }
-  if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) return value.slice(1, -1).replace(/''/g, "'");
+  if (value.startsWith("'")) {
+    const quoted = /^'((?:[^']|'')*)'$/.exec(value);
+    return quoted ? quoted[1].replace(/''/g, "'") : undefined;
+  }
   return value;
 };
 
-/** Parses a store file into a StoreEntry-shaped object, or undefined without front matter or `by`. */
+/** Parses a store file into a StoreEntry-shaped object, or undefined if it has no front matter, no `by`, or metadata that is not one line per key. */
 export const parseEntry = (source) => {
   const match = FRONT_MATTER.exec(source);
   if (!match) return undefined;
   const fields = {};
   for (const line of match[1].split(/\r?\n/)) {
+    if (/^\s/.test(line)) return undefined; // indented continuation: folded or nested YAML
     const pair = /^([A-Za-z_]+):(.*)$/.exec(line);
-    if (pair) fields[pair[1]] = unquote(pair[2]);
+    if (!pair) continue;
+    const value = readValue(pair[2]);
+    if (value === undefined) return undefined;
+    fields[pair[1]] = value;
   }
   if (!fields.by) return undefined;
   const entry = { id: fields.id ?? "", by: fields.by, body: match[2].trim() };
@@ -45,10 +62,11 @@ export const hoverText = (entry) => {
   return `${meta.join("  \n")}\n\n---\n\n${shown}${rest > 0 ? `\n\n… ${rest} more lines` : ""}`;
 };
 
-/** The uuid of the quote tag covering this column of the line, if any. */
+/** The uuid and column span ({ id, start, end }) of the quote tag covering this column of the line, if any. */
 export const tagAt = (line, character) => {
   for (const match of line.matchAll(QUOTE_TAG)) {
-    if (character >= match.index && character < match.index + match[0].length) return match[1];
+    const end = match.index + match[0].length;
+    if (character >= match.index && character < end) return { id: match[1], start: match.index, end };
   }
   return undefined;
 };
