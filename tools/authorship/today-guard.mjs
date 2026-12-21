@@ -6,14 +6,18 @@
 // A command is refused when it
 //   - runs `today` as a command: at the start, or after ; & | ( $( ` { or a
 //     new line, after if/then/do/else/!, after xargs, env, exec, command,
-//     sudo, nohup or time, after VAR=value, or as sh -c '…'; bare or with a
-//     path (~/.local/bin/today, ./today);
+//     sudo, nohup, nice, time or timeout <duration>, after VAR=value, or as
+//     sh -c '…' (bash --norc -c too); bare or with a path (~/.local/bin/today,
+//     "$HOME"/.local/bin/today, ./today);
 //   - names today.sh or tools/today/ anywhere;
-//   - names content/pages/lines anywhere.
+//   - names the lines folder: content/pages/lines, pages/lines, or a dated
+//     file under lines/ (lines/2026-12-22.md), so `cd …/pages && … lines/…`
+//     is caught too.
 // `today` as an ordinary word (`grep today`, a commit message) passes. The
-// shell has endless ways to hide a command (eval of a built string, aliases),
-// and this catches the plain ones; CI's rule that only autopublish changes his
-// files is the backstop.
+// shell has endless ways to hide a command, and this catches the plain ones.
+// Known gaps: eval of a built string, aliases, and a relative path after
+// several cd hops (`cd pages; cd lines; echo x > 2026-12-22.md`). CI refuses
+// any branch but autopublish that touches his files.
 //
 // Exit 0 lets the tool run; exit 2 blocks it and shows stderr to the model.
 // Keep this file free of imports other than Node's builtins (node:*).
@@ -22,15 +26,17 @@ import { readFileSync } from "node:fs";
 const MESSAGE = 'Refused: the daily line is his; he types it with ! today "…". No agent runs today or writes content/pages/lines.';
 
 /** Where a command can start. */
-const START = String.raw`(?:^|[;&|(\x60{\n]|\$\(|(?:^|[\s/;&|(])(?:ba|da|k|z)?sh\s+(?:-\w+\s+)*-\w*c\w*\s+['"]?)`;
+const START = String.raw`(?:^|[;&|(\x60{\n]|\$\(|(?:^|[\s/;&|(])(?:ba|da|k|z)?sh\s+(?:-[-\w]+\s+)*-\w*c\w*\s+['"]?)`;
 /** Words that can stand before a command: keywords, wrappers with their
  *  options, and variable assignments. */
-const PREFIX = String.raw`(?:(?:if|then|do|else|elif|while|until|!|xargs|env|exec|command|sudo|nohup|time|eval)\s+(?:-\S+\s+)*|[A-Za-z_]\w*=\S*\s+)*`;
+const PREFIX = String.raw`(?:(?:if|then|do|else|elif|while|until|!|xargs|env|exec|command|sudo|nohup|nice|time|eval)\s+(?:-\S+\s+(?:\d\S*\s+)?)*|timeout\s+(?:-\S+\s+(?:\w+\s+)?)*\d\S*\s+|[A-Za-z_]\w*=\S*\s+)*`;
 /** `today` itself, bare or with a path, ending the word. */
-const TODAY = String.raw`['"]?(?:[^\s;&|()<>'"\x60]*/)?today(?=\s|$|[;&|)\x60'"])`;
+const TODAY = String.raw`['"]?(?:[^\s;&|()<>\x60]*/)?today(?=\s|$|[;&|)\x60'"])`;
 
 const RUNS_TODAY = new RegExp(`${START}\\s*${PREFIX}${TODAY}`, "m");
-const NAMES = /today\.sh|tools\/today\/|content\/pages\/lines/;
+/** The script, and the lines folder by any path that reaches it in one step
+ *  (`content/pages/lines`, `pages/lines`, or a dated file under `lines/`). */
+const NAMES = /today\.sh|tools\/today\/|pages\/lines|(?:^|[\s\/'"=<>])lines\/\d{4}-\d{2}-\d{2}/;
 
 /** Whether an agent's Bash command must be refused. */
 function refused(command) {
@@ -49,7 +55,9 @@ try {
   } catch {
     refuse("Refused: the today guard could not read the tool call.");
   }
-  if (input?.tool_name !== "Bash") process.exit(0);
+  if (typeof input !== "object" || input === null || Array.isArray(input)) refuse("Refused: the today guard could not read the tool call.");
+  if (typeof input.tool_name !== "string") refuse("Refused: the today guard found no tool name in the call.");
+  if (input.tool_name !== "Bash") process.exit(0);
   const command = input?.tool_input?.command;
   if (typeof command !== "string") refuse("Refused: the today guard found no command in the Bash call.");
   if (refused(command)) refuse(MESSAGE);

@@ -76,6 +76,13 @@ test("refuses today wherever a command starts", () => {
     "/Users/someone/.local/bin/today x",
     "./today x",
     "echo hi\ntoday x",
+    "timeout 5 today x",
+    "timeout -s KILL 5s today x",
+    "timeout -k 2 5 today x",
+    "nice today x",
+    "nice -n 5 today x",
+    'bash --norc -c "today x"',
+    '"$HOME"/.local/bin/today x',
   ]) refuses(command);
 });
 
@@ -87,6 +94,19 @@ test("refuses any command naming today.sh, tools/today/ or the lines folder", ()
     "ls ~/Projects/BottomUpLabs/site/sites/apex/src/content/pages/lines",
     "cat > /tmp/x/content/pages/lines/2026-12-22.md",
     "rm content/pages/lines/2026-12-22.md",
+  ]) refuses(command);
+});
+
+test("refuses the lines folder by a relative path one cd away", () => {
+  for (const command of [
+    'cd sites/apex/src/content/pages && printf "x\\n" > lines/2026-12-21.md',
+    "cd sites/apex/src/content && mkdir -p pages/lines && echo x > pages/lines/2026-12-21.md",
+    "cd sites/apex/src/content/pages && cat > lines/2026-12-21.md <<EOF\nx\nEOF",
+    "cd sites/apex/src/content/pages && cat >lines/2026-12-21.md <<EOF\nx\nEOF",
+    "cd sites/apex/src/content/pages && cp /tmp/x 'lines/2026-12-21.md'",
+    "cd sites/apex/src/content/pages && touch lines/2026-12-21.md",
+    "cd sites/apex/src/content/pages && rm lines/2026-12-21.md",
+    "ls pages/lines",
   ]) refuses(command);
 });
 
@@ -106,6 +126,9 @@ test("allows today as an ordinary word", () => {
     "echo today-ish",
     "node tools/authorship/today-guard.mjs < input.json",
     "ls sites/apex/src/content/pages",
+    "wc -l lines.txt",
+    "grep -n deadlines/ notes.md",
+    "uv run tools/stats.py --lines 2026-12-21",
   ]) allows(command);
 });
 
@@ -116,8 +139,11 @@ test("other tools pass", () => {
   assert.equal(guard({ tool_name: "Read", tool_input: { file_path: "content/pages/lines/2026-12-22.md" } }).status, 0);
 });
 
-test("a Bash call it can't read is refused", () => {
+test("a call it can't read is refused", () => {
   assert.equal(guard("not json").status, 2);
+  for (const input of [null, [], 3, "s", {}, { tool_name: 3 }, { tool_name: null, tool_input: { command: "ls" } }]) {
+    assert.equal(guard(JSON.stringify(input)).status, 2, JSON.stringify(input));
+  }
   assert.equal(guard({ tool_name: "Bash", tool_input: {} }).status, 2);
   assert.equal(guard({ tool_name: "Bash", tool_input: { command: 3 } }).status, 2);
 });

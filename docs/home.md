@@ -78,7 +78,8 @@ In Claude Code he types it as `! today "…"`, which runs in his own shell.
 - It refuses more than one argument, a line break in the line, a line that is
   only whitespace, and a checkout not on `main`.
 - It never commits. Autopublish carries the file.
-- `TODAY_DATE=YYYY-MM-DD` names another day, which the tests use. It must be a
+- `TODAY_DATE=YYYY-MM-DD` names another day, but only with `TODAY_TEST=1`,
+  which the tests set. Without it, `TODAY_DATE` is ignored. The date must be a
   real calendar date.
 
 Home shows the newest day file's line exactly as typed, minus the final
@@ -93,18 +94,24 @@ edits there.
 any command that:
 
 - runs `today` as a command, bare or with a path. That covers the start of a
-  command, after `;`, `&&`, `|` or `$(`, and behind `env`, `xargs`, `sudo` or
-  `sh -c`.
+  command, after `;`, `&&`, `|` or `$(`, and behind `env`, `xargs`, `sudo`,
+  `nice`, `timeout` or `sh -c`.
 - names `today.sh` or `tools/today/`.
-- names `content/pages/lines`.
+- names the lines folder: `content/pages/lines`, `pages/lines`, or a dated
+  file under `lines/` (so `cd …/pages && echo x > lines/2026-12-22.md` is
+  caught).
 
 `today` as an ordinary word, in a grep or a commit message, passes. The shell
-has other ways to hide a command. CI's authorship check refuses any branch but
-`autopublish` that touches the folder, but a line written in his live checkout
-would go out through autopublish, so the guard is the main protection there.
+has other ways to hide a command: `eval` of a built string, aliases, and a
+relative path after several `cd` hops are not caught. CI's authorship check
+refuses any branch but `autopublish` that touches the folder, but a line
+written in his live checkout would go out through autopublish, so the guard is
+the main protection there.
 
 To check whether he has written today's line (standup does this), use the Read
-or Glob tool. A Bash command naming the folder is refused.
+or Glob tool. A Bash command naming the folder is refused. When a command's
+text must name these paths (a search, a commit message, a PR body), use the
+Grep tool, or put the text in a file and pass it with `--body-file` or `-F`.
 
 ## Adding a light
 

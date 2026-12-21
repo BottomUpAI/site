@@ -1,6 +1,7 @@
 // His `today` command: it writes his line for the day into the checkout the
 // script lives in. Every test runs a copy of the script inside a temp git repo,
-// through a symlink the way ~/.local/bin/today reaches it, with TODAY_DATE set.
+// through a symlink the way ~/.local/bin/today reaches it, with TODAY_TEST=1
+// and TODAY_DATE set.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync, execFileSync } from "node:child_process";
@@ -25,9 +26,9 @@ function checkout(branch = "main") {
 }
 
 function run(today, args, env = {}) {
-  const { TODAY_DATE: _, ...rest } = process.env;
+  const { TODAY_DATE: _, TODAY_TEST: __, ...rest } = process.env;
   // Run from elsewhere: the script finds its checkout from where it lives.
-  return spawnSync(today, args, { cwd: tmpdir(), encoding: "utf8", env: { ...rest, TODAY_DATE: "2026-12-22", ...env } });
+  return spawnSync(today, args, { cwd: tmpdir(), encoding: "utf8", env: { ...rest, TODAY_TEST: "1", TODAY_DATE: "2026-12-22", ...env } });
 }
 
 test("writes the line exactly, spaces and markup kept", () => {
@@ -113,9 +114,13 @@ test("the file is named for a real date", () => {
   assert.ok(!existsSync(join(root, LINES)) || readdirSync(join(root, LINES)).length === 0);
 });
 
-test("without TODAY_DATE it uses New York's date", () => {
+for (const [name, env] of [
+  ["without TODAY_DATE it uses New York's date", { TODAY_DATE: "" }],
+  ["without TODAY_TEST=1, TODAY_DATE is ignored", { TODAY_TEST: "" }],
+  ["TODAY_TEST other than 1 ignores TODAY_DATE", { TODAY_TEST: "yes" }],
+]) test(name, () => {
   const { root, today } = checkout();
-  const result = run(today, ["a line"], { TODAY_DATE: "", TZ: "Asia/Tokyo" });
+  const result = run(today, ["a line"], { ...env, TZ: "Asia/Tokyo" });
   assert.equal(result.status, 0, result.stderr);
   const ny = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
   // Allow for midnight passing between the run and this line.

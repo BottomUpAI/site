@@ -10,7 +10,8 @@
 # The line goes to sites/apex/src/content/pages/lines/YYYY-MM-DD.md in the
 # checkout this script lives in (found through symlinks, so ~/.local/bin/today
 # works), named for New York's date. It never commits: autopublish carries the
-# file. TODAY_DATE=YYYY-MM-DD names another day (the tests use it).
+# file. For the tests only, TODAY_TEST=1 with TODAY_DATE=YYYY-MM-DD names
+# another day; without TODAY_TEST=1, TODAY_DATE is ignored.
 set -euo pipefail
 
 refuse() {
@@ -30,7 +31,11 @@ while [ -L "$self" ]; do
 done
 root="$(git -C "$(dirname "$self")" rev-parse --show-toplevel 2>/dev/null)" || refuse "can't find the site checkout this script lives in"
 
-date="${TODAY_DATE:-$(TZ=America/New_York date +%F)}"
+if [ "${TODAY_TEST:-}" = "1" ] && [ -n "${TODAY_DATE:-}" ]; then
+  date="$TODAY_DATE"
+else
+  date="$(TZ=America/New_York date +%F)"
+fi
 # A real calendar date only: BSD date rolls 2026-02-30 over to March and GNU
 # date refuses it, so the round trip must give back the same text.
 real=""
