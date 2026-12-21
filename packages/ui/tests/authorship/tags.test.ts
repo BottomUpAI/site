@@ -108,6 +108,15 @@ describe("parseTag", () => {
     }
   });
 
+  test("timeline name with double hyphen throws", () => {
+    expect(() => parseTag("<!-- timeline: a--b -->")).toThrow(TagError);
+    expect(() => parseTag("<!-- timeline: a--b -->")).toThrow(/--/);
+  });
+
+  test("timeline marker without spaces parses", () => {
+    expect(parseTag("<!--timeline:x-->")).toEqual({ kind: "timeline", name: "x" });
+  });
+
   test("non-comment input returns null", () => {
     expect(parseTag("<div>")).toBeNull();
   });
