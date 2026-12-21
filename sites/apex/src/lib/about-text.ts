@@ -13,8 +13,9 @@ export interface AboutText {
 // The About page for pasting into applications and forms, generated from the
 // same content as /about/ so the site stays the one place it's written.
 // Some boxes take Markdown and some only plain text, so there are two.
-// The timeline's descriptions are agents' words; an entry he wrote words for
-// shows his instead, and its line starts with ✎. The credit line says so.
+// The timeline's lines are agents' words (◆); an entry he wrote words for shows
+// his in place of the description, and ✎ marks only those words, never the
+// date or title: "- 2026-09: Title - ✎ his words". The credit line says so.
 
 /** Under the Timeline heading in both copies. */
 export const CREDIT = "◆ Compiled by agents from his records; ✎ marks his own words.";
@@ -26,17 +27,17 @@ export function aboutEntries(entries: Shown[]): Shown[] {
 
 /** His words for the entry as one line of Markdown, so the line format holds. */
 const his = (e: Shown): string | undefined => e.words?.markdown.replace(/\s+/g, " ").trim();
-const mark = (e: Shown): string => (e.voice === "me" ? "✎ " : "");
 
 function entryMarkdown(e: Shown): string {
   const title = e.href ? `[${e.title}](${e.href})` : e.title;
-  return `- ${mark(e)}${isoDate(e.date)}: ${title} - ${his(e) ?? e.description}`;
+  const words = his(e);
+  return `- ${isoDate(e.date)}: ${title} - ${words === undefined ? e.description : `✎ ${words}`}`;
 }
 
 function entryPlain(e: Shown): string {
   const title = e.href ? `${e.title} (${e.href})` : e.title;
   const words = his(e);
-  return `- ${mark(e)}${isoDate(e.date)}: ${title} - ${words === undefined ? e.description : plainText(words)}`;
+  return `- ${isoDate(e.date)}: ${title} - ${words === undefined ? e.description : `✎ ${plainText(words)}`}`;
 }
 
 // Enough Markdown-to-text for prose: links become "text (url)", and emphasis

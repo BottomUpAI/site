@@ -54,16 +54,22 @@ export function yearCounts(entries: Shown[]): Map<number, number> {
   return counts;
 }
 
-/** What an entry's card says. `label` names the voice: ✎ NATE when the words
- *  are his (his file), else ◆ and the agent that compiled it. `body` is his
- *  words, as one line of Markdown, or the agent's description. */
-export function cardText(e: Shown): { label: string; date: string; title: string; body: string; tags: string; source: string } {
+/** The label his words carry, wherever they show inside an agent's entry. */
+export const HIS_LABEL = "✎ NATE";
+
+/** What an entry's card says. The card is the compiling agent's: `label` is
+ *  ◆ and its name, whoever wrote the body, since the title, tags and sources
+ *  are always the agent's. `his` says the body is his words (his file), as one
+ *  line of Markdown, to be marked ✎ NATE on its own; else it is the agent's
+ *  description. */
+export function cardText(e: Shown): { label: string; date: string; title: string; body: string; his: boolean; tags: string; source: string } {
   const his = e.voice === "me" && e.words !== undefined;
   return {
-    label: his ? "✎ NATE" : `◆ ${e.author.toUpperCase()}`,
+    label: `◆ ${e.author.toUpperCase()}`,
     date: formatDate(e.date, e.end),
     title: e.title,
     body: his ? e.words!.markdown.replace(/\s+/g, " ").trim() : e.description,
+    his,
     tags: e.tags.join(" · "),
     source: e.source.map((s) => (s.detail === undefined ? s.name : `${s.name} (${s.detail})`)).join(" · "),
   };

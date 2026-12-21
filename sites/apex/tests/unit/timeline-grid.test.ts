@@ -2,8 +2,10 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { expect, test } from "vitest";
-import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { loadEntries, type Shown } from "@bottomuplabs/ui/timeline/load";
 import TimelineGrid from "../../src/components/TimelineGrid.astro";
+
+const FIXTURES = new URL("../fixtures/timeline", import.meta.url).pathname;
 
 async function render(entries: Shown[]): Promise<Document> {
   const container = await AstroContainer.create();
@@ -73,7 +75,7 @@ test("every dot has an accessible name and a card", async () => {
     ids.add(id);
     const card = doc.getElementById(id);
     expect(card?.matches("span.card[role=tooltip]")).toBe(true);
-    expect(card?.getAttribute("data-voice")).toBe(dot.getAttribute("data-voice"));
+    expect(card?.getAttribute("data-voice")).toBe("agent");
     if (dot.tagName === "SPAN") expect(dot.getAttribute("tabindex")).toBe("0");
   }
   expect(ids.size).toBe(dots.length);
@@ -84,17 +86,39 @@ test("every dot has an accessible name and a card", async () => {
   expect(doc.querySelector('.dot[aria-label$="Title plain"]')?.tagName).toBe("SPAN");
 });
 
-test("the card: label, date, title, his words or the agent's, tags and source", async () => {
+test("the card: the agent's label, date, title, his words or the agent's, tags and source", async () => {
   const doc = await render(ENTRIES);
   const card = (title: string) => doc.getElementById(doc.querySelector(`.dot[aria-label$="${title}"]`)!.getAttribute("aria-describedby")!)!;
   const his = card("Title his");
-  expect(his.getAttribute("data-voice")).toBe("me");
-  expect(his.querySelector(".label")?.textContent).toBe("✎ NATE");
-  expect(his.querySelector(".body")?.textContent).toBe("His own words.");
+  expect(his.getAttribute("data-voice")).toBe("agent");
+  expect(his.querySelector(".label")?.textContent).toBe("◆ CLAUDE");
+  const words = his.querySelector('.body[data-voice="me"]')!;
+  expect(words.querySelector(".by")?.textContent).toBe("✎ NATE");
+  expect(words.textContent).toBe("✎ NATE His own words.");
   expect(his.textContent).not.toContain("About his.");
   const plain = card("Title plain");
   expect(plain.getAttribute("data-voice")).toBe("agent");
+  expect(plain.querySelector('[data-voice="me"]')).toBeNull();
   expect([...plain.children].map((c) => c.textContent)).toEqual(["◆ CLAUDE", "Nov 2, 2024", "Title plain", "About plain.", "learning", "owner/repo"]);
+});
+
+test("the card on the ✎ fixture (fixture-span): ◆ THE WORKSHOP; only his words are in his voice", async () => {
+  const span = loadEntries({ dir: FIXTURES, his: `${FIXTURES}/his` }).find((e) => e.id === "fixture-span")!;
+  expect(span.voice).toBe("me");
+  const doc = await render([span]);
+  const card = doc.getElementById(doc.querySelector(".dot")!.getAttribute("aria-describedby")!)!;
+  expect(card.getAttribute("data-voice")).toBe("agent");
+  expect(card.querySelector(".label")?.textContent).toBe("◆ THE WORKSHOP");
+  for (const part of [".label", ".date", ".title", ".tags", ".source"]) {
+    expect(card.querySelector(part)).not.toBeNull();
+    expect(card.querySelector(part)!.closest('[data-voice="me"]')).toBeNull();
+  }
+  expect(card.querySelector(".title")?.textContent).toBe("An entry with an end");
+  expect(card.querySelector(".tags")?.textContent).toBe("infra");
+  expect(card.querySelector(".source")?.textContent).toBe("fixture/three");
+  const mine = [...doc.querySelectorAll('[data-voice="me"]')];
+  expect(mine).toHaveLength(1);
+  expect(mine[0]!.textContent).toBe("✎ NATE His own words about the span, across two lines.");
 });
 
 test("dots carry no voice color: their markup is the same whatever the voice", async () => {

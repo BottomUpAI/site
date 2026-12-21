@@ -42,22 +42,31 @@ test("card shows on focus (Tab reaches every dot)", async ({ page }) => {
   expect([...reached].sort()).toEqual([...dots].sort());
 });
 
-test("his card uses the me voice token, others the agent token", async ({ page }) => {
+test("every card is the agent's; only his words in the ✎ card use the me voice token", async ({ page }) => {
   await page.goto("/timeline/", { waitUntil: "networkidle" });
-  const his = page.locator('.dot[data-voice="me"]');
-  await expect(his).toHaveCount(1);
-  const agent = page.locator('.dot[data-voice="agent"]').first();
+  const ids = await page.locator(".dot").evaluateAll((all) => all.map((d) => d.getAttribute("aria-describedby")!));
+  const hisId = await page.locator('.card:has([data-voice="me"])').getAttribute("id");
+  await expect(page.locator('.card:has([data-voice="me"])')).toHaveCount(1);
+  const his = page.locator(`.dot[aria-describedby="${hisId}"]`);
+  const agent = page.locator(`.dot[aria-describedby="${ids.find((id) => id !== hisId)}"]`);
   const meText = await token(page, "--color-voice-me-text");
   const me = await token(page, "--color-voice-me");
   const agentText = await token(page, "--color-voice-agent-text");
   const agentEdge = await token(page, "--color-voice-agent");
   expect(meText).not.toBe(agentText);
 
+  // The ✎ fixture (fixture-span): the card, its title, tags and sources are
+  // the Workshop's; only the words block is his.
   await his.hover();
   const hisCard = await cardOf(page, his);
-  await expect(hisCard.locator(".label")).toHaveText("✎ NATE");
-  await expect(hisCard.locator(".label")).toHaveCSS("color", meText);
-  await expect(hisCard).toHaveCSS("border-left-color", me);
+  await expect(hisCard.locator(".label")).toHaveText("◆ THE WORKSHOP");
+  await expect(hisCard.locator(".label")).toHaveCSS("color", agentText);
+  await expect(hisCard).toHaveCSS("border-left-color", agentEdge);
+  const words = hisCard.locator('.words[data-voice="me"]');
+  await expect(words.locator(".by")).toHaveText("✎ NATE");
+  await expect(words.locator(".by")).toHaveCSS("color", meText);
+  await expect(words).toHaveCSS("border-left-color", me);
+  for (const part of [".title", ".tags", ".source"]) await expect(hisCard.locator(`[data-voice="me"] ${part}`)).toHaveCount(0);
 
   await agent.hover();
   const agentCard = await cardOf(page, agent);

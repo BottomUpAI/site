@@ -4,8 +4,10 @@
    squares, 1px apart, empty months in the day grid's empty color, each row
    fainter with age through --fade. A cell holds one square per entry, stacked.
    Squares are one color whatever the voice; the card, shown while a square is
-   hovered or focused (a tap focuses it), names the voice with its label and
-   its edge, as authorship.css does. CSS only: the CSP allows no script. */
+   hovered or focused (a tap focuses it), is the compiling agent's, named by
+   its label and edge as authorship.css does. His words, when he wrote some,
+   are a block inside it in his voice, with their own label and edge. CSS
+   only: the CSP allows no script. */
 @import "./days.css";
 
 .tl-grid {
@@ -125,6 +127,21 @@ a.dot {
 
 .card > .body {
   margin: var(--space-1) 0 var(--space-2);
+}
+
+/* His words inside the agent's card: only this block is his. */
+.card > .words {
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--voice);
+}
+
+.card > .words > .by {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  color: var(--voice-text);
 }
 
 .card > .tags,

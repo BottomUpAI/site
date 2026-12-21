@@ -66,15 +66,21 @@ takes and an optional `through` date. A post embeds it with
 ## His words (✎)
 
 His file `sites/apex/src/content/pages/timeline/<id>.md` replaces the entry's
-description wherever it is shown, and marks the entry ✎ NATE: on `/timeline/`,
-on About and its copies, in `/timeline.json` and in blog embeds. Only he
+description wherever it is shown, and only those words are marked his (✎ NATE,
+`data-voice="me"`): on `/timeline/`, on About and its copies, in
+`/timeline.json` (`"voice": "me"` and `words`) and in blog embeds. The entry
+itself stays the compiling agent's: its date, title, tags and sources are the
+agent's words, so the About row and the `/timeline/` card keep ◆ and the
+agent's name and edge, and his words sit inside as a block with their own
+✎ NATE label and green edge. In `/about.md` and `/about.txt` the ✎ comes after
+the title, right before his words: `- 2026-09: Title - ✎ his words`. Only he
 writes these files; agents cannot create or change them (the guard's
 `GUARDED` list and autopublish's `CONTENT`). A file named `_…` is a template
 and is skipped; a file whose name is no public entry's id fails the build.
 
-A ✎ description inside a blog embed renders as his (`data-voice="me"`, the card
-says Nate), even though the embed as a whole sits in the ◆ turn "Compiled by
-Claude": his words are shown as his wherever they appear.
+Likewise a ✎ description inside a blog embed renders as his (`data-voice="me"`),
+though the embed as a whole sits in the ◆ turn "Compiled by Claude": his words
+are shown as his wherever they appear, and nothing else is.
 
 ## Private entries
 
@@ -88,9 +94,9 @@ fails on any private entry in `entries.json`. Boot-camp checks its file with
 Unlabeled, in the look of the front page's grid of days: a row a year, newest
 first and each fainter with age; a lead cell for entries dated only to the
 year, then twelve months. Each entry is a square where it starts, a link when
-it has `href`. Hovering, focusing or tapping a square shows its card: the voice
-(✎ NATE or ◆ and the agent), the date, the title, the words, the tags and the
-sources. Squares are one color whatever the voice; voice shows only in the
+it has `href`. Hovering, focusing or tapping a square shows its card: ◆ and the
+agent that compiled it, the date, the title, the words (his marked ✎ NATE in
+their own block), the tags and the sources. Squares are one color whatever the voice; voice shows only in the
 card. No headings, years, months or key are visible; the page's `<h1>` is for
 screen readers.
 

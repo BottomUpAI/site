@@ -1,8 +1,10 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { expect, test } from "vitest";
-import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { loadEntries, type Shown } from "@bottomuplabs/ui/timeline/load";
 import Timeline from "../../src/components/Timeline.astro";
+
+const FIXTURES = new URL("../fixtures/timeline", import.meta.url).pathname;
 
 async function render(entries: Shown[]): Promise<Document> {
   const container = await AstroContainer.create();
@@ -74,21 +76,44 @@ test("a different author starts a new turn", async () => {
   expect(turns[1]!.querySelector(".label")?.textContent).toBe("◆ THE WORKSHOP");
 });
 
-test("an entry with his file renders data-voice me and his words, not the agent description", async () => {
+test("an entry with his file stays the agent's turn; only his words are data-voice me, labeled ✎ NATE", async () => {
   const doc = await render([
     entry({ id: "a" }),
     entry({ id: "b", voice: "me", description: "Agent words.", words: { markdown: "My *own* words.", file: "/x/b.md" } }),
   ]);
   const turn = doc.querySelectorAll(".timeline .turn")[1]!;
-  expect(turn.getAttribute("data-voice")).toBe("me");
-  expect(turn.getAttribute("data-by")).toBe("Nate");
-  expect(turn.querySelector(".label")?.textContent).toBe("✎ NATE");
-  expect(turn.querySelector(".card")?.textContent).toBe("Nate");
-  expect(turn.hasAttribute("data-continues")).toBe(false);
-  expect(turn.querySelector(".said em")?.textContent).toBe("own");
-  expect(turn.textContent).toContain("My own words.");
+  expect(turn.getAttribute("data-voice")).toBe("agent");
+  expect(turn.getAttribute("data-by")).toBe("Claude");
+  expect(turn.querySelector(".card")?.textContent).toBe("Claude · BottomUpAI/site · ndouglas/resume");
+  // Same agent as the turn before: it continues.
+  expect(turn.hasAttribute("data-continues")).toBe(true);
+  const words = turn.querySelector('.said [data-voice="me"]')!;
+  expect(words.querySelector(".by")?.textContent).toBe("✎ NATE");
+  expect(words.querySelector("em")?.textContent).toBe("own");
+  expect(words.textContent).toContain("My own words.");
+  expect(turn.querySelector(".title")?.closest('[data-voice="me"]')).toBeNull();
+  expect(turn.querySelector("time")?.closest('[data-voice="me"]')).toBeNull();
   expect(turn.textContent).not.toContain("Agent words.");
   expect(doc.body.innerHTML).not.toContain("/x/b.md");
+});
+
+test("About, on the ✎ fixture (fixture-span): the row is ◆ THE WORKSHOP; title, date and sources are never inside his voice", async () => {
+  const span = loadEntries({ dir: FIXTURES, his: `${FIXTURES}/his` }).find((e) => e.id === "fixture-span")!;
+  expect(span.voice).toBe("me");
+  const doc = await render([span]);
+  const turn = doc.querySelector(".timeline .turn")!;
+  expect(turn.getAttribute("data-voice")).toBe("agent");
+  expect(turn.querySelector(".label")?.textContent).toBe("◆ THE WORKSHOP");
+  expect(turn.querySelector(".card")?.textContent).toBe("the Workshop · fixture/three");
+  const mine = [...doc.querySelectorAll('[data-voice="me"]')];
+  expect(mine).toHaveLength(1);
+  expect(mine[0]!.textContent).toContain("His own words about the span,");
+  for (const el of mine) {
+    expect(el.textContent).not.toContain("An entry with an end");
+    expect(el.textContent).not.toContain("fixture/three");
+    expect(el.textContent).not.toContain("infra");
+    expect(el.textContent).not.toContain("2024-05");
+  }
 });
 
 test("markers in title and description are rendered as markers", async () => {

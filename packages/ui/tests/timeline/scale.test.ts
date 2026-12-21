@@ -1,7 +1,7 @@
 // Placing entries on the calendar: year rows of months, counts, and card text.
 import { expect, test } from "vitest";
 import type { Shown } from "../../src/timeline/load.ts";
-import { cardText, monthCounts, monthKey, yearCounts, yearRows } from "../../src/timeline/scale.ts";
+import { HIS_LABEL, cardText, monthCounts, monthKey, yearCounts, yearRows } from "../../src/timeline/scale.ts";
 
 const entry = (id: string, over: Partial<Shown> = {}): Shown => ({
   id,
@@ -72,19 +72,22 @@ test("card text says about for approx", () => {
   expect(cardText(entry("b", { date: { year: 2024, month: 5 }, end: { year: 2024, month: 9 } })).date).toBe("May to Sep 2024");
 });
 
-test("cardText label is ◆ CLAUDE for agent entries and ✎ NATE for his", () => {
+test("cardText label is always the compiling agent's; his words are only flagged, never the label", () => {
   const agent = cardText(entry("a"));
   expect(agent).toEqual({
     label: "◆ CLAUDE",
     date: "May 2024",
     title: "Title a",
     body: "About a.",
+    his: false,
     tags: "learning · infra",
     source: "owner/repo (README) · boot-camp",
   });
-  const his = cardText(entry("b", { voice: "me", words: { markdown: "His words,\nover  two lines.", file: "/x/b.md" } }));
-  expect(his.label).toBe("✎ NATE");
+  const his = cardText(entry("b", { author: "the Workshop", voice: "me", words: { markdown: "His words,\nover  two lines.", file: "/x/b.md" } }));
+  expect(his.label).toBe("◆ THE WORKSHOP");
+  expect(his.his).toBe(true);
   expect(his.body).toBe("His words, over two lines.");
+  expect(HIS_LABEL).toBe("✎ NATE");
   expect(cardText(entry("c", { author: "the Workshop" })).label).toBe("◆ THE WORKSHOP");
 });
 

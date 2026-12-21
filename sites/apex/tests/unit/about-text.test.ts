@@ -44,7 +44,7 @@ test("the real About entries are the five safety entries, newest first", () => {
   ]);
 });
 
-test("about.md: credit line under Timeline; ✎ prefix only on his entries; line format unchanged otherwise", () => {
+test("about.md: credit line under Timeline; ✎ marks only his words; line format unchanged otherwise", () => {
   const md = aboutMarkdown({ ...base, timeline: aboutEntries(loadEntries()) });
   expect(md).toContain(`## Timeline\n\n${CREDIT}\n\n- 2026-11-15: `);
   expect(md).toContain(
@@ -56,7 +56,7 @@ test("about.md: credit line under Timeline; ✎ prefix only on his entries; line
 
   const his = entry({ id: "h", date: { year: 2026, month: 9 }, title: "His", voice: "me", words: { markdown: "My *own*\nwords.", file: "/x/h.md" } });
   const mine = aboutMarkdown({ ...base, timeline: [...base.timeline, his] });
-  expect(mine).toContain("- 2026-11: [Example](https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n- ✎ 2026-09: His - My *own* words.\n");
+  expect(mine).toContain("- 2026-11: [Example](https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n- 2026-09: His - ✎ My *own* words.\n");
   expect(mine).not.toContain("Agent words.");
   expect(mine).not.toContain("/x/h.md");
 });
@@ -73,11 +73,30 @@ test("plain text: credit line, '- date: Title (url) - description', and no Markd
   const his = entry({ id: "h", date: { year: 2026, month: 9 }, title: "His", voice: "me", words: { markdown: "My *own*\n[words](https://w.example).", file: "/x/h.md" } });
   const txt = aboutPlain({ ...base, timeline: [...base.timeline, his] });
   expect(txt).toContain(`Timeline\n\n${CREDIT}\n\n- 2026-11: `);
-  expect(txt).toContain("- 2026-11: Example (https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n- ✎ 2026-09: His - My own words (https://w.example).\n");
+  expect(txt).toContain("- 2026-11: Example (https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n- 2026-09: His - ✎ My own words (https://w.example).\n");
   expect(txt).toContain("Nathan Douglas\n\nhttps://bottomuplabs.ai/about/\n\nFirst paragraph, with a link (https://l.example).");
   expect(txt).toContain("- Inside a model: mech interp, code.");
   expect(txt).not.toMatch(/[*`#\[]/);
   expect(txt.trimEnd().endsWith("Résumé (PDF): https://x.example/resume.pdf")).toBe(true);
+});
+
+test("both copies: on the ✎ fixture (fixture-span), ✎ comes after the agent's date and title, right before his words", () => {
+  const span = loadEntries({ dir: FIXTURES, his: `${FIXTURES}/his` }).find((e) => e.id === "fixture-span")!;
+  expect(span.voice).toBe("me");
+  const md = aboutMarkdown({ ...base, timeline: [span] });
+  const txt = aboutPlain({ ...base, timeline: [span] });
+  expect(md).toContain("\n- 2024-05: An entry with an end - ✎ His own words about the span, across *two* lines.\n");
+  expect(txt).toContain("\n- 2024-05: An entry with an end - ✎ His own words about the span, across two lines.\n");
+  for (const copy of [md, txt]) {
+    const line = copy.split("\n").find((l) => l.includes("An entry with an end"))!;
+    // The mark sits after the title: the date and title are outside it.
+    expect(line.indexOf("✎")).toBeGreaterThan(line.indexOf("An entry with an end"));
+    expect(line).not.toMatch(/^- ✎/);
+    expect(copy).not.toContain("Agent words that his file replaces.");
+    // Tags and sources are not in the copies at all.
+    expect(copy).not.toContain("fixture/three");
+    expect(copy).not.toContain("infra");
+  }
 });
 
 test("plainText leaves underscores and asterisks inside words alone", () => {
