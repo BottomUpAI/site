@@ -1,5 +1,5 @@
 {
-  "$expect": "version: must be one of 1, not 2",
+  "$expect": "version: must be one of 1",
   "version": 2,
   "feed": "systems",
   "at": "2026-12-21T14:05:00Z",

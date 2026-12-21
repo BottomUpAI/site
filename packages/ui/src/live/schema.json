@@ -510,7 +510,7 @@
             "postmortem": {
               "type": "string",
               "maxLength": 300,
-              "pattern": "^https://(?:[a-z0-9-]+\\.)*(?:bottomuplabs\\.ai|bitterbridge\\.net)(?:[/?#][^\\s]*)?(?![\\s\\S])"
+              "pattern": "^https://(?:[a-z0-9-]+\\.)*(?:bottomuplabs\\.ai|bitterbridge\\.net)(?:[/?#][!-~]*)?(?![\\s\\S])"
             }
           },
           "required": [

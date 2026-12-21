@@ -1,34 +1,16 @@
 // The live snapshot contract: the four files home reads from /live/v1/<feed>.json,
 // and the never-list that keeps private things out of them.
 //
-// schema.json holds one JSON Schema per feed, in a small subset that this file
-// and plan 2's Python gate (on the house server) both implement, and must agree on over
-// the shared fixtures in tests/live/fixtures:
-//
-//   type (object, array, string, integer, boolean), properties, required,
-//   additionalProperties: false (every object is closed), items, enum,
-//   pattern (a search, as in JSON Schema; patterns never rely on `$`, whose
-//   meaning differs between engines), maxLength (in code points), maxItems,
-//   minimum, anyOf, and format: "date" (a real calendar YYYY-MM-DD) or
-//   "date-time" (a real UTC instant, YYYY-MM-DDTHH:MM:SS[.fraction]Z).
-//
-// rules.json is the never-list, applied to every snapshot after the schema:
-//
-//   keys      refused as a key name anywhere, case-insensitively, except the
-//             top-level `version`.
-//   patterns  searched in every string value, except a string that a
-//             `format` (date, date-time) accepts at that place, including
-//             through anyOf. A match of the pattern named "hostname" is
-//             excused when the host is in allowedHosts ("*.x" means any
-//             subdomain of x).
-//   words     matched case-insensitively as whole words: a word that starts
-//             with a word character must not follow one, and one that ends
-//             with a word character must not be followed by one. So "$"
-//             refuses any "$", and "dr." refuses "Dr. Smith" but not "addr.".
-//             Extra words (plan 2's private terms) match the same way.
+// schema.json holds one JSON Schema per feed, in a small subset; rules.json is
+// the never-list applied on top. This file and plan 2's Python gate implement
+// both and must agree over the shared fixtures in tests/live/fixtures. The
+// rules both implementations follow, numbered, are in PARITY.md beside this
+// file; comments below cite them as (P<n>).
 //
 // Problems are `path: message` lines; the path is dotted (`items.0.title`),
-// and `(top)` names the file itself.
+// and `(top)` names the file itself. No problem line ever repeats a value
+// from the snapshot, and a key is named only when it is plainly a key (P12):
+// these lines land in logs and CI output.
 //
 // Keep this file to erasable TypeScript with explicit .ts imports: cli.ts runs
 // under plain node. The JSON is imported, so the browser bundle carries it.
@@ -105,6 +87,9 @@ export const STALE_MINUTES = 20;
 /** His day is a New York day. */
 export const HOME_ZONE = "America/New_York";
 
+/** A date-time more than this far after now is refused (P10). */
+export const FUTURE_MINUTES = 5;
+
 type Schema = {
   type?: "object" | "array" | "string" | "integer" | "boolean";
   properties?: Record<string, Schema>;
@@ -125,10 +110,13 @@ type Rules = {
   words: string[];
   allowedHosts: string[];
 };
+export type Extra = { words?: string[]; now?: Date };
 
 export const SCHEMA = schemaJson as unknown as Record<Feed, Schema>;
 export const RULES = rulesJson as Rules;
 
+/** P2: own keys only; inherited names such as constructor are unknown. */
+const own = (o: object, key: string) => Object.hasOwn(o, key);
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?Z$/;
 
@@ -137,6 +125,7 @@ function realDate(y: number, m: number, d: number): boolean {
   return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
 }
 
+/** P9: a real calendar date, or a real UTC instant ending in Z. */
 function formatOk(format: "date" | "date-time", s: string): boolean {
   const m = (format === "date" ? DATE : DATE_TIME).exec(s);
   if (!m) return false;
@@ -149,65 +138,15 @@ const at = (path: string) => path || "(top)";
 const join = (path: string, key: string | number) => (path ? `${path}.${key}` : String(key));
 const show = (v: unknown) => JSON.stringify(v);
 
-/** Schema problems for one value. */
-function validate(schema: Schema, value: unknown, path: string, out: string[]): void {
-  if (schema.anyOf) {
-    if (!schema.anyOf.some((branch) => problemsOf(branch, value, path).length === 0)) out.push(`${at(path)}: matches none of its allowed forms`);
-    return;
-  }
-  switch (schema.type) {
-    case "object": {
-      if (!isObject(value)) return void out.push(`${at(path)}: must be an object`);
-      const props = schema.properties ?? {};
-      for (const key of schema.required ?? []) if (!(key in value)) out.push(`${join(path, key)}: missing`);
-      for (const [key, v] of Object.entries(value)) {
-        const sub = props[key];
-        if (sub) validate(sub, v, join(path, key), out);
-        else out.push(`${join(path, key)}: unknown key`);
-      }
-      return;
-    }
-    case "array": {
-      if (!Array.isArray(value)) return void out.push(`${at(path)}: must be an array`);
-      if (schema.maxItems !== undefined && value.length > schema.maxItems) out.push(`${at(path)}: more than ${schema.maxItems} items`);
-      if (schema.items) for (const [i, v] of value.entries()) validate(schema.items, v, join(path, i), out);
-      return;
-    }
-    case "string":
-      if (typeof value !== "string") return void out.push(`${at(path)}: must be a string`);
-      if (schema.maxLength !== undefined && [...value].length > schema.maxLength) out.push(`${at(path)}: longer than ${schema.maxLength} characters`);
-      if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) out.push(`${at(path)}: does not match ${schema.pattern}`);
-      if (schema.format && !formatOk(schema.format, value)) out.push(`${at(path)}: not a real ${schema.format}`);
-      break;
-    case "integer":
-      if (typeof value !== "number" || !Number.isInteger(value)) return void out.push(`${at(path)}: must be an integer`);
-      if (schema.minimum !== undefined && value < schema.minimum) out.push(`${at(path)}: less than ${schema.minimum}`);
-      break;
-    case "boolean":
-      if (typeof value !== "boolean") return void out.push(`${at(path)}: must be true or false`);
-      break;
-  }
-  if (schema.enum && !schema.enum.includes(value)) out.push(`${at(path)}: must be one of ${schema.enum.map(show).join(", ")}, not ${show(value)}`);
-}
-
-function problemsOf(schema: Schema, value: unknown, path: string): string[] {
-  const out: string[] = [];
-  validate(schema, value, path, out);
-  return out;
-}
-
-/** Whether a string at this place is a date or date-time the schema accepts,
- *  which exempts it from the patterns. */
-function exempt(schema: Schema | undefined, s: string): boolean {
-  if (!schema) return false;
-  if (schema.format && formatOk(schema.format, s)) return true;
-  return (schema.anyOf ?? []).some((branch) => exempt(branch, s));
-}
+/** P5: the never-list reads each string in NFKC form, so lookalikes such as
+ *  the Kelvin sign or fullwidth digits read as their ASCII letters. */
+const fold = (s: string) => s.normalize("NFKC");
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** P7: whole words, case-insensitive, with an optional plural `s` or `es`. */
 function wordRegex(word: string): RegExp {
   const before = /^\w/.test(word) ? "(?<!\\w)" : "";
-  const after = /\w$/.test(word) ? "(?!\\w)" : "";
+  const after = /\w$/.test(word) ? "(?:e?s)?(?!\\w)" : "";
   return new RegExp(before + escape(word) + after, "i");
 }
 
@@ -216,40 +155,151 @@ function allowedHost(host: string): boolean {
   return RULES.allowedHosts.some((a) => (a.startsWith("*.") ? h.endsWith(a.slice(1)) : h === a));
 }
 
+// P6: regexes are compiled without the u flag (ASCII \w, \d, \b), as Python's
+// re.ASCII does.
 const PATTERNS = RULES.patterns.map((p) => ({ name: p.name, re: new RegExp(p.regex, `${p.flags}g`) }));
 const WORDS = RULES.words.map((w) => ({ word: w, re: wordRegex(w) }));
 const KEYS = new Set(RULES.keys.map((k) => k.toLowerCase()));
 
-/** Never-list problems: forbidden keys, patterns and words. */
-function screen(schema: Schema | undefined, value: unknown, path: string, extra: RegExp[], out: string[]): void {
-  if (typeof value === "string") {
-    if (!exempt(schema, value))
-      for (const { name, re } of PATTERNS) {
-        const hits = [...value.matchAll(re)].map((m) => m[0]);
-        if (hits.some((hit) => name !== "hostname" || !allowedHost(hit)))
-          out.push(`${at(path)}: ${name === "hostname" ? "names a host that is not allowed" : `looks like ${name}`} (never-list pattern ${show(name)})`);
+/** P8: the hostname and url patterns are excused when the host (the whole
+ *  match, or the url's group 1) is an allowed host. Others never are. */
+function refused(name: string, match: RegExpExecArray): boolean {
+  if (name === "hostname") return !allowedHost(match[0]);
+  if (name === "url") return !allowedHost(match[1] ?? "");
+  return true;
+}
+
+type Context = { extra: RegExp[]; now: number };
+
+/** Never-list problems with one string, as messages. */
+function textProblems(s: string, ctx: Context): string[] {
+  const text = fold(s);
+  const out: string[] = [];
+  for (const { name, re } of PATTERNS)
+    if ([...text.matchAll(re)].some((m) => refused(name, m))) out.push(name === "hostname" || name === "url" ? `names a host that is not allowed (never-list pattern ${show(name)})` : `looks like ${name} (never-list pattern ${show(name)})`);
+  for (const { word, re } of WORDS) if (re.test(text)) out.push(`refused word ${show(word)}`);
+  if (ctx.extra.some((re) => re.test(text))) out.push("refused private term");
+  return out;
+}
+
+/** P12: a key as it may appear in a path: itself when it is a plain name the
+ *  never-list doesn't refuse, else its place among the object's keys. */
+const PLAIN_KEY = /^[A-Za-z_][\w-]{0,40}$/;
+function seg(key: string, index: number, ctx: Context): string {
+  return PLAIN_KEY.test(key) && textProblems(key, ctx).length === 0 ? key : `(key #${index})`;
+}
+
+/** Schema problems for one value. */
+function validate(schema: Schema, value: unknown, path: string, ctx: Context, out: string[]): void {
+  if (schema.anyOf) {
+    if (!schema.anyOf.some((branch) => problemsOf(branch, value, path, ctx).length === 0)) out.push(`${at(path)}: matches none of its allowed forms`);
+    return;
+  }
+  switch (schema.type) {
+    case "object": {
+      if (!isObject(value)) return void out.push(`${at(path)}: must be an object`);
+      const props = schema.properties ?? {};
+      for (const key of schema.required ?? []) if (!own(value, key)) out.push(`${join(path, key)}: missing`);
+      for (const [i, [key, v]] of Object.entries(value).entries()) {
+        if (own(props, key)) validate(props[key]!, v, join(path, key), ctx, out);
+        else out.push(`${join(path, seg(key, i, ctx))}: unknown key`);
       }
-    for (const { word, re } of WORDS) if (re.test(value)) out.push(`${at(path)}: refused word ${show(word)}`);
-    if (extra.some((re) => re.test(value))) out.push(`${at(path)}: refused private term`);
+      return;
+    }
+    case "array": {
+      if (!Array.isArray(value)) return void out.push(`${at(path)}: must be an array`);
+      if (schema.maxItems !== undefined && value.length > schema.maxItems) out.push(`${at(path)}: more than ${schema.maxItems} items`);
+      if (schema.items) for (const [i, v] of value.entries()) validate(schema.items, v, join(path, i), ctx, out);
+      return;
+    }
+    case "string":
+      if (typeof value !== "string") return void out.push(`${at(path)}: must be a string`);
+      if (schema.maxLength !== undefined && [...value].length > schema.maxLength) out.push(`${at(path)}: longer than ${schema.maxLength} characters`);
+      if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) out.push(`${at(path)}: does not match ${schema.pattern}`);
+      if (schema.format) {
+        if (!formatOk(schema.format, value)) out.push(`${at(path)}: not a real ${schema.format}`);
+        else if (schema.format === "date-time" && Date.parse(value) - ctx.now > FUTURE_MINUTES * 60_000)
+          out.push(`${at(path)}: more than ${FUTURE_MINUTES} minutes in the future`);
+      }
+      break;
+    case "integer":
+      // P3: booleans are never integers (typeof sees to that here).
+      if (typeof value !== "number" || !Number.isInteger(value)) return void out.push(`${at(path)}: must be an integer`);
+      if (schema.minimum !== undefined && value < schema.minimum) out.push(`${at(path)}: less than ${schema.minimum}`);
+      break;
+    case "boolean":
+      if (typeof value !== "boolean") return void out.push(`${at(path)}: must be true or false`);
+      break;
+  }
+  // P12: the allowed values are the schema's own; the value given is not repeated.
+  if (schema.enum && !schema.enum.includes(value)) out.push(`${at(path)}: must be one of ${schema.enum.map(show).join(", ")}`);
+}
+
+function problemsOf(schema: Schema, value: unknown, path: string, ctx: Context): string[] {
+  const out: string[] = [];
+  validate(schema, value, path, ctx, out);
+  return out;
+}
+
+/** P4: whether a string at this place is a date or date-time the schema
+ *  accepts, which exempts it from the patterns (not from the words). */
+function exempt(schema: Schema | undefined, s: string): boolean {
+  if (!schema) return false;
+  if (schema.format && formatOk(schema.format, s)) return true;
+  return (schema.anyOf ?? []).some((branch) => exempt(branch, s));
+}
+
+const sub = (schema: Schema | undefined, key: string) => (schema?.properties && own(schema.properties, key) ? schema.properties[key] : undefined);
+
+/** Never-list problems: forbidden keys, patterns and words. */
+function screen(schema: Schema | undefined, value: unknown, path: string, ctx: Context, out: string[]): void {
+  if (typeof value === "string") {
+    const problems = exempt(schema, value) ? textProblems(value, ctx).filter((p) => !p.includes("never-list pattern")) : textProblems(value, ctx);
+    for (const p of problems) out.push(`${at(path)}: ${p}`);
   } else if (Array.isArray(value)) {
-    for (const [i, v] of value.entries()) screen(schema?.items, v, join(path, i), extra, out);
+    for (const [i, v] of value.entries()) screen(schema?.items, v, join(path, i), ctx, out);
   } else if (isObject(value)) {
-    for (const [key, v] of Object.entries(value)) {
-      if (KEYS.has(key.toLowerCase()) && !(path === "" && key === "version")) out.push(`${join(path, key)}: forbidden key ${show(key)}`);
-      screen(schema?.properties?.[key], v, join(path, key), extra, out);
+    for (const [i, [key, v]] of Object.entries(value).entries()) {
+      const name = seg(key, i, ctx);
+      if (KEYS.has(key.toLowerCase()) && !(path === "" && key === "version")) out.push(`${join(path, name)}: forbidden key ${show(key)}`);
+      screen(sub(schema, key), v, join(path, name), ctx, out);
     }
   }
 }
 
 /** Every problem with a snapshot of this feed, as `path: message` lines; an
  *  empty list means it may be published (and shown). `extra.words` adds
- *  private terms, matched like rules.json's words. */
-export function checkSnapshot(feed: Feed, value: unknown, extra?: { words?: string[] }): string[] {
+ *  private terms, matched like rules.json's words; `extra.now` is the time
+ *  future date-times are judged against (default: now). */
+export function checkSnapshot(feed: Feed, value: unknown, extra?: Extra): string[] {
   const schema = (FEEDS as readonly string[]).includes(feed) ? SCHEMA[feed] : undefined;
-  if (!schema) return [`(top): unknown feed ${show(feed)}`];
-  const out = problemsOf(schema, value, "");
-  screen(schema, value, "", (extra?.words ?? []).map(wordRegex), out);
+  if (!schema) return ["(top): unknown feed"];
+  const ctx: Context = { extra: (extra?.words ?? []).map(wordRegex), now: (extra?.now ?? new Date()).getTime() };
+  const out = problemsOf(schema, value, "", ctx);
+  screen(schema, value, "", ctx, out);
   return out;
+}
+
+/** P3: every number in a snapshot is an integer, so a number written with a
+ *  fraction or an exponent (1.0, 1e3) is refused, as Python's json does by
+ *  reading it as a float. JSON.parse can't tell 1.0 from 1, so this reads the
+ *  text: number tokens outside strings. */
+export function numberProblems(text: string): string[] {
+  for (const m of text.matchAll(/"(?:[^"\\]|\\.)*"|-?\d+(\.\d+)?([eE][+-]?\d+)?/g))
+    if (m[1] !== undefined || m[2] !== undefined) return ["(top): a number has a fraction or an exponent; every number must be an integer"];
+  return [];
+}
+
+/** checkSnapshot for a file's text: not JSON, a non-integer number, or any
+ *  snapshot problem. Use this wherever the text is at hand (the CLI, home). */
+export function checkText(feed: Feed, text: string, extra?: Extra): string[] {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return ["(top): not valid JSON"];
+  }
+  return [...numberProblems(text), ...checkSnapshot(feed, value, extra)];
 }
 
 /** Whether a snapshot time is older than STALE_MINUTES (or not a time at all). */

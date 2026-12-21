@@ -6,9 +6,11 @@
 // <feed> is one of today, council, systems, incidents. Exit 0 if every file is
 // valid. Exit 1 with one `<file>: path: message` line per problem on stderr.
 // Exit 2 on a usage error. A fixture's `$expect` key is not removed here: it is
-// reported as an unknown key, like any other.
+// reported as an unknown key, like any other. Nothing from a file's contents is
+// ever printed (not even the parser's view of bad JSON): these lines land in
+// logs.
 import { readFileSync } from "node:fs";
-import { FEEDS, type Feed, checkSnapshot } from "./check.ts";
+import { FEEDS, type Feed, checkText } from "./check.ts";
 
 const USAGE = `usage: node packages/ui/src/live/cli.ts check <${FEEDS.join("|")}> <file>...`;
 
@@ -22,9 +24,9 @@ function main(args: string[]): number {
   for (const file of files) {
     let problems: string[];
     try {
-      problems = checkSnapshot(feed as Feed, JSON.parse(readFileSync(file, "utf8")));
+      problems = checkText(feed as Feed, readFileSync(file, "utf8"));
     } catch (error) {
-      problems = [(error as Error).message];
+      problems = [`(top): cannot read the file (${(error as NodeJS.ErrnoException).code ?? "error"})`];
     }
     for (const problem of problems) console.error(`${file}: ${problem}`);
     if (problems.length > 0) failed = true;

@@ -9,6 +9,7 @@
     "version",
     "versions",
     "family",
+    "families",
     "health",
     "money",
     "cost",
@@ -56,6 +57,21 @@
       "flags": "i"
     },
     {
+      "name": "url",
+      "regex": "\\b[a-z][a-z0-9+.-]*://((?:(?![/?#])[!-~])*)",
+      "flags": "i"
+    },
+    {
+      "name": "email",
+      "regex": "[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+",
+      "flags": ""
+    },
+    {
+      "name": "path",
+      "regex": "(?<![\\w/:.])~?/[\\w.-]+/",
+      "flags": ""
+    },
+    {
       "name": "hostname",
       "regex": "(?<![\\w.-])(?:[a-z0-9-]+\\.)+[a-z]{2,}(?![\\w-])",
       "flags": "i"
@@ -67,14 +83,17 @@
     "daughter",
     "kid",
     "family",
+    "families",
     "doctor",
     "dr.",
     "prescriber",
     "therapy",
+    "therapies",
     "medication",
     "appointment",
     "salary",
     "invoice",
+    "dollar",
     "dollars",
     "$",
     "meal",

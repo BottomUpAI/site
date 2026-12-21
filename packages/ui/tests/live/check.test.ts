@@ -2,11 +2,12 @@
 // and the check CLI. The fixtures are shared with plan 2's Python gate, which
 // reads each file's feed from its own `feed` and drops `$expect` the same way.
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { FEEDS, type Feed, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, isStale, todayIn } from "../../src/live/check.ts";
+import { FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
 const CLI = fileURLToPath(new URL("../../src/live/cli.ts", import.meta.url));
@@ -17,7 +18,7 @@ const folder = (name: string) =>
   readdirSync(join(FIXTURES, name))
     .filter((f) => f.endsWith(".json"))
     .sort()
-    .map((f) => ({ name: f, value: read(join(FIXTURES, name, f)) }));
+    .map((f) => ({ name: f, text: readFileSync(join(FIXTURES, name, f), "utf8"), value: read(join(FIXTURES, name, f)) }));
 const good = (feed: Feed) => read(join(FIXTURES, "good", `${feed}.json`));
 const feedOf = (value: Record<string, unknown>) => value["feed"] as Feed;
 
@@ -25,17 +26,22 @@ describe("fixtures", () => {
   test("every good fixture passes", () => {
     const files = folder("good");
     expect(files.map((f) => f.name)).toEqual(FEEDS.map((f) => `${f}.json`).sort());
-    for (const { name, value } of files) expect(checkSnapshot(feedOf(value), value), name).toEqual([]);
+    for (const { name, text, value } of files) {
+      expect(checkSnapshot(feedOf(value), value), name).toEqual([]);
+      expect(checkText(feedOf(value), text), name).toEqual([]);
+    }
   });
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(17);
-    for (const { name, value } of files) {
+    expect(files.length).toBe(29);
+    for (const { name, text, value } of files) {
+      // A runner reads the text for numbers (1.0 is not an integer), then drops
+      // $expect from the parsed value and checks the rest.
       const { $expect, ...rest } = value;
       expect(typeof $expect, name).toBe("string");
       expect(FEEDS, name).toContain(feedOf(rest));
-      const problems = checkSnapshot(feedOf(rest), rest);
+      const problems = [...numberProblems(text), ...checkSnapshot(feedOf(rest), rest)];
       expect(problems.some((p) => p.includes($expect as string)), `${name}: ${problems.join(" | ")}`).toBe(true);
     }
   });
@@ -72,15 +78,34 @@ describe("the never-list", () => {
   });
 
   test("extra words refuse a private term", () => {
-    const value = withSummary("Restarted the Velaryon box");
+    const value = withSummary("Restarted the Corvid box");
     expect(checkSnapshot("council", value)).toEqual([]);
-    expect(checkSnapshot("council", value, { words: ["velaryon"] })).toEqual(["today.0.summary: refused private term"]);
+    expect(checkSnapshot("council", value, { words: ["corvid"] })).toEqual(["today.0.summary: refused private term"]);
+  });
+
+  test("plurals in s or es match their word", () => {
+    for (const [s, word] of [["Two appointments moved", "appointment"], ["Doctors called", "doctor"], ["Skipped meals", "meal"], ["Sons", "son"], ["Kids", "kid"]] as const)
+      expect(checkSnapshot("council", withSummary(s)), s).toEqual([`today.0.summary: refused word "${word}"`]);
+  });
+
+  test("lookalikes fold to ASCII, and word edges are ASCII", () => {
+    expect(checkSnapshot("council", withSummary("The \u212aid slept"))).toEqual(['today.0.summary: refused word "kid"', 'today.0.summary: refused word "slept"']);
+    expect(checkSnapshot("council", withSummary("Moved to \uff11\uff10.0.0.1"))).toContain("today.0.summary: looks like ipv4 (never-list pattern \"ipv4\")");
+    expect(checkSnapshot("council", withSummary("\u00e9son"))).toEqual(['today.0.summary: refused word "son"']);
+  });
+
+  test("urls must be on an allowed host, emails and paths never pass", () => {
+    expect(checkSnapshot("council", withSummary("See https://bottomuplabs.ai/x and arrays/08-running-values"))).toEqual([]);
+    expect(checkSnapshot("council", withSummary("See https://bottomuplabs.ai:8443/x"))).toContain('today.0.summary: names a host that is not allowed (never-list pattern "url")');
+    expect(checkSnapshot("council", withSummary("Mail council@bottomuplabs.ai"))).toEqual(["today.0.summary: looks like email (never-list pattern \"email\")"]);
+    expect(checkSnapshot("council", withSummary("Edited ~/Projects/x"))).toEqual(['today.0.summary: looks like path (never-list pattern "path")']);
   });
 
   test("words are whole words, and $ and dr. match", () => {
     expect(checkSnapshot("council", withSummary("Fixed a lesson and a reason"))).toEqual([]);
     expect(checkSnapshot("council", withSummary("Saw Dr. Smith"))).toEqual(['today.0.summary: refused word "dr."']);
     expect(checkSnapshot("council", withSummary("Paid $5"))).toEqual(['today.0.summary: refused word "$"']);
+    expect(checkSnapshot("council", withSummary("Cost 1 dollar"))).toEqual(['today.0.summary: refused word "dollar"']);
   });
 
   test("forbidden keys match case-insensitively; only the top-level version is exempt", () => {
@@ -116,7 +141,56 @@ describe("the schema", () => {
   });
 
   test("an unknown feed is refused", () => {
-    expect(checkSnapshot("weather" as Feed, {})).toEqual(['(top): unknown feed "weather"']);
+    expect(checkSnapshot("weather" as Feed, {})).toEqual(["(top): unknown feed"]);
+  });
+});
+
+describe("inherited names and numbers", () => {
+  test("prototype names are unknown keys, at any depth", () => {
+    for (const key of ["constructor", "toString", "hasOwnProperty", "__proto__"]) {
+      const top = JSON.parse(`{"${key}": {"text": "x"}}`) as object;
+      const value = { ...good("today"), ...top };
+      expect(checkSnapshot("today", value), key).toContain(`${key}: unknown key`);
+      const nested = structuredClone(good("today")) as { items: object[] };
+      nested.items[0] = { ...nested.items[0], ...top };
+      expect(checkSnapshot("today", nested), key).toContain(`items.0.${key}: unknown key`);
+    }
+  });
+
+  test("a missing required key is missing even when Object.prototype has the name", () => {
+    const value = structuredClone(good("today")) as Record<string, unknown>;
+    delete value["items"];
+    expect(checkSnapshot("today", value)).toEqual(["items: missing"]);
+  });
+
+  test("booleans are not integers, and 1.0 or 1e3 in the text is refused", () => {
+    expect(checkSnapshot("incidents", { ...good("incidents"), open: true })).toEqual(["open: must be an integer"]);
+    const text = JSON.stringify(good("incidents"));
+    expect(checkText("incidents", text)).toEqual([]);
+    for (const n of ["1.0", "1e3", "1E+3"]) expect(checkText("incidents", text.replace('"open":1', `"open":${n}`)), n).toContain("(top): a number has a fraction or an exponent; every number must be an integer");
+    expect(numberProblems('{"title": "Row: 2.5 km", "n": 3}')).toEqual([]);
+  });
+});
+
+describe("echoes nothing", () => {
+  test("no problem line repeats a refused value or an odd key", () => {
+    const value = structuredClone(good("council")) as Record<string, unknown> & { today: Record<string, unknown>[] };
+    value.today[0]!["by"] = "Nate Q. Private";
+    value.today[1]!["box1.example-house.net"] = 1;
+    value.today[2]!["wife"] = 1;
+    const lines = checkSnapshot("council", value).join("\n");
+    expect(lines).toContain("today.0.by: must be one of");
+    expect(lines).toContain("today.1.(key #3): unknown key");
+    expect(lines).toContain("today.2.(key #3): unknown key");
+    for (const secret of ["Nate", "Private", "example-house", "wife"]) expect(lines).not.toContain(secret);
+  });
+});
+
+describe("the future", () => {
+  test(`a date-time more than ${FUTURE_MINUTES} minutes ahead is refused`, () => {
+    const now = new Date("2026-12-21T14:00:00Z");
+    expect(checkSnapshot("today", { ...good("today"), at: "2026-12-21T14:05:00Z" }, { now })).toEqual([]);
+    expect(checkSnapshot("today", { ...good("today"), at: "2026-12-21T14:05:01Z" }, { now })).toEqual(["at: more than 5 minutes in the future"]);
   });
 });
 
@@ -155,6 +229,23 @@ describe("the CLI", () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/bad-office\.json: today\.0\.by: must be one of/);
     expect(result.stderr).not.toContain("good/council.json");
+  });
+
+  test("stderr never repeats the offending text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "live-"));
+    const broken = join(dir, "broken.json");
+    writeFileSync(broken, '{"feed": "today", "title": "hunter2-secret');
+    const bad = cli("check", "today", broken);
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain("(top): not valid JSON");
+    expect(bad.stderr).not.toContain("hunter2");
+    const ip = cli("check", "today", join(FIXTURES, "bad", "ip-in-title.json"));
+    expect(ip.stderr).not.toContain("10.0.0.12");
+    const office = cli("check", "council", join(FIXTURES, "bad", "bad-office.json"));
+    expect(office.stderr).not.toContain("Nate");
+    const host = cli("check", "council", join(FIXTURES, "bad", "hostname.json"));
+    expect(host.stderr).not.toContain("example-house");
+    expect(cli("check", "today", join(dir, "absent.json")).stderr).toContain("(top): cannot read the file (ENOENT)");
   });
 
   test("usage errors exit 2", () => {
