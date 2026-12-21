@@ -3,7 +3,7 @@ title: "The Darkness of Future Past"
 date: 2026-10-21
 description: "A brief history, backfilled, of what I've tried so far."
 ---
-_This post is postdated to provide coherent context on events in the recent past, before I really figured this site out._
+_This post is postdated to provide coherent context on events in the recent past, as my ideas evolved._
 
 I've been wanting to become a better engineer, scientist, and mathematician for some time, but I've struggled to find effective strategies. This post will describe a bit of that journey.
 
