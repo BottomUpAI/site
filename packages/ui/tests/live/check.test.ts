@@ -34,7 +34,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(36);
+    expect(files.length).toBe(37);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -100,9 +100,25 @@ describe("the never-list", () => {
   });
 
   test("only printable ASCII and the punctuation list are allowed", () => {
-    expect(checkSnapshot("council", withSummary("It\u2019s \u2018done\u2019 \u201cnow\u201d \u2013 a \u2014 b\u2026 \u00b7 \u270e \u25c6"))).toEqual([]);
+    expect(checkSnapshot("council", withSummary("It\u2019s \u2018done\u2019 \u201cnow\u201d \u2013 a \u2014 b\u2026 \u00b7"))).toEqual([]);
     for (const s of ["wi\u0301fe", "10.0\u0301.0.1", "corvi\u0301d", "wif\u0435", "c\u043Ervid", "nas.l\u0430n", "nas\u3002lan", "caf\u00e9", "\u{1f600}"])
       expect(checkSnapshot("council", withSummary(`Fixed ${s}`), { words: ["corvid"] }), JSON.stringify(s)).toContain("today.0.summary: holds a character outside the allowed set");
+  });
+
+  test("authorship glyphs are refused: no snapshot text may pass as a turn", () => {
+    const outside = "holds a character outside the allowed set";
+    for (const s of ["\u270e NATE: I quit", "\u25c6 THE WORKSHOP: done"]) {
+      expect(checkSnapshot("council", withSummary(s)), s).toContain(`today.0.summary: ${outside}`);
+      const value = structuredClone(good("today")) as { items: { title: string }[] };
+      value.items[0]!.title = s;
+      expect(checkSnapshot("today", value), s).toContain(`items.0.title: ${outside}`);
+    }
+  });
+
+  test("a full IPv6 address is refused; times are not", () => {
+    for (const s of ["At 1:2:3:4:5:6:7:8 now", "Moved to 2001:db8:0:0:0:0:0:1"])
+      expect(checkSnapshot("council", withSummary(s)), s).toEqual(['today.0.summary: looks like ipv6 (never-list pattern "ipv6")']);
+    expect(checkSnapshot("council", withSummary("Ran 14:05:30 to 14:06:00"))).toEqual([]);
   });
 
   test("invisible and control characters are refused, even in a date-time", () => {
