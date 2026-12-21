@@ -2,9 +2,11 @@
 import { render } from "astro:content";
 import Text from "@bottomuplabs/ui/Text.astro";
 import DayRecord from "../../../../../components/DayRecord.astro";
+import Timeline from "../../../../../components/Timeline.astro";
 import Base from "../../../../../layouts/Base.astro";
 import { type Day, dayPath } from "@bottomuplabs/ui/days";
 import { type Post, publishedDays, publishedPosts } from "../../../../../lib/content.ts";
+import { splitEmbeds } from "../../../../../lib/embeds.ts";
 
 export async function getStaticPaths() {
   const posts = await publishedPosts();
@@ -26,6 +28,11 @@ interface Props {
 
 const { post, record, newer, older } = Astro.props;
 const { Content } = await render(post.entry);
+// A post with an embed marker (see src/lib/embeds.ts) is its HTML in pieces
+// with the embeds between them; any other post renders as it always has.
+const html = post.entry.rendered?.html ?? "";
+const parts = splitEmbeds(html, post.entry.filePath ?? post.entry.id);
+const embedded = parts.some((part) => !("html" in part));
 ---
 
 <Base title={`${post.title} · Bottom-Up Labs`} description={post.description ?? post.title} path={post.url}>
@@ -34,7 +41,9 @@ const { Content } = await render(post.entry);
       <time datetime={post.date}>{post.date}</time>
       <h1><Text value={post.title} /></h1>
     </header>
-    <div class="prose"><Content /></div>
+    <div class="prose">
+      {embedded ? parts.map((part) => ("html" in part ? <Fragment set:html={part.html} /> : <Timeline name={part.timeline} />)) : <Content />}
+    </div>
     {
       record !== undefined && (
         <>

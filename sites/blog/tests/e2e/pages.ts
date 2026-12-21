@@ -9,6 +9,10 @@ export const PAGES: PageCase[] = [
   { name: "post-plain", path: "/2026/01/03/plain/", status: 200, visual: true },
   // Thirty paragraphs: checked for layout, accessibility and the CSP, but not screenshotted.
   { name: "post-long", path: "/2026/01/01/long/", status: 200, visual: false },
+  // The timeline embedded in a post. Its entries are the real ones (so the PR
+  // preview shows them), so it is checked for layout, accessibility and the
+  // CSP, and not screenshotted: a change to the data must not need new baselines.
+  { name: "post-timeline", path: "/2025/12/31/timeline/", status: 200, visual: false },
   // Day pages: every facet and a post; MathAcademy only.
   { name: "day-full", path: "/2026/01/02/", status: 200, visual: true },
   { name: "day-math-only", path: "/2025/12/20/", status: 200, visual: true },

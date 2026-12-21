@@ -45,6 +45,8 @@ const links = (html: string) => [...html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"[^>
 const DAY = "2026/01/02/with-day-data/index.html";
 const PLAIN = "2026/01/03/plain/index.html";
 const LONG = "2026/01/01/long/index.html";
+// The oldest post, with the timeline embedded in its prose.
+const TIMELINE = "2025/12/31/timeline/index.html";
 // Day pages: every facet and a post; MathAcademy only; two facets and no post.
 const FULL = "2026/01/02/index.html";
 const MATH = "2025/12/20/index.html";
@@ -59,7 +61,7 @@ beforeAll(() => {
 
 describe("the fixture site", () => {
   test("has exactly these files: no draft, no archive pages", () => {
-    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "favicon.svg", "index.html", "sitemap.xml"].sort());
+    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "favicon.svg", "index.html", "sitemap.xml"].sort());
   });
 
   test("the index lists the published posts newest first, each with its date", () => {
@@ -67,11 +69,13 @@ describe("the fixture site", () => {
       ["/2026/01/03/plain/", "A plain fixture post"],
       ["/2026/01/02/with-day-data/", "A fixture post with day data"],
       ["/2026/01/01/long/", "A long fixture post"],
+      ["/2025/12/31/timeline/", "A fixture post with a timeline"],
     ]);
     expect([...postList().matchAll(/<time datetime="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]])).toEqual([
       ["2026-01-03", "2026-01-03"],
       ["2026-01-02", "2026-01-02"],
       ["2026-01-01", "2026-01-01"],
+      ["2025-12-31", "2025-12-31"],
     ]);
     expect(text(main("index.html"))).toContain("Fixture description of the post with day data.");
   });
@@ -164,7 +168,25 @@ describe("the fixture site", () => {
     ]);
     expect(text(nav(DAY))).toBe("Newer A plain fixture post Older A long fixture post");
     expect(text(nav(PLAIN))).toBe("Older A fixture post with day data");
-    expect(text(nav(LONG))).toBe("Newer A fixture post with day data");
+    expect(text(nav(LONG))).toBe("Newer A fixture post with day data Older A fixture post with a timeline");
+    expect(text(nav(TIMELINE))).toBe("Newer A long fixture post");
+  });
+
+  test("a timeline marker puts the timeline in the prose, between the paragraphs around it", () => {
+    const html = main(TIMELINE);
+    expect(html).not.toContain("<!--");
+    const prose = /<div class="prose"[\s\S]*<\/div>\s*<\/article>/.exec(html)![0];
+    const before = prose.indexOf("Fixture post for tests.");
+    const timeline = prose.indexOf('<section class="tl"');
+    const after = prose.indexOf("A paragraph after the timeline.");
+    expect(before).toBeGreaterThan(-1);
+    expect(timeline).toBeGreaterThan(before);
+    expect(after).toBeGreaterThan(timeline);
+    expect(text(prose)).toContain("Compiled by an AI (Claude)");
+    expect(html).not.toMatch(/<script/);
+    // Sources are text, never links.
+    const section = /<section class="tl"[\s\S]*$/.exec(prose)![0];
+    expect(links(section)).toEqual([]);
   });
 
   test("days.json holds every published day, oldest first, with its day page's address", () => {
@@ -184,6 +206,7 @@ describe("the fixture site", () => {
       "https://blog.bottomuplabs.ai/2026/01/03/plain/",
       "https://blog.bottomuplabs.ai/2026/01/02/with-day-data/",
       "https://blog.bottomuplabs.ai/2026/01/01/long/",
+      "https://blog.bottomuplabs.ai/2025/12/31/timeline/",
       "https://blog.bottomuplabs.ai/2026/01/05/",
       "https://blog.bottomuplabs.ai/2026/01/02/",
       "https://blog.bottomuplabs.ai/2025/12/20/",
