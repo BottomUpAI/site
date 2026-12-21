@@ -8,6 +8,7 @@
   ],
   "exports": {
     "./authorship/agents": "./src/authorship/agents.ts",
+    "./authorship/remark": "./src/authorship/remark-authorship.ts",
     "./authorship/store": "./src/authorship/store.ts",
     "./authorship/tags": "./src/authorship/tags.ts",
     "./Base.astro": "./src/Base.astro",
@@ -41,6 +42,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/hast": "3.0.5",
+    "@types/mdast": "4.0.4",
     "@types/node": "26.6.6",
     "happy-dom": "21.0.4",
     "rehype-stringify": "10.0.1",
