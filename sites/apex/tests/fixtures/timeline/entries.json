@@ -1,0 +1,66 @@
+{
+  "entries": [
+    {
+      "id": "fixture-year-only",
+      "date": { "year": 2020 },
+      "kind": "cards",
+      "title": "A year-only entry",
+      "description": "Dated only to its year.",
+      "author": "Claude",
+      "source": [{ "name": "fixture/one" }],
+      "tags": ["learning"]
+    },
+    {
+      "id": "fixture-approx",
+      "date": { "year": 2023, "month": 3, "approx": true },
+      "kind": "book",
+      "title": "An approximate entry",
+      "description": "Dated about a month.",
+      "author": "Claude",
+      "source": [{ "name": "fixture/two", "detail": "a note" }],
+      "tags": ["learning"]
+    },
+    {
+      "id": "fixture-span",
+      "date": { "year": 2024, "month": 5 },
+      "end": { "year": 2024, "month": 9 },
+      "kind": "project",
+      "title": "An entry with an end",
+      "description": "Agent words that his file replaces.",
+      "author": "the Workshop",
+      "source": [{ "name": "fixture/three" }],
+      "tags": ["infra"]
+    },
+    {
+      "id": "fixture-day-job",
+      "date": { "year": 2025, "month": 2, "day": 3 },
+      "kind": "tool",
+      "title": "A day-job entry",
+      "description": "Not about safety.",
+      "author": "Claude",
+      "source": [{ "name": "fixture/four" }],
+      "tags": ["day-job"]
+    },
+    {
+      "id": "fixture-course",
+      "date": { "year": 2026, "month": 10, "day": 16 },
+      "kind": "course",
+      "title": "A safety course",
+      "description": "Completed the fixture course.",
+      "author": "Claude",
+      "source": [{ "name": "fixture/five" }, { "name": "fixture/six", "detail": "a file" }],
+      "tags": ["ai-safety", "learning"]
+    },
+    {
+      "id": "fixture-sprint",
+      "date": { "year": 2026, "month": 11, "day": 15 },
+      "kind": "project",
+      "title": "A safety sprint",
+      "href": "https://example.org/sprint",
+      "description": "Solo project in a fixture sprint.",
+      "author": "Claude",
+      "source": [{ "name": "fixture/seven" }],
+      "tags": ["ai-safety", "research"]
+    }
+  ]
+}

@@ -384,3 +384,18 @@ test("ci.yaml has no Authorship job: a pull request could edit it", () => {
   assert.ok(!ci.includes("Authorship"));
   assert.ok(!ci.includes("tools/authorship"));
 });
+
+test("guard does not cover the timeline data", () => {
+  const root = siteRepo();
+  assert.equal(guardedPath(root, join(root, "content/timeline/entries.json")), false);
+  assert.equal(guardedPath(root, join(root, "content/timeline/views/x.json")), false);
+});
+
+test("guard covers his timeline words", () => {
+  const root = siteRepo();
+  assert.equal(guardedPath(root, join(root, "sites/apex/src/content/pages/timeline/x.md")), true);
+});
+
+test("an agent cannot create his timeline words", () => {
+  assert.equal(allowedChange(null, "text"), false);
+});

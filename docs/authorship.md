@@ -32,6 +32,7 @@ The one-line form.
 <!-- timeline: learning-before-boot-camp -->
 ```
 The existing timeline embed, recognized so the other tags leave it alone.
+The timeline itself, its entries and his ✎ words for them are in [timeline.md](timeline.md).
 
 A malformed tag, an unknown uuid, a missing `by`, or `--` inside a tag fails the
 build with `file:line`. The dev server (`astro dev`) shows an error block instead,

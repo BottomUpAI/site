@@ -1,0 +1,14 @@
+---
+// The whole public timeline, unlabeled: a grid of dots, one per entry, whose
+// cards say the rest (TimelineGrid.astro). The heading is for screen readers.
+import { loadEntries } from "@bottomuplabs/ui/timeline/load";
+import TimelineGrid from "../../components/TimelineGrid.astro";
+import Base from "../../layouts/Base.astro";
+
+const entries = loadEntries();
+---
+
+<Base title="Timeline · Bottom-Up Labs" description="Timeline." path="/timeline/">
+  <h1 class="vh">Timeline</h1>
+  <TimelineGrid entries={entries} />
+</Base>
