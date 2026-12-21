@@ -1,0 +1,36 @@
+{
+  "title": "Learning before boot camp, 2019 to 2026",
+  "note": "Compiled by an AI (Claude) from the git history of Nathan's repositories and other records: Anki logs, a MathAcademy export and earlier blog posts. The entries are in the AI's words. Nathan read the source notes they were drawn from before publishing them here.",
+  "eras": [
+    {
+      "id": "tutorials",
+      "title": "Tutorials and projects",
+      "from": 2019,
+      "to": 2022
+    },
+    {
+      "id": "planned",
+      "title": "Planned professional development",
+      "from": 2023,
+      "to": 2024
+    },
+    {
+      "id": "katas",
+      "title": "Books as katas, first cards, MathAcademy",
+      "from": 2025,
+      "to": 2025
+    },
+    {
+      "id": "methods",
+      "title": "Spaced repetition, MathAcademy again, DSA",
+      "from": 2026,
+      "to": 2026
+    }
+  ],
+  "select": {
+    "tags": [
+      "learning"
+    ],
+    "through": "2026-10-21"
+  }
+}

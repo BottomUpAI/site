@@ -3,17 +3,19 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "astro/config";
 import { siteConfig } from "@bottomuplabs/ui/config";
+import { timelineDir } from "@bottomuplabs/ui/timeline/load";
 import { remarkWikiLinks } from "@bottomuplabs/site-tools/wikilinks.mjs";
 
 export default defineConfig(
   siteConfig({
     site: "https://blog.bottomuplabs.ai",
     // Who is talking: agent text comes from the store, and an embedded
-    // timeline's card is its note (src/content/timelines/, as timeline.ts reads).
+    // timeline's card is its view's note (content/timeline/views/, as
+    // @bottomuplabs/ui/timeline/load reads).
     authorship: {
       storeDir: resolve(process.env["STORE_DIR"] || "../../content/store"),
       timelineNote: (name) => {
-        const file = resolve("src/content/timelines", `${name}.json`);
+        const file = resolve(timelineDir(), "views", `${name}.json`);
         return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).note : undefined;
       },
     },

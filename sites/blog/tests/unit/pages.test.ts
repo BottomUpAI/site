@@ -189,9 +189,9 @@ describe("the fixture site", () => {
     expect(after).toBeGreaterThan(timeline);
     expect(text(prose)).toContain("Compiled by an AI (Claude)");
     expect(html).not.toMatch(/<script/);
-    // Sources are text, never links.
+    // Sources are text, never links: the only links are titles with an href.
     const section = /<section class="tl"[\s\S]*$/.exec(prose)![0];
-    expect(links(section)).toEqual([]);
+    expect(links(section)).toEqual([["https://bluedot.org/courses/agi-strategy", "BlueDot Impact: AGI Strategy"]]);
   });
 
   test("days.json holds every published day, oldest first, with its day page's address", () => {

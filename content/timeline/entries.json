@@ -1,0 +1,1234 @@
+{
+  "entries": [
+    {
+      "id": "azymus-rust-roguelike",
+      "date": {
+        "year": 2019,
+        "month": 6
+      },
+      "end": {
+        "year": 2019,
+        "month": 7
+      },
+      "kind": "project",
+      "title": "Azymus, a Rust roguelike",
+      "description": "Begun after the Rust and tcod roguelike tutorial. The README calls it the fifth or sixth attempt. 152 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/azymus",
+          "detail": "README and git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "french-anki-decks",
+      "date": {
+        "year": 2020,
+        "approx": true
+      },
+      "end": {
+        "year": 2022,
+        "approx": true
+      },
+      "kind": "cards",
+      "title": "French Anki decks",
+      "description": "Conjugation, reading, speaking and vocabulary decks, with 9,000 vocabulary cards. The dates come from card IDs, which an imported deck keeps from its author, so they may not be study dates.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "Anki collection backup, April 2026",
+          "detail": "cards grouped by the year of their ID"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "downdelving-and-whitegrove",
+      "date": {
+        "year": 2021,
+        "month": 10
+      },
+      "end": {
+        "year": 2022,
+        "month": 5
+      },
+      "kind": "project",
+      "title": "Downdelving and Whitegrove",
+      "description": "Two Rust roguelikes built following Bracket's roguelike tutorial.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/downdelving-old",
+          "detail": "README"
+        },
+        {
+          "name": "ndouglas/whitegrove",
+          "detail": "README"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "deepdown-nes-game",
+      "date": {
+        "year": 2022,
+        "month": 5,
+        "day": 27
+      },
+      "end": {
+        "year": 2022,
+        "month": 6,
+        "day": 2
+      },
+      "kind": "project",
+      "title": "Deepdown, an NES game",
+      "description": "A game for the NES in 6502 assembly. 23 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/deepdown",
+          "detail": "git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "cryptopals",
+      "date": {
+        "year": 2022,
+        "month": 5,
+        "day": 30
+      },
+      "end": {
+        "year": 2022,
+        "month": 6,
+        "day": 8
+      },
+      "kind": "exercises",
+      "title": "CryptoPals",
+      "description": "The CryptoPals cryptography challenges, in Python. 12 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/CryptoPals",
+          "detail": "README and git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "greenstone-nes-emulator",
+      "date": {
+        "year": 2022,
+        "month": 6,
+        "day": 6
+      },
+      "kind": "project",
+      "title": "Greenstone, an NES emulator",
+      "description": "An NES emulator in Rust, begun.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/greenstone",
+          "detail": "first commit"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "codecrafters-redis",
+      "date": {
+        "year": 2022,
+        "month": 8,
+        "day": 15
+      },
+      "kind": "exercises",
+      "title": "CodeCrafters: Build your own Redis",
+      "description": "Stages 1 to 4, in Go. 11 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "codecrafters-redis-go",
+          "detail": "local repository, git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "catlike-coding-unity-tutorials",
+      "date": {
+        "year": 2022,
+        "month": 9,
+        "day": 2
+      },
+      "end": {
+        "year": 2022,
+        "month": 9,
+        "day": 6
+      },
+      "kind": "course",
+      "title": "Catlike Coding's Unity tutorials",
+      "description": "Five tutorials: a 3D clock, a graph, mathematical surfaces, a fractal and a hashing grid.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/unity-*",
+          "detail": "one repository per tutorial, READMEs"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "earliest-anki-review",
+      "date": {
+        "year": 2023,
+        "month": 1,
+        "day": 25
+      },
+      "kind": "cards",
+      "title": "Earliest Anki review on record",
+      "description": "Eight reviews, the first entries in the surviving review log. The next reviews are in May 2025.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "anki-backup",
+          "detail": "data/revlog/2023.jsonl"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "ray-tracer-challenge",
+      "date": {
+        "year": 2023,
+        "month": 2,
+        "day": 17
+      },
+      "end": {
+        "year": 2023,
+        "month": 7,
+        "day": 8
+      },
+      "kind": "book",
+      "title": "The Ray Tracer Challenge",
+      "description": "Sunhouse, a ray tracer in Rust built while working through the book, test-first with Cucumber. 35 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/sunhouse",
+          "detail": "README and git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "professional-development-vault",
+      "date": {
+        "year": 2023,
+        "month": 3,
+        "approx": true
+      },
+      "kind": "plan",
+      "title": "A professional development vault",
+      "description": "An Obsidian vault with a self-assessment, a reading list, aims and target certifications (AWS, Terraform, CKA, CKS, AZ-900). One aim is to study data structures and algorithms.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "Obsidian vault",
+          "detail": "file modification dates, so approximate"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "prolog",
+      "date": {
+        "year": 2023,
+        "month": 3,
+        "day": 11
+      },
+      "end": {
+        "year": 2023,
+        "month": 3,
+        "day": 14
+      },
+      "kind": "exercises",
+      "title": "Prolog",
+      "description": "Small programs (family relations, list math, a 4×4 Sudoku, Eight Queens) and a text adventure.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/prolog-experiments",
+          "detail": "git log"
+        },
+        {
+          "name": "ndouglas/Runestone",
+          "detail": "git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "goldentooth-raspberry-pi-cluster",
+      "date": {
+        "year": 2024,
+        "month": 1,
+        "day": 18
+      },
+      "kind": "project",
+      "title": "Goldentooth, a Raspberry Pi cluster",
+      "description": "Hands-on Kubernetes, set up by hand with Ansible and Bash and later moved to Talos and GitOps. A changelog of notes runs from April 2025.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "goldentooth",
+          "detail": "first commit"
+        },
+        {
+          "name": "goldentooth/clog",
+          "detail": "README and git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "professional-development-tracker",
+      "date": {
+        "year": 2024,
+        "month": 2,
+        "day": 28
+      },
+      "kind": "plan",
+      "title": "A professional development tracker",
+      "description": "A repository with issue templates for books, courses and certifications. The issues it held are no longer on GitHub.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "professional-development",
+          "detail": "local repository, 13 commits that day"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "hork",
+      "date": {
+        "year": 2024,
+        "month": 3,
+        "day": 29
+      },
+      "end": {
+        "year": 2024,
+        "month": 3,
+        "day": 30
+      },
+      "kind": "project",
+      "title": "Hork",
+      "description": "A reimplementation of Zork in Haskell.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/hork",
+          "detail": "README"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "crafting-interpreters",
+      "date": {
+        "year": 2024,
+        "month": 5,
+        "day": 5
+      },
+      "kind": "book",
+      "title": "Crafting Interpreters",
+      "description": "Blackpool, a bytecode VM in Rust that began as the book's Lox implementation, with a mark-and-sweep collector, closures and inheritance.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/blackpool",
+          "detail": "README"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "99-bottles-of-oop",
+      "date": {
+        "year": 2025,
+        "month": 2,
+        "day": 5
+      },
+      "end": {
+        "year": 2025,
+        "month": 2,
+        "day": 8
+      },
+      "kind": "book",
+      "title": "99 Bottles of OOP",
+      "description": "Sandi Metz's book worked through in JavaScript, then the Gilded Rose kata with Jest, one commit per refactoring.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/99bottles_js",
+          "detail": "git log"
+        },
+        {
+          "name": "ndouglas/gildedrose-js",
+          "detail": "20 commits"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "five-lines-of-code",
+      "date": {
+        "year": 2025,
+        "month": 2,
+        "day": 8
+      },
+      "end": {
+        "year": 2025,
+        "month": 2,
+        "day": 13
+      },
+      "kind": "book",
+      "title": "Five Lines of Code",
+      "description": "The book's refactoring katas, with each commit named for the rule it applies. 38 commits, plus 7 on a second exercise.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "five-lines",
+          "detail": "local repository, git log"
+        },
+        {
+          "name": "bomb-guy",
+          "detail": "local repository, git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "clojure-then-clork",
+      "date": {
+        "year": 2025,
+        "month": 2,
+        "day": 15
+      },
+      "end": {
+        "year": 2026,
+        "month": 1
+      },
+      "kind": "project",
+      "title": "Clojure, then Clork",
+      "description": "A Clojure sandbox, then Clork, a port of Zork to Clojure. 227 commits to January 2026.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "clojure-sandbox",
+          "detail": "local repository"
+        },
+        {
+          "name": "ndouglas/clork",
+          "detail": "git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "distillation",
+      "date": {
+        "year": 2025,
+        "month": 4,
+        "day": 30
+      },
+      "kind": "project",
+      "title": "Distillation",
+      "description": "A machine learning project begun right after implementing linear regression. 26 commits to January 2026.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/distillation",
+          "detail": "README and git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "anki-restarted",
+      "date": {
+        "year": 2025,
+        "month": 5,
+        "day": 1
+      },
+      "end": {
+        "year": 2025,
+        "month": 5,
+        "day": 24
+      },
+      "kind": "cards",
+      "title": "Anki, restarted",
+      "description": "New notes on French, machine learning (356 notes, mostly cloze), MLOps and a trie, all since deleted. 4,014 reviews in May and 659 in June.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "Anki deleted-notes log",
+          "detail": "notes grouped by creation date"
+        },
+        {
+          "name": "anki-backup",
+          "detail": "data/revlog/2025.jsonl, reviews grouped by month"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "grokking-machine-learning",
+      "date": {
+        "year": 2025,
+        "month": 5,
+        "day": 5
+      },
+      "kind": "book",
+      "title": "Grokking Machine Learning",
+      "description": "Linear regression from scratch in Rust, built while working through the book, to see how gradient descent works.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/linear-regression",
+          "detail": "README"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "goals-and-reading-lists",
+      "date": {
+        "year": 2025,
+        "month": 5,
+        "day": 5
+      },
+      "end": {
+        "year": 2025,
+        "month": 5,
+        "day": 7
+      },
+      "kind": "plan",
+      "title": "Goals and reading lists",
+      "description": "Repositories for goals, a to-do list and a reading list by topic. Goals for 2025 include the CKA exam and relearning French; the reading list covers math and machine learning.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "hellholt/goals",
+          "detail": "README"
+        },
+        {
+          "name": "hellholt/books",
+          "detail": "README and git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "mathacademy-begins",
+      "date": {
+        "year": 2025,
+        "month": 8,
+        "day": 14
+      },
+      "kind": "course",
+      "title": "MathAcademy begins",
+      "description": "Placement exams for Mathematical Foundations I and II, then a first lesson on sets the next day. XP by month: August 407, September 642, October 1,977, November 1,472, December 890.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "MathAcademy activity export",
+          "detail": "XP summed by month"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "dunstonbury",
+      "date": {
+        "year": 2025,
+        "month": 8,
+        "day": 22
+      },
+      "end": {
+        "year": 2025,
+        "month": 9,
+        "day": 18
+      },
+      "kind": "tool",
+      "title": "Dunstonbury",
+      "description": "A first spaced-repetition app: an engine in Rust, an API, an app, a CLI, Terraform and a repository of cards.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "dunstonbury",
+          "detail": "first commits of each repository"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "chemistry-cards",
+      "date": {
+        "year": 2025,
+        "month": 8,
+        "day": 30
+      },
+      "end": {
+        "year": 2025,
+        "month": 9,
+        "day": 30
+      },
+      "kind": "cards",
+      "title": "Chemistry cards",
+      "description": "Element symbols and ions, 57 notes, since deleted. A set on the history of the periodic table followed in December.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "Anki deleted-notes log",
+          "detail": "notes grouped by creation date"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "bitwit",
+      "date": {
+        "year": 2025,
+        "month": 11,
+        "day": 30
+      },
+      "kind": "tool",
+      "title": "Bitwit",
+      "description": "A spaced-repetition platform for computer science with parameterized, generated questions. 18,951 card files across 39 subjects. Most commits came in January (548) and February (450) 2026.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "bitwitco/bitwit",
+          "detail": "git log grouped by month; card files counted under cards/root"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "arborhedron",
+      "date": {
+        "year": 2025,
+        "month": 12,
+        "day": 8
+      },
+      "kind": "project",
+      "title": "Arborhedron",
+      "description": "A differentiable tree-growth simulation in a Jupyter notebook. 38 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/arborhedron",
+          "detail": "git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "mathacademy-pauses",
+      "date": {
+        "year": 2026,
+        "month": 1
+      },
+      "end": {
+        "year": 2026,
+        "month": 3
+      },
+      "kind": "course",
+      "title": "MathAcademy pauses",
+      "description": "XP by month: January 322, February 43, March none.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "MathAcademy activity export",
+          "detail": "XP summed by month"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "bitwit-adopts-fsrs",
+      "date": {
+        "year": 2026,
+        "month": 1,
+        "day": 11
+      },
+      "kind": "tool",
+      "title": "Bitwit adopts FSRS",
+      "description": "The FSRS scheduler and scripts to simulate it. Card sets were converted to parameterized generation through January.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "bitwitco/bitwit",
+          "detail": "commit fead03086"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "bitwit-philosophy-and-card-review",
+      "date": {
+        "year": 2026,
+        "month": 1,
+        "day": 16
+      },
+      "kind": "writing",
+      "title": "Bitwit's philosophy and a review of its cards",
+      "description": "PHILOSOPHY.md, a question-and-answer account of why Bitwit was built, and a review that found about 90% of its cards were single-choice, which tests recognition rather than recall.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "bitwitco/bitwit",
+          "detail": "commits 66ace9f7f and 9e5898151"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "lean-combinator-calculus",
+      "date": {
+        "year": 2026,
+        "month": 3,
+        "day": 4
+      },
+      "end": {
+        "year": 2026,
+        "month": 8,
+        "day": 25
+      },
+      "kind": "project",
+      "title": "Lean, through combinator calculus",
+      "description": "A playground for learning Lean by working on combinator calculus, with a ledger of conjectures. The earliest Lean on record. 733 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/CombinatorCalculusPlayground",
+          "detail": "README and git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "blog-posts-on-goals",
+      "date": {
+        "year": 2026,
+        "month": 3,
+        "day": 16
+      },
+      "end": {
+        "year": 2026,
+        "month": 3,
+        "day": 20
+      },
+      "kind": "writing",
+      "title": "Blog posts on goals",
+      "description": "Four posts, including a plan to return to MathAcademy and redo Mathematical Foundations II.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "hellholt/blog",
+          "detail": "content/posts"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "blog-for-reading-notes",
+      "date": {
+        "year": 2026,
+        "month": 3,
+        "day": 25
+      },
+      "kind": "writing",
+      "title": "A blog for reading notes",
+      "description": "A blog restarted to help structure and retain reading, with monthly reading logs from April to October.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/darkdell",
+          "detail": "content/posts/2026/03/25-hello-again.md and content/reading"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "ddia-cards",
+      "date": {
+        "year": 2026,
+        "month": 4,
+        "approx": true
+      },
+      "end": {
+        "year": 2026,
+        "month": 5,
+        "day": 2
+      },
+      "kind": "cards",
+      "title": "Hand-written cards for Designing Data-Intensive Applications",
+      "description": "412 cards for the first three chapters. 1,375 hand-written cards in all were exported on May 2.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "Anki collection backup, April 20, 2026",
+          "detail": "cards counted by deck"
+        },
+        {
+          "name": "ndouglas/flashcards",
+          "detail": "All Decks.txt"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "mathacademy-placement-retaken",
+      "date": {
+        "year": 2026,
+        "month": 4,
+        "day": 7
+      },
+      "kind": "course",
+      "title": "MathAcademy placement exams, retaken",
+      "description": "Mathematical Foundations I, II and III. 1,148 XP in April, over 21 days.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "MathAcademy activity export",
+          "detail": "XP summed by month"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "leetcode-renewed",
+      "date": {
+        "year": 2026,
+        "month": 4,
+        "day": 9
+      },
+      "kind": "exercises",
+      "title": "LeetCode, renewed",
+      "description": "A blog post records renewing a LeetCode subscription to practice data structures and algorithms.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/darkdell",
+          "detail": "content/posts/2026/04/09-llms-and-decay.md"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "pimsleur-french-level-four",
+      "date": {
+        "year": 2026,
+        "month": 4,
+        "day": 17
+      },
+      "kind": "course",
+      "title": "Pimsleur French, Level Four",
+      "description": "Level Four finished and Level Five begun, alongside InnerFrench and DELF/TCF books.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/darkdell",
+          "detail": "content/posts/2026/04/18-a-series-of-defeats.md"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "mathacademy-steady-again",
+      "date": {
+        "year": 2026,
+        "month": 5
+      },
+      "end": {
+        "year": 2026,
+        "month": 10
+      },
+      "kind": "course",
+      "title": "MathAcademy, steady again",
+      "description": "XP by month: May 819, June 617, July 894, August 938, September 1,234, October 681.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "MathAcademy activity export",
+          "detail": "XP summed by month"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "flashcards-pipeline",
+      "date": {
+        "year": 2026,
+        "month": 5,
+        "day": 2
+      },
+      "end": {
+        "year": 2026,
+        "month": 5,
+        "day": 10
+      },
+      "kind": "tool",
+      "title": "A flashcards pipeline",
+      "description": "An LLM pipeline from EPUB to Anki: segment, write, critique, edit, audit coverage, check facts. Decks drafted for eight books. 255 commits.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/flashcards",
+          "detail": "git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "neetcode",
+      "date": {
+        "year": 2026,
+        "month": 8,
+        "day": 27
+      },
+      "kind": "exercises",
+      "title": "NeetCode",
+      "description": "Solutions synced to a repository from August 27. New problem folders: 11 in August, 75 in September, 23 in October. These are sync dates, not solve dates.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/neetcode-submissions",
+          "detail": "folders by the commit that added them"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "system-design-cards",
+      "date": {
+        "year": 2026,
+        "month": 8,
+        "day": 27
+      },
+      "kind": "cards",
+      "title": "System design cards",
+      "description": "26 notes from Hello Interview's system design material, since deleted. 118 Anki reviews in August.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "Anki deleted-notes log",
+          "detail": "notes grouped by creation date"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "algorithm-problem-method",
+      "date": {
+        "year": 2026,
+        "month": 9,
+        "day": 29
+      },
+      "end": {
+        "year": 2026,
+        "month": 10,
+        "day": 2
+      },
+      "kind": "exercises",
+      "title": "A handwritten method for algorithm problems",
+      "description": "Copy the problem by hand with an example, find the repeated work and the pattern, name the invariants. Then an eight-step method from a concrete example to a justified algorithm.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "private notes",
+          "detail": "practice/dsa-learning.md, practice/problem-solving-method.md"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "first-research-notebooks",
+      "date": {
+        "year": 2026,
+        "month": 10,
+        "day": 3
+      },
+      "end": {
+        "year": 2026,
+        "month": 10,
+        "day": 8
+      },
+      "kind": "project",
+      "title": "First research notebooks",
+      "description": "Jupyter notebooks on belief-state geometry and on overhypotheses.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "private notes",
+          "detail": "git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "ml-mad-science",
+      "date": {
+        "year": 2026,
+        "month": 10,
+        "day": 9
+      },
+      "kind": "course",
+      "title": "ml-mad-science",
+      "description": "A self-designed machine learning course: a design spec, then a checker and a grid.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/ml-mad-science",
+          "detail": "git log"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "bluedot-agi-strategy",
+      "date": {
+        "year": 2026,
+        "month": 10,
+        "day": 16
+      },
+      "kind": "course",
+      "title": "BlueDot Impact: AGI Strategy",
+      "href": "https://bluedot.org/courses/agi-strategy",
+      "description": "Completed the course, with a personal action plan on collective AI behavior, evaluation and control.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/resume",
+          "detail": "content/education.yaml"
+        },
+        {
+          "name": "BottomUpAI/site",
+          "detail": "about.md timeline, commit f1707d1"
+        }
+      ],
+      "tags": [
+        "ai-safety",
+        "learning"
+      ]
+    },
+    {
+      "id": "boot-camp-begins",
+      "date": {
+        "year": 2026,
+        "month": 10,
+        "day": 21
+      },
+      "kind": "plan",
+      "title": "Boot camp begins",
+      "description": "The first commit of the boot-camp plan.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "ndouglas/boot-camp",
+          "detail": "first commit"
+        }
+      ],
+      "tags": [
+        "learning"
+      ]
+    },
+    {
+      "id": "apart-collusion-sprint",
+      "date": {
+        "year": 2026,
+        "month": 10,
+        "day": 25
+      },
+      "kind": "project",
+      "title": "A Legal Warning Can Prevent an LLM Cartel, but Not Break One",
+      "href": "https://apartresearch.com/sprints/projects/a-legal-warning-can-prevent-an-llm-cartel-but-not-break-one-s3jy",
+      "description": "Solo project in Apart Research's AI Collusion Sprint, placed in the top 25% of submissions. Released 350 runs that reproduce the reported numbers, and got a benchmark fix merged upstream.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "BottomUpAI/site",
+          "detail": "about.md timeline, commit f1707d1"
+        }
+      ],
+      "tags": [
+        "ai-safety",
+        "research"
+      ]
+    },
+    {
+      "id": "bluedot-technical-ai-safety",
+      "date": {
+        "year": 2026,
+        "month": 10,
+        "day": 31
+      },
+      "kind": "course",
+      "title": "BlueDot Impact: Technical AI Safety",
+      "href": "https://bluedot.org/courses/technical-ai-safety",
+      "description": "Completed the course.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "BottomUpAI/site",
+          "detail": "about.md timeline, commit f1707d1"
+        }
+      ],
+      "tags": [
+        "ai-safety",
+        "learning"
+      ]
+    },
+    {
+      "id": "swarm-weight-reading",
+      "date": {
+        "year": 2026,
+        "month": 11,
+        "day": 8
+      },
+      "kind": "project",
+      "title": "Is This MNIST? Training Choices Steer What LLM Weight Readers Conclude",
+      "href": "https://apartresearch.com/sprints/projects/is-this-mnist-training-choices-steer-what-llm-weight-readers-conclude-r93gno0nhd",
+      "description": "Solo project in the Swarm Alignment Hackathon (AIAF and Apart Research). Training with Adam instead of SGD made frontier LLMs auditing a net's weights misidentify its training data, with no weight edits. One check re-derives every reported number.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "BottomUpAI/site",
+          "detail": "about.md timeline, commit b2235d7"
+        }
+      ],
+      "tags": [
+        "ai-safety",
+        "research"
+      ]
+    },
+    {
+      "id": "apart-epistemics-sprint",
+      "date": {
+        "year": 2026,
+        "month": 11,
+        "day": 15
+      },
+      "kind": "project",
+      "title": "Did You Get the Roof Checked? Missing-Fact Probes for LLM Decision Briefings",
+      "href": "https://apartresearch.com/sprints/projects/did-you-get-the-roof-checked-missingfact-probes-for-llm-decision-briefings-nqkyx5nrni",
+      "description": "Solo project in Apart Research's AI x Epistemics Research Sprint. LLM briefings for personal decisions raised decisive missing facts more often than inert ones, but seldom said what to do about a decisive unknown: 30% told the person to find it out.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "BottomUpAI/site",
+          "detail": "about.md timeline, commit 6c62946"
+        }
+      ],
+      "tags": [
+        "ai-safety",
+        "research"
+      ]
+    }
+  ]
+}
