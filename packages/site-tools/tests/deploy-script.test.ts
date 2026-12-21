@@ -91,3 +91,21 @@ test("an incomplete build is still refused", () => {
   expect(r.out).toContain("deploy: dist/ is not a complete build");
   expect(r.calls).toEqual([]);
 });
+
+test("every deleting sync excludes live/ (the house's snapshots)", () => {
+  const syncs = readFileSync(script, "utf8").replace(/\\\n\s*/g, " ").split("\n").filter((l) => l.startsWith("aws s3 sync"));
+  const deleting = syncs.filter((l) => l.includes("--delete"));
+  expect(deleting.length).toBeGreaterThan(0);
+  for (const l of deleting) {
+    const textOnly = l.includes('--include "*.txt"') && l.includes('--exclude "*"') && !l.includes("live");
+    expect(l.includes('--exclude "live/*"') || textOnly, l).toBe(true);
+  }
+});
+
+test("dry run with a stub aws lists no delete under live/", () => {
+  const r = deploy("--dryrun");
+  expect(r.status).toBe(0);
+  const deleting = r.calls.filter((c) => c.includes("--delete"));
+  expect(deleting.length).toBeGreaterThan(0);
+  for (const c of deleting) expect(c.includes("--exclude live/*") || (c.includes("--include *.txt") && c.includes("--include *.md")), c).toBe(true);
+});
