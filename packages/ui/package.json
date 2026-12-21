@@ -11,6 +11,7 @@
     "./authorship/remark": "./src/authorship/remark-authorship.ts",
     "./authorship/store": "./src/authorship/store.ts",
     "./authorship/tags": "./src/authorship/tags.ts",
+    "./authorship/Turn.astro": "./src/authorship/Turn.astro",
     "./Base.astro": "./src/Base.astro",
     "./DayGlyph.astro": "./src/DayGlyph.astro",
     "./DayGrid.astro": "./src/DayGrid.astro",

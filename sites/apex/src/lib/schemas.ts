@@ -16,17 +16,6 @@ export const linkSchema = z.object({
   href,
 });
 
-export const timelineEntrySchema = z.object({
-  // A year, a year and month, or a full date.
-  date: z
-    .string()
-    .regex(/^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/, "must be YYYY, YYYY-MM or YYYY-MM-DD"),
-  // The title is the link (when there is one); the detail is plain text under it.
-  title: z.string().min(1),
-  href: httpsUrl.optional(),
-  detail: z.string().min(1).optional(),
-});
-
 export const homeSchema = z.object({
   name: z.string().min(1),
   focus: z.string().min(1),
@@ -37,8 +26,9 @@ export const homeSchema = z.object({
 export const aboutSchema = z.object({
   description: z.string().min(1),
   resume: httpsUrl,
-  timeline: z.array(timelineEntrySchema),
+  /** No longer read: the record is content/timeline/entries.json. The old
+   *  block stays in about.md until he deletes it; the build warns meanwhile. */
+  timeline: z.array(z.unknown()).optional(),
 });
 
 export type Link = z.infer<typeof linkSchema>;
-export type TimelineEntry = z.infer<typeof timelineEntrySchema>;

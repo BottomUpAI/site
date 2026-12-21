@@ -1,36 +1,64 @@
 ---
-import type { TimelineEntry } from "../lib/schemas";
+// About's list: the timeline's ai-safety entries (aboutEntries), each in a
+// speaker turn. The descriptions are agents' words (◆, the card naming the
+// agent and its sources); an entry he wrote words for (his ✎ file) shows
+// those instead, in his voice. Consecutive turns by the same speaker continue.
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { isoDate } from "@bottomuplabs/ui/timeline/schema";
 import Text from "@bottomuplabs/ui/Text.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 
 interface Props {
-  entries: TimelineEntry[];
+  entries: Shown[];
 }
 
 const { entries } = Astro.props;
+const ME = "Nate";
+
+// His words, as HTML, by entry id. The Markdown processor is imported only
+// when there are words to render, as the blog's timeline does.
+const his = new Map<string, string>();
+if (entries.some((entry) => entry.words !== undefined)) {
+  const { createMarkdownProcessor } = await import("@astrojs/markdown-remark");
+  const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+  for (const entry of entries) if (entry.words !== undefined) his.set(entry.id, (await markdown.render(entry.words.markdown)).code);
+}
+
+const turns = entries.map((entry) => {
+  const by = entry.voice === "me" ? ME : entry.author;
+  const card = entry.voice === "me" ? ME : [entry.author, ...entry.source.map((source) => source.name)].join(" · ");
+  return { entry, voice: entry.voice, by, card };
+});
+const continues = (i: number) =>
+  i > 0 && turns[i - 1]!.voice === turns[i]!.voice && turns[i - 1]!.by.toLowerCase() === turns[i]!.by.toLowerCase();
 ---
 
 {
-  entries.length > 0 && (
+  turns.length > 0 && (
     <ol class="timeline">
-      {entries.map((entry) => (
+      {turns.map(({ entry, voice, by, card }, i) => (
         <li>
-          <time datetime={entry.date}>{entry.date}</time>
-          <div>
-            <p class="title">
-              {entry.href ? (
-                <a href={entry.href}>
+          <Turn voice={voice} by={by} card={card} idPrefix={`tl-${entry.id}`} continues={continues(i)}>
+            <time datetime={isoDate(entry.date)}>{isoDate(entry.date)}</time>
+            <div>
+              <p class="title">
+                {entry.href ? (
+                  <a href={entry.href}>
+                    <Text value={entry.title} />
+                  </a>
+                ) : (
                   <Text value={entry.title} />
-                </a>
-              ) : (
-                <Text value={entry.title} />
-              )}
-            </p>
-            {entry.detail && (
-              <p class="detail">
-                <Text value={entry.detail} />
+                )}
               </p>
-            )}
-          </div>
+              {his.has(entry.id) ? (
+                <div class="detail" set:html={his.get(entry.id)} />
+              ) : (
+                <p class="detail">
+                  <Text value={entry.description} />
+                </p>
+              )}
+            </div>
+          </Turn>
         </li>
       ))}
     </ol>
@@ -46,15 +74,24 @@ const { entries } = Astro.props;
   }
 
   li {
-    display: grid;
-    grid-template-columns: 10.5ch 1fr;
-    gap: var(--space-3);
     padding: var(--space-3) 0;
     border-top: 1px solid var(--color-rule);
     font-size: var(--step--1);
   }
 
-  p {
+  /* The turn (packages/ui) holds the row: date, then title and description. */
+  li > :global(.turn) {
+    margin-bottom: 0;
+  }
+
+  li :global(.said) {
+    display: grid;
+    grid-template-columns: 10.5ch 1fr;
+    gap: var(--space-3);
+  }
+
+  p,
+  .detail :global(p) {
     margin: 0;
   }
 

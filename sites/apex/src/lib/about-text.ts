@@ -1,25 +1,42 @@
-import type { TimelineEntry } from "./schemas";
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { isoDate, sortKey } from "@bottomuplabs/ui/timeline/schema";
 
 export interface AboutText {
   name: string;
   url: string;
   body: string;
-  timeline: TimelineEntry[];
+  /** The entries About lists (see aboutEntries), in order. */
+  timeline: Shown[];
   resume: string;
 }
 
 // The About page for pasting into applications and forms, generated from the
 // same content as /about/ so the site stays the one place it's written.
 // Some boxes take Markdown and some only plain text, so there are two.
+// The timeline's descriptions are agents' words; an entry he wrote words for
+// shows his instead, and its line starts with ✎. The credit line says so.
 
-function entryMarkdown(e: TimelineEntry): string {
-  const title = e.href ? `[${e.title}](${e.href})` : e.title;
-  return `- ${e.date}: ${title}${e.detail ? ` - ${e.detail}` : ""}`;
+/** Under the Timeline heading in both copies. */
+export const CREDIT = "◆ Compiled by agents from his records; ✎ marks his own words.";
+
+/** What About lists: the ai-safety entries, newest first. */
+export function aboutEntries(entries: Shown[]): Shown[] {
+  return entries.filter((e) => e.tags.includes("ai-safety")).sort((a, b) => sortKey(b.date).localeCompare(sortKey(a.date)));
 }
 
-function entryPlain(e: TimelineEntry): string {
+/** His words for the entry as one line of Markdown, so the line format holds. */
+const his = (e: Shown): string | undefined => e.words?.markdown.replace(/\s+/g, " ").trim();
+const mark = (e: Shown): string => (e.voice === "me" ? "✎ " : "");
+
+function entryMarkdown(e: Shown): string {
+  const title = e.href ? `[${e.title}](${e.href})` : e.title;
+  return `${mark(e)}- ${isoDate(e.date)}: ${title} - ${his(e) ?? e.description}`;
+}
+
+function entryPlain(e: Shown): string {
   const title = e.href ? `${e.title} (${e.href})` : e.title;
-  return `- ${e.date}: ${title}${e.detail ? ` - ${e.detail}` : ""}`;
+  const words = his(e);
+  return `${mark(e)}- ${isoDate(e.date)}: ${title} - ${words === undefined ? e.description : plainText(words)}`;
 }
 
 // Enough Markdown-to-text for prose: links become "text (url)", and emphasis
@@ -39,6 +56,7 @@ export function aboutMarkdown({ name, url, body, timeline, resume }: AboutText):
     url,
     body.trim(),
     "## Timeline",
+    CREDIT,
     timeline.map(entryMarkdown).join("\n"),
     `[Résumé (PDF)](${resume})`,
   ].join("\n\n") + "\n";
@@ -50,6 +68,7 @@ export function aboutPlain({ name, url, body, timeline, resume }: AboutText): st
     url,
     plainText(body.trim()),
     "Timeline",
+    CREDIT,
     timeline.map(entryPlain).join("\n"),
     `Résumé (PDF): ${resume}`,
   ].join("\n\n") + "\n";

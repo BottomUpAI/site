@@ -1,0 +1,31 @@
+---
+// One speaker turn, for pages that build their content from data rather than
+// Markdown (the remark plugin makes turns for Markdown). The markup is the
+// plugin's, so authorship.css styles both alike:
+//
+//   <div class="turn" data-voice="agent" data-by="Claude" data-continues>
+//     <span class="rail" tabindex="0" aria-describedby="…"><span class="label">◆ CLAUDE</span></span>
+//     <span class="card" role="tooltip" id="…">Claude · source</span>
+//     <div class="said">…the slot…</div>
+//   </div>
+//
+// `idPrefix` must be unique on the page; the card's id is built from it.
+// `continues` hides the label: set it when the turn before is the same speaker.
+interface Props {
+  voice: "me" | "agent" | "human";
+  by: string;
+  card: string;
+  idPrefix: string;
+  continues?: boolean;
+}
+
+const { voice, by, card, idPrefix, continues = false } = Astro.props;
+const GLYPH = { me: "✎", agent: "◆", human: "❝" } as const;
+const id = `${idPrefix}-card`;
+---
+
+<div class="turn" data-voice={voice} data-by={by} data-continues={continues ? "" : undefined}>
+  <span class="rail" tabindex="0" aria-describedby={id}><span class="label">{`${GLYPH[voice]} ${by.toUpperCase()}`}</span></span>
+  <span class="card" role="tooltip" id={id}>{card}</span>
+  <div class="said"><slot /></div>
+</div>
