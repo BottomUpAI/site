@@ -7,6 +7,10 @@
     "astro-component"
   ],
   "exports": {
+    "./authorship/agents": "./src/authorship/agents.ts",
+    "./authorship/remark": "./src/authorship/remark-authorship.ts",
+    "./authorship/store": "./src/authorship/store.ts",
+    "./authorship/tags": "./src/authorship/tags.ts",
     "./Base.astro": "./src/Base.astro",
     "./DayGlyph.astro": "./src/DayGlyph.astro",
     "./DayGrid.astro": "./src/DayGrid.astro",
@@ -29,7 +33,9 @@
     "@astrojs/markdown-remark": "7.3.5",
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/source-serif-4": "5.3.1",
-    "@fontsource/ibm-plex-mono": "5.3.0"
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "remark-smartypants": "3.0.3",
+    "yaml": "2.9.1"
   },
   "peerDependencies": {
     "astro": "^7.4.5"
@@ -37,9 +43,11 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/hast": "3.0.5",
+    "@types/mdast": "4.0.4",
     "@types/node": "26.6.6",
     "happy-dom": "21.0.4",
     "rehype-stringify": "10.0.1",
+    "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
     "typescript": "6.0.3",

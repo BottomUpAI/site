@@ -140,6 +140,8 @@ const size = (count: number) => `n${Math.min(count, 4)}`;
     margin: var(--space-5) calc((100% - var(--tl-width)) / 2);
     padding: var(--space-4) 0 var(--space-3);
     border-block: 1px solid var(--color-rule);
+    /* Opaque where it reaches over the authorship gutter, hiding the rail. */
+    background: var(--color-bg);
     font-family: var(--font-ui);
     font-size: var(--step--1);
     line-height: 1.5;

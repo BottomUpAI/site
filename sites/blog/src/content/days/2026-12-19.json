@@ -10,5 +10,17 @@
         "xp": 23
       }
     ]
-  }
+  },
+  "notebooks": [
+    {
+      "id": "rays/01-a-line-from-a-parameter",
+      "title": "Rays 1: a line from a parameter",
+      "event": "started"
+    },
+    {
+      "id": "rays/01-a-line-from-a-parameter",
+      "title": "Rays 1: a line from a parameter",
+      "event": "completed"
+    }
+  ]
 }
