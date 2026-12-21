@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "date": "2026-12-19",
+  "mathacademy": {
+    "xp": 23,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Modeling With the Normal Distribution",
+        "xp": 23
+      }
+    ]
+  }
+}
