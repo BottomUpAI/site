@@ -1,0 +1,64 @@
+{
+  "$expect": "version: must be one of 1, not 2",
+  "version": 2,
+  "feed": "systems",
+  "at": "2026-12-21T14:05:00Z",
+  "lights": [
+    {
+      "id": "cluster-nodes",
+      "value": 7,
+      "of": 8,
+      "state": "warn",
+      "at": "2026-12-21T14:05:00Z",
+      "source": "Prometheus",
+      "spark": [
+        8,
+        8,
+        8,
+        7,
+        7
+      ]
+    },
+    {
+      "id": "cluster-alerts",
+      "value": 0,
+      "state": "ok",
+      "at": "2026-12-21T14:05:00Z",
+      "source": "Prometheus",
+      "spark": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cluster-flux",
+      "value": "synced",
+      "state": "ok",
+      "at": "2026-12-21T14:05:00Z",
+      "source": "Flux"
+    },
+    {
+      "id": "site",
+      "value": "up",
+      "state": "ok",
+      "at": "2026-12-21T14:05:00Z",
+      "source": "site check"
+    },
+    {
+      "id": "site-deploy",
+      "value": "2026-12-21T12:44:31Z",
+      "state": "ok",
+      "at": "2026-12-21T14:05:00Z",
+      "source": "build stamp"
+    },
+    {
+      "id": "forge-mirror",
+      "value": "ok",
+      "state": "ok",
+      "at": "2026-12-21T08:00:00Z",
+      "source": "forge-mirror"
+    }
+  ]
+}

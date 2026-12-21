@@ -1,0 +1,96 @@
+{
+  "keys": [
+    "ip",
+    "ipv4",
+    "ipv6",
+    "host",
+    "hostname",
+    "port",
+    "version",
+    "versions",
+    "family",
+    "health",
+    "money",
+    "cost",
+    "price",
+    "food",
+    "meal",
+    "sleep",
+    "application",
+    "applications",
+    "notes",
+    "note",
+    "answer",
+    "answers",
+    "attempt",
+    "attempts",
+    "typed",
+    "email",
+    "phone",
+    "address"
+  ],
+  "patterns": [
+    {
+      "name": "ipv4",
+      "regex": "(?<![\\w.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\w]|\\.\\d)",
+      "flags": ""
+    },
+    {
+      "name": "ipv6",
+      "regex": "(?<![\\w:])(?:(?=[0-9a-f:]*[a-f])(?:[0-9a-f]{1,4}:){2,}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:)*[0-9a-f]{0,4}::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?)(?![\\w:])",
+      "flags": "i"
+    },
+    {
+      "name": "version",
+      "regex": "\\bv\\d+(?:\\.\\d+)+\\b|\\b\\d+\\.\\d+\\.\\d+\\b",
+      "flags": "i"
+    },
+    {
+      "name": "host:port",
+      "regex": "(?<![\\w.-])[a-z_][\\w.-]*:\\d{2,5}\\b",
+      "flags": "i"
+    },
+    {
+      "name": "port",
+      "regex": "\\bport \\d+",
+      "flags": "i"
+    },
+    {
+      "name": "hostname",
+      "regex": "(?<![\\w.-])(?:[a-z0-9-]+\\.)+[a-z]{2,}(?![\\w-])",
+      "flags": "i"
+    }
+  ],
+  "words": [
+    "wife",
+    "son",
+    "daughter",
+    "kid",
+    "family",
+    "doctor",
+    "dr.",
+    "prescriber",
+    "therapy",
+    "medication",
+    "appointment",
+    "salary",
+    "invoice",
+    "dollars",
+    "$",
+    "meal",
+    "diet",
+    "sleep",
+    "slept",
+    "application",
+    "applied",
+    "interview",
+    "employer",
+    "client"
+  ],
+  "allowedHosts": [
+    "bottomuplabs.ai",
+    "*.bottomuplabs.ai",
+    "bitterbridge.net",
+    "*.bitterbridge.net"
+  ]
+}
