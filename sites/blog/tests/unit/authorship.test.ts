@@ -51,9 +51,12 @@ describe("authorship on the blog", () => {
       ["agent", "the Castellan"],
       ["human", "Mike"],
       ["agent", "Claude"],
+      ["agent", "Claude"],
       ["me", "Nate"],
     ]);
-    expect(all.map((turn) => turn.querySelector(":scope > .rail .label")?.textContent)).toEqual(["✎ NATE", "◆ CLAUDE", "◆ THE CASTELLAN", "❝ MIKE", "◆ CLAUDE", "✎ NATE"]);
+    // The second one-liner goes on from the first: same speaker, same voice.
+    expect(all.map((turn) => turn.hasAttribute("data-continues"))).toEqual([false, false, false, false, false, true, false]);
+    expect(all.map((turn) => turn.querySelector(":scope > .rail .label")?.textContent)).toEqual(["✎ NATE", "◆ CLAUDE", "◆ THE CASTELLAN", "❝ MIKE", "◆ CLAUDE", "◆ CLAUDE", "✎ NATE"]);
     expect(all[1]!.querySelector(":scope > .card")?.textContent).toBe("Claude · claude-opus-5-5 · a fixture conversation · 2026-12-21");
     expect(all[3]!.querySelector(":scope > .card")?.textContent).toBe("Mike · a fixture chat");
     expect(said(all[1]!).querySelectorAll("li")).toHaveLength(2);
@@ -63,7 +66,7 @@ describe("authorship on the blog", () => {
     expect(said(all[1]!).textContent).toContain("“straight quotes”");
     expect(said(all[1]!).querySelector("a")?.getAttribute("href")).toBe("/2026/01/03/plain/");
     expect(said(all[3]!).querySelector("a")?.getAttribute("href")).toBe("/2026/01/01/long/");
-    const inline = said(all[5]!).querySelector("q.said-inline")!;
+    const inline = said(all[6]!).querySelector("q.said-inline")!;
     expect([inline.getAttribute("data-voice"), inline.getAttribute("data-by"), inline.textContent]).toEqual(["human", "Ryan", "an inline phrase"]);
     expect(root.innerHTML).not.toContain("<!--");
   });
