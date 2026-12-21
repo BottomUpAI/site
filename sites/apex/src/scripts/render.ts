@@ -1,0 +1,389 @@
+// What the live script (live.ts) draws from each snapshot into home's slots
+// (LiveSlots.astro). Pure DOM work on the document it is given, so happy-dom
+// can test it.
+//
+// The gate on lefford validates every snapshot before it is published, so the
+// page doesn't carry the validator (Ruling 21). It checks only the shape it
+// draws: the file's version, feed and time, and each item's fields before the
+// item is drawn. A file that fails is treated as missing (its slots stay
+// empty), and an item that fails is skipped. Snapshot text reaches the page
+// only through textContent and attributes, never as markup.
+//
+// Nothing drawn here is a caption: each figure is a mark, and its value, time
+// and source are in the mark's card, shown on hover or focus. Times are New
+// York times (Ruling 9), whatever the reader's time zone.
+import { type Feed, HOME_ZONE, isStale, LIGHT_IDS, type LightId, OFFICES, todayIn } from "@bottomuplabs/ui/live/core";
+
+/** Every field the page reads, from any feed; none is trusted until checked. */
+type Loose = Partial<
+  Record<
+    "version" | "feed" | "at" | "date" | "source" | "items" | "cards" | "notebook" | "today" | "days" | "lights" | "open" | "closed",
+    unknown
+  >
+>;
+type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem", unknown>>;
+
+const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
+const isStr = (v: unknown): v is string => typeof v === "string";
+const isInt = (v: unknown): v is number => Number.isInteger(v);
+const isTime = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v));
+const isOffice = (v: unknown): v is string => (OFFICES as readonly unknown[]).includes(v);
+
+const NEEDS: Record<Feed, (s: Loose) => boolean> = {
+  today: (s) => isStr(s.date) && Array.isArray(s.items),
+  council: (s) => Array.isArray(s.today) && Array.isArray(s.days),
+  systems: (s) => Array.isArray(s.lights),
+  incidents: (s) => isInt(s.open) && isInt(s.closed) && Array.isArray(s.items),
+};
+
+/** The snapshot, if it has the shape this page draws from; else undefined. */
+export function shaped(feed: Feed, value: unknown): Loose | undefined {
+  return isObj(value) && value.version === 1 && value.feed === feed && isTime(value.at) && NEEDS[feed](value) ? value : undefined;
+}
+
+/** Fetches /live/v1/<feed>.json. Anything wrong (a failed or slow fetch, a
+ *  status other than 200, a body that isn't JSON, a file without the shape
+ *  above) gives undefined, and nothing is logged. */
+export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000): Promise<unknown | undefined> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetcher(`/live/v1/${feed}.json`, { cache: "no-cache", signal: ctl.signal });
+    if (res.status !== 200) return undefined;
+    return shaped(feed, JSON.parse(await res.text()));
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// --- Times, in New York ---------------------------------------------------
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+let hm: Intl.DateTimeFormat | undefined;
+
+/** "Dec 21" for a "YYYY-MM-DD" date. */
+const monthDay = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;
+
+/** "hh:mm" for a time today, else "Mon D hh:mm"; with `reading`, a stale
+ *  reading also shows its date. */
+function clock(at: string, now: Date, reading = true): string {
+  const t = new Date(at);
+  hm ??= new Intl.DateTimeFormat("en-US", { timeZone: HOME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const date = todayIn(HOME_ZONE, t);
+  const today = date === todayIn(HOME_ZONE, now) && !(reading && isStale(at, now));
+  return today ? hm.format(t) : `${monthDay(date)} ${hm.format(t)}`;
+}
+
+/** The date `n` days before a "YYYY-MM-DD" date. */
+function daysBefore(date: string, n: number): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10);
+}
+
+// --- Marks and cards ------------------------------------------------------
+
+let cards = 0;
+
+/** Gives a mark its accessible name and its card (a fresh id each). */
+function describe(el: Element, card: Element, name: string, text: string): void {
+  card.id = `live-${++cards}`;
+  card.textContent = text;
+  el.setAttribute("aria-label", name);
+  el.setAttribute("aria-describedby", card.id);
+}
+
+/** A mark and its card, cloned from one of LiveSlots' templates. */
+function fromTemplate(doc: Document, id: "tpl-dot" | "tpl-light"): [HTMLElement, HTMLElement] | undefined {
+  const tpl = doc.getElementById(id) as HTMLTemplateElement | null;
+  const frag = tpl?.content.cloneNode(true) as DocumentFragment | undefined;
+  const mark = frag?.firstElementChild as HTMLElement | null | undefined;
+  const card = frag?.lastElementChild as HTMLElement | null | undefined;
+  return mark && card && mark !== card ? [mark, card] : undefined;
+}
+
+/** A square shaded 0–4, as the timeline's rows draw theirs; a link when `href` is given. */
+function cell(doc: Document, level: number, href?: string): [HTMLElement, HTMLElement] {
+  const el = doc.createElement(href === undefined ? "span" : "a");
+  el.className = "cell";
+  el.setAttribute("data-level", String(level));
+  if (href === undefined) {
+    el.setAttribute("role", "img");
+    el.setAttribute("tabindex", "0");
+  } else el.setAttribute("href", href);
+  const card = doc.createElement("span");
+  card.className = "card";
+  card.setAttribute("role", "tooltip");
+  return [el, card];
+}
+
+/** Shade, 0 to 4, against the busiest of `all`. */
+const level = (n: number, all: number[]) => (n <= 0 ? 0 : Math.ceil((4 * n) / Math.max(...all)));
+
+const stale = (els: Element[], yes: boolean) => yes && els.forEach((el) => el.setAttribute("data-stale", ""));
+
+/** Fills a slot with its nodes and shows it, or leaves it empty and hidden. */
+function fill(doc: Document, id: string, nodes: Node[]): void {
+  const slot = doc.getElementById(id);
+  if (!slot) return;
+  slot.replaceChildren(...nodes);
+  slot.hidden = nodes.length === 0;
+}
+
+// --- His line -------------------------------------------------------------
+
+/** Hides his line once its day is over in New York. */
+export function hideStaleLine(doc: Document, now: Date): void {
+  const line = doc.getElementById("line");
+  if (line && line.getAttribute("data-date") !== todayIn(HOME_ZONE, now)) line.hidden = true;
+}
+
+// --- today: the day's items, the card counts, the notebook ----------------
+
+const CARDS = [
+  ["due", "cards due"],
+  ["new", "new cards"],
+  ["settled", "cards settled"],
+] as const;
+
+/** The day's items as dots, the card counts and the notebook. A snapshot of
+ *  another day than today in New York is not drawn at all. */
+export function renderToday(doc: Document, snap: unknown, now: Date): void {
+  const s = shaped("today", snap);
+  if (!s || s.date !== todayIn(HOME_ZONE, now)) return;
+  const old = isStale(s.at as string, now);
+
+  const dots: Node[] = [];
+  for (const item of s.items as unknown[]) {
+    if (!isObj(item) || !isStr(item.title) || typeof item.done !== "boolean") continue;
+    const made = fromTemplate(doc, "tpl-dot");
+    if (!made) break;
+    const [dot, card] = made;
+    describe(dot, card, item.title, `${item.title} · ${item.done ? "done" : "open"}`);
+    if (item.done) dot.setAttribute("data-done", "");
+    stale([dot], old);
+    dots.push(dot, card);
+  }
+  fill(doc, "dots", dots);
+
+  const counts: Node[] = [];
+  const c = isObj(s.cards) ? (s.cards as Record<string, unknown>) : {};
+  type Count = { value: number; at: string; source: string; what: string };
+  const readings: Count[] = [];
+  for (const [key, what] of CARDS) {
+    const r = c[key];
+    if (isObj(r) && isInt(r.value) && isTime(r.at) && isStr(r.source)) readings.push({ value: r.value, at: r.at, source: r.source, what });
+  }
+  for (const r of readings) {
+    const what = r.what;
+    const [el, card] = cell(doc, level(r.value, readings.map((x) => x.value)));
+    describe(el, card, `${what}: ${r.value}`, `${what}: ${r.value} · ${r.source} · ${clock(r.at, now)}`);
+    stale([el], isStale(r.at, now));
+    counts.push(el, card);
+  }
+  fill(doc, "cards", counts);
+
+  const nb = s.notebook;
+  const book: Node[] = [];
+  if (isObj(nb) && isStr(nb.title) && isTime(nb.at) && isStr(nb.source)) {
+    const el = doc.createElement("span");
+    el.className = "nb";
+    el.setAttribute("tabindex", "0");
+    el.textContent = nb.title;
+    const card = doc.createElement("span");
+    card.className = "card";
+    card.setAttribute("role", "tooltip");
+    describe(el, card, nb.title, `notebook in progress · ${nb.source} · ${clock(nb.at, now, false)}`);
+    stale([el], old);
+    book.push(el, card);
+  }
+  fill(doc, "notebook", book);
+}
+
+// --- council: today's turns, the week and month rows ----------------------
+
+/** Today's council actions as ◆ turns, then a row of the last 7 days and one
+ *  of the last 31, newest first; a day the snapshot doesn't list counts 0. */
+export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
+  const s = shaped("council", snap);
+  if (!s) return;
+  const old = isStale(s.at as string, now);
+  const today = todayIn(HOME_ZONE, now);
+
+  const tpl = doc.getElementById("tpl-turn") as HTMLTemplateElement | null;
+  const turns: Node[] = [];
+  let before: string | undefined;
+  for (const item of s.today as unknown[]) {
+    if (!tpl || !isObj(item) || !isTime(item.at) || !isOffice(item.by) || !isStr(item.summary)) continue;
+    if (todayIn(HOME_ZONE, new Date(item.at)) !== today) continue;
+    const turn = tpl.content.querySelector(".turn")?.cloneNode(true) as HTMLElement | undefined;
+    const rail = turn?.querySelector(":scope > .rail");
+    const label = rail?.querySelector(".label");
+    const card = turn?.querySelector(":scope > .card");
+    const said = turn?.querySelector(":scope > .said");
+    if (!turn || !rail || !label || !card || !said) break;
+    turn.setAttribute("data-by", item.by);
+    if (item.by === before) turn.setAttribute("data-continues", "");
+    label.textContent = `◆ ${item.by.toUpperCase()}`;
+    card.id = `live-${++cards}`;
+    card.textContent = `${item.by} · ${clock(item.at, now, false)}`;
+    rail.setAttribute("aria-describedby", card.id);
+    const p = doc.createElement("p");
+    p.textContent = item.summary;
+    said.replaceChildren(p);
+    stale([turn], old);
+    turns.push(turn);
+    before = item.by;
+  }
+  fill(doc, "council-today", turns);
+
+  const byDate = new Map<string, Item>();
+  for (const day of s.days as unknown[]) if (isObj(day) && isStr(day.date)) byDate.set(day.date, day);
+  for (const [id, span] of [
+    ["council-week", 7],
+    ["council-month", 31],
+  ] as const) {
+    const days = Array.from({ length: span }, (_, back) => {
+      const date = daysBefore(today, back);
+      const day = byDate.get(date);
+      const n = isInt(day?.count) ? day.count : 0;
+      const offices = isObj(day?.offices) ? (day.offices as Record<string, unknown>) : {};
+      const who = OFFICES.filter((o) => Object.hasOwn(offices, o) && isInt(offices[o]) && (offices[o] as number) > 0).map((o) => `${o} ${offices[o]}`);
+      return { date, n, who };
+    });
+    const nodes: Node[] = [];
+    for (const { date, n, who } of days) {
+      const [el, card] = cell(doc, level(n, days.map((d) => d.n)));
+      const count = `${n} council ${n === 1 ? "action" : "actions"}`;
+      describe(el, card, `${monthDay(date)}: ${count}`, `${count}${who.length > 0 ? ` (${who.join(", ")})` : ""} · office runner · ${monthDay(date)}`);
+      stale([el], old);
+      nodes.push(el, card);
+    }
+    fill(doc, id, nodes);
+  }
+}
+
+// --- systems: the lights and their sparks ---------------------------------
+
+const WHAT: Record<LightId, string> = {
+  "cluster-nodes": "Goldentooth nodes ready",
+  "cluster-alerts": "Goldentooth alerts firing",
+  "cluster-flux": "Goldentooth Flux",
+  site: "bottomuplabs.ai",
+  "site-deploy": "last deploy",
+  "forge-mirror": "forge mirror, last night",
+  "downdelving-prs": "Downdelving PRs merged by its bot, today",
+};
+const VALUES = ["up", "down", "synced", "failing", "ok", "failed", "unknown"];
+const STATES = ["ok", "warn", "bad", "unknown"];
+const SVG = "http://www.w3.org/2000/svg";
+const W = 48;
+const H = 24;
+
+/** A light's value as its card says it, or undefined if it isn't one. */
+function valueText(light: Item, now: Date): string | undefined {
+  const v = light.value;
+  if (isInt(v)) return isInt(light.of) ? `${v} of ${light.of}` : String(v);
+  if (isTime(v)) return clock(v, now, false);
+  return isStr(v) && VALUES.includes(v) ? v : undefined;
+}
+
+/** A sparkline: an SVG polyline with one point per sample, built from numbers
+ *  only. Undefined unless every sample is an integer. */
+export function spark(doc: Document, samples: unknown): SVGSVGElement | undefined {
+  if (!Array.isArray(samples) || samples.length === 0 || samples.length > 288 || !samples.every(isInt)) return undefined;
+  const xs = samples as number[];
+  const lo = Math.min(...xs);
+  const range = Math.max(...xs) - lo || 1;
+  const step = W / Math.max(xs.length - 1, 1);
+  const points = xs.map((v, i) => `${(i * step).toFixed(1)},${(H - 2 - ((v - lo) * (H - 4)) / range).toFixed(1)}`).join(" ");
+  const svg = doc.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "spark");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const line = doc.createElementNS(SVG, "polyline");
+  line.setAttribute("points", points);
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", "currentColor");
+  line.setAttribute("vector-effect", "non-scaling-stroke");
+  svg.append(line);
+  return svg;
+}
+
+/** One light per reading, colored by its state, with its spark when it has one. */
+export function renderSystems(doc: Document, snap: unknown, now: Date): void {
+  const s = shaped("systems", snap);
+  if (!s) return;
+  const nodes: Node[] = [];
+  for (const light of s.lights as unknown[]) {
+    if (!isObj(light) || !(LIGHT_IDS as readonly unknown[]).includes(light.id) || !isTime(light.at) || !isStr(light.source)) continue;
+    const value = valueText(light, now);
+    const made = value === undefined ? undefined : fromTemplate(doc, "tpl-light");
+    if (!made) continue;
+    const [el, card] = made;
+    const what = WHAT[light.id as LightId];
+    el.setAttribute("data-state", isStr(light.state) && STATES.includes(light.state) ? light.state : "unknown");
+    describe(el, card, `${what}: ${value}`, `${what}: ${value} · ${light.source} · ${clock(light.at, now)}`);
+    const line = spark(doc, light.spark);
+    stale(line ? [el, line] : [el], isStale(light.at, now));
+    nodes.push(el, card, ...(line ? [line] : []));
+  }
+  fill(doc, "lights", nodes);
+}
+
+// --- incidents ------------------------------------------------------------
+
+/** A postmortem link: https only. */
+function https(v: unknown): string | undefined {
+  if (!isStr(v)) return undefined;
+  try {
+    const url = new URL(v);
+    return url.protocol === "https:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** A light for the open count, then a square per incident: a link to its
+ *  postmortem when it has one. */
+export function renderIncidents(doc: Document, snap: unknown, now: Date): void {
+  const s = shaped("incidents", snap);
+  if (!s) return;
+  const old = isStale(s.at as string, now);
+  const open = s.open as number;
+  const made = fromTemplate(doc, "tpl-light");
+  if (!made) return;
+  const [light, lightCard] = made;
+  light.setAttribute("data-state", open > 0 ? "bad" : "ok");
+  describe(light, lightCard, `incidents open: ${open}`, `incidents open: ${open}, closed in 90 days: ${s.closed} · ${isStr(s.source) ? s.source : "incident log"} · ${clock(s.at as string, now)}`);
+  const nodes: Node[] = [light, lightCard];
+  const marks: Element[] = [light];
+  for (const item of s.items as unknown[]) {
+    if (!isObj(item) || !isStr(item.id) || !isTime(item.opened) || !isOffice(item.by)) continue;
+    const closed = isTime(item.closed) ? item.closed : undefined;
+    const href = https(item.postmortem);
+    const [el, card] = cell(doc, closed === undefined ? 4 : 1, href);
+    const state = closed === undefined ? "open" : "closed";
+    describe(
+      el,
+      card,
+      `incident ${item.id}: ${state}${href === undefined ? "" : ", postmortem"}`,
+      `incident ${item.id}: ${state} · ${item.by} · opened ${clock(item.opened, now, false)}${closed === undefined ? "" : `, closed ${clock(closed, now, false)}`}`,
+    );
+    nodes.push(el, card);
+    marks.push(el);
+  }
+  stale(marks, old);
+  fill(doc, "incidents", nodes);
+}
+
+/** Each feed's renderer. */
+export const RENDER: Record<Feed, (doc: Document, snap: unknown, now: Date) => void> = {
+  today: renderToday,
+  council: renderCouncil,
+  systems: renderSystems,
+  incidents: renderIncidents,
+};

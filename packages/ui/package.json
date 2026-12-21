@@ -22,6 +22,7 @@
     "./days": "./src/days.ts",
     "./fonts": "./src/fonts.ts",
     "./live/check": "./src/live/check.ts",
+    "./live/core": "./src/live/core.ts",
     "./live/rules.json": "./src/live/rules.json",
     "./live/schema.json": "./src/live/schema.json",
     "./markers": "./src/markers.ts",

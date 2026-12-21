@@ -230,6 +230,15 @@ describe("the built front page", () => {
     expect(html).toContain(`<meta name="description" content="${data.description}"`);
   });
 
+  // The CSP allows scripts from this origin only: the live script must be an
+  // external file, never inline.
+  test("dist/index.html has no inline script", () => {
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]![1]).toMatch(/^ type="module" src="\/_astro\/[^"]+\.js"$/);
+    expect(scripts[0]![2]).toBe("");
+  });
+
   test("the build reads his line from LINES_DIR", () => {
     expect(html).toMatch(/<div id="line" data-date="2026-12-21"/);
     expect(html).toContain("fixture line  *stars* &lt;b&gt;bold&lt;/b&gt;  ");

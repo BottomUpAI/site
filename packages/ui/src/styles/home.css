@@ -2,6 +2,7 @@
      h1.vh, #line, #dots, #cards, #notebook, the grid of days,
      .rows > .months, .years  >  a.cell + .card,
      #council-today, #council-week, #council-month, #lights, #incidents
+   The live slots (#dots and on) are filled by src/scripts/live.ts in apex.
    One scroll, time as distance: each row under the grid is coarser and
    fainter than the one above, through --fade as the grid's weeks fade (it
    dims marks, never text). Nothing is labeled: a mark's card, shown while it
@@ -51,9 +52,11 @@
 .rows > div,
 #dots,
 #cards,
+#notebook,
 #council-week,
 #council-month,
-#lights {
+#lights,
+#incidents {
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -101,6 +104,16 @@ a.cell {
   --shade: 100%;
 }
 
+/* A day's item: open, or filled once done. */
+.dot {
+  background: var(--day-empty);
+  box-shadow: inset 0 0 0 1px var(--color-muted);
+}
+
+.dot[data-done] {
+  background: var(--color-muted);
+}
+
 /* A status light: round, colored by its state. */
 .light {
   border-radius: 50%;
@@ -119,6 +132,29 @@ a.cell {
   background: var(--color-state-bad);
 }
 
+/* A light's trend: a line beside it, as faint as its row. */
+.spark {
+  width: 3rem;
+  height: 1.5rem;
+  color: var(--color-muted);
+  opacity: var(--fade, 1);
+}
+
+/* An old reading (live.ts sets data-stale): its mark is fainter, and so is
+   an old council turn's rail line. Text never fades. */
+:is(.cell, .dot, .light, .spark)[data-stale] {
+  opacity: calc(var(--fade, 1) * 0.5);
+}
+
+.turn[data-voice="agent"][data-stale] {
+  --voice: color-mix(in srgb, var(--color-voice-agent) 50%, transparent);
+}
+
+/* The notebook in progress: its title is data, shown as text. */
+.nb {
+  cursor: help;
+}
+
 :is(.cell, .dot, .light):is(:hover, :focus-visible) {
   opacity: 1;
 }
@@ -128,7 +164,7 @@ a.cell {
 }
 
 /* A mark's card: below its row, from the row's left edge. */
-:is(.cell, .dot, .light) + .card {
+:is(.cell, .dot, .light, .nb) + .card {
   display: none;
   position: absolute;
   z-index: 5;
@@ -149,7 +185,7 @@ a.cell {
   pointer-events: none;
 }
 
-:is(.cell, .dot, .light):is(:hover, :focus-visible) + .card {
+:is(.cell, .dot, .light, .nb):is(:hover, :focus-visible) + .card {
   display: block;
 }
 

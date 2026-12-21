@@ -1,7 +1,8 @@
 ---
 // The front page: the dashboard (Home.astro). From home.md only the name (the
 // hidden heading) and the description (the meta description) are used; his
-// file is left as he wrote it.
+// file is left as he wrote it. The script fills the live slots from the
+// snapshots (src/scripts/live.ts).
 import { getEntry } from "astro:content";
 import { HOME_ZONE, todayIn } from "@bottomuplabs/ui/live/check";
 import { loadDays } from "@bottomuplabs/ui/days";
@@ -24,4 +25,8 @@ if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`HOME_MONTH must be 
 
 <Base title="Bottom-Up Labs" description={description} path="/">
   <Home name={name} line={latestLine()} days={days} index={index} entries={loadEntries()} month={month} />
+  <script>
+    // Bundled as an external module (/_astro/*.js): the CSP allows no inline script.
+    import "../scripts/live.ts";
+  </script>
 </Base>

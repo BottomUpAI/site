@@ -13,28 +13,14 @@
 // these lines land in logs and CI output.
 //
 // Keep this file to erasable TypeScript with explicit .ts imports: cli.ts runs
-// under plain node. The JSON is imported, so the browser bundle carries it.
+// under plain node. The JSON is imported, so this file stays out of the browser:
+// home's script imports core.ts, which this file re-exports.
 import rulesJson from "./rules.json" with { type: "json" };
 import schemaJson from "./schema.json" with { type: "json" };
 
-export const FEEDS = ["today", "council", "systems", "incidents"] as const;
-export type Feed = (typeof FEEDS)[number];
+import { FEEDS, type Feed, type LightId, type Office } from "./core.ts";
 
-export const OFFICES = [
-  "the Small Council",
-  "the Castellan",
-  "the Workshop",
-  "the Citadel",
-  "the Goldentooth Works",
-  "the Garden",
-  "the Library",
-  "the Treasury",
-  "the Night's Watch",
-] as const;
-export type Office = (typeof OFFICES)[number];
-
-export const LIGHT_IDS = ["cluster-nodes", "cluster-alerts", "cluster-flux", "site", "site-deploy", "forge-mirror", "downdelving-prs"] as const;
-export type LightId = (typeof LIGHT_IDS)[number];
+export { FEEDS, type Feed, OFFICES, type Office, LIGHT_IDS, type LightId, STALE_MINUTES, HOME_ZONE, isStale, todayIn } from "./core.ts";
 
 /** A short plain label for where a reading came from ("Prometheus", "day file"). */
 export type Source = string;
@@ -81,11 +67,6 @@ export type Incidents = {
   items: { id: string; opened: string; closed?: string; by: Office; postmortem?: string }[];
 };
 export type Snapshot = { today: Today; council: Council; systems: Systems; incidents: Incidents };
-
-/** Snapshots older than this are drawn faded. */
-export const STALE_MINUTES = 20;
-/** His day is a New York day. */
-export const HOME_ZONE = "America/New_York";
 
 /** A date-time more than this far after now is refused (P10). */
 export const FUTURE_MINUTES = 5;
@@ -323,15 +304,4 @@ export function checkText(feed: Feed, text: string, extra?: Extra): string[] {
     return ["(top): not valid JSON"];
   }
   return [...numberProblems(text), ...checkSnapshot(feed, value, extra)];
-}
-
-/** Whether a snapshot time is older than STALE_MINUTES (or not a time at all). */
-export function isStale(atTime: string, now: Date): boolean {
-  const t = Date.parse(atTime);
-  return Number.isNaN(t) || now.getTime() - t > STALE_MINUTES * 60_000;
-}
-
-/** The calendar date ("YYYY-MM-DD") at `now` in a time zone. */
-export function todayIn(zone: string, now: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }

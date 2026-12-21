@@ -1,0 +1,39 @@
+// The small pieces of the live contract that home's script needs: the feed
+// names, the offices, the light ids, and his day and staleness. check.ts
+// re-exports them; the browser imports this file, so the validator and its
+// JSON stay out of home's bundle.
+
+export const FEEDS = ["today", "council", "systems", "incidents"] as const;
+export type Feed = (typeof FEEDS)[number];
+
+export const OFFICES = [
+  "the Small Council",
+  "the Castellan",
+  "the Workshop",
+  "the Citadel",
+  "the Goldentooth Works",
+  "the Garden",
+  "the Library",
+  "the Treasury",
+  "the Night's Watch",
+] as const;
+export type Office = (typeof OFFICES)[number];
+
+export const LIGHT_IDS = ["cluster-nodes", "cluster-alerts", "cluster-flux", "site", "site-deploy", "forge-mirror", "downdelving-prs"] as const;
+export type LightId = (typeof LIGHT_IDS)[number];
+
+/** Snapshots older than this are drawn faded. */
+export const STALE_MINUTES = 20;
+/** His day is a New York day. */
+export const HOME_ZONE = "America/New_York";
+
+/** Whether a snapshot time is older than STALE_MINUTES (or not a time at all). */
+export function isStale(atTime: string, now: Date): boolean {
+  const t = Date.parse(atTime);
+  return Number.isNaN(t) || now.getTime() - t > STALE_MINUTES * 60_000;
+}
+
+/** The calendar date ("YYYY-MM-DD") at `now` in a time zone. */
+export function todayIn(zone: string, now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
