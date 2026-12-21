@@ -11,6 +11,7 @@
     "./authorship/remark": "./src/authorship/remark-authorship.ts",
     "./authorship/store": "./src/authorship/store.ts",
     "./authorship/tags": "./src/authorship/tags.ts",
+    "./authorship/Turn.astro": "./src/authorship/Turn.astro",
     "./Base.astro": "./src/Base.astro",
     "./DayGlyph.astro": "./src/DayGlyph.astro",
     "./DayGrid.astro": "./src/DayGrid.astro",
@@ -23,7 +24,11 @@
     "./markers": "./src/markers.ts",
     "./nav": "./src/nav.ts",
     "./rehype-write-markers": "./src/rehype-write-markers.ts",
-    "./shiki": "./src/shiki.ts"
+    "./shiki": "./src/shiki.ts",
+    "./styles/timeline.css": "./src/styles/timeline.css",
+    "./timeline/load": "./src/timeline/load.ts",
+    "./timeline/scale": "./src/timeline/scale.ts",
+    "./timeline/schema": "./src/timeline/schema.ts"
   },
   "scripts": {
     "check": "astro check && tsc --noEmit",

@@ -2,11 +2,12 @@
 //
 //   <!-- timeline: learning-before-boot-camp -->
 //
-// puts the timeline in src/content/timelines/learning-before-boot-camp.json at
-// that point. The marker is an HTML comment, so the post stays plain Markdown:
-// anywhere else (GitHub, an editor's preview) it shows nothing. The post page
-// splits the post's rendered HTML at each marker and renders the component
-// between the pieces. A post without a marker renders as before.
+// puts the timeline view content/timeline/views/learning-before-boot-camp.json
+// (at the repository root) at that point. The marker is an HTML comment, so
+// the post stays plain Markdown: anywhere else (GitHub, an editor's preview)
+// it shows nothing. The post page splits the post's rendered HTML at each
+// marker and renders the component between the pieces. A post without a
+// marker renders as before.
 //
 // Only a marker that is a block of its own counts: one inside a paragraph, or
 // a misspelled one, fails the build rather than vanishing silently.

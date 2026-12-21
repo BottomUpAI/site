@@ -1,18 +1,24 @@
 ---
 // A timeline embedded in a post (see src/lib/embeds.ts): a summary of entries
 // per kind per half-year, a filter by kind, and the entries by era. Data, not prose:
-// everything shown comes from the timeline's JSON file, set in the interface's
+// everything shown comes from a view of the shared timeline (content/timeline/,
+// read by @bottomuplabs/ui/timeline/load), set in the interface's
 // typeface, and the template adds labels only. The list is newest first. No script: the filter is radio
 // buttons and CSS :has(); without CSS the page reads as a table and lists, all
 // entries shown.
-import { KINDS, KIND_LABELS, formatDate, halfYearGrid, isoDate, loadTimeline } from "../lib/timeline.ts";
+//
+// An entry he wrote words for (his ✎ file) shows them in place of the agent's
+// description, marked data-voice="me": his words shown as his, even inside
+// the agent-compiled embed.
+import { halfYearGrid, loadView } from "@bottomuplabs/ui/timeline/load";
+import { KINDS, KIND_LABELS, formatDate, isoDate } from "@bottomuplabs/ui/timeline/schema";
 
 interface Props {
   name: string;
 }
 
 const { name } = Astro.props;
-const timeline = loadTimeline(name);
+const timeline = loadView(name);
 const summary = halfYearGrid(timeline);
 const id = (part: string) => `tl-${name}-${part}`;
 const eras = timeline.eras.map((era, index) => ({
@@ -24,6 +30,15 @@ const eras = timeline.eras.map((era, index) => ({
   entries: timeline.entries.filter((entry) => entry.era === era.id),
 }));
 const kinds = KINDS.map((kind) => ({ kind, count: timeline.entries.filter((entry) => entry.kind === kind).length })).filter((k) => k.count > 0);
+// His words, as HTML, by entry id. The Markdown processor is imported only
+// when there are words to render: a static import reorders the page's
+// stylesheets, putting this component's after Base's.
+const his = new Map<string, string>();
+if (timeline.entries.some((entry) => entry.words !== undefined)) {
+  const { createMarkdownProcessor } = await import("@astrojs/markdown-remark");
+  const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+  for (const entry of timeline.entries) if (entry.words !== undefined) his.set(entry.id, (await markdown.render(entry.words.markdown)).code);
+}
 // The summary's caption: read with the table, shown under its scrolling box.
 const CAPTION =
   "Entries by kind and half-year, counted from the list below by the date each entry starts. A filled dot is entries dated to a month or a day, larger for more; an outline across a whole year is an entry dated only to that year. Totals are per year.";
@@ -117,8 +132,8 @@ const size = (count: number) => `n${Math.min(count, 4)}`;
             <li class={`k k-${entry.kind}`}>
               <time datetime={isoDate(entry.date)}>{formatDate(entry.date, entry.end)}</time>
               <div>
-                <p><strong>{entry.title}</strong> <span class="kind">{KIND_LABELS[entry.kind].one}</span></p>
-                <p>{entry.description}</p>
+                <p><strong>{entry.href === undefined ? entry.title : <a href={entry.href}>{entry.title}</a>}</strong> <span class="kind">{KIND_LABELS[entry.kind].one}</span></p>
+                {his.has(entry.id) ? <div class="words" data-voice="me" set:html={his.get(entry.id)} /> : <p>{entry.description}</p>}
                 <p class="source">{`Source: ${sourceText(entry.source)}`}</p>
               </div>
             </li>

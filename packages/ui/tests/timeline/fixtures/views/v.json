@@ -1,0 +1,9 @@
+{
+  "title": "A view",
+  "note": "Compiled by an AI (Claude) from repositories.",
+  "eras": [
+    { "id": "early", "title": "Early", "from": 2020, "to": 2021 },
+    { "id": "later", "title": "Later", "from": 2022, "to": 2024 }
+  ],
+  "select": { "tags": ["learning", "research"], "through": "2024-01-31" }
+}
