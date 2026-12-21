@@ -1,6 +1,6 @@
 ---
 title: "The Darkness of Future Past"
-date: 2026-10-21
+date: 2026-10-20
 description: "A brief history, backfilled, of what I've tried so far."
 ---
 _This post is postdated to provide coherent context on events in the recent past, as my ideas evolved._
