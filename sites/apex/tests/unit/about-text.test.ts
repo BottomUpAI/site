@@ -51,12 +51,12 @@ test("about.md: credit line under Timeline; ✎ prefix only on his entries; line
     "- 2026-11-15: [Did You Get the Roof Checked? Missing-Fact Probes for LLM Decision Briefings](https://apartresearch.com/sprints/projects/did-you-get-the-roof-checked-missingfact-probes-for-llm-decision-briefings-nqkyx5nrni) - Solo project in Apart Research's AI x Epistemics Research Sprint. LLM briefings for personal decisions raised decisive missing facts more often than inert ones, but seldom said what to do about a decisive unknown: 30% told the person to find it out.\n",
   );
   expect(md).toContain("- 2026-10-16: [BlueDot Impact: AGI Strategy](https://bluedot.org/courses/agi-strategy) - Completed the course, with a personal action plan");
-  expect(md).not.toContain("✎ -");
+  expect(md).not.toMatch(/^- ✎/m);
   expect(CREDIT).toBe("◆ Compiled by agents from his records; ✎ marks his own words.");
 
   const his = entry({ id: "h", date: { year: 2026, month: 9 }, title: "His", voice: "me", words: { markdown: "My *own*\nwords.", file: "/x/h.md" } });
   const mine = aboutMarkdown({ ...base, timeline: [...base.timeline, his] });
-  expect(mine).toContain("- 2026-11: [Example](https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n✎ - 2026-09: His - My *own* words.\n");
+  expect(mine).toContain("- 2026-11: [Example](https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n- ✎ 2026-09: His - My *own* words.\n");
   expect(mine).not.toContain("Agent words.");
   expect(mine).not.toContain("/x/h.md");
 });
@@ -73,7 +73,7 @@ test("plain text: credit line, '- date: Title (url) - description', and no Markd
   const his = entry({ id: "h", date: { year: 2026, month: 9 }, title: "His", voice: "me", words: { markdown: "My *own*\n[words](https://w.example).", file: "/x/h.md" } });
   const txt = aboutPlain({ ...base, timeline: [...base.timeline, his] });
   expect(txt).toContain(`Timeline\n\n${CREDIT}\n\n- 2026-11: `);
-  expect(txt).toContain("- 2026-11: Example (https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n✎ - 2026-09: His - My own words (https://w.example).\n");
+  expect(txt).toContain("- 2026-11: Example (https://example.org/) - Example description\n- 2026-10-02: Plain - Second.\n- ✎ 2026-09: His - My own words (https://w.example).\n");
   expect(txt).toContain("Nathan Douglas\n\nhttps://bottomuplabs.ai/about/\n\nFirst paragraph, with a link (https://l.example).");
   expect(txt).toContain("- Inside a model: mech interp, code.");
   expect(txt).not.toMatch(/[*`#\[]/);

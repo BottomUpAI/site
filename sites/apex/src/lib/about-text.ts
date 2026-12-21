@@ -30,13 +30,13 @@ const mark = (e: Shown): string => (e.voice === "me" ? "✎ " : "");
 
 function entryMarkdown(e: Shown): string {
   const title = e.href ? `[${e.title}](${e.href})` : e.title;
-  return `${mark(e)}- ${isoDate(e.date)}: ${title} - ${his(e) ?? e.description}`;
+  return `- ${mark(e)}${isoDate(e.date)}: ${title} - ${his(e) ?? e.description}`;
 }
 
 function entryPlain(e: Shown): string {
   const title = e.href ? `${e.title} (${e.href})` : e.title;
   const words = his(e);
-  return `${mark(e)}- ${isoDate(e.date)}: ${title} - ${words === undefined ? e.description : plainText(words)}`;
+  return `- ${mark(e)}${isoDate(e.date)}: ${title} - ${words === undefined ? e.description : plainText(words)}`;
 }
 
 // Enough Markdown-to-text for prose: links become "text (url)", and emphasis
