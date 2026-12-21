@@ -188,8 +188,16 @@ BottomUpAI/terraform (`preview.tf`).
 
 Posts and pages publish themselves. A launchd agent on Nathan's Mac runs
 `tools/autopublish/autopublish.sh` in this checkout every five minutes. It
-commits changed `.md` and `.json` files in the three content folders (posts,
-wiki pages and the blog's day records; nothing else in the tree) to `main` here, pushes them to the `autopublish`
+commits changed `.md` and `.json` files in the content folders (nothing else
+in the tree) to `main` here:
+
+- `sites/blog/src/content/posts` (posts)
+- `sites/blog/src/content/days` (the blog's day records)
+- `sites/wiki/src/content/pages` (wiki pages)
+- `content/store` (the agent store: the text that authorship tags quote)
+- `sites/apex/src/content/pages` (the home and About pages)
+
+It pushes them to the `autopublish`
 branch, and opens a pull request set to merge itself, with a merge commit,
 once the three required checks pass. The merge deploys. A change that is only
 posts, pages and day records skips the browser tests and Lighthouse, which run
@@ -217,7 +225,7 @@ from saving a file to seeing it live is about ten minutes.
   `sites/blog/src/content/days/` (`public_record.py publish --write`, run in
   the private repo); that copy is the act of publishing them. They are
   committed together as `blog/days`.
-- **It never sends anything but posts, pages and day records.** If `main` here holds any
+- **It never sends anything but what is in those folders.** If `main` here holds any
   other commit, it stops and says so.
 
 ```sh

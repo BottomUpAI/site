@@ -7,7 +7,7 @@
 #   tools/autopublish/autopublish.sh [--dry-run]
 #
 # Run every few minutes by a launchd agent (see install.sh). It looks only at
-# .md and .json files in the three content folders below, and:
+# .md and .json files in the content folders below, and:
 #
 #   - commits a draft (front matter `draft: true`) like anything else, so
 #     that pages and posts can link to it. It is not built into the sites, but
@@ -58,7 +58,7 @@ QUIET="${AUTOPUBLISH_QUIET_SECONDS:-120}"
 PUSH_AFTER="${AUTOPUBLISH_PUSH_AFTER:-10800}"
 LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
-CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages)
+CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages content/store sites/apex/src/content/pages)
 WIKI=sites/wiki/src/content/pages
 BLOG=sites/blog/src/content/posts
 gitdir=$(git rev-parse --absolute-git-dir)
