@@ -14,9 +14,9 @@
       "budgets": { "html": 150, "total": 370 }
     },
     {
-      "name": "the timeline: a dot and a hover card for every public entry (38 KB with 51 entries, plus 30%)",
+      "name": "the timeline: a dot and a hover card for every public entry, about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",
       "match": "^timeline/index\\.html$",
-      "budgets": { "html": 50 }
+      "budgets": { "html": 200, "total": 380 }
     }
   ]
 }

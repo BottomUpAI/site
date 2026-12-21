@@ -100,6 +100,14 @@ their own block), the tags and the sources. Squares are one color whatever the v
 card. No headings, years, months or key are visible; the page's `<h1>` is for
 screen readers.
 
+Every entry is a square and its card in the page's HTML, about 0.65 KB each
+(markup, ids and the date and title in the square's name are about 0.4 KB;
+the card's text the rest). The page's HTML budget (`sites/apex/budgets.json`)
+allows 6 KB for the page and 0.7 KB an entry, 200 KB: room for about 275
+entries, with the page's total (fonts and CSS included) at 380 KB, about the
+front page's. When the timeline nears that, raise the budget by 0.7 KB an
+entry, or slim the card's markup first.
+
 ## How an agent adds an entry
 
 1. Add the entry to `content/timeline/entries.json` in date order, with
