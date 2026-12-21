@@ -11,6 +11,8 @@ const SCRIPT = fileURLToPath(new URL("../../../tools/autopublish/autopublish.sh"
 const POSTS = "sites/blog/src/content/posts";
 const PAGES = "sites/wiki/src/content/pages";
 const DAYS = "sites/blog/src/content/days";
+const APEX = "sites/apex/src/content/pages";
+const STORE = "content/store";
 
 const GH = `#!/usr/bin/env bash
 echo "$*" >>"$GH_STUB/calls"
@@ -152,12 +154,20 @@ test("only posts and pages are committed: other changes in the checkout stay as 
   expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? notes.txt", `?? ${POSTS}/picture.png`, "M  README.md"].sort());
 });
 
-test("the apex site's home and about pages are never committed, placeholder or not: they go out only by hand", () => {
-  write("sites/apex/src/content/pages/home.md", post("[[WRITE: home]]"));
-  write("sites/apex/src/content/pages/about.md", post("Finished words."));
-  expect(run()).toEqual({ status: 0, out: "skip: clean" });
-  expect(calls()).toBe("");
-  expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? sites/apex/"]);
+test("the apex site's home and about pages are committed like posts, and a placeholder holds one back", () => {
+  write(`${APEX}/home.md`, post("[[WRITE: home]]"));
+  write(`${APEX}/about.md`, post("Finished words."));
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${APEX}/about.md`);
+  expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: apex/about");
+  expect(git(work, "status", "--porcelain")).toBe(`?? ${APEX}/home.md`);
+  expect(log()).toContain("apex/home still has a [[WRITE: …]] placeholder");
+});
+
+test("entries in the agent store are committed like posts", () => {
+  write(`${STORE}/c/1/c1000000-1111-4222-8333-444455556666.md`, "---\nid: c1000000-1111-4222-8333-444455556666\nby: Claude\n---\nWords.\n");
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${STORE}/c/1/c1000000-1111-4222-8333-444455556666.md`);
 });
 
 test("a fresh copy of the post template stays on this machine until its date is set; then it is committed, as a draft", () => {

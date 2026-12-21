@@ -1,3 +1,5 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Window } from "happy-dom";
 import rehypeStringify from "rehype-stringify";
@@ -16,7 +18,7 @@ const DEFINES = "4d000000-1111-4222-8333-444455556666"; // a body with [x]: and 
 const TAGGED = "5e000000-1111-4222-8333-444455556666"; // a body holding a one-liner tag
 const MISSING = "99999999-1111-4222-8333-444455556666";
 
-type Options = { lenient?: boolean; me?: string };
+type Options = { lenient?: boolean; me?: string; timelineNote?: (name: string) => string | undefined };
 
 // The same pipeline the sites use (GFM included), minus the plugins that don't matter here.
 const render = (markdown: string, options: Options = {}): string =>
@@ -185,6 +187,17 @@ describe("remarkAuthorship", () => {
     expect(() => render('<!-- begin-quote by="Claude" -->\n\nNever closed.\n')).toThrow(/posts\/hello\.md:1: .*end-quote/);
   });
 
+  test("a line counts from the top of the file, front matter included, when the body is from a file", () => {
+    // Astro hands the plugin a post's body without its front matter.
+    const dir = mkdtempSync(join(tmpdir(), "authorship-"));
+    const path = join(dir, "post.md");
+    const body = `Mine.\n\n<!-- quote:${MISSING} -->\n`;
+    writeFileSync(path, `---\ntitle: A post\ndate: 2026-12-21\n---\n\n${body}`);
+    const run = () =>
+      unified().use(remarkParse).use(remarkAuthorship, { storeDir: STORE }).use(remarkRehype).use(rehypeStringify).processSync({ value: body, path });
+    expect(run).toThrow(new RegExp(`post\\.md:8: .*${MISSING}`));
+  });
+
   test("end-quote without begin-quote throws", () => {
     expect(() => render("Mine.\n\n<!-- end-quote -->\n")).toThrow(/posts\/hello\.md:3: /);
   });
@@ -219,6 +232,17 @@ describe("remarkAuthorship", () => {
     expect(all.map((turn) => turn.getAttribute("data-voice"))).toEqual(["me", "agent", "me"]);
     expect(all[1]!.getAttribute("data-by")).toBe("Claude");
     expect(html).toMatch(/<div class="said">\n<!-- timeline: learning-before-boot-camp -->\n<\/div>/);
+  });
+
+  test("a timeline's card is its note when the site gives one, and Compiled by Claude otherwise", () => {
+    const card = (html: string) => dom(html).querySelector('.turn[data-voice="agent"] .card')?.textContent;
+    const marker = "<!-- timeline: learning-before-boot-camp -->\n";
+    expect(card(render(marker))).toBe("Compiled by Claude");
+    const asked: string[] = [];
+    const note = (name: string) => (asked.push(name), "Compiled from the git history.");
+    expect(card(render(marker, { timelineNote: note }))).toBe("Claude · Compiled from the git history.");
+    expect(asked).toEqual(["learning-before-boot-camp"]);
+    expect(card(render(marker, { timelineNote: () => undefined }))).toBe("Compiled by Claude");
   });
 
   test("ordinary comments and definitions don't start a turn", () => {

@@ -18,6 +18,7 @@
 // Turns are built as mdast nodes carrying data.hName/hProperties/hChildren,
 // which remark-rehype turns into the elements above. Keep this file to
 // erasable TypeScript.
+import { existsSync, readFileSync } from "node:fs";
 import type { Html, Nodes, Parent, PhrasingContent, Root, RootContent } from "mdast";
 import type { Processor } from "unified";
 import { voiceOf } from "./agents";
@@ -31,6 +32,9 @@ export type AuthorshipOptions = {
   lenient?: boolean;
   /** The site owner's display name, whose voice unmarked blocks are. */
   me?: string;
+  /** What a timeline says about where it came from (its JSON's `note`), shown
+   *  on its card. Without one, the card reads "Compiled by Claude". */
+  timelineNote?: (name: string) => string | undefined;
 };
 
 /** A misplaced or broken authorship tag. The message starts with file:line. */
@@ -74,9 +78,19 @@ const NO_DEFINITIONS = "quoted text can't hold link or footnote definitions ([x]
 const COMMENTS_ONLY = /^\s*(?:<!--[\s\S]*?-->\s*)+$/;
 const ANY_COMMENT = /<!--[\s\S]*?-->/g;
 
+/** Lines in the file above the text being rendered. Astro renders a post's
+ *  body without its front matter, so a line in the body is that many lines
+ *  further down in the file. Zero when the file can't be read. */
+const linesBefore = (file: { path?: string | undefined; value?: unknown }): number => {
+  if (!file.path || typeof file.value !== "string" || !existsSync(file.path)) return 0;
+  const source = readFileSync(file.path, "utf8");
+  const at = source.indexOf(file.value);
+  return at <= 0 ? 0 : source.slice(0, at).split("\n").length - 1;
+};
+
 export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
   const processor = this;
-  const { storeDir, lenient = false, me = "Nate" } = options;
+  const { storeDir, lenient = false, me = "Nate", timelineNote } = options;
   // Loaded once per plugin instance, and again only when an id is missing,
   // so a quote added while the dev server runs is found.
   let store: Map<string, StoreEntry> | undefined;
@@ -87,15 +101,18 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
   };
   const parseMarkdown = (markdown: string): RootContent[] => (processor.parse(markdown) as Root).children;
 
-  return (tree: Root, file: { path?: string | undefined }) => {
+  return (tree: Root, file: { path?: string | undefined; value?: unknown }) => {
     const path = file.path || "<markdown>";
     const problems: string[] = [];
     let count = 0;
     const nextId = () => `said-${++count}`;
+    let offset: number | undefined;
 
     /** Records a problem; returns the error to show in its place in lenient mode, or nothing. */
     const problem = (node: Nodes | undefined, message: string): string | undefined => {
-      const line = node?.position?.start.line;
+      offset ??= linesBefore(file);
+      const start = node?.position?.start.line;
+      const line = start === undefined ? undefined : start + offset;
       const located = `${path}${line === undefined ? "" : `:${line}`}: ${message}`;
       problems.push(located);
       return lenient ? located : undefined;
@@ -271,11 +288,13 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
         case "end":
           fail(node, "<!-- end-quote --> has no <!-- begin-quote … --> before it");
           continue;
-        case "timeline":
+        case "timeline": {
           // An embedded timeline, compiled by Claude. The marker stays for the
           // page, which renders the timeline where it stands.
-          startTurn("agent", { by: "Claude" }, [node], { card: "Compiled by Claude" });
+          const note = timelineNote?.(tag.name);
+          startTurn("agent", { by: "Claude" }, [node], { card: note ? cardText({ by: "Claude", from: note }) : "Compiled by Claude" });
           continue;
+        }
       }
     }
     if (region) {

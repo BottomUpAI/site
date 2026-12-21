@@ -7,6 +7,8 @@ import { remarkWikiLinks } from "@bottomuplabs/site-tools/wikilinks.mjs";
 export default defineConfig(
   siteConfig({
     site: "https://wiki.bottomuplabs.ai",
+    // Who is talking: agent text comes from the store.
+    authorship: { storeDir: resolve(process.env["STORE_DIR"] || "../../content/store") },
     // [[Links]] to pages here and posts on the blog. Only the dev server
     // links to drafts and lets a link to nothing stand.
     remarkPlugins: [
