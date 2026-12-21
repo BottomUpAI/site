@@ -1,5 +1,7 @@
 // Writes one agent-text entry into the store and prints the tag that quotes it.
 //   node tools/authorship/new-quote.mjs --by "Claude Code" [--model …] [--source …] [--made YYYY-MM-DD] < body.md
+// --source is a plain description (a topic, a file path or a public URL), never
+// a session id or a claude.ai link: the store is public.
 // Nathan (or an agent, by adding only the tag) places the tag in a post; the
 // agent's text itself never goes into his files.
 import { randomUUID } from "node:crypto";
@@ -13,12 +15,17 @@ import { storePath } from "../../packages/ui/src/authorship/store.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
+const SESSION_LIKE = /claude\.ai|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
 /** Writes the entry and returns its id and the tag that quotes it. Never overwrites a file. */
 export const writeEntry = (storeDir, meta, body, newId = randomUUID) => {
   const by = meta?.by?.trim();
   if (!by) throw new Error('new-quote: "by" is required (--by "Claude Code")');
   const text = String(body ?? "").trim();
   if (!text) throw new Error("new-quote: the body is empty");
+  if (meta.source && SESSION_LIKE.test(meta.source)) {
+    throw new Error("new-quote: --source must be a plain description (topic, file path or public URL), not a session id or claude.ai link");
+  }
   const id = newId();
   const file = storePath(storeDir, id);
   if (existsSync(file)) throw new Error(`new-quote: ${file} already exists`);

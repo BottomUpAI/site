@@ -47,7 +47,7 @@ Agent text lives in `content/store/`, one Markdown file per piece, at
 id: 0b7c8f2e-3a4d-4c1b-9e6f-1a2b3c4d5e6f
 by: Claude Code
 model: claude-opus-5-5
-source: session 1234, the authorship brainstorm
+source: conversation with Nathan, the authorship brainstorm
 made: 2026-12-21
 ---
 
@@ -55,13 +55,14 @@ The text.
 ```
 
 `by` is required; `model`, `source` and `made` are optional but should be filled
-in. Entries are never edited in place and `new-quote.mjs` never overwrites one.
+in. `source` is a plain description (a topic, a file path or a public URL), never a
+session id or a claude.ai link: the store is public, and `new-quote.mjs` refuses both. Entries are never edited in place and `new-quote.mjs` never overwrites one.
 
 ## "Quote that"
 
 When Nathan says "quote that" to an agent:
 
-1. The agent runs `node tools/authorship/new-quote.mjs --by "Claude Code" --model <model> --source <where it came from> --made <YYYY-MM-DD>`,
+1. The agent runs `node tools/authorship/new-quote.mjs --by "Claude Code" --model <model> --source <topic, file path or public URL> --made <YYYY-MM-DD>`,
    with the text on stdin.
 2. The command writes the store entry, prints the tag, and copies it with
    `pbcopy` when that exists.

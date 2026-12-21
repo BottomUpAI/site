@@ -85,3 +85,16 @@ test("the command writes the entry and prints the tag", () => {
     rmSync(dir, { recursive: true });
   }
 });
+
+test("refuses a source that is a session id or a claude.ai link", () => {
+  const dir = scratch();
+  try {
+    for (const source of ["https://claude.ai/code/session_01abc", "0b7c8f2e-3a4d-4c1b-9e6f-1a2b3c4d5e6f", "session 0B7C8F2E-3A4D-4C1B-9E6F-1A2B3C4D5E6F"]) {
+      assert.throws(() => writeEntry(dir, { by: "Claude", source }, "text"), /plain description/);
+    }
+    assert.ok(writeEntry(dir, { by: "Claude", source: "conversation with Nathan, the authorship brainstorm" }, "text").id);
+    assert.equal(loadStore(dir).size, 1);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
