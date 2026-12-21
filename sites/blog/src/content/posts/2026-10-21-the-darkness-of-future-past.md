@@ -2,7 +2,6 @@
 title: "The Darkness of Future Past"
 date: 2026-10-21
 description: "A brief history, backfilled, of what I've tried so far."
-draft: true
 ---
 _This post is postdated to provide coherent context on events in the recent past, before I really figured this site out._
 
@@ -15,8 +14,6 @@ That was, of course, very naïve of me.
 I have worked at three different companies, all small, no household names, and I have few references. I have terrible social anxiety and I'm neurodivergent. I tend to be modest and self-deprecating. The work I've done professionally is no longer open source. There are few things working in my favor, and a lot working against me.
 
 But there are no royal roads leading where I want to go anyway.
-
-<!-- timeline: learning-before-boot-camp -->
 
 I wanted to be better, but I didn't really know _how_ to become better, and so for a while I flailed around ineffectively:
 - I bought more books on technology from Manning, O'Reilly, No Starch Press, et al. I'd bought many books before, and read many books, but I felt... incomplete. Unsatisfied. I didn't feel like they helped me grow, even when I thought the book was wonderful! It felt like cramming, and I was generally either bored or simply didn't seem to retain the information.
@@ -49,5 +46,7 @@ The process of creating the cards themselves was tedious, physically awkward (ke
 I tried using AI to generate the cards, but I found that 1) it was actually quite bad at making effective cards and 2) I lost the only benefit - the temporary understanding built from authoring the cards.
 
 Nothing seemed to work. I was depressed and frustrated and discouraged. I felt stupid and hopeless.
+
+<!-- timeline: learning-before-boot-camp -->
 
 I'll pick up in the next article with a history of the past two months.
