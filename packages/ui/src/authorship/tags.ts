@@ -17,7 +17,9 @@ export type Tag =
 export class TagError extends Error {}
 
 const COMMENT = /^\s*<!--([\s\S]*)-->\s*$/;
-const OURS = /^(begin-quote|end-quote|quote|timeline)(?![A-Za-z0-9_])/;
+// A keyword counts only as a whole word: the grammar follows it with `:`,
+// whitespace or the comment's end. `quote-of-the-day` is an ordinary comment.
+const OURS = /^(begin-quote|end-quote|quote|timeline)(?=[:\s]|$)/;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TIMELINE_NAME = /^[a-z0-9][a-z0-9-]*$/;
 const ATTRIBUTE = /^\s+([A-Za-z][A-Za-z-]*)=(?:"([^"]*)")?/;

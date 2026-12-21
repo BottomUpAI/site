@@ -59,6 +59,16 @@ describe("parseTag", () => {
     expect(parseTag("<!-- quotes are nice -->")).toBeNull();
   });
 
+  test("keywords match only as whole words: a hyphen continues the word", () => {
+    expect(parseTag("<!-- quote-of-the-day -->")).toBeNull();
+    expect(parseTag("<!-- timeline-notes: draft -->")).toBeNull();
+    expect(parseTag("<!-- begin-quote-block -->")).toBeNull();
+    expect(parseTag("<!-- end-quote-here -->")).toBeNull();
+    expect(parseTag("<!-- end-quote -->")).toEqual({ kind: "end" });
+    expect(parseTag("<!--end-quote-->")).toEqual({ kind: "end" });
+    expect(parseTag("<!-- timeline: work -->")).toEqual({ kind: "timeline", name: "work" });
+  });
+
   test("quote without by throws", () => {
     expect(() => parseTag(`<!-- quote from="Slack": hi -->`)).toThrow(TagError);
     expect(() => parseTag(`<!-- begin-quote from="Slack" -->`)).toThrow(/by/);
