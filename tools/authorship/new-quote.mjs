@@ -15,7 +15,7 @@ import { storePath } from "../../packages/ui/src/authorship/store.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-const SESSION_LIKE = /claude\.ai|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+export const SESSION_LIKE = /claude\.ai|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 /** Writes the entry and returns its id and the tag that quotes it. Never overwrites a file. */
 export const writeEntry = (storeDir, meta, body, newId = randomUUID) => {
