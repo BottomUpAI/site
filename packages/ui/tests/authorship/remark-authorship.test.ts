@@ -142,6 +142,16 @@ describe("remarkAuthorship", () => {
     expect(all.map((turn) => turn.hasAttribute("data-continues"))).toEqual([false, true, true, false, false]);
   });
 
+  test("data-continues needs the same voice as well as the same by", () => {
+    // A human quoted as "Nate" right after his own turn is another speaker: its label shows.
+    const all = turns(render('Mine.\n\n<!-- quote by="Nate" from="an old letter": Quoted. -->\n\n<!-- quote by="nate": Again. -->\n'));
+    expect(all.map((turn) => [turn.getAttribute("data-voice"), turn.hasAttribute("data-continues")])).toEqual([
+      ["me", false],
+      ["human", false],
+      ["human", true],
+    ]);
+  });
+
   test("nested one-liner becomes inline span", () => {
     const html = render('He said <!-- quote by="Claude" from="a chat": *hi* there --> today.\n');
     const all = turns(html);

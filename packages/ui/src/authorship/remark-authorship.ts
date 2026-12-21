@@ -185,7 +185,7 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
 
     // Build the turns.
     // `open`: a run of the owner's blocks, which the next unmarked block joins.
-    type Turn = { by: string; said: RootContent[]; open: boolean };
+    type Turn = { by: string; voice: Voice; said: RootContent[]; open: boolean };
     const out: RootContent[] = [];
     const definitions: RootContent[] = [];
     let current: Turn | undefined; // the last turn emitted, while nothing else came after it
@@ -196,7 +196,9 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
       const id = nextId();
       const label = `${GLYPH[voice]} ${(voice === "me" ? me : credit.by).toUpperCase()}`;
       const properties: HastProperties = { dataVoice: voice, dataBy: credit.by };
-      if (current && current.by.toLowerCase() === credit.by.toLowerCase()) properties.dataContinues = true;
+      // The same speaker goes on: same name and same voice, so a human quoted as "Nate"
+      // right after his own turn still shows its label.
+      if (current && current.voice === voice && current.by.toLowerCase() === credit.by.toLowerCase()) properties.dataContinues = true;
       // The said box keeps this array, so blocks pushed onto turn.said later land in it.
       const said = [...pending, ...blocks];
       pending = [];
@@ -205,7 +207,7 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
       ]);
       const content = how.card ?? (voice === "me" ? me : cardText(credit));
       out.push(box("turn", [rail as never, card(id, content) as never, box("said", said)], properties));
-      current = { by: credit.by, said, open: how.open ?? false };
+      current = { by: credit.by, voice, said, open: how.open ?? false };
       return current;
     };
     const fail = (node: Nodes, message: string) => {
