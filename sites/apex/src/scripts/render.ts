@@ -300,18 +300,20 @@ const listed = (counts: [string, number][]) => (counts.length > 0 ? ` (${counts.
 
 /** Agents: a light for each one working now, by role; a cell for each hour and
  *  each day the snapshot lists, newest first, shaded by the most at once; then
- *  the queue's counts. `now` and `queue` have their own times: while the Mac
- *  sleeps, its last reading goes stale and never becomes a zero. */
+ *  the queue's counts. `now` and `queue` have their own times. While the Mac
+ *  sleeps, its last reading goes stale, and so do the hours and the current
+ *  day, which rest on it; an hour that began since says it isn't reported. So
+ *  silence never reads as a zero. */
 export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   const s = shaped("activity", snap);
   if (!s) return;
   const old = isStale(s.at as string, now);
 
   /** Fills a slot with a row of cells, shaded against each other. */
-  const row = (id: string, cells: { n: number; name: string; text: string }[], faded: boolean) => {
+  const row = (id: string, cells: { n: number; name: string; text: string; faded: boolean }[]) => {
     const all = cells.map((c) => c.n);
     const nodes: Node[] = [];
-    for (const { n, name, text } of cells) {
+    for (const { n, name, text, faded } of cells) {
       const [el, card] = cell(doc, level(n, all));
       describe(el, card, name, text);
       stale([el], faded);
@@ -322,6 +324,8 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
 
   const at = isObj(s.now) && isTime(s.now.at) && isInt(s.now.total) ? s.now.at : undefined;
   const { total, roles } = isObj(s.now) ? s.now : {};
+  /** Whether the Mac's last report is old, or there is none. */
+  const silent = at === undefined || isStale(at, now);
   const lights: Node[] = [];
   if (at !== undefined && total !== 0) {
     const each = tally(ROLES, roles).flatMap(([role, n]) => Array.from({ length: Math.min(n, MAX_LIGHTS) }, () => `${role}: ${n} working`));
@@ -331,37 +335,40 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
       const [el, card] = made;
       el.setAttribute("data-state", "ok");
       describe(el, card, name, `${name} · agent counter · ${clock(at, now)}`);
-      stale([el], isStale(at, now));
+      stale([el], silent);
       lights.push(el, card);
     }
   }
-  if (at !== undefined && total === 0) row("agents-now", [{ n: 0, name: "no agents working", text: `no agents working · agent counter · ${clock(at, now)}` }], isStale(at, now));
+  if (at !== undefined && total === 0) row("agents-now", [{ n: 0, name: "no agents working", text: `no agents working · agent counter · ${clock(at, now)}`, faded: silent }]);
   else fill(doc, "agents-now", lights);
 
   const hours = (s.hours as unknown[]).flatMap((h) => {
     if (!isObj(h) || !isTime(h.at) || !isInt(h.peak)) return [];
     const when = clock(h.at, now, false);
-    return [{ n: h.peak, name: `${when}: ${h.peak} at once`, text: `${h.peak} at once · council agents · ${when}` }];
+    const reported = at === undefined || Date.parse(h.at) <= Date.parse(at);
+    const what = reported ? `${h.peak} at once` : "not reported yet";
+    return [{ n: reported ? h.peak : 0, name: `${when}: ${what}`, text: `${what} · council agents · ${when}`, faded: silent }];
   });
-  row("agents-hours", hours.reverse(), old);
+  row("agents-hours", hours.reverse());
 
+  const today = todayIn(HOME_ZONE, now);
   const days = (s.days as unknown[]).flatMap((d) => {
     if (!isObj(d) || !isDate(d.date) || !isInt(d.runs) || !isInt(d.peak)) return [];
     const agents = `${d.runs} ${d.runs === 1 ? "agent" : "agents"}`;
     const when = monthDay(d.date);
     const partial = d.partial === true ? " · council jobs not all recorded" : "";
-    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${partial}` }];
+    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${partial}`, faded: d.date === today ? silent : old }];
   });
-  row("agents-days", days.reverse(), old);
+  row("agents-days", days.reverse());
 
   const q = isObj(s.queue) && isTime(s.queue.at) ? s.queue : undefined;
   const counts = QUEUE.flatMap((key) => {
     const n = q?.[key];
     if (!isInt(n)) return [];
     const offices = tally(OFFICES, q?.offices, (v) => (isObj(v) ? v[key] : undefined));
-    return [{ n, name: `${key}: ${n}`, text: `${key}: ${n}${listed(offices)}` }];
+    return [{ n, name: `${key}: ${n}`, text: `${key}: ${n}${listed(offices)}`, faded: isStale(q?.at as string, now) }];
   });
-  row("queue", counts, q !== undefined && isStale(q.at as string, now));
+  row("queue", counts);
 }
 
 // --- systems: the lights and their sparks ---------------------------------

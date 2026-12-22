@@ -306,6 +306,7 @@ describe("activity", () => {
   const ids = ["agents-now", "agents-hours", "agents-days", "queue"];
   const names = (els: Element[]) => els.map((el) => el.getAttribute("aria-label"));
   const levels = (els: Element[]) => els.map((el) => el.getAttribute("data-level"));
+  const faded = (doc: Document, id: string) => $(doc, `#${id} > .light, #${id} > .cell`).map((el) => el.hasAttribute("data-stale"));
   const hidden = (doc: Document) => ids.filter((id) => doc.getElementById(id)!.hidden);
 
   test("now: one light per working agent, grouped by role in the list's order", async () => {
@@ -348,19 +349,68 @@ describe("activity", () => {
     expect(cardOf(doc, cells[0]!)).toBe("no agents working · agent counter · 09:04");
   });
 
-  test("now goes stale at its own time while the rest of the feed is fresh (the Mac is asleep)", async () => {
+  test("now goes stale at its own time and takes the hours and the current day with it (the Mac is asleep)", async () => {
     const doc = await home();
     const snap = fixture("activity");
     snap.now.at = "2026-12-21T13:49:59Z"; // 20 minutes and a second before NOW
+    snap.days = ["2026-12-19", "2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: { session: 2 } }));
     renderActivity(doc, snap, NOW);
     const lights = $(doc, "#agents-now > .light");
     expect(lights).toHaveLength(5);
     expect(lights.every((l) => l.hasAttribute("data-stale"))).toBe(true);
     expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · agent counter · Dec 21 08:49");
-    expect($(doc, "#agents-hours > [data-stale], #agents-days > [data-stale], #queue > [data-stale]")).toHaveLength(0);
+    expect(faded(doc, "agents-hours")).toEqual([true]);
+    // Newest first: only the current day; the older ones are fixed.
+    expect(faded(doc, "agents-days")).toEqual([true, false, false]);
+    expect(faded(doc, "queue")).toEqual([false, false, false]);
     snap.now.at = "2026-12-21T13:50:00Z";
     renderActivity(doc, snap, NOW);
-    expect($(doc, "#agents-now > [data-stale]")).toHaveLength(0);
+    for (const id of ids) expect(faded(doc, id), id).not.toContain(true);
+  });
+
+  test("with no now, the hours and the current day are stale and the older days are not", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    delete snap.now;
+    snap.days.unshift({ date: "2026-12-20", runs: 2, peak: 1, roles: {} });
+    renderActivity(doc, snap, NOW);
+    expect(faded(doc, "agents-hours")).toEqual([true]);
+    expect(faded(doc, "agents-days")).toEqual([true, false]);
+    // Without a report's time, no hour is known to be after it.
+    expect(cardOf(doc, $(doc, "#agents-hours > .cell")[0]!)).toBe("2 at once · council agents · Dec 20 10:00");
+  });
+
+  test("the current day is New York's: at 00:30 there, the day just over is fixed", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.at = "2026-12-22T05:28:00Z";
+    snap.days.push({ date: "2026-12-22", runs: 0, peak: 0, roles: {} });
+    renderActivity(doc, snap, new Date("2026-12-22T05:30:00Z"));
+    expect(faded(doc, "agents-days")).toEqual([true, false]);
+  });
+
+  test("an hour that began after the last report says so, unlit, and claims no number", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.at = "2026-12-21T12:00:00Z";
+    snap.hours = [
+      { at: "2026-12-21T11:00:00Z", peak: 4 },
+      { at: "2026-12-21T12:00:00Z", peak: 1 }, // began as the report was made: reported
+      { at: "2026-12-21T13:00:00Z", peak: 0 },
+      { at: "2026-12-21T14:00:00Z", peak: 8 }, // whatever the feed says
+    ];
+    renderActivity(doc, snap, NOW);
+    const cells = $(doc, "#agents-hours > .cell");
+    expect(names(cells)).toEqual(["09:00: not reported yet", "08:00: not reported yet", "07:00: 1 at once", "06:00: 4 at once"]);
+    expect(cells.map((c) => cardOf(doc, c))).toEqual([
+      "not reported yet · council agents · 09:00",
+      "not reported yet · council agents · 08:00",
+      "1 at once · council agents · 07:00",
+      "4 at once · council agents · 06:00",
+    ]);
+    // The unreported 8 doesn't dim the others.
+    expect(levels(cells)).toEqual(["0", "0", "1", "4"]);
+    expect(faded(doc, "agents-hours")).toEqual([true, true, true, true]);
   });
 
   test("an old feed is stale throughout, and the queue at its own time", async () => {
