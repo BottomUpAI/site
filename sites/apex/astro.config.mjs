@@ -12,6 +12,6 @@ const config = siteConfig({
   },
 });
 // /build.json: the commit and time of this build, for the live-snapshot check.
-config.integrations = [buildStampIntegration()];
+config.integrations = [...(config.integrations ?? []), buildStampIntegration()];
 
 export default defineConfig(config);

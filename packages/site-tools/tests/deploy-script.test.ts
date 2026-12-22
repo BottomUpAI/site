@@ -96,10 +96,10 @@ test("every deleting sync excludes live/ (the house's snapshots)", () => {
   const syncs = readFileSync(script, "utf8").replace(/\\\n\s*/g, " ").split("\n").filter((l) => l.startsWith("aws s3 sync"));
   const deleting = syncs.filter((l) => l.includes("--delete"));
   expect(deleting.length).toBeGreaterThan(0);
-  for (const l of deleting) {
-    const textOnly = l.includes('--include "*.txt"') && l.includes('--exclude "*"') && !l.includes("live");
-    expect(l.includes('--exclude "live/*"') || textOnly, l).toBe(true);
-  }
+  for (const l of deleting) expect(l, l).toContain('--exclude "live/*"');
+  // No other filter names live/: one exclude, the same everywhere.
+  const filters = syncs.flatMap((l) => [...l.matchAll(/--(?:in|ex)clude "([^"]*)"/g)].map((m) => m[0]));
+  expect(filters.filter((f) => f.includes("live")).every((f) => f === '--exclude "live/*"')).toBe(true);
 });
 
 test("dry run with a stub aws lists no delete under live/", () => {
@@ -107,5 +107,5 @@ test("dry run with a stub aws lists no delete under live/", () => {
   expect(r.status).toBe(0);
   const deleting = r.calls.filter((c) => c.includes("--delete"));
   expect(deleting.length).toBeGreaterThan(0);
-  for (const c of deleting) expect(c.includes("--exclude live/*") || (c.includes("--include *.txt") && c.includes("--include *.md")), c).toBe(true);
+  for (const c of deleting) expect(c, c).toContain("--exclude live/*");
 });
