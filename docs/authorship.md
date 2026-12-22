@@ -81,7 +81,8 @@ and the one-line form carry text, so only he writes them.
 Agents may also change one data field in front matter, which the site reads and
 which holds none of his words: `resume` in
 `sites/apex/src/content/pages/about.md`, as
-`"https://resume.bottomuplabs.ai/<name>.pdf"`. The field can't be added, dropped
+`"https://resume.bottomuplabs.ai/resume.pdf"`, optionally dated
+(`resume-2026.pdf`, `resume-2026-12.pdf`). The field can't be added, dropped
 or moved, and it counts as data only while every field above it is a
 double-quoted value on one line. Everything else in front matter is his.
 

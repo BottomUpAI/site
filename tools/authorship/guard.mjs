@@ -65,8 +65,8 @@ export function stripTags(text) {
 
 /**
  * The one front matter field that is data the site reads and holds none of his
- * words: About's resume link. Only the file name under the résumé site varies,
- * so the value can't hold prose (the site prints it in about.md and about.txt).
+ * words: About's resume link. Only a date in the file name varies, so the value
+ * can't hold words (the site prints it in about.md and about.txt).
  */
 const RESUME_PAGE = "sites/apex/src/content/pages/about.md";
 
@@ -75,7 +75,7 @@ const RESUME_PAGE = "sites/apex/src/content/pages/about.md";
  * front matter is a whole quoted field (so it isn't inside a longer value of
  * his), and a new field or the closing --- follows it (so it doesn't run on).
  */
-const RESUME = /^(---\n(?:[A-Za-z][\w-]*: "(?:[^"\\\n]|\\.)*"\n)*resume: )"https:\/\/resume\.bottomuplabs\.ai\/[\w.-]+\.pdf"(?=\n(?:[A-Za-z][\w-]*:|---(?:\n|$)))/;
+const RESUME = /^(---\n(?:[A-Za-z][\w-]*: "(?:[^"\\\n]|\\.)*"\n)*resume: )"https:\/\/resume\.bottomuplabs\.ai\/resume(?:-\d{4}(?:-\d{2}){0,2})?\.pdf"(?=\n(?:[A-Za-z][\w-]*:|---(?:\n|$)))/;
 
 /**
  * `text` with the resume link blanked, if `rel` is About. NUL stands in for it:
@@ -190,5 +190,5 @@ export function findSiteRoot(path) {
 export const RULE =
   "Nathan's posts and pages may be changed by agents only by adding or removing " +
   "<!-- quote:<uuid> -->, <!-- timeline: name --> or <!-- embed: name --> tags, each on a line of its own, " +
-  "or by pointing About's resume link at another PDF on resume.bottomuplabs.ai. " +
+  "or by changing the date in About's resume link. " +
   "Put agent text in content/store and reference it with a quote tag; leave his words, and new files, to him.";
