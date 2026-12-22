@@ -3,8 +3,13 @@
 The apex home page (`sites/apex/src/pages/index.astro`, body in
 `sites/apex/src/components/Home.astro`) is a dashboard with no captions: his
 line, the day, the grid of days, the timeline's coarser rows, the council and
-the systems. Every figure is a mark whose value, time and source show in a card
-on hover or focus. The build draws what it knows (his line, the grid, the
+the systems. Each band has one quiet word in the label column, where a turn's
+label sits (`Band.astro`): `today`, `days`, `timeline`, `council`, `systems`,
+`incidents`. His line keeps its ✎ NATE label and the council's turns their
+office labels. A band with nothing to show hides with its word. The words are
+for the eye only (`aria-hidden`); each mark has its own accessible name. Every
+figure is a mark whose value, time and source show in a card on hover or
+focus. The build draws what it knows (his line, the grid, the
 timeline rows). Everything else comes from live snapshots, which a script on
 the page fetches after load.
 
@@ -82,8 +87,14 @@ In Claude Code he types it as `! today "…"`, which runs in his own shell.
   which the tests set. Without it, `TODAY_DATE` is ignored. The date must be a
   real calendar date.
 
-Home shows the newest day file's line exactly as typed, minus the final
-newline (`sites/apex/src/lib/lines.ts`). Only files named for a real date
+Home shows the newest day file's line, minus the final newline
+(`sites/apex/src/lib/lines.ts`), read as inline Markdown as his posts are:
+bold, italics, links, inline code and `[[links]]` render, with smart
+punctuation. Headings, lists, block quotes, code blocks and HTML don't: a line
+starting `# ` or `- ` and a `<b>` show as typed. The spaces around the line are
+kept. A link to anything but http(s), mailto or a path on the site shows as its
+words, a `[[link]]` to nothing fails the build, and so does an authorship tag
+(`<!-- quote… -->`): the line is his alone. Only files named for a real date
 count. The build draws the line and the page's script hides it once its New
 York day is over, judged when the page loads; without JavaScript an old line
 stays until the next build. The `lines/` folder is inside the

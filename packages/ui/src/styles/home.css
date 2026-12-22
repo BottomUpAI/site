@@ -1,19 +1,76 @@
 /* Home, the dashboard (sites/apex/src/components/Home.astro):
-     h1.vh, #line, #dots, #cards, #notebook, the grid of days,
-     .rows > .months, .years  >  a.cell + .card,
-     #council-today, #council-week, #council-month, #lights, #incidents
-   The live slots (#dots and on) are filled by src/scripts/live.ts in apex.
-   One scroll, time as distance: each row under the grid is coarser and
-   fainter than the one above, through --fade as the grid's weeks fade (it
-   dims marks, never text). Nothing is labeled: a mark's card, shown while it
-   is hovered or focused (a tap focuses it), says the value, the time and the
-   source. Marks are squares in the grid's look (days.css). */
+     h1.vh, #line,
+     .band[today] > #dots, #cards, #notebook,  .band[days] > the grid of days,
+     .band[timeline] > .rows > .months, .years  >  a.cell + .card,
+     #council-today,  .band[council] > #council-week, #council-month,
+     .band[systems] > #lights,  .band[incidents] > #incidents
+   (each .band is .band-word + .band-body). The live slots (#dots and on) are
+   filled by src/scripts/live.ts in apex. One scroll, time as distance: each
+   row under the grid is coarser and fainter than the one above, through
+   --fade as the grid's weeks fade (it dims marks, never text). A band's one
+   word sits where a turn's label does; nothing else is labeled. A mark's
+   card, shown while it is hovered or focused (a tap focuses it), says the
+   value, the time and the source. Marks are squares in the grid's look
+   (days.css). */
 @import "./days.css";
 
 /* His line, exactly as he typed it: his spaces show. */
 #line .said > p {
   margin: 0;
   white-space: pre-wrap;
+}
+
+/* A band: its word above it on narrow screens, where a turn's label goes,
+   and in the turns' gutter on wide ones, level with the band's first row.
+   Quiet: muted, never louder than what it names. */
+.band {
+  --gutter: 5.5rem;
+}
+
+.band > .band-word {
+  padding-left: var(--space-3);
+  color: var(--color-muted);
+}
+
+.band > .band-body {
+  min-width: 0;
+}
+
+/* The word is level with the band's top: the space above a band is the
+   band's own, never its first row's (the grid's goes on its band). */
+.band > .band-body > :first-child {
+  margin-top: 0;
+}
+
+.band[data-band="days"] {
+  margin-top: var(--space-5);
+}
+
+/* A band with nothing to show (its slots all hidden) hides with its word. */
+.band:not(:has(> .band-body > :not([hidden]))) {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .band {
+    display: grid;
+    grid-template-columns: var(--gutter) minmax(0, 1fr);
+    margin-left: calc(-1 * var(--gutter));
+  }
+
+  /* The label's right edge, as a turn's: the rail's margin, its line and
+     the label's inset (authorship.css). */
+  .band > .band-word {
+    grid-column: 1;
+    margin: 0;
+    padding: 0.25rem calc(var(--space-3) + 3px + var(--space-2)) 0 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .band > .band-body {
+    grid-column: 2;
+  }
 }
 
 /* Each row under the grid, fainter than the one above. */

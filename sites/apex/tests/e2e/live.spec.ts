@@ -9,6 +9,9 @@ import { FIXTURE_NOW, serveLive } from "./live-fixtures";
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
 const SLOTS = ["dots", "cards", "notebook", "council-today", "council-week", "council-month", "lights", "incidents"];
+/** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
+const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
+const LIVE_WORDS = ["today", "council", "systems", "incidents"];
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
@@ -32,17 +35,21 @@ async function open(page: Page): Promise<void> {
 
 /** Visible text in <main> outside Ruling 5's exceptions: cards, visually
  *  hidden text, templates, the grid's skip link, a turn's label and what it
- *  says, and the notebook title. */
+ *  says, and the notebook title; and a band's word, if it is one of the six. */
 const strayText = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((words) => {
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
       if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook")) continue;
+      if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }
     return stray;
-  });
+  }, WORDS);
+
+/** The bands' words that show. */
+const shownWords = (page: Page) => page.locator(".band > .band-word:visible").allTextContents();
 
 test("fills every slot from fixtures", async ({ page }) => {
   const errors = watchErrors(page);
@@ -60,6 +67,7 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#lights > svg.spark polyline")).toHaveCount(2);
   await expect(page.locator("#incidents > .light, #incidents > .cell")).toHaveCount(3);
   await expect(page.locator("#line")).toBeVisible();
+  expect(await shownWords(page)).toEqual(WORDS);
   expect(errors).toEqual([]);
 });
 
@@ -94,6 +102,9 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
         return [id, getComputedStyle(el).display, el.getBoundingClientRect().height];
       }), SLOTS);
       expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
+      // A band with nothing to show hides with its word.
+      expect(await shownWords(page)).toEqual(["days", "timeline"]);
+      for (const word of LIVE_WORDS) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#line")).toBeVisible();
       await expect(page.locator(".day-grid")).toBeVisible();
       expect(errors).toEqual([]);
@@ -142,6 +153,7 @@ test("no visible text appears outside cards and his line, before and after the s
   await still.goto("/");
   await expect(still.locator("#line")).toBeVisible();
   expect(await strayText(still)).toEqual([]);
+  expect(await shownWords(still)).toEqual(["days", "timeline"]);
   await before.close();
 
   await serveLive(page, NOW);

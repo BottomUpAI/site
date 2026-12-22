@@ -1,0 +1,17 @@
+---
+// One band of home, under one quiet word in the label column, where a turn's
+// label sits (home.css): `today`, `days`, `timeline`, `council`, `systems`,
+// `incidents`. The word is for the eye only: each mark in the band already
+// has its own accessible name, so screen readers skip it. A band whose slots
+// are all hidden (no data) hides with its word (home.css).
+interface Props {
+  word: string;
+}
+
+const { word } = Astro.props;
+---
+
+<div class="band" data-band={word}>
+  <span class="band-word" aria-hidden="true">{word}</span>
+  <div class="band-body"><slot /></div>
+</div>

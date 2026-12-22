@@ -1,5 +1,6 @@
 // Home is the dashboard: his line, the grid of days, the timeline's coarser
-// rows, and empty slots the live script fills. Nothing else shows as text.
+// rows, and empty slots the live script fills, each band under one quiet word.
+// Nothing else shows as text.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,6 +21,8 @@ const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url))
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 
 const SLOTS = ["dots", "cards", "notebook", "council-today", "council-week", "council-month", "lights", "incidents"];
+/** The bands' words, in page order (his calls, Dec 21). */
+const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
 
 type Props = Parameters<typeof Home>[0];
 
@@ -47,24 +50,61 @@ async function render(over: Partial<Props> = {}): Promise<Document> {
 /** Text nodes in <main> that would show: Ruling 5's exceptions are cards,
  *  visually hidden text, templates, the grid's skip link, a turn's authorship
  *  label, what a turn says (his line, the council's summaries) and the
- *  notebook title. */
+ *  notebook title; and a band's word, if it is one of the six. */
 function strayText(doc: Document): string[] {
   const main = doc.querySelector("main")!;
   const walker = doc.createTreeWalker(main, 4 /* NodeFilter.SHOW_TEXT */);
   const stray: string[] = [];
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook")) continue;
+    if (node.parentElement?.matches(".band > .band-word") && WORDS.includes(node.textContent!)) continue;
     if (node.textContent!.trim() !== "") stray.push(node.textContent!);
   }
   return stray;
 }
 
-test("home has no visible text but his line", async () => {
+const LINE = "Finish the <em>running values</em> notebook, then row.";
+
+test("home has no visible text but his line and the bands' words", async () => {
   const doc = await render();
   expect(strayText(doc)).toEqual([]);
   // The exceptions hold only what they should: one turn (his), no notebook yet.
-  expect([...doc.querySelectorAll("main .turn .said")].map((s) => s.textContent!.trim())).toEqual(["fixture line  *stars* <b>bold</b>"]);
+  expect([...doc.querySelectorAll("main .turn .said")].map((s) => s.textContent!.trim())).toEqual(["Finish the running values notebook, then row."]);
   expect(doc.getElementById("notebook")!.textContent).toBe("");
+});
+
+test("each band has its one word, in page order, hidden from screen readers", async () => {
+  const doc = await render();
+  const bands = [...doc.querySelectorAll("main > .band")];
+  expect(bands.map((b) => b.getAttribute("data-band"))).toEqual(WORDS);
+  for (const band of bands) {
+    const word = band.querySelector(":scope > .band-word")!;
+    expect(word.textContent).toBe(band.getAttribute("data-band"));
+    expect(word.getAttribute("aria-hidden")).toBe("true");
+    expect(word.nextElementSibling?.className).toBe("band-body");
+  }
+  // His line and the council's turns have their own labels, and no word.
+  expect(doc.querySelector("#line")!.closest(".band")).toBeNull();
+  expect(doc.querySelector("#council-today")!.closest(".band")).toBeNull();
+  const slots = (word: string) => [...doc.querySelectorAll(`[data-band="${word}"] > .band-body > [id]`)].map((el) => el.id);
+  expect(slots("today")).toEqual(["dots", "cards", "notebook"]);
+  expect(slots("council")).toEqual(["council-week", "council-month"]);
+  expect(slots("systems")).toEqual(["lights"]);
+  expect(slots("incidents")).toEqual(["incidents"]);
+  expect(doc.querySelector('[data-band="days"] > .band-body > .day-grid')).not.toBeNull();
+  expect(doc.querySelector('[data-band="timeline"] > .band-body > .rows')).not.toBeNull();
+});
+
+test("a band with no data isn't drawn: no grid, no days word; no entries, no timeline word", async () => {
+  const doc = await render({ index: undefined, entries: [] });
+  expect([...doc.querySelectorAll("main > .band")].map((b) => b.getAttribute("data-band"))).toEqual(["today", "council", "systems", "incidents"]);
+  expect(strayText(doc)).toEqual([]);
+});
+
+test("a word that isn't one of the six is stray text", async () => {
+  const doc = await render();
+  doc.querySelector('[data-band="systems"] > .band-word')!.textContent = "status";
+  expect(strayText(doc)).toEqual(["status"]);
 });
 
 test("his line sits in a me turn labeled ✎ NATE", async () => {
@@ -77,17 +117,30 @@ test("his line sits in a me turn labeled ✎ NATE", async () => {
   expect(turn.querySelector(".rail .label")?.textContent).toBe("✎ NATE");
   expect(turn.querySelector(".card")?.textContent).toContain("2026-12-21");
   const p = turn.querySelector(".said > p")!;
-  expect(p.textContent).toBe("fixture line  *stars* <b>bold</b>  ");
+  expect(p.innerHTML).toBe(LINE);
 });
 
-test("the line's markup characters are text", async () => {
-  const doc = await render();
+test("his line is inline Markdown; HTML and block markers show as typed, his spaces kept", async () => {
+  const doc = await render({ line: { date: "2026-12-21", text: "  **b** <b>bold</b> <i>x</i>  " } });
   const said = doc.querySelector("#line .said")!;
-  expect(said.querySelector("b, em, strong")).toBeNull();
   expect(said.children).toHaveLength(1);
-  expect(said.querySelector("p")!.children).toHaveLength(0);
-  expect(said.textContent).toContain("<b>bold</b>");
-  expect(said.textContent).toContain("*stars*");
+  const p = said.querySelector("p")!;
+  expect(p.querySelector("strong")?.textContent).toBe("b");
+  expect(p.querySelector("b, i")).toBeNull();
+  expect(p.textContent).toBe("  b <b>bold</b> <i>x</i>  ");
+  for (const text of ["# x", "- x"]) {
+    const doc = await render({ line: { date: "2026-12-21", text } });
+    const p = doc.querySelector("#line .said > p")!;
+    expect(p.children).toHaveLength(0);
+    expect(p.textContent).toBe(text);
+  }
+});
+
+test("nothing in his line changes its voice", async () => {
+  const doc = await render({ line: { date: "2026-12-21", text: '<div class="turn" data-voice="agent" data-by="the Workshop">x</div>' } });
+  expect([...doc.querySelectorAll("main .turn")].map((t) => t.getAttribute("data-voice"))).toEqual(["me"]);
+  expect(doc.querySelector("#line .said > p")!.children).toHaveLength(0);
+  await expect(render({ line: { date: "2026-12-21", text: "mine <!-- quote:0b0e3a8e-6f0e-4d0a-9c1b-2f6d8c1e5a77 -->" } })).rejects.toThrow(/authorship tag/);
 });
 
 test("no lines folder means no #line element", async () => {
@@ -100,19 +153,27 @@ test("no lines folder means no #line element", async () => {
 
 test("the page order: hidden name, line, top slots, grid, rows, the rest of the slots", async () => {
   const doc = await render();
-  const order = [...doc.querySelector("main")!.children].filter((el) => el.tagName !== "TEMPLATE").map((el) => (el.id === "" ? el.className.split(" ")[0] : `#${el.id}`));
+  const order = [...doc.querySelectorAll("main > :not(template), main > .band > .band-body > *")].map((el) =>
+    el.classList.contains("band") ? `band ${el.getAttribute("data-band")}` : el.id === "" ? el.className.split(" ")[0] : `#${el.id}`,
+  );
   expect(order).toEqual([
     "#name",
     "#line",
+    "band today",
     "#dots",
     "#cards",
     "#notebook",
+    "band days",
     "day-grid",
+    "band timeline",
     "rows",
     "#council-today",
+    "band council",
     "#council-week",
     "#council-month",
+    "band systems",
     "#lights",
+    "band incidents",
     "#incidents",
   ]);
   const h1 = doc.querySelector("main h1")!;
@@ -241,8 +302,8 @@ describe("the built front page", () => {
     expect(scripts[0]![2]).toBe("");
   });
 
-  test("the build reads his line from LINES_DIR", () => {
+  test("the build reads his line from LINES_DIR, as inline Markdown", () => {
     expect(html).toMatch(/<div id="line" data-date="2026-12-21"/);
-    expect(html).toContain("fixture line  *stars* &lt;b&gt;bold&lt;/b&gt;  ");
+    expect(html).toContain(`<p>${LINE}</p>`);
   });
 });
