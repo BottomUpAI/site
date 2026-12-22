@@ -1,5 +1,5 @@
 // CI check: refuses a branch that changes Nathan's posts or pages other than
-// by adding or removing tags (see guard.mjs).
+// by adding or removing tags, or changing About's resume link (see guard.mjs).
 //
 //   node tools/authorship/check-branch.mjs <base> <head> [branch]
 //
@@ -48,11 +48,11 @@ for (let i = 0; i + 1 < fields.length; i += 2) {
   }
   const before = git("show", `${mergeBase}:${path}`);
   const after = git("show", `${head}:${path}`);
-  if (!allowedChange(before, after)) refused.push(`${path}: his words changed`);
+  if (!allowedChange(before, after, path)) refused.push(`${path}: his words changed`);
 }
 
 if (refused.length > 0) {
   console.error(`Authorship: refused.\n${refused.map((line) => `  ${line}`).join("\n")}\n${RULE}`);
   process.exit(1);
 }
-console.log("Authorship: his posts and pages change only by tags.");
+console.log("Authorship: his posts and pages change only by tags and the resume link.");
