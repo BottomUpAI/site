@@ -1,4 +1,4 @@
-// The live snapshot contract: the four files home reads from /live/v1/<feed>.json,
+// The live snapshot contract: the five files home reads from /live/v1/<feed>.json,
 // and the never-list that keeps private things out of them.
 //
 // schema.json holds one JSON Schema per feed, in a small subset; rules.json is
@@ -18,9 +18,9 @@
 import rulesJson from "./rules.json" with { type: "json" };
 import schemaJson from "./schema.json" with { type: "json" };
 
-import { FEEDS, type Feed, type LightId, type Office } from "./core.ts";
+import { FEEDS, type Feed, type LightId, type Office, type Role } from "./core.ts";
 
-export { FEEDS, type Feed, OFFICES, type Office, LIGHT_IDS, type LightId, STALE_MINUTES, HOME_ZONE, isStale, todayIn } from "./core.ts";
+export { FEEDS, type Feed, OFFICES, type Office, ROLES, type Role, LIGHT_IDS, type LightId, STALE_MINUTES, HOME_ZONE, isStale, todayIn } from "./core.ts";
 
 /** A short plain label for where a reading came from ("Prometheus", "day file"). */
 export type Source = string;
@@ -66,7 +66,18 @@ export type Incidents = {
   closed: number;
   items: { id: string; opened: string; closed?: string; by: Office; postmortem?: string }[];
 };
-export type Snapshot = { today: Today; council: Council; systems: Systems; incidents: Incidents };
+type QueueCounts = { open: number; held: number; finished: number };
+export type Activity = {
+  version: 1;
+  feed: "activity";
+  at: string;
+  source: "agent counter";
+  now?: { at: string; total: number; roles: Partial<Record<Role, number>> };
+  hours: { at: string; peak: number }[];
+  days: { date: string; runs: number; peak: number; roles: Partial<Record<Role, number>>; partial?: boolean }[];
+  queue?: { at: string; offices: Partial<Record<Office, QueueCounts>> } & QueueCounts;
+};
+export type Snapshot = { today: Today; council: Council; systems: Systems; incidents: Incidents; activity: Activity };
 
 /** A date-time more than this far after now is refused (P10). */
 export const FUTURE_MINUTES = 5;
@@ -82,6 +93,7 @@ type Schema = {
   maxLength?: number;
   maxItems?: number;
   minimum?: number;
+  maximum?: number;
   format?: "date" | "date-time";
   anyOf?: Schema[];
 };
@@ -232,6 +244,7 @@ function validate(schema: Schema, value: unknown, path: string, ctx: Context, ou
       // P3: booleans are never integers (typeof sees to that here).
       if (typeof value !== "number" || !Number.isInteger(value)) return void out.push(`${at(path)}: must be an integer`);
       if (schema.minimum !== undefined && value < schema.minimum) out.push(`${at(path)}: less than ${schema.minimum}`);
+      if (schema.maximum !== undefined && value > schema.maximum) out.push(`${at(path)}: more than ${schema.maximum}`);
       break;
     case "boolean":
       if (typeof value !== "boolean") return void out.push(`${at(path)}: must be true or false`);

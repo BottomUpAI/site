@@ -540,5 +540,544 @@
       "items"
     ],
     "additionalProperties": false
+  },
+  "activity": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "integer",
+        "enum": [
+          1
+        ]
+      },
+      "feed": {
+        "type": "string",
+        "enum": [
+          "activity"
+        ]
+      },
+      "at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "agent counter"
+        ]
+      },
+      "now": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "roles": {
+            "type": "object",
+            "properties": {
+              "the Small Council": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Castellan": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Workshop": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Citadel": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Goldentooth Works": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Garden": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Library": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Treasury": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the Night's Watch": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "the on-call engineer": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "loop": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "session": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "building": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "reading": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "at",
+          "total",
+          "roles"
+        ],
+        "additionalProperties": false
+      },
+      "hours": {
+        "type": "array",
+        "maxItems": 24,
+        "items": {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "peak": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          "required": [
+            "at",
+            "peak"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "days": {
+        "type": "array",
+        "maxItems": 400,
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "runs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "peak": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "roles": {
+              "type": "object",
+              "properties": {
+                "the Small Council": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Castellan": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Workshop": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Citadel": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Goldentooth Works": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Garden": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Library": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Treasury": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the Night's Watch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "the on-call engineer": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "loop": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "session": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "building": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "reading": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "partial": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "date",
+            "runs",
+            "peak",
+            "roles"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "queue": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "open": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "held": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "finished": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "offices": {
+            "type": "object",
+            "properties": {
+              "the Small Council": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Castellan": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Workshop": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Citadel": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Goldentooth Works": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Garden": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Library": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Treasury": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              },
+              "the Night's Watch": {
+                "type": "object",
+                "properties": {
+                  "open": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "held": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  "finished": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "open",
+                  "held",
+                  "finished"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "at",
+          "open",
+          "held",
+          "finished",
+          "offices"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "version",
+      "feed",
+      "at",
+      "source",
+      "hours",
+      "days"
+    ],
+    "additionalProperties": false
   }
 }
