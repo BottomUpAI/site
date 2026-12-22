@@ -3,13 +3,17 @@ import { glob } from "astro/loaders";
 import { aboutSchema, homeSchema } from "./lib/schemas";
 
 // Nathan's words for the Home and About pages. Each collection holds one file.
+// APEX_PAGES_DIR swaps in frozen copies (tests/fixtures/pages, set by build:fixtures), so
+// the screenshot tests judge the layout, not his latest edit: a page he lengthens or
+// shortens must never hold back its own publishing (site#107, Dec 21).
+const pages = process.env["APEX_PAGES_DIR"] || "./src/content/pages";
 const home = defineCollection({
-  loader: glob({ pattern: "home.md", base: "./src/content/pages" }),
+  loader: glob({ pattern: "home.md", base: pages }),
   schema: homeSchema,
 });
 
 const about = defineCollection({
-  loader: glob({ pattern: "about.md", base: "./src/content/pages" }),
+  loader: glob({ pattern: "about.md", base: pages }),
   schema: aboutSchema,
 });
 
