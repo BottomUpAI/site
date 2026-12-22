@@ -119,6 +119,12 @@ any command that:
 - names `lines/` followed by `$` or a backquote anywhere, a file name the shell
   computes (`lines/$(date +%F).md`, `"lines/$d.md"`).
 
+Paths are read with and without quotes, so `"lines"/x` counts as `lines/x`.
+The tests' lines in `tests/fixtures/lines/` aren't his and pass, as do other
+folders whose names merely end in `lines` before a computed name
+(`deadlines/$d`). In the lines folder itself a `_` name is no template: the
+Edit/Write hook and CI refuse it like any other.
+
 `today` as an ordinary word, in a grep or a commit message, passes. The shell
 has other ways to hide a command: `eval` of a built string, aliases,
 `sudo -u x today`, a relative path after several `cd` hops, and a file in

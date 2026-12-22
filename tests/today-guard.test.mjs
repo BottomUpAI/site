@@ -28,6 +28,24 @@ function allows(command) {
   assert.equal(result.status, 0, `should allow: ${command}\n${result.stderr}`);
 }
 
+// --- Bypasses a review found (Dec 22) ---------------------------------------
+
+const PAGES = "sites/apex/src/content/pages";
+for (const command of [
+  `echo x > ${PAGES}/l\\ines/2026-12-22.md`,         // backslash inside the folder name
+  `cd ${PAGES} && echo x > l\\ines/2026-12-22.md`,
+  `echo x > ${PAGES}/Lines/2026-12-22.md`,           // letter case: the Mac's disk ignores it
+  `cd ${PAGES}/LINES && echo x > 2026-12-22.md`,
+  `to""day "x"`,                                      // quotes or a backslash inside the command name
+  `to'd'ay x`,
+  `t\\oday x`,
+  `\\today x`,
+  `~/.local/bin/to""day x`,
+  `sort x -olines/2026-12-22.md`,                     // an attached option hiding a fixed name
+  `cd ${PAGES} && sort x -olines/note.md`,
+  `sort x -9lines/$d.md`,
+]) test(`refuses: ${command}`, () => refuses(command));
+
 // --- The plan's cases -------------------------------------------------------
 
 test('refuses: today "x"', () => refuses('today "x"'));
@@ -117,6 +135,7 @@ test("refuses a computed line file name (Ruling 29)", () => {
     "echo hi > lines/$(date +%F).md",
     "echo hi > lines/`date +%F`.md",
     'cp x "lines/${d}.md"',
+    "sort x -olines/$d.md",
   ]) refuses(command);
 });
 
@@ -127,6 +146,26 @@ test("refuses lines/ followed by anything when the command names pages or apex/s
     "cd pages; ls lines/",
     "cd sites/apex/src/content/pages && echo hi > 'lines/x.md'",
   ]) refuses(command);
+});
+
+test("refuses the lines folder with its name quoted", () => {
+  for (const command of [
+    'cd sites/apex/src/content/pages && echo x > "lines"/note.md',
+    "cd sites/apex/src/content && echo x > pages/'lines'/note.md",
+    'echo x > "lines"/2026-12-22.md',
+    'echo x > "lines"/$d.md',
+    'sh tools/"today"/today."sh" x',
+  ]) refuses(command);
+});
+
+test("allows the tests' own lines, and other folders that end in lines", () => {
+  for (const command of [
+    "cat sites/apex/tests/fixtures/lines/2026-12-20.md",
+    "ls tests/fixtures/pages tests/fixtures/lines/",
+    'cp "tests/fixtures/lines/$d.md" /tmp/x',
+    "cat deadlines/$d.md",
+    "ls pipelines/`date +%F`",
+  ]) allows(command);
 });
 
 test("allows today as an ordinary word", () => {

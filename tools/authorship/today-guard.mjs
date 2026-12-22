@@ -17,6 +17,8 @@
 //     (`cd …/pages && echo x > lines/whatever.md`);
 //   - names lines/ followed by $ or a backquote anywhere, a file name the
 //     shell computes (`lines/$(date +%F).md`, "lines/$d.md").
+// Paths are read with and without quotes, so "lines"/ is lines/. The tests'
+// folder, tests/fixtures/lines/, isn't his.
 // `today` as an ordinary word (`grep today`, a commit message) passes. The
 // shell has endless ways to hide a command, and this catches the plain ones.
 // Known gaps: eval of a built string, aliases, `sudo -u someone today`, and a
@@ -36,21 +38,31 @@ const START = String.raw`(?:^|[;&|(\x60{\n]|\$\(|(?:^|[\s/;&|(])(?:ba|da|k|z)?sh
  *  options, and variable assignments. */
 const PREFIX = String.raw`(?:(?:if|then|do|else|elif|while|until|!|xargs|env|exec|command|sudo|nohup|nice|time|eval)\s+(?:-\S+\s+(?:\d\S*\s+)?)*|timeout\s+(?:-\S+\s+(?:\w+\s+)?)*\d\S*\s+|[A-Za-z_]\w*=\S*\s+)*`;
 /** `today` itself, bare or with a path, ending the word. */
-const TODAY = String.raw`['"]?(?:[^\s;&|()<>\x60]*/)?today(?=\s|$|[;&|)\x60'"])`;
+const Q = String.raw`['"\\]*`;
+const TODAY = String.raw`${Q}(?:[^\s;&|()<>\x60]*/)?${Q}${[..."today"].join(Q)}(?=\s|$|[;&|)\x60'"])`;
 
-const RUNS_TODAY = new RegExp(`${START}\\s*${PREFIX}${TODAY}`, "m");
+const RUNS_TODAY = new RegExp(`${START}\\s*${PREFIX}${TODAY}`, "im");
 /** The script, and the lines folder by any path that reaches it in one step
- *  (`content/pages/lines`, `pages/lines`, or a dated file under `lines/`). */
-const NAMES = /today\.sh|tools\/today\/|pages\/lines|(?:^|[\s\/'"=<>])lines\/\d{4}-\d{2}-\d{2}/;
+ *  (`content/pages/lines`, `pages/lines`, or a dated file under `lines/`).
+ *  The tests' own lines (`tests/fixtures/lines/`) aren't his. */
+const NAMES = /today\.sh|tools\/today\/|pages\/lines|(?:^|[\s\/'"=<>]|(?<=(?:^|\s)-[A-Za-z0-9]+))(?<!tests\/fixtures\/)lines\/\d{4}-\d{2}-\d{2}/i;
 /** `lines/` as the start of a path, and that path computed by the shell. */
-const LINES = /(?:^|[\s\/'"=<>(])lines\//;
-const COMPUTED_LINE = /lines\/[$\x60]/;
+const LINES = /(?:^|[\s\/'"=<>(]|(?<=(?:^|\s)-[A-Za-z0-9]+))(?<!tests\/fixtures\/)lines\//i;
+// Not the tail of a longer name (deadlines/), unless that is an option (-olines/).
+const COMPUTED_LINE = /(?:(?<![\w-])|(?<=(?:^|\s)-[A-Za-z0-9]+))(?<!tests\/fixtures\/)lines\/[$\x60]/i;
 /** The folders the lines folder sits in, named anywhere in the command. */
-const NEAR_LINES = /\bpages\b|apex\/src/;
+const NEAR_LINES = /\bpages\b|apex\/src/i;
+
+/** Whether `command` names the script or a place his lines live. */
+function namesHis(command) {
+  return NAMES.test(command) || COMPUTED_LINE.test(command) || (LINES.test(command) && NEAR_LINES.test(command));
+}
 
 /** Whether an agent's Bash command must be refused. */
 function refused(command) {
-  return NAMES.test(command) || COMPUTED_LINE.test(command) || (LINES.test(command) && NEAR_LINES.test(command)) || RUNS_TODAY.test(command);
+  // To the shell, "lines"/x and lines/x are one path.
+  const unquoted = command.replace(/['"\\]/g, "");
+  return namesHis(command) || namesHis(unquoted) || RUNS_TODAY.test(command);
 }
 
 const refuse = (message) => {
