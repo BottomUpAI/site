@@ -12,20 +12,21 @@
 // Nothing drawn here is a caption: each figure is a mark, and its value, time
 // and source are in the mark's card, shown on hover or focus. Times are New
 // York times (Ruling 9), whatever the reader's time zone.
-import { CHECKS, type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, todayIn } from "@bottomuplabs/ui/live/core";
+import { CHECKS, type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
 
 /** Every field the page reads, from any feed; none is trusted until checked. */
 type Loose = Partial<
   Record<
-    "version" | "feed" | "at" | "date" | "source" | "items" | "cards" | "notebook" | "today" | "days" | "lights" | "open" | "closed",
+    "version" | "feed" | "at" | "date" | "source" | "items" | "cards" | "notebook" | "today" | "days" | "lights" | "open" | "closed" | "now" | "hours" | "queue",
     unknown
   >
 >;
-type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "check" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem", unknown>>;
+type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "check" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem" | "total" | "roles" | "peak" | "runs" | "partial" | "open" | "held" | "finished", unknown>>;
 
 const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === "string";
 const isInt = (v: unknown): v is number => Number.isSafeInteger(v);
+const isDate = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\d$/.test(v);
 const isTime = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v));
 const isCheck = (v: unknown): v is string => isStr(v) && (CHECKS as readonly string[]).includes(v);
 const isOffice = (v: unknown): v is string => (OFFICES as readonly unknown[]).includes(v);
@@ -35,6 +36,7 @@ const NEEDS: Record<Feed, (s: Loose) => boolean> = {
   council: (s) => Array.isArray(s.today) && Array.isArray(s.days),
   systems: (s) => Array.isArray(s.lights),
   incidents: (s) => isInt(s.open) && isInt(s.closed) && Array.isArray(s.items),
+  activity: (s) => Array.isArray(s.hours) && Array.isArray(s.days),
 };
 
 /** The snapshot, if it has the shape this page draws from; else undefined. */
@@ -277,6 +279,99 @@ export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
   }
 }
 
+// --- activity: agents now, by hour and by day, and the queue --------------
+
+/** At most this many lights for the agents working now. */
+const MAX_LIGHTS = 40;
+const QUEUE = ["open", "held", "finished"] as const;
+
+/** The counts above 0 that `of` holds for the names in `list`, in the list's
+ *  order. A name not in the list is skipped. */
+function tally(list: readonly string[], of: unknown, count: (v: unknown) => unknown = (v) => v): [string, number][] {
+  const all = isObj(of) ? (of as Record<string, unknown>) : {};
+  return list.flatMap((name): [string, number][] => {
+    const n = Object.hasOwn(all, name) ? count(all[name]) : undefined;
+    return isInt(n) && n > 0 ? [[name, n]] : [];
+  });
+}
+
+/** " (session 6, building 30)", or nothing. */
+const listed = (counts: [string, number][]) => (counts.length > 0 ? ` (${counts.map(([name, n]) => `${name} ${n}`).join(", ")})` : "");
+
+/** Agents: a light for each one working now, by role; a cell for each hour and
+ *  each day the snapshot lists, newest first, shaded by the most at once; then
+ *  the queue's counts. `now` and `queue` have their own times. While the Mac
+ *  sleeps, its last reading goes stale, and so do the hours and the days
+ *  from that reading's on, which rest on it; an hour that began since says it
+ *  isn't reported. So silence never reads as a zero. */
+export function renderActivity(doc: Document, snap: unknown, now: Date): void {
+  const s = shaped("activity", snap);
+  if (!s) return;
+  const old = isStale(s.at as string, now);
+
+  /** Fills a slot with a row of cells, shaded against each other. */
+  const row = (id: string, cells: { n: number; name: string; text: string; faded: boolean }[]) => {
+    const all = cells.map((c) => c.n);
+    const nodes: Node[] = [];
+    for (const { n, name, text, faded } of cells) {
+      const [el, card] = cell(doc, level(n, all));
+      describe(el, card, name, text);
+      stale([el], faded);
+      nodes.push(el, card);
+    }
+    fill(doc, id, nodes);
+  };
+
+  const at = isObj(s.now) && isTime(s.now.at) && isInt(s.now.total) ? s.now.at : undefined;
+  const { total, roles } = isObj(s.now) ? s.now : {};
+  /** Whether the Mac's last report is old, or there is none. */
+  const silent = at === undefined || isStale(at, now);
+  const lights: Node[] = [];
+  if (at !== undefined && total !== 0) {
+    const each = tally(ROLES, roles).flatMap(([role, n]) => Array.from({ length: Math.min(n, MAX_LIGHTS) }, () => `${role}: ${n} working`));
+    for (const name of each.slice(0, MAX_LIGHTS)) {
+      const made = fromTemplate(doc, "tpl-light");
+      if (!made) break;
+      const [el, card] = made;
+      el.setAttribute("data-state", "ok");
+      describe(el, card, name, `${name} · agent counter · ${clock(at, now)}`);
+      stale([el], silent);
+      lights.push(el, card);
+    }
+  }
+  if (at !== undefined && total === 0) row("agents-now", [{ n: 0, name: "no agents working", text: `no agents working · agent counter · ${clock(at, now)}`, faded: silent }]);
+  else fill(doc, "agents-now", lights);
+
+  const hours = (s.hours as unknown[]).flatMap((h) => {
+    if (!isObj(h) || !isTime(h.at) || !isInt(h.peak)) return [];
+    const when = clock(h.at, now, false);
+    const reported = at === undefined || Date.parse(h.at) <= Date.parse(at);
+    const what = reported ? `${h.peak} at once` : "not reported yet";
+    return [{ n: reported ? h.peak : 0, name: `${when}: ${what}`, text: `${what} · council agents · ${when}`, faded: silent }];
+  });
+  row("agents-hours", hours.reverse());
+
+  // The first day the Mac may not have reported in full.
+  const unsettled = todayIn(HOME_ZONE, at === undefined ? now : new Date(at));
+  const days = (s.days as unknown[]).flatMap((d) => {
+    if (!isObj(d) || !isDate(d.date) || !isInt(d.runs) || !isInt(d.peak)) return [];
+    const agents = `${d.runs} ${d.runs === 1 ? "agent" : "agents"}`;
+    const when = monthDay(d.date);
+    const partial = d.partial === true ? " · not fully counted" : "";
+    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${partial}`, faded: d.date >= unsettled ? silent : old }];
+  });
+  row("agents-days", days.reverse());
+
+  const q = isObj(s.queue) && isTime(s.queue.at) ? s.queue : undefined;
+  const counts = QUEUE.flatMap((key) => {
+    const n = q?.[key];
+    if (!isInt(n)) return [];
+    const offices = tally(OFFICES, q?.offices, (v) => (isObj(v) ? v[key] : undefined));
+    return [{ n, name: `${key}: ${n}`, text: `${key}: ${n}${listed(offices)}`, faded: isStale(q?.at as string, now) }];
+  });
+  row("queue", counts);
+}
+
 // --- systems: the lights and their sparks ---------------------------------
 
 const WHAT: Record<LightId, string> = {
@@ -399,4 +494,5 @@ export const RENDER: Record<Feed, (doc: Document, snap: unknown, now: Date) => v
   council: renderCouncil,
   systems: renderSystems,
   incidents: renderIncidents,
+  activity: renderActivity,
 };

@@ -8,7 +8,7 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
-const SLOTS = ["dots", "cards", "notebook", "council-today", "council-week", "council-month", "lights", "incidents"];
+const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
 const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
@@ -61,6 +61,10 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#cards > .cell")).toHaveCount(3);
   await expect(page.locator("#notebook > .nb")).toHaveText("nn.Linear by hand");
   await expect(page.locator("#council-today > .turn[data-voice=agent]")).toHaveCount(5);
+  await expect(page.locator("#agents-now > .light")).toHaveCount(5);
+  await expect(page.locator("#agents-hours > .cell")).toHaveCount(1);
+  await expect(page.locator("#agents-days > .cell")).toHaveCount(1);
+  await expect(page.locator("#queue > .cell")).toHaveCount(3);
   await expect(page.locator("#council-week > .cell")).toHaveCount(7);
   await expect(page.locator("#council-month > .cell")).toHaveCount(31);
   await expect(page.locator("#lights > .light")).toHaveCount(6);
@@ -100,7 +104,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
         return handler(route);
       });
       await open(page);
-      await expect.poll(() => asked).toBe(4);
+      await expect.poll(() => asked).toBe(5);
       // Past the script's 5-second abort, so a hung fetch has given up.
       await page.waitForTimeout(name === "hung" ? 6_000 : 500);
       for (const id of SLOTS) {
@@ -190,6 +194,43 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(page.locator("#council-today")).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations).toEqual([]);
+  });
+}
+
+/** A feed with a full 400 days, the most the contract allows. */
+async function serveLongHistory(page: Page): Promise<void> {
+  await serveLive(page, NOW, "pictures");
+  const activity = snapshots(NOW, "pictures").activity as { days: { date: string; runs: number; peak: number; roles: Record<string, number>; partial?: boolean }[] };
+  activity.days = Array.from({ length: 400 }, (_, i) => ({
+    date: new Date(Date.parse("2026-12-21") - (399 - i) * 86_400_000).toISOString().slice(0, 10),
+    runs: 137,
+    peak: i % 9,
+    roles: { "the Small Council": 12, "the Goldentooth Works": 21, "the Night's Watch": 9, "the on-call engineer": 5, loop: 20, session: 14, building: 30, reading: 26 },
+    partial: true,
+  }));
+  await page.route("**/live/v1/activity.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(activity) }));
+}
+
+for (const width of [320, 390, 1280]) {
+  test(`agents: 400 days wrap at ${width}px, and every card stays in the window`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await serveLongHistory(page);
+    await open(page);
+    const days = page.locator("#agents-days > .cell");
+    await expect(days).toHaveCount(400);
+    // First, middle and last days, an hour at the row's end, and the queue.
+    const marks = [days.first(), days.nth(200), days.last(), page.locator("#agents-hours > .cell").last(), page.locator("#agents-now > .light").last(), page.locator("#queue > .cell").first()];
+    for (const mark of marks) {
+      await mark.focus();
+      const card = page.locator(`[id="${await mark.getAttribute("aria-describedby")}"]`);
+      await expect(card).toBeVisible();
+      const box = (await card.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(800);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
 

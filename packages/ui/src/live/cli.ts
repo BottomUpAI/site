@@ -3,7 +3,7 @@
 //
 //   node packages/ui/src/live/cli.ts check <feed> <file>...
 //
-// <feed> is one of today, council, systems, incidents. Exit 0 if every file is
+// <feed> is one of today, council, systems, incidents, activity. Exit 0 if every file is
 // valid. Exit 1 with one `<file>: path: message` line per problem on stderr.
 // Exit 2 on a usage error. A fixture's `$expect` key is not removed here: it is
 // reported as an unknown key, like any other. Nothing from a file's contents is
