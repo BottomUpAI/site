@@ -28,6 +28,24 @@ function allows(command) {
   assert.equal(result.status, 0, `should allow: ${command}\n${result.stderr}`);
 }
 
+// --- Bypasses a review found (Dec 22) ---------------------------------------
+
+const PAGES = "sites/apex/src/content/pages";
+for (const command of [
+  `echo x > ${PAGES}/l\\ines/2026-12-22.md`,         // backslash inside the folder name
+  `cd ${PAGES} && echo x > l\\ines/2026-12-22.md`,
+  `echo x > ${PAGES}/Lines/2026-12-22.md`,           // letter case: the Mac's disk ignores it
+  `cd ${PAGES}/LINES && echo x > 2026-12-22.md`,
+  `to""day "x"`,                                      // quotes or a backslash inside the command name
+  `to'd'ay x`,
+  `t\\oday x`,
+  `\\today x`,
+  `~/.local/bin/to""day x`,
+  `sort x -olines/2026-12-22.md`,                     // an attached option hiding a fixed name
+  `cd ${PAGES} && sort x -olines/note.md`,
+  `sort x -9lines/$d.md`,
+]) test(`refuses: ${command}`, () => refuses(command));
+
 // --- The plan's cases -------------------------------------------------------
 
 test('refuses: today "x"', () => refuses('today "x"'));
