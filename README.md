@@ -185,7 +185,11 @@ Every pull request from a branch of this repo gets a public preview, built
 from fixtures only (`.github/workflows/preview.yaml`): the apex at
 `https://pr-<N>.preview.bottomuplabs.ai/`, and the blog, wiki and notebooks
 site at `pr-<N>-blog.`, `pr-<N>-wiki.` and `pr-<N>-notebooks.preview.bottomuplabs.ai`.
-A comment on the pull request carries the links. Previews answer noindex, are
+A comment on the pull request carries the links. The links between the sites
+(header, day grid, wikilinks) go to the same pull request's previews:
+`packages/site-tools/preview-origins.mjs` moves each `<a href>` after the build,
+from the map in `preview.yaml`, so production builds don't change. Canonical
+addresses and text still name production. Previews answer noindex, are
 deleted when the pull request closes and expire after 30 days. Fork and
 Dependabot pull requests get none. The bucket, distribution and role are in
 BottomUpAI/terraform (`preview.tf`).
