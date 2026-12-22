@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2026-12-21",
+  "mathacademy": {
+    "xp": 55,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "General Solutions of Trigonometric Equations With Transformed Functions",
+        "xp": 8
+      },
+      {
+        "type": "Lesson",
+        "name": "The Area Bounded by a Curve and the X-Axis",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Integration Using Inverse Trigonometric Functions",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating Definite Integrals Using Substitution",
+        "xp": 21
+      },
+      {
+        "type": "Review",
+        "name": "Factoring Quartic Polynomials Using the Factor Theorem",
+        "xp": 9
+      }
+    ]
+  },
+  "rowing": {
+    "km": 2.12,
+    "minutes": 10
+  }
+}
