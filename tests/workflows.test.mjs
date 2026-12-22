@@ -61,7 +61,7 @@ test("the apex's browser tests and Lighthouse run on the fixture days, timeline 
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
   assert.equal(
     scripts["build:fixtures"],
-    "TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
+    "APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
   );
 });
 
