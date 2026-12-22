@@ -28,7 +28,7 @@
   }
 
   /* The check mark has no hover on paper, so it is left off. */
-  .check {
+  .check-mark {
     display: none;
   }
 

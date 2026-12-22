@@ -170,18 +170,19 @@ describe("old readings", () => {
 describe("a turn's check mark", () => {
   const VALUES = ["passed", "sent back, then passed", "held"];
 
-  test("live path: one button per turn that has a check, named by exactly its value", async () => {
+  test("live path: one mark per turn that has a check, named by exactly its value", async () => {
     const doc = await home();
     const snap = fixture("council");
     renderCouncil(doc, snap, NOW);
     const turns = $(doc, "#council-today > .turn");
     expect(turns).toHaveLength(5);
     // The fixture: passed, none, none, sent back then passed, held.
-    expect(turns.map((t) => [...t.querySelectorAll("button.check")].map((b) => b.getAttribute("aria-label")))).toEqual([["passed"], [], [], ["sent back, then passed"], ["held"]]);
-    const marks = $(doc, "#council-today button.check");
+    expect(turns.map((t) => [...t.querySelectorAll(".check-mark")].map((b) => b.getAttribute("aria-label")))).toEqual([["passed"], [], [], ["sent back, then passed"], ["held"]]);
+    const marks = $(doc, "#council-today .check-mark");
     expect(marks.map((b) => b.getAttribute("data-check"))).toEqual(VALUES);
     for (const b of marks) {
-      expect(b.getAttribute("type")).toBe("button");
+      expect(b.getAttribute("role")).toBe("img");
+      expect(b.getAttribute("tabindex")).toBe("0");
       expect(b.textContent).toBe("");
       expect(b.closest(".said")).not.toBeNull();
     }
@@ -195,7 +196,7 @@ describe("a turn's check mark", () => {
     for (const turn of snap.today) delete turn.check;
     renderCouncil(doc, snap, NOW);
     expect($(doc, "#council-today > .turn")).toHaveLength(5);
-    expect($(doc, "#council-today .check")).toHaveLength(0);
+    expect($(doc, "#council-today .check-mark")).toHaveLength(0);
 
     for (const bad of ["approved", null, "Passed", 1, ["held"]]) {
       const doc2 = await home();
@@ -203,7 +204,7 @@ describe("a turn's check mark", () => {
       snap2.today[0].check = bad;
       renderCouncil(doc2, snap2, NOW);
       expect($(doc2, "#council-today > .turn"), String(bad)).toHaveLength(5);
-      expect($(doc2, "#council-today > .turn:first-child .check"), String(bad)).toHaveLength(0);
+      expect($(doc2, "#council-today > .turn:first-child .check-mark"), String(bad)).toHaveLength(0);
     }
   });
 
@@ -212,30 +213,35 @@ describe("a turn's check mark", () => {
     renderCouncil(doc, fixture("council"), new Date("2026-12-21T14:30:00Z"));
     const turns = $(doc, "#council-today > .turn");
     expect(turns.every((t) => t.hasAttribute("data-stale"))).toBe(true);
-    expect($(doc, "#council-today .check")).toHaveLength(3);
+    expect($(doc, "#council-today .check-mark")).toHaveLength(3);
     renderCouncil(doc, fixture("council"), NOW);
     expect($(doc, "#council-today > .turn").some((t) => t.hasAttribute("data-stale"))).toBe(false);
   });
 
-  test("server path (Turn.astro): the same button for each value, none without check", async () => {
+  test("server path (Turn.astro): the same mark for each value, none without check", async () => {
     const container = await AstroContainer.create();
     for (const check of VALUES) {
       const html = await container.renderToString(Turn, { props: { voice: "agent", by: "the Workshop", card: "the Workshop", idPrefix: "t", check } as any });
       const window = new Window();
       window.document.body.innerHTML = html;
-      const marks = [...window.document.querySelectorAll(".said > button.check")];
+      const marks = [...window.document.querySelectorAll(".said > .check-mark")];
       expect(marks, check).toHaveLength(1);
       expect(marks[0]!.getAttribute("aria-label")).toBe(check);
       expect(marks[0]!.getAttribute("data-check")).toBe(check);
-      expect(marks[0]!.getAttribute("type")).toBe("button");
+      expect(marks[0]!.getAttribute("role")).toBe("img");
+      expect(marks[0]!.getAttribute("tabindex")).toBe("0");
     }
     const plain = await container.renderToString(Turn, { props: { voice: "agent", by: "the Workshop", card: "the Workshop", idPrefix: "t" } });
     expect(plain).not.toContain("check");
+    for (const bad of ["approved", "Passed", "", null, 1]) {
+      const html = await container.renderToString(Turn, { props: { voice: "agent", by: "the Workshop", card: "the Workshop", idPrefix: "t", check: bad } as any });
+      expect(html, String(bad)).not.toContain("check-mark");
+    }
   });
 
   test("the page's template carries no mark: Home ships none until a feed has one", async () => {
     const doc = await home();
-    expect($(doc, ".check")).toHaveLength(0);
+    expect($(doc, ".check-mark")).toHaveLength(0);
     expect((doc.getElementById("tpl-turn") as HTMLTemplateElement).innerHTML).not.toContain("check");
   });
 });

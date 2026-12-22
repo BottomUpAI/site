@@ -20,6 +20,11 @@ export const OFFICES = [
 ] as const;
 export type Office = (typeof OFFICES)[number];
 
+/** The values of a council turn's `check`, as the contract spells them (the
+ *  schema's enum, which a test compares). */
+export const CHECKS = ["passed", "sent back, then passed", "held"] as const;
+export type Check = (typeof CHECKS)[number];
+
 export const LIGHT_IDS = ["cluster-nodes", "cluster-alerts", "cluster-flux", "site", "site-deploy", "forge-mirror", "downdelving-prs"] as const;
 export type LightId = (typeof LIGHT_IDS)[number];
 

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { ALLOWED_HOSTS, isAllowedHost } from "../../src/live/core.ts";
+import { ALLOWED_HOSTS, CHECKS, isAllowedHost } from "../../src/live/core.ts";
 import { FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
@@ -280,6 +280,11 @@ describe("a turn's check (P18)", () => {
     const schema = JSON.parse(readFileSync(join(import.meta.dirname, "../../src/live/schema.json"), "utf8"));
     expect(schema.council.properties.today.items.properties.check).toEqual({ type: "string", enum: ["passed", "sent back, then passed", "held"] });
     expect(schema.council.properties.today.items.required).not.toContain("check");
+  });
+
+  test("core.ts's CHECKS equals the schema's enum, in order (the page's copy)", () => {
+    const schema = JSON.parse(readFileSync(join(import.meta.dirname, "../../src/live/schema.json"), "utf8"));
+    expect([...CHECKS]).toEqual(schema.council.properties.today.items.properties.check.enum);
   });
 
   test("the problem line does not repeat the refused value", () => {

@@ -214,67 +214,60 @@
    turn's text, in the turn's text color. The shape tells the three values
    apart without color: a filled disc (passed), a half disc (sent back, then
    passed) and two bars (held, a normal outcome, so no alarm color). The value
-   shows on hover or focus as the button's whole wording, and the button's
-   accessible name is that same value. */
-.said > p:has(+ .check) {
+   shows on hover or focus as the mark's whole wording, and the mark's
+   accessible name is that same value. The card hangs from the turn's text
+   (.said), as the turn's own card does, so it never leaves the column. */
+.said > p:has(+ .check-mark) {
   display: inline;
 }
 
-.check {
-  position: relative;
+.check-mark {
   display: inline-block;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: 0;
-  margin: 0 0 0 var(--space-1);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: var(--space-1);
   vertical-align: middle;
-  border: 0;
-  background: none;
   color: var(--voice-text);
-  font: inherit;
   cursor: help;
 }
 
-.check::before {
+.check-mark::before {
   content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  display: block;
+  box-sizing: border-box;
   width: 0.625rem;
   height: 0.625rem;
-  transform: translate(-50%, -50%);
-  box-sizing: border-box;
+  margin: 0.4375rem;
 }
 
-.check[data-check="passed"]::before {
+.check-mark[data-check="passed"]::before {
   border-radius: 50%;
   background: currentcolor;
 }
 
-.check[data-check="sent back, then passed"]::before {
+.check-mark[data-check="sent back, then passed"]::before {
   border: 1.5px solid currentcolor;
   border-radius: 50%;
   background: linear-gradient(90deg, currentcolor 50%, transparent 50%);
 }
 
-.check[data-check="held"]::before {
+.check-mark[data-check="held"]::before {
   background: linear-gradient(90deg, currentcolor 0 30%, transparent 30% 70%, currentcolor 70% 100%);
 }
 
-.check:focus-visible {
+.check-mark:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
-.check::after {
+.check-mark::after {
   content: attr(data-check);
   display: none;
   position: absolute;
   z-index: 5;
-  top: calc(100% + var(--space-1));
+  top: 100%;
   left: 0;
-  width: max-content;
-  max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
+  max-width: 100%;
   padding: var(--space-2) var(--space-3);
   background: var(--color-bg);
   color: var(--color-fg);
@@ -286,11 +279,25 @@
   font-style: normal;
   line-height: 1.45;
   text-align: left;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 
-.check:is(:hover, :focus, :focus-visible)::after {
+.check-mark:is(:hover, :focus, :focus-visible)::after {
   display: block;
+}
+
+/* Forced colors would drop a shape's background, which is all of passed and
+   held, so the mark keeps its own color. The card goes back to the system's. */
+@media (forced-colors: active) {
+  .check-mark {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  .check-mark::after {
+    forced-color-adjust: auto;
+  }
 }
 
 /* A broken tag, shown in place by the dev server (the build fails instead). */
