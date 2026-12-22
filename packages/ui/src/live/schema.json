@@ -243,6 +243,14 @@
               "type": "string",
               "maxLength": 140,
               "pattern": "^(?![\\s\\S]*[\\r\\n\\u2028\\u2029])"
+            },
+            "check": {
+              "type": "string",
+              "enum": [
+                "passed",
+                "sent back, then passed",
+                "held"
+              ]
             }
           },
           "required": [
