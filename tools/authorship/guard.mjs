@@ -32,17 +32,26 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const TAG_LINE = new RegExp(`^<!--\\s*(?:quote:\\s*${UUID}|timeline:\\s*${NAME}|embed:\\s*${NAME})\\s*-->$`);
 
+/** The front matter block at the top of a file. */
+const FRONT_MATTER = /^\uFEFF?---\n[\s\S]*?\n---(?=\n|$)/;
+
 /**
- * The text with every tag line removed and whitespace normalized: line endings
- * to \n, trailing spaces dropped, runs of blank lines collapsed to one, and
- * blank lines at either end dropped. Words, indentation and line breaks inside
- * a paragraph are kept, so changing any of them is a change.
+ * The text with every tag line in its body removed and whitespace normalized:
+ * line endings to \n, trailing spaces dropped, runs of blank lines collapsed to
+ * one, and blank lines at either end dropped. Words, indentation and line breaks
+ * inside a paragraph are kept, so changing any of them is a change. Front matter
+ * is kept whole: a line added there can become part of a value of his.
  */
 export function stripTags(text) {
-  const lines = text
+  const normal = text
     .replace(/\r\n?/g, "\n")
     .split("\n")
     .map((line) => line.trimEnd())
+    .join("\n");
+  const front = FRONT_MATTER.exec(normal)?.[0] ?? "";
+  const lines = normal
+    .slice(front.length)
+    .split("\n")
     .filter((line) => !TAG_LINE.test(line.trim()));
   const kept = [];
   for (const line of lines) {
@@ -50,7 +59,8 @@ export function stripTags(text) {
     kept.push(line);
   }
   while (kept.at(-1) === "") kept.pop();
-  return kept.join("\n");
+  // NUL keeps the two parts apart: a tag above the front matter is not the same.
+  return `${front}\0${kept.join("\n")}`;
 }
 
 /**

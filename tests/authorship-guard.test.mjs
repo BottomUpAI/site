@@ -67,6 +67,13 @@ test("tags are recognized only in their exact forms, on lines of their own", () 
   assert.ok(!allowedChange(POST, POST.replace("his words.", `his words. <!-- quote:${UUID} -->`)), "inline");
 });
 
+test("a tag in or above the front matter is refused: it can join a value of his", () => {
+  const tag = "<!-- embed: agent-chosen-words -->";
+  const wrapped = `---\ntitle: "A long\n  title"\n---\n\nHis words.\n`;
+  assert.ok(!allowedChange(wrapped, wrapped.replace("  title", `  ${tag}\n  title`)), "inside");
+  assert.ok(!allowedChange(POST, `${tag}\n${POST}`), "above");
+});
+
 test("creating a new post is refused", () => {
   assert.ok(!allowedChange(null, POST));
   assert.ok(!allowedChange(undefined, POST));
