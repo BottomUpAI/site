@@ -9,6 +9,11 @@
 //     <div class="said">…the slot…</div>
 //   </div>
 //
+// `check` (council turns only) adds the check mark after the text, inside
+// `.said`: <button type="button" class="check" data-check="held" aria-label="held">.
+// Its shape is drawn in authorship.css, and its value shows on hover or focus.
+// The live script (render.ts) makes the same button.
+//
 // `idPrefix` must be unique on the page; the card's id is built from it.
 // `continues` hides the label: set it when the turn before is the same speaker.
 interface Props {
@@ -17,9 +22,10 @@ interface Props {
   card: string;
   idPrefix: string;
   continues?: boolean;
+  check?: "passed" | "sent back, then passed" | "held";
 }
 
-const { voice, by, card, idPrefix, continues = false } = Astro.props;
+const { voice, by, card, idPrefix, continues = false, check } = Astro.props;
 const GLYPH = { me: "✎", agent: "◆", human: "❝" } as const;
 const id = `${idPrefix}-card`;
 ---
@@ -27,5 +33,5 @@ const id = `${idPrefix}-card`;
 <div class="turn" data-voice={voice} data-by={by} data-continues={continues ? "" : undefined}>
   <span class="rail" tabindex="0" aria-describedby={id}><span class="label">{`${GLYPH[voice]} ${by.toUpperCase()}`}</span></span>
   <span class="card" role="tooltip" id={id}>{card}</span>
-  <div class="said"><slot /></div>
+  <div class="said"><slot />{check !== undefined && <button type="button" class="check" data-check={check} aria-label={check} />}</div>
 </div>
