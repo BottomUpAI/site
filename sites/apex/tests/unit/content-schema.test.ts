@@ -20,7 +20,6 @@ const validHome = {
 const validAbout = {
   description: "[[WRITE: description]]",
   resume: "https://ndouglas.github.io/resume/resume.pdf",
-  timeline: [],
 };
 
 describe("seeded content", () => {
@@ -60,15 +59,11 @@ describe("links", () => {
   });
 });
 
-describe("the old timeline block", () => {
-  // The record is content/timeline/entries.json now. about.md keeps its old
-  // `timeline:` block until he deletes it; until then it parses and is ignored.
-  test("aboutSchema accepts about.md with and without the old timeline block", () => {
-    const { timeline: _old, ...without } = validAbout;
-    expect(aboutSchema.safeParse(without).success).toBe(true);
-    const old = { ...validAbout, timeline: [{ date: "2026-10", title: "A title", href: "https://x.example", detail: "More." }] };
-    const parsed = aboutSchema.safeParse(old);
-    expect(parsed.success).toBe(true);
-    expect(parsed.data?.timeline).toHaveLength(1);
+describe("about.md's front matter", () => {
+  // The record is content/timeline/entries.json; a key About doesn't read,
+  // the old `timeline:` block included, is a mistake and fails the build.
+  test("aboutSchema refuses a key it doesn't read", () => {
+    expect(aboutSchema.safeParse(validAbout).success).toBe(true);
+    expect(aboutSchema.safeParse({ ...validAbout, timeline: [] }).success).toBe(false);
   });
 });
