@@ -39,7 +39,8 @@ jobs:
 
       - run: npm ci
       # The blog's and the wiki's screenshots are of their fixtures, not Nathan's writing;
-      # the apex's are of his pages with the blog's fixture days in the grid.
+      # the apex's are of frozen copies of his Home and About (tests/fixtures/pages) with
+      # the blog's fixture days in the grid.
       - run: npm run ${{ inputs.site == 'notebooks' && 'build' || 'build:fixtures' }}
 
       - name: Re-render visual baselines
