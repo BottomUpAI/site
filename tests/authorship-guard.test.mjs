@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, rmSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { allowedChange, guardedPath, stripTags, GUARDED } from "../tools/authorship/guard.mjs";
+import { allowedChange, guardedPath, stripTags, untouchedPath, GUARDED } from "../tools/authorship/guard.mjs";
 
 const HOOK = fileURLToPath(new URL("../tools/authorship/hook.mjs", import.meta.url));
 const CHECK = fileURLToPath(new URL("../tools/authorship/check-branch.mjs", import.meta.url));
@@ -83,6 +83,8 @@ function siteRepo() {
   writeFileSync(join(root, "sites/blog/src/content/posts/_template.md"), POST);
   writeFileSync(join(root, "sites/apex/src/content/pages/about.md"), POST);
   writeFileSync(join(root, "sites/wiki/src/content/pages/page.md"), POST);
+  mkdirSync(join(root, "sites/apex/src/content/pages/lines"));
+  writeFileSync(join(root, "sites/apex/src/content/pages/lines/2026-12-21.md"), "his line\n");
   return root;
 }
 
@@ -399,4 +401,33 @@ test("guard covers his timeline words", () => {
 
 test("an agent cannot create his timeline words", () => {
   assert.equal(allowedChange(null, "text"), false);
+});
+
+// --- His daily lines: no agent change at all ----------------------------------
+
+const lineIn = (root) => join(root, "sites/apex/src/content/pages/lines/2026-12-21.md");
+
+test("his daily lines are untouched; his other pages are not", () => {
+  const root = siteRepo();
+  assert.ok(untouchedPath(root, lineIn(root)));
+  assert.ok(untouchedPath(root, "sites/apex/src/content/pages/lines/2026-12-22.md"), "a line not yet written");
+  assert.ok(!untouchedPath(root, join(root, "sites/apex/src/content/pages/about.md")));
+  assert.ok(!untouchedPath(root, postIn(root)));
+});
+
+test("hook: a line takes no agent change, not even a tag", () => {
+  const root = siteRepo();
+  const tag = hook({ tool_name: "Write", tool_input: { file_path: lineIn(root), content: `his line\n\n<!-- quote:${UUID} -->\n` } });
+  assert.equal(tag.code, 2);
+  assert.match(tag.stderr, /daily line/);
+  assert.equal(hook({ tool_name: "Edit", tool_input: { file_path: lineIn(root), old_string: "his line", new_string: `<!-- quote:${UUID} -->\n\nhis line` } }).code, 2);
+  assert.equal(hook({ tool_name: "Write", tool_input: { file_path: lineIn(root), content: "his line\n" } }).code, 2, "even the same text");
+});
+
+test("check-branch: a branch that tags a line fails", () => {
+  const { root, branch } = branchRepo();
+  branch("agent/line", () => writeFileSync(lineIn(root), `his line\n\n<!-- quote:${UUID} -->\n`));
+  const result = check(root, ["main", "agent/line"]);
+  assert.equal(result.code, 1);
+  assert.match(result.out, /lines\/2026-12-21\.md: his daily line/);
 });

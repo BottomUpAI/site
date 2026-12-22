@@ -12,12 +12,17 @@
 //   - names today.sh or tools/today/ anywhere;
 //   - names the lines folder: content/pages/lines, pages/lines, or a dated
 //     file under lines/ (lines/2026-12-22.md), so `cd …/pages && … lines/…`
-//     is caught too.
+//     is caught too;
+//   - names lines/ followed by anything while it also names pages or apex/src
+//     (`cd …/pages && echo x > lines/whatever.md`);
+//   - names lines/ followed by $ or a backquote anywhere, a file name the
+//     shell computes (`lines/$(date +%F).md`, "lines/$d.md").
 // `today` as an ordinary word (`grep today`, a commit message) passes. The
 // shell has endless ways to hide a command, and this catches the plain ones.
-// Known gaps: eval of a built string, aliases, and a relative path after
-// several cd hops (`cd pages; cd lines; echo x > 2026-12-22.md`). CI refuses
-// any branch but autopublish that touches his files.
+// Known gaps: eval of a built string, aliases, `sudo -u someone today`, and a
+// relative path after several cd hops (`cd pages; cd lines; echo x >
+// 2026-12-22.md`). CI refuses any branch but autopublish that touches his
+// files.
 //
 // Exit 0 lets the tool run; exit 2 blocks it and shows stderr to the model.
 // Keep this file free of imports other than Node's builtins (node:*).
@@ -37,10 +42,15 @@ const RUNS_TODAY = new RegExp(`${START}\\s*${PREFIX}${TODAY}`, "m");
 /** The script, and the lines folder by any path that reaches it in one step
  *  (`content/pages/lines`, `pages/lines`, or a dated file under `lines/`). */
 const NAMES = /today\.sh|tools\/today\/|pages\/lines|(?:^|[\s\/'"=<>])lines\/\d{4}-\d{2}-\d{2}/;
+/** `lines/` as the start of a path, and that path computed by the shell. */
+const LINES = /(?:^|[\s\/'"=<>(])lines\//;
+const COMPUTED_LINE = /lines\/[$\x60]/;
+/** The folders the lines folder sits in, named anywhere in the command. */
+const NEAR_LINES = /\bpages\b|apex\/src/;
 
 /** Whether an agent's Bash command must be refused. */
 function refused(command) {
-  return NAMES.test(command) || RUNS_TODAY.test(command);
+  return NAMES.test(command) || COMPUTED_LINE.test(command) || (LINES.test(command) && NEAR_LINES.test(command)) || RUNS_TODAY.test(command);
 }
 
 const refuse = (message) => {

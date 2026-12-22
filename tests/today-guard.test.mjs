@@ -31,7 +31,7 @@ function allows(command) {
 // --- The plan's cases -------------------------------------------------------
 
 test('refuses: today "x"', () => refuses('today "x"'));
-test('refuses: cd ~/Projects/BottomUpLabs/site && today "x"', () => refuses('cd ~/Projects/BottomUpLabs/site && today "x"'));
+test('refuses: cd ~/src/site && today "x"', () => refuses('cd ~/src/site && today "x"'));
 test("refuses: echo x > sites/apex/src/content/pages/lines/2026-12-22.md", () => refuses("echo x > sites/apex/src/content/pages/lines/2026-12-22.md"));
 test("allows: uv run tools/today.py", () => allows("uv run tools/today.py"));
 test("allows: cat today.md", () => allows("cat today.md"));
@@ -91,7 +91,7 @@ test("refuses any command naming today.sh, tools/today/ or the lines folder", ()
     "bash tools/today/today.sh x",
     "sh ./today.sh x",
     "cp x tools/today/",
-    "ls ~/Projects/BottomUpLabs/site/sites/apex/src/content/pages/lines",
+    "ls ~/src/site/sites/apex/src/content/pages/lines",
     "cat > /tmp/x/content/pages/lines/2026-12-22.md",
     "rm content/pages/lines/2026-12-22.md",
   ]) refuses(command);
@@ -107,6 +107,25 @@ test("refuses the lines folder by a relative path one cd away", () => {
     "cd sites/apex/src/content/pages && touch lines/2026-12-21.md",
     "cd sites/apex/src/content/pages && rm lines/2026-12-21.md",
     "ls pages/lines",
+  ]) refuses(command);
+});
+
+test("refuses a computed line file name (Ruling 29)", () => {
+  for (const command of [
+    "cd sites/apex/src/content/pages && echo hi > lines/$(date +%F).md",
+    'cd sites/apex/src/content/pages && echo hi > "lines/$d.md"',
+    "echo hi > lines/$(date +%F).md",
+    "echo hi > lines/`date +%F`.md",
+    'cp x "lines/${d}.md"',
+  ]) refuses(command);
+});
+
+test("refuses lines/ followed by anything when the command names pages or apex/src (Ruling 29)", () => {
+  for (const command of [
+    "cd sites/apex/src/content/pages && echo hi > lines/today.md",
+    "cd sites/apex/src && cat content/x lines/x",
+    "cd pages; ls lines/",
+    "cd sites/apex/src/content/pages && echo hi > 'lines/x.md'",
   ]) refuses(command);
 });
 
