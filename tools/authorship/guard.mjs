@@ -61,14 +61,15 @@ export function allowedChange(before, after) {
 /** True iff `rel`, a path relative to the repo root with / separators, is his. */
 export function guardedRelative(rel) {
   const lower = rel.split(sep).join("/").toLowerCase();
-  if (basename(lower).startsWith("_")) return false; // templates, never published
+  // Templates (_name) are never published; an untouched folder has none.
+  if (basename(lower).startsWith("_") && !untouchedRelative(rel)) return false;
   return GUARDED.some((folder) => lower.startsWith(folder.toLowerCase() + "/"));
 }
 
 /** True iff `rel` is his and in a folder where agents change nothing at all. */
 export function untouchedRelative(rel) {
   const lower = rel.split(sep).join("/").toLowerCase();
-  return guardedRelative(rel) && UNTOUCHED.some((folder) => lower.startsWith(folder.toLowerCase() + "/"));
+  return UNTOUCHED.some((folder) => lower.startsWith(folder.toLowerCase() + "/"));
 }
 
 /**

@@ -415,6 +415,14 @@ test("his daily lines are untouched; his other pages are not", () => {
   assert.ok(!untouchedPath(root, postIn(root)));
 });
 
+test("no file in his lines folder passes for a template", () => {
+  const root = siteRepo();
+  const underscored = "sites/apex/src/content/pages/lines/_note.md";
+  assert.ok(untouchedPath(root, underscored));
+  assert.ok(guardedPath(root, underscored));
+  assert.equal(hook({ tool_name: "Write", tool_input: { file_path: join(root, underscored), content: "x\n" } }).code, 2);
+});
+
 test("hook: a line takes no agent change, not even a tag", () => {
   const root = siteRepo();
   const tag = hook({ tool_name: "Write", tool_input: { file_path: lineIn(root), content: `his line\n\n<!-- quote:${UUID} -->\n` } });

@@ -17,6 +17,8 @@
 //     (`cd …/pages && echo x > lines/whatever.md`);
 //   - names lines/ followed by $ or a backquote anywhere, a file name the
 //     shell computes (`lines/$(date +%F).md`, "lines/$d.md").
+// Paths are read with and without quotes, so "lines"/ is lines/. The tests'
+// folder, tests/fixtures/lines/, isn't his.
 // `today` as an ordinary word (`grep today`, a commit message) passes. The
 // shell has endless ways to hide a command, and this catches the plain ones.
 // Known gaps: eval of a built string, aliases, `sudo -u someone today`, and a
@@ -40,17 +42,25 @@ const TODAY = String.raw`['"]?(?:[^\s;&|()<>\x60]*/)?today(?=\s|$|[;&|)\x60'"])`
 
 const RUNS_TODAY = new RegExp(`${START}\\s*${PREFIX}${TODAY}`, "m");
 /** The script, and the lines folder by any path that reaches it in one step
- *  (`content/pages/lines`, `pages/lines`, or a dated file under `lines/`). */
-const NAMES = /today\.sh|tools\/today\/|pages\/lines|(?:^|[\s\/'"=<>])lines\/\d{4}-\d{2}-\d{2}/;
+ *  (`content/pages/lines`, `pages/lines`, or a dated file under `lines/`).
+ *  The tests' own lines (`tests/fixtures/lines/`) aren't his. */
+const NAMES = /today\.sh|tools\/today\/|pages\/lines|(?:^|[\s\/'"=<>])(?<!tests\/fixtures\/)lines\/\d{4}-\d{2}-\d{2}/;
 /** `lines/` as the start of a path, and that path computed by the shell. */
-const LINES = /(?:^|[\s\/'"=<>(])lines\//;
-const COMPUTED_LINE = /lines\/[$\x60]/;
+const LINES = /(?:^|[\s\/'"=<>(])(?<!tests\/fixtures\/)lines\//;
+const COMPUTED_LINE = /(?<![\w-])(?<!tests\/fixtures\/)lines\/[$\x60]/;
 /** The folders the lines folder sits in, named anywhere in the command. */
 const NEAR_LINES = /\bpages\b|apex\/src/;
 
+/** Whether `command` names the script or a place his lines live. */
+function namesHis(command) {
+  return NAMES.test(command) || COMPUTED_LINE.test(command) || (LINES.test(command) && NEAR_LINES.test(command));
+}
+
 /** Whether an agent's Bash command must be refused. */
 function refused(command) {
-  return NAMES.test(command) || COMPUTED_LINE.test(command) || (LINES.test(command) && NEAR_LINES.test(command)) || RUNS_TODAY.test(command);
+  // To the shell, "lines"/x and lines/x are one path.
+  const unquoted = command.replace(/['"]/g, "");
+  return namesHis(command) || namesHis(unquoted) || RUNS_TODAY.test(command);
 }
 
 const refuse = (message) => {

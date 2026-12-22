@@ -129,6 +129,26 @@ test("refuses lines/ followed by anything when the command names pages or apex/s
   ]) refuses(command);
 });
 
+test("refuses the lines folder with its name quoted", () => {
+  for (const command of [
+    'cd sites/apex/src/content/pages && echo x > "lines"/note.md',
+    "cd sites/apex/src/content && echo x > pages/'lines'/note.md",
+    'echo x > "lines"/2026-12-22.md',
+    'echo x > "lines"/$d.md',
+    'sh tools/"today"/today."sh" x',
+  ]) refuses(command);
+});
+
+test("allows the tests' own lines, and other folders that end in lines", () => {
+  for (const command of [
+    "cat sites/apex/tests/fixtures/lines/2026-12-20.md",
+    "ls tests/fixtures/pages tests/fixtures/lines/",
+    'cp "tests/fixtures/lines/$d.md" /tmp/x',
+    "cat deadlines/$d.md",
+    "ls pipelines/`date +%F`",
+  ]) allows(command);
+});
+
 test("allows today as an ordinary word", () => {
   for (const command of [
     "echo today",
