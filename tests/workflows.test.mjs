@@ -47,11 +47,12 @@ for (const id of ["static", "browser", "lighthouse"]) {
   });
 }
 
-// The apex's front page shows the grid of days, and About the timeline. Its
-// browser tests and Lighthouse build with the blog's fixture days and the
-// apex's fixture timeline, so they change only with the code; the static job
-// builds it as it is deployed, from the real days and timeline.
-test("the apex's browser tests and Lighthouse run on the fixture days and timeline", () => {
+// The apex's front page shows his line, the grid of days and the timeline's
+// rows, and About the timeline. Its browser tests and Lighthouse build with
+// the blog's fixture days, the apex's fixture timeline and lines and a fixed
+// month, so they change only with the code; the static job builds it as it is
+// deployed, from the real days, timeline and lines.
+test("the apex's browser tests and Lighthouse run on the fixture days, timeline and lines", () => {
   for (const id of ["browser", "lighthouse"]) {
     assert.match(job(id), /- run: npm ci\n(\s+#.*\n)*\s+- run: npm run build:fixtures\n/, `${id}: no fixture build of the apex`);
     assert.ok(!/- run: npm run build\n/.test(job(id)), `${id}: builds the apex from the real days`);
@@ -60,7 +61,7 @@ test("the apex's browser tests and Lighthouse run on the fixture days and timeli
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
   assert.equal(
     scripts["build:fixtures"],
-    "APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days astro build",
+    "APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
   );
 });
 

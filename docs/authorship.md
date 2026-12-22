@@ -79,3 +79,4 @@ exactly a `quote:<uuid>`, `timeline:` or `embed:` tag. `begin-quote`, `end-quote
 and the one-line form carry text, so only he writes them. The rule lives in
 `tools/authorship/guard.mjs`; the Claude Code hook and the CI check both run it.
 Files whose names start with `_` (the templates) are skipped and never published.
+His daily line on home (`today`, and the Bash hook that keeps agents from running it) is in [home.md](home.md).

@@ -73,7 +73,9 @@
   outline-offset: 0;
 }
 
-.turn > .rail .label {
+/* Home's band words (home.css) take a label's type, in the muted color. */
+.turn > .rail .label,
+.band > .band-word {
   display: block;
   margin-bottom: var(--space-1);
   font-family: var(--font-mono);

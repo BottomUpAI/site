@@ -1,0 +1,23 @@
+{
+  "$expect": "items.0.postmortem: names a host that is not allowed",
+  "version": 1,
+  "feed": "incidents",
+  "at": "2026-12-21T14:05:00Z",
+  "source": "incident log",
+  "open": 1,
+  "closed": 1,
+  "items": [
+    {
+      "id": "2026-12-19-flux-stuck",
+      "opened": "2026-12-19T03:12:00Z",
+      "closed": "2026-12-19T15:40:00Z",
+      "by": "the Goldentooth Works",
+      "postmortem": "https://gist.example.com/flux-stuck"
+    },
+    {
+      "id": "2026-12-21-mirror-late",
+      "opened": "2026-12-21T08:30:00Z",
+      "by": "the Castellan"
+    }
+  ]
+}

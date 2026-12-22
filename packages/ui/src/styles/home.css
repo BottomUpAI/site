@@ -1,0 +1,259 @@
+/* Home, the dashboard (sites/apex/src/components/Home.astro):
+     h1.vh, #line,
+     .band[today] > #dots, #cards, #notebook,  .band[days] > the grid of days,
+     .band[timeline] > .rows > .months, .years  >  a.cell + .card,
+     #council-today,  .band[council] > #council-week, #council-month,
+     .band[systems] > #lights,  .band[incidents] > #incidents
+   (each .band is .band-word + .band-body). The live slots (#dots and on) are
+   filled by src/scripts/live.ts in apex. One scroll, time as distance: each
+   row under the grid is coarser and fainter than the one above, through
+   --fade as the grid's weeks fade (it dims marks, never text). A band's one
+   word sits where a turn's label does; nothing else is labeled. A mark's
+   card, shown while it is hovered or focused (a tap focuses it), says the
+   value, the time and the source. Marks are squares in the grid's look
+   (days.css). */
+@import "./days.css";
+
+/* His line, exactly as he typed it: his spaces show. */
+#line .said > p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* A band: its word above it on narrow screens, where a turn's label goes,
+   and in the turns' gutter on wide ones, level with the band's first row.
+   Quiet: muted, never louder than what it names. */
+.band {
+  --gutter: 5.5rem;
+  /* The shared label rule (authorship.css) colors the word by this. */
+  --voice-text: var(--color-muted);
+}
+
+.band > .band-word {
+  padding-left: var(--space-3);
+}
+
+.band > .band-body {
+  min-width: 0;
+}
+
+/* The word is level with the band's top: the space above a band is the
+   band's own, never its first row's (the grid's goes on its band). */
+.band > .band-body > :first-child {
+  margin-top: 0;
+}
+
+.band[data-band="days"] {
+  margin-top: var(--space-5);
+}
+
+/* A band with nothing to show (its slots all hidden) hides with its word. */
+.band:not(:has(> .band-body > :not([hidden]))) {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .band {
+    display: grid;
+    grid-template-columns: var(--gutter) minmax(0, 1fr);
+    margin-left: calc(-1 * var(--gutter));
+  }
+
+  /* The label's right edge, as a turn's: the rail's margin, its line and
+     the label's inset (authorship.css). */
+  /* span: above the shared label rule, which loads after this file. */
+  .band > span.band-word {
+    grid-column: 1;
+    margin: 0;
+    padding: 0.25rem calc(var(--space-3) + 3px + var(--space-2)) 0 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .band > .band-body {
+    grid-column: 2;
+  }
+}
+
+/* Each row under the grid, fainter than the one above. */
+.rows > .months {
+  --fade: 0.8;
+}
+
+.rows > .years {
+  --fade: 0.65;
+}
+
+#council-today {
+  --fade: 0.55;
+}
+
+#council-week {
+  --fade: 0.5;
+}
+
+#council-month {
+  --fade: 0.45;
+}
+
+#lights {
+  --fade: 0.4;
+}
+
+#incidents {
+  --fade: 0.35;
+}
+
+.rows {
+  margin: var(--space-5) 0;
+}
+
+.rows > div,
+#dots,
+#cards,
+#notebook,
+#council-week,
+#council-month,
+#lights,
+#incidents {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin-bottom: var(--space-2);
+}
+
+/* A mark: the grid's square. Any text that lands in one takes no room. */
+.cell,
+.dot,
+.light {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+  cursor: help;
+}
+
+a.cell {
+  cursor: pointer;
+}
+
+/* A count, shaded against its row's busiest cell. */
+.cell {
+  --shade: 0%;
+  background: color-mix(in srgb, var(--color-muted) var(--shade), var(--day-empty));
+  opacity: var(--fade, 1);
+}
+
+.cell[data-level="1"] {
+  --shade: 35%;
+}
+
+.cell[data-level="2"] {
+  --shade: 55%;
+}
+
+.cell[data-level="3"] {
+  --shade: 78%;
+}
+
+.cell[data-level="4"] {
+  --shade: 100%;
+}
+
+/* A day's item: open, or filled once done. */
+.dot {
+  background: var(--day-empty);
+  box-shadow: inset 0 0 0 1px var(--color-muted);
+}
+
+.dot[data-done] {
+  background: var(--color-muted);
+}
+
+/* A status light: round, colored by its state. */
+.light {
+  border-radius: 50%;
+  background: var(--color-state-unknown);
+}
+
+.light[data-state="ok"] {
+  background: var(--color-state-ok);
+}
+
+.light[data-state="warn"] {
+  background: var(--color-state-warn);
+}
+
+.light[data-state="bad"] {
+  background: var(--color-state-bad);
+}
+
+/* A light's trend: a line beside it, as faint as its row. */
+.spark {
+  width: 3rem;
+  height: 1.5rem;
+  color: var(--color-muted);
+  opacity: var(--fade, 1);
+}
+
+/* An old reading (live.ts sets data-stale): its mark is fainter, and so is
+   an old council turn's rail line. Text never fades. */
+:is(.cell, .dot, .light, .spark)[data-stale] {
+  opacity: calc(var(--fade, 1) * 0.5);
+}
+
+.turn[data-voice="agent"][data-stale] {
+  --voice: color-mix(in srgb, var(--color-voice-agent) 50%, transparent);
+}
+
+/* The notebook in progress: its title is data, shown as text. */
+.nb {
+  cursor: help;
+}
+
+/* A mark being read is at full strength, old or not. */
+:is(.cell, .dot, .light):is(:hover, :focus-visible),
+:is(.cell, .dot, .light)[data-stale]:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+:is(.cell, .dot, .light):hover {
+  outline: 1px solid var(--color-fg);
+}
+
+/* A mark's card: below its row, from the row's left edge. */
+:is(.cell, .dot, .light, .nb) + .card {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+:is(.cell, .dot, .light, .nb):is(:hover, :focus-visible) + .card {
+  display: block;
+}
+
+@media print {
+  .cell {
+    opacity: 1;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

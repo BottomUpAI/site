@@ -9,7 +9,7 @@
 //   autopublish  Nathan's own writing, published from his machine
 // Exit 0 passes, 1 refuses (each refused file is listed), 2 is a usage error.
 import { execFileSync } from "node:child_process";
-import { GUARDED, RULE, allowedChange, guardedRelative } from "./guard.mjs";
+import { GUARDED, RULE, allowedChange, guardedRelative, untouchedRelative } from "./guard.mjs";
 
 export const EXEMPT = ["autopublish"];
 
@@ -40,6 +40,10 @@ for (let i = 0; i + 1 < fields.length; i += 2) {
   if (!guardedRelative(path)) continue;
   if (status !== "M") {
     refused.push(`${path}: ${status === "A" ? "a new file" : status === "D" ? "deleted" : `changed (${status})`}`);
+    continue;
+  }
+  if (untouchedRelative(path)) {
+    refused.push(`${path}: his daily line, which no agent changes`);
     continue;
   }
   const before = git("show", `${mergeBase}:${path}`);

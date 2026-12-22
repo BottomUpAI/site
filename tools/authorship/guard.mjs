@@ -13,6 +13,7 @@
 //   <!-- embed: name -->
 // Everything else is his, including the inline quote forms (begin-quote,
 // end-quote and the one-liner): those carry text, so only he writes them.
+// His daily lines (UNTOUCHED) take no agent change at all, not even a tag.
 //
 // Pure functions here; the two adapters are hook.mjs (Claude Code) and
 // check-branch.mjs (CI).
@@ -22,6 +23,9 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 
 /** The folders that hold his writing, relative to the site repo's root. */
 export const GUARDED = ["sites/blog/src/content/posts", "sites/wiki/src/content/pages", "sites/apex/src/content/pages"];
+
+/** Guarded folders where agents change nothing, not even tags: his daily lines. */
+export const UNTOUCHED = ["sites/apex/src/content/pages/lines"];
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*";
@@ -61,6 +65,12 @@ export function guardedRelative(rel) {
   return GUARDED.some((folder) => lower.startsWith(folder.toLowerCase() + "/"));
 }
 
+/** True iff `rel` is his and in a folder where agents change nothing at all. */
+export function untouchedRelative(rel) {
+  const lower = rel.split(sep).join("/").toLowerCase();
+  return guardedRelative(rel) && UNTOUCHED.some((folder) => lower.startsWith(folder.toLowerCase() + "/"));
+}
+
 /**
  * The real path of `path`, even when it does not exist yet: the nearest
  * existing ancestor is resolved (symlinks, and on macOS the letter case the
@@ -87,11 +97,23 @@ export function realPath(path) {
  * of the repo at `repoRoot`, once both are resolved to real paths.
  */
 export function guardedPath(repoRoot, path) {
+  const rel = repoRelative(repoRoot, path);
+  return rel !== null && guardedRelative(rel);
+}
+
+/** True iff `path` is in a folder of the repo where agents change nothing. */
+export function untouchedPath(repoRoot, path) {
+  const rel = repoRelative(repoRoot, path);
+  return rel !== null && untouchedRelative(rel);
+}
+
+/** `path` relative to `repoRoot`, both as real paths, or null if outside it. */
+function repoRelative(repoRoot, path) {
   const root = realPath(repoRoot);
   const target = realPath(isAbsolute(path) ? path : join(repoRoot, path));
   const rel = relative(root, target);
-  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) return false;
-  return guardedRelative(rel);
+  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) return null;
+  return rel;
 }
 
 const SITE_ORIGIN = /[/:]BottomUpAI\/site(?:\.git)?\/?$/i;

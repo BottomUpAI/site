@@ -13,7 +13,7 @@ import { isAbsolute, resolve } from "node:path";
 
 // Loaded inside the try below, not by a static import: if guard.mjs is missing
 // or broken, a static import would make Node exit 1, which lets the tool run.
-let RULE, allowedChange, findSiteRoot, guardedPath, realPath;
+let RULE, allowedChange, findSiteRoot, guardedPath, realPath, untouchedPath;
 
 const refuse = (message) => {
   process.stderr.write(`${message}\n`);
@@ -39,7 +39,7 @@ function readOrNull(file) {
 }
 
 async function main() {
-  ({ RULE, allowedChange, findSiteRoot, guardedPath, realPath } = await import("./guard.mjs"));
+  ({ RULE, allowedChange, findSiteRoot, guardedPath, realPath, untouchedPath } = await import("./guard.mjs"));
   let input;
   try {
     input = JSON.parse(readFileSync(0, "utf8"));
@@ -54,6 +54,7 @@ async function main() {
 
   const root = findSiteRoot(file);
   if (root === null || !guardedPath(root, file)) process.exit(0);
+  if (untouchedPath(root, file)) refuse(`Refused: ${given} is his daily line; no agent changes it, not even by a tag.`);
 
   const real = realPath(file);
   const before = readOrNull(real);

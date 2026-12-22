@@ -1,0 +1,28 @@
+---
+// His line for the day, in his voice (✎ NATE): the newest lines/YYYY-MM-DD.md,
+// read as inline Markdown as his posts are (lineHtml in lib/lines.ts): bold,
+// italics, links, inline code and [[links]] render; headings, lists, quotes
+// and HTML show as typed, and .said p keeps his spaces (home.css). The turn is
+// always his: nothing in the line can make it another voice. `data-date` lets
+// the live script hide the line once his day is over.
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import { join } from "node:path";
+import { lineHtml, linesDir } from "../lib/lines.ts";
+
+interface Props {
+  line: { date: string; text: string } | undefined;
+}
+
+const { line } = Astro.props;
+const html = line === undefined ? undefined : await lineHtml(line.text, undefined, join(linesDir(), `${line.date}.md`));
+---
+
+{
+  line !== undefined && (
+    <div id="line" data-date={line.date}>
+      <Turn voice="me" by="Nate" card={`Nate · ${line.date}`} idPrefix="line">
+        <p set:html={html} />
+      </Turn>
+    </div>
+  )
+}
