@@ -72,11 +72,13 @@ text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`
 - `now` and `queue` are optional and carry their own times. A missing one
   leaves its slot hidden and the others drawn.
 - While the Mac sleeps, `now` keeps its last count and goes stale at its own
-  time. The hours and the current day (New York's) go stale with it, by
-  `now.at` and not the feed's `at`, and they are stale when there is no `now`.
+  time. The hours go stale with it, and so does every day from `now.at`'s New
+  York date on, since a day the Mac slept through the end of isn't complete.
+  They go by `now.at` and not the feed's `at`. With no `now`, the hours and the
+  current day are stale.
   An hour that began after `now.at` is unlit and its card says `not reported
-  yet`, whatever number the feed gives. So silence never reads as a zero. Older
-  days go stale by the feed's `at`.
+  yet`, whatever number the feed gives. So silence never reads as a zero.
+  Earlier days go stale by the feed's `at`.
 - Nathan's own sessions and their subagents are left out of `hours`, which
   would show when he works. They count in `now` and `days`.
 - Hours and days run newest first. Only the ones the feed lists are drawn, so a

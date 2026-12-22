@@ -380,13 +380,25 @@ describe("activity", () => {
     expect(cardOf(doc, $(doc, "#agents-hours > .cell")[0]!)).toBe("2 at once · council agents · Dec 20 10:00");
   });
 
-  test("the current day is New York's: at 00:30 there, the day just over is fixed", async () => {
+  test("days are New York's: once the Mac reports after midnight there, the day just over is fixed", async () => {
     const doc = await home();
     const snap = fixture("activity");
     snap.at = "2026-12-22T05:28:00Z";
+    snap.now.at = "2026-12-22T05:05:00Z"; // 00:05 on Dec 22 in New York, then silence
     snap.days.push({ date: "2026-12-22", runs: 0, peak: 0, roles: {} });
     renderActivity(doc, snap, new Date("2026-12-22T05:30:00Z"));
     expect(faded(doc, "agents-days")).toEqual([true, false]);
+  });
+
+  test("a Mac asleep since 22:00: at 08:00 yesterday and the current day are stale, the day before is not", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.at = "2026-12-21T12:58:00Z";
+    snap.now.at = "2026-12-21T03:00:00Z"; // 22:00 on Dec 20 in New York, though Dec 21 in UTC
+    snap.days = ["2026-12-19", "2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: {} }));
+    renderActivity(doc, snap, new Date("2026-12-21T13:00:00Z"));
+    expect(names($(doc, "#agents-days > .cell"))).toEqual(["Dec 21: 2 agents", "Dec 20: 2 agents", "Dec 19: 2 agents"]);
+    expect(faded(doc, "agents-days")).toEqual([true, true, false]);
   });
 
   test("an hour that began after the last report says so, unlit, and claims no number", async () => {

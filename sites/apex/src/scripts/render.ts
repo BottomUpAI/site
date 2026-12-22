@@ -301,9 +301,9 @@ const listed = (counts: [string, number][]) => (counts.length > 0 ? ` (${counts.
 /** Agents: a light for each one working now, by role; a cell for each hour and
  *  each day the snapshot lists, newest first, shaded by the most at once; then
  *  the queue's counts. `now` and `queue` have their own times. While the Mac
- *  sleeps, its last reading goes stale, and so do the hours and the current
- *  day, which rest on it; an hour that began since says it isn't reported. So
- *  silence never reads as a zero. */
+ *  sleeps, its last reading goes stale, and so do the hours and the days
+ *  from that reading's on, which rest on it; an hour that began since says it
+ *  isn't reported. So silence never reads as a zero. */
 export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   const s = shaped("activity", snap);
   if (!s) return;
@@ -351,13 +351,14 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   });
   row("agents-hours", hours.reverse());
 
-  const today = todayIn(HOME_ZONE, now);
+  // The first day the Mac may not have reported in full.
+  const unsettled = todayIn(HOME_ZONE, at === undefined ? now : new Date(at));
   const days = (s.days as unknown[]).flatMap((d) => {
     if (!isObj(d) || !isDate(d.date) || !isInt(d.runs) || !isInt(d.peak)) return [];
     const agents = `${d.runs} ${d.runs === 1 ? "agent" : "agents"}`;
     const when = monthDay(d.date);
     const partial = d.partial === true ? " · council jobs not all recorded" : "";
-    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${partial}`, faded: d.date === today ? silent : old }];
+    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${partial}`, faded: d.date >= unsettled ? silent : old }];
   });
   row("agents-days", days.reverse());
 
