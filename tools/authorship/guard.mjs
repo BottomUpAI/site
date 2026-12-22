@@ -75,7 +75,7 @@ const RESUME_PAGE = "sites/apex/src/content/pages/about.md";
  * front matter is a whole quoted field (so it isn't inside a longer value of
  * his), and a new field or the closing --- follows it (so it doesn't run on).
  */
-const RESUME = /^(---\n(?:[A-Za-z][\w-]*: "(?:[^"\\\n]|\\.)*"\n)*resume: )"https:\/\/resume\.bottomuplabs\.ai\/resume(?:-\d{4}(?:-\d{2}){0,2})?\.pdf"(?=\n(?:[A-Za-z][\w-]*:|---(?:\n|$)))/;
+const RESUME = /^(---\n(?:[A-Za-z][\w-]*: "(?:[^"\\\n]|\\.)*"\n)*resume: )"https:\/\/resume\.bottomuplabs\.ai\/resume(?:-\d{4}(?:-(?:0[1-9]|1[0-2]))?)?\.pdf"(?=\n(?:[A-Za-z][\w-]*:|---(?:\n|$)))/;
 
 /**
  * `text` with the resume link blanked, if `rel` is About. NUL stands in for it:

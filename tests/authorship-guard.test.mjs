@@ -423,7 +423,15 @@ His words.
 `;
 
 test("About's resume link may change", () => {
-  assert.ok(allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace("2025", "2026-12"), ABOUT));
+  for (const name of ["resume-2026", "resume-2026-01", "resume-2026-12", "resume"]) {
+    assert.ok(allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace("resume-2025", name), ABOUT), name);
+  }
+});
+
+test("the resume link's date is a year, or a year and a real month", () => {
+  for (const name of ["resume-2026-12-22", "resume-2026-00", "resume-2026-13", "resume-2026-99", "resume-9999-99-99"]) {
+    assert.ok(!allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace("resume-2025", name), ABOUT), name);
+  }
 });
 
 test("his front matter text and prose stay his, beside the resume link", () => {
