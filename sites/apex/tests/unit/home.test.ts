@@ -20,7 +20,7 @@ const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 
-const SLOTS = ["dots", "cards", "notebook", "council-today", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "lights", "incidents"];
+const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
 /** The bands' words, in page order (his calls, Dec 21). */
 const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
 
@@ -176,7 +176,6 @@ test("the page order: hidden name, line, top slots, grid, rows, the rest of the 
     "day-grid",
     "band timeline",
     "rows",
-    "#council-today",
     "band council",
     "#agents-now",
     "#agents-hours",
@@ -184,6 +183,7 @@ test("the page order: hidden name, line, top slots, grid, rows, the rest of the 
     "#queue",
     "#council-week",
     "#council-month",
+    "#council-today",
     "band systems",
     "#lights",
     "band incidents",

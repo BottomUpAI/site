@@ -2,8 +2,8 @@
      h1.vh, #line,
      .band[today] > #dots, #cards, #notebook,  .band[days] > the grid of days,
      .band[timeline] > .rows > .months, .years  >  a.cell + .card,
-     #council-today,  .band[council] > #agents-now, #agents-hours,
-       #agents-days, #queue, #council-week, #council-month,
+     .band[council] > #agents-now, #agents-hours, #agents-days, #queue,
+       #council-week, #council-month,  #council-today,
      .band[systems] > #lights,  .band[incidents] > #incidents
    (each .band is .band-word + .band-body). The live slots (#dots and on) are
    filled by src/scripts/live.ts in apex. One scroll, time as distance: each
@@ -107,6 +107,11 @@
 
 #incidents {
   --fade: 0.35;
+}
+
+/* The turns follow the band's cells by the space between two turns. */
+#council-today {
+  padding-top: var(--space-2);
 }
 
 .rows {

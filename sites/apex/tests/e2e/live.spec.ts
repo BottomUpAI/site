@@ -8,7 +8,7 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
-const SLOTS = ["dots", "cards", "notebook", "council-today", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "lights", "incidents"];
+const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
 const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];

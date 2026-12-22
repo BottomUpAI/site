@@ -1,7 +1,8 @@
 ---
 // Home is the dashboard, one scroll with time as distance: his line, the
 // day's slots, the grid of days, the timeline's coarser rows, then the
-// council's and the systems' slots. Each band but his line and the council's
+// council's slots (the agents and the queue, its days, then its turns) and the
+// systems'. Each band but his line and the council's
 // turns has one quiet word beside it (Band.astro); nothing else is labeled.
 // The name is a heading for screen readers only. Everything the build knows is
 // drawn here; the live slots stay empty and hidden until the live script
@@ -45,8 +46,8 @@ const { name, line, days, index, entries, month } = Astro.props;
     </Band>
   )
 }
-<LiveSlots ids={["council-today"]} />
 <Band word="council" live><LiveSlots ids={["agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month"]} /></Band>
+<LiveSlots ids={["council-today"]} />
 <Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
 <Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
 <LiveSlots ids={[]} templates />
