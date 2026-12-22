@@ -1,5 +1,6 @@
 // The small pieces of the live contract that home's script needs: the feed
-// names, the offices, the light ids, and his day and staleness. check.ts
+// names, the offices, the light ids, the hosts a link may point at, and his
+// day and staleness. check.ts
 // re-exports them; the browser imports this file, so the validator and its
 // JSON stay out of home's bundle.
 
@@ -21,6 +22,16 @@ export type Office = (typeof OFFICES)[number];
 
 export const LIGHT_IDS = ["cluster-nodes", "cluster-alerts", "cluster-flux", "site", "site-deploy", "forge-mirror", "downdelving-prs"] as const;
 export type LightId = (typeof LIGHT_IDS)[number];
+
+/** The hosts a snapshot's link may point at: rules.json's allowedHosts, copied
+ *  here so the page needn't bundle rules.json (a test keeps the two equal). */
+export const ALLOWED_HOSTS = ["bottomuplabs.ai", "*.bottomuplabs.ai", "bitterbridge.net", "*.bitterbridge.net"] as const;
+
+/** Whether `host` is one of ALLOWED_HOSTS, a "*." entry covering subdomains. */
+export function isAllowedHost(host: string): boolean {
+  const h = host.toLowerCase();
+  return ALLOWED_HOSTS.some((a) => (a.startsWith("*.") ? h.endsWith(a.slice(1)) : h === a));
+}
 
 /** Snapshots older than this are drawn faded. */
 export const STALE_MINUTES = 20;

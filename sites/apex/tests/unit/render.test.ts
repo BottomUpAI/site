@@ -10,7 +10,7 @@ import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Home from "../../src/components/Home.astro";
 import { latestLine } from "../../src/lib/lines";
-import { hideStaleLine, load, renderCouncil, renderIncidents, renderSystems, renderToday } from "../../src/scripts/render";
+import { hideStaleLine, https, load, renderCouncil, renderIncidents, renderSystems, renderToday } from "../../src/scripts/render";
 
 const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
@@ -95,6 +95,22 @@ describe("today", () => {
     const before = await home();
     hideStaleLine(before, new Date("2026-12-22T04:30:00Z"));
     expect(before.getElementById("line")!.hidden).toBe(false);
+  });
+
+  test("the line's day ends at New York midnight on both sides of a DST change", async () => {
+    for (const [date, last, first] of [
+      ["2026-03-08", "2026-03-09T03:59:00Z", "2026-03-09T04:00:00Z"], // clocks went forward that night
+      ["2026-11-01", "2026-11-02T04:59:00Z", "2026-11-02T05:00:00Z"], // clocks went back that night
+    ] as const) {
+      const shown = await home();
+      shown.getElementById("line")!.setAttribute("data-date", date);
+      hideStaleLine(shown, new Date(last));
+      expect(shown.getElementById("line")!.hidden, `${date} at ${last}`).toBe(false);
+      const gone = await home();
+      gone.getElementById("line")!.setAttribute("data-date", date);
+      hideStaleLine(gone, new Date(first));
+      expect(gone.getElementById("line")!.hidden, `${date} at ${first}`).toBe(true);
+    }
   });
 });
 
@@ -256,6 +272,32 @@ describe("incidents", () => {
     snap.items[0].postmortem = "javascript:alert(1)";
     renderIncidents(doc, snap, NOW);
     expect($(doc, "#incidents a")).toHaveLength(0);
+  });
+
+  test("a postmortem links only to the contract's allowed hosts", () => {
+    expect(https("https://bottomuplabs.ai/x")).toBe("https://bottomuplabs.ai/x");
+    expect(https("https://blog.bottomuplabs.ai/p")).toBe("https://blog.bottomuplabs.ai/p");
+    expect(https("https://shipped.bitterbridge.net/y")).toBe("https://shipped.bitterbridge.net/y");
+    for (const url of ["https://example.com/x", "https://notbottomuplabs.ai/x", "https://bottomuplabs.ai.example.com/x", "https://user@bottomuplabs.ai/x", "http://bottomuplabs.ai/x"]) {
+      expect(https(url), url).toBeUndefined();
+    }
+  });
+
+  test("a foreign postmortem host is not a link", async () => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.items[0].postmortem = "https://example.com/pm";
+    renderIncidents(doc, snap, NOW);
+    expect($(doc, "#incidents a")).toHaveLength(0);
+    expect($(doc, "#incidents > .cell")).toHaveLength(2);
+  });
+
+  test("a count past the safe integers is not drawn", async () => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.open = 2 ** 60;
+    renderIncidents(doc, snap, NOW);
+    expect(doc.getElementById("incidents")!.hidden).toBe(true);
   });
 });
 

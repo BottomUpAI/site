@@ -2,7 +2,7 @@
 // (LiveSlots.astro). Pure DOM work on the document it is given, so happy-dom
 // can test it.
 //
-// The gate on lefford validates every snapshot before it is published, so the
+// The house's publisher validates every snapshot before it is published, so the
 // page doesn't carry the validator (Ruling 21). It checks only the shape it
 // draws: the file's version, feed and time, and each item's fields before the
 // item is drawn. A file that fails is treated as missing (its slots stay
@@ -12,7 +12,7 @@
 // Nothing drawn here is a caption: each figure is a mark, and its value, time
 // and source are in the mark's card, shown on hover or focus. Times are New
 // York times (Ruling 9), whatever the reader's time zone.
-import { type Feed, HOME_ZONE, isStale, LIGHT_IDS, type LightId, OFFICES, todayIn } from "@bottomuplabs/ui/live/core";
+import { type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, todayIn } from "@bottomuplabs/ui/live/core";
 
 /** Every field the page reads, from any feed; none is trusted until checked. */
 type Loose = Partial<
@@ -25,7 +25,7 @@ type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" |
 
 const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === "string";
-const isInt = (v: unknown): v is number => Number.isInteger(v);
+const isInt = (v: unknown): v is number => Number.isSafeInteger(v);
 const isTime = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v));
 const isOffice = (v: unknown): v is string => (OFFICES as readonly unknown[]).includes(v);
 
@@ -133,7 +133,8 @@ function fill(doc: Document, id: string, nodes: Node[]): void {
 
 // --- His line -------------------------------------------------------------
 
-/** Hides his line once its day is over in New York. */
+/** Hides his line if its New York day is over, judged at load: a page left
+ *  open past midnight keeps showing it until it is loaded again. */
 export function hideStaleLine(doc: Document, now: Date): void {
   const line = doc.getElementById("line");
   if (line && line.getAttribute("data-date") !== todayIn(HOME_ZONE, now)) line.hidden = true;
@@ -336,12 +337,12 @@ export function renderSystems(doc: Document, snap: unknown, now: Date): void {
 
 // --- incidents ------------------------------------------------------------
 
-/** A postmortem link: https only. */
-function https(v: unknown): string | undefined {
+/** A postmortem link: https, to one of the contract's allowed hosts, only. */
+export function https(v: unknown): string | undefined {
   if (!isStr(v)) return undefined;
   try {
     const url = new URL(v);
-    return url.protocol === "https:" ? url.href : undefined;
+    return url.protocol === "https:" && isAllowedHost(url.hostname) && url.username === "" && url.password === "" ? url.href : undefined;
   } catch {
     return undefined;
   }

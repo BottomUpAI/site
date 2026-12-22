@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { ALLOWED_HOSTS, isAllowedHost } from "../../src/live/core.ts";
 import { FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
@@ -34,7 +35,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(37);
+    expect(files.length).toBe(38);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -69,6 +70,15 @@ describe("the never-list", () => {
       expect(checkSnapshot("incidents", value), url).toEqual([]);
       expect(checkSnapshot("council", withSummary(`Wrote it up at ${url}`)), url).toEqual([]);
     }
+  });
+
+  test("the page's copy of the allowed hosts (core.ts) equals rules.json's", () => {
+    const rules = read(fileURLToPath(new URL("../../src/live/rules.json", import.meta.url)));
+    expect([...ALLOWED_HOSTS]).toEqual(rules["allowedHosts"]);
+    expect(isAllowedHost("bottomuplabs.ai")).toBe(true);
+    expect(isAllowedHost("Shipped.BitterBridge.net")).toBe(true);
+    expect(isAllowedHost("notbottomuplabs.ai")).toBe(false);
+    expect(isAllowedHost("bottomuplabs.ai.example.com")).toBe(false);
   });
 
   test("a host that only ends like an allowed one is refused", () => {
@@ -174,6 +184,19 @@ describe("the schema", () => {
     for (const feed of FEEDS) walk(SCHEMA[feed] as Record<string, unknown>, feed);
   });
 
+  test("every integer but version has minimum 0 (P17)", () => {
+    const bare: string[] = [];
+    const walk = (node: unknown, path: string): void => {
+      if (Array.isArray(node)) return node.forEach((n, i) => walk(n, `${path}[${i}]`));
+      if (typeof node !== "object" || node === null) return;
+      const n = node as Record<string, unknown>;
+      if (n["type"] === "integer" && n["enum"] === undefined && n["minimum"] !== 0) bare.push(path);
+      for (const [k, v] of Object.entries(n)) walk(v, `${path}.${k}`);
+    };
+    walk(SCHEMA, "schema");
+    expect(bare).toEqual([]);
+  });
+
   test("a date-time must be a real UTC instant ending in Z", () => {
     for (const at of ["2026-12-21T14:05:00+00:00", "2026-12-21T24:00:00Z", "2026-12-21 14:05:00Z"]) {
       const value = { ...good("today"), at };
@@ -248,6 +271,18 @@ describe("time", () => {
     expect(HOME_ZONE).toBe("America/New_York");
     expect(todayIn(HOME_ZONE, new Date("2026-12-21T04:30:00Z"))).toBe("2026-12-20");
     expect(todayIn("UTC", new Date("2026-12-21T04:30:00Z"))).toBe("2026-12-21");
+  });
+
+  test("todayIn New York across both DST changes: midnight is 05:00Z in winter, 04:00Z in summer", () => {
+    // Clocks go forward on Mar 8, 2026 and back on Nov 1, 2026.
+    expect(todayIn(HOME_ZONE, new Date("2026-03-08T04:59:00Z"))).toBe("2026-03-07");
+    expect(todayIn(HOME_ZONE, new Date("2026-03-08T05:00:00Z"))).toBe("2026-03-08");
+    expect(todayIn(HOME_ZONE, new Date("2026-03-09T03:59:00Z"))).toBe("2026-03-08");
+    expect(todayIn(HOME_ZONE, new Date("2026-03-09T04:00:00Z"))).toBe("2026-03-09");
+    expect(todayIn(HOME_ZONE, new Date("2026-11-01T03:59:00Z"))).toBe("2026-10-31");
+    expect(todayIn(HOME_ZONE, new Date("2026-11-01T04:00:00Z"))).toBe("2026-11-01");
+    expect(todayIn(HOME_ZONE, new Date("2026-11-02T04:59:00Z"))).toBe("2026-11-01");
+    expect(todayIn(HOME_ZONE, new Date("2026-11-02T05:00:00Z"))).toBe("2026-11-02");
   });
 });
 

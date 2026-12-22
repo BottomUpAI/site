@@ -31,8 +31,8 @@ templates and sets text with `textContent`, never as markup.
 ## The snapshot contract
 
 The snapshots are four files at `/live/v1/<feed>.json`, same origin:
-`today`, `council`, `systems` and `incidents`. Plan 2's writer on lefford
-publishes them after its gate validates each one. The deploy never deletes
+`today`, `council`, `systems` and `incidents`. Plan 2's writer, the house's
+publisher, publishes them after its gate validates each one. The deploy never deletes
 anything under `live/`.
 
 - `packages/ui/src/live/schema.json` gives each feed's shape. The schema is
@@ -41,8 +41,8 @@ anything under `live/`.
   forbidden keys, allowed hosts and the allowed characters.
 - `packages/ui/src/live/PARITY.md` lists the rules both validators share that
   the JSON files don't spell out.
-- `packages/ui/src/live/check.ts` is the TypeScript validator, and the gate on
-  lefford is the Python one. Both must agree on every fixture in
+- `packages/ui/src/live/check.ts` is the TypeScript validator, and the gate in
+  the house's publisher is the Python one. Both must agree on every fixture in
   `packages/ui/tests/live/fixtures/{good,bad}`.
 - `node packages/ui/src/live/cli.ts check <feed> <file>...` checks files by
   hand.
@@ -71,7 +71,7 @@ today            # print the day's line, if there is one
 In Claude Code he types it as `! today "…"`, which runs in his own shell.
 
 - The command is `tools/today/today.sh`, installed on the Mac with
-  `ln -sf ~/Projects/BottomUpLabs/site/tools/today/today.sh ~/.local/bin/today`.
+  `ln -sf <site checkout>/tools/today/today.sh ~/.local/bin/today`.
 - It writes `sites/apex/src/content/pages/lines/YYYY-MM-DD.md` in the checkout
   the script lives in. The file holds the line byte for byte plus a newline,
   and is named for New York's date.
@@ -83,9 +83,12 @@ In Claude Code he types it as `! today "…"`, which runs in his own shell.
   real calendar date.
 
 Home shows the newest day file's line exactly as typed, minus the final
-newline (`sites/apex/src/lib/lines.ts`). The `lines/` folder is inside the
-authorship guard's apex pages folder, so the Edit/Write hook refuses agent
-edits there.
+newline (`sites/apex/src/lib/lines.ts`). Only files named for a real date
+count. The build draws the line and the page's script hides it once its New
+York day is over, judged when the page loads; without JavaScript an old line
+stays until the next build. The `lines/` folder is inside the
+authorship guard's apex pages folder, and the guard takes no agent change
+there at all, not even a tag, so the Edit/Write hook and CI refuse it.
 
 ## The guard
 
@@ -100,10 +103,16 @@ any command that:
 - names the lines folder: `content/pages/lines`, `pages/lines`, or a dated
   file under `lines/` (so `cd …/pages && echo x > lines/2026-12-22.md` is
   caught).
+- names `lines/` followed by anything while it also names `pages` or
+  `apex/src` (`cd …/pages && echo x > lines/whatever.md`).
+- names `lines/` followed by `$` or a backquote anywhere, a file name the shell
+  computes (`lines/$(date +%F).md`, `"lines/$d.md"`).
 
 `today` as an ordinary word, in a grep or a commit message, passes. The shell
-has other ways to hide a command: `eval` of a built string, aliases, and a
-relative path after several `cd` hops are not caught. CI's authorship check
+has other ways to hide a command: `eval` of a built string, aliases,
+`sudo -u x today`, a relative path after several `cd` hops, and a file in
+`lines/` whose name isn't a date, written from a command that names neither
+`pages` nor `apex/src`, are not caught. CI's authorship check
 refuses any branch but `autopublish` that touches the folder, but a line
 written in his live checkout would go out through autopublish, so the guard is
 the main protection there.
@@ -122,7 +131,7 @@ A new system light is a contract change, made in two repos.
    `maxItems`.
 2. Here: give it a card name in `WHAT` in `sites/apex/src/scripts/render.ts`.
 3. Here: add a good fixture that uses it.
-4. In plan 2's writer on lefford: add a collector that produces the reading.
+4. In plan 2's writer: add a collector that produces the reading.
    The id publishes nothing until a collector exists.
 
 A light must not need anything on the never-list. A new kind of public data

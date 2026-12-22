@@ -50,3 +50,4 @@
     - Any other code point refuses the string, with `holds a character outside the allowed set`. That covers combining marks inside a word (`wi\u0301fe`, `10.0\u0301.0.1`), homoglyphs (`wif\u0435`, `nas.l\u0430n`), ideographic stops (`nas\u3002lan`), accents and emoji.
     - The check reads the raw string and comes before the rest of the never-list, which still runs as a backstop (P5, P14).
     - Keys need no such check: an unknown key fails the schema.
+17. **No negative numbers.** Every integer in `schema.json` except the top-level `version` (fixed by its `enum`) carries `"minimum": 0`: counts, card readings, light values and `of`, spark samples and the office tallies are never negative. A test in `check.test.ts` walks the schema and fails on an integer without it, and `bad/negative-count.json` holds one fixture.
