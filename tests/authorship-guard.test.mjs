@@ -403,6 +403,70 @@ test("an agent cannot create his timeline words", () => {
   assert.equal(allowedChange(null, "text"), false);
 });
 
+// --- Data fields in front matter -----------------------------------------------
+
+const ABOUT = "sites/apex/src/content/pages/about.md";
+const RESUME_URL = `"https://resume.bottomuplabs.ai/old.pdf"`;
+const ABOUT_TEXT = `---
+description: "His own description."
+resume: ${RESUME_URL}
+---
+
+His words.
+`;
+
+test("About's resume link may change", () => {
+  assert.ok(allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace("old.pdf", "new.pdf"), ABOUT));
+});
+
+test("his front matter text and prose stay his, beside the resume link", () => {
+  for (const words of ["His own description.", "His words."]) {
+    assert.ok(!allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace(words, "An agent's.").replace("old.pdf", "new.pdf"), ABOUT), words);
+  }
+});
+
+test("the resume link takes only its own shape, and can't be added, dropped or doubled", () => {
+  for (const value of [
+    `"agent words"`,
+    `"https://example.com/old.pdf"`,
+    `"https://resume.bottomuplabs.ai/a)**agent**.pdf"`,
+    `>\n  agent words`,
+    `${RESUME_URL}\n  agent words`,
+    `${RESUME_URL} # agent words`,
+    "\0",
+  ]) {
+    assert.ok(!allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace(RESUME_URL, value), ABOUT), value);
+  }
+  const line = `resume: ${RESUME_URL}\n`;
+  assert.ok(!allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace(line, ""), ABOUT), "dropped");
+  assert.ok(!allowedChange(ABOUT_TEXT, ABOUT_TEXT.replace(line, line + line), ABOUT), "twice");
+});
+
+test("only About's front matter has the resume link", () => {
+  const changed = ABOUT_TEXT.replace("old.pdf", "new.pdf");
+  assert.ok(!allowedChange(ABOUT_TEXT, changed), "no path");
+  assert.ok(!allowedChange(ABOUT_TEXT, changed, "sites/apex/src/content/pages/home.md"), "another file");
+  const body = `${ABOUT_TEXT}resume: ${RESUME_URL}\n`;
+  assert.ok(!allowedChange(body, `${ABOUT_TEXT}resume: ${RESUME_URL.replace("old", "new")}\n`, ABOUT), "in the body");
+});
+
+test("a resume line inside a longer value of his is not the resume link", () => {
+  const quoted = `---\ndescription: 'He wrote\nresume: ${RESUME_URL}\nand more'\n---\n`;
+  assert.ok(!allowedChange(quoted, quoted.replace("old.pdf", "new.pdf"), ABOUT));
+});
+
+test("the hook and check-branch let a data field change through", () => {
+  const { root, run, branch } = branchRepo();
+  writeFileSync(join(root, ABOUT), ABOUT_TEXT);
+  run("commit", "-q", "-am", "about");
+  const edit = (old_string, new_string) => hook({ tool_name: "Edit", tool_input: { file_path: join(root, ABOUT), old_string, new_string } }).code;
+  assert.equal(edit("old.pdf", "new.pdf"), 0);
+  assert.equal(edit("His own", "An agent's"), 2);
+  branch("agent/resume", () => writeFileSync(join(root, ABOUT), ABOUT_TEXT.replace("old.pdf", "new.pdf")));
+  const result = check(root, ["main", "agent/resume"]);
+  assert.equal(result.code, 0, result.out);
+});
+
 // --- His daily lines: no agent change at all ----------------------------------
 
 const lineIn = (root) => join(root, "sites/apex/src/content/pages/lines/2026-12-21.md");

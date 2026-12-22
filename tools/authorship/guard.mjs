@@ -3,11 +3,12 @@
 // checkout, installed or not.
 //
 // The authorship guard. Agents may change Nathan's posts and pages only by
-// adding or removing tags, so no agent text can ever appear in his voice.
+// adding or removing tags, or by changing About's resume link, so no agent text
+// can ever appear in his voice.
 //
 // A change is allowed when the file existed before and the two versions read
-// the same once the tags below, each on a line of its own, and the blank lines
-// around them are taken out:
+// the same once that link is blanked and the tags below, each on a line of its
+// own, and the blank lines around them are taken out:
 //   <!-- quote:<uuid> -->       (a reference to agent text in content/store)
 //   <!-- timeline: name -->     (an embedded timeline)
 //   <!-- embed: name -->
@@ -52,10 +53,38 @@ export function stripTags(text) {
   return kept.join("\n");
 }
 
-/** True iff the file existed and the change only adds or removes tags. */
-export function allowedChange(before, after) {
+/**
+ * The one front matter field that is data the site reads and holds none of his
+ * words: About's resume link. Only the file name under the résumé site varies,
+ * so the value can't hold prose (the site prints it in about.md and about.txt).
+ */
+const RESUME_PAGE = "sites/apex/src/content/pages/about.md";
+
+/**
+ * The resume line, where it can safely be told apart: every line above it in the
+ * front matter is a whole quoted field (so it isn't inside a longer value of
+ * his), and a new field or the closing --- follows it (so it doesn't run on).
+ */
+const RESUME = /^(---\n(?:[A-Za-z][\w-]*: "(?:[^"\\\n]|\\.)*"\n)*resume: )"https:\/\/resume\.bottomuplabs\.ai\/[\w.-]+\.pdf"(?=\n(?:[A-Za-z][\w-]*:|---(?:\n|$)))/;
+
+/**
+ * `text` with the resume link blanked, if `rel` is About. NUL stands in for it:
+ * no file of his holds one, so the blank can't be typed into the page.
+ */
+function maskData(text, rel) {
+  const normal = text.replace(/\r\n?/g, "\n");
+  return rel.split(sep).join("/").toLowerCase() === RESUME_PAGE ? normal.replace(RESUME, "$1\0") : normal;
+}
+
+/**
+ * True iff the file existed and the change to it only adds or removes tags, or
+ * changes About's resume link. `rel` is the file's path from the repo root;
+ * without it nothing counts as data.
+ */
+export function allowedChange(before, after, rel = "") {
   if (typeof before !== "string" || typeof after !== "string") return false;
-  return stripTags(before) === stripTags(after);
+  if (before.includes("\0") || after.includes("\0")) return false;
+  return stripTags(maskData(before, rel)) === stripTags(maskData(after, rel));
 }
 
 /** True iff `rel`, a path relative to the repo root with / separators, is his. */
@@ -108,7 +137,7 @@ export function untouchedPath(repoRoot, path) {
 }
 
 /** `path` relative to `repoRoot`, both as real paths, or null if outside it. */
-function repoRelative(repoRoot, path) {
+export function repoRelative(repoRoot, path) {
   const root = realPath(repoRoot);
   const target = realPath(isAbsolute(path) ? path : join(repoRoot, path));
   const rel = relative(root, target);
@@ -150,5 +179,6 @@ export function findSiteRoot(path) {
 /** The rule, as the adapters state it when they refuse a change. */
 export const RULE =
   "Nathan's posts and pages may be changed by agents only by adding or removing " +
-  "<!-- quote:<uuid> -->, <!-- timeline: name --> or <!-- embed: name --> tags, each on a line of its own. " +
+  "<!-- quote:<uuid> -->, <!-- timeline: name --> or <!-- embed: name --> tags, each on a line of its own, " +
+  "or by pointing About's resume link at another PDF on resume.bottomuplabs.ai. " +
   "Put agent text in content/store and reference it with a quote tag; leave his words, and new files, to him.";
