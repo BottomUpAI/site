@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { ALLOWED_HOSTS, isAllowedHost } from "../../src/live/core.ts";
+import { ALLOWED_HOSTS, CHECKS, isAllowedHost } from "../../src/live/core.ts";
 import { FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
@@ -35,7 +35,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(38);
+    expect(files.length).toBe(41);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -247,6 +247,48 @@ describe("echoes nothing", () => {
     expect(lines).toContain("today.1.(key #3): unknown key");
     expect(lines).toContain("today.2.(key #3): unknown key");
     for (const secret of ["Nate", "Private", "example-house", "wife"]) expect(lines).not.toContain(secret);
+  });
+});
+
+describe("a turn's check (P18)", () => {
+  const withCheck = (check: unknown) => {
+    const value = structuredClone(good("council")) as { today: Record<string, unknown>[] };
+    value.today[1]!["check"] = check;
+    return value;
+  };
+
+  test("accepts exactly the three values", () => {
+    for (const check of ["passed", "sent back, then passed", "held"]) expect(checkSnapshot("council", withCheck(check)), check).toEqual([]);
+  });
+
+  test("refuses any other value, null and a different case", () => {
+    for (const check of ["approved", "Passed", "HELD", "sent back", "sent back,then passed", "", null, true, 1, ["held"]]) {
+      expect(checkSnapshot("council", withCheck(check)).length, JSON.stringify(check)).toBeGreaterThan(0);
+    }
+  });
+
+  test("an item with no check still passes, and an unknown key beside it is refused", () => {
+    const old = structuredClone(good("council")) as { today: Record<string, unknown>[] };
+    for (const turn of old.today) delete turn["check"];
+    expect(checkSnapshot("council", old)).toEqual([]);
+    const value = withCheck("held") as { today: Record<string, unknown>[] };
+    value.today[1]!["checked"] = "held";
+    expect(checkSnapshot("council", value)).toEqual(["today.1.(key #4): unknown key"]);
+  });
+
+  test("the schema's only check values are the three, in this order", () => {
+    const schema = JSON.parse(readFileSync(join(import.meta.dirname, "../../src/live/schema.json"), "utf8"));
+    expect(schema.council.properties.today.items.properties.check).toEqual({ type: "string", enum: ["passed", "sent back, then passed", "held"] });
+    expect(schema.council.properties.today.items.required).not.toContain("check");
+  });
+
+  test("core.ts's CHECKS equals the schema's enum, in order (the page's copy)", () => {
+    const schema = JSON.parse(readFileSync(join(import.meta.dirname, "../../src/live/schema.json"), "utf8"));
+    expect([...CHECKS]).toEqual(schema.council.properties.today.items.properties.check.enum);
+  });
+
+  test("the problem line does not repeat the refused value", () => {
+    expect(checkSnapshot("council", withCheck("approved-by-someone")).join("\n")).not.toContain("approved-by-someone");
   });
 });
 

@@ -4,7 +4,7 @@
 // and the clock is fixed, so New York's day is the one that counts.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { FIXTURE_NOW, serveLive } from "./live-fixtures";
+import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
@@ -192,3 +192,84 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(results.violations).toEqual([]);
   });
 }
+
+// A council turn's check mark: three shapes, a card on focus that stays in
+// the column, and shapes that survive forced colors.
+const CHECK_VALUES = ["passed", "sent back, then passed", "held"];
+const LONG = "Fixed the HTTP client and then wrote quite a long sentence so that each mark lands near the right edge of a phone screen";
+
+/** Serves the good fixtures with every turn's summary made long. */
+async function serveLongTurns(page: Page): Promise<void> {
+  await serveLive(page, NOW);
+  const council = snapshots(NOW).council as { today: { summary: string }[] };
+  for (const turn of council.today) turn.summary = LONG;
+  await page.route("**/live/v1/council.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(council) }));
+}
+
+test("check marks: one per value, named by it, at least 24px, none without a check", async ({ page }) => {
+  await serveLive(page, NOW);
+  await open(page);
+  const marks = page.locator("#council-today .check-mark");
+  await expect(marks).toHaveCount(3);
+  expect(await marks.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))).toEqual(CHECK_VALUES);
+  for (let i = 0; i < 3; i++) {
+    const box = (await marks.nth(i).boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(24);
+    expect(box.height).toBeGreaterThanOrEqual(24);
+  }
+  await marks.nth(2).focus();
+  expect(await marks.nth(2).evaluate((el) => getComputedStyle(el, "::after").content)).toBe('"held"');
+  // Turns 1 and 2 of the fixture have no check, and no mark.
+  await expect(page.locator("#council-today > .turn").nth(1).locator(".check-mark")).toHaveCount(0);
+});
+
+test.describe("a phone", () => {
+  test.use({ viewport: { width: 390, height: 800 } });
+
+  test("focusing each mark on long turns never widens the page", async ({ page }) => {
+    await serveLongTurns(page);
+    await open(page);
+    const marks = page.locator("#council-today .check-mark");
+    await expect(marks).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await marks.nth(i).focus();
+      expect(await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])).toEqual([390, 390]);
+      const card = await marks.nth(i).evaluate((el) => {
+        const said = el.closest(".said")!.getBoundingClientRect();
+        const style = getComputedStyle(el, "::after");
+        return { display: style.display, width: parseFloat(style.width), said: said.width };
+      });
+      expect(card.display).toBe("block");
+      expect(card.width).toBeLessThanOrEqual(card.said);
+    }
+  });
+});
+
+test.describe("forced colors", () => {
+  test.use({ forcedColors: "active" });
+
+  test("each shape still paints, in the system's text color", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    const marks = page.locator("#council-today .check-mark");
+    await expect(marks).toHaveCount(3);
+    const painted = await marks.evaluateAll((els) =>
+      els.map((el) => {
+        const s = getComputedStyle(el, "::before");
+        const text = getComputedStyle(el).color;
+        return { color: text, image: s.backgroundImage !== "none", fill: s.backgroundColor !== "rgba(0, 0, 0, 0)" };
+      }),
+    );
+    const canvasText = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "CanvasText";
+      document.body.append(probe);
+      return getComputedStyle(probe).color;
+    });
+    // passed fills a disc, the other two draw with a gradient; all in CanvasText.
+    expect(painted.map((p) => p.color)).toEqual([canvasText, canvasText, canvasText]);
+    expect(painted[0]!.fill).toBe(true);
+    expect(painted[1]!.image).toBe(true);
+    expect(painted[2]!.image).toBe(true);
+  });
+});

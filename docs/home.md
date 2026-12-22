@@ -55,6 +55,25 @@ anything under `live/`.
 The page doesn't carry the validator. It checks only the shape it draws, and
 it treats a failed fetch, a 404, a timeout or a malformed file as missing.
 
+## A turn's check
+
+An item of `council.today` may carry `check`, one of `passed`, `sent back, then
+passed` or `held`. It is optional: an item without it has no `check` key, and a
+feed from before the field existed still validates. It is never `null` and never
+another value (rule 18 in `PARITY.md`).
+
+A turn with a `check` shows a small mark after its text, a focusable
+`<span class="check-mark" role="img" tabindex="0">` whose accessible name is
+the value. On hover or focus the value shows as a card, and a tap shows it too. The shape tells
+the values apart without color: a filled disc is `passed`, a half disc is `sent
+back, then passed`, and two bars are `held`. All three use the turn's text
+color, so `held` doesn't read as an error. The mark adds no caption or legend.
+A turn without `check` has no mark. The mark is not printed. `Turn.astro` takes
+a `check` prop and makes the same mark, and `render.ts` makes it for the live
+slot. Both draw a mark only for a value in `CHECKS` (`packages/ui/src/live/core.ts`,
+which a test compares with the schema's enum); any other value draws no mark. In
+forced-colors mode the mark keeps `CanvasText`, so its shape stays visible.
+
 ## Staleness
 
 A reading older than `STALE_MINUTES` (20, in `packages/ui/src/live/core.ts`)

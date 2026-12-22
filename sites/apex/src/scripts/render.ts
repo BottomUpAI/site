@@ -12,7 +12,7 @@
 // Nothing drawn here is a caption: each figure is a mark, and its value, time
 // and source are in the mark's card, shown on hover or focus. Times are New
 // York times (Ruling 9), whatever the reader's time zone.
-import { type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, todayIn } from "@bottomuplabs/ui/live/core";
+import { CHECKS, type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, todayIn } from "@bottomuplabs/ui/live/core";
 
 /** Every field the page reads, from any feed; none is trusted until checked. */
 type Loose = Partial<
@@ -21,12 +21,13 @@ type Loose = Partial<
     unknown
   >
 >;
-type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem", unknown>>;
+type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "check" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem", unknown>>;
 
 const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === "string";
 const isInt = (v: unknown): v is number => Number.isSafeInteger(v);
 const isTime = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v));
+const isCheck = (v: unknown): v is string => isStr(v) && (CHECKS as readonly string[]).includes(v);
 const isOffice = (v: unknown): v is string => (OFFICES as readonly unknown[]).includes(v);
 
 const NEEDS: Record<Feed, (s: Loose) => boolean> = {
@@ -233,6 +234,17 @@ export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
     const p = doc.createElement("p");
     p.textContent = item.summary;
     said.replaceChildren(p);
+    // The check mark, as Turn.astro makes it: a focusable image named by its
+    // value. A value that isn't one of the three draws nothing.
+    if (isCheck(item.check)) {
+      const mark = doc.createElement("span");
+      mark.className = "check-mark";
+      mark.setAttribute("role", "img");
+      mark.setAttribute("tabindex", "0");
+      mark.setAttribute("data-check", item.check);
+      mark.setAttribute("aria-label", item.check);
+      said.append(mark);
+    }
     stale([turn], old);
     turns.push(turn);
     before = item.by;
