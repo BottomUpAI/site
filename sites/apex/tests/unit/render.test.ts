@@ -462,7 +462,7 @@ describe("activity", () => {
     expect(cells.map((c) => cardOf(doc, c))).toEqual([
       "58 agents, 9 at once (session 6, building 30) · Dec 21",
       "0 agents, 0 at once · Dec 20",
-      "1 agent, 1 at once (session 1) · Dec 18 · council jobs not all recorded",
+      "1 agent, 1 at once (session 1) · Dec 18 · not fully counted",
     ]);
   });
 
@@ -500,7 +500,7 @@ describe("activity", () => {
     snap.queue.offices = { [evil]: { open: 1, held: 1, finished: 1 } };
     renderActivity(doc, snap, NOW);
     expect(names($(doc, "#agents-now > .light"))).toEqual(["loop: 1 working"]);
-    expect(cardOf(doc, $(doc, "#agents-days > .cell")[0]!)).toBe("58 agents, 9 at once (loop 2) · Dec 21 · council jobs not all recorded");
+    expect(cardOf(doc, $(doc, "#agents-days > .cell")[0]!)).toBe("58 agents, 9 at once (loop 2) · Dec 21 · not fully counted");
     expect(cardOf(doc, $(doc, "#queue > .cell")[0]!)).toBe("open: 186");
     expect(doc.body.innerHTML).not.toContain("onerror");
 

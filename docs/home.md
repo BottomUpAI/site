@@ -83,7 +83,9 @@ text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`
   would show when he works. They count in `now` and `days`.
 - Hours and days run newest first. Only the ones the feed lists are drawn, so a
   missing one isn't shown as zero, and the writer lists the quiet ones as 0.
-- `partial` marks a day from before council jobs were recorded; its card says so.
+- `partial` marks a day whose counts are incomplete: it is from before council
+  jobs were recorded, or the Mac wasn't reporting. Its card ends `not fully
+  counted`.
 - The days are many rows, so a day's card shows at the foot of the window, as
   the grid of days' label does.
 
