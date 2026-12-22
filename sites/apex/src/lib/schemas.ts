@@ -23,12 +23,9 @@ export const homeSchema = z.object({
   links: z.array(linkSchema),
 });
 
-export const aboutSchema = z.object({
+export const aboutSchema = z.strictObject({
   description: z.string().min(1),
   resume: httpsUrl,
-  /** No longer read: the record is content/timeline/entries.json. The old
-   *  block stays in about.md until he deletes it; the build warns meanwhile. */
-  timeline: z.array(z.unknown()).optional(),
 });
 
 export type Link = z.infer<typeof linkSchema>;
