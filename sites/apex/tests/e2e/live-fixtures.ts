@@ -9,6 +9,10 @@ import { FEEDS, HOME_ZONE, todayIn } from "@bottomuplabs/ui/live/core";
 const GOOD = new URL("../../../../packages/ui/tests/live/fixtures/good/", import.meta.url);
 /** The day the fixtures were written for. */
 const FIXTURE_DAY = "2026-12-21";
+/** 09:10 on that day in New York, five minutes after the fixtures' snapshots
+ *  and on the day of the fixture line: every slot is fresh and ✎ shows. Tests
+ *  that draw home fix the page's clock here, so their pictures never move. */
+export const FIXTURE_NOW = new Date("2026-12-21T14:10:00Z");
 const DAY = 86_400_000;
 
 function shift(value: unknown, days: number): unknown {

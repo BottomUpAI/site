@@ -122,6 +122,8 @@ test("the page order: hidden name, line, top slots, grid, rows, the rest of the 
 
 test("timeline rows: 12 month cells and one cell per earlier year, each a link to /timeline/ with an accessible name", async () => {
   const doc = await render();
+  const section = doc.querySelector("section.rows")!;
+  expect(section.getAttribute("aria-label")).toBe("Timeline, by month and year");
   const months = [...doc.querySelectorAll(".rows .months > a.cell")];
   const years = [...doc.querySelectorAll(".rows .years > a.cell")];
   expect(months).toHaveLength(12);

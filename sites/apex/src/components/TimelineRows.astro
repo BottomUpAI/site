@@ -1,11 +1,12 @@
 ---
 // The timeline at home's coarser scales, under the grid of days: a row of the
 // last twelve months, then a row of the whole years before those, back to the
-// first entry's year. The rows never overlap. Newest first, as the grid's weeks are; each row fainter
-// than the one above (home.css). A cell is a square shaded by how many
-// entries start in it, and a link to /timeline/. Nothing is labeled: a cell's
-// name and its card (under the pointer or the focus) say the count, the time
-// and the source.
+// first entry's year. The rows never overlap. Newest first, as the grid's
+// weeks are; each row fainter than the one above (home.css). A cell is a
+// square shaded by how many entries start in it, and a link to /timeline/.
+// Nothing is labeled: a cell's name and its card (under the pointer or the
+// focus) say the count, the time and the source. The rows' section is named
+// for screen readers only.
 import type { Shown } from "@bottomuplabs/ui/timeline/load";
 import { monthCounts, yearCounts } from "@bottomuplabs/ui/timeline/scale";
 
@@ -52,7 +53,7 @@ const rows = [
 
 {
   entries.length > 0 && (
-    <div class="rows">
+    <section class="rows" aria-label="Timeline, by month and year">
       {rows.map(({ name, cells }) => (
         <div class={name}>
           {cells.map(({ when, n }, i) => (
@@ -63,6 +64,6 @@ const rows = [
           ))}
         </div>
       ))}
-    </div>
+    </section>
   )
 }

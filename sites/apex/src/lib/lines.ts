@@ -6,8 +6,16 @@ import { join, resolve } from "node:path";
 // writes, edits or runs it. Home shows the newest file's line exactly as typed.
 
 /** A day file's name. Anything else in the folder (`_template.md`, notes,
- *  backups) is not a line. */
+ *  backups, a name like 2026-13-45.md that is no real date) is not a line. */
 const DAY_FILE = /^(\d{4}-\d{2}-\d{2})\.md$/;
+
+/** Whether `name` is a day file named for a real calendar date. */
+function isDayFile(name: string): boolean {
+  const date = DAY_FILE.exec(name)?.[1];
+  if (date === undefined) return false;
+  const t = Date.parse(`${date}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === date;
+}
 
 /** Where the lines are: src/content/pages/lines, unless LINES_DIR names
  *  another folder (the tests' fixtures: tests/fixtures/lines). */
@@ -22,7 +30,7 @@ export function linesDir(): string {
 export function latestLine(dir: string = linesDir()): { date: string; text: string } | undefined {
   if (!existsSync(dir)) return undefined;
   const newest = readdirSync(dir)
-    .filter((name) => DAY_FILE.test(name))
+    .filter(isDayFile)
     .sort()
     .at(-1);
   if (newest === undefined) return undefined;

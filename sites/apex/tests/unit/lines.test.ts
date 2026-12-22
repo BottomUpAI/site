@@ -38,6 +38,16 @@ test("latestLine ignores _template.md and non-date names", () => {
   expect(latestLine(dir)).toEqual({ date: "2026-12-01", text: "the one" });
 });
 
+test("latestLine ignores names that are no real date", () => {
+  const dir = folder({
+    "2026-12-01.md": "the one\n",
+    "2026-13-45.md": "no month 13\n",
+    "2026-02-30.md": "no Feb 30\n",
+    "9999-99-99.md": "not a date\n",
+  });
+  expect(latestLine(dir)).toEqual({ date: "2026-12-01", text: "the one" });
+});
+
 test("a two-line file fails naming the file", () => {
   expect(() => latestLine(folder({ "2026-12-02.md": "one\ntwo\n" }))).toThrow(/2026-12-02\.md/);
   expect(() => latestLine(folder({ "2026-12-02.md": "one\n\n" }))).toThrow(/2026-12-02\.md/);

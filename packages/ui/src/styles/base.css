@@ -126,6 +126,11 @@ pre code {
   }
 }
 
+/* Hidden means gone, even where a rule sets display (home's live slots). */
+[hidden] {
+  display: none !important;
+}
+
 /* Read by screen readers, not shown. */
 .vh {
   position: absolute;

@@ -4,10 +4,10 @@
 // and the clock is fixed, so New York's day is the one that counts.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { serveLive } from "./live-fixtures";
+import { FIXTURE_NOW, serveLive } from "./live-fixtures";
 
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
-const NOW = new Date("2026-12-21T14:10:00Z");
+const NOW = FIXTURE_NOW;
 const SLOTS = ["dots", "cards", "notebook", "council-today", "council-week", "council-month", "lights", "incidents"];
 
 test.use({ timezoneId: "Asia/Tokyo" });
@@ -88,6 +88,12 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
         await expect(page.locator(`#${id}`)).toBeHidden();
         await expect(page.locator(`#${id} > *`)).toHaveCount(0);
       }
+      // An empty slot takes no room: not even its margin.
+      const room = await page.evaluate((ids) => ids.map((id) => {
+        const el = document.getElementById(id)!;
+        return [id, getComputedStyle(el).display, el.getBoundingClientRect().height];
+      }), SLOTS);
+      expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
       await expect(page.locator("#line")).toBeVisible();
       await expect(page.locator(".day-grid")).toBeVisible();
       expect(errors).toEqual([]);
@@ -115,6 +121,21 @@ test("hover and focus show a reading's card", async ({ page }) => {
   await expect(lightCard).toHaveText("Goldentooth nodes ready: 7 of 8 · Prometheus · 09:05");
 });
 
+test("a stale mark is at full strength while it is hovered or focused", async ({ page }) => {
+  await serveLive(page, NOW);
+  await page.clock.setFixedTime(new Date(NOW.getTime() + 2 * 3_600_000));
+  await page.goto("/");
+  const opacity = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).opacity);
+  const light = "#lights > .light[data-stale] >> nth=0";
+  const cell = "#cards > .cell[data-stale] >> nth=0";
+  expect(Number(await opacity(light))).toBeLessThan(1);
+  await page.locator(light).hover();
+  expect(await opacity(light)).toBe("1");
+  expect(Number(await opacity(cell))).toBeLessThan(1);
+  await page.locator(cell).focus();
+  expect(await opacity(cell)).toBe("1");
+});
+
 test("no visible text appears outside cards and his line, before and after the script runs", async ({ browser, page }) => {
   const before = await browser.newContext({ javaScriptEnabled: false, timezoneId: "Asia/Tokyo" });
   const still = await before.newPage();
@@ -131,13 +152,17 @@ test("no visible text appears outside cards and his line, before and after the s
   expect(await strayText(page)).toEqual([]);
 });
 
-// a11y.spec.ts runs at the real time, when most fixture readings are stale;
-// this checks the fresh drawing too.
+// a11y.spec.ts checks the fresh drawing; this checks it two hours later,
+// the same day in New York, when every reading is stale.
+const LATER = new Date(NOW.getTime() + 2 * 3_600_000);
+
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`${colorScheme} scheme: no axe violations with every slot fresh`, async ({ page }) => {
+  test(`${colorScheme} scheme: no axe violations with every slot stale`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await serveLive(page, NOW);
-    await open(page);
+    await page.clock.setFixedTime(LATER);
+    await page.goto("/");
+    await expect(page.locator("#lights > .light[data-stale]").first()).toBeVisible();
     await expect(page.locator("#incidents")).toBeVisible();
     await expect(page.locator("#council-today")).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();

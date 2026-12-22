@@ -155,7 +155,9 @@ a.cell {
   cursor: help;
 }
 
-:is(.cell, .dot, .light):is(:hover, :focus-visible) {
+/* A mark being read is at full strength, old or not. */
+:is(.cell, .dot, .light):is(:hover, :focus-visible),
+:is(.cell, .dot, .light)[data-stale]:is(:hover, :focus-visible) {
   opacity: 1;
 }
 
