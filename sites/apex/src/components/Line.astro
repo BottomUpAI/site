@@ -6,14 +6,15 @@
 // always his: nothing in the line can make it another voice. `data-date` lets
 // the live script hide the line once his day is over.
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
-import { lineHtml } from "../lib/lines.ts";
+import { join } from "node:path";
+import { lineHtml, linesDir } from "../lib/lines.ts";
 
 interface Props {
   line: { date: string; text: string } | undefined;
 }
 
 const { line } = Astro.props;
-const html = line === undefined ? undefined : await lineHtml(line.text);
+const html = line === undefined ? undefined : await lineHtml(line.text, undefined, join(linesDir(), `${line.date}.md`));
 ---
 
 {

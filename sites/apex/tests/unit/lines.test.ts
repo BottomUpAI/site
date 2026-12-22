@@ -100,6 +100,8 @@ test("[[links]] resolve to the wiki and the blog; a link to nothing fails", asyn
     'read <a href="https://wiki.bottomuplabs.ai/mathematics/">Mathematics</a> and <a href="https://blog.bottomuplabs.ai/2026/12/01/first-post/">my post</a>',
   );
   await expect(html("[[No such page]]")).rejects.toThrow(/No such page/);
+  // The error names the day's file.
+  await expect(lineHtml("[[No such page]]", content(), "/site/lines/2026-12-21.md")).rejects.toThrow(/lines\/2026-12-21\.md[\s\S]*No such page/);
 });
 
 test("raw HTML shows as typed, and a stray < doesn't break the page", async () => {
@@ -120,6 +122,13 @@ test("his spaces are kept around the line", async () => {
   expect(await html("  *a*  b\t")).toBe("  <em>a</em>  b\t");
 });
 
+test("a bare email address stays text: no mailto he didn't write", async () => {
+  expect(await html("write to someone@example.com today")).toBe("write to someone@example.com today");
+  // One he writes as a link stays; a web address still links.
+  expect(await html("<someone@example.com>")).toBe('<a href="mailto:someone@example.com">someone@example.com</a>');
+  expect(await html("see https://example.com/")).toBe('see <a href="https://example.com/">https://example.com/</a>');
+});
+
 test("a link to anything but the web, mail or this site shows as its words", async () => {
   expect(await html("[x](javascript:alert(1))")).toBe("x");
   expect(await html("[x](/timeline/)")).toBe('<a href="/timeline/">x</a>');
@@ -130,6 +139,8 @@ test("an authorship tag in his line fails: nothing brings another voice into it"
   await expect(html("mine <!-- quote:0b0e3a8e-6f0e-4d0a-9c1b-2f6d8c1e5a77 -->")).rejects.toThrow(/authorship tag/);
   await expect(html('<!-- quote by="Claude": hi -->')).rejects.toThrow(/authorship tag/);
   await expect(html("<!-- begin-quote -->")).rejects.toThrow(/authorship tag/);
-  // An ordinary comment is only text.
-  expect(await html("x <!-- note --> y")).not.toContain("<!--");
+});
+
+test("an ordinary comment shows as text (smart punctuation makes its -- dashes)", async () => {
+  expect(await html("x <!-- note --> y")).toBe("x &#x3C;!— note —> y");
 });

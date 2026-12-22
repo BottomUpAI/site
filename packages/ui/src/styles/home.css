@@ -25,11 +25,12 @@
    Quiet: muted, never louder than what it names. */
 .band {
   --gutter: 5.5rem;
+  /* The shared label rule (authorship.css) colors the word by this. */
+  --voice-text: var(--color-muted);
 }
 
 .band > .band-word {
   padding-left: var(--space-3);
-  color: var(--color-muted);
 }
 
 .band > .band-body {
@@ -60,7 +61,8 @@
 
   /* The label's right edge, as a turn's: the rail's margin, its line and
      the label's inset (authorship.css). */
-  .band > .band-word {
+  /* span: above the shared label rule, which loads after this file. */
+  .band > span.band-word {
     grid-column: 1;
     margin: 0;
     padding: 0.25rem calc(var(--space-3) + 3px + var(--space-2)) 0 0;

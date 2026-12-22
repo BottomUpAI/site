@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { parseTag } from "@bottomuplabs/ui/authorship/tags";
 import { rehypeWriteMarkers } from "@bottomuplabs/ui/rehype-write-markers";
@@ -52,8 +53,9 @@ export function latestLine(dir: string = linesDir()): { date: string; text: stri
 /** Block constructs, which a one-line entry has no use for: off, so a line
  *  starting `# ` or `- ` or `> ` shows as typed. HTML (flow and inline) is off
  *  too, so `<b>` and a stray `<` are text, and an image is only a link to it.
- *  Inline Markdown stays: emphasis, links, autolinks, inline code, escapes. */
-const BLOCKS = [
+ *  Inline Markdown
+ *  stays: emphasis, links, autolinks, inline code, escapes. */
+const OFF = [
   "blockQuote",
   "codeFenced",
   "codeIndented",
@@ -69,9 +71,32 @@ const BLOCKS = [
   "thematicBreak",
 ];
 
-/** A remark plugin turning the block constructs above off in the parser. */
+/** A remark plugin turning the constructs above off in the parser. */
 function inlineOnly(this: { data(key: "micromarkExtensions"): unknown[] | undefined; data(key: "micromarkExtensions", value: unknown[]): void }) {
-  this.data("micromarkExtensions", [...(this.data("micromarkExtensions") ?? []), { disable: { null: BLOCKS } }]);
+  this.data("micromarkExtensions", [...(this.data("micromarkExtensions") ?? []), { disable: { null: OFF } }]);
+}
+
+/** A remark plugin: GFM makes a bare email address a mailto link (after the
+ *  parser, so turning a construct off can't stop it); such a link, whose
+ *  source starts with neither `[` nor `<`, goes back to its words. One he
+ *  writes, `<a@b.c>` or `[a](mailto:…)`, stays. */
+function noBareMailto() {
+  type Node = { type: string; url?: string; position?: { start: { offset?: number } }; children?: Node[] };
+  return (tree: Node, file: { value: unknown }) => {
+    const source = String(file.value);
+    const written = (link: Node) => {
+      const at = link.position?.start.offset;
+      return at !== undefined && (source[at] === "[" || source[at] === "<");
+    };
+    const walk = (node: Node): void => {
+      if (!node.children) return;
+      node.children = node.children.flatMap((child) => {
+        walk(child);
+        return child.type === "link" && child.url?.startsWith("mailto:") && !written(child) ? (child.children ?? []) : [child];
+      });
+    };
+    walk(tree);
+  };
 }
 
 const SAFE_LINK = /^(?:https?:|mailto:|[^:]*$)/i;
@@ -99,7 +124,7 @@ function phrasing() {
  *  with blocks and HTML shown as typed. The spaces around it are kept as they
  *  are (home.css shows them). An authorship tag in the line fails the build:
  *  the line is his alone, so nothing in it may bring in another voice. */
-export async function lineHtml(text: string, dirs: { wiki: string; blog: string } = contentDirs()): Promise<string> {
+export async function lineHtml(text: string, dirs: { wiki: string; blog: string } = contentDirs(), file?: string): Promise<string> {
   for (const [comment] of text.matchAll(/<!--[\s\S]*?-->/g)) {
     let tag: unknown;
     try {
@@ -107,14 +132,16 @@ export async function lineHtml(text: string, dirs: { wiki: string; blog: string 
     } catch {
       tag = comment;
     }
-    if (tag !== null) throw new Error(`his line holds an authorship tag (${comment}); the line is his words only`);
+    if (tag !== null) throw new Error(`${file ?? "his line"}: his line holds an authorship tag (${comment}); the line is his words only`);
   }
   const [, before = "", middle = "", after = ""] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text) ?? [];
   if (middle === "") return text;
   const markdown = await createMarkdownProcessor({
     syntaxHighlight: false,
-    remarkPlugins: [inlineOnly, remarkWikiLinks({ site: "apex", ...dirs, lenient: process.argv.includes("dev") })],
+    remarkPlugins: [inlineOnly, noBareMailto, remarkWikiLinks({ site: "apex", ...dirs, lenient: process.argv.includes("dev") })],
     rehypePlugins: [rehypeWriteMarkers, phrasing],
   });
-  return `${before}${(await markdown.render(middle)).code}${after}`;
+  // The file's path names it in an error (a [[link]] to nothing).
+  const rendered = await markdown.render(middle, file === undefined ? {} : { fileURL: pathToFileURL(file) });
+  return `${before}${rendered.code}${after}`;
 }

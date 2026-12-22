@@ -83,6 +83,15 @@ test("each band has its one word, in page order, hidden from screen readers", as
     expect(word.getAttribute("aria-hidden")).toBe("true");
     expect(word.nextElementSibling?.className).toBe("band-body");
   }
+  // The live bands are groups named by their word; the grid and the rows
+  // are named regions already, so their bands are plain.
+  for (const band of bands) {
+    const live = ["today", "council", "systems", "incidents"].includes(band.getAttribute("data-band")!);
+    expect(band.getAttribute("role"), band.getAttribute("data-band")!).toBe(live ? "group" : null);
+    expect(band.getAttribute("aria-label"), band.getAttribute("data-band")!).toBe(live ? band.getAttribute("data-band") : null);
+  }
+  expect(doc.querySelector('[data-band="days"] .day-grid')!.getAttribute("aria-label")).toMatch(/^Days, /);
+  expect(doc.querySelector('[data-band="timeline"] .rows')!.getAttribute("aria-label")).toBe("Timeline, by month and year");
   // His line and the council's turns have their own labels, and no word.
   expect(doc.querySelector("#line")!.closest(".band")).toBeNull();
   expect(doc.querySelector("#council-today")!.closest(".band")).toBeNull();

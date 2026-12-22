@@ -68,6 +68,17 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#incidents > .light, #incidents > .cell")).toHaveCount(3);
   await expect(page.locator("#line")).toBeVisible();
   expect(await shownWords(page)).toEqual(WORDS);
+  // Quiet: each word is in the muted color, never the text's.
+  const colors = await page.locator(".band > .band-word").evaluateAll((words) => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-muted)";
+    document.body.append(probe);
+    const muted = getComputedStyle(probe).color;
+    probe.remove();
+    return { muted, body: getComputedStyle(document.body).color, words: words.map((w) => getComputedStyle(w).color) };
+  });
+  expect(colors.muted).not.toBe(colors.body);
+  expect(colors.words).toEqual(WORDS.map(() => colors.muted));
   expect(errors).toEqual([]);
 });
 

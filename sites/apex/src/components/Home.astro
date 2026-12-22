@@ -30,7 +30,7 @@ const { name, line, days, index, entries, month } = Astro.props;
 
 <h1 id="name" class="vh">{name}</h1>
 <Line line={line} />
-<Band word="today"><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
+<Band word="today" live><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
 {
   index !== undefined && (
     <Band word="days">
@@ -46,7 +46,7 @@ const { name, line, days, index, entries, month } = Astro.props;
   )
 }
 <LiveSlots ids={["council-today"]} />
-<Band word="council"><LiveSlots ids={["council-week", "council-month"]} /></Band>
-<Band word="systems"><LiveSlots ids={["lights"]} /></Band>
-<Band word="incidents"><LiveSlots ids={["incidents"]} /></Band>
+<Band word="council" live><LiveSlots ids={["council-week", "council-month"]} /></Band>
+<Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
+<Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
 <LiveSlots ids={[]} templates />
