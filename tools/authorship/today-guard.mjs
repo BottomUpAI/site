@@ -47,7 +47,8 @@ const RUNS_TODAY = new RegExp(`${START}\\s*${PREFIX}${TODAY}`, "m");
 const NAMES = /today\.sh|tools\/today\/|pages\/lines|(?:^|[\s\/'"=<>])(?<!tests\/fixtures\/)lines\/\d{4}-\d{2}-\d{2}/;
 /** `lines/` as the start of a path, and that path computed by the shell. */
 const LINES = /(?:^|[\s\/'"=<>(])(?<!tests\/fixtures\/)lines\//;
-const COMPUTED_LINE = /(?<![\w-])(?<!tests\/fixtures\/)lines\/[$\x60]/;
+// Not the tail of a longer name (deadlines/), unless that is an option (-olines/).
+const COMPUTED_LINE = /(?:(?<![\w-])|(?<=(?:^|\s)-[A-Za-z]+))(?<!tests\/fixtures\/)lines\/[$\x60]/;
 /** The folders the lines folder sits in, named anywhere in the command. */
 const NEAR_LINES = /\bpages\b|apex\/src/;
 

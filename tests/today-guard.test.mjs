@@ -117,6 +117,7 @@ test("refuses a computed line file name (Ruling 29)", () => {
     "echo hi > lines/$(date +%F).md",
     "echo hi > lines/`date +%F`.md",
     'cp x "lines/${d}.md"',
+    "sort x -olines/$d.md",
   ]) refuses(command);
 });
 
