@@ -4,7 +4,7 @@
 // markup the script clones, so every node it makes is this site's markup with
 // text set through textContent. The turn template is Turn.astro's markup with
 // its slots empty. Each slot is one row of marks with one Tab stop and arrow
-// keys inside it (data-row, data-flat; scripts/roving.ts); the templates' marks
+// keys inside it (data-row; scripts/roving.ts); the templates' marks
 // start at tabindex -1 and the script gives each row its stop.
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 
@@ -16,7 +16,7 @@ interface Props {
 const { ids, templates = false } = Astro.props;
 ---
 
-{ids.map((id) => <div id={id} aria-live="off" data-row data-flat hidden />)}
+{ids.map((id) => <div id={id} aria-live="off" data-row hidden />)}
 {
   templates && (
     <>

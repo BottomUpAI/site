@@ -13,7 +13,7 @@
 // and source are in the mark's card, shown on hover or focus. Times are New
 // York times (Ruling 9), whatever the reader's time zone.
 import { CHECKS, type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
-import { settleRoving } from "./roving.ts";
+import { keepPosition } from "./roving.ts";
 
 /** Every field the page reads, from any feed; none is trusted until checked. */
 type Loose = Partial<
@@ -129,13 +129,16 @@ const stale = (els: Element[], yes: boolean) => yes && els.forEach((el) => el.se
 
 /** Fills a slot with its nodes and shows it, or leaves it empty and hidden.
  *  The slot is one row of marks (data-row, in LiveSlots.astro): once it shows,
- *  it is settled, so it has exactly one Tab stop however often it is redrawn. */
+ *  it is settled, so it has exactly one Tab stop however often it is redrawn,
+ *  and the stop (and focus) stays at the same position in the row. */
 function fill(doc: Document, id: string, nodes: Node[]): void {
   const slot = doc.getElementById(id);
   if (!slot) return;
-  slot.replaceChildren(...nodes);
-  slot.hidden = nodes.length === 0;
-  settleRoving(slot);
+  // A redraw keeps the reader's place in the row (roving.ts).
+  keepPosition(slot, () => {
+    slot.replaceChildren(...nodes);
+    slot.hidden = nodes.length === 0;
+  });
 }
 
 // --- His line -------------------------------------------------------------

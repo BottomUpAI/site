@@ -39,23 +39,29 @@ templates and sets text with `textContent`, never as markup.
 
 ### One Tab stop per slot
 
-Every slot is one row of marks (`data-row data-flat` in `LiveSlots.astro`) with
+Every slot is one row of marks (`data-row` in `LiveSlots.astro`) with
 one Tab stop, so a keyboard reader crosses the live bands in about a dozen Tab
 presses and not one per mark. `scripts/roving.ts` does it, and the council page
 shares it; its header defines what a row and a mark are. In a filled slot the
-first mark has `tabindex="0"` and the others `-1`; Left, Right, Up, Down, Home
-and End move along the row (no wrap), and Tab leaves the row and comes back to
+first mark has `tabindex="0"` and the others `-1`; Left, Right, Home and End
+move along the row (no wrap; Left and Right swap in a right-to-left row), while Up
+and Down are left to the page, which scrolls (the council page's `data-flat`
+rows, and `roving.ts`, can also take them), and Tab leaves the row and comes back to
 the mark last focused. A mark is anything matching `MARK` (`.cell`, `.dot`,
 `.light`, `.nb`, `.rail`, `.check-mark`, and `.m` on the council page), including
 an incident's postmortem link, which is still a link and is reached by arrow.
 Marks that are `[hidden]` or that CSS hides are skipped. `render.ts` settles a
 slot each time it fills it, so a feed that arrives late, or a redraw that
-replaces the nodes, still leaves exactly one stop (a redraw loses the position
-inside the row, and focus if it was on a replaced mark); `watchRoving` settles
+replaces the nodes, still leaves exactly one stop, at the same position in the
+row as before (clamped to the last mark), with focus put back there if it was
+in the row (`keepPosition`); `watchRoving` settles
 every row again when the window is resized. `#council-today` is one row of every
 turn's rail and check mark in document order: one stop for the slot, and an
 arrow steps rail, check mark, next rail. Names, cards, hover and tap are
-unchanged, and the grid of days and its skip link are not in a row.
+unchanged, and the grid of days and its skip link are not in a row. A screen
+reader's browse mode may take the arrow keys for itself and never pass them to
+the page; the marks stay reachable there by its own commands. The rows have no
+`toolbar` or `grid` role, since that would add words the page does not have.
 
 ## The snapshot contract
 

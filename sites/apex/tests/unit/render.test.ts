@@ -649,12 +649,12 @@ describe("tab stops: each filled slot is one row", () => {
   };
   const stops = (doc: Document, id: string) => $(doc, `#${id} [tabindex="0"], #${id}[tabindex="0"]`);
 
-  test("every slot is a flat row, in the markup the page ships", async () => {
+  test("every slot is a row (not flat: Up and Down scroll the page), in the markup the page ships", async () => {
     const doc = await home();
     for (const id of SLOTS) {
       const slot = doc.getElementById(id)!;
       expect(slot.hasAttribute("data-row"), id).toBe(true);
-      expect(slot.hasAttribute("data-flat"), id).toBe(true);
+      expect(slot.hasAttribute("data-flat"), id).toBe(false);
     }
   });
 
@@ -689,6 +689,35 @@ describe("tab stops: each filled slot is one row", () => {
     expect(links.length).toBeGreaterThan(0);
     expect(links.every((a) => a.getAttribute("tabindex") === "-1" && a.hasAttribute("href"))).toBe(true);
     expect(stops(doc, "incidents")).toEqual([$(doc, "#incidents > .light")[0]]);
+  });
+
+  test("a redraw keeps the reader's place: the stop and focus stay at the same index, clamped", async () => {
+    const doc = await home();
+    drawAll(doc);
+    const mark = (i: number) => $(doc, "#council-week > .cell")[i] as HTMLElement;
+    mark(0)!.setAttribute("tabindex", "-1");
+    mark(4)!.setAttribute("tabindex", "0");
+    mark(4)!.focus();
+    for (let n = 0; n < 2; n++) {
+      renderCouncil(doc, fixture("council"), NOW);
+      expect($(doc, "#council-week > .cell").indexOf(doc.activeElement!)).toBe(4);
+      expect(stops(doc, "council-week")).toEqual([doc.activeElement]);
+    }
+    // The stop without focus is kept too.
+    (doc.activeElement as HTMLElement).blur();
+    mark(2)!.setAttribute("tabindex", "0");
+    mark(4)!.setAttribute("tabindex", "-1");
+    renderCouncil(doc, fixture("council"), NOW);
+    expect(stops(doc, "council-week")).toEqual([mark(2)]);
+    expect(doc.activeElement).not.toBe(mark(2));
+    // Fewer marks: the last.
+    $(doc, "#dots > .dot")[7]!.setAttribute("tabindex", "0");
+    ($(doc, "#dots > .dot")[7] as HTMLElement).focus();
+    const snap = fixture("today");
+    snap.items = snap.items.slice(0, 3);
+    renderToday(doc, snap, NOW);
+    expect(doc.activeElement).toBe($(doc, "#dots > .dot")[2]);
+    expect(stops(doc, "dots")).toEqual([doc.activeElement]);
   });
 
   test("a second drawing replaces the nodes and still leaves one stop", async () => {
@@ -726,8 +755,9 @@ describe("tab stops: each filled slot is one row", () => {
     const doc = await home();
     drawAll(doc);
     for (const m of $(doc, `[data-row] :is(${MARKS})`)) {
-      const name = m.getAttribute("aria-label") ?? m.textContent;
-      expect(name!.trim(), m.className).not.toBe("");
+      // A mark with an aria-label is named by it; a rail or the notebook, by its text.
+      if (m.hasAttribute("aria-label")) expect(m.getAttribute("aria-label")!.trim(), m.className).not.toBe("");
+      else expect(m.textContent!.trim(), m.className).not.toBe("");
     }
   });
 });

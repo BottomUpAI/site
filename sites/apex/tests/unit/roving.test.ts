@@ -3,7 +3,7 @@
 // the e2e suite check it on home's real slots.
 import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
-import { arrowTarget, enableRoving, MARK, settleRoving } from "../../src/scripts/roving";
+import { arrowTarget, enableRoving, keepPosition, MARK, settleRoving } from "../../src/scripts/roving";
 
 function page(html: string): Document {
   const window = new Window();
@@ -195,5 +195,91 @@ describe("enableRoving", () => {
     settleRoving(doc);
     el(doc, "#c").focus();
     expect(stops(doc)).toEqual(["c"]);
+  });
+});
+
+describe("nested rows", () => {
+  const NEST = `<div id="outer" data-row>
+    <i id="o1" class="cell"></i>
+    <div id="inner" data-row><i id="i1" class="cell"></i><i id="i2" class="cell"></i></div>
+    <i id="o2" class="cell"></i></div>`;
+
+  test("each row settles only its own marks", () => {
+    const doc = page(NEST);
+    settleRoving(doc);
+    expect(stops(doc)).toEqual(["o1", "i1"]);
+  });
+  test("arrows stay in the row the mark belongs to", () => {
+    const doc = page(NEST);
+    settleRoving(doc);
+    expect(arrowTarget(el(doc, "#o1"), "ArrowRight")?.id).toBe("o2");
+    expect(arrowTarget(el(doc, "#i1"), "ArrowRight")?.id).toBe("i2");
+    expect(arrowTarget(el(doc, "#i2"), "End")?.id).toBe("i2");
+    expect(arrowTarget(el(doc, "#o2"), "Home")?.id).toBe("o1");
+  });
+  test("focusing a mark moves only its own row's stop", () => {
+    const doc = page(NEST);
+    enableRoving(doc);
+    settleRoving(doc);
+    el(doc, "#i2").focus();
+    expect(stops(doc)).toEqual(["o1", "i2"]);
+    el(doc, "#o2").focus();
+    expect(stops(doc)).toEqual(["i2", "o2"]);
+  });
+});
+
+describe("right to left", () => {
+  test("Left and Right swap in a right-to-left row; Home and End do not", () => {
+    const doc = page(`<div id="r" data-row style="direction: rtl"><i id="a" class="cell"></i><i id="b" class="cell"></i><i id="c" class="cell"></i></div>`);
+    if (doc.defaultView!.getComputedStyle(el(doc, "#r")).direction !== "rtl") return; // this DOM does not compute direction
+    expect(arrowTarget(el(doc, "#b"), "ArrowLeft")?.id).toBe("c");
+    expect(arrowTarget(el(doc, "#b"), "ArrowRight")?.id).toBe("a");
+    expect(arrowTarget(el(doc, "#b"), "Home")?.id).toBe("a");
+  });
+  test("a left-to-right row is unchanged", () => {
+    const doc = page(`<div id="r" data-row><i id="a" class="cell"></i><i id="b" class="cell"></i></div>`);
+    expect(arrowTarget(el(doc, "#a"), "ArrowRight")?.id).toBe("b");
+  });
+});
+
+describe("keydown already handled", () => {
+  test("a key another handler prevented is not taken", () => {
+    const doc = page(ROW);
+    enableRoving(doc);
+    settleRoving(doc);
+    el(doc, "#a").focus();
+    el(doc, "#a").addEventListener("keydown", (e) => e.preventDefault());
+    const e = new (doc.defaultView as any).KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true });
+    el(doc, "#a").dispatchEvent(e);
+    expect(doc.activeElement?.id).toBe("a");
+  });
+});
+
+describe("keepPosition", () => {
+  const redraw = (doc: Document, n: number) => () => {
+    el(doc, "#r").replaceChildren(...Array.from({ length: n }, () => Object.assign(doc.createElement("i"), { className: "cell" })));
+  };
+  test("focus and stop return to the same index; a shorter row gets its last mark", () => {
+    const doc = page(ROW);
+    settleRoving(doc);
+    const idx = () => [...doc.querySelectorAll("#r > .cell")].indexOf(doc.activeElement!);
+    el(doc, "#c").setAttribute("tabindex", "0");
+    el(doc, "#c").focus();
+    keepPosition(el(doc, "#r"), redraw(doc, 5));
+    expect(idx()).toBe(2);
+    keepPosition(el(doc, "#r"), redraw(doc, 5));
+    expect(idx()).toBe(2);
+    expect(doc.querySelectorAll('#r [tabindex="0"]')).toHaveLength(1);
+    keepPosition(el(doc, "#r"), redraw(doc, 2));
+    expect(idx()).toBe(1);
+  });
+  test("without focus, only the stop is kept", () => {
+    const doc = page(ROW);
+    settleRoving(doc);
+    el(doc, "#b").setAttribute("tabindex", "0");
+    el(doc, "#a").setAttribute("tabindex", "-1");
+    keepPosition(el(doc, "#r"), redraw(doc, 4));
+    expect([...doc.querySelectorAll("#r > .cell")].map((m) => m.getAttribute("tabindex"))).toEqual(["-1", "0", "-1", "-1"]);
+    expect(doc.activeElement?.tagName).not.toBe("I");
   });
 });

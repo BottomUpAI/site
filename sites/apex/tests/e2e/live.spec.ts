@@ -2,6 +2,7 @@
 // snapshots fill them, and a house that is down (404s, HTML, truncated JSON,
 // hung requests) leaves them empty without an error. The reader is in Tokyo
 // and the clock is fixed, so New York's day is the one that counts.
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
@@ -400,9 +401,11 @@ test.describe("each filled slot is one Tab stop", () => {
     await page.locator("#council-month > .cell").first().focus();
     await page.keyboard.press("ArrowRight");
     expect(await where(page)).toEqual({ slot: "council-month", index: 1, of: 31 });
+    // Up and Down are not the row's: the page takes them.
     await page.keyboard.press("ArrowDown");
-    expect((await where(page)).index).toBe(2);
+    expect((await where(page)).index).toBe(1);
     await page.keyboard.press("ArrowUp");
+    expect((await where(page)).index).toBe(1);
     await page.keyboard.press("ArrowLeft");
     expect((await where(page)).index).toBe(0);
     await page.keyboard.press("ArrowLeft");
@@ -463,27 +466,30 @@ test.describe("each filled slot is one Tab stop", () => {
     await open(page);
     const link = page.locator("#incidents > a.cell").first();
     await expect(link).toHaveAttribute("tabindex", "-1");
+    const href = (await link.getAttribute("href"))!;
+    expect(href).toMatch(/^https:/);
     await page.locator("#incidents > .light").focus();
-    for (let i = 0; i < 3; i++) {
-      await page.keyboard.press("ArrowRight");
-      if ((await page.evaluate(() => document.activeElement!.tagName)) === "A") break;
-    }
-    expect(await page.evaluate(() => document.activeElement!.tagName)).toBe("A");
-    expect(await page.evaluate(() => document.activeElement!.getAttribute("href"))).toMatch(/^https:/);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(link).toBeFocused();
+    await page.route(`${href}**`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!DOCTYPE html><title>postmortem</title>" }));
+    await Promise.all([page.waitForURL(`${href}**`), page.keyboard.press("Enter")]);
+    expect(page.url().startsWith(href)).toBe(true);
   });
 
-  test("every mark keeps its accessible name and card; names are not changed by roving", async ({ page }) => {
+  test("every mark keeps its role and accessible name, as on main before roving (golden)", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
     await expect(page.locator("#council-month > .cell")).toHaveCount(31);
     const read = () =>
-      page.evaluate((ids) => ids.flatMap((id) => [...document.querySelectorAll(`#${id} :is(.cell, .dot, .light, .nb, .rail, .check-mark)`)].map((m) => [id, m.getAttribute("aria-label") ?? m.textContent, m.getAttribute("role"), m.getAttribute("aria-describedby")])), SLOTS);
-    const before = await read();
-    expect(before.length).toBeGreaterThan(70);
-    expect(before.every(([, name]) => (name as string).trim() !== "")).toBe(true);
+      page.evaluate((ids) => ids.flatMap((id) => [...document.querySelectorAll(`#${id} :is(.cell, .dot, .light, .nb, .rail, .check-mark)`)].map((m) => [id, m.getAttribute("role"), m.getAttribute("aria-label") ?? m.textContent])), SLOTS);
+    const golden = JSON.parse(readFileSync(new URL("./live-names.golden.json", import.meta.url), "utf8"));
+    expect(golden).toHaveLength(78);
+    expect(await read()).toEqual(golden);
+    // Moving about changes nothing.
     await page.locator("#lights > .light").first().focus();
     for (const key of ["ArrowRight", "End", "Home"]) await page.keyboard.press(key);
-    expect(await read()).toEqual(before);
+    expect(await read()).toEqual(golden);
   });
 
   test("a mark a screen hides loses the stop to the next shown one, and resizing settles it", async ({ page }) => {
