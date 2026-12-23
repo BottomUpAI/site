@@ -139,7 +139,7 @@ stays at the foot of the window and the check mark's card under the turn's text.
 notebooks, fails a built page that has a card and no cards script. The wiki is
 not wired in yet: its pages that carry a Nate turn have a card and no script
 (Escape does not close it there); fixing that needs `<Cards />` in its page and
-a 2 KB script budget.
+a 3 KB script budget.
 
 ## Staleness
 
