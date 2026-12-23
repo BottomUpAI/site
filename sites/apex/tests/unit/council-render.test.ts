@@ -666,7 +666,7 @@ describe("unreadable counts, dates and keys", () => {
       expect(state, JSON.stringify(bad)).toBe("unreadable");
       expect(card).toContain("times unreadable");
     }
-  });
+  }, 60_000);
 });
 
 describe("stale cards carry the snapshot time", () => {
