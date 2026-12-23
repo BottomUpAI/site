@@ -109,9 +109,9 @@ const enabled = new WeakMap<Document, () => void>();
  * Safe to call more than once on a document (the second call does nothing).
  * Returns a function that removes the handlers.
  *
- * A page whose cards follow the shared rules (cards.css) calls this once; the
- * shared layout does it for every page, so a page only calls it itself when it
- * has its own layout.
+ * A page with cards loads this through `<Cards />` (Cards.astro), once per
+ * page, so pages without cards carry no script. Its cards follow the shared
+ * rules (styles/cards.css). Call it directly only from a page's own script.
  */
 export function enableCards(doc: Document): () => void {
   const had = enabled.get(doc);

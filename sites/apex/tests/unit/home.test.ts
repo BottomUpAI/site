@@ -308,13 +308,15 @@ describe("the built front page", () => {
     expect(html).toContain(`<meta name="description" content="${data.description}"`);
   });
 
-  // The CSP allows scripts from this origin only: the live script must be an
-  // external file, never inline.
+  // The CSP allows scripts from this origin only: the live script and the
+  // cards script (Escape closes a card) must be external files, never inline.
   test("dist/index.html has no inline script", () => {
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
-    expect(scripts).toHaveLength(1);
-    expect(scripts[0]![1]).toMatch(/^ type="module" src="\/_astro\/[^"]+\.js"$/);
-    expect(scripts[0]![2]).toBe("");
+    expect(scripts).toHaveLength(2);
+    for (const script of scripts) {
+      expect(script[1]).toMatch(/^ type="module" src="\/_astro\/[^"]+\.js"$/);
+      expect(script[2]).toBe("");
+    }
   });
 
   test("the build reads his line from LINES_DIR, as inline Markdown", () => {

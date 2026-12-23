@@ -126,7 +126,8 @@ describe("markup in snapshot text", () => {
     today.notebook.title = evil;
     renderCouncil(doc, council, NOW);
     renderToday(doc, today, NOW);
-    expect(doc.querySelector("img, script")).toBeNull();
+    // (The page's own cards script is in the document; none may be in a slot.)
+    expect(doc.querySelector("img, #council-today script, #dots script, #notebook script")).toBeNull();
     expect(doc.querySelector("#council-today .said")!.textContent).toBe(evil);
     expect(doc.querySelector("#dots > .dot")!.getAttribute("aria-label")).toBe(`${evil}</script>[[link]] &amp;`);
     expect(doc.querySelector("#notebook > .nb")!.textContent).toBe(evil);

@@ -8,10 +8,9 @@
 //
 // Nothing is labeled on the page: no months, no key. A square's name shows at
 // the foot of the window under a pointer or the keyboard's focus, and its
-// link leads to the day. No script.
+// link leads to the day. No script of its own: a page with cards uses Cards.astro.
 import { type Day, type DayIndex, dayPath, shortDate, summary, weeks } from "./days.ts";
 import "./styles/days.css";
-import Cards from "./Cards.astro";
 
 interface Props {
   days: Day[];
@@ -38,8 +37,6 @@ const href = (day: Day, date: string) => {
 const first = days[0]?.date;
 const last = days.at(-1)?.date;
 ---
-
-<Cards />
 
 {
   first !== undefined && last !== undefined && (

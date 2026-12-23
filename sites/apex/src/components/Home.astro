@@ -7,6 +7,7 @@
 // The name is a heading for screen readers only. Everything the build knows is
 // drawn here; the live slots stay empty and hidden until the live script
 // fills them.
+import Cards from "@bottomuplabs/ui/Cards.astro";
 import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
 import { BLOG, type Day, type DayIndex } from "@bottomuplabs/ui/days";
 import type { Shown } from "@bottomuplabs/ui/timeline/load";
@@ -31,6 +32,7 @@ const { name, line, days, index, entries, month } = Astro.props;
 
 <h1 id="name" class="vh">{name}</h1>
 <Line line={line} />
+<Cards />
 <Band word="today" live><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
 {
   index !== undefined && (

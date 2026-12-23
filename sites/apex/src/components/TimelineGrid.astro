@@ -16,7 +16,6 @@ import type { Shown } from "@bottomuplabs/ui/timeline/load";
 import { HIS_LABEL, cardText, yearRows } from "@bottomuplabs/ui/timeline/scale";
 import "@bottomuplabs/ui/styles/timeline.css";
 import { plainText } from "../lib/about-text";
-import Cards from "@bottomuplabs/ui/Cards.astro";
 
 interface Props {
   entries: Shown[];
@@ -33,7 +32,6 @@ const dot = (e: Shown) => {
   return { e, text, body: text.his ? plainText(text.body) : text.body, card: `tc-${e.id}` };
 };
 ---
-<Cards />
 
 {
   rows.length > 0 && (
