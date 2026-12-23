@@ -493,9 +493,10 @@ describe("activity", () => {
     renderActivity(doc, snap, NOW);
     expect(marks()).toEqual([true, false, false]);
     delete snap.now.missing;
+    // Most of the history is partial for good: an older day says so in words, unhatched.
     snap.days[0].partial = true;
     renderActivity(doc, snap, NOW);
-    expect(marks()).toEqual([false, false, true]);
+    expect(marks()).toEqual([false, false, false]);
     expect(cardOf(doc, $(doc, "#agents-days > .cell")[2]!)).toContain("not fully counted");
   });
 

@@ -417,8 +417,9 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
     const agents = `${d.runs} ${d.runs === 1 ? "agent" : "agents"}`;
     const when = monthDay(d.date);
     const uncounted = d.partial === true ? " · not fully counted" : "";
-    // Today's count lacks a source too when `now` says one did not report.
-    const unreported = d.partial === true || (d.date >= unsettled && partial);
+    // Only today is hatched: `partial` or a source `now` says did not report. Most
+    // older days are partial for good (counted before every source was), and say so in words.
+    const unreported = d.date >= unsettled && (d.partial === true || partial);
     return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${uncounted}`, faded: d.date >= unsettled ? silent : old, unreported }];
   });
   row("agents-days", days.reverse());
