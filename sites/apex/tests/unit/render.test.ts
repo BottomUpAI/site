@@ -404,6 +404,96 @@ describe("activity", () => {
     expect(faded(doc, "agents-days")).toEqual([true, true, false]);
   });
 
+  test("missing the laptop, with agents counted: the lights as usual, each saying the laptop is not reporting", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.missing = ["the laptop"];
+    renderActivity(doc, snap, NOW);
+    const lights = $(doc, "#agents-now > .light");
+    expect(lights).toHaveLength(5);
+    expect(names(lights)[0]).toBe("the Castellan: 1 working, laptop not reporting");
+    expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · laptop not reporting · agent counter · 09:04");
+    expect(lights.some((l) => l.hasAttribute("data-stale"))).toBe(false);
+  });
+
+  test("missing the laptop, with none counted: none reported working, never no agents working", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.total = 0;
+    snap.now.roles = {};
+    snap.now.missing = ["the laptop"];
+    renderActivity(doc, snap, NOW);
+    const cells = $(doc, "#agents-now > .cell");
+    expect(names(cells)).toEqual(["none reported working, laptop not reporting"]);
+    expect(levels(cells)).toEqual(["0"]);
+    expect(cardOf(doc, cells[0]!)).toBe("none reported working · laptop not reporting · agent counter · 09:04");
+    expect(doc.getElementById("agents-now")!.textContent).not.toMatch(/no agents working|0 agents/);
+  });
+
+  test("both missing: both are named, in the contract's order whatever the feed's", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.total = 0;
+    snap.now.roles = {};
+    snap.now.missing = ["the server", "the laptop"];
+    renderActivity(doc, snap, NOW);
+    const cells = $(doc, "#agents-now > .cell");
+    expect(names(cells)).toEqual(["none reported working, laptop not reporting, server not reporting"]);
+    expect(cardOf(doc, cells[0]!)).toBe("none reported working · laptop not reporting · server not reporting · agent counter · 09:04");
+  });
+
+  test("a hostile or misshapen missing draws no note, and no word of it", async () => {
+    const doc = await home();
+    for (const missing of [[], null, "the laptop", [7], ["<b>x</b>"], { 0: "the laptop" }]) {
+      const snap = fixture("activity");
+      snap.now.missing = missing;
+      renderActivity(doc, snap, NOW);
+      expect(names($(doc, "#agents-now > .light"))[0], JSON.stringify(missing)).toBe("the Castellan: 1 working");
+      expect(doc.getElementById("agents-now")!.innerHTML).not.toContain("<b>");
+    }
+  });
+
+  test("no now: no lights and no cell, hidden, never a zero (even with a stray missing)", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    delete snap.now;
+    renderActivity(doc, snap, NOW);
+    expect($(doc, "#agents-now > *")).toHaveLength(0);
+    expect(doc.getElementById("agents-now")!.hidden).toBe(true);
+    snap.missing = ["the laptop"];
+    renderActivity(doc, snap, NOW);
+    expect($(doc, "#agents-now > *")).toHaveLength(0);
+  });
+
+  test("a stale now with missing is faded as ever, and keeps its note", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.at = "2026-12-21T13:49:59Z";
+    snap.now.missing = ["the server"];
+    renderActivity(doc, snap, NOW);
+    const lights = $(doc, "#agents-now > .light");
+    expect(lights.every((l) => l.hasAttribute("data-stale"))).toBe(true);
+    expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · server not reporting · agent counter · Dec 21 08:49");
+    expect(faded(doc, "agents-hours")).toEqual([true]);
+  });
+
+  test("with missing, the hours after now.at are still not reported yet, and today's day is unsettled by now.at", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.at = "2026-12-21T12:00:00Z";
+    snap.now.total = 0;
+    snap.now.roles = {};
+    snap.now.missing = ["the laptop"];
+    snap.hours = [
+      { at: "2026-12-21T11:00:00Z", peak: 4 },
+      { at: "2026-12-21T13:00:00Z", peak: 8 },
+    ];
+    snap.days = ["2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: {} }));
+    renderActivity(doc, snap, NOW); // 70 minutes after now.at: stale
+    expect(names($(doc, "#agents-hours > .cell"))).toEqual(["08:00: not reported yet", "06:00: 4 at once"]);
+    expect(faded(doc, "agents-days")).toEqual([true, false]);
+  });
+
   test("an hour that began after the last report says so, unlit, and claims no number", async () => {
     const doc = await home();
     const snap = fixture("activity");

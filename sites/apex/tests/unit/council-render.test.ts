@@ -252,6 +252,67 @@ describe("missing", () => {
     expect(shown(await draw({ ...full(), activity }))).toEqual(["c-now", "c-today", "c-offices", "c-incidents"]);
   });
 
+  describe("a source that did not report (now.missing)", () => {
+    const chips = async (mutate: (now: Json) => void, at?: Date) => {
+      const activity = fx("full", "activity");
+      mutate(activity.now);
+      const doc = await draw({ ...full(), activity }, at);
+      return { doc, chips: $(doc, "#c-chips .chip") };
+    };
+
+    test("agents counted: the count and roles as usual, the total saying the laptop is not reporting", async () => {
+      const { doc, chips: c } = await chips((n) => (n.missing = ["the laptop"]));
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual([
+        "6 agents working, laptop not reporting",
+        "the Castellan: 1 working",
+        "the Workshop: 1 working",
+        "session: 1 working",
+        "building: 2 working",
+        "reading: 1 working",
+      ]);
+      expect(cardOf(doc, c[0]!)).toBe("6 agents working · laptop not reporting · agent counter · 09:04");
+      expect(c[0]!.textContent).toContain("6");
+    });
+
+    test("none counted: none reported working, never 0 agents", async () => {
+      const { doc, chips: c } = await chips((n) => {
+        n.total = 0;
+        n.roles = {};
+        n.missing = ["the laptop"];
+      });
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working, laptop not reporting"]);
+      expect(cardOf(doc, c[0]!)).toBe("none reported working · laptop not reporting · agent counter · 09:04");
+      expect(c[0]!.textContent).toBe("none reported working");
+    });
+
+    test("both missing: both named, laptop first", async () => {
+      const { chips: c } = await chips((n) => {
+        n.total = 0;
+        n.roles = {};
+        n.missing = ["the server", "the laptop"];
+      });
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working, laptop not reporting, server not reporting"]);
+    });
+
+    test("stale: faded as ever, the note kept; the hours after now.at are not reported yet", async () => {
+      const { doc, chips: c } = await chips((n) => {
+        n.at = "2026-12-21T13:00:00Z";
+        n.missing = ["the server"];
+      });
+      expect(c.every((x) => x.hasAttribute("data-stale"))).toBe(true);
+      expect(c[0]!.getAttribute("aria-label")).toBe("6 agents working, server not reporting");
+      expect($(doc, "#c-hours .cell").some((x) => x.hasAttribute("data-unreported"))).toBe(true);
+    });
+
+    test("no now: no chips at all, never a zero", async () => {
+      const activity = fx("full", "activity");
+      delete activity.now;
+      const doc = await draw({ ...full(), activity });
+      expect($(doc, "#c-chips .chip")).toHaveLength(0);
+      expect(doc.getElementById("c-chips")!.hidden).toBe(true);
+    });
+  });
+
   test("no now: no chips, and the hours still show, as not covered by a report", async () => {
     const activity = fx("full", "activity");
     delete activity.now;
