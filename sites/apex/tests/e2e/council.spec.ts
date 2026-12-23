@@ -41,7 +41,7 @@ const strayText = (page: Page) =>
       "Council", "now", "today", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "closed", "agents", "agent",
       "passed", "sent back, then passed", "session", "building", "reading", "loop", "the on-call engineer",
       "the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch",
-      "◆ CLAUDE CODE",
+      "◆ THE WORKSHOP",
     ]);
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];

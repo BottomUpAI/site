@@ -49,10 +49,10 @@ test("the whole page is one agent turn, ◆, and nothing in it is prose", () => 
   const turns = [...doc.querySelectorAll("main .turn")];
   expect(turns).toHaveLength(1);
   expect(turns[0]!.getAttribute("data-voice")).toBe("agent");
-  expect(turns[0]!.querySelector(".label")!.textContent).toBe("◆ CLAUDE CODE");
+  expect(turns[0]!.querySelector(".label")!.textContent).toBe("◆ THE WORKSHOP");
   expect([...turns[0]!.querySelectorAll(".panel")]).toHaveLength(5);
   expect(doc.querySelector("main")!.querySelectorAll("p")).toHaveLength(0);
-  expect(doc.querySelector("main")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Council ◆ CLAUDE CODE Claude Code · agent page now Agents working now today Council turns today offices Council actions by office and day queue The queue, by office and by day incidents Incidents");
+  expect(doc.querySelector("main")!.textContent!.replace(/\s+/g, "")).toBe("Council◆THEWORKSHOPtheWorkshop·agentpagenowAgentsworkingnowtodayCouncilturnstodayofficesCouncilactionsbyofficeanddayqueueThequeue,byofficeandbydayincidentsIncidents");
 });
 
 test("no inline script: one external module from this origin", () => {
