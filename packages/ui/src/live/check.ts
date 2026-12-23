@@ -18,9 +18,9 @@
 import rulesJson from "./rules.json" with { type: "json" };
 import schemaJson from "./schema.json" with { type: "json" };
 
-import { FEEDS, type Feed, type LightId, type Office, type Role } from "./core.ts";
+import { FEEDS, type Feed, type LightId, type Missing, type Office, type Role } from "./core.ts";
 
-export { FEEDS, type Feed, OFFICES, type Office, ROLES, type Role, LIGHT_IDS, type LightId, STALE_MINUTES, HOME_ZONE, isStale, todayIn } from "./core.ts";
+export { FEEDS, type Feed, OFFICES, type Office, ROLES, type Role, LIGHT_IDS, type LightId, MISSING, type Missing, STALE_MINUTES, HOME_ZONE, isStale, todayIn } from "./core.ts";
 
 /** A short plain label for where a reading came from ("Prometheus", "day file"). */
 export type Source = string;
@@ -72,7 +72,7 @@ export type Activity = {
   feed: "activity";
   at: string;
   source: "agent counter";
-  now?: { at: string; total: number; roles: Partial<Record<Role, number>> };
+  now?: { at: string; total: number; roles: Partial<Record<Role, number>>; missing?: Missing[] };
   hours: { at: string; peak: number }[];
   days: { date: string; runs: number; peak: number; roles: Partial<Record<Role, number>>; partial?: boolean }[];
   queue?: { at: string; offices: Partial<Record<Office, QueueCounts>>; days?: { date: string; filed: number; finished: number }[] } & QueueCounts;
@@ -92,6 +92,8 @@ type Schema = {
   pattern?: string;
   maxLength?: number;
   maxItems?: number;
+  minItems?: number;
+  uniqueItems?: boolean;
   minimum?: number;
   maximum?: number;
   format?: "date" | "date-time";
@@ -227,6 +229,8 @@ function validate(schema: Schema, value: unknown, path: string, ctx: Context, ou
     case "array": {
       if (!Array.isArray(value)) return void out.push(`${at(path)}: must be an array`);
       if (schema.maxItems !== undefined && value.length > schema.maxItems) out.push(`${at(path)}: more than ${schema.maxItems} items`);
+      if (schema.minItems !== undefined && value.length < schema.minItems) out.push(`${at(path)}: fewer than ${schema.minItems} items`);
+      if (schema.uniqueItems && new Set(value.map(show)).size < value.length) out.push(`${at(path)}: items are not unique`);
       if (schema.items) for (const [i, v] of value.entries()) validate(schema.items, v, join(path, i), ctx, out);
       return;
     }

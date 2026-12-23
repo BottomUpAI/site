@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { ALLOWED_HOSTS, CHECKS, isAllowedHost, OFFICES, ROLES } from "../../src/live/core.ts";
+import { ALLOWED_HOSTS, CHECKS, isAllowedHost, MISSING, OFFICES, ROLES } from "../../src/live/core.ts";
 import { FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
@@ -26,7 +26,8 @@ const feedOf = (value: Record<string, unknown>) => value["feed"] as Feed;
 describe("fixtures", () => {
   test("every good fixture passes", () => {
     const files = folder("good");
-    expect(files.map((f) => f.name)).toEqual(FEEDS.map((f) => `${f}.json`).sort());
+    // One file per feed, and variants of the activity feed (`activity-<case>.json`).
+    expect(files.map((f) => f.name)).toEqual([...FEEDS.map((f) => `${f}.json`), "activity-missing-both.json", "activity-missing-laptop.json"].sort());
     for (const { name, text, value } of files) {
       expect(checkSnapshot(feedOf(value), value), name).toEqual([]);
       expect(checkText(feedOf(value), text), name).toEqual([]);
@@ -35,7 +36,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(51);
+    expect(files.length).toBe(57);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -168,7 +169,7 @@ describe("the never-list", () => {
 
 describe("the schema", () => {
   test("uses only the subset both validators implement", () => {
-    const allowed = new Set(["type", "properties", "required", "additionalProperties", "items", "enum", "pattern", "maxLength", "maxItems", "minimum", "maximum", "format", "anyOf"]);
+    const allowed = new Set(["type", "properties", "required", "additionalProperties", "items", "enum", "pattern", "maxLength", "maxItems", "minItems", "uniqueItems", "minimum", "maximum", "format", "anyOf"]);
     const walk = (node: Record<string, unknown>, path: string): void => {
       for (const [key, v] of Object.entries(node)) {
         expect(allowed.has(key), `${path}.${key}`).toBe(true);
@@ -325,6 +326,40 @@ describe("activity (P19, P20)", () => {
     expect(checkSnapshot("activity", value)).toEqual([]);
     expect(Object.keys(at("queue.days.[]").properties!)).toEqual(["date", "filed", "finished"]);
     expect(at("queue.days.[]").required).toEqual(["date", "filed", "finished"]);
+  });
+
+  test("now.missing is optional, one or two of exactly two words, unique, never null or empty (P22)", () => {
+    expect(at("now.missing").enum).toBeUndefined();
+    expect((at("now.missing.[]") as Node).enum).toEqual([...MISSING]);
+    expect(at("now.missing")).toMatchObject({ type: "array", minItems: 1, maxItems: 2, uniqueItems: true });
+    expect(at("now").required).toEqual(["at", "total", "roles"]);
+    const withMissing = (missing: unknown) => {
+      const value = structuredClone(good("activity")) as Record<string, any>;
+      value["now"].missing = missing;
+      return checkSnapshot("activity", value);
+    };
+    expect(checkSnapshot("activity", good("activity"))).toEqual([]);
+    expect(withMissing(["the laptop"])).toEqual([]);
+    expect(withMissing(["the server"])).toEqual([]);
+    expect(withMissing(["the server", "the laptop"])).toEqual([]);
+    expect(withMissing([])).toEqual(["now.missing: fewer than 1 items"]);
+    expect(withMissing(null)).toEqual(["now.missing: must be an array"]);
+    expect(withMissing("the laptop")).toEqual(["now.missing: must be an array"]);
+    expect(withMissing(["the laptop", "the laptop"])).toEqual(["now.missing: items are not unique"]);
+    expect(withMissing(["the laptop", "the server", "the laptop"]).sort()).toEqual(["now.missing: items are not unique", "now.missing: more than 2 items"]);
+    for (const word of ["session", "The Laptop", "the laptop ", "the cloud", "", 1, true, {}, ["the laptop"]]) expect(withMissing([word]), String(word)).not.toEqual([]);
+  });
+
+  test("a hostile string in now.missing is refused and not repeated", () => {
+    for (const hostile of ["<script>alert(1)</script>", "10.0.0.1", "https://example.org/x", "the laptop\n", "the laptop\u200b", "__proto__", "constructor"]) {
+      const problems = (() => {
+        const value = structuredClone(good("activity")) as Record<string, any>;
+        value["now"].missing = [hostile];
+        return checkSnapshot("activity", value);
+      })();
+      expect(problems.length, hostile).toBeGreaterThan(0);
+      expect(problems.join("\n"), hostile).not.toContain(hostile);
+    }
   });
 
   test("at most 24 hours and 400 days", () => {
