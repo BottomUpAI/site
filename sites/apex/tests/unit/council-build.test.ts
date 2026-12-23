@@ -38,7 +38,7 @@ test("the page has its h1 and every panel is an empty, hidden, labelled region",
   for (const p of panels) {
     expect(p.hasAttribute("hidden")).toBe(true);
     expect(p.getAttribute("aria-labelledby")).toBeTruthy();
-    expect(doc.getElementById(p.getAttribute("aria-labelledby")!)!.getAttribute("aria-label")).toBeTruthy();
+    expect(doc.getElementById(p.getAttribute("aria-labelledby")!)!.querySelector(".vh")!.textContent).toBeTruthy();
   }
   const slots = [...doc.querySelectorAll("main [data-slot]")];
   expect(slots.length).toBeGreaterThan(5);
@@ -52,7 +52,7 @@ test("the whole page is one agent turn, ◆, and nothing in it is prose", () => 
   expect(turns[0]!.querySelector(".label")!.textContent).toBe("◆ CLAUDE CODE");
   expect([...turns[0]!.querySelectorAll(".panel")]).toHaveLength(5);
   expect(doc.querySelector("main")!.querySelectorAll("p")).toHaveLength(0);
-  expect(doc.querySelector("main")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Council ◆ CLAUDE CODE Claude Code · agent page now today offices queue incidents");
+  expect(doc.querySelector("main")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Council ◆ CLAUDE CODE Claude Code · agent page now Agents working now today Council turns today offices Council actions by office and day queue The queue, by office and by day incidents Incidents");
 });
 
 test("no inline script: one external module from this origin", () => {

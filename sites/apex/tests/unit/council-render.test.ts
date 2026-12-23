@@ -157,7 +157,7 @@ describe("the page, normal", () => {
 
   test("queue: bars share one scale; the total has its own; flow heights share one", async () => {
     const doc = await draw(full());
-    const widths = $(doc, "#c-bars .qrow.office").map((r) => $(doc, "x").length + [...r.querySelectorAll(".seg")].reduce((n, s) => n + parseFloat(s.style.getPropertyValue("--w")), 0));
+    const widths = $(doc, "#c-bars .qrow.office").map((r) => [...r.querySelectorAll<HTMLElement>(".seg")].reduce((n, s) => n + parseFloat(s.style.getPropertyValue("--w")), 0));
     expect(Math.max(...widths)).toBeCloseTo(100, 0);
     const total = $(doc, "#c-bars .qrow.total .seg").reduce((n, s) => n + parseFloat(s.style.getPropertyValue("--w")), 0);
     expect(total).toBeCloseTo(100, 0);
@@ -165,7 +165,7 @@ describe("the page, normal", () => {
     const q = fx("full", "activity").queue.days as Json[];
     const top = Math.max(...q.flatMap((d) => [d.filed, d.finished]));
     const day = $(doc, "#c-flow .flow-day")[1]!;
-    expect(parseFloat(day.querySelector(".up")!.style.getPropertyValue("--h"))).toBeCloseTo((q[1]!.filed / top) * 100, 1);
+    expect(parseFloat(day.querySelector<HTMLElement>(".up")!.style.getPropertyValue("--h"))).toBeCloseTo((q[1]!.filed / top) * 100, 1);
     expect(cardOf(doc, day)).toBe(`Nov 22: filed ${q[1]!.filed}, finished ${q[1]!.finished} · agent counter · 09:05`);
     // a day of zeros draws no bars but is still a mark
     expect(q[3]).toMatchObject({ filed: 0, finished: 0 });
@@ -194,7 +194,7 @@ describe("checks", () => {
   test("with checks: a tally of each value, shapes on marks, names carry the value", async () => {
     const doc = await draw({ ...full(), council: fx("checks", "council") });
     const chips = $(doc, "#c-checks .chip");
-    expect(chips.map((c) => c.getAttribute("aria-label"))).toEqual(["passed: 4", "sent back, then passed: 0", "held: 4"].map((x, i) => chips[i]!.getAttribute("aria-label")));
+    expect(chips.map((c) => c.getAttribute("aria-label")!.replace(/: \d+$/, ""))).toEqual(["passed", "sent back, then passed", "held"]);
     const by = (v: string) => $(doc, "#c-lanes .turn-mark").filter((m) => m.getAttribute("data-check") === v).length;
     expect(chips.map((c) => Number(c.querySelector(".n")!.textContent))).toEqual(["passed", "sent back, then passed", "held"].map(by));
     expect(chips.map((c) => c.querySelector(".sh")!.getAttribute("data-check"))).toEqual(["passed", "sent back, then passed", "held"]);
@@ -349,7 +349,7 @@ describe("stale and the Mac asleep", () => {
 
   test("the page's freshness mark follows the oldest feed", async () => {
     const snaps = full();
-    snaps.incidents.at = "2026-12-21T12:00:00Z";
+    snaps.incidents!.at = "2026-12-21T12:00:00Z";
     const doc = await draw(snaps);
     const fresh = $(doc, "#c-fresh .cell")[0]!;
     expect(fresh.hasAttribute("data-stale")).toBe(true);
@@ -432,14 +432,14 @@ describe("accessible names and no stray text", () => {
   test("each panel is a labelled region with a real name, and its word is the quiet heading", async () => {
     const doc = await page();
     const regions = $(doc, "section.panel");
-    expect(regions.map((r) => doc.getElementById(r.getAttribute("aria-labelledby")!)!.getAttribute("aria-label"))).toEqual([
+    expect(regions.map((r) => doc.getElementById(r.getAttribute("aria-labelledby")!)!.querySelector(".vh")!.textContent)).toEqual([
       "Agents working now",
       "Council turns today",
       "Council actions by office and day",
       "The queue, by office and by day",
       "Incidents",
     ]);
-    expect(regions.map((r) => r.querySelector("h2")!.textContent)).toEqual(["now", "today", "offices", "queue", "incidents"]);
+    expect(regions.map((r) => r.querySelector("h2 [aria-hidden]")!.textContent)).toEqual(["now", "today", "offices", "queue", "incidents"]);
     expect(regions.every((r) => r.hasAttribute("hidden"))).toBe(true);
     expect($(doc, "[data-slot]").every((s) => s.hidden && s.children.length === 0)).toBe(true);
   });

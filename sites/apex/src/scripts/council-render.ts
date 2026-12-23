@@ -117,7 +117,7 @@ type MarkOptions = {
   text: string;
   /** Position along a row, 0 to 1: places the card and orders arrow keys. */
   x?: number;
-  href?: string;
+  href?: string | undefined;
   body?: Node[];
 };
 

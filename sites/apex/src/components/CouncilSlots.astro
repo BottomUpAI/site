@@ -18,7 +18,7 @@ const PANELS = [
   PANELS.map((p) => (
     <section class="panel" id={p.id} aria-labelledby={`${p.id}-h`} hidden>
       <div class="head">
-        <h2 id={`${p.id}-h`} class="word" aria-label={p.name}>{p.word}</h2>
+        <h2 id={`${p.id}-h`} class="word"><span aria-hidden="true">{p.word}</span><span class="vh">{p.name}</span></h2>
       </div>
       {p.slots.map((slot) => (
         <div id={slot} data-slot aria-live="off" hidden />

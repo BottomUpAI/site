@@ -22,7 +22,7 @@ export type Loose = Partial<
     unknown
   >
 >;
-export type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "check" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem" | "total" | "roles" | "peak" | "runs" | "partial" | "open" | "held" | "finished", unknown>>;
+export type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "check" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem" | "total" | "roles" | "peak" | "runs" | "partial" | "open" | "held" | "finished" | "filed", unknown>>;
 
 export const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
 export const isStr = (v: unknown): v is string => typeof v === "string";
