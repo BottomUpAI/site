@@ -176,76 +176,129 @@ test("(f) hovering, focusing and Escape change no name and no card text", async 
   expect(await names(page)).toEqual(before);
 });
 
-// The grid of days' label and the council check mark have no card element:
-// theirs is a pseudo-element of the mark, so these read its computed style.
+// A day's label in the grid of days and the council check mark's card have no
+// card element: theirs is a pseudo-element of the mark, hanging flush under it.
+// These read its computed style and work out its box.
 const pseudo = (mark: Locator, prop: string) => mark.evaluate((el, prop) => getComputedStyle(el, "::after").getPropertyValue(prop), prop);
 
-test.describe("a day's label in the grid of days", () => {
-  test.beforeEach(async ({ page }) => open(page, "/"));
-
-  test("(a) (c) the pointer goes from the square onto its label, which stays until it leaves both", async ({ page }) => {
-    const sq = page.locator("a.day-sq").first();
-    await centered(sq);
-    await sq.hover();
-    expect(await pseudo(sq, "display")).toBe("block");
-    expect(await pseudo(sq, "pointer-events")).not.toBe("none");
-    const m = (await sq.boundingBox())!;
-    await page.mouse.move(m.x + 4, m.y + m.height + 8, { steps: 6 });
-    expect(await sq.evaluate((el) => el.matches(":hover"))).toBe(true);
-    expect(await pseudo(sq, "display")).toBe("block");
-    await page.mouse.move(2, 2, { steps: 4 });
-    expect(await pseudo(sq, "display")).not.toBe("block");
+/** The pseudo-element's box in the window: the mark's rect, the --card-left shift, and the computed size. */
+const labelBox = (mark: Locator): Promise<Box> =>
+  mark.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const label = getComputedStyle(el, "::after");
+    const [width, height] = [parseFloat(label.width), parseFloat(label.height)];
+    const x = r.left + parseFloat((el as HTMLElement).style.getPropertyValue("--card-left") || "0");
+    const y = el.hasAttribute("data-above") ? r.top - height : r.bottom;
+    return { x, y, width, height };
   });
 
-  test("(b) Escape closes it and focus stays", async ({ page }) => {
-    const sq = page.locator("a.day-sq").first();
-    await sq.focus();
-    expect(await pseudo(sq, "display")).toBe("block");
-    await page.keyboard.press("Escape");
-    expect(await pseudo(sq, "display")).not.toBe("block");
-    expect(await sq.evaluate((el) => el === document.activeElement)).toBe(true);
-  });
+const LABELS = [
+  { name: "a day's label in the grid of days", mark: "a.day-sq", path: "/" },
+  { name: "a check mark's card", mark: "#council-today .check-mark", path: "/" },
+];
 
-  test("(e) it starts at the square's lower edge and never covers the square", async ({ page }) => {
-    const sq = page.locator("a.day-sq").first();
-    await centered(sq);
-    await sq.hover();
-    expect(await pseudo(sq, "top")).toBe(`${(await sq.boundingBox())!.height}px`);
-    expect(await sq.evaluate((el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el; })).toBe(true);
-  });
+for (const t of LABELS) {
+  test.describe(t.name, () => {
+    test.beforeEach(async ({ page }) => open(page, t.path));
 
-  test.describe("at 390 px", () => {
-    test.use({ viewport: { width: 390, height: 844 } });
-    test("a square at the right edge keeps its label inside the window", async ({ page }) => {
-      const squares = page.locator("a.day-sq");
-      const n = await squares.count();
-      let right = 0;
-      let at = 0;
-      for (let i = 0; i < n; i++) {
-        const x = await squares.nth(i).evaluate((el) => el.getBoundingClientRect().right);
-        if (x > right) [right, at] = [x, i];
-      }
-      const sq = squares.nth(at);
-      await centered(sq);
-      await sq.hover();
-      const box = await sq.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        const w = parseFloat(getComputedStyle(el, "::after").width);
-        const shift = parseFloat(el.style.getPropertyValue("--card-left") || "0");
-        return { left: r.left + shift, right: r.left + shift + w, vw: document.documentElement.clientWidth };
+    test("(a) (c) the pointer goes from the mark onto its card, which stays until it leaves both", async ({ page }) => {
+      const mark = page.locator(t.mark).first();
+      await centered(mark);
+      await mark.hover();
+      expect(await pseudo(mark, "display")).toBe("block");
+      expect(await pseudo(mark, "pointer-events")).not.toBe("none");
+      const m = (await mark.boundingBox())!;
+      const l = await labelBox(mark);
+      // Straight down to a point inside the card, through the strip between.
+      await page.mouse.move(Math.min(m.x + 4, l.x + l.width - 2), l.y + 4, { steps: 8 });
+      expect(await mark.evaluate((el) => el.matches(":hover"))).toBe(true);
+      expect(await pseudo(mark, "display")).toBe("block");
+      await page.mouse.move(2, 2, { steps: 4 });
+      expect(await pseudo(mark, "display")).not.toBe("block");
+    });
+
+    test("(b) Escape closes it and focus stays", async ({ page }) => {
+      const mark = page.locator(t.mark).first();
+      await mark.focus();
+      expect(await pseudo(mark, "display")).toBe("block");
+      await page.keyboard.press("Escape");
+      expect(await pseudo(mark, "display")).not.toBe("block");
+      expect(await mark.evaluate((el) => el === document.activeElement)).toBe(true);
+    });
+
+    test("(e) the card's box and the mark's box do not intersect", async ({ page }) => {
+      const mark = page.locator(t.mark).first();
+      await centered(mark);
+      await mark.hover();
+      const m = (await mark.boundingBox())!;
+      const l = await labelBox(mark);
+      expect(l.width).toBeGreaterThan(0);
+      expect(apart(m, l), `mark ${JSON.stringify(m)} card ${JSON.stringify(l)}`).toBe(true);
+    });
+
+    test("(e) near the foot of the window it is above the mark, on screen and apart", async ({ page }) => {
+      const mark = page.locator(t.mark).first();
+      await mark.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      const m0 = (await mark.boundingBox())!;
+      await page.setViewportSize({ width: 1280, height: Math.max(240, Math.ceil(m0.y + m0.height + 8)) });
+      await mark.hover();
+      const m = (await mark.boundingBox())!;
+      const l = await labelBox(mark);
+      expect(l.y).toBeGreaterThanOrEqual(0);
+      expect(l.y + l.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+      expect(apart(m, l)).toBe(true);
+    });
+
+    test.describe("at 390 px", () => {
+      test.use({ viewport: { width: 390, height: 844 } });
+      test("the rightmost mark keeps its card inside the window", async ({ page }) => {
+        const marks = page.locator(t.mark);
+        const n = await marks.count();
+        let right = 0;
+        let at = 0;
+        for (let i = 0; i < n; i++) {
+          const x = await marks.nth(i).evaluate((el) => el.getBoundingClientRect().right);
+          if (x > right) [right, at] = [x, i];
+        }
+        const mark = marks.nth(at);
+        await centered(mark);
+        await mark.hover();
+        const l = await labelBox(mark);
+        expect(l.x).toBeGreaterThanOrEqual(0);
+        expect(l.x + l.width).toBeLessThanOrEqual(390);
       });
-      expect(box.left).toBeGreaterThanOrEqual(0);
-      expect(box.right).toBeLessThanOrEqual(box.vw);
     });
   });
+}
+
+test("without the script, the day's label is at the foot of the window and inside it, as before", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  const sq = page.locator("a.day-sq").last();
+  await sq.focus();
+  expect(await pseudo(sq, "position")).toBe("fixed");
+  const w = parseFloat(await pseudo(sq, "width"));
+  expect(w).toBeLessThanOrEqual(390);
+  await context.close();
 });
 
-test("(b) Escape closes a check mark's card, and focus stays", async ({ page }) => {
-  await open(page, "/");
-  const mark = page.locator("#council-today .check-mark").first();
-  await mark.focus();
-  expect(await pseudo(mark, "display")).toBe("block");
+// About's entries are speaker turns made from Markdown and data: their cards
+// open on hover and focus, and Escape closes them. (A turn's card hangs from
+// the turn's top, so the pointer goes to the top of a tall rail.)
+test("About: a turn's card opens on hover and focus, and Escape closes it", async ({ page }) => {
+  await page.goto("/about/", { waitUntil: "networkidle" });
+  const rail = page.locator(".turn > .rail").first();
+  const card = page.locator(`[id="${await rail.getAttribute("aria-describedby")}"]`);
+  await rail.scrollIntoViewIfNeeded();
+  await rail.hover({ position: { x: 8, y: 8 } });
+  await expect(card).toBeVisible();
   await page.keyboard.press("Escape");
-  expect(await pseudo(mark, "display")).not.toBe("block");
-  expect(await mark.evaluate((el) => el === document.activeElement)).toBe(true);
+  await expect(card).toBeHidden();
+  await page.mouse.move(2, 2);
+  await rail.focus();
+  await expect(card).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
+  expect(await rail.evaluate((el) => el === document.activeElement)).toBe(true);
 });
