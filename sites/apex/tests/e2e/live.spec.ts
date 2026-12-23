@@ -469,7 +469,7 @@ test.describe("each filled slot is one Tab stop", () => {
     const href = (await link.getAttribute("href"))!;
     expect(href).toMatch(/^https:/);
     await page.locator("#incidents > .light").focus();
-    await page.keyboard.press("ArrowRight");
+    // The light, then the closed incident with a postmortem.
     await page.keyboard.press("ArrowRight");
     await expect(link).toBeFocused();
     await page.route(`${href}**`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!DOCTYPE html><title>postmortem</title>" }));
