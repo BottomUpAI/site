@@ -256,6 +256,13 @@ a.cell {
   background: var(--color-state-bad);
 }
 
+/* A count that not every source made (render.ts sets data-unreported): hatched, as council's hours not yet reported are.
+   The light's selector is more specific than its state's (a test holds this), since that sets the background shorthand. */
+.cell[data-unreported],
+.light[data-unreported][data-state] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--color-muted) 3px 4px);
+}
+
 /* A light's trend: a line beside it, as faint as its row. */
 .spark {
   width: 3rem;

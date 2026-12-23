@@ -31,6 +31,11 @@ export type Role = (typeof ROLES)[number];
 export const CHECKS = ["passed", "sent back, then passed", "held"] as const;
 export type Check = (typeof CHECKS)[number];
 
+/** The sources of the agent count that may be named in `activity.now.missing`
+ *  as not having reported (the schema's enum, which a test compares). */
+export const MISSING = ["the laptop", "the server"] as const;
+export type Missing = (typeof MISSING)[number];
+
 export const LIGHT_IDS = ["cluster-nodes", "cluster-alerts", "cluster-flux", "site", "site-deploy", "forge-mirror", "downdelving-prs"] as const;
 export type LightId = (typeof LIGHT_IDS)[number];
 

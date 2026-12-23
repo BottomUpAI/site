@@ -28,3 +28,11 @@ test("the full activity set has queue.days, the old one has not, and the checks 
   expect(read("full/council.json").today.some((t: { check?: string }) => t.check)).toBe(false);
   expect(read("checks/council.json").today.some((t: { check?: string }) => t.check)).toBe(true);
 });
+
+test("a now with missing passes the contract, and an empty one does not", () => {
+  const activity = JSON.parse(readFileSync(`${ROOT}full/activity.json`, "utf8"));
+  activity.now.missing = ["the laptop", "the server"];
+  expect(checkSnapshot("activity", activity, { now: NOW })).toEqual([]);
+  activity.now.missing = [];
+  expect(checkSnapshot("activity", activity, { now: NOW })).not.toEqual([]);
+});

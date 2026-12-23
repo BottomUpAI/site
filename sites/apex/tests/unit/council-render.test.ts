@@ -252,6 +252,87 @@ describe("missing", () => {
     expect(shown(await draw({ ...full(), activity }))).toEqual(["c-now", "c-today", "c-offices", "c-incidents"]);
   });
 
+  describe("a source that did not report (now.missing)", () => {
+    const chips = async (mutate: (now: Json) => void, at?: Date) => {
+      const activity = fx("full", "activity");
+      mutate(activity.now);
+      const doc = await draw({ ...full(), activity }, at);
+      return { doc, chips: $(doc, "#c-chips .chip") };
+    };
+
+    test("agents counted: the count and roles as usual, the total saying the laptop is not reporting", async () => {
+      const { doc, chips: c } = await chips((n) => (n.missing = ["the laptop"]));
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual([
+        "6 agents working, laptop not reporting",
+        "the Castellan: 1 working, laptop not reporting",
+        "the Workshop: 1 working, laptop not reporting",
+        "session: 1 working, laptop not reporting",
+        "building: 2 working, laptop not reporting",
+        "reading: 1 working, laptop not reporting",
+      ]);
+      expect(cardOf(doc, c[0]!)).toBe("6 agents working · laptop not reporting · agent counter · 09:04");
+      // Visible without hover: the total's own body says it; the role chips say it in their name.
+      expect(c[0]!.textContent).toBe("6agentslaptop not reporting");
+      expect(c[1]!.textContent).toBe("the Castellan1");
+    });
+
+    test.each([[[]], [null], ["the laptop"], [["the cloud"]], [["The Laptop"]], [[7]], [{ 0: "the laptop" }]])("a missing that is not understood (%j) counts as not all reporting", async (missing) => {
+      const { doc, chips: c } = await chips((n) => (n.missing = missing));
+      expect(c[0]!.getAttribute("aria-label")).toBe("6 agents working, not all reporting");
+      expect(c[0]!.textContent).toBe("6agentsnot all reporting");
+      expect(c[1]!.getAttribute("aria-label")).toBe("the Castellan: 1 working, not all reporting");
+      expect(cardOf(doc, c[0]!)).toBe("6 agents working · not all reporting · agent counter · 09:04");
+    });
+
+    test.each([[[]], [null], ["the laptop"], [["the cloud"]], [{}]])("none counted and a missing not understood (%j): none reported working, nothing else", async (missing) => {
+      const { chips: c } = await chips((n) => {
+        n.total = 0;
+        n.roles = {};
+        n.missing = missing;
+      });
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working"]);
+      expect(c[0]!.textContent).toBe("none reported working");
+    });
+
+    test("none counted: none reported working, never 0 agents", async () => {
+      const { doc, chips: c } = await chips((n) => {
+        n.total = 0;
+        n.roles = {};
+        n.missing = ["the laptop"];
+      });
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working, laptop not reporting"]);
+      expect(cardOf(doc, c[0]!)).toBe("none reported working · laptop not reporting · agent counter · 09:04");
+      expect(c[0]!.textContent).toBe("none reported workinglaptop not reporting");
+    });
+
+    test("both missing: both named, laptop first", async () => {
+      const { chips: c } = await chips((n) => {
+        n.total = 0;
+        n.roles = {};
+        n.missing = ["the server", "the laptop"];
+      });
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working, laptop not reporting, server not reporting"]);
+    });
+
+    test("stale: faded as ever, the note kept; the hours after now.at are not reported yet", async () => {
+      const { doc, chips: c } = await chips((n) => {
+        n.at = "2026-12-21T13:00:00Z";
+        n.missing = ["the server"];
+      });
+      expect(c.every((x) => x.hasAttribute("data-stale"))).toBe(true);
+      expect(c[0]!.getAttribute("aria-label")).toBe("6 agents working, server not reporting");
+      expect($(doc, "#c-hours .cell").some((x) => x.hasAttribute("data-unreported"))).toBe(true);
+    });
+
+    test("no now: no chips at all, never a zero", async () => {
+      const activity = fx("full", "activity");
+      delete activity.now;
+      const doc = await draw({ ...full(), activity });
+      expect($(doc, "#c-chips .chip")).toHaveLength(0);
+      expect(doc.getElementById("c-chips")!.hidden).toBe(true);
+    });
+  });
+
   test("no now: no chips, and the hours still show, as not covered by a report", async () => {
     const activity = fx("full", "activity");
     delete activity.now;

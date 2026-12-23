@@ -170,7 +170,7 @@ function drawNow(doc: Document, s: Loose | undefined, now: Date): string | undef
     fill(doc, "c-hours", []);
     return undefined;
   }
-  const { at, total, roles, silent } = readNow(s, now);
+  const { at, total, roles, notes, partial, silent } = readNow(s, now);
   const chips: Node[] = [];
   if (at !== undefined && isCount(total)) {
     const when = clock(at, now);
@@ -179,20 +179,21 @@ function drawNow(doc: Document, s: Loose | undefined, now: Date): string | undef
       stale([m], silent);
       nodes.push(m, c);
     };
+    const say = (what: string, extra = notes) => ({ name: `${what}${extra.map((n) => `, ${n}`).join("")}`, text: `${what}${extra.map((n) => ` · ${n}`).join("")} · ${source(s, "agent counter")} · ${when}` });
+    // A silent source is never a zero: with one named, nobody is reported working.
     add(
       ...mark(doc, {
         cls: "chip total",
-        name: `${plural(total, "agent", "agents")} working`,
-        text: `${plural(total, "agent", "agents")} working · ${source(s, "agent counter")} · ${when}`,
-        body: [el(doc, "span", "n", String(total)), el(doc, "span", "u", total === 1 ? "agent" : "agents")],
+        ...(total === 0 && partial
+          ? { ...say("none reported working"), body: [el(doc, "span", "name", "none reported working"), ...notes.map((n) => el(doc, "span", "name", n))] }
+          : { ...say(`${plural(total, "agent", "agents")} working`), body: [el(doc, "span", "n", String(total)), el(doc, "span", "u", total === 1 ? "agent" : "agents"), ...notes.map((n) => el(doc, "span", "name", n))] }),
       }),
     );
     for (const [role, n] of tally(ROLES, roles))
       add(
         ...mark(doc, {
           cls: "chip",
-          name: `${role}: ${n} working`,
-          text: `${role}: ${n} working · ${source(s, "agent counter")} · ${when}`,
+          ...say(`${role}: ${n} working`),
           body: [el(doc, "span", "name", role), el(doc, "span", "n", String(n))],
         }),
       );
