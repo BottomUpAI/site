@@ -132,6 +132,15 @@ in `cards.css` and, if its card follows its mark, to `UNDER` in `cards.ts`, so a
 row that wraps still puts the card under its own mark. A mark that links (a
 timeline entry, a day) still follows its link on a tap.
 
+A pseudo-element card (a day's label, a check mark's card) hangs under its own
+mark only while the script runs (`data-cards` on the root); without it the label
+stays at the foot of the window and the check mark's card under the turn's text.
+`packages/site-tools/check-cards.mjs`, part of `verify` for apex, blog and
+notebooks, fails a built page that has a card and no cards script. The wiki is
+not wired in yet: its pages that carry a Nate turn have a card and no script
+(Escape does not close it there); fixing that needs `<Cards />` in its page and
+a 2 KB script budget.
+
 ## Staleness
 
 A reading older than `STALE_MINUTES` (20, in `packages/ui/src/live/core.ts`)
