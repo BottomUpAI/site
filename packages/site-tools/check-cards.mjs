@@ -3,7 +3,8 @@
 // which is what lets Escape close it (WCAG 1.4.13; packages/ui/src/cards.ts).
 // A page with cards uses <Cards /> (packages/ui/src/Cards.astro); this catches
 // the page that renders a turn, an inline quote, a check mark or the grid of
-// days without it. Pages with no card are left alone, so they stay at no script.
+// days without it. Pages with no card are left alone, so they stay at no script
+// (the blog's and the wiki's article pages load it for their turns, always).
 //
 //   node check-cards.mjs <dir>
 //
@@ -11,8 +12,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-/** A mark that has a card: an inline quote, a check mark, a day's link square (the unlinked glyph has no card), or a turn with its card. */
-const CARD_MARK = /<[a-z]+\b[^>]*\bclass="[^"]*\b(?:said-inline|check-mark)\b|<a\b[^>]*\bclass="[^"]*\bday-sq\b|<div\b[^>]*\bclass="turn\b[^"]*"[^>]*>\s*<span\b[^>]*\bclass="rail"[^>]*>[\s\S]{0,300}?<span\b[^>]*\bclass="card"/;
+/** A mark that has a card: any element named by `aria-describedby` and followed by a `.card` (home's cells, dots and lights, the timeline's dots), an inline quote, a check mark, a day's link square (the unlinked glyph has no card), or a turn with its card. */
+const CARD_MARK = /<[a-z]+\b[^>]*\baria-describedby="[^"]+"[^>]*>(?:\s*<\/[a-z]+>)?\s*<span\b[^>]*\bclass="card"|<[a-z]+\b[^>]*\bclass="[^"]*\b(?:said-inline|check-mark)\b|<a\b[^>]*\bclass="[^"]*\bday-sq\b|<div\b[^>]*\bclass="turn\b[^"]*"[^>]*>\s*<span\b[^>]*\bclass="rail"[^>]*>[\s\S]{0,300}?<span\b[^>]*\bclass="card"/;
 /** The script Cards.astro makes, as an external file. */
 const CARDS_SCRIPT = /<script\b[^>]*\bsrc="[^"]*\/Cards\.astro_astro_type_script[^"]*\.js"/;
 

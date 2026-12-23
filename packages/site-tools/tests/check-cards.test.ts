@@ -25,6 +25,12 @@ test("fails a page with an inline quote or a day's square and no cards script, n
   expect(r.out).toContain("grid/index.html has a card");
 });
 
+test("fails a page whose marks are named by aria-describedby and followed by a card (the timeline, home's rows), with no cards script", () => {
+  const r = gate(fixture("dist-cards-generic"));
+  expect(r.status).toBe(1);
+  expect(r.out).toContain("index.html has a card");
+});
+
 test("does not mistake the unlinked day glyph for a card", () => {
   expect(gate(fixture("dist-cards-glyph")).status).toBe(0);
 });
