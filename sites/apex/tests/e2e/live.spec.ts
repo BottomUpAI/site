@@ -337,3 +337,199 @@ test("with no feeds, the council band and its skip link stay hidden", async ({ p
   await expect(page.locator('[data-band="council"]')).toBeHidden();
   await expect(page.locator('[data-band="council"] .skip')).toBeHidden();
 });
+
+// --- Tab stops: each live row is one stop, arrows inside it (R-5) ----------
+
+/** Where the keyboard is: the slot it is in, and which mark of it. */
+const where = (page: Page) =>
+  page.evaluate((ids) => {
+    const a = document.activeElement;
+    const slot = ids.find((id) => document.getElementById(id)?.contains(a));
+    const marks = slot === undefined ? [] : [...document.querySelectorAll(`#${slot} :is(.cell, .dot, .light, .nb, .rail, .check-mark)`)];
+    return { slot, index: marks.indexOf(a as Element), of: marks.length };
+  }, SLOTS);
+
+test.describe("each filled slot is one Tab stop", () => {
+  test("the live slots hold at most one focusable element each", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#council-month > .cell")).toHaveCount(31);
+    const tabbable = await page.evaluate(
+      (ids) =>
+        ids.map((id) => {
+          const slot = document.getElementById(id)!;
+          const found = [...slot.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter((e) => e.tabIndex >= 0);
+          return [id, found.length];
+        }),
+      SLOTS,
+    );
+    expect(tabbable).toEqual(SLOTS.map((id) => [id, 1]));
+    const total = tabbable.reduce((n, [, k]) => n + (k as number), 0);
+    expect(total).toBeLessThanOrEqual(SLOTS.length);
+    // The marks are still all focusable, by script: -1, not removed.
+    expect(await page.locator("#council-month > .cell[tabindex='-1']").count()).toBe(30);
+  });
+
+  test("pressing Tab through the page stops once in each live slot", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#lights > .light")).toHaveCount(6);
+    await page.locator("body").evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    const seen: string[] = [];
+    let presses = 0;
+    for (; presses < 300; presses++) {
+      await page.keyboard.press("Tab");
+      const here = await page.evaluate((ids) => {
+        const a = document.activeElement;
+        return a === null || a === document.body ? "end" : (ids.find((id) => document.getElementById(id)?.contains(a)) ?? "other");
+      }, SLOTS);
+      if (here === "end") break;
+      seen.push(here);
+    }
+    // Each slot once (the council band's skip link and the grid of days are "other").
+    expect(seen.filter((s) => s !== "other")).toEqual(SLOTS.filter((id) => seen.includes(id)));
+    expect(new Set(seen.filter((s) => s !== "other"))).toEqual(new Set(SLOTS));
+    // Home was ~100 stops with these fixtures (181 live marks on the real feeds): now far fewer.
+    expect(presses).toBeLessThan(60);
+  });
+
+  test("arrows move along a row; Home and End go to its ends; a row's ends stop", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#council-month > .cell")).toHaveCount(31);
+    await page.locator("#council-month > .cell").first().focus();
+    await page.keyboard.press("ArrowRight");
+    expect(await where(page)).toEqual({ slot: "council-month", index: 1, of: 31 });
+    await page.keyboard.press("ArrowDown");
+    expect((await where(page)).index).toBe(2);
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowLeft");
+    expect((await where(page)).index).toBe(0);
+    await page.keyboard.press("ArrowLeft");
+    expect((await where(page)).index).toBe(0);
+    await page.keyboard.press("End");
+    expect((await where(page)).index).toBe(30);
+    await page.keyboard.press("ArrowRight");
+    expect((await where(page)).index).toBe(30);
+    await page.keyboard.press("Home");
+    expect((await where(page)).index).toBe(0);
+    // The stop moved with focus: one 0 in the row, on the focused mark.
+    await page.keyboard.press("End");
+    expect(await page.locator("#council-month > .cell[tabindex='0']").evaluateAll((els) => els.map((e) => e === document.activeElement))).toEqual([true]);
+  });
+
+  test("Tab leaves the row, and coming back lands on the mark left", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#council-week > .cell")).toHaveCount(7);
+    await page.locator("#council-week > .cell").first().focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Tab");
+    expect((await where(page)).slot).not.toBe("council-week");
+    await page.keyboard.press("Shift+Tab");
+    expect(await where(page)).toEqual({ slot: "council-week", index: 3, of: 7 });
+    // Forward again, away and back with Tab only from the row before.
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    expect((await where(page)).index).toBe(3);
+  });
+
+  test("a click on a mark makes it the row's stop", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#dots > .dot")).toHaveCount(9);
+    await page.locator("#dots > .dot").nth(4).click();
+    expect(await page.locator("#dots > .dot[tabindex='0']").evaluateAll((els) => els.map((e) => e === document.activeElement))).toEqual([true]);
+    expect(await page.locator("#dots > .dot[tabindex='0']").count()).toBe(1);
+  });
+
+  test("the turns are one row: each rail and check mark in order, one stop", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#council-today > .turn")).toHaveCount(5);
+    const order = await page.locator("#council-today .rail, #council-today .check-mark").evaluateAll((els) => els.map((e) => (e.classList.contains("rail") ? "rail" : e.getAttribute("data-check"))));
+    expect(order).toEqual(["rail", "passed", "rail", "rail", "rail", "sent back, then passed", "rail", "held"]);
+    await page.locator("#council-today .rail").first().focus();
+    const seen: string[] = [];
+    for (let i = 0; i < order.length - 1; i++) {
+      await page.keyboard.press("ArrowRight");
+      seen.push(await page.evaluate(() => (document.activeElement!.classList.contains("rail") ? "rail" : document.activeElement!.getAttribute("data-check")!)));
+    }
+    expect(seen).toEqual(order.slice(1));
+  });
+
+  test("an incident's link is reached by arrow, and Enter follows it", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    const link = page.locator("#incidents > a.cell").first();
+    await expect(link).toHaveAttribute("tabindex", "-1");
+    await page.locator("#incidents > .light").focus();
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("ArrowRight");
+      if ((await page.evaluate(() => document.activeElement!.tagName)) === "A") break;
+    }
+    expect(await page.evaluate(() => document.activeElement!.tagName)).toBe("A");
+    expect(await page.evaluate(() => document.activeElement!.getAttribute("href"))).toMatch(/^https:/);
+  });
+
+  test("every mark keeps its accessible name and card; names are not changed by roving", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#council-month > .cell")).toHaveCount(31);
+    const read = () =>
+      page.evaluate((ids) => ids.flatMap((id) => [...document.querySelectorAll(`#${id} :is(.cell, .dot, .light, .nb, .rail, .check-mark)`)].map((m) => [id, m.getAttribute("aria-label") ?? m.textContent, m.getAttribute("role"), m.getAttribute("aria-describedby")])), SLOTS);
+    const before = await read();
+    expect(before.length).toBeGreaterThan(70);
+    expect(before.every(([, name]) => (name as string).trim() !== "")).toBe(true);
+    await page.locator("#lights > .light").first().focus();
+    for (const key of ["ArrowRight", "End", "Home"]) await page.keyboard.press(key);
+    expect(await read()).toEqual(before);
+  });
+
+  test("a mark a screen hides loses the stop to the next shown one, and resizing settles it", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#council-week > .cell")).toHaveCount(7);
+    await page.addStyleTag({ content: "@media (max-width: 500px) { #council-week > .cell:nth-child(-n+8) { display: none } }" });
+    await page.setViewportSize({ width: 480, height: 800 });
+    await expect(page.locator("#council-week > .cell").nth(0)).toBeHidden();
+    // Marks the screen hides are skipped: after the resize settles, the stop is on the first shown mark (the 5th).
+    const stop = () => page.locator("#council-week > .cell[tabindex='0']").evaluateAll((els) => els.map((e) => [...e.parentElement!.querySelectorAll(":scope > .cell")].indexOf(e)));
+    await expect.poll(stop).toEqual([4]);
+    await page.setViewportSize({ width: 800, height: 800 });
+    // Shown again, the stop stays where it was: still exactly one.
+    await expect.poll(stop).toEqual([4]);
+  });
+
+  test("a feed that arrives late is settled when it arrives", async ({ page }) => {
+    await serveLive(page, NOW);
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route("**/live/v1/systems.json", async (route) => {
+      await held;
+      await route.fallback();
+    });
+    await open(page);
+    await expect(page.locator("#dots > .dot")).toHaveCount(9);
+    await expect(page.locator("#lights")).toBeHidden();
+    release();
+    await expect(page.locator("#lights > .light")).toHaveCount(6);
+    expect(await page.locator("#lights [tabindex='0']").count()).toBe(1);
+    expect(await page.locator("#dots [tabindex='0']").count()).toBe(1);
+  });
+
+  test("the grid of days and its skip link still work", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#council-week > .cell")).toHaveCount(7);
+    // Nothing in the grid of days is in a roving row, and its linked squares stay in the Tab order.
+    expect(await page.locator("[data-row] .day-sq, .day-grid [data-row]").count()).toBe(0);
+    expect(await page.locator("a.day-sq").evaluateAll((els) => els.every((e) => (e as HTMLElement).tabIndex === 0))).toBe(true);
+    const skip = page.getByRole("link", { name: "Skip the grid" });
+    await skip.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#day-grid-end")).toBeFocused();
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement!.closest(".day-grid") === null)).toBe(true);
+  });
+});

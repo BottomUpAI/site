@@ -11,6 +11,7 @@ import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Home from "../../src/components/Home.astro";
 import { latestLine } from "../../src/lib/lines";
+import { arrowTarget } from "../../src/scripts/roving";
 import { hideStaleLine, https, load, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday } from "../../src/scripts/render";
 
 const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
@@ -183,7 +184,8 @@ describe("a turn's check mark", () => {
     expect(marks.map((b) => b.getAttribute("data-check"))).toEqual(VALUES);
     for (const b of marks) {
       expect(b.getAttribute("role")).toBe("img");
-      expect(b.getAttribute("tabindex")).toBe("0");
+      // Not the row's stop: the slot's first rail is.
+      expect(b.getAttribute("tabindex")).toBe("-1");
       expect(b.textContent).toBe("");
       expect(b.closest(".said")).not.toBeNull();
     }
@@ -632,5 +634,100 @@ describe("load", () => {
     expect(calls[0]![0]).toBe("/live/v1/systems.json");
     expect(calls[0]![1].cache).toBe("no-cache");
     expect(calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe("tab stops: each filled slot is one row", () => {
+  const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
+  const MARKS = ".cell, .dot, .light, .nb, .rail, .check-mark";
+  const drawAll = (doc: Document) => {
+    renderToday(doc, fixture("today"), NOW);
+    renderCouncil(doc, fixture("council"), NOW);
+    renderActivity(doc, fixture("activity"), NOW);
+    renderSystems(doc, fixture("systems"), NOW);
+    renderIncidents(doc, fixture("incidents"), NOW);
+  };
+  const stops = (doc: Document, id: string) => $(doc, `#${id} [tabindex="0"], #${id}[tabindex="0"]`);
+
+  test("every slot is a flat row, in the markup the page ships", async () => {
+    const doc = await home();
+    for (const id of SLOTS) {
+      const slot = doc.getElementById(id)!;
+      expect(slot.hasAttribute("data-row"), id).toBe(true);
+      expect(slot.hasAttribute("data-flat"), id).toBe(true);
+    }
+  });
+
+  test("after drawing, each filled slot has exactly one tabindex 0, on its first mark; the rest are -1", async () => {
+    const doc = await home();
+    drawAll(doc);
+    for (const id of SLOTS) {
+      const marks = $(doc, `#${id} :is(${MARKS})`);
+      expect(marks.length, id).toBeGreaterThan(0);
+      expect(stops(doc, id), id).toEqual([marks[0]]);
+      expect(marks.slice(1).map((m) => m.getAttribute("tabindex")), id).toEqual(Array(marks.length - 1).fill("-1"));
+    }
+    // Home as a whole: the slots hold at most one stop each.
+    expect($(doc, '[data-row] [tabindex="0"]')).toHaveLength(SLOTS.length);
+  });
+
+  test("the turns slot is one row: rails and check marks in order, one stop", async () => {
+    const doc = await home();
+    renderCouncil(doc, fixture("council"), NOW);
+    const order = $(doc, "#council-today .rail, #council-today .check-mark");
+    expect(order.map((m) => (m.classList.contains("rail") ? "rail" : "check"))).toEqual(["rail", "check", "rail", "rail", "rail", "check", "rail", "check"]);
+    expect(stops(doc, "council-today")).toEqual([order[0]]);
+    const walk: Element[] = [];
+    for (let m: HTMLElement | undefined = order[0] as HTMLElement; m; m = arrowTarget(m, "ArrowRight")) walk.push(m);
+    expect(walk).toEqual(order);
+  });
+
+  test("a mark that is a link (an incident's postmortem) is a member of its row like the others", async () => {
+    const doc = await home();
+    renderIncidents(doc, fixture("incidents"), NOW);
+    const links = $(doc, "#incidents > a.cell");
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.every((a) => a.getAttribute("tabindex") === "-1" && a.hasAttribute("href"))).toBe(true);
+    expect(stops(doc, "incidents")).toEqual([$(doc, "#incidents > .light")[0]]);
+  });
+
+  test("a second drawing replaces the nodes and still leaves one stop", async () => {
+    const doc = await home();
+    drawAll(doc);
+    drawAll(doc);
+    for (const id of SLOTS) expect(stops(doc, id), id).toHaveLength(1);
+    // Fewer marks the second time (a shorter feed): still one.
+    const snap = fixture("today");
+    snap.items = snap.items.slice(0, 2);
+    renderToday(doc, snap, NOW);
+    expect(stops(doc, "dots")).toEqual([$(doc, "#dots > .dot")[0]]);
+  });
+
+  test("a redraw of another feed does not disturb a slot's stop", async () => {
+    const doc = await home();
+    drawAll(doc);
+    const week = $(doc, "#council-week > .cell");
+    week[0]!.setAttribute("tabindex", "-1");
+    week[3]!.setAttribute("tabindex", "0");
+    renderToday(doc, fixture("today"), NOW);
+    expect(stops(doc, "council-week")).toEqual([week[3]]);
+  });
+
+  test("a slot that has nothing stays hidden and has no stop; a late feed fills and settles its slots", async () => {
+    const doc = await home();
+    renderToday(doc, fixture("today"), NOW);
+    expect(stops(doc, "lights")).toEqual([]);
+    expect(stops(doc, "dots")).toHaveLength(1);
+    renderSystems(doc, fixture("systems"), NOW);
+    expect(stops(doc, "lights")).toHaveLength(1);
+  });
+
+  test("every mark has a name or its text", async () => {
+    const doc = await home();
+    drawAll(doc);
+    for (const m of $(doc, `[data-row] :is(${MARKS})`)) {
+      const name = m.getAttribute("aria-label") ?? m.textContent;
+      expect(name!.trim(), m.className).not.toBe("");
+    }
   });
 });
