@@ -62,7 +62,9 @@ it treats a failed fetch, a 404, a timeout or a malformed file as missing.
 ## Activity: the agents and the queue
 
 The agents and the queue open the `council` band, right after the timeline.
-The council's turns come right after the band, before `systems`.
+The council's turns come right after the band, before `systems`. The band opens
+with a skip link, "Skip the council band", past its roughly 115 tab stops; it
+shows only on keyboard focus and hides with the band.
 
 `activity` counts agents (a Claude session or subagent) by role. It has no free
 text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`

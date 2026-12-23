@@ -314,3 +314,23 @@ test.describe("forced colors", () => {
     expect(painted[2]!.image).toBe(true);
   });
 });
+
+test("the council band's skip link goes past its cells, and hides with the band", async ({ page }) => {
+  await serveLive(page, NOW);
+  await open(page);
+  await expect(page.locator("#agents-now")).toBeVisible();
+  const skip = page.getByRole("link", { name: "Skip the council band" });
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#council-band-end")).toBeFocused();
+  await page.keyboard.press("Tab");
+  // The next stop is past every cell in the band.
+  expect(await page.evaluate(() => document.activeElement!.closest('[data-band="council"]') === null && document.activeElement !== document.body)).toBe(true);
+});
+
+test("with no feeds, the council band and its skip link stay hidden", async ({ page }) => {
+  await page.route("**/live/v1/*.json", (route) => route.fulfill({ status: 404 }));
+  await open(page);
+  await expect(page.locator('[data-band="council"]')).toBeHidden();
+  await expect(page.locator('[data-band="council"] .skip')).toBeHidden();
+});

@@ -46,7 +46,11 @@ const { name, line, days, index, entries, month } = Astro.props;
     </Band>
   )
 }
-<Band word="council" live><LiveSlots ids={["agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month"]} /></Band>
+<Band word="council" live>
+  <a class="skip" href="#council-band-end">Skip the council band</a>
+  <LiveSlots ids={["agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month"]} />
+</Band>
+<span id="council-band-end" tabindex="-1"></span>
 <LiveSlots ids={["council-today"]} />
 <Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
 <Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
