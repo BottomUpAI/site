@@ -443,7 +443,7 @@ describe("accessible names and no stray text", () => {
     const regions = $(doc, "section.panel");
     expect(regions.map((r) => doc.getElementById(r.getAttribute("aria-labelledby")!)!.querySelector(".vh")!.textContent)).toEqual([
       "Agents working now",
-      "Council turns today",
+      "Council turns today, New York time",
       "Council actions by office and day",
       "The queue, by office and by day",
       "Incidents",
@@ -463,7 +463,7 @@ describe("accessible names and no stray text", () => {
     }
     const ids = $(doc, "[id]").map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const labels = new Set<string>(["now", "today", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "agents", "agent", "closed", "passed", "sent back, then passed", "held"]);
+    const labels = new Set<string>(["now", "today", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "agents", "agent", "closed", "passed", "sent back, then passed", "held", "ET"]);
     const walker = doc.createTreeWalker(doc.querySelector("main")!, 4);
     const stray: string[] = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {

@@ -6,7 +6,9 @@
 // stay empty. Nothing else on the page is text.
 const PANELS = [
   { id: "c-now", word: "now", name: "Agents working now", slots: ["c-chips", "c-hours"] },
-  { id: "c-today", word: "today", name: "Council turns today", slots: ["c-lanes", "c-checks", "c-list"] },
+  // `zone`: the page's times are New York's whatever the reader's zone, and the
+  // word says so, after it (`today ET`), where a phone shows it as well as a desktop.
+  { id: "c-today", word: "today", zone: "ET", name: "Council turns today, New York time", slots: ["c-lanes", "c-checks", "c-list"] },
   { id: "c-offices", word: "offices", name: "Council actions by office and day", slots: ["c-matrix"] },
   { id: "c-queue", word: "queue", name: "The queue, by office and by day", slots: ["c-bars", "c-flow"] },
   { id: "c-incidents", word: "incidents", name: "Incidents", slots: ["c-strips"] },
@@ -18,7 +20,7 @@ const PANELS = [
   PANELS.map((p) => (
     <section class="panel" id={p.id} aria-labelledby={`${p.id}-h`} hidden>
       <div class="head">
-        <h2 id={`${p.id}-h`} class="word"><span aria-hidden="true">{p.word}</span><span class="vh">{p.name}</span></h2>
+        <h2 id={`${p.id}-h`} class="word"><span aria-hidden="true">{p.word}{"zone" in p && <span class="zone"> {p.zone}</span>}</span><span class="vh">{p.name}</span></h2>
       </div>
       {p.slots.map((slot) => (
         <div id={slot} data-slot aria-live="off" hidden />

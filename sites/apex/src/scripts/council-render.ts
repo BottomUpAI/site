@@ -216,7 +216,22 @@ function drawNow(doc: Document, s: Loose | undefined, now: Date): string | undef
 
 // --- today: the lanes, the list and the checks ----------------------------
 
-type Turn = { at: string; by: string; summary: string; check: Check | undefined; x: number };
+/** `at` is the feed's own time, used only to put turns in order; `shown` is the
+ *  time the page draws, in everything a reader sees: the mark's place, the
+ *  card, the list and its `datetime`. */
+type Turn = { at: string; shown: string; by: string; summary: string; check: Check | undefined; x: number };
+
+/** A turn's time as the page draws it: floored to five minutes, as the
+ *  council-thread spec rounds its starts (rulings R-10, review item 6). The
+ *  feed carries seconds, and a list of minute-exact times would also show,
+ *  indirectly, when his own sessions ran. Floored, never nearest: a turn is
+ *  never drawn in the future or past midnight, and every New York offset is a
+ *  whole number of half hours, so five-minute steps of the instant are
+ *  five-minute steps of the wall clock. */
+export function fiveMinutes(at: Date): Date {
+  const STEP = 5 * 60_000;
+  return new Date(Math.floor(at.getTime() / STEP) * STEP);
+}
 
 /** Today's turns (New York's day), earliest first, those the page can draw. */
 export function todaysTurns(s: Loose, now: Date): Turn[] {
@@ -226,7 +241,15 @@ export function todaysTurns(s: Loose, now: Date): Turn[] {
     if (!isObj(item) || !isTime(item.at) || !isOffice(item.by) || !isStr(item.summary)) continue;
     const t = new Date(item.at);
     if (todayIn(HOME_ZONE, t) !== today) continue;
-    turns.push({ at: item.at, by: item.by, summary: item.summary, check: isCheck(item.check) ? (item.check as Check) : undefined, x: dayFraction(t) });
+    const shown = fiveMinutes(t);
+    turns.push({
+      at: item.at,
+      shown: shown.toISOString().replace(".000Z", "Z"),
+      by: item.by,
+      summary: item.summary,
+      check: isCheck(item.check) ? (item.check as Check) : undefined,
+      x: dayFraction(shown),
+    });
   }
   return turns.map((t, i) => [t, i] as const).sort((a, b) => Date.parse(a[0].at) - Date.parse(b[0].at) || a[1] - b[1]).map(([t]) => t);
 }
@@ -283,7 +306,7 @@ function drawToday(doc: Document, s: Loose | undefined, now: Date): string | und
       const track = el(doc, "div", "track");
       setVar(track, "--lanes", String(Math.max(...sub) + 1));
       for (const [i, t] of mine.entries()) {
-        const when = clock(t.at, now, false);
+        const when = clock(t.shown, now, false);
         const [m, c] = mark(doc, {
           cls: "turn-mark",
           name: `${office}, ${when}: ${t.summary}${t.check ? `, ${t.check}` : ""}`,
@@ -308,8 +331,8 @@ function drawToday(doc: Document, s: Loose | undefined, now: Date): string | und
   const items = turns.map((t) => {
     const li = el(doc, "li");
     li.setAttribute("data-by", t.by);
-    const time = el(doc, "time", "t", clock(t.at, now, false));
-    time.setAttribute("datetime", t.at);
+    const time = el(doc, "time", "t", clock(t.shown, now, false));
+    time.setAttribute("datetime", t.shown);
     const said = el(doc, "span", "s", t.summary);
     li.append(time, el(doc, "span", "by", t.by), said);
     if (t.check) {

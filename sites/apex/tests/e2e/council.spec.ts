@@ -38,7 +38,7 @@ const visiblePanels = (page: Page) => page.locator("section.panel:visible").eval
 const strayText = (page: Page) =>
   page.evaluate(() => {
     const words = new Set([
-      "Council", "now", "today", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "closed", "agents", "agent",
+      "Council", "now", "today", "ET", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "closed", "agents", "agent",
       "passed", "sent back, then passed", "session", "building", "reading", "loop", "the on-call engineer",
       "the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch",
       "◆ THE WORKSHOP",
