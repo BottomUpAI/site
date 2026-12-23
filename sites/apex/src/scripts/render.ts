@@ -13,6 +13,7 @@
 // and source are in the mark's card, shown on hover or focus. Times are New
 // York times (Ruling 9), whatever the reader's time zone.
 import { CHECKS, type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
+import { keepPosition } from "./roving.ts";
 
 /** Every field the page reads, from any feed; none is trusted until checked. */
 type Loose = Partial<
@@ -111,10 +112,10 @@ function cell(doc: Document, level: number, href?: string): [HTMLElement, HTMLEl
   const el = doc.createElement(href === undefined ? "span" : "a");
   el.className = "cell";
   el.setAttribute("data-level", String(level));
-  if (href === undefined) {
-    el.setAttribute("role", "img");
-    el.setAttribute("tabindex", "0");
-  } else el.setAttribute("href", href);
+  // Every mark is made out of the Tab order; fill() gives its row the one stop (roving.ts).
+  el.setAttribute("tabindex", "-1");
+  if (href === undefined) el.setAttribute("role", "img");
+  else el.setAttribute("href", href);
   const card = doc.createElement("span");
   card.className = "card";
   card.setAttribute("role", "tooltip");
@@ -126,12 +127,18 @@ const level = (n: number, all: number[]) => (n <= 0 ? 0 : Math.ceil((4 * n) / Ma
 
 const stale = (els: Element[], yes: boolean) => yes && els.forEach((el) => el.setAttribute("data-stale", ""));
 
-/** Fills a slot with its nodes and shows it, or leaves it empty and hidden. */
+/** Fills a slot with its nodes and shows it, or leaves it empty and hidden.
+ *  The slot is one row of marks (data-row, in LiveSlots.astro): once it shows,
+ *  it is settled, so it has exactly one Tab stop however often it is redrawn,
+ *  and the stop (and focus) stays at the same position in the row. */
 function fill(doc: Document, id: string, nodes: Node[]): void {
   const slot = doc.getElementById(id);
   if (!slot) return;
-  slot.replaceChildren(...nodes);
-  slot.hidden = nodes.length === 0;
+  // A redraw keeps the reader's place in the row (roving.ts).
+  keepPosition(slot, () => {
+    slot.replaceChildren(...nodes);
+    slot.hidden = nodes.length === 0;
+  });
 }
 
 // --- His line -------------------------------------------------------------
@@ -193,7 +200,7 @@ export function renderToday(doc: Document, snap: unknown, now: Date): void {
   if (isObj(nb) && isStr(nb.title) && isTime(nb.at) && isStr(nb.source)) {
     const el = doc.createElement("span");
     el.className = "nb";
-    el.setAttribute("tabindex", "0");
+    el.setAttribute("tabindex", "-1");
     el.textContent = nb.title;
     const card = doc.createElement("span");
     card.className = "card";
@@ -224,6 +231,7 @@ export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
     const turn = tpl.content.querySelector(".turn")?.cloneNode(true) as HTMLElement | undefined;
     const rail = turn?.querySelector(":scope > .rail");
     const label = rail?.querySelector(".label");
+    rail?.setAttribute("tabindex", "-1");
     const card = turn?.querySelector(":scope > .card");
     const said = turn?.querySelector(":scope > .said");
     if (!turn || !rail || !label || !card || !said) break;
@@ -242,7 +250,7 @@ export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
       const mark = doc.createElement("span");
       mark.className = "check-mark";
       mark.setAttribute("role", "img");
-      mark.setAttribute("tabindex", "0");
+      mark.setAttribute("tabindex", "-1");
       mark.setAttribute("data-check", item.check);
       mark.setAttribute("aria-label", item.check);
       said.append(mark);

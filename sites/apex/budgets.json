@@ -26,9 +26,9 @@
       }
     },
     {
-      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; total is 242.1 KB measured plus that room; 14 KB of JS for the live script and the cards script",
+      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; total is 241.7 KB measured plus that room; 16 KB of JS for the live script, the roving tab stops it shares with the council page (scripts/roving.ts: about 2 KB minified) and the cards script (about 2.1 KB)",
       "match": "^index\\.html$",
-      "budgets": { "html": 120, "js": 14, "total": 350 }
+      "budgets": { "html": 120, "js": 16, "total": 350 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",

@@ -4,7 +4,12 @@
 // ever thrown or logged, so a house outage never breaks the page.
 import { FEEDS } from "@bottomuplabs/ui/live/core";
 import { hideStaleLine, load, RENDER } from "./render.ts";
+import { enableRoving, watchRoving } from "./roving.ts";
 
+// Each live slot is one row of marks with one Tab stop (roving.ts); render.ts
+// settles a row each time it draws it, and a resize settles them all again.
+enableRoving(document);
+watchRoving(document);
 hideStaleLine(document, new Date());
 for (const feed of FEEDS) {
   load(feed)

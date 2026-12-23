@@ -3,7 +3,9 @@
 // each hidden until it has something to show; with `templates`, also the
 // markup the script clones, so every node it makes is this site's markup with
 // text set through textContent. The turn template is Turn.astro's markup with
-// its slots empty.
+// its slots empty. Each slot is one row of marks with one Tab stop and arrow
+// keys inside it (data-row; scripts/roving.ts); the templates' marks
+// start at tabindex -1 and the script gives each row its stop.
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 
 interface Props {
@@ -14,16 +16,16 @@ interface Props {
 const { ids, templates = false } = Astro.props;
 ---
 
-{ids.map((id) => <div id={id} aria-live="off" hidden />)}
+{ids.map((id) => <div id={id} aria-live="off" data-row hidden />)}
 {
   templates && (
     <>
       <template id="tpl-dot">
-        <span class="dot" role="img" tabindex="0" />
+        <span class="dot" role="img" tabindex="-1" />
         <span class="card" role="tooltip" />
       </template>
       <template id="tpl-light">
-        <span class="light" role="img" tabindex="0" data-state="unknown" />
+        <span class="light" role="img" tabindex="-1" data-state="unknown" />
         <span class="card" role="tooltip" />
       </template>
       <template id="tpl-turn">
