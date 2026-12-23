@@ -479,6 +479,26 @@ describe("activity", () => {
     expect($(doc, "#agents-now > .cell")[0]!.hasAttribute("data-unreported")).toBe(false);
   });
 
+  test("today's day cell is hatched when the feed marks it partial or now.missing is there; older days are not", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.days = ["2026-12-19", "2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: {} }));
+    const marks = () => $(doc, "#agents-days > .cell").map((c) => c.hasAttribute("data-unreported"));
+    renderActivity(doc, snap, NOW);
+    expect(marks()).toEqual([false, false, false]);
+    snap.now.missing = ["the laptop"];
+    renderActivity(doc, snap, NOW);
+    expect(marks()).toEqual([true, false, false]); // newest first
+    snap.now.missing = [];
+    renderActivity(doc, snap, NOW);
+    expect(marks()).toEqual([true, false, false]);
+    delete snap.now.missing;
+    snap.days[0].partial = true;
+    renderActivity(doc, snap, NOW);
+    expect(marks()).toEqual([false, false, true]);
+    expect(cardOf(doc, $(doc, "#agents-days > .cell")[2]!)).toContain("not fully counted");
+  });
+
   test("no now: no lights and no cell, hidden, never a zero (even with a stray missing)", async () => {
     const doc = await home();
     const snap = fixture("activity");
