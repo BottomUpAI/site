@@ -28,6 +28,11 @@
         "type": "Lesson",
         "name": "Integration Using Inverse Trigonometric Functions",
         "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Sums of Finite Geometric Series Given in Sigma Notation",
+        "xp": 0
       }
     ]
   },
