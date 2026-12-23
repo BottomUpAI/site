@@ -45,8 +45,10 @@ export function siteConfig({
       inlineStylesheets: "never",
     },
     compressHTML: true,
-    // Scripts are never inlined: the CSP (script-src 'self') blocks an inline
-    // one, and every page carries the cards script (cards.ts).
+    // Nothing small is inlined into the page, scripts and any other asset
+    // alike (Vite's default inlines assets under 4 KB as data URIs, and Astro
+    // inlines a small script). The CSP (script-src 'self') blocks an inline
+    // script; a page with cards loads the cards script from a file (Cards.astro).
     vite: { build: { assetsInlineLimit: 0 } },
     markdown: {
       remarkPlugins: authored,
