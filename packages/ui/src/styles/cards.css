@@ -1,0 +1,65 @@
+/* Hover and focus cards, in one place: the box, the way the pointer reaches
+   it, and the way Escape closes it (WCAG 1.4.13). Each page's own CSS says only
+   where its card goes (home.css, timeline.css, authorship.css) and when it
+   shows (a mark under the pointer or focused). The Escape handler is
+   cards.ts. A page with a card of its own adds its selector to this list.
+
+   Hoverable: a card never has pointer-events: none. It sits flush under its
+   mark with a 4px gap, and the invisible strip above it (::before) crosses the
+   gap, so the pointer can go from the mark to the card without the card going.
+   Persistent: .card:hover keeps it open while the pointer is on it. */
+
+:is(.cell, .dot, .light, .nb, .said-inline) + .card,
+.turn > .card,
+.check-mark::after {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-style: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* The strip over the gap: part of the card, so hovering it keeps the card. */
+:is(.cell, .dot, .light, .nb, .said-inline) + .card::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: 100%;
+  height: calc(var(--space-1) + 1px);
+}
+
+/* A card that would run off the bottom of the window goes above its mark
+   (cards.ts), so the strip is on its lower edge. */
+.card[data-above]::before {
+  bottom: auto;
+  top: 100%;
+}
+
+/* Stays while the pointer is on it. */
+.card:hover {
+  display: block;
+}
+
+/* Escape (cards.ts) hides every card until the reader moves on. */
+:root[data-cards-closed] .card,
+:root[data-cards-closed] .check-mark::after,
+:root[data-cards-closed] a.day-sq::after {
+  display: none !important;
+}
+
+@media (forced-colors: active) {
+  .card,
+  .check-mark::after {
+    border-color: CanvasText;
+  }
+}

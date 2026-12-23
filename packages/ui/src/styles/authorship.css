@@ -6,8 +6,8 @@
    it was; on narrow ones each turn gets a thin left line with its label above.
    Labels show where the speaker changes (a turn with data-continues hides its
    label until hovered). The card, with the source, shows while the rail is
-   hovered or focused, so a tap shows it on a phone. CSS only: the CSP allows no
-   script and no style attributes. */
+   hovered or focused, so a tap shows it on a phone. CSS shows it; only Escape
+   needs the script (cards.ts), and the CSP allows no style attributes. */
 
 [data-voice="me"] {
   --voice: var(--color-voice-me);
@@ -101,24 +101,10 @@
   display: none;
 }
 
-/* The card: who, and from what. */
+/* The card: who, and from what (the box is cards.css). */
 .turn > .card,
 .said-inline + .card {
-  display: none;
-  position: absolute;
-  z-index: 5;
   max-width: min(24rem, 100%);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-fg);
-  border: 1px solid var(--color-rule);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
-  font-family: var(--font-ui);
-  font-size: var(--step--1);
-  font-style: normal;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
 }
 
 .turn > .card {
@@ -132,8 +118,7 @@
 }
 
 .turn > .rail:is(:hover, :focus) + .card,
-.said-inline:is(:hover, :focus) + .card,
-.card:hover {
+.said-inline:is(:hover, :focus) + .card {
   display: block;
 }
 
@@ -262,25 +247,10 @@
 
 .check-mark::after {
   content: attr(data-check);
-  display: none;
-  position: absolute;
-  z-index: 5;
   top: 100%;
   left: 0;
   max-width: 100%;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-fg);
-  border: 1px solid var(--color-rule);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
-  font-family: var(--font-ui);
-  font-size: var(--step--1);
-  font-style: normal;
-  line-height: 1.45;
   text-align: left;
-  overflow-wrap: anywhere;
-  pointer-events: none;
 }
 
 .check-mark:is(:hover, :focus, :focus-visible)::after {

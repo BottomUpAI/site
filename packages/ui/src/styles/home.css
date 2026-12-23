@@ -257,40 +257,17 @@ a.cell {
   outline: 1px solid var(--color-fg);
 }
 
-/* A mark's card: below its row, from the row's left edge. */
+/* A mark's card (the box is cards.css): below its row, from the row's left
+   edge. With the script (cards.ts) it goes under the mark itself. */
 :is(.cell, .dot, .light, .nb) + .card {
-  display: none;
-  position: absolute;
-  z-index: 5;
   top: calc(100% + var(--space-1));
   left: 0;
   width: max-content;
   max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-fg);
-  border: 1px solid var(--color-rule);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
-  font-family: var(--font-ui);
-  font-size: var(--step--1);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  pointer-events: none;
 }
 
 :is(.cell, .dot, .light, .nb):is(:hover, :focus-visible) + .card {
   display: block;
-}
-
-/* The agents' days are many rows, so a day's card goes to the foot of the
-   window, as the grid's label does, never below the last row. */
-#agents-days > .card {
-  position: fixed;
-  top: auto;
-  bottom: var(--space-3);
-  left: 50%;
-  transform: translateX(-50%);
 }
 
 @media print {

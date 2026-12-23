@@ -11,6 +11,7 @@
 // link leads to the day. No script.
 import { type Day, type DayIndex, dayPath, shortDate, summary, weeks } from "./days.ts";
 import "./styles/days.css";
+import Cards from "./Cards.astro";
 
 interface Props {
   days: Day[];
@@ -37,6 +38,8 @@ const href = (day: Day, date: string) => {
 const first = days[0]?.date;
 const last = days.at(-1)?.date;
 ---
+
+<Cards />
 
 {
   first !== undefined && last !== undefined && (
@@ -116,23 +119,36 @@ const last = days.at(-1)?.date;
     outline: 1px solid var(--color-fg);
   }
 
-  /* The day's label, at the foot of the window, for a pointer or the keyboard. */
-  a.day-sq:is(:hover, :focus-visible)::after {
+  /* The day's label, flush under its square for a pointer or the keyboard. A
+     square's neighbors are 1px away, so there is no gap to cross: the label
+     starts at the square's edge and covers the squares below it, and the
+     pointer goes from the square straight onto it (hoverable, WCAG 1.4.13).
+     cards.ts sets --card-left so the label stays inside the window. */
+  a.day-sq {
+    position: relative;
+    overflow: visible;
+  }
+
+  a.day-sq:is(:hover, :focus-visible, [data-measure])::after {
     content: attr(aria-label);
-    position: fixed;
-    z-index: 1;
-    left: 50%;
-    bottom: var(--space-3);
-    transform: translateX(-50%);
+    position: absolute;
+    z-index: 5;
+    top: 100%;
+    left: var(--card-left, 0);
     width: max-content;
-    max-width: calc(100vw - 2 * var(--space-3));
+    max-width: min(22rem, calc(100vw - 2 * var(--space-3)));
     padding: var(--space-1) var(--space-2);
     border-radius: 2px;
     background: var(--color-fg);
     color: var(--color-bg);
     font-size: var(--step--1);
     line-height: 1.4;
-    pointer-events: none;
+  }
+
+  /* Near the foot of the window, above its square (cards.ts). */
+  a.day-sq[data-above]::after {
+    top: auto;
+    bottom: 100%;
   }
 
   @media print {

@@ -72,26 +72,12 @@ a.dot {
   outline: 1px solid var(--color-fg);
 }
 
-/* The card: below the row, from its left edge. */
-.yr .card {
-  display: none;
-  position: absolute;
-  z-index: 5;
+/* The card (the box is cards.css): below the row, from its left edge. */
+.yr .dot + .card {
   top: calc(100% + var(--space-1));
   left: 0;
   width: min(22rem, calc(100vw - 2 * var(--space-4)));
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-fg);
-  border: 1px solid var(--color-rule);
   border-left: 3px solid var(--voice);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
-  font-family: var(--font-ui);
-  font-size: var(--step--1);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  pointer-events: none;
 }
 
 .dot:is(:hover, :focus) + .card {
