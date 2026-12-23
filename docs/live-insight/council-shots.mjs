@@ -1,5 +1,6 @@
 // Writes the council page's pictures (docs/live-insight/screenshots/):
 //   council-{desktop,phone}-{light,dark}-{full,stale,missing,partial,empty}.png
+//   council-print.png (the full page as the print stylesheet draws it)
 // from the fixtures in sites/apex/tests/fixtures/live-council, as a reader in
 // Tokyo at a fixed clock. Not part of CI (the visual baselines are rendered in
 // CI's container); run it by hand:
@@ -59,5 +60,19 @@ for (const [scene, { now, variant, drop }] of Object.entries(SCENES)) {
       await ctx.close();
     }
   }
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 816, height: 1056 }, colorScheme: "light", timezoneId: "Asia/Tokyo" });
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(NOW);
+  await page.route("**/live/v1/*.json", (route) => {
+    const feed = /\/live\/v1\/([a-z]+)\.json$/.exec(new URL(route.request().url()).pathname)?.[1];
+    const body = feed ? read("full", feed) : undefined;
+    return body === undefined ? route.fulfill({ status: 404 }) : route.fulfill({ status: 200, contentType: "application/json", body });
+  });
+  await page.goto(`http://localhost:${port}/council/`, { waitUntil: "networkidle" });
+  await page.emulateMedia({ media: "print" });
+  await page.screenshot({ path: `${out}council-print.png`, fullPage: true });
+  await ctx.close();
 }
 await browser.close();
