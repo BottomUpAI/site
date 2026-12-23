@@ -162,7 +162,7 @@ test("no lines folder means no #line element", async () => {
 
 test("the page order: hidden name, line, top slots, grid, rows, the rest of the slots", async () => {
   const doc = await render();
-  const order = [...doc.querySelectorAll("main > :not(template), main > .band > .band-body > *")].map((el) =>
+  const order = [...doc.querySelectorAll("main > :not(template, script), main > .band > .band-body > *")].map((el) =>
     el.classList.contains("band") ? `band ${el.getAttribute("data-band")}` : el.id === "" ? el.className.split(" ")[0] : `#${el.id}`,
   );
   expect(order).toEqual([
