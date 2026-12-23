@@ -1,6 +1,10 @@
 # The council page (`/council/`)
 
-`sites/apex/src/pages/council/index.astro`, an agent page: one ◆ turn (the Workshop) wraps every panel. The build emits the h1 (`Council`, visually hidden), the five hidden panels (`CouncilSlots.astro`) and one external script. `src/scripts/council.ts` fetches the three feeds, waits for all of them, and draws once (`council-render.ts`), so panels never shift each other. It reads only `/live/v1/{council,activity,incidents}.json`. All text is set with `textContent`; links go through `https()`.
+**It is off.** The page is built only when `COUNCIL_PAGE=1` (`src/lib/council-page.mjs`): unset, empty and every other value is off, unlike `LEARNING_FEED`, whose empty value means the real feed. `npm run build:fixtures` (the tests, the PR previews) sets it; `build`, `build:production` and the deploy workflow's dry run do not, so a production or dry-run build has no `/council/` and nothing links to it, whatever is in `dist/live/v1/`. The page file lives in `src/council/pages/`, outside `src/pages` (Astro builds every file under it), and `astro.config.mjs` injects its route only when the switch is on, as it does for the learning window. Why: the page and the activity feed's `queue.days` are a new kind of public data, which waits for Nathan's yes (design rulings R-2, question Y2). Turning it on is a separate small change (`site-council-page-on`: the switch in `build` and `build:production`, and the word `council` in home's band becoming the link, R-3).
+
+Times: a turn's time is floored to five minutes everywhere it is drawn (mark, card, name, list and its `datetime`): the feed carries seconds, and exact minutes would also show when his own sessions ran (R-10). The `today` word is followed by `ET`: every time on the page is New York's.
+
+`sites/apex/src/council/pages/index.astro`, an agent page: one ◆ turn (the Workshop) wraps every panel. The build emits the h1 (`Council`, visually hidden), the five hidden panels (`CouncilSlots.astro`) and one external script. `src/scripts/council.ts` fetches the three feeds, waits for all of them, and draws once (`council-render.ts`), so panels never shift each other. It reads only `/live/v1/{council,activity,incidents}.json`. All text is set with `textContent`; links go through `https()`.
 
 Shared rules: a count must be an integer 0 to 100000 and a date a real calendar date (not after New York's today) or it is unreadable: a bar row, flow day or matrix cell with one is skipped or drawn hatched "not reported", never drawn (only an absent office key in a day is a true zero); an incident's `closed` is open only if absent or null, any other non-time value is unreadable.
 
@@ -20,5 +24,6 @@ Forced colors: an unreported hour or day keeps its hatching and a dashed outline
 
 ## Known limits
 - After a resize the focused mark can disappear (a narrow screen hides it): focus then falls back to the page, and the next Tab starts again from the top. Not fixed.
+- A panel's heading is a row of one (`data-row`): one stop for its "as of" card, so the panels hold at most as many stops as rows.
 - The hours strip draws only the hours the feed lists, in its order, with no gap for an unlisted hour. It is shared with home (`hourReadings`), so it is not changed here.
 - Below about 11rem of slot width fewer than a week of days show; the page is not designed for widths under 300px.
