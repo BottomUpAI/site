@@ -88,7 +88,7 @@ test("a card shows on hover and on focus, with the turn's office, time and summa
   await expect(card).toBeHidden();
   await mark.hover();
   await expect(card).toBeVisible();
-  await expect(card).toHaveText(/^the Castellan · 06:12 · /);
+  await expect(card).toHaveText(/^the Castellan · 06:10 · /);
   await page.mouse.move(0, 0);
   await expect(card).toBeHidden();
   await mark.focus();
@@ -537,4 +537,46 @@ test("the turn's own authorship card keeps its pointer behavior", async ({ page 
   const box = (await card.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await expect(card).toBeVisible();
+});
+
+// --- Dec 23 review (rulings R-2, R-10, direction L-1) -----------------------
+
+test("the header's brand and the page's content share a left edge, at 1280 and 1440", async ({ page }) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page);
+    const [brand, panel] = await Promise.all([page.locator(".site-nav a.home").boundingBox(), page.locator(".council .panel:visible").first().boundingBox()]);
+    expect(Math.abs(brand!.x - panel!.x), `${width}: brand ${brand!.x}, content ${panel!.x}`).toBeLessThanOrEqual(2 + 16);
+    // The main column and the header's container themselves line up exactly.
+    const [nav, main] = await Promise.all([page.locator(".site-nav > nav").boundingBox(), page.locator("main.page").boundingBox()]);
+    expect(Math.abs(nav!.x - main!.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(nav!.width - main!.width)).toBeLessThanOrEqual(2);
+  }
+});
+
+test("the today word says ET on a phone as well as on a desktop, and times are in minutes divisible by five", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page);
+    await expect(page.locator("#c-today .word")).toContainText("today");
+    await expect(page.locator("#c-today .word .zone")).toBeVisible();
+    await expect(page.locator("#c-today .word .zone")).toHaveText("ET");
+    const minutes = await page.locator("#c-list time").evaluateAll((els) => els.map((e) => Number(e.textContent!.slice(3, 5))));
+    expect(minutes.length).toBeGreaterThan(5);
+    expect(minutes.every((m) => m % 5 === 0)).toBe(true);
+  }
+});
+
+test("tab stops: no more focusable elements in the panels than rows, one stop per row", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, councilSnapshots(NOW, "checks"));
+    const { stops, rows } = await page.evaluate(() => {
+      const focusable = [...document.querySelectorAll<HTMLElement>(".council .panel [tabindex], .council .panel a[href]")].filter((e) => e.tabIndex >= 0 && e.getBoundingClientRect().width > 0);
+      const rows = [...document.querySelectorAll<HTMLElement>(".council .panel [data-row]")].filter((r) => r.getBoundingClientRect().width > 0);
+      return { stops: focusable.length, rows: rows.length };
+    });
+    expect(rows, `${width}: rows`).toBeGreaterThan(5);
+    expect(stops, `${width}: stops ${stops}, rows ${rows}`).toBeLessThanOrEqual(rows);
+  }
 });

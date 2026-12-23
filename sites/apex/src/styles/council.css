@@ -12,6 +12,14 @@ main.page:has(> .council) {
   max-width: 64rem;
 }
 
+/* The header's container is as wide, so the brand and the page's content share
+   a left edge (direction L-1; the shared header is 62ch and would sit over the
+   middle of a 64rem page). Both are border-box, so the same max-width puts both
+   edges in the same place. */
+body:has(main.page > .council) .site-nav > nav {
+  max-width: 64rem;
+}
+
 .council {
   --ink: var(--color-voice-agent-text);
   --empty: color-mix(in srgb, var(--color-rule) 70%, var(--color-bg));
