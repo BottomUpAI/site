@@ -126,3 +126,89 @@ test("printed, cards are hidden and labels are plain text", async ({ page }) => 
   await expect(turn(page, "agent").locator(":scope > .card")).toBeHidden();
   await expect(turn(page, "human").locator(":scope > .rail .label")).toBeVisible();
 });
+
+// WCAG 1.4.13: a card is dismissible (Escape, focus stays), hoverable (the
+// pointer may go onto it) and persistent, and never covers its own mark.
+test.describe("cards: dismiss, hover, persist", () => {
+  const apart = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
+    a.x >= b.x + b.width || a.x + a.width <= b.x || a.y >= b.y + b.height || a.y + a.height <= b.y;
+
+  test("Escape closes a turn's card and focus stays on the rail", async ({ page }) => {
+    await open(page);
+    const human = turn(page, "human");
+    const rail = human.locator(":scope > .rail");
+    const card = human.locator(":scope > .card");
+    await rail.focus();
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    expect(await rail.evaluate((el) => el === document.activeElement)).toBe(true);
+  });
+
+  test("Escape closes a hovered turn's card; moving off and back opens it again", async ({ page }) => {
+    await open(page);
+    const agent = turn(page, "agent");
+    const card = agent.locator(":scope > .card");
+    await agent.locator(":scope > .rail").hover();
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    await page.mouse.move(0, 0);
+    await agent.locator(":scope > .rail").hover();
+    await expect(card).toBeVisible();
+  });
+
+  test("the pointer may move onto a turn's card, which stays until it leaves both", async ({ page }) => {
+    await open(page);
+    const agent = turn(page, "agent");
+    const rail = agent.locator(":scope > .rail");
+    const card = agent.locator(":scope > .card");
+    await rail.hover();
+    await expect(card).toBeVisible();
+    const r = (await rail.boundingBox())!;
+    const c = (await card.boundingBox())!;
+    expect(apart(r, c), `rail ${JSON.stringify(r)} card ${JSON.stringify(c)}`).toBe(true);
+    await page.mouse.move(c.x + 8, c.y + Math.min(10, c.height / 2), { steps: 12 });
+    await page.waitForTimeout(300);
+    await expect(card).toBeVisible();
+    await page.mouse.move(0, 0, { steps: 4 });
+    await expect(card).toBeHidden();
+  });
+
+  test("Escape closes an inline quote's card and focus stays", async ({ page }) => {
+    await open(page);
+    const quote = page.locator("q.said-inline");
+    const card = quote.locator("xpath=following-sibling::span[1]");
+    await quote.focus();
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    expect(await quote.evaluate((el) => el === document.activeElement)).toBe(true);
+  });
+
+  test("the pointer may move from an inline quote onto its card", async ({ page }) => {
+    await open(page);
+    const quote = page.locator("q.said-inline");
+    const card = quote.locator("xpath=following-sibling::span[1]");
+    const box = (await quote.boundingBox())!;
+    await quote.hover({ position: { x: box.width / 2, y: box.height / 2 } });
+    await expect(card).toBeVisible();
+    const c = (await card.boundingBox())!;
+    await page.mouse.move(Math.min(box.x + box.width / 2, c.x + c.width - 4), c.y + 6, { steps: 12 });
+    await page.waitForTimeout(300);
+    await expect(card).toBeVisible();
+  });
+
+  test("a tap opens a turn's card and a second tap elsewhere closes it", async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await open(page);
+    const agent = turn(page, "agent");
+    const card = agent.locator(":scope > .card");
+    await agent.locator(":scope > .rail").tap();
+    await expect(card).toBeVisible();
+    await page.touchscreen.tap(2, 2);
+    await expect(card).toBeHidden();
+    await context.close();
+  });
+});
