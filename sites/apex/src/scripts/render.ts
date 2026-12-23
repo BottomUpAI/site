@@ -18,7 +18,7 @@ import { keepPosition } from "./roving.ts";
 /** Every field the page reads, from any feed; none is trusted until checked. */
 export type Loose = Partial<
   Record<
-    "version" | "feed" | "at" | "date" | "source" | "items" | "cards" | "notebook" | "today" | "days" | "lights" | "open" | "closed" | "now" | "hours" | "queue",
+    "version" | "feed" | "at" | "date" | "source" | "items" | "cards" | "notebook" | "today" | "days" | "lights" | "open" | "closed" | "now" | "hours" | "queue" | "missing",
     unknown
   >
 >;
@@ -316,13 +316,25 @@ export function tally(list: readonly string[], of: unknown, count: (v: unknown) 
 /** " (session 6, building 30)", or nothing. */
 export const listed = (counts: [string, number][]) => (counts.length > 0 ? ` (${counts.map(([name, n]) => `${name} ${n}`).join(", ")})` : "");
 
-/** The Mac's last report (`now`), if it is shaped: its time, total and roles,
- *  and whether it is old or missing (`silent`: the hours and the current day
- *  rest on it, so they go stale with it). */
-export function readNow(s: Loose, now: Date): { at: string | undefined; total: unknown; roles: unknown; silent: boolean } {
+/** The words drawn for a source that did not report. */
+const NOT_REPORTING: Record<string, string> = { "the laptop": "laptop not reporting", "the server": "server not reporting" };
+
+/** The notes for `now.missing`, in the feed's order: only the two known
+ *  sources count, each once; anything else is ignored. */
+export function missingNotes(missing: unknown): string[] {
+  const all = Array.isArray(missing) ? (missing as unknown[]) : [];
+  return Object.keys(NOT_REPORTING).filter((source) => all.includes(source)).map((source) => NOT_REPORTING[source]!);
+}
+
+/** The last count (`now`), if it is shaped: its time (the publisher's own),
+ *  total and roles, the notes for the sources that did not report, and
+ *  whether it is old or missing (`silent`: the hours and the current day rest
+ *  on it, so they go stale with it). */
+export function readNow(s: Loose, now: Date): { at: string | undefined; total: unknown; roles: unknown; notes: string[]; silent: boolean } {
   const at = isObj(s.now) && isTime(s.now.at) && isInt(s.now.total) ? s.now.at : undefined;
   const { total, roles } = isObj(s.now) ? s.now : { total: undefined, roles: undefined };
-  return { at, total, roles, silent: at === undefined || isStale(at, now) };
+  const notes = at !== undefined && isObj(s.now) ? missingNotes(s.now.missing) : [];
+  return { at, total, roles, notes, silent: at === undefined || isStale(at, now) };
 }
 
 /** The hours the feed lists, oldest first as written. An hour that began
@@ -363,7 +375,8 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
     fill(doc, id, nodes);
   };
 
-  const { at, total, roles, silent } = readNow(s, now);
+  const { at, total, roles, notes, silent } = readNow(s, now);
+  const note = notes.map((n) => ` · ${n}`).join("");
   const lights: Node[] = [];
   if (at !== undefined && total !== 0) {
     const each = tally(ROLES, roles).flatMap(([role, n]) => Array.from({ length: Math.min(n, MAX_LIGHTS) }, () => `${role}: ${n} working`));
@@ -372,12 +385,16 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
       if (!made) break;
       const [el, card] = made;
       el.setAttribute("data-state", "ok");
-      describe(el, card, name, `${name} · agent counter · ${clock(at, now)}`);
+      describe(el, card, `${name}${notes.map((n) => `, ${n}`).join("")}`, `${name}${note} · agent counter · ${clock(at, now)}`);
       stale([el], silent);
       lights.push(el, card);
     }
   }
-  if (at !== undefined && total === 0) row("agents-now", [{ n: 0, name: "no agents working", text: `no agents working · agent counter · ${clock(at, now)}`, faded: silent }]);
+  if (at !== undefined && total === 0) {
+    // A silent source is never a zero: with one named, nobody is reported working.
+    const what = notes.length > 0 ? "none reported working" : "no agents working";
+    row("agents-now", [{ n: 0, name: `${what}${notes.map((n) => `, ${n}`).join("")}`, text: `${what}${note} · agent counter · ${clock(at, now)}`, faded: silent }]);
+  }
   else fill(doc, "agents-now", lights);
 
   const hours = hourReadings(s, now).map(({ n, name, text, faded }) => ({ n, name, text, faded }));
