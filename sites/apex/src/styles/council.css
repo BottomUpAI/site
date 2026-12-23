@@ -83,7 +83,7 @@ main.page:has(> .council) {
 }
 
 /* A card: below its row, placed along it by --x so it stays inside. */
-.council .card {
+.council .said .card {
   display: none;
   position: absolute;
   z-index: 5;
@@ -341,9 +341,10 @@ a.m {
   width: auto;
 }
 
+/* The days that fit at 1.5rem a day: n cells need 24n + gap * (n - 1) px, the
+   matrix's gap being 1px and the flow's 2px (a test sweeps the widths). */
 @container (max-width: 48.99rem) {
   .cells > .d:nth-last-child(n + 26),
-  .flow > .d:nth-last-child(n + 26),
   .matrix .dates .first,
   .flow-wrap .dates .first {
     display: none;
@@ -351,36 +352,80 @@ a.m {
 }
 
 @container (max-width: 39.99rem) {
-  .cells > .d:nth-last-child(n + 21),
-  .flow > .d:nth-last-child(n + 21) {
+  .cells > .d:nth-last-child(n + 21) {
     display: none;
   }
 }
 
 @container (max-width: 31.99rem) {
-  .cells > .d:nth-last-child(n + 17),
-  .flow > .d:nth-last-child(n + 17) {
+  .cells > .d:nth-last-child(n + 17) {
     display: none;
   }
 }
 
 @container (max-width: 25.99rem) {
-  .cells > .d:nth-last-child(n + 14),
-  .flow > .d:nth-last-child(n + 14) {
+  .cells > .d:nth-last-child(n + 14) {
     display: none;
   }
 }
 
 @container (max-width: 20.49rem) {
-  .cells > .d:nth-last-child(n + 11),
-  .flow > .d:nth-last-child(n + 11) {
+  .cells > .d:nth-last-child(n + 11) {
     display: none;
   }
 }
 
 @container (max-width: 15.99rem) {
-  .cells > .d:nth-last-child(n + 8),
+  .cells > .d:nth-last-child(n + 8) {
+    display: none;
+  }
+}
+
+@container (max-width: 10.89rem) {
+  .cells > .d:nth-last-child(n + 5) {
+    display: none;
+  }
+}
+
+/* The flow: 26n - 2 px for n days. */
+@container (max-width: 50.24rem) {
+  .flow > .d:nth-last-child(n + 26) {
+    display: none;
+  }
+}
+
+@container (max-width: 40.49rem) {
+  .flow > .d:nth-last-child(n + 21) {
+    display: none;
+  }
+}
+
+@container (max-width: 32.36rem) {
+  .flow > .d:nth-last-child(n + 17) {
+    display: none;
+  }
+}
+
+@container (max-width: 25.86rem) {
+  .flow > .d:nth-last-child(n + 14) {
+    display: none;
+  }
+}
+
+@container (max-width: 20.99rem) {
+  .flow > .d:nth-last-child(n + 11) {
+    display: none;
+  }
+}
+
+@container (max-width: 16.12rem) {
   .flow > .d:nth-last-child(n + 8) {
+    display: none;
+  }
+}
+
+@container (max-width: 11.24rem) {
+  .flow > .d:nth-last-child(n + 5) {
     display: none;
   }
 }
@@ -595,8 +640,9 @@ a.m {
 }
 
 .seg {
-  flex: none;
+  flex: 0 1 auto;
   width: var(--w);
+  min-width: 2px;
   height: 100%;
 }
 
@@ -851,28 +897,28 @@ a.m {
 }
 
 @media print {
-  .council .card {
+  .council .said .card {
     display: none;
   }
 
-  .cell,
-  .seg,
-  .inc::before,
-  .turn-mark::before,
-  .flow-day .up {
+  /* Whatever carries meaning by its fill, hatch or outline prints: a missing
+     reading never comes out looking like a zero. */
+  .council *,
+  .council *::before,
+  .council *::after {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-}
 
-/* The flow's date axis has no label column. */
-.axis.dates-only,
-.council .axis.dates-only {
-  grid-template-columns: minmax(0, 1fr);
-}
+  /* The shared print stylesheet appends a link's address after it; a bar is no
+     text to carry one, and the address would wrap over the chart. An open
+     incident keeps its arrow, which is drawn in the same place. */
+  .council a.m.inc::after {
+    content: none;
+  }
 
-@container (min-width: 40rem) {
-  .council .axis.dates-only {
-    grid-template-columns: minmax(0, 1fr);
+  .council a.m.inc[data-state="open"]::after,
+  .council a.m.inc[data-early]::after {
+    content: "";
   }
 }

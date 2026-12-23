@@ -418,3 +418,123 @@ test("incident counts are the feed's own numbers", async ({ page }) => {
   await expect(page.locator("#c-strips .chip")).toHaveText(["2open", "35closed"]);
 });
 
+
+test.describe("print", () => {
+  test("a link bar carries no appended address, and an open incident keeps its arrow", async ({ page }) => {
+    await open(page);
+    await page.emulateMedia({ media: "print" });
+    const after = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el, "::after").content);
+    // The shared print stylesheet appends " (https://…)" after links in <main>; not after a bar.
+    expect(await after("#c-strips a.inc")).not.toContain("http");
+    expect(await after("#c-strips a.inc")).toBe("none");
+    expect(await after("#c-strips .inc[data-state=open]")).toBe('""');
+    // Other links on other pages are untouched (the rule is the council's alone).
+    const text = await page.locator("#c-strips").innerText();
+    expect(text).not.toContain("https://");
+  });
+
+  test("everything that means something by its fill or hatch prints exactly", async ({ page }) => {
+    await open(page, councilSnapshots(NOW, "checks"));
+    await page.emulateMedia({ media: "print" });
+    const sels = ["#c-flow .flow-day", "#c-bars .sw", "#c-bars .seg", "#c-checks .sh", "#c-hours .cell", "#c-matrix .cell", "#c-lanes .turn-mark", "#c-strips .inc", ".chip.total"];
+    for (const sel of sels) {
+      const adj = await page.locator(sel).first().evaluate((el) => {
+        const v = (pseudo: string | null) => {
+          const c = getComputedStyle(el, pseudo);
+          return c.getPropertyValue("print-color-adjust") || c.getPropertyValue("-webkit-print-color-adjust");
+        };
+        return [v(null), v("::before"), v("::after")];
+      });
+      expect(adj, sel).toEqual(["exact", "exact", "exact"]);
+    }
+    // A missing day's column too (an activity feed with a gap).
+    const snaps = councilSnapshots(NOW);
+    const days = (snaps["activity"] as { queue: { days: unknown[] } }).queue.days;
+    days.splice(5, 1);
+    await open(page, snaps);
+    await page.emulateMedia({ media: "print" });
+    expect(await page.locator("#c-flow .flow-day[data-gap]").first().evaluate((el) => getComputedStyle(el).getPropertyValue("print-color-adjust"))).toBe("exact");
+    expect(await page.locator("#c-flow .flow-day[data-gap]").first().evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("repeating-linear-gradient");
+  });
+
+  test("it prints as a pdf without the page widening", async ({ page }) => {
+    await open(page);
+    await page.emulateMedia({ media: "print" });
+    const pdf = await page.pdf({ width: "8.5in", height: "11in" });
+    expect(pdf.byteLength).toBeGreaterThan(5000);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  });
+});
+
+test("flow and matrix marks never leave their slot, at any width from 300 to 1300", async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 800 });
+  await open(page);
+  const bad: string[] = [];
+  for (let width = 300; width <= 1300; width += 4) {
+    await page.setViewportSize({ width, height: 800 });
+    const over = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const [slot, marks] of [["#c-flow", ".flow-day"], ["#c-matrix", ".mrow .cell"]] as const) {
+        const edge = document.querySelector(slot)!.getBoundingClientRect().right;
+        for (const m of document.querySelectorAll<HTMLElement>(`${slot} ${marks}`)) {
+          if (!m.checkVisibility()) continue;
+          const r = m.getBoundingClientRect();
+          if (r.right > edge + 0.5 || r.width < 23.5) out.push(`${slot} right ${Math.round(r.right - edge)} width ${Math.round(r.width)}`);
+        }
+      }
+      return out;
+    });
+    if (over.length > 0) bad.push(`${width}: ${over[0]}`);
+  }
+  expect(bad).toEqual([]);
+});
+
+test.describe("turn marks never overlap within a lane", () => {
+  const overlaps = (page: Page) =>
+    page.evaluate(() => {
+      const out: string[] = [];
+      for (const track of document.querySelectorAll(".lane > .track")) {
+        const rects = [...track.querySelectorAll(".turn-mark")].map((m) => m.getBoundingClientRect());
+        for (const [i, a] of rects.entries())
+          for (const b of rects.slice(i + 1))
+            if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) out.push(`${Math.round(a.left)}/${Math.round(b.left)}`);
+      }
+      return out;
+    });
+
+  for (const width of [320, 390, 700, 1280]) {
+    test(`loaded at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      expect(await overlaps(page)).toEqual([]);
+    });
+  }
+
+  test("and after a resize from desktop to phone", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.waitForTimeout(300);
+    expect(await overlaps(page)).toEqual([]);
+  });
+});
+
+test("the turn's own authorship card keeps its pointer behavior", async ({ page }) => {
+  await open(page);
+  const rail = page.locator(".council > .turn > .rail");
+  const card = page.locator(".council > .turn > .card");
+  await rail.focus();
+  await expect(card).toBeVisible();
+  const style = await card.evaluate((el) => {
+    const c = getComputedStyle(el);
+    return { events: c.pointerEvents, position: c.position, transform: c.transform };
+  });
+  expect(style.events).not.toBe("none");
+  expect(style.transform).toBe("none");
+  // The pointer can move onto the card without it closing.
+  await page.mouse.move(0, 0);
+  await rail.hover();
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(card).toBeVisible();
+});
