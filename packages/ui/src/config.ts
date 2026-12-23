@@ -45,6 +45,9 @@ export function siteConfig({
       inlineStylesheets: "never",
     },
     compressHTML: true,
+    // Scripts are never inlined: the CSP (script-src 'self') blocks an inline
+    // one, and every page carries the cards script (cards.ts).
+    vite: { build: { assetsInlineLimit: 0 } },
     markdown: {
       remarkPlugins: authored,
       ...(authorship && { smartypants: false }),

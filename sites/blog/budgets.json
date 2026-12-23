@@ -12,8 +12,14 @@
       "name": "posts with a timeline",
       "match": "^(\\d{4}/\\d{2}/\\d{2}/the-darkness-of-future-past|2025/12/31/timeline)/",
       "budgets": {
-        "html": 50
+        "html": 50,
+        "js": 2
       }
+    },
+    {
+      "name": "posts: a post may hold speaker turns, whose cards close on Escape (the cards script, 1.7 KB)",
+      "match": "^\\d{4}/\\d{2}/\\d{2}/[^/]+/index\\.html$",
+      "budgets": { "js": 2 }
     }
   ]
 }

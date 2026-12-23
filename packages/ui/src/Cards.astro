@@ -1,0 +1,12 @@
+---
+// Escape closes an open hover or focus card (cards.ts). It draws nothing. A
+// component that makes cards, or a page that holds a Markdown body where cards
+// can be, uses it; a page without cards carries no script. Astro bundles it
+// once however many components use it, as an external module (the CSP allows no
+// inline script).
+---
+
+<script>
+  import { enableCards } from "./cards.ts";
+  enableCards(document);
+</script>
