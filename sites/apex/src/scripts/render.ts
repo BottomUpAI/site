@@ -319,7 +319,11 @@ export const listed = (counts: [string, number][]) => (counts.length > 0 ? ` (${
 /** The words drawn for a source that did not report. */
 const NOT_REPORTING: Record<string, string> = { "the laptop": "laptop not reporting", "the server": "server not reporting" };
 
-/** The notes for `now.missing`, in the feed's order: only the two known
+/** Said when `missing` is there but none of it is understood, and agents
+ *  are counted: some source did not report, and we can't say which. */
+export const NOT_ALL = "not all reporting";
+
+/** The notes for `now.missing`, in the contract's order: only the two known
  *  sources count, each once; anything else is ignored. */
 export function missingNotes(missing: unknown): string[] {
   const all = Array.isArray(missing) ? (missing as unknown[]) : [];
@@ -327,14 +331,18 @@ export function missingNotes(missing: unknown): string[] {
 }
 
 /** The last count (`now`), if it is shaped: its time (the publisher's own),
- *  total and roles, the notes for the sources that did not report, and
- *  whether it is old or missing (`silent`: the hours and the current day rest
- *  on it, so they go stale with it). */
-export function readNow(s: Loose, now: Date): { at: string | undefined; total: unknown; roles: unknown; notes: string[]; silent: boolean } {
+ *  total and roles, whether a source did not report (`partial`: `missing` is
+ *  there at all, understood or not, so the count is never taken as whole), the
+ *  notes for the sources it names that we know (`notes`; with a count but none
+ *  known, "not all reporting"), and whether it is old or missing (`silent`: the
+ *  hours and the current day rest on it, so they go stale with it). */
+export function readNow(s: Loose, now: Date): { at: string | undefined; total: unknown; roles: unknown; notes: string[]; partial: boolean; silent: boolean } {
   const at = isObj(s.now) && isTime(s.now.at) && isInt(s.now.total) ? s.now.at : undefined;
   const { total, roles } = isObj(s.now) ? s.now : { total: undefined, roles: undefined };
-  const notes = at !== undefined && isObj(s.now) ? missingNotes(s.now.missing) : [];
-  return { at, total, roles, notes, silent: at === undefined || isStale(at, now) };
+  const partial = at !== undefined && isObj(s.now) && Object.hasOwn(s.now, "missing");
+  const known = partial && isObj(s.now) ? missingNotes(s.now.missing) : [];
+  const notes = known.length === 0 && partial && total !== 0 ? [NOT_ALL] : known;
+  return { at, total, roles, notes, partial, silent: at === undefined || isStale(at, now) };
 }
 
 /** The hours the feed lists, oldest first as written. An hour that began
@@ -363,11 +371,12 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   const old = isStale(s.at as string, now);
 
   /** Fills a slot with a row of cells, shaded against each other. */
-  const row = (id: string, cells: { n: number; name: string; text: string; faded: boolean }[]) => {
+  const row = (id: string, cells: { n: number; name: string; text: string; faded: boolean; unreported?: boolean }[]) => {
     const all = cells.map((c) => c.n);
     const nodes: Node[] = [];
-    for (const { n, name, text, faded } of cells) {
+    for (const { n, name, text, faded, unreported } of cells) {
       const [el, card] = cell(doc, level(n, all));
+      if (unreported) el.setAttribute("data-unreported", "");
       describe(el, card, name, text);
       stale([el], faded);
       nodes.push(el, card);
@@ -375,7 +384,7 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
     fill(doc, id, nodes);
   };
 
-  const { at, total, roles, notes, silent } = readNow(s, now);
+  const { at, total, roles, notes, partial, silent } = readNow(s, now);
   const note = notes.map((n) => ` · ${n}`).join("");
   const lights: Node[] = [];
   if (at !== undefined && total !== 0) {
@@ -385,6 +394,7 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
       if (!made) break;
       const [el, card] = made;
       el.setAttribute("data-state", "ok");
+      if (partial) el.setAttribute("data-unreported", "");
       describe(el, card, `${name}${notes.map((n) => `, ${n}`).join("")}`, `${name}${note} · agent counter · ${clock(at, now)}`);
       stale([el], silent);
       lights.push(el, card);
@@ -392,15 +402,15 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   }
   if (at !== undefined && total === 0) {
     // A silent source is never a zero: with one named, nobody is reported working.
-    const what = notes.length > 0 ? "none reported working" : "no agents working";
-    row("agents-now", [{ n: 0, name: `${what}${notes.map((n) => `, ${n}`).join("")}`, text: `${what}${note} · agent counter · ${clock(at, now)}`, faded: silent }]);
+    const what = partial ? "none reported working" : "no agents working";
+    row("agents-now", [{ n: 0, name: `${what}${notes.map((n) => `, ${n}`).join("")}`, text: `${what}${note} · agent counter · ${clock(at, now)}`, faded: silent, unreported: partial }]);
   }
   else fill(doc, "agents-now", lights);
 
   const hours = hourReadings(s, now).map(({ n, name, text, faded }) => ({ n, name, text, faded }));
   row("agents-hours", hours.reverse());
 
-  // The first day the Mac may not have reported in full.
+  // Today, by the count's own time: the day that may still be filling in.
   const unsettled = todayIn(HOME_ZONE, at === undefined ? now : new Date(at));
   const days = (s.days as unknown[]).flatMap((d) => {
     if (!isObj(d) || !isDate(d.date) || !isInt(d.runs) || !isInt(d.peak)) return [];

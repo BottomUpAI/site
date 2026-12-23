@@ -238,6 +238,11 @@ a.cell {
   background: var(--color-muted);
 }
 
+/* A count that not every source made (live.ts sets data-unreported): hatched, as council's hours not yet reported are. */
+:is(.cell, .light)[data-unreported] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--color-muted) 3px 4px);
+}
+
 /* A status light: round, colored by its state. */
 .light {
   border-radius: 50%;
