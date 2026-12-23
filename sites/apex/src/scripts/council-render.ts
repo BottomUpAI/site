@@ -18,6 +18,7 @@ import {
   hourReadings,
   https,
   isCheck,
+  isCount,
   isDate,
   isInt,
   isObj,
@@ -171,7 +172,7 @@ function drawNow(doc: Document, s: Loose | undefined, now: Date): string | undef
   }
   const { at, total, roles, silent } = readNow(s, now);
   const chips: Node[] = [];
-  if (at !== undefined && isInt(total)) {
+  if (at !== undefined && isCount(total)) {
     const when = clock(at, now);
     const nodes: HTMLElement[] = [];
     const add = (m: HTMLElement, c: HTMLElement) => {
@@ -234,6 +235,24 @@ const checkedTurns = (turns: Turn[]) => turns.some((t) => t.check !== undefined)
 
 /** Marks closer than this share of a lane's track share a sub-lane. */
 const SEP = 0.05;
+
+/** Sets each lane's sub-lanes from the width its track really has, so two marks
+ *  in a lane are never closer than one mark's width in pixels: a share of the
+ *  track that is right at 1280px would overlap on a phone. Needs the panel
+ *  shown (a hidden track has no width, and keeps the first estimate). */
+export function layoutLanes(doc: Document): void {
+  for (const track of doc.querySelectorAll<HTMLElement>(".lane > .track")) {
+    const marks = [...track.querySelectorAll<HTMLElement>(":scope > .turn-mark")];
+    const width = track.clientWidth;
+    const mark = marks[0]?.offsetWidth || 0;
+    if (marks.length === 0 || width <= 0 || mark <= 0) continue;
+    // A mark's left edge is x * (track - mark); half a pixel of margin.
+    const sep = width > mark ? (mark + 0.5) / (width - mark) : 1;
+    const sub = packLanes(marks.map((m) => Number(m.style.getPropertyValue("--x"))), sep);
+    marks.forEach((m, i) => setVar(m, "--lane", String(sub[i])));
+    setVar(track, "--lanes", String(Math.max(...sub) + 1));
+  }
+}
 const TICKS = [0, 6, 12, 18, 24];
 
 function axis(doc: Document, ticks: [number, string][]): HTMLElement {
@@ -268,7 +287,7 @@ function drawToday(doc: Document, s: Loose | undefined, now: Date): string | und
         const [m, c] = mark(doc, {
           cls: "turn-mark",
           name: `${office}, ${when}: ${t.summary}${t.check ? `, ${t.check}` : ""}`,
-          text: `${office} · ${when} · ${t.summary}${t.check ? ` · ${t.check}` : ""}`,
+          text: `${office} · ${when} · ${t.summary}${t.check ? ` · ${t.check}` : ""}${old ? ` · ${clock(s!.at as string, now)}` : ""}`,
           x: t.x,
         });
         if (t.check) m.setAttribute("data-check", t.check);
@@ -339,23 +358,32 @@ function drawToday(doc: Document, s: Loose | undefined, now: Date): string | und
 // --- offices: office by day ------------------------------------------------
 
 function drawOffices(doc: Document, s: Loose | undefined, now: Date): string | undefined {
-  type Day = { date: string; counts: Map<string, number> };
+  /** A day's counts by office: a number, or null when the key is there but is no count. An absent key is a true zero. */
+  type Day = { date: string; counts: Map<string, number | null> };
+  const today = todayIn(HOME_ZONE, now);
   const days = new Map<string, Day>();
   for (const d of list(s?.days)) {
-    if (!isObj(d) || !isDate(d.date) || !isInt(d.count) || !isObj(d.offices)) continue;
+    // A day that isn't a real date, or is after New York's today, or has no readable total, is no row at all.
+    if (!isObj(d) || !isDate(d.date) || d.date > today || !isCount(d.count) || !isObj(d.offices)) continue;
     const offices = d.offices as Record<string, unknown>;
-    const counts = new Map<string, number>();
-    for (const o of OFFICES) if (Object.hasOwn(offices, o) && isInt(offices[o])) counts.set(o, offices[o] as number);
+    const counts = new Map<string, number | null>();
+    for (const o of OFFICES) if (Object.hasOwn(offices, o)) counts.set(o, isCount(offices[o]) ? (offices[o] as number) : null);
     days.set(d.date, { date: d.date, counts });
   }
+  /** A count, 0 for an absent key, or undefined when the day or its count is not reported. */
+  const value = (date: string, office: string): number | undefined => {
+    const day = days.get(date);
+    if (!day) return undefined;
+    return day.counts.has(office) ? (day.counts.get(office) ?? undefined) : 0;
+  };
   const dates = dayWindow([...days.keys()]);
-  const rows = OFFICES.filter((o) => dates.some((d) => (days.get(d)?.counts.get(o) ?? 0) > 0));
+  const rows = OFFICES.filter((o) => dates.some((d) => (value(d, o) ?? 0) > 0));
   if (!s || rows.length === 0 || dates.length === 0) {
     fill(doc, "c-matrix", []);
     return undefined;
   }
   const old = isStale(s.at as string, now);
-  const shared = rows.flatMap((o) => dates.map((d) => days.get(d)?.counts.get(o) ?? 0));
+  const shared = rows.flatMap((o) => dates.flatMap((d) => value(d, o) ?? []));
   const grid = el(doc, "div", "matrix");
   grid.setAttribute("data-grid", "");
   const head = el(doc, "div", "axis");
@@ -366,22 +394,23 @@ function drawOffices(doc: Document, s: Loose | undefined, now: Date): string | u
     return t;
   })());
   grid.append(head);
+  const tail = old ? ` · ${clock(s.at as string, now)}` : "";
   for (const office of rows) {
-    const total = dates.reduce((sum, d) => sum + (days.get(d)?.counts.get(office) ?? 0), 0);
+    const total = dates.reduce((sum, d) => sum + (value(d, office) ?? 0), 0);
     const cells: Node[] = [];
     for (const [i, date] of dates.entries()) {
-      const day = days.get(date);
-      const n = day?.counts.get(office) ?? 0;
+      const n = value(date, office);
       const x = dates.length > 1 ? i / (dates.length - 1) : 0;
       const [m, c] = mark(doc, {
         cls: "cell",
-        name: day ? `${office}, ${monthDay(date)}: ${plural(n, "action", "actions")}` : `${office}, ${monthDay(date)}: not reported`,
-        text: day
-          ? `${office} · ${monthDay(date)} · ${plural(n, "action", "actions")} · ${total} in ${plural(dates.length, "day", "days")} · ${source(s, "office runner")}`
-          : `${office} · ${monthDay(date)} · not reported`,
+        name: n !== undefined ? `${office}, ${monthDay(date)}: ${plural(n, "action", "actions")}` : `${office}, ${monthDay(date)}: not reported`,
+        text:
+          n !== undefined
+            ? `${office} · ${monthDay(date)} · ${plural(n, "action", "actions")} · ${total} in ${plural(dates.length, "day", "days")} · ${source(s, "office runner")}${tail}`
+            : `${office} · ${monthDay(date)} · not reported${tail}`,
         x,
       });
-      if (day) m.setAttribute("data-level", String(level(n, shared)));
+      if (n !== undefined) m.setAttribute("data-level", String(level(n, shared)));
       else m.setAttribute("data-gap", "");
       stale([m], old);
       cells.push(pair(doc, m, c));
@@ -411,7 +440,7 @@ function drawQueue(doc: Document, s: Loose | undefined, now: Date): string | und
 
   // Bars: open / held / finished today, per office, then the total.
   type Counts = Record<(typeof QUEUE)[number], number>;
-  const counts = (v: unknown): Counts | undefined => (isObj(v) && QUEUE.every((k) => isInt(v[k])) ? (v as unknown as Counts) : undefined);
+  const counts = (v: unknown): Counts | undefined => (isObj(v) && QUEUE.every((k) => isCount(v[k])) ? (v as unknown as Counts) : undefined);
   const sum = (c: Counts) => c.open + c.held + c.finished;
   const offices = isObj(q.offices) ? (q.offices as Record<string, unknown>) : {};
   const per = OFFICES.flatMap((o) => {
@@ -462,7 +491,7 @@ function drawQueue(doc: Document, s: Loose | undefined, now: Date): string | und
   // today; a day the feed lacks is a hatched "not reported" column, never a
   // closed gap. Sorted by date, so the order a feed lists them in doesn't matter.
   const byDate = new Map<string, { date: string; filed: number; finished: number }>();
-  for (const d of list(q.days)) if (isObj(d) && isDate(d.date) && isInt(d.filed) && isInt(d.finished)) byDate.set(d.date, { date: d.date, filed: d.filed, finished: d.finished });
+  for (const d of list(q.days)) if (isObj(d) && isDate(d.date) && d.date <= todayIn(HOME_ZONE, now) && isCount(d.filed) && isCount(d.finished)) byDate.set(d.date, { date: d.date, filed: d.filed, finished: d.finished });
   const flowDates = dayWindow([...byDate.keys()]);
   const flow: Node[] = [];
   if (flowDates.length > 0) {
@@ -535,10 +564,13 @@ export function incidentSpan(opened: number[], closed: number[], at: number, min
 }
 
 function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string | undefined {
-  type Inc = { id: string; by: string; opened: number; closed: number | undefined; openedAt: string; closedAt: string | undefined; href: string | undefined };
+  type Inc = { id: string; by: string; opened: number; closed: number | undefined; openedAt: string; closedAt: string | undefined; href: string | undefined; garbled: boolean };
   const incs: Inc[] = [];
   for (const item of list(s?.items)) {
     if (!isObj(item) || !isStr(item.id) || !isTime(item.opened) || !isOffice(item.by)) continue;
+    // Only an absent (or null) `closed` means still open; any other value that
+    // isn't a time is a garbled record, drawn as unreadable.
+    const absent = item.closed === undefined || item.closed === null;
     const closedAt = isTime(item.closed) ? item.closed : undefined;
     incs.push({
       id: item.id,
@@ -548,6 +580,7 @@ function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string |
       openedAt: item.opened,
       closedAt,
       href: https(item.postmortem),
+      garbled: !absent && closedAt === undefined,
     });
   }
   if (!s || incs.length === 0) {
@@ -558,7 +591,7 @@ function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string |
   const old = isStale(s.at as string, now);
   // A closing before its opening can't be drawn as a bar: it is left out of the
   // axis, and its mark says what the feed gave.
-  const unreadable = (i: Inc) => i.closed !== undefined && i.closed < i.opened;
+  const unreadable = (i: Inc) => i.garbled || (i.closed !== undefined && i.closed < i.opened);
   const [start, end] = incidentSpan(
     incs.map((i) => i.opened),
     incs.flatMap((i) => (i.closed === undefined || unreadable(i) ? [] : [i.closed])),
@@ -597,14 +630,14 @@ function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string |
   for (const inc of incs) {
     const bad = unreadable(inc);
     const x0 = along(inc.opened, start, end);
-    const x1 = inc.closed === undefined ? 1 : bad ? x0 : along(inc.closed, start, end);
+    const x1 = bad ? x0 : inc.closed === undefined ? 1 : along(inc.closed, start, end);
     const state = bad ? "unreadable" : inc.closed === undefined ? "open" : "closed";
     const early = inc.opened < start || (!bad && inc.closed !== undefined && inc.closed < start);
     const times = `opened ${clock(inc.openedAt, now, false)}${inc.closedAt === undefined ? "" : `, closed ${clock(inc.closedAt, now, false)}`}`;
     const [m, c] = mark(doc, {
       cls: "inc",
       name: `incident ${inc.id}: ${state}${inc.href === undefined ? "" : ", postmortem"}`,
-      text: `incident ${inc.id}: ${state === "unreadable" ? "times unreadable (closed before opened)" : state} · ${inc.by} · ${times}${early ? ` · before ${monthDay(todayIn(HOME_ZONE, new Date(start)))}, off this axis` : ""}`,
+      text: `incident ${inc.id}: ${state === "unreadable" ? (inc.garbled ? "times unreadable (closing time garbled)" : "times unreadable (closed before opened)") : state} · ${inc.by} · ${times}${early ? ` · before ${monthDay(todayIn(HOME_ZONE, new Date(start)))}, off this axis` : ""}${old ? ` · ${when}` : ""}`,
       x: x0,
       href: inc.href,
     });
@@ -674,5 +707,6 @@ export function drawCouncilPage(doc: Document, snaps: Partial<Record<CouncilFeed
     stale([m], isStale(oldest, now));
     fill(doc, "c-fresh", [m, c]);
   } else fill(doc, "c-fresh", []);
+  layoutLanes(doc);
   settleRoving(doc);
 }

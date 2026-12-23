@@ -8,6 +8,7 @@ import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
 import CouncilSlots from "../../src/components/CouncilSlots.astro";
 import { along, dayFraction, dayWindow, drawCouncilPage, incidentSpan, MAX_SPAN_DAYS, packLanes, shapedLoose, todaysTurns } from "../../src/scripts/council-render";
+import { isDate } from "../../src/scripts/render";
 import { arrowTarget, enableRoving, settleRoving } from "../../src/scripts/roving";
 
 const ROOT = fileURLToPath(new URL("../fixtures/live-council/", import.meta.url));
@@ -312,7 +313,7 @@ describe("malformed", () => {
     expect($(doc, "#c-bars .qrow.office")).toHaveLength(1);
     expect($(doc, "#c-flow .flow-day")).toHaveLength(1);
     expect($(doc, "#c-strips .inc")).toHaveLength(1);
-    expect($(doc, "#c-strips .inc")[0]!.getAttribute("data-state")).toBe("open");
+    expect($(doc, "#c-strips .inc")[0]!.getAttribute("data-state")).toBe("unreadable");
   });
 });
 
@@ -582,5 +583,106 @@ describe("roving re-settles", () => {
     marks[1]!.setAttribute("tabindex", "-1");
     settleRoving(doc);
     expect(marks.filter((m) => m.getAttribute("tabindex") === "0")).toEqual([marks[5]]);
+  });
+});
+
+describe("unreadable counts, dates and keys", () => {
+  const withQueue = (q: Json) => {
+    const activity = fx("full", "activity");
+    Object.assign(activity.queue, q);
+    return { ...full(), activity };
+  };
+  const withDays = (days: unknown[]) => ({ ...full(), council: { ...fx("full", "council"), days } });
+  const row = (date: string, offices: Json) => ({ date, count: Object.values(offices).reduce((n: number, v) => n + (Number.isInteger(v) ? (v as number) : 0), 0), offices });
+
+  test("a negative, fractional or oversized queue count is no bar: that office's row is skipped, never drawn", async () => {
+    for (const bad of [-9, 1.5, 100_001, "3", null]) {
+      const doc = await draw(withQueue({ offices: { "the Castellan": { open: 10, held: bad, finished: 0 }, "the Garden": { open: 3, held: 0, finished: 0 } } }));
+      expect($(doc, "#c-bars .qrow.office").map((r) => r.querySelector(".lane-label")!.textContent), String(bad)).toEqual(["the Garden"]);
+      const widths = $(doc, "#c-bars .seg").map((s) => parseFloat(s.style.getPropertyValue("--w")));
+      expect(Math.max(...widths)).toBeLessThanOrEqual(100);
+      expect(widths.every((w) => w >= 0)).toBe(true);
+    }
+    // A bad total skips the total row only.
+    const doc = await draw(withQueue({ held: -9 }));
+    expect($(doc, "#c-bars .qrow.total")).toHaveLength(0);
+    expect($(doc, "#c-bars .qrow.office").length).toBeGreaterThan(0);
+  });
+
+  test("a zero count draws no segment", async () => {
+    const doc = await draw(withQueue({ offices: { "the Garden": { open: 1, held: 0, finished: 0 } } }));
+    expect($(doc, "#c-bars .qrow.office .seg").map((x) => x.getAttribute("data-kind"))).toEqual(["open"]);
+  });
+
+  test("a bad flow count makes that day a not-reported column, and the scale ignores it", async () => {
+    const doc = await draw(withQueue({ days: [{ date: "2026-12-19", filed: 4, finished: 2 }, { date: "2026-12-20", filed: -3, finished: 1 }, { date: "2026-12-21", filed: 100_001, finished: 1 }] }));
+    const cols = $(doc, "#c-flow .flow-day");
+    expect(cols.map((c) => c.hasAttribute("data-gap"))).toEqual([false]);
+    const doc2 = await draw(withQueue({ days: [{ date: "2026-12-19", filed: 4, finished: 2 }, { date: "2026-12-20", filed: -3, finished: 1 }, { date: "2026-12-21", filed: 8, finished: 1 }] }));
+    const cols2 = $(doc2, "#c-flow .flow-day");
+    expect(cols2.map((c) => c.hasAttribute("data-gap"))).toEqual([false, true, false]);
+    expect(parseFloat(cols2[2]!.querySelector<HTMLElement>(".up")!.style.getPropertyValue("--h"))).toBe(100);
+  });
+
+  test("a bad office count in the matrix is hatched not reported; only an absent key is a zero", async () => {
+    const doc = await draw(withDays([row("2026-12-19", { "the Castellan": 4, "the Workshop": 2 }), row("2026-12-20", { "the Castellan": -9, "the Workshop": 1.5 }), row("2026-12-21", { "the Castellan": 2 })]));
+    const rows = Object.fromEntries($(doc, "#c-matrix .mrow").map((r) => [r.querySelector(".lane-label")!.textContent, [...r.querySelectorAll<HTMLElement>(".cell")]]));
+    expect(rows["the Castellan"]!.map((c) => c.hasAttribute("data-gap"))).toEqual([false, true, false]);
+    expect(rows["the Workshop"]!.map((c) => (c.hasAttribute("data-gap") ? "gap" : c.getAttribute("data-level")))).toEqual(["2", "gap", "0"]);
+    expect(cardOf(doc, rows["the Castellan"]![1]!)).toBe("the Castellan · Dec 20 · not reported");
+    expect(cardOf(doc, rows["the Workshop"]![2]!)).toMatch(/^the Workshop · Dec 21 · 0 actions · /);
+  });
+
+  test("impossible and far-future days are dropped, and don't wipe the good ones or stretch the window", async () => {
+    const good = [row("2026-12-20", { "the Castellan": 3 }), row("2026-12-21", { "the Castellan": 1 })];
+    const doc = await draw(withDays([row("2026-99-99", { "the Castellan": 9 }), row("2026-13-45", { "the Castellan": 9 }), row("2026-02-30", { "the Castellan": 9 }), row("2999-01-01", { "the Castellan": 9 }), row("2026-12-22", { "the Castellan": 9 }), ...good]));
+    expect($(doc, "#c-matrix .mrow .cell")).toHaveLength(2);
+    expect(doc.querySelector("#c-matrix .dates .first")!.textContent).toBe("Dec 20");
+    expect(doc.querySelector("#c-matrix .dates .last")!.textContent).toBe("Dec 21");
+    const flow = await draw(withQueue({ days: [{ date: "2026-12-20", filed: 1, finished: 1 }, { date: "2026-13-45", filed: 50, finished: 1 }, { date: "2999-01-01", filed: 50, finished: 1 }, { date: "2026-12-21", filed: 2, finished: 1 }] }));
+    expect($(flow, "#c-flow .flow-day")).toHaveLength(2);
+    expect(flow.querySelector("#c-flow .dates .last")!.textContent).toBe("Dec 21");
+    // Only bad rows: the panel part hides rather than draw nothing.
+    const none = await draw(withDays([row("2026-99-99", { "the Castellan": 9 }), row("2999-01-01", { "the Castellan": 9 })]));
+    expect(none.getElementById("c-matrix")!.hidden).toBe(true);
+  });
+
+  test("a snapshot's own dates are checked as calendar dates", () => {
+    expect(isDate("2026-12-21")).toBe(true);
+    expect(isDate("2024-02-29")).toBe(true);
+    for (const bad of ["2026-02-29", "2026-99-99", "2026-13-45", "2026-00-10", "2026-12-32", "2026-1-1", 20261221, null]) expect(isDate(bad), String(bad)).toBe(false);
+  });
+
+  test("only an absent or null `closed` means open; any other unreadable value is the unreadable state", async () => {
+    const mk = (closed: unknown) => ({ id: "x", opened: "2026-12-10T10:00:00Z", by: "the Workshop", ...(closed === "ABSENT" ? {} : { closed }) });
+    const states = async (closed: unknown) => {
+      const doc = await draw({ ...full(), incidents: { ...fx("full", "incidents"), items: [mk(closed)] } });
+      return [$(doc, "#c-strips .inc")[0]!.getAttribute("data-state"), cardOf(doc, $(doc, "#c-strips .inc")[0]!)] as const;
+    };
+    expect((await states("ABSENT"))[0]).toBe("open");
+    expect((await states(null))[0]).toBe("open");
+    for (const bad of ["", "never", 5, false, {}, "2026-13-45T00:00:00Z"]) {
+      const [state, card] = await states(bad);
+      expect(state, JSON.stringify(bad)).toBe("unreadable");
+      expect(card).toContain("times unreadable");
+    }
+  });
+});
+
+describe("stale cards carry the snapshot time", () => {
+  test("matrix cells, turn marks and incident bars say when, like the bars and chips", async () => {
+    const stale = await draw(full(), LATER);
+    const fresh = await draw(full());
+    for (const sel of ["#c-matrix .cell", "#c-lanes .turn-mark", "#c-strips .inc"]) {
+      const a = cardOf(stale, $(stale, sel)[0]!);
+      const b = cardOf(fresh, $(fresh, sel)[0]!);
+      expect(a, sel).toBe(`${b} · Dec 21 09:05`);
+      expect(b, sel).not.toMatch(/09:05$/);
+    }
+    // A gap cell too.
+    const council = fx("full", "council");
+    council.days = council.days.filter((d: Json) => d.date !== "2026-12-20");
+    const gap = $(await draw({ ...full(), council }, LATER), "#c-matrix .cell[data-gap]")[0]!;
+    expect(gap).toBeDefined();
   });
 });

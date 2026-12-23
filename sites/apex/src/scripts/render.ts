@@ -27,7 +27,15 @@ export type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "so
 export const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
 export const isStr = (v: unknown): v is string => typeof v === "string";
 export const isInt = (v: unknown): v is number => Number.isSafeInteger(v);
-export const isDate = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\d$/.test(v);
+/** A real calendar date, "YYYY-MM-DD": 2026-02-30 and 2026-99-99 are not (the date must survive a round trip through the calendar). */
+export const isDate = (v: unknown): v is string => {
+  if (!isStr(v) || !/^\d{4}-\d\d-\d\d$/.test(v)) return false;
+  const [y, m, d] = v.split("-").map(Number) as [number, number, number];
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+/** A count the contract allows: an integer from 0 to 100000. Anything else is unreadable. */
+export const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 100_000;
 export const isTime = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v));
 export const isCheck = (v: unknown): v is string => isStr(v) && (CHECKS as readonly string[]).includes(v);
 export const isOffice = (v: unknown): v is string => (OFFICES as readonly unknown[]).includes(v);

@@ -48,3 +48,8 @@ describe("non-text contrast", () => {
     expect(CSS).not.toMatch(/opacity:\s*0\.[0-7]\d?;/);
   });
 });
+
+test("a queue segment has a 2px minimum, and a zero one is not drawn at all", () => {
+  expect(CSS).toMatch(/\.seg \{[^}]*min-width: 2px/);
+  expect(CSS).toMatch(/\.seg \{[^}]*flex: 0 1 auto/);
+});

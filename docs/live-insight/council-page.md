@@ -2,6 +2,8 @@
 
 `sites/apex/src/pages/council/index.astro`, an agent page: one ◆ turn (the Workshop) wraps every panel. The build emits the h1 (`Council`, visually hidden), the five hidden panels (`CouncilSlots.astro`) and one external script. `src/scripts/council.ts` fetches the three feeds, waits for all of them, and draws once (`council-render.ts`), so panels never shift each other. It reads only `/live/v1/{council,activity,incidents}.json`. All text is set with `textContent`; links go through `https()`.
 
+Shared rules: a count must be an integer 0 to 100000 and a date a real calendar date (not after New York's today) or it is unreadable: a bar row, flow day or matrix cell with one is skipped or drawn hatched "not reported", never drawn (only an absent office key in a day is a true zero); an incident's `closed` is open only if absent or null, any other non-time value is unreadable.
+
 Shared rules: stale = older than `STALE_MINUTES` (20): marks fade to 0.8 (`--stale`, so their ink keeps 3:1 against the page in both schemes; never text), chips get a dashed outline, the panel word is underlined dashed, and the card shows the date and time. Times are New York times. A panel hides when it has nothing to draw; a missing hour or day is never a zero. A feed counts as present when it has version 1, its own `feed` name and a valid `at`; each panel then reads only the fields it needs and skips what is malformed. Each panel word (and the page's freshness mark) is focusable and its card says `as of <time> · <source>`.
 
 | Panel | Reads | Shows | Staleness | Fails |
@@ -14,4 +16,9 @@ Shared rules: stale = older than `STALE_MINUTES` (20): marks fade to 0.8 (`--sta
 
 Page-level freshness: one mark at the top, the oldest `at` among the feeds that loaded; `data-stale` when over 20 minutes.
 
-Forced colors: an unreported hour or day keeps its hatching and a dashed outline, so it never looks like a zero. Narrow screens: a mark is at least 24 px, so the matrix and the flow show the last days that fit (31 down to 7), by container width. Labels stack above their rows below 40rem. Keyboard: one Tab stop per row, set again after every resize, zoom or rotation (`watchRoving`), so it is never on a day a narrow screen hides; the check marks in the turns list are one row too; arrows move along a row, Up/Down to the nearest mark in the next row; the incidents are one row, all arrows step through it (`roving.ts`).
+Forced colors: an unreported hour or day keeps its hatching and a dashed outline, so it never looks like a zero. Narrow screens: a mark is at least 24 px, so the matrix and the flow show the last days that fit (31 down to 7), by container width. Labels stack above their rows below 40rem. Turn marks in a lane are kept at least one mark's width apart in pixels, measured from the track's real width and re-laid on resize (`layoutLanes`). Stale cards on matrix cells, turn marks and incident bars end with the snapshot's date and time, as the bars' and chips' do. Print: cards hide, fills and hatches print exactly (`print-color-adjust: exact` on everything in the page), and an incident bar prints no appended link address. Keyboard: one Tab stop per row, set again after every resize, zoom or rotation (`watchRoving`), so it is never on a day a narrow screen hides; the check marks in the turns list are one row too; arrows move along a row, Up/Down to the nearest mark in the next row; the incidents are one row, all arrows step through it (`roving.ts`).
+
+## Known limits
+- After a resize the focused mark can disappear (a narrow screen hides it): focus then falls back to the page, and the next Tab starts again from the top. Not fixed.
+- The hours strip draws only the hours the feed lists, in its order, with no gap for an unlisted hour. It is shared with home (`hourReadings`), so it is not changed here.
+- Below about 11rem of slot width fewer than a week of days show; the page is not designed for widths under 300px.

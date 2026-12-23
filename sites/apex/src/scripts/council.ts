@@ -3,7 +3,7 @@
 // every panel at once (council-render.ts), so no panel shifts another while a
 // feed is late. A feed that fails, is slow or isn't shaped is simply missing:
 // nothing is thrown or logged, and its panels stay empty and hidden.
-import { COUNCIL_FEEDS, drawCouncilPage, shapedLoose } from "./council-render.ts";
+import { COUNCIL_FEEDS, drawCouncilPage, layoutLanes, shapedLoose } from "./council-render.ts";
 import { load } from "./render.ts";
 import { enableRoving, watchRoving } from "./roving.ts";
 
@@ -11,6 +11,6 @@ enableRoving(document);
 Promise.all(COUNCIL_FEEDS.map((feed) => load(feed, fetch, 5000, shapedLoose).catch(() => undefined)))
   .then((snaps) => {
     drawCouncilPage(document, Object.fromEntries(COUNCIL_FEEDS.map((feed, i) => [feed, snaps[i]])), new Date());
-    watchRoving(document);
+    watchRoving(document, 80, () => layoutLanes(document));
   })
   .catch(() => undefined);
