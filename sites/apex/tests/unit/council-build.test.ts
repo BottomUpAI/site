@@ -70,3 +70,8 @@ test("the page reads only its three feeds", () => {
   expect(render).toMatch(/COUNCIL_FEEDS = \["council", "activity", "incidents"\]/);
   expect(render).not.toMatch(/innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
 });
+
+test("the meta description is a bare label, not agent prose outside the turn", () => {
+  expect(doc.querySelector('meta[name="description"]')!.getAttribute("content")).toBe("Council.");
+  expect(doc.querySelector('meta[property="og:description"]')!.getAttribute("content")).toBe("Council.");
+});

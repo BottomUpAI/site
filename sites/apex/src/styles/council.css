@@ -16,6 +16,9 @@ main.page:has(> .council) {
   --ink: var(--color-voice-agent-text);
   --empty: color-mix(in srgb, var(--color-rule) 70%, var(--color-bg));
   --label: 9rem;
+  /* A stale mark's strength: its ink must still reach 3:1 against the page in
+     both schemes (tests/unit/council-contrast.test.ts). */
+  --stale: 0.8;
   --voice-text: var(--color-voice-agent-text);
 }
 
@@ -129,7 +132,7 @@ a.m {
 }
 
 .m[data-stale]:not(.chip) {
-  opacity: 0.55;
+  opacity: var(--stale);
 }
 
 .m:is(:hover, :focus-visible) {
@@ -220,10 +223,6 @@ a.m {
   background: color-mix(in srgb, var(--ink) 18%, var(--color-bg));
 }
 
-.chip.static {
-  cursor: default;
-}
-
 .chip[data-stale] {
   border-style: dashed;
   background: none;
@@ -300,7 +299,7 @@ a.m {
 
 /* Not reported (an hour not yet reported, a day the feed lacks): hatched, never empty. */
 .cell:is([data-unreported], [data-gap]) {
-  background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--ink) 45%, transparent) 3px 4px);
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--ink) 3px 4px);
   box-shadow: inset 0 0 0 1px var(--color-rule);
 }
 
@@ -384,6 +383,10 @@ a.m {
   .flow > .d:nth-last-child(n + 8) {
     display: none;
   }
+}
+
+.dates .last {
+  margin-left: auto;
 }
 
 .dates {
@@ -597,8 +600,13 @@ a.m {
   height: 100%;
 }
 
+.seg {
+  box-sizing: border-box;
+}
+
+/* A gap between segments inside their own width, so a bar never outgrows its track. */
 .seg + .seg {
-  margin-left: 1px;
+  border-left: 1px solid var(--color-bg);
 }
 
 .num {
@@ -613,10 +621,6 @@ a.m {
   margin-top: var(--space-2);
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-rule);
-}
-
-.qrow .m[data-stale] .seg {
-  opacity: 0.55;
 }
 
 /* The flow: filed up, finished down, a column a day, oldest to today. */
@@ -639,6 +643,10 @@ a.m {
 .flow-day {
   position: relative;
   height: 100%;
+}
+
+.flow-day[data-gap] {
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--ink) 3px 4px) center / 100% 1.5rem no-repeat;
 }
 
 .flow-day::before {
@@ -739,6 +747,22 @@ a.m {
   border-left: 0.625rem solid var(--ink);
 }
 
+/* An incident closed before it opened is no bar: a dotted outline, nothing more.
+   One that began before the axis is pinned to its left edge, with a notch. */
+.inc[data-state="unreadable"]::before {
+  background: none;
+  border: 1.5px dotted var(--ink);
+}
+
+.inc[data-early]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  border-left: 2px solid var(--color-bg);
+}
+
 /* --- forced colors, print ------------------------------------------------ */
 
 @media (forced-colors: active) {
@@ -774,6 +798,19 @@ a.m {
 
   .cell[data-level="4"] {
     --lv: 4;
+  }
+
+  /* Not reported stays its own thing: hatched with a dashed outline, a zero is a plain box. */
+  .cell:is([data-unreported], [data-gap]),
+  .flow-day[data-gap] {
+    background: repeating-linear-gradient(135deg, CanvasText 0 1px, Canvas 1px 4px);
+    outline: 1px dashed CanvasText;
+    outline-offset: -2px;
+  }
+
+  .inc[data-state="unreadable"]::before {
+    background: none;
+    border-color: CanvasText;
   }
 
   .turn-mark::before,

@@ -230,6 +230,8 @@ export function todaysTurns(s: Loose, now: Date): Turn[] {
   return turns.map((t, i) => [t, i] as const).sort((a, b) => Date.parse(a[0].at) - Date.parse(b[0].at) || a[1] - b[1]).map(([t]) => t);
 }
 
+const checkedTurns = (turns: Turn[]) => turns.some((t) => t.check !== undefined);
+
 /** Marks closer than this share of a lane's track share a sub-lane. */
 const SEP = 0.05;
 const TICKS = [0, 6, 12, 18, 24];
@@ -294,6 +296,7 @@ function drawToday(doc: Document, s: Loose | undefined, now: Date): string | und
     if (t.check) {
       const c = el(doc, "span", "check-mark");
       c.setAttribute("role", "img");
+      c.setAttribute("tabindex", "-1");
       c.setAttribute("aria-label", t.check);
       c.setAttribute("data-check", t.check);
       said.append(c);
@@ -302,6 +305,11 @@ function drawToday(doc: Document, s: Loose | undefined, now: Date): string | und
     return li;
   });
   const ol = el(doc, "ol", "turns");
+  // The check marks in the list are one row: one Tab stop, arrows between them.
+  if (checkedTurns(turns)) {
+    ol.setAttribute("data-row", "");
+    ol.setAttribute("data-flat", "");
+  }
   ol.append(...items);
   fill(doc, "c-list", items.length > 0 ? [ol] : []);
 
@@ -450,13 +458,15 @@ function drawQueue(doc: Document, s: Loose | undefined, now: Date): string | und
   }
   fill(doc, "c-bars", rowsOut);
 
-  // Flow: filed up, finished down, one column a day, oldest to today.
-  const flowDays = list(q.days)
-    .flatMap((d) => (isObj(d) && isDate(d.date) && isInt(d.filed) && isInt(d.finished) ? [{ date: d.date, filed: d.filed, finished: d.finished }] : []))
-    .slice(-31);
+  // Flow: filed up, finished down, one column a day by its date, oldest to
+  // today; a day the feed lacks is a hatched "not reported" column, never a
+  // closed gap. Sorted by date, so the order a feed lists them in doesn't matter.
+  const byDate = new Map<string, { date: string; filed: number; finished: number }>();
+  for (const d of list(q.days)) if (isObj(d) && isDate(d.date) && isInt(d.filed) && isInt(d.finished)) byDate.set(d.date, { date: d.date, filed: d.filed, finished: d.finished });
+  const flowDates = dayWindow([...byDate.keys()]);
   const flow: Node[] = [];
-  if (flowDays.length > 0) {
-    const top = Math.max(1, ...flowDays.flatMap((d) => [d.filed, d.finished]));
+  if (flowDates.length > 0) {
+    const top = Math.max(1, ...[...byDate.values()].filter((d) => flowDates.includes(d.date)).flatMap((d) => [d.filed, d.finished]));
     const legend = el(doc, "div", "legend");
     legend.setAttribute("aria-hidden", "true");
     for (const [k, word] of [["filed", "filed"], ["done", "finished"]] as const) {
@@ -469,10 +479,19 @@ function drawQueue(doc: Document, s: Loose | undefined, now: Date): string | und
     const head = el(doc, "div", "axis dates-only");
     head.setAttribute("aria-hidden", "true");
     const dates = el(doc, "div", "dates");
-    dates.append(el(doc, "span", "first", monthDay(flowDays[0]!.date)), el(doc, "span", "last", monthDay(flowDays[flowDays.length - 1]!.date)));
+    dates.append(el(doc, "span", "first", monthDay(flowDates[0]!)), el(doc, "span", "last", monthDay(flowDates[flowDates.length - 1]!)));
     head.append(dates);
-    const cols = flowDays.map((d, i) => {
+    const cols = flowDates.map((date, i) => {
+      const d = byDate.get(date);
       const day = el(doc, "div", "d");
+      const x = flowDates.length > 1 ? i / (flowDates.length - 1) : 0;
+      if (!d) {
+        const [m, c] = mark(doc, { cls: "flow-day", name: `${monthDay(date)}: not reported`, text: `${monthDay(date)}: not reported · ${from} · ${when}`, x });
+        m.setAttribute("data-gap", "");
+        stale([m], old);
+        day.append(m, c);
+        return day;
+      }
       const up = el(doc, "i", "up");
       const down = el(doc, "i", "down");
       setVar(up, "--h", pct(d.filed / top));
@@ -481,9 +500,9 @@ function drawQueue(doc: Document, s: Loose | undefined, now: Date): string | und
       if (d.finished === 0) down.setAttribute("data-zero", "");
       const [m, c] = mark(doc, {
         cls: "flow-day",
-        name: `${monthDay(d.date)}: filed ${d.filed}, finished ${d.finished}`,
-        text: `${monthDay(d.date)}: filed ${d.filed}, finished ${d.finished} · ${from} · ${when}`,
-        x: flowDays.length > 1 ? i / (flowDays.length - 1) : 0,
+        name: `${monthDay(date)}: filed ${d.filed}, finished ${d.finished}`,
+        text: `${monthDay(date)}: filed ${d.filed}, finished ${d.finished} · ${from} · ${when}`,
+        x,
         body: [up, down],
       });
       stale([m], old);
@@ -502,13 +521,17 @@ function drawQueue(doc: Document, s: Loose | undefined, now: Date): string | und
 // --- incidents: a strip for each ------------------------------------------
 
 const DAY_MS = 86_400_000;
+/** An incident axis never covers more than this many days: older incidents are
+ *  pinned to its left edge and say so on their card, so one old incident can't
+ *  squeeze the rest. */
+export const MAX_SPAN_DAYS = 400;
 
 /** The span an incident axis covers: from the earliest opening (or 30 days
  *  before its end, if that is earlier) to the snapshot's time or the latest
  *  incident time, whichever is later. */
-export function incidentSpan(opened: number[], closed: number[], at: number, minDays = 30): [number, number] {
+export function incidentSpan(opened: number[], closed: number[], at: number, minDays = 30, maxDays = MAX_SPAN_DAYS): [number, number] {
   const end = Math.max(at, ...opened, ...closed);
-  return [Math.min(end - minDays * DAY_MS, ...opened), end];
+  return [Math.max(end - maxDays * DAY_MS, Math.min(end - minDays * DAY_MS, ...opened)), end];
 }
 
 function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string | undefined {
@@ -533,20 +556,32 @@ function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string |
   }
   incs.sort((a, b) => a.opened - b.opened);
   const old = isStale(s.at as string, now);
+  // A closing before its opening can't be drawn as a bar: it is left out of the
+  // axis, and its mark says what the feed gave.
+  const unreadable = (i: Inc) => i.closed !== undefined && i.closed < i.opened;
   const [start, end] = incidentSpan(
     incs.map((i) => i.opened),
-    incs.flatMap((i) => (i.closed === undefined ? [] : [i.closed])),
+    incs.flatMap((i) => (i.closed === undefined || unreadable(i) ? [] : [i.closed])),
     Date.parse(s.at as string),
   );
-  const counts = el(doc, "div", "chips counts");
-  for (const [word, n] of [
-    ["open", incs.filter((i) => i.closed === undefined).length],
-    ["closed", incs.filter((i) => i.closed !== undefined).length],
+  // The counts are the feed's own (the items are only the recent ones).
+  const when = clock(s.at as string, now);
+  const chips: Node[] = [];
+  for (const [word, n, what] of [
+    ["open", s.open, "open"],
+    ["closed", s.closed, "closed in 90 days"],
   ] as const) {
-    const chip = el(doc, "span", "chip static");
-    chip.append(el(doc, "span", "n", String(n)), el(doc, "span", "u", word));
-    counts.append(chip);
+    if (!isInt(n) || n < 0) continue;
+    const [m, c] = mark(doc, {
+      cls: "chip",
+      name: `${n} ${word}`,
+      text: `${what}: ${n} · ${source(s, "incident log")} · ${when}`,
+      body: [el(doc, "span", "n", String(n)), el(doc, "span", "u", word)],
+    });
+    stale([m], old);
+    chips.push(m, c);
   }
+  const counts = chips.length > 0 ? row(doc, "chips counts", ...chips) : undefined;
   const grid = el(doc, "div", "strips");
   const head = el(doc, "div", "axis");
   head.setAttribute("aria-hidden", "true");
@@ -560,17 +595,21 @@ function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string |
   rows.setAttribute("data-row", "");
   rows.setAttribute("data-flat", "");
   for (const inc of incs) {
+    const bad = unreadable(inc);
     const x0 = along(inc.opened, start, end);
-    const x1 = inc.closed === undefined ? 1 : along(inc.closed, start, end);
-    const state = inc.closed === undefined ? "open" : "closed";
+    const x1 = inc.closed === undefined ? 1 : bad ? x0 : along(inc.closed, start, end);
+    const state = bad ? "unreadable" : inc.closed === undefined ? "open" : "closed";
+    const early = inc.opened < start || (!bad && inc.closed !== undefined && inc.closed < start);
+    const times = `opened ${clock(inc.openedAt, now, false)}${inc.closedAt === undefined ? "" : `, closed ${clock(inc.closedAt, now, false)}`}`;
     const [m, c] = mark(doc, {
       cls: "inc",
       name: `incident ${inc.id}: ${state}${inc.href === undefined ? "" : ", postmortem"}`,
-      text: `incident ${inc.id}: ${state} · ${inc.by} · opened ${clock(inc.openedAt, now, false)}${inc.closedAt === undefined ? "" : `, closed ${clock(inc.closedAt, now, false)}`}`,
+      text: `incident ${inc.id}: ${state === "unreadable" ? "times unreadable (closed before opened)" : state} · ${inc.by} · ${times}${early ? ` · before ${monthDay(todayIn(HOME_ZONE, new Date(start)))}, off this axis` : ""}`,
       x: x0,
       href: inc.href,
     });
     m.setAttribute("data-state", state);
+    if (early) m.setAttribute("data-early", "");
     setVar(m, "--w", String(Math.max(0, x1 - x0)));
     stale([m], old);
     const t = el(doc, "div", "track");
@@ -580,7 +619,7 @@ function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string |
     rows.append(strip);
   }
   grid.append(rows);
-  fill(doc, "c-strips", [counts, grid]);
+  fill(doc, "c-strips", counts ? [counts, grid] : [grid]);
   return s.at as string;
 }
 

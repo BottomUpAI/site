@@ -7,8 +7,8 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
 import CouncilSlots from "../../src/components/CouncilSlots.astro";
-import { along, dayFraction, dayWindow, drawCouncilPage, incidentSpan, packLanes, shapedLoose, todaysTurns } from "../../src/scripts/council-render";
-import { arrowTarget, enableRoving } from "../../src/scripts/roving";
+import { along, dayFraction, dayWindow, drawCouncilPage, incidentSpan, MAX_SPAN_DAYS, packLanes, shapedLoose, todaysTurns } from "../../src/scripts/council-render";
+import { arrowTarget, enableRoving, settleRoving } from "../../src/scripts/roving";
 
 const ROOT = fileURLToPath(new URL("../fixtures/live-council/", import.meta.url));
 type Json = Record<string, any>;
@@ -142,17 +142,20 @@ describe("the page, normal", () => {
     expect(Number(first.style.getPropertyValue("--x"))).toBeCloseTo((5 * 60 + 20) / 1440, 4);
   });
 
-  test("offices: shared scale and the row total and day on the card", async () => {
-    const doc = await draw(full());
-    const cells = $(doc, "#c-matrix .mrow .cell");
+  test("offices: one shared shading scale (hard-coded levels), the row total and day on the card", async () => {
     const council = fx("full", "council");
-    const peak = Math.max(...council.days.flatMap((d: Json) => Object.values(d.offices) as number[]));
-    for (const cell of cells.slice(0, 31 * 3)) {
-      const n = Number(/· (\d+) action/.exec(cardOf(doc, cell))?.[1]);
-      if (!Number.isNaN(n)) expect(cell.getAttribute("data-level")).toBe(String(n === 0 ? 0 : Math.ceil((4 * n) / peak)));
-    }
-    const card = cardOf(doc, cells[0]!);
-    expect(card).toMatch(/^the Castellan · Nov 21 · \d+ actions? · \d+ in 31 days · office runner$/);
+    // Peak 8, so a count n is level ceil(4n/8): 8 -> 4, 4 -> 2, 3 -> 2, 2 -> 1, 1 -> 1, 0 -> 0.
+    council.days = [
+      { date: "2026-12-19", count: 9, offices: { "the Castellan": 8, "the Workshop": 1 } },
+      { date: "2026-12-20", count: 6, offices: { "the Castellan": 4, "the Workshop": 2 } },
+      { date: "2026-12-21", count: 3, offices: { "the Castellan": 0, "the Workshop": 3 } },
+    ];
+    const doc = await draw({ ...full(), council });
+    const levels = (office: string) => $(doc, "#c-matrix .mrow").find((r) => r.querySelector(".lane-label")!.textContent === office)!.querySelectorAll(".cell");
+    expect([...levels("the Castellan")].map((c) => c.getAttribute("data-level"))).toEqual(["4", "2", "0"]);
+    expect([...levels("the Workshop")].map((c) => c.getAttribute("data-level"))).toEqual(["1", "1", "2"]);
+    expect(cardOf(doc, levels("the Castellan")[1]!)).toBe("the Castellan · Dec 20 · 4 actions · 12 in 3 days · office runner");
+    expect(cardOf(doc, levels("the Workshop")[0]!)).toBe("the Workshop · Dec 19 · 1 action · 6 in 3 days · office runner");
   });
 
   test("queue: bars share one scale; the total has its own; flow heights share one", async () => {
@@ -199,7 +202,12 @@ describe("checks", () => {
     expect(chips.map((c) => Number(c.querySelector(".n")!.textContent))).toEqual(["passed", "sent back, then passed", "held"].map(by));
     expect(chips.map((c) => c.querySelector(".sh")!.getAttribute("data-check"))).toEqual(["passed", "sent back, then passed", "held"]);
     expect($(doc, "#c-lanes .turn-mark[data-check]").every((m) => m.getAttribute("aria-label")!.endsWith(m.getAttribute("data-check")!))).toBe(true);
-    expect($(doc, "#c-list .check-mark").every((m) => m.getAttribute("role") === "img" && m.hasAttribute("aria-label") && !m.hasAttribute("tabindex"))).toBe(true);
+    const listed = $(doc, "#c-list .check-mark");
+    expect(listed.length).toBeGreaterThan(0);
+    expect(listed.every((m) => m.getAttribute("role") === "img" && m.hasAttribute("aria-label") && m.hasAttribute("tabindex"))).toBe(true);
+    // One tab stop for the whole list; the arrows step between its marks.
+    expect(listed.filter((m) => m.getAttribute("tabindex") === "0")).toHaveLength(1);
+    expect(arrowTarget(listed[0]!, "ArrowRight")).toBe(listed[1]);
   });
 
   test("a check that is not one of the three draws nothing", async () => {
@@ -465,5 +473,114 @@ describe("accessible names and no stray text", () => {
       if (!ok) stray.push(t);
     }
     expect(stray).toEqual([]);
+  });
+});
+
+describe("the flow, by date", () => {
+  const withDays = (days: unknown[]) => {
+    const activity = fx("full", "activity");
+    activity.queue.days = days;
+    return { ...full(), activity };
+  };
+  const day = (date: string, filed: number, finished: number) => ({ date, filed, finished });
+
+  test("a day the feed lacks is a hatched, named column, not a closed gap", async () => {
+    const doc = await draw(withDays([day("2026-12-18", 5, 4), day("2026-12-21", 2, 1)]));
+    const cols = $(doc, "#c-flow .flow-day");
+    expect(cols).toHaveLength(4);
+    expect(cols.map((c) => c.hasAttribute("data-gap"))).toEqual([false, true, true, false]);
+    expect(cardOf(doc, cols[1]!)).toBe("Dec 19: not reported · agent counter · 09:05");
+    expect(cols[1]!.getAttribute("aria-label")).toBe("Dec 19: not reported");
+    expect(cols[1]!.querySelectorAll(".up, .down")).toHaveLength(0);
+    // x follows the date, not the position in the list.
+    expect(cols.map((c) => Number(c.getAttribute("data-x")))).toEqual([0, 0.333, 0.667, 1]);
+  });
+
+  test("out-of-order and repeated days are sorted by date, the last of a date wins, labels come from the sorted dates", async () => {
+    const doc = await draw(withDays([day("2026-12-21", 2, 1), day("2026-12-19", 7, 6), day("2026-12-20", 3, 3), day("2026-12-19", 9, 8)]));
+    const cols = $(doc, "#c-flow .flow-day");
+    expect(cols.map((c) => c.getAttribute("aria-label"))).toEqual(["Dec 19: filed 9, finished 8", "Dec 20: filed 3, finished 3", "Dec 21: filed 2, finished 1"]);
+    expect(doc.querySelector("#c-flow .dates .first")!.textContent).toBe("Dec 19");
+    expect(doc.querySelector("#c-flow .dates .last")!.textContent).toBe("Dec 21");
+  });
+
+  test("only the last 31 days ending at the newest are drawn", async () => {
+    const doc = await draw(withDays([day("2026-01-01", 1, 1), day("2026-12-21", 1, 1)]));
+    expect($(doc, "#c-flow .flow-day")).toHaveLength(31);
+    expect(doc.querySelector("#c-flow .dates .first")!.textContent).toBe("Nov 21");
+  });
+});
+
+describe("incidents, by the feed's own numbers and times", () => {
+  const inc = (id: string, opened: string, closed?: string) => ({ id, opened, ...(closed ? { closed } : {}), by: "the Workshop" });
+  const withIncidents = (over: Json) => ({ ...full(), incidents: { ...fx("full", "incidents"), ...over } });
+
+  test("the chips carry the feed's open and closed numbers, not counts of the items listed", async () => {
+    const items = Array.from({ length: 20 }, (_, i) => inc(`a-${i}`, "2026-12-01T10:00:00Z", "2026-12-01T11:00:00Z"));
+    const doc = await draw(withIncidents({ open: 2, closed: 35, items }));
+    const chips = $(doc, "#c-strips .chip");
+    expect(chips.map((c) => c.textContent)).toEqual(["2open", "35closed"]);
+    expect(chips.map((c) => c.getAttribute("aria-label"))).toEqual(["2 open", "35 closed"]);
+    expect(cardOf(doc, chips[1]!)).toBe("closed in 90 days: 35 · incident log · 09:05");
+  });
+
+  test("the chips are marks in one row, and stale ones fade like the others, with the time on the card", async () => {
+    const doc = await draw(full(), LATER);
+    const chips = $(doc, "#c-strips .chip");
+    expect(chips).toHaveLength(2);
+    expect(chips.every((c) => c.hasAttribute("data-stale") && c.getAttribute("role") === "img")).toBe(true);
+    expect(chips.every((c) => c.closest("[data-row]") !== null)).toBe(true);
+    expect(cardOf(doc, chips[0]!)).toBe("open: 1 · incident log · Dec 21 09:05");
+    expect($(await draw(full()), "#c-strips .chip[data-stale]")).toHaveLength(0);
+  });
+
+  test("a bad count is not shown", async () => {
+    const doc = await draw(withIncidents({ open: "2", closed: -1 }));
+    expect($(doc, "#c-strips .chip")).toHaveLength(0);
+    expect($(doc, "#c-strips .inc")).toHaveLength(4);
+  });
+
+  test("an incident closed before it opened is no bar: an unreadable mark that still says its times", async () => {
+    const doc = await draw(withIncidents({ items: [inc("backwards", "2026-12-10T10:00:00Z", "2026-12-09T10:00:00Z"), inc("fine", "2026-12-12T10:00:00Z", "2026-12-12T12:00:00Z")] }));
+    const [bad, ok] = $(doc, "#c-strips .inc");
+    expect(bad!.getAttribute("data-state")).toBe("unreadable");
+    expect(Number(bad!.style.getPropertyValue("--w"))).toBe(0);
+    expect(cardOf(doc, bad!)).toBe("incident backwards: times unreadable (closed before opened) · the Workshop · opened Dec 10 05:00, closed Dec 9 05:00");
+    expect(ok!.getAttribute("data-state")).toBe("closed");
+    // Its time doesn't stretch the axis: the axis still ends at the snapshot.
+    expect(doc.querySelector("#c-strips .dates .first")!.textContent).toBe("Nov 21");
+  });
+
+  test(`the axis covers at most ${MAX_SPAN_DAYS} days; an older incident is pinned to the edge and says so, and the rest are not squeezed`, async () => {
+    const D = 86_400_000;
+    const end = Date.parse("2026-12-21T14:05:00Z");
+    expect(incidentSpan([end - 2000 * D], [], end)).toEqual([end - MAX_SPAN_DAYS * D, end]);
+    const doc = await draw(withIncidents({ items: [inc("ancient", "2024-01-05T10:00:00Z", "2024-01-06T10:00:00Z"), inc("recent", "2026-12-11T14:05:00Z", "2026-12-12T14:05:00Z")] }));
+    const [old, recent] = $(doc, "#c-strips .inc");
+    expect(old!.hasAttribute("data-early")).toBe(true);
+    expect(Number(old!.getAttribute("data-x"))).toBe(0);
+    expect(cardOf(doc, old!)).toContain("off this axis");
+    expect(cardOf(doc, recent!)).not.toContain("off this axis");
+    expect(Number(recent!.getAttribute("data-x"))).toBeCloseTo(390 / 400, 3);
+  });
+});
+
+describe("roving re-settles", () => {
+  test("a tab stop that a narrow screen hides moves to a mark that shows", async () => {
+    const doc = await draw(full());
+    const row = $(doc, "#c-flow .flow")[0]!;
+    const marks = [...row.querySelectorAll<HTMLElement>(".m")];
+    expect(marks[0]!.getAttribute("tabindex")).toBe("0");
+    // The first day is hidden, as the container query does below 49rem.
+    const wrapper = marks[0]!.closest(".d") as HTMLElement;
+    wrapper.setAttribute("hidden", "");
+    settleRoving(doc);
+    expect(marks[0]!.getAttribute("tabindex")).toBe("-1");
+    expect(marks.filter((m) => m.getAttribute("tabindex") === "0")).toEqual([marks[1]]);
+    // And a stop on a mark that still shows is kept.
+    marks[5]!.setAttribute("tabindex", "0");
+    marks[1]!.setAttribute("tabindex", "-1");
+    settleRoving(doc);
+    expect(marks.filter((m) => m.getAttribute("tabindex") === "0")).toEqual([marks[5]]);
   });
 });

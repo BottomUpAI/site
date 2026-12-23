@@ -301,9 +301,120 @@ test("forced colors: the shapes and bars are still there", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the Tokyo reader sees New York's day: a turn at 22:00 in New York is still today", async ({ page }) => {
+test("the Tokyo reader sees New York's day: marks either side of New York's midnight", async ({ page }) => {
+  // It is 22:30 on Dec 21 in New York and 12:30 on Dec 22 in Tokyo. 23:55 New
+  // York (13:55 Tokyo, the 22nd) is still today; 00:05 New York on the 22nd is not.
   const snaps = councilSnapshots(NOW);
-  (snaps["council"] as { today: unknown[] }).today.push({ at: "2026-12-22T03:00:00Z", by: "the Garden", summary: "Late turn." });
+  const today = (snaps["council"] as { today: unknown[] }).today;
+  today.push({ at: "2026-12-22T04:55:00Z", by: "the Garden", summary: "Late turn." }, { at: "2026-12-22T05:05:00Z", by: "the Garden", summary: "Tomorrow's turn." }, { at: "2026-12-21T05:05:00Z", by: "the Library", summary: "Just after midnight." });
   await open(page, snaps, new Date("2026-12-22T03:30:00Z"));
-  await expect(page.locator("#c-list li").last()).toContainText("22:00");
+  const items = await page.locator("#c-list li").allInnerTexts();
+  expect(items.some((t) => t.includes("Tomorrow's turn."))).toBe(false);
+  expect(items.at(-1)).toContain("23:55");
+  expect(items[0]).toContain("00:05");
+  const x = (summary: string) => page.locator("#c-lanes .turn-mark", { hasText: "" }).evaluateAll((els, text) => els.map((e) => [e.getAttribute("aria-label")!, e.getAttribute("data-x")!]).find(([l]) => l!.includes(text!))![1], summary);
+  expect(Number(await x("Late turn."))).toBeCloseTo((23 * 60 + 55) / 1440, 3);
+  expect(Number(await x("Just after midnight."))).toBeCloseTo(5 / 1440, 3);
 });
+
+for (const [width, widths] of [[1280, [600, 390]]] as const) {
+  test(`the tab stop survives a resize: loaded at ${width}, then ${widths.join(" and ")}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    for (const w of widths) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.waitForTimeout(300);
+      const rows = await page.evaluate(() =>
+        [...document.querySelectorAll("#c-matrix [data-row], #c-flow [data-row]")].map((row) => {
+          const stops = [...row.querySelectorAll<HTMLElement>(".m")].filter((m) => m.tabIndex === 0);
+          return stops.map((m) => m.checkVisibility()).join(",");
+        }),
+      );
+      // Exactly one tab stop per row, and it is on screen.
+      expect(rows, `at ${w}px`).toEqual(rows.map(() => "true"));
+      expect(rows.length).toBe(8);
+      // Tab from the heading above reaches the first matrix row's stop, then the next row's.
+      await page.locator("#c-offices h2").focus();
+      await page.keyboard.press("Tab");
+      await expect(page.locator("#c-matrix .mrow").first().locator(".cell:focus")).toHaveCount(1);
+      await page.keyboard.press("Tab");
+      await expect(page.locator("#c-matrix .mrow").nth(1).locator(".cell:focus")).toHaveCount(1);
+      await page.locator("#c-queue h2").focus();
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press("Tab");
+        if (await page.locator("#c-flow .flow-day:focus").count()) break;
+      }
+      await expect(page.locator("#c-flow .flow-day:focus")).toHaveCount(1);
+      expect(await page.locator("#c-flow .flow-day:focus").evaluate((e) => e.checkVisibility())).toBe(true);
+    }
+  });
+}
+
+test("forced colors: a not-yet-reported hour is not drawn like a zero hour", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const snaps = councilSnapshots(NOW);
+  const activity = snaps["activity"] as { now: { at: string }; hours: { at: string; peak: number }[] };
+  // The Mac's last report is four hours before the last hour; an early hour is a true zero.
+  activity.now.at = "2026-12-21T10:00:00Z";
+  activity.hours[3]!.peak = 0;
+  await open(page, snaps);
+  const style = (sel: string) => page.locator(sel).first().evaluate((el) => { const c = getComputedStyle(el); return [c.backgroundImage, c.outlineStyle].join("|"); });
+  const unreported = await style("#c-hours .cell[data-unreported]");
+  const zero = await style("#c-hours .cell:not([data-unreported])[data-level='0']");
+  expect(unreported).not.toBe(zero);
+  expect(unreported).toContain("repeating-linear-gradient");
+  expect(unreported).toContain("dashed");
+  expect(zero).not.toContain("repeating-linear-gradient");
+  await page.locator("#c-flow .flow").waitFor();
+});
+
+test("the newest date's label sits over the newest column on a phone, in the matrix and the flow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page);
+  for (const [dates, cells] of [["#c-matrix .dates", "#c-matrix .mrow .cell"], ["#c-flow .dates", "#c-flow .flow-day"]] as const) {
+    const last = await page.locator(`${dates} .last`).first().boundingBox();
+    const columns = await page.locator(cells).evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().right));
+    const newest = Math.max(...columns);
+    expect(Math.abs(last!.x + last!.width - newest), dates).toBeLessThan(2);
+    await expect(page.locator(`${dates} .first`).first()).toBeHidden();
+  }
+});
+
+for (const width of [1280, 390]) {
+  test(`queue bars never outgrow their track at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const over = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("#c-bars .bar")].flatMap((bar) => {
+        const edge = bar.getBoundingClientRect().right;
+        return [...bar.querySelectorAll<HTMLElement>(".seg")].map((s) => s.getBoundingClientRect().right - edge).filter((d) => d > 0.01);
+      }),
+    );
+    expect(over).toEqual([]);
+  });
+}
+
+test("the check marks in the list take focus, show their value in a card, and are one stop", async ({ page }) => {
+  await open(page, councilSnapshots(NOW, "checks"));
+  const marks = page.locator("#c-list .check-mark");
+  const n = await marks.count();
+  expect(n).toBeGreaterThan(2);
+  expect(await page.locator("#c-list .check-mark[tabindex='0']").count()).toBe(1);
+  await marks.first().focus();
+  const after = (i: number) => marks.nth(i).evaluate((el) => [getComputedStyle(el, "::after").display, getComputedStyle(el, "::after").content].join("|"));
+  const value = await marks.first().getAttribute("data-check");
+  expect(await after(0)).toBe(`block|"${value}"`);
+  await page.keyboard.press("ArrowDown");
+  await expect(marks.nth(1)).toBeFocused();
+  expect(await after(0)).toContain("none");
+  await marks.nth(2).hover();
+  expect((await after(2)).startsWith("block")).toBe(true);
+});
+
+test("incident counts are the feed's own numbers", async ({ page }) => {
+  const snaps = councilSnapshots(NOW);
+  Object.assign(snaps["incidents"] as object, { open: 2, closed: 35 });
+  await open(page, snaps);
+  await expect(page.locator("#c-strips .chip")).toHaveText(["2open", "35closed"]);
+});
+

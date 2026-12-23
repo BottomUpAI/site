@@ -12,7 +12,7 @@ export type PageCase = {
 };
 
 export const PAGES: PageCase[] = [
-  { name: "home", path: "/", status: 200 },
+  { name: "home", path: "/", status: 200, script: true },
   { name: "about", path: "/about/", status: 200 },
   { name: "timeline", path: "/timeline/", status: 200 },
   { name: "council", path: "/council/", status: 200, script: true, visual: false },
