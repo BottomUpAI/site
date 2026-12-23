@@ -68,7 +68,7 @@ test("the apex's browser tests and Lighthouse run on the fixture days, timeline 
     "COUNCIL_PAGE=1 LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
   );
   // The production build reads only the published feed: a LEARNING_FEED left in the environment is cleared.
-  assert.match(scripts["build:production"], /^LEARNING_FEED= COUNCIL_PAGE= astro build && /);
+  assert.match(scripts["build:production"], /^LEARNING_FEED= COUNCIL_PAGE=1 astro build && /);
 });
 
 test("the notebooks site is built from its fixtures in CI, never from a checkout of the notebooks repo", () => {

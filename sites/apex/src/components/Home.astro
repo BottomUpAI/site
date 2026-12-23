@@ -12,6 +12,7 @@ import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
 import { BLOG, type Day, type DayIndex } from "@bottomuplabs/ui/days";
 import type { Shown } from "@bottomuplabs/ui/timeline/load";
 import "@bottomuplabs/ui/styles/home.css";
+import { councilPageOn } from "../lib/council-page.mjs";
 import Band from "./Band.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
@@ -48,7 +49,8 @@ const { name, line, days, index, entries, month } = Astro.props;
     </Band>
   )
 }
-<Band word="council" live>
+{/* The word is the link to /council/ only in a build that has the page (R-3). */}
+<Band word="council" live href={councilPageOn() ? "/council/" : undefined}>
   <a class="skip" href="#council-band-end">Skip the council band</a>
   <LiveSlots ids={["agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month"]} />
 </Band>

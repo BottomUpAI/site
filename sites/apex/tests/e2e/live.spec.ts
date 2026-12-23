@@ -536,3 +536,43 @@ test.describe("each filled slot is one Tab stop", () => {
     expect(await page.evaluate(() => document.activeElement!.closest(".day-grid") === null)).toBe(true);
   });
 });
+
+test("the council word is a link to /council/ with the ring on focus, and the same quiet word otherwise", async ({ page }) => {
+  const errors = watchErrors(page);
+  await serveLive(page, NOW);
+  await open(page);
+  const link = page.locator('.band[data-band="council"] > a.band-word');
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveText("council");
+  await expect(link).toHaveAttribute("href", "/council/");
+  // Same type and colour as the other words.
+  const look = (el: Element) => {
+    const s = getComputedStyle(el);
+    return [s.color, s.fontFamily, s.fontSize, s.textDecorationLine, s.letterSpacing];
+  };
+  expect(await link.evaluate(look)).toEqual(await page.locator('.band[data-band="today"] > .band-word').evaluate(look));
+  // The link is the word, not the gutter or the row beside it.
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [box, text] = await link.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const t = range.getBoundingClientRect();
+      return [{ w: r.width, h: r.height }, { w: t.width, h: t.height }];
+    });
+    expect(box.w, `${width}px: link ${box.w} wide, word ${text.w}`).toBeLessThanOrEqual(text.w + 40);
+    expect(box.h).toBeLessThanOrEqual(text.h + 16);
+  }
+  await link.focus();
+  const ring = await link.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return [s.outlineStyle, s.outlineWidth, s.outlineColor, getComputedStyle(document.documentElement).getPropertyValue("--color-focus")];
+  });
+  expect(ring[0]).toBe("solid");
+  expect(ring[1]).toBe("2px");
+  // The header keeps its five items (Blog, Wiki, Notebooks, About, plus Learning where the window is built), and none is Council.
+  const items = (await page.locator(".site-nav ul a").allInnerTexts()).map((t) => t.trim());
+  expect(items).toEqual(["Blog", "Wiki", "Notebooks", "Learning", "About"]);
+  expect(errors).toEqual([]);
+});

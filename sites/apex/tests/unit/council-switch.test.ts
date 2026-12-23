@@ -3,7 +3,9 @@
 // real feed", this switch has no "real" value to fall back to. A build with it
 // off has no /council/ route and nothing links to it, whatever the live feeds
 // hold, so the page and the writer's one new field can't reach production
-// before Nathan says yes (Y2).
+// before Nathan says yes (Y2). In this branch (site-council-page-on) the
+// package scripts turn it on; the cases below still build with it off, by
+// the switch itself, which is what the undo relies on.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -76,8 +78,8 @@ function linksToCouncil(out: string): string[] {
 }
 
 describe("a build with the switch off has no council page and no link to it", { timeout: 300_000 }, () => {
-  // `build:production` sets LEARNING_FEED= and the switch empty; the deploy
-  // workflow's dry run is the plain `npm run build`; a third has it empty.
+  // What `build:production` and the dry run built before this branch, and what
+  // either would build again if the scripts were reverted.
   const cases: [string, Record<string, string | undefined>][] = [
     ["as build:production builds (COUNCIL_PAGE and LEARNING_FEED empty)", { COUNCIL_PAGE: "", LEARNING_FEED: "" }],
     ["as the dry run's plain build builds (neither set)", { LEARNING_FEED: "" }],
@@ -98,8 +100,13 @@ test("a build with COUNCIL_PAGE=1 has the page", { timeout: 300_000 }, () => {
   expect(existsSync(join(out, "council", "index.html"))).toBe(true);
 });
 
-test("the package scripts: only the fixtures build turns the page on", () => {
+test("the package scripts: the fixtures build, the production build and the deploy's plain build all turn the page on; dev leaves it to the developer", () => {
   const scripts = (JSON.parse(readFileSync(join(site, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
-  expect(scripts["build:fixtures"]).toMatch(/(^|\s)COUNCIL_PAGE=1(\s|$)/);
-  for (const name of ["build", "build:production", "dev", "preview"]) expect(scripts[name], name).not.toMatch(/COUNCIL_PAGE=1/);
+  for (const name of ["build:fixtures", "build:production", "build"]) expect(scripts[name], name).toMatch(/(^|\s)COUNCIL_PAGE=1(\s|$)/);
+  for (const name of ["dev", "preview"]) expect(scripts[name], name).not.toMatch(/COUNCIL_PAGE=1/);
+});
+
+test("turning it back off is one edit: a build with the switch empty has no page and no link (the cases above), so reverting the scripts is the whole undo", () => {
+  const scripts = (JSON.parse(readFileSync(join(site, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
+  expect(Object.entries(scripts).filter(([, v]) => v.includes("COUNCIL_PAGE")).map(([k]) => k).sort()).toEqual(["build", "build:fixtures", "build:production"]);
 });
