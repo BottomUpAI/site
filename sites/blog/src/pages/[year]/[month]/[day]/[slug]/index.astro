@@ -7,6 +7,7 @@ import Base from "../../../../../layouts/Base.astro";
 import { type Day, dayPath } from "@bottomuplabs/ui/days";
 import { type Post, publishedDays, publishedPosts } from "../../../../../lib/content.ts";
 import { splitEmbeds } from "../../../../../lib/embeds.ts";
+import Cards from "@bottomuplabs/ui/Cards.astro";
 
 export async function getStaticPaths() {
   const posts = await publishedPosts();
@@ -36,6 +37,7 @@ const embedded = parts.some((part) => !("html" in part));
 ---
 
 <Base title={`${post.title} · Bottom-Up Labs`} description={post.description ?? post.title} path={post.url}>
+  <Cards />
   <article>
     <header>
       <time datetime={post.date}>{post.date}</time>

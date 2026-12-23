@@ -10,7 +10,7 @@
     "build": "astro build",
     "build:fixtures": "PAGES_DIR=tests/fixtures/pages REVISIONS_FILE=tests/fixtures/revisions.json STORE_DIR=../blog/tests/fixtures/store astro build",
     "build:production": "astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
-    "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
+    "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist && node ../../packages/site-tools/check-cards.mjs dist",
     "test:e2e": "playwright test",
     "preview": "astro preview"
   },

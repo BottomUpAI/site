@@ -74,8 +74,9 @@ files lives in that folder, and no JSON lives beside a post.
   and figures: to its post when the day has exactly one, otherwise to its day
   page. Each square is a mosaic, each kind of work in its own cell. Nothing on
   the page is labeled, by Nathan's choice: no months, no key. A square's name
-  shows at the foot of the window under a pointer or the keyboard's focus, and
-  the square then shows in full. There is no script. Squares are 24 pixels
+  shows in a label flush under it for a pointer or the keyboard's focus, and
+  the square then shows in full. The label shows by CSS; Escape closes it (the
+  shared cards script, `docs/home.md`, "Cards"). Squares are 24 pixels
   because the accessibility checks hold every link to that size. The apex's
   browser tests and screenshots build with frozen copies of Home and About
   (`sites/apex/tests/fixtures/pages`) and the blog's fixture days

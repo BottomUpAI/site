@@ -8,7 +8,7 @@
 //
 // Nothing is labeled on the page: no months, no key. A square's name shows at
 // the foot of the window under a pointer or the keyboard's focus, and its
-// link leads to the day. No script.
+// link leads to the day. No script of its own: a page with cards uses Cards.astro.
 import { type Day, type DayIndex, dayPath, shortDate, summary, weeks } from "./days.ts";
 import "./styles/days.css";
 
@@ -116,11 +116,17 @@ const last = days.at(-1)?.date;
     outline: 1px solid var(--color-fg);
   }
 
-  /* The day's label, at the foot of the window, for a pointer or the keyboard. */
-  a.day-sq:is(:hover, :focus-visible)::after {
+  /* The day's label. Without the script it is at the foot of the window, as it
+     always was. With it (cards.ts sets data-cards on the root), it hangs flush
+     under its square: a square's neighbors are 1px away, so there is no gap to
+     cross; the label starts at the square's edge and covers the squares below
+     it, and the pointer goes from the square straight onto it (hoverable, WCAG
+     1.4.13). cards.ts sets --card-left so the label stays inside the window, and
+     data-above puts it above the square near the foot of the window. */
+  a.day-sq:is(:hover, :focus-visible, [data-measure])::after {
     content: attr(aria-label);
     position: fixed;
-    z-index: 1;
+    z-index: 5;
     left: 50%;
     bottom: var(--space-3);
     transform: translateX(-50%);
@@ -132,7 +138,25 @@ const last = days.at(-1)?.date;
     color: var(--color-bg);
     font-size: var(--step--1);
     line-height: 1.4;
-    pointer-events: none;
+  }
+
+  :global(:root[data-cards]) a.day-sq {
+    position: relative;
+    overflow: visible;
+  }
+
+  :global(:root[data-cards]) a.day-sq:is(:hover, :focus-visible, [data-measure])::after {
+    position: absolute;
+    top: 100%;
+    bottom: auto;
+    left: var(--card-left, 0);
+    transform: none;
+    max-width: min(22rem, calc(100vw - 2 * var(--space-3)));
+  }
+
+  :global(:root[data-cards]) a.day-sq[data-above]:is(:hover, :focus-visible, [data-measure])::after {
+    top: auto;
+    bottom: 100%;
   }
 
   @media print {

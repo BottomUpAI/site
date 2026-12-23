@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import Cards from "@bottomuplabs/ui/Cards.astro";
 import Text from "@bottomuplabs/ui/Text.astro";
 import Base from "../../layouts/Base.astro";
 import { type Page, publishedPages } from "../../lib/content.ts";
@@ -47,6 +48,7 @@ const sections = headings.filter((heading) => heading.depth === 2);
     }
     <div class="prose"><Content /></div>
   </article>
+  <Cards />
 </Base>
 
 <style>

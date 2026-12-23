@@ -11,6 +11,19 @@ for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`${colorScheme} scheme`, () => {
     test.use({ colorScheme });
 
+    // A card is page content too: with one open, nothing new may fail (contrast, names).
+    for (const [name, path, mark] of [["home", "/", "#dots > .dot"], ["timeline", "/timeline/", ".dot"]] as const) {
+      test(`${name}: no axe violations with a card open`, async ({ page }) => {
+        await page.clock.setFixedTime(FIXTURE_NOW);
+        await serveLive(page, FIXTURE_NOW, "pictures");
+        await page.goto(path, { waitUntil: "networkidle" });
+        await page.locator(mark).first().hover();
+        await expect(page.locator(".card:visible")).toHaveCount(1);
+        const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+        expect(results.violations).toEqual([]);
+      });
+    }
+
     for (const { name, path } of PAGES) {
       test(`${name}: no axe violations`, async ({ page }) => {
         await page.clock.setFixedTime(FIXTURE_NOW);

@@ -2,9 +2,11 @@ import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
 // The server applies the exact production CSP, so anything the browser blocks
-// here would be blocked on bottomuplabs.ai too.
+// here would be blocked on bottomuplabs.ai too. A post carries the cards script
+// (Escape closes a card), an external file from this origin; no other page has a script.
+const isPost = (path: string) => /^\/\d{4}\/\d{2}\/\d{2}\/[^/]+\/$/.test(path);
 for (const { name, path, status } of PAGES) {
-  test(`${name}: no CSP violations and no scripts`, async ({ page }) => {
+  test(`${name}: no CSP violations and ${isPost(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
     const violations: string[] = [];
     page.on("console", (msg) => {
       if (/Content.Security.Policy/i.test(msg.text())) violations.push(msg.text());
@@ -17,6 +19,11 @@ for (const { name, path, status } of PAGES) {
     const res = await page.goto(path, { waitUntil: "networkidle" });
     expect(res?.status()).toBe(status);
     expect(violations).toEqual([]);
-    await expect(page.locator("script")).toHaveCount(0);
+    const scripts = page.locator("script");
+    await expect(scripts).toHaveCount(isPost(path) ? 1 : 0);
+    for (const script of await scripts.all()) {
+      expect(await script.getAttribute("src")).toMatch(/^\/_astro\/[^/]+\.js$/);
+      expect(await script.textContent()).toBe("");
+    }
   });
 }

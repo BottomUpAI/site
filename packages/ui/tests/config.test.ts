@@ -12,6 +12,8 @@ test("every site is built the same way, apart from its address", () => {
     trailingSlash: "always",
     build: { format: "directory", inlineStylesheets: "never" },
     compressHTML: true,
+    // No script is ever inlined: the CSP (script-src 'self') blocks one.
+    vite: { build: { assetsInlineLimit: 0 } },
     markdown: { remarkPlugins: [], rehypePlugins: [rehypeWriteMarkers], shikiConfig: SHIKI },
   });
 });

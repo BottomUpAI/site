@@ -8,7 +8,7 @@
     "check": "astro check && tsc --noEmit",
     "test:unit": "vitest run",
     "build": "astro build",
-    "verify": "html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
+    "verify": "html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist && node ../../packages/site-tools/check-cards.mjs dist",
     "test:e2e": "playwright test",
     "preview": "astro preview",
     "content": "node scripts/check-content.mjs"
