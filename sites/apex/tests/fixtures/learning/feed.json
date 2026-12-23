@@ -1,0 +1,2933 @@
+{
+ "version": 2,
+ "through": "2026-12-10",
+ "rules": {
+  "settled_days": 7,
+  "rollover_hours": 4
+ },
+ "kinds": [
+  "cell",
+  "code",
+  "lean"
+ ],
+ "subjects": [
+  {
+   "id": "widgets",
+   "title": "Widgets",
+   "notebooks": [
+    "widgets/01-first-widget",
+    "widgets/02-more-widgets"
+   ]
+  },
+  {
+   "id": "gadgets",
+   "title": "Gadgets",
+   "notebooks": [
+    "gadgets/01-gadget"
+   ]
+  }
+ ],
+ "notebooks": [
+  {
+   "id": "widgets/01-first-widget",
+   "subject": "widgets",
+   "title": "Widgets 1: a first widget",
+   "sections": [
+    "One widget",
+    "Two widgets",
+    "A widget of widgets"
+   ],
+   "exercises": [
+    {
+     "n": 1,
+     "name": "make-one"
+    },
+    {
+     "n": 2,
+     "name": "make-two"
+    }
+   ],
+   "href": "https://notebooks.bottomuplabs.ai/widgets/01-first-widget/"
+  },
+  {
+   "id": "widgets/02-more-widgets",
+   "subject": "widgets",
+   "title": "Widgets 2: more widgets",
+   "sections": [
+    "Many widgets"
+   ],
+   "exercises": [
+    {
+     "n": 1,
+     "name": "many"
+    }
+   ]
+  },
+  {
+   "id": "gadgets/01-gadget",
+   "subject": "gadgets",
+   "title": "Gadgets 1: a gadget",
+   "sections": [
+    "A gadget"
+   ],
+   "exercises": [],
+   "href": "https://notebooks.bottomuplabs.ai/gadgets/01-gadget/"
+  }
+ ],
+ "cards": [
+  {
+   "id": "1001",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "Write `make_one_0(xs)`, the fixture's widget number 0.",
+   "notebook": "widgets/01-first-widget",
+   "exercise": "make-one"
+  },
+  {
+   "id": "1002",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "Write `make_one_1(xs)`, the fixture's widget number 1.",
+   "notebook": "widgets/01-first-widget",
+   "exercise": "make-one"
+  },
+  {
+   "id": "1003",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "Write `make_one_2(xs)`, the fixture's widget number 2.",
+   "notebook": "widgets/01-first-widget",
+   "exercise": "make-one"
+  },
+  {
+   "id": "1004",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "Write `make_one_3(xs)`, the fixture's widget number 3.",
+   "notebook": "widgets/01-first-widget",
+   "exercise": "make-one"
+  },
+  {
+   "id": "1005",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "Write `make_two_0(xs)`, the fixture's widget number 0.",
+   "notebook": "widgets/01-first-widget",
+   "exercise": "make-two"
+  },
+  {
+   "id": "1006",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "Write `make_two_1(xs)`, the fixture's widget number 1.",
+   "notebook": "widgets/01-first-widget",
+   "exercise": "make-two"
+  },
+  {
+   "id": "1007",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "Write `make_two_2(xs)`, the fixture's widget number 2.",
+   "notebook": "widgets/01-first-widget",
+   "exercise": "make-two"
+  },
+  {
+   "id": "1008",
+   "subject": "widgets",
+   "kind": "code",
+   "front": "Write `many_0(xs)`, the fixture's widget number 0.",
+   "notebook": "widgets/02-more-widgets",
+   "exercise": "many"
+  },
+  {
+   "id": "1009",
+   "subject": "widgets",
+   "kind": "code",
+   "front": "Write `many_1(xs)`, the fixture's widget number 1.",
+   "notebook": "widgets/02-more-widgets",
+   "exercise": "many"
+  },
+  {
+   "id": "1010",
+   "subject": "widgets",
+   "kind": "code",
+   "front": "Write `many_2(xs)`, the fixture's widget number 2.",
+   "notebook": "widgets/02-more-widgets",
+   "exercise": "many"
+  },
+  {
+   "id": "1011",
+   "subject": "gadgets",
+   "kind": "lean",
+   "front": "Write `thing_0(xs)`, the fixture's widget number 0.",
+   "notebook": "gadgets/01-gadget"
+  },
+  {
+   "id": "1012",
+   "subject": "gadgets",
+   "kind": "lean",
+   "front": "Write `thing_1(xs)`, the fixture's widget number 1.",
+   "notebook": "gadgets/01-gadget"
+  },
+  {
+   "id": "1013",
+   "subject": "gadgets",
+   "kind": "lean",
+   "front": "Write `thing_2(xs)`, the fixture's widget number 2.",
+   "notebook": "gadgets/01-gadget"
+  },
+  {
+   "id": "1014",
+   "subject": "gadgets",
+   "kind": "lean",
+   "front": "Write `thing_3(xs)`, the fixture's widget number 3.",
+   "notebook": "gadgets/01-gadget"
+  },
+  {
+   "id": "1015",
+   "subject": "gadgets",
+   "kind": "code",
+   "front": "Write `thing_0(xs)`, the fixture's widget number 0.",
+   "source": "ARENA 0.0"
+  },
+  {
+   "id": "1016",
+   "subject": "gadgets",
+   "kind": "code",
+   "front": "Write `thing_1(xs)`, the fixture's widget number 1.",
+   "source": "ARENA 0.0"
+  },
+  {
+   "id": "1017",
+   "subject": "gadgets",
+   "kind": "code",
+   "front": "Write `thing_2(xs)`, the fixture's widget number 2.",
+   "source": "ARENA 0.0"
+  },
+  {
+   "id": "1018",
+   "subject": "widgets",
+   "kind": "cell",
+   "front": "A rung below the first widget.",
+   "notebook": "widgets/01-first-widget",
+   "rung_of": "1001"
+  }
+ ],
+ "events": [
+  {
+   "day": "2026-10-28",
+   "event": "commit",
+   "notebook": "widgets/01-first-widget",
+   "count": 3
+  },
+  {
+   "day": "2026-10-29",
+   "event": "started",
+   "notebook": "widgets/01-first-widget"
+  },
+  {
+   "day": "2026-10-30",
+   "event": "commit",
+   "notebook": "widgets/01-first-widget",
+   "count": 1
+  },
+  {
+   "day": "2026-11-02",
+   "event": "commit",
+   "notebook": "widgets/01-first-widget",
+   "count": 2
+  },
+  {
+   "day": "2026-11-02",
+   "event": "finished",
+   "notebook": "widgets/01-first-widget"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1001"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1002"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1003"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1004"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1005"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1006"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1007"
+  },
+  {
+   "day": "2026-11-02",
+   "event": "added",
+   "card": "1018"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "added",
+   "card": "1017"
+  },
+  {
+   "day": "2026-11-03",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 73.4,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-04",
+   "event": "started",
+   "notebook": "gadgets/01-gadget"
+  },
+  {
+   "day": "2026-11-04",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 84.5,
+   "interval": 2,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-05",
+   "event": "commit",
+   "notebook": "gadgets/01-gadget",
+   "count": 1
+  },
+  {
+   "day": "2026-11-05",
+   "event": "finished",
+   "notebook": "gadgets/01-gadget"
+  },
+  {
+   "day": "2026-11-05",
+   "event": "added",
+   "card": "1011"
+  },
+  {
+   "day": "2026-11-05",
+   "event": "added",
+   "card": "1012"
+  },
+  {
+   "day": "2026-11-05",
+   "event": "added",
+   "card": "1013"
+  },
+  {
+   "day": "2026-11-05",
+   "event": "added",
+   "card": "1014"
+  },
+  {
+   "day": "2026-11-05",
+   "event": "review",
+   "card": "1005",
+   "grade": "again",
+   "seconds": 81.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-06",
+   "event": "added",
+   "card": "1008"
+  },
+  {
+   "day": "2026-11-06",
+   "event": "added",
+   "card": "1009"
+  },
+  {
+   "day": "2026-11-06",
+   "event": "review",
+   "card": "1005",
+   "grade": "again",
+   "seconds": 101.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-06",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 60.6,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-06",
+   "event": "review",
+   "card": "1009",
+   "grade": "again",
+   "seconds": 31.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-06",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 33.8,
+   "interval": 4,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "review",
+   "card": "1005",
+   "grade": "again",
+   "seconds": 39.6,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "review",
+   "card": "1008",
+   "grade": "hard",
+   "seconds": 62.1,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "review",
+   "card": "1009",
+   "grade": "good",
+   "seconds": 93.5,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "review",
+   "card": "1011",
+   "grade": "good",
+   "seconds": 108.0,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 116.4,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-07",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 12.8,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 52.2,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1002",
+   "grade": "hard",
+   "seconds": 97.0,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1005",
+   "grade": "again",
+   "seconds": 67.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 76.3,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1009",
+   "grade": "hard",
+   "seconds": 69.0,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1011",
+   "grade": "again",
+   "seconds": 58.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 114.7,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-08",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 113.1,
+   "interval": 2,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-09",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 100.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-09",
+   "event": "review",
+   "card": "1002",
+   "grade": "good",
+   "seconds": 35.3,
+   "interval": 2,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-09",
+   "event": "review",
+   "card": "1005",
+   "grade": "good",
+   "seconds": 43.7,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-09",
+   "event": "review",
+   "card": "1011",
+   "grade": "good",
+   "seconds": 51.9,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-09",
+   "event": "review",
+   "card": "1012",
+   "grade": "hard",
+   "seconds": 62.6,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "added",
+   "card": "1016"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 73.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1003",
+   "grade": "good",
+   "seconds": 115.7,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1004",
+   "grade": "again",
+   "seconds": 94.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1005",
+   "grade": "again",
+   "seconds": 104.2,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 15.0,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 109.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1009",
+   "grade": "good",
+   "seconds": 14.8,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1011",
+   "grade": "hard",
+   "seconds": 83.2,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 101.2,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 37.3,
+   "interval": 4,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1016",
+   "grade": "again",
+   "seconds": 89.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-10",
+   "event": "review",
+   "card": "1017",
+   "grade": "again",
+   "seconds": 22.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "added",
+   "card": "1010"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 32.0,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1002",
+   "grade": "good",
+   "seconds": 66.8,
+   "interval": 4,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1003",
+   "grade": "again",
+   "seconds": 70.5,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1004",
+   "grade": "again",
+   "seconds": 35.7,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1005",
+   "grade": "good",
+   "seconds": 81.4,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 31.4,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1007",
+   "grade": "hard",
+   "seconds": 33.0,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1008",
+   "grade": "hard",
+   "seconds": 80.0,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 25.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1014",
+   "grade": "hard",
+   "seconds": 32.1,
+   "interval": 1,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1016",
+   "grade": "good",
+   "seconds": 12.9,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-11",
+   "event": "review",
+   "card": "1017",
+   "grade": "hard",
+   "seconds": 19.8,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "added",
+   "card": "1015"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 54.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1003",
+   "grade": "good",
+   "seconds": 99.7,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1004",
+   "grade": "hard",
+   "seconds": 105.6,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1005",
+   "grade": "good",
+   "seconds": 59.1,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 46.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1007",
+   "grade": "good",
+   "seconds": 118.3,
+   "interval": 2,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 21.4,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 105.8,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1011",
+   "grade": "good",
+   "seconds": 31.8,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 56.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 30.2,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1015",
+   "grade": "again",
+   "seconds": 10.5,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1016",
+   "grade": "good",
+   "seconds": 107.9,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-12",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 70.6,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 69.7,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1003",
+   "grade": "hard",
+   "seconds": 47.2,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1004",
+   "grade": "again",
+   "seconds": 58.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 8.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 76.2,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 46.0,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 89.6,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-13",
+   "event": "review",
+   "card": "1015",
+   "grade": "hard",
+   "seconds": 34.1,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 71.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1004",
+   "grade": "good",
+   "seconds": 106.9,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1005",
+   "grade": "good",
+   "seconds": 114.6,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 19.4,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1007",
+   "grade": "good",
+   "seconds": 98.3,
+   "interval": 4,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1008",
+   "grade": "hard",
+   "seconds": 87.7,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1009",
+   "grade": "good",
+   "seconds": 108.5,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 43.7,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1013",
+   "grade": "again",
+   "seconds": 112.4,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 118.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1015",
+   "grade": "good",
+   "seconds": 67.3,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1016",
+   "grade": "good",
+   "seconds": 90.2,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-14",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 78.1,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 78.6,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1002",
+   "grade": "good",
+   "seconds": 89.7,
+   "interval": 8,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1003",
+   "grade": "good",
+   "seconds": 97.3,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1004",
+   "grade": "good",
+   "seconds": 104.8,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1006",
+   "grade": "hard",
+   "seconds": 10.9,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 24.8,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 10.2,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 67.5,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-15",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 101.7,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-16",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 14.9,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-16",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 76.8,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-16",
+   "event": "review",
+   "card": "1011",
+   "grade": "hard",
+   "seconds": 21.7,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-16",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 57.3,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-16",
+   "event": "review",
+   "card": "1013",
+   "grade": "again",
+   "seconds": 57.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-16",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 78.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-16",
+   "event": "review",
+   "card": "1015",
+   "grade": "good",
+   "seconds": 81.6,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-17",
+   "event": "review",
+   "card": "1004",
+   "grade": "hard",
+   "seconds": 54.5,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-17",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 38.3,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-17",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 56.2,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 13.6,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1005",
+   "grade": "good",
+   "seconds": 70.6,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 36.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1007",
+   "grade": "good",
+   "seconds": 90.9,
+   "interval": 8,
+   "misses": [],
+   "state": "learning"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 107.6,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 45.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 119.4,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 82.5,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1016",
+   "grade": "good",
+   "seconds": 23.6,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-18",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 62.8,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-19",
+   "event": "review",
+   "card": "1003",
+   "grade": "again",
+   "seconds": 18.5,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-19",
+   "event": "review",
+   "card": "1006",
+   "grade": "hard",
+   "seconds": 48.8,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-19",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 79.2,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-19",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 77.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-19",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 65.4,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-19",
+   "event": "review",
+   "card": "1014",
+   "grade": "hard",
+   "seconds": 64.7,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "started",
+   "notebook": "widgets/02-more-widgets"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "commit",
+   "notebook": "widgets/02-more-widgets",
+   "count": 2
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1003",
+   "grade": "hard",
+   "seconds": 86.1,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 103.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 114.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 14.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 118.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1013",
+   "grade": "again",
+   "seconds": 10.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 75.1,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-20",
+   "event": "review",
+   "card": "1015",
+   "grade": "good",
+   "seconds": 106.5,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-21",
+   "event": "review",
+   "card": "1003",
+   "grade": "again",
+   "seconds": 89.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-21",
+   "event": "review",
+   "card": "1004",
+   "grade": "hard",
+   "seconds": 107.0,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-21",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 60.2,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-21",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 59.9,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-21",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 67.4,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-21",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 116.8,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-21",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 117.5,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 70.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1003",
+   "grade": "hard",
+   "seconds": 72.7,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 17.6,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 17.5,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1009",
+   "grade": "good",
+   "seconds": 99.3,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 95.0,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 37.7,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 35.5,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-22",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 13.1,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-23",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 54.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-23",
+   "event": "review",
+   "card": "1002",
+   "grade": "hard",
+   "seconds": 117.8,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-11-23",
+   "event": "review",
+   "card": "1003",
+   "grade": "good",
+   "seconds": 57.9,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-23",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 95.2,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-24",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 71.9,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-24",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 46.4,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-24",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 119.2,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-24",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 14.4,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-24",
+   "event": "review",
+   "card": "1011",
+   "grade": "good",
+   "seconds": 113.2,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-11-24",
+   "event": "review",
+   "card": "1012",
+   "grade": "hard",
+   "seconds": 22.5,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-24",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 81.7,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-25",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 84.4,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-25",
+   "event": "review",
+   "card": "1003",
+   "grade": "good",
+   "seconds": 107.3,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-25",
+   "event": "review",
+   "card": "1006",
+   "grade": "hard",
+   "seconds": 100.8,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-25",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 74.2,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-25",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 110.1,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-26",
+   "event": "review",
+   "card": "1005",
+   "grade": "hard",
+   "seconds": 52.1,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-11-26",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 10.6,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-26",
+   "event": "review",
+   "card": "1007",
+   "grade": "again",
+   "seconds": 66.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-26",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 81.5,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-26",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 38.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-26",
+   "event": "review",
+   "card": "1016",
+   "grade": "good",
+   "seconds": 64.5,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-11-26",
+   "event": "review",
+   "card": "1017",
+   "grade": "again",
+   "seconds": 97.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-27",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 72.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-27",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 67.2,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-27",
+   "event": "review",
+   "card": "1007",
+   "grade": "hard",
+   "seconds": 11.2,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-27",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 74.7,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-27",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 37.0,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-27",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 48.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-27",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 64.3,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1001",
+   "grade": "again",
+   "seconds": 18.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 68.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1007",
+   "grade": "again",
+   "seconds": 39.3,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 12.7,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 81.5,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1014",
+   "grade": "hard",
+   "seconds": 118.3,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1015",
+   "grade": "hard",
+   "seconds": 44.5,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-11-28",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 81.8,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 71.2,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1003",
+   "grade": "hard",
+   "seconds": 113.4,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1004",
+   "grade": "good",
+   "seconds": 24.9,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1006",
+   "grade": "again",
+   "seconds": 67.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1007",
+   "grade": "hard",
+   "seconds": 85.6,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 113.0,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 58.6,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-29",
+   "event": "review",
+   "card": "1014",
+   "grade": "hard",
+   "seconds": 11.9,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-30",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 63.6,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-30",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 104.7,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-30",
+   "event": "review",
+   "card": "1007",
+   "grade": "good",
+   "seconds": 58.1,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-11-30",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 108.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-11-30",
+   "event": "review",
+   "card": "1017",
+   "grade": "again",
+   "seconds": 90.5,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-01",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 37.2,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-01",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 44.5,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-01",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 110.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-01",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 32.4,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-01",
+   "event": "review",
+   "card": "1017",
+   "grade": "hard",
+   "seconds": 16.3,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-02",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 95.0,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-02",
+   "event": "review",
+   "card": "1007",
+   "grade": "good",
+   "seconds": 118.7,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-02",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 75.9,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-02",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 86.4,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-02",
+   "event": "review",
+   "card": "1017",
+   "grade": "hard",
+   "seconds": 89.7,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-03",
+   "event": "review",
+   "card": "1006",
+   "grade": "hard",
+   "seconds": 26.7,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-03",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 69.4,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-03",
+   "event": "review",
+   "card": "1010",
+   "grade": "again",
+   "seconds": 39.0,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-03",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 14.4,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-04",
+   "event": "review",
+   "card": "1008",
+   "grade": "again",
+   "seconds": 97.5,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-04",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 98.4,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-04",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 55.6,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-04",
+   "event": "review",
+   "card": "1017",
+   "grade": "again",
+   "seconds": 90.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 19.5,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 35.7,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 113.1,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 45.6,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-05",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 63.3,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-06",
+   "event": "review",
+   "card": "1001",
+   "grade": "good",
+   "seconds": 111.4,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-06",
+   "event": "review",
+   "card": "1007",
+   "grade": "good",
+   "seconds": 48.8,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-06",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 23.6,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-06",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 97.8,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-06",
+   "event": "review",
+   "card": "1013",
+   "grade": "good",
+   "seconds": 107.5,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-12-06",
+   "event": "review",
+   "card": "1014",
+   "grade": "again",
+   "seconds": 39.2,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-06",
+   "event": "review",
+   "card": "1017",
+   "grade": "hard",
+   "seconds": 61.6,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "review",
+   "card": "1003",
+   "grade": "hard",
+   "seconds": 76.4,
+   "interval": 16,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "review",
+   "card": "1006",
+   "grade": "good",
+   "seconds": 67.7,
+   "interval": 8,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "review",
+   "card": "1010",
+   "grade": "good",
+   "seconds": 106.1,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 103.9,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-07",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 35.8,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-08",
+   "event": "review",
+   "card": "1008",
+   "grade": "good",
+   "seconds": 29.8,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-08",
+   "event": "review",
+   "card": "1009",
+   "grade": "good",
+   "seconds": 100.6,
+   "interval": 32,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-12-08",
+   "event": "review",
+   "card": "1012",
+   "grade": "again",
+   "seconds": 104.6,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-08",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 18.2,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-08",
+   "event": "review",
+   "card": "1017",
+   "grade": "good",
+   "seconds": 93.9,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-09",
+   "event": "review",
+   "card": "1002",
+   "grade": "again",
+   "seconds": 54.8,
+   "interval": 0,
+   "misses": [
+    "value"
+   ],
+   "state": "missed"
+  },
+  {
+   "day": "2026-12-09",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 46.0,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-10",
+   "event": "review",
+   "card": "1002",
+   "grade": "good",
+   "seconds": 25.0,
+   "interval": 1,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-10",
+   "event": "review",
+   "card": "1011",
+   "grade": "good",
+   "seconds": 49.0,
+   "interval": 32,
+   "misses": [],
+   "state": "settled"
+  },
+  {
+   "day": "2026-12-10",
+   "event": "review",
+   "card": "1012",
+   "grade": "good",
+   "seconds": 111.8,
+   "interval": 2,
+   "misses": [],
+   "state": "rebuilt"
+  },
+  {
+   "day": "2026-12-10",
+   "event": "review",
+   "card": "1014",
+   "grade": "good",
+   "seconds": 24.1,
+   "interval": 4,
+   "misses": [],
+   "state": "rebuilt"
+  }
+ ]
+}

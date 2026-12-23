@@ -62,7 +62,11 @@ jobs:
       - name: Unit tests (every workspace)
         run: npm run test:unit
         working-directory: .
-      - run: npm run build
+      # The apex as it is deployed: the production build, from the real day
+      # records and the real learning feed when one is published. A [[WRITE: …]]
+      # marker fails here, before it is merged: so a feed that would bring out
+      # the learning window with a hole in it is never merged by autopublish.
+      - run: npm run build:production
       - run: npm run verify
 
       # The notebooks site, built from its fixture notebooks.

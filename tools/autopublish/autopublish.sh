@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Publishes what Nathan writes, and the day records his boot-camp tooling
-# copies in. It commits changed posts, pages and day records in this checkout
+# Publishes what Nathan writes, and the day records and the learning feed his
+# boot-camp tooling copies in. It commits changed posts, pages and day records in this checkout
 # and sends them to main through a pull request that merges itself once the
 # checks pass; the merge deploys the sites.
 #
 #   tools/autopublish/autopublish.sh [--dry-run]
 #
 # Run every few minutes by a launchd agent (see install.sh). It looks only at
-# .md and .json files in the content folders below, and:
+# .md and .json files in the content folders below, and at the learning window's
+# feed (sites/apex/src/data/learning/feed.json), nothing else in its folder. It:
 #
 #   - commits a draft (front matter `draft: true`) like anything else, so
 #     that pages and posts can link to it. It is not built into the sites, but
@@ -58,7 +59,12 @@ QUIET="${AUTOPUBLISH_QUIET_SECONDS:-120}"
 PUSH_AFTER="${AUTOPUBLISH_PUSH_AFTER:-10800}"
 LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
-CONTENT=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages content/store sites/apex/src/content/pages)
+LEARNING=sites/apex/src/data/learning/feed.json
+FOLDERS=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages content/store sites/apex/src/content/pages)
+CONTENT=("${FOLDERS[@]}" "$LEARNING")
+# A [[WRITE: …]] marker as the production builds' checker finds one: any case, any spacing.
+MARKER='\[\[[[:space:]]*[Ww][Rr][Ii][Tt][Ee][[:space:]]*:'
+
 WIKI=sites/wiki/src/content/pages
 BLOG=sites/blog/src/content/posts
 gitdir=$(git rev-parse --absolute-git-dir)
@@ -140,10 +146,14 @@ dated() {
 }
 
 # blog/2026-12-07-the-story-so-far, wiki/mathematics. Day records, which come
-# hundreds at a time, are all "blog/days".
+# hundreds at a time, are all "blog/days"; the learning feed is "apex/learning".
 short() {
   local site=${1#sites/} name
   site=${site%%/*}
+  if [[ $1 == "$LEARNING" ]]; then
+    echo "apex/learning"
+    return
+  fi
   if [[ $1 == sites/blog/src/content/days/* ]]; then
     echo "$site/days"
     return
@@ -177,7 +187,8 @@ if $online && [[ -s $STATE/pending ]] && git merge-base --is-ancestor "$(cat "$S
   fi
 fi
 
-# 3. What would be committed: changed, deleted and new posts, pages and day records.
+# 3. What would be committed: changed, deleted and new posts, pages, day records and the
+#    learning feed. (The feed's path is one file, so git lists nothing else in its folder.)
 ready=()
 held=()
 why=""
@@ -189,7 +200,7 @@ while IFS= read -r -d '' path; do
     # A new draft post is left until its date is its file name's: until
     # then the blog's build refuses it.
     if $draft && [[ $path == "$BLOG"/* ]] && ! dated "$path" && ! git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then continue; fi
-    if ! $draft && grep -qF '[[WRITE:' "$path"; then
+    if ! $draft && grep -qE "$MARKER" "$path"; then
       held+=("$path")
       [[ -n $why ]] || why="$(short "$path") still has a [[WRITE: …]] placeholder"
       continue
@@ -246,13 +257,13 @@ if [[ $ahead -eq 0 ]]; then
   skip "clean"
 fi
 
-# 6. Only posts, pages and day records go out this way. Anything else on main here was not
+# 6. Only posts, pages, day records and the learning feed go out this way. Anything else on main here was not
 #    made by this script and needs a pull request of its own.
 if [[ $(git rev-list --count --merges origin/main..HEAD) -gt 0 ]]; then
   blocked "main in this checkout has a merge commit GitHub lacks; it needs sorting out by hand"
 fi
-other=$(git log --format= --name-only origin/main..HEAD | sed '/^$/d' | grep -v -E "^($(IFS='|'; echo "${CONTENT[*]}"))/" | head -n 1 || true)
-[[ -z $other ]] || blocked "main in this checkout has a commit that changes $other, which is not a post, a page or a day record"
+other=$(git log --format= --name-only origin/main..HEAD | sed '/^$/d' | grep -v -E "^($(IFS='|'; echo "${FOLDERS[*]}"))/" | grep -v -x -F "$LEARNING" | head -n 1 || true)
+[[ -z $other ]] || blocked "main in this checkout has a commit that changes $other, which is not a post, a page, a day record or the learning feed"
 
 head=$(git rev-parse HEAD)
 if $dryrun; then

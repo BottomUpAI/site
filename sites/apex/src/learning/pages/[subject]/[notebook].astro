@@ -1,0 +1,171 @@
+---
+// A notebook: its life on one axis (made, finished, carded, settling), how it
+// is arranged (sections in order, named exercises with their cards beside
+// them, ladder rungs under the card they climb to), and every card as a door.
+import Base from "../../../layouts/Base.astro";
+import NotebookLife from "../../../components/learning/NotebookLife.astro";
+import CardSquares from "../../../components/learning/CardSquares.astro";
+import StateBar from "../../../components/learning/StateBar.astro";
+import { type Card, type Notebook, KIND_LABELS, STACK, STATE_LABELS, loadLearning, shortDay, slug, subjectPath } from "../../../lib/learning";
+import "../../../styles/learning.css";
+import { clip } from "../../../lib/learning";
+
+export function getStaticPaths() {
+  const L = loadLearning();
+  return (L?.feed.notebooks ?? []).map((notebook) => ({ params: { subject: notebook.subject, notebook: slug(notebook.id) }, props: { notebook } }));
+}
+
+interface Props {
+  notebook: Notebook;
+}
+
+const { notebook } = Astro.props;
+const L = loadLearning()!;
+const subject = L.subjects.find((s) => s.id === notebook.subject);
+const cards = L.cardsOf((c) => c.notebook === notebook.id);
+// The notebook's named exercises, then any exercise its cards name that the checks file doesn't (DSA's modules).
+const exNames = [...notebook.exercises.map((e) => e.name)];
+for (const c of cards) if (c.exercise && !exNames.includes(c.exercise)) exNames.push(c.exercise);
+const byExercise = exNames.map((name) => ({ name, cards: cards.filter((c) => c.exercise === name && !c.rung_of) }));
+const named = new Set(exNames);
+const loose = cards.filter((c) => !(c.exercise && named.has(c.exercise)) && !c.rung_of);
+const rungs = (c: Card) => cards.filter((r) => r.rung_of === c.id);
+const ladders = cards.filter((c) => rungs(c).length > 0);
+const kinds = [...new Set(cards.map((c) => KIND_LABELS[c.kind] ?? c.kind))].join(", ");
+---
+
+<Base title={clip(`${notebook.title} · Learning`)} description={notebook.title} path={`/learning/${notebook.id}/`}>
+  <nav class="lw-crumbs" aria-label="Breadcrumbs">
+    <a href="/learning/">Learning</a> / <a href={subjectPath(notebook.subject)}>{subject?.title ?? notebook.subject}</a> /
+  </nav>
+  <h1>{notebook.title}</h1>
+  <dl class="facts lw">
+    {notebook.started && (<><dt>Started</dt><dd>{shortDay(notebook.started, true)}</dd></>)}
+    {notebook.completed && (<><dt>Finished</dt><dd>{shortDay(notebook.completed, true)}</dd></>)}
+    {notebook.reset && (<><dt>Second pass from</dt><dd>{shortDay(notebook.reset, true)}</dd></>)}
+    <dt>Arranged as</dt><dd>{notebook.sections.length} sections{notebook.exercises.length > 0 && `, ${notebook.exercises.length} named exercises`}</dd>
+    <dt>Cards</dt><dd>{cards.length}{kinds && ` (${kinds})`}</dd>
+    {notebook.href && (<><dt>The notebook</dt><dd><a href={notebook.href}>on notebooks.bottomuplabs.ai</a></dd></>)}
+  </dl>
+
+  <p class="lw-eyebrow">Made, then carded</p>
+  <NotebookLife notebook={notebook} grasp={L.feed.grasp.notebooks[notebook.id]} days={L.days} through={L.feed.through ?? L.days.at(-1) ?? ""} />
+
+  {
+    cards.length > 0 && (
+      <>
+        <h2>Cards</h2>
+        <StateBar cards={cards} />
+        <ul class="lw-key lw">
+          {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    exNames.length > 0 && (
+      <>
+        <h2>Exercises and their cards</h2>
+        <ol class="exercises lw">
+          {byExercise.map(({ name, cards: mine }) => (
+            <li>
+              <code>{name}</code>
+              {mine.length > 0 ? <CardSquares cards={mine} /> : <span class="none">no cards</span>}
+            </li>
+          ))}
+        </ol>
+      </>
+    )
+  }
+
+  {
+    loose.length > 0 && (
+      <>
+        <h2>{exNames.length > 0 ? "Other cards" : "Its cards"}</h2>
+        <CardSquares cards={loose} />
+      </>
+    )
+  }
+
+  {
+    ladders.length > 0 && (
+      <>
+        <h2>Ladders</h2>
+        {ladders.map((top) => (
+          <div class="ladder lw">
+            <CardSquares cards={[top]} />
+            <span class="rung-label">climbed by</span>
+            <CardSquares cards={rungs(top)} />
+          </div>
+        ))}
+      </>
+    )
+  }
+
+  {
+    notebook.sections.length > 0 && (
+      <>
+        <h2>Sections</h2>
+        <ul class="sections lw">
+          {notebook.sections.map((s) => (
+            <li>{s}</li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</Base>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.15rem var(--space-3);
+    margin: 0 0 var(--space-4);
+  }
+
+  .facts dt {
+    color: var(--color-muted);
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
+  .exercises {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .exercises li {
+    display: grid;
+    grid-template-columns: minmax(10rem, 14rem) 1fr;
+    gap: var(--space-2);
+    align-items: center;
+    padding: 2px 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .none {
+    color: var(--color-muted);
+  }
+
+  .ladder {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .rung-label {
+    color: var(--color-muted);
+  }
+
+  .sections {
+    columns: 2 16rem;
+    list-style: none;
+    padding-left: 0;
+    color: var(--color-muted);
+  }
+</style>

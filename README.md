@@ -198,19 +198,20 @@ BottomUpAI/terraform (`preview.tf`).
 
 Posts and pages publish themselves. A launchd agent on Nathan's Mac runs
 `tools/autopublish/autopublish.sh` in this checkout every five minutes. It
-commits changed `.md` and `.json` files in the content folders (nothing else
-in the tree) to `main` here:
+commits changed `.md` and `.json` files in the content folders, and the learning
+feed (nothing else in the tree) to `main` here:
 
 - `sites/blog/src/content/posts` (posts)
 - `sites/blog/src/content/days` (the blog's day records)
 - `sites/wiki/src/content/pages` (wiki pages)
 - `content/store` (the agent store: the text that authorship tags quote)
 - `sites/apex/src/content/pages` (the home and About pages)
+- `sites/apex/src/data/learning/feed.json` (the learning feed; nothing else in that folder)
 
 It pushes them to the `autopublish`
 branch, and opens a pull request set to merge itself, with a merge commit,
 once the three required checks pass. The merge deploys. A change that is only
-posts, pages and day records skips the browser tests and Lighthouse, which run
+posts, pages, day records and the learning feed skips the browser tests and Lighthouse, which run
 on fixtures and cannot change with it (see the `scope` job in `ci.yaml`), so
 from saving a file to seeing it live is about ten minutes.
 
@@ -235,7 +236,17 @@ from saving a file to seeing it live is about ten minutes.
   `sites/blog/src/content/days/` (`public_record.py publish --write`, run in
   the private repo); that copy is the act of publishing them. They are
   committed together as `blog/days`.
-- **It never sends anything but what is in those folders.** If `main` here holds any
+- **The learning feed goes out the same way.** The same boot-camp command copies
+  `public/learning/feed.json` to `sites/apex/src/data/learning/feed.json`, once
+  that folder exists here, and it is committed as `apex/learning`. Nathan's
+  words for the window (`sites/apex/src/content/learning/`) are never committed
+  by the agent; they go out by hand.
+  Without a feed the apex has no learning window at all; with one, a
+  `[[WRITE: …]]` hole left on its pages fails the static checks' production
+  build, so the pull request never merges. Each words file has a `hide:` line:
+  `hide: true` publishes that page without his words (no paragraph, a plain
+  label for its description).
+- **It never sends anything but what is in those folders, and the feed.** If `main` here holds any
   other commit, it stops and says so.
 
 ```sh

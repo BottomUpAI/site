@@ -1,0 +1,117 @@
+---
+// The learning window, on top: one chart, a few figures, a row per subject.
+// Everything else is a door. The words are Nathan's (the holes) or labels.
+import { getEntry, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import GraspChart from "../../components/learning/GraspChart.astro";
+import StateBar from "../../components/learning/StateBar.astro";
+import Raster from "../../components/learning/Raster.astro";
+import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
+import { words } from "../../lib/learning-words";
+import "../../styles/learning.css";
+
+const L = loadLearning();
+const entry = await getEntry("learning", "window");
+const w = words(entry, "Learning: cards, reviews and notebooks, day by day.");
+const Words = entry && w.show ? (await render(entry)).Content : undefined;
+const t = L?.feed.totals;
+const rows = (L?.subjects ?? []).map((s) => ({ s, cards: L?.cardsOf((c) => c.subject === s.id) ?? [] }));
+const live = (cards: Card[]) => cards.filter((c) => !c.suspended).length;
+const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended).length));
+---
+
+<Base title="Learning · Bottom-Up Labs" description={w.description} path="/learning/">
+  <h1>Learning</h1>
+  {Words && <div class="prose"><Words /></div>}
+  {
+    L && t ? (
+      <>
+        <section class="lw-figures lw" aria-label="Figures">
+          <div><b>{fmt(t.settled)}</b><span>settled, of {fmt(t.cards_reviewed)} cards</span></div>
+          <div><b>{fmt(t.missed_then_settled)}</b><span>missed, then settled</span></div>
+          <div><b>{fmt(t.reviews)}</b><span>reviews</span></div>
+          <div><b>{fmt(t.days_drilled)}</b><span>days with reviews</span></div>
+          <div><b>{fmt(t.notebooks_complete)}</b><span>notebooks finished</span></div>
+        </section>
+
+        <p class="lw-eyebrow">Every card, by state at each day's end</p>
+        <GraspChart grasp={L.grasp()} days={L.days} label="Every card" />
+        <ul class="lw-key lw">
+          {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+        </ul>
+        <p class="lw rule">
+          Settled: passed a review that came {L.feed.rules.settled_days} or more days after the one before, with no miss since. Rebuilt: passed after a miss.
+          Overdue: more than {L.feed.rules.settled_days} days past its review. From Anki's review history through {shortDay(L.feed.through ?? "", true)}.
+        </p>
+
+        <a class="hb-door lw" href="/learning/heartbeat/">
+          <Raster L={L} cards={L.cardsOf((c) => !c.suspended && c.first !== undefined).sort((a, b) => (a.first ?? "").localeCompare(b.first ?? ""))} label="Every card" small />
+          <span><b>Heartbeat</b> Every review, card by card, and a replay of the record</span>
+        </a>
+
+        <h2>Subjects</h2>
+        <table class="lw-table lw subjects">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Over time</th>
+              <th>Cards now</th>
+              <th class="num">Settled</th>
+              <th class="num">Notebooks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ s, cards }) => (
+              <tr>
+                <td><a href={subjectPath(s.id)}>{s.title}</a></td>
+                <td><GraspChart grasp={L.grasp(s.id)} days={L.days} label={s.title} small /></td>
+                <td class="barcell"><StateBar cards={cards} scale={scale} /></td>
+                <td class="num">{live(cards) > 0 ? `${fmt(cards.filter((c) => c.state === "settled" && !c.suspended).length)} / ${fmt(live(cards))}` : "–"}</td>
+                <td class="num">{s.notebooks.length}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    ) : (
+      <p class="lw">No learning feed in this build.</p>
+    )
+  }
+</Base>
+
+<style>
+  .rule {
+    color: var(--color-muted);
+    max-width: var(--measure);
+  }
+
+  .subjects td {
+    vertical-align: middle;
+  }
+
+  .hb-door {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: fit-content;
+    margin: var(--space-3) 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .hb-door span {
+    display: flex;
+    flex-direction: column;
+    color: var(--color-muted);
+  }
+
+  .hb-door b {
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .barcell {
+    width: 30%;
+  }
+</style>
