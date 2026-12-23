@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "feed": "activity",
+  "at": "2026-12-21T14:05:00Z",
+  "source": "agent counter",
+  "now": {
+    "at": "2026-12-21T14:04:10Z",
+    "total": 6,
+    "roles": {
+      "the Castellan": 1,
+      "the Workshop": 1,
+      "session": 1,
+      "building": 2,
+      "reading": 1
+    }
+  },
+  "hours": [
+    {
+      "at": "2026-12-20T15:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-20T16:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-20T17:00:00Z",
+      "peak": 2
+    },
+    {
+      "at": "2026-12-20T18:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-20T19:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-20T20:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-20T21:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-20T22:00:00Z",
+      "peak": 3
+    },
+    {
+      "at": "2026-12-20T23:00:00Z",
+      "peak": 5
+    },
+    {
+      "at": "2026-12-21T00:00:00Z",
+      "peak": 2
+    },
+    {
+      "at": "2026-12-21T01:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-21T02:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-21T03:00:00Z",
+      "peak": 2
+    },
+    {
+      "at": "2026-12-21T04:00:00Z",
+      "peak": 7
+    },
+    {
+      "at": "2026-12-21T05:00:00Z",
+      "peak": 8
+    },
+    {
+      "at": "2026-12-21T06:00:00Z",
+      "peak": 5
+    },
+    {
+      "at": "2026-12-21T07:00:00Z",
+      "peak": 3
+    },
+    {
+      "at": "2026-12-21T08:00:00Z",
+      "peak": 2
+    },
+    {
+      "at": "2026-12-21T09:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-21T10:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-21T11:00:00Z",
+      "peak": 0
+    },
+    {
+      "at": "2026-12-21T12:00:00Z",
+      "peak": 0
+    },
+    {
+      "at": "2026-12-21T13:00:00Z",
+      "peak": 1
+    },
+    {
+      "at": "2026-12-21T14:00:00Z",
+      "peak": 1
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-14",
+      "runs": 12,
+      "peak": 3,
+      "roles": {
+        "session": 3,
+        "building": 10,
+        "reading": 2
+      },
+      "partial": true
+    },
+    {
+      "date": "2026-12-15",
+      "runs": 40,
+      "peak": 7,
+      "roles": {
+        "session": 4,
+        "building": 13,
+        "reading": 2
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "runs": 33,
+      "peak": 6,
+      "roles": {
+        "session": 5,
+        "building": 16,
+        "reading": 2
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "runs": 8,
+      "peak": 2,
+      "roles": {
+        "session": 6,
+        "building": 19,
+        "reading": 2
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "runs": 58,
+      "peak": 9,
+      "roles": {
+        "session": 7,
+        "building": 22,
+        "reading": 2
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "runs": 61,
+      "peak": 9,
+      "roles": {
+        "session": 8,
+        "building": 25,
+        "reading": 2
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "runs": 47,
+      "peak": 8,
+      "roles": {
+        "session": 9,
+        "building": 28,
+        "reading": 2
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "runs": 22,
+      "peak": 8,
+      "roles": {
+        "session": 10,
+        "building": 31,
+        "reading": 2
+      }
+    }
+  ],
+  "queue": {
+    "at": "2026-12-21T14:05:00Z",
+    "open": 186,
+    "held": 71,
+    "finished": 11,
+    "offices": {
+      "the Small Council": {
+        "open": 4,
+        "held": 1,
+        "finished": 0
+      },
+      "the Castellan": {
+        "open": 61,
+        "held": 24,
+        "finished": 3
+      },
+      "the Workshop": {
+        "open": 48,
+        "held": 12,
+        "finished": 5
+      },
+      "the Citadel": {
+        "open": 12,
+        "held": 6,
+        "finished": 0
+      },
+      "the Goldentooth Works": {
+        "open": 22,
+        "held": 14,
+        "finished": 1
+      },
+      "the Garden": {
+        "open": 3,
+        "held": 0,
+        "finished": 0
+      },
+      "the Library": {
+        "open": 19,
+        "held": 9,
+        "finished": 2
+      },
+      "the Night's Watch": {
+        "open": 17,
+        "held": 5,
+        "finished": 0
+      }
+    }
+  }
+}

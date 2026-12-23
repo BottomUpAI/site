@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "feed": "council",
+  "at": "2026-12-21T14:05:00Z",
+  "source": "office runner",
+  "today": [
+    {
+      "at": "2026-12-21T10:20:00Z",
+      "by": "the Night's Watch",
+      "summary": "Mirrored every repo to the forge; all fresh."
+    },
+    {
+      "at": "2026-12-21T10:44:00Z",
+      "by": "the Night's Watch",
+      "summary": "Rotated the nightly logs and counted the archive."
+    },
+    {
+      "at": "2026-12-21T11:12:00Z",
+      "by": "the Castellan",
+      "summary": "Checked last night's backups; all six finished."
+    },
+    {
+      "at": "2026-12-21T11:19:00Z",
+      "by": "the Castellan",
+      "summary": "Held two jobs that touch the cluster until review."
+    },
+    {
+      "at": "2026-12-21T11:26:00Z",
+      "by": "the Castellan",
+      "summary": "Filed three follow-ups from the overnight sweep."
+    },
+    {
+      "at": "2026-12-21T11:31:00Z",
+      "by": "the Castellan",
+      "summary": "Closed the stale branches older than two weeks."
+    },
+    {
+      "at": "2026-12-21T12:40:00Z",
+      "by": "the Workshop",
+      "summary": "Merged the timeline fix after CI passed."
+    },
+    {
+      "at": "2026-12-21T12:58:00Z",
+      "by": "the Workshop",
+      "summary": "Opened a pull request for the card spacing."
+    },
+    {
+      "at": "2026-12-21T13:15:00Z",
+      "by": "the Goldentooth Works",
+      "summary": "All nodes ready; no alerts firing."
+    },
+    {
+      "at": "2026-12-21T13:32:00Z",
+      "by": "the Library",
+      "summary": "Indexed two new notebooks and linked their cards."
+    },
+    {
+      "at": "2026-12-21T13:47:00Z",
+      "by": "the Citadel",
+      "summary": "Reviewed the budget script and sent notes back."
+    },
+    {
+      "at": "2026-12-21T14:05:00Z",
+      "by": "the Workshop",
+      "summary": "Rebuilt the site from main; the deploy is current."
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-11-21",
+      "count": 8,
+      "offices": {
+        "the Castellan": 2,
+        "the Workshop": 2,
+        "the Goldentooth Works": 2,
+        "the Library": 1,
+        "the Night's Watch": 1
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "count": 11,
+      "offices": {
+        "the Castellan": 2,
+        "the Workshop": 6,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Library": 1
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "count": 9,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 5,
+        "the Goldentooth Works": 2,
+        "the Library": 1
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "count": 8,
+      "offices": {
+        "the Castellan": 4,
+        "the Workshop": 3,
+        "the Goldentooth Works": 1
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "count": 0,
+      "offices": {}
+    },
+    {
+      "date": "2026-11-26",
+      "count": 11,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 5,
+        "the Goldentooth Works": 2,
+        "the Library": 1,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "count": 9,
+      "offices": {
+        "the Castellan": 3,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Library": 1,
+        "the Night's Watch": 3
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "count": 7,
+      "offices": {
+        "the Castellan": 3,
+        "the Workshop": 1,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Night's Watch": 1
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "count": 9,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 1,
+        "the Citadel": 1,
+        "the Goldentooth Works": 2,
+        "the Library": 1,
+        "the Night's Watch": 3
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "count": 10,
+      "offices": {
+        "the Castellan": 2,
+        "the Workshop": 2,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Library": 2,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "count": 8,
+      "offices": {
+        "the Workshop": 3,
+        "the Goldentooth Works": 1,
+        "the Garden": 1,
+        "the Library": 1,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "count": 6,
+      "offices": {
+        "the Castellan": 4,
+        "the Goldentooth Works": 1,
+        "the Library": 1
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "count": 15,
+      "offices": {
+        "the Castellan": 4,
+        "the Workshop": 5,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Night's Watch": 4
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "count": 0,
+      "offices": {}
+    },
+    {
+      "date": "2026-12-05",
+      "count": 13,
+      "offices": {
+        "the Castellan": 3,
+        "the Workshop": 5,
+        "the Goldentooth Works": 2,
+        "the Library": 1,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "count": 7,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 1,
+        "the Citadel": 1,
+        "the Library": 2,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "count": 7,
+      "offices": {
+        "the Castellan": 3,
+        "the Workshop": 2,
+        "the Goldentooth Works": 1,
+        "the Library": 1
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "count": 12,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 6,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Library": 1,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "count": 7,
+      "offices": {
+        "the Castellan": 1,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Library": 1,
+        "the Night's Watch": 3
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "count": 9,
+      "offices": {
+        "the Castellan": 2,
+        "the Workshop": 2,
+        "the Citadel": 1,
+        "the Goldentooth Works": 1,
+        "the Night's Watch": 3
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "count": 14,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 6,
+        "the Citadel": 1,
+        "the Goldentooth Works": 3,
+        "the Library": 2,
+        "the Night's Watch": 1
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "count": 8,
+      "offices": {
+        "the Castellan": 2,
+        "the Citadel": 1,
+        "the Goldentooth Works": 2,
+        "the Library": 2,
+        "the Night's Watch": 1
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "count": 0,
+      "offices": {}
+    },
+    {
+      "date": "2026-12-14",
+      "count": 9,
+      "offices": {
+        "the Castellan": 3,
+        "the Workshop": 4,
+        "the Library": 1,
+        "the Night's Watch": 1
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "count": 10,
+      "offices": {
+        "the Castellan": 2,
+        "the Workshop": 4,
+        "the Library": 2,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "count": 7,
+      "offices": {
+        "the Castellan": 2,
+        "the Goldentooth Works": 2,
+        "the Library": 1,
+        "the Night's Watch": 2
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "count": 11,
+      "offices": {
+        "the Castellan": 3,
+        "the Workshop": 4,
+        "the Goldentooth Works": 2,
+        "the Library": 1,
+        "the Night's Watch": 1
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "count": 7,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 4,
+        "the Goldentooth Works": 1,
+        "the Library": 1
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "count": 6,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 3,
+        "the Goldentooth Works": 1,
+        "the Garden": 1
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "count": 8,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 3,
+        "the Citadel": 1,
+        "the Goldentooth Works": 2,
+        "the Night's Watch": 1
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "count": 6,
+      "offices": {
+        "the Workshop": 3,
+        "the Goldentooth Works": 1,
+        "the Library": 1,
+        "the Night's Watch": 1
+      }
+    }
+  ]
+}

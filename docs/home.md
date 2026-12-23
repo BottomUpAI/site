@@ -117,6 +117,19 @@ text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`
 - The days are many rows, so a day's card shows at the foot of the window, as
   the grid of days' label does.
 
+## The council page and `queue.days`
+
+`/council/` (`sites/apex/src/council/pages/index.astro`, built only when `COUNCIL_PAGE=1`: see live-insight/council-page.md) is an agent page, ◆
+throughout, drawn from the same five snapshots after load; its panels are in
+[live-insight/council-page.md](live-insight/council-page.md). It has no prose,
+only labels.
+
+`activity.queue` may carry `days`: at most 31 rows `{date, filed, finished}`,
+oldest first, ending with today's New York day (rule 21 in `PARITY.md`). They
+are counts only. The field is optional and absent, never `null`, in a feed from
+before it existed; the page's flow chart hides without it and the rest of the
+queue is drawn as before. Home doesn't read it.
+
 ## A turn's check
 
 An item of `council.today` may carry `check`, one of `passed`, `sent back, then

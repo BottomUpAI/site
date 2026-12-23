@@ -7,10 +7,13 @@ import { serveLive } from "./live-fixtures";
 // so home's script runs and draws under it. Home has exactly one script, the
 // live script, as an external file from this origin (Ruling 6), and the cards
 // script (Escape closes a card); the pages with cards but no live script have
-// the cards script alone, and the others none.
-const CARDS = new Set(["/", "/about/", "/timeline/"]);
+// the cards script alone, and the others none. The council page has both, as
+// home does.
+const CARDS = new Set(["/", "/about/", "/timeline/", "/council/"]);
+const LIVE = new Set(["/", "/council/"]);
+const scriptsOn = (path: string) => (LIVE.has(path) ? 2 : CARDS.has(path) ? 1 : 0);
 for (const { name, path, status } of PAGES) {
-  test(`${name}: no CSP violations and ${path === "/" ? "only the live and cards scripts" : CARDS.has(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
+  test(`${name}: no CSP violations and ${LIVE.has(path) ? "only the live and cards scripts" : CARDS.has(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
     const violations: string[] = [];
     page.on("console", (msg) => {
       if (/Content.Security.Policy/i.test(msg.text())) violations.push(msg.text());
@@ -25,11 +28,12 @@ for (const { name, path, status } of PAGES) {
     expect(res?.status()).toBe(status);
     expect(violations).toEqual([]);
     const scripts = page.locator("script");
-    await expect(scripts).toHaveCount(path === "/" ? 2 : CARDS.has(path) ? 1 : 0);
+    await expect(scripts).toHaveCount(scriptsOn(path));
     for (const script of await scripts.all()) {
       expect(await script.getAttribute("src")).toMatch(/^\/_astro\/[^/]+\.js$/);
       expect(await script.textContent()).toBe("");
     }
+    if (path === "/council/") await expect(page.locator("#c-now")).toBeVisible();
     if (path === "/") await expect(page.locator("#lights")).toBeVisible();
   });
 }

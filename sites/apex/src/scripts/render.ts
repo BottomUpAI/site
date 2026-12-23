@@ -16,21 +16,29 @@ import { CHECKS, type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type L
 import { keepPosition } from "./roving.ts";
 
 /** Every field the page reads, from any feed; none is trusted until checked. */
-type Loose = Partial<
+export type Loose = Partial<
   Record<
     "version" | "feed" | "at" | "date" | "source" | "items" | "cards" | "notebook" | "today" | "days" | "lights" | "open" | "closed" | "now" | "hours" | "queue",
     unknown
   >
 >;
-type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "check" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem" | "total" | "roles" | "peak" | "runs" | "partial" | "open" | "held" | "finished", unknown>>;
+export type Item = Partial<Record<"title" | "done" | "value" | "of" | "at" | "source" | "id" | "state" | "spark" | "by" | "summary" | "check" | "date" | "count" | "offices" | "opened" | "closed" | "postmortem" | "total" | "roles" | "peak" | "runs" | "partial" | "open" | "held" | "finished" | "filed", unknown>>;
 
-const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
-const isStr = (v: unknown): v is string => typeof v === "string";
-const isInt = (v: unknown): v is number => Number.isSafeInteger(v);
-const isDate = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\d$/.test(v);
-const isTime = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v));
-const isCheck = (v: unknown): v is string => isStr(v) && (CHECKS as readonly string[]).includes(v);
-const isOffice = (v: unknown): v is string => (OFFICES as readonly unknown[]).includes(v);
+export const isObj = (v: unknown): v is Loose & Item => typeof v === "object" && v !== null && !Array.isArray(v);
+export const isStr = (v: unknown): v is string => typeof v === "string";
+export const isInt = (v: unknown): v is number => Number.isSafeInteger(v);
+/** A real calendar date, "YYYY-MM-DD": 2026-02-30 and 2026-99-99 are not (the date must survive a round trip through the calendar). */
+export const isDate = (v: unknown): v is string => {
+  if (!isStr(v) || !/^\d{4}-\d\d-\d\d$/.test(v)) return false;
+  const [y, m, d] = v.split("-").map(Number) as [number, number, number];
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+/** A count the contract allows: an integer from 0 to 100000. Anything else is unreadable. */
+export const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 100_000;
+export const isTime = (v: unknown): v is string => isStr(v) && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v));
+export const isCheck = (v: unknown): v is string => isStr(v) && (CHECKS as readonly string[]).includes(v);
+export const isOffice = (v: unknown): v is string => (OFFICES as readonly unknown[]).includes(v);
 
 const NEEDS: Record<Feed, (s: Loose) => boolean> = {
   today: (s) => isStr(s.date) && Array.isArray(s.items),
@@ -48,13 +56,13 @@ export function shaped(feed: Feed, value: unknown): Loose | undefined {
 /** Fetches /live/v1/<feed>.json. Anything wrong (a failed or slow fetch, a
  *  status other than 200, a body that isn't JSON, a file without the shape
  *  above) gives undefined, and nothing is logged. */
-export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000): Promise<unknown | undefined> {
+export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000, shape: (feed: Feed, value: unknown) => unknown = shaped): Promise<unknown | undefined> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const res = await fetcher(`/live/v1/${feed}.json`, { cache: "no-cache", signal: ctl.signal });
     if (res.status !== 200) return undefined;
-    return shaped(feed, JSON.parse(await res.text()));
+    return shape(feed, JSON.parse(await res.text()));
   } catch {
     return undefined;
   } finally {
@@ -68,11 +76,11 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 let hm: Intl.DateTimeFormat | undefined;
 
 /** "Dec 21" for a "YYYY-MM-DD" date. */
-const monthDay = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;
+export const monthDay = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${Number(date.slice(8, 10))}`;
 
 /** "hh:mm" for a time today, else "Mon D hh:mm"; with `reading`, a stale
  *  reading also shows its date. */
-function clock(at: string, now: Date, reading = true): string {
+export function clock(at: string, now: Date, reading = true): string {
   const t = new Date(at);
   hm ??= new Intl.DateTimeFormat("en-US", { timeZone: HOME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const date = todayIn(HOME_ZONE, t);
@@ -81,7 +89,7 @@ function clock(at: string, now: Date, reading = true): string {
 }
 
 /** The date `n` days before a "YYYY-MM-DD" date. */
-function daysBefore(date: string, n: number): string {
+export function daysBefore(date: string, n: number): string {
   const [y, m, d] = date.split("-").map(Number) as [number, number, number];
   return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10);
 }
@@ -89,6 +97,8 @@ function daysBefore(date: string, n: number): string {
 // --- Marks and cards ------------------------------------------------------
 
 let cards = 0;
+/** A fresh card id (`live-n`), shared by every renderer on the page. */
+export const nextCardId = () => `live-${++cards}`;
 
 /** Gives a mark its accessible name and its card (a fresh id each). */
 function describe(el: Element, card: Element, name: string, text: string): void {
@@ -123,15 +133,15 @@ function cell(doc: Document, level: number, href?: string): [HTMLElement, HTMLEl
 }
 
 /** Shade, 0 to 4, against the busiest of `all`. */
-const level = (n: number, all: number[]) => (n <= 0 ? 0 : Math.ceil((4 * n) / Math.max(...all)));
+export const level = (n: number, all: number[]) => (n <= 0 ? 0 : Math.ceil((4 * n) / Math.max(...all)));
 
-const stale = (els: Element[], yes: boolean) => yes && els.forEach((el) => el.setAttribute("data-stale", ""));
+export const stale = (els: Element[], yes: boolean) => yes && els.forEach((el) => el.setAttribute("data-stale", ""));
 
 /** Fills a slot with its nodes and shows it, or leaves it empty and hidden.
  *  The slot is one row of marks (data-row, in LiveSlots.astro): once it shows,
  *  it is settled, so it has exactly one Tab stop however often it is redrawn,
  *  and the stop (and focus) stays at the same position in the row. */
-function fill(doc: Document, id: string, nodes: Node[]): void {
+export function fill(doc: Document, id: string, nodes: Node[]): void {
   const slot = doc.getElementById(id);
   if (!slot) return;
   // A redraw keeps the reader's place in the row (roving.ts).
@@ -295,7 +305,7 @@ const QUEUE = ["open", "held", "finished"] as const;
 
 /** The counts above 0 that `of` holds for the names in `list`, in the list's
  *  order. A name not in the list is skipped. */
-function tally(list: readonly string[], of: unknown, count: (v: unknown) => unknown = (v) => v): [string, number][] {
+export function tally(list: readonly string[], of: unknown, count: (v: unknown) => unknown = (v) => v): [string, number][] {
   const all = isObj(of) ? (of as Record<string, unknown>) : {};
   return list.flatMap((name): [string, number][] => {
     const n = Object.hasOwn(all, name) ? count(all[name]) : undefined;
@@ -304,7 +314,30 @@ function tally(list: readonly string[], of: unknown, count: (v: unknown) => unkn
 }
 
 /** " (session 6, building 30)", or nothing. */
-const listed = (counts: [string, number][]) => (counts.length > 0 ? ` (${counts.map(([name, n]) => `${name} ${n}`).join(", ")})` : "");
+export const listed = (counts: [string, number][]) => (counts.length > 0 ? ` (${counts.map(([name, n]) => `${name} ${n}`).join(", ")})` : "");
+
+/** The Mac's last report (`now`), if it is shaped: its time, total and roles,
+ *  and whether it is old or missing (`silent`: the hours and the current day
+ *  rest on it, so they go stale with it). */
+export function readNow(s: Loose, now: Date): { at: string | undefined; total: unknown; roles: unknown; silent: boolean } {
+  const at = isObj(s.now) && isTime(s.now.at) && isInt(s.now.total) ? s.now.at : undefined;
+  const { total, roles } = isObj(s.now) ? s.now : { total: undefined, roles: undefined };
+  return { at, total, roles, silent: at === undefined || isStale(at, now) };
+}
+
+/** The hours the feed lists, oldest first as written. An hour that began
+ *  after `now.at` is not reported yet whatever number the feed gives (n is 0
+ *  for the shading, never as a reading), so silence never reads as a zero. */
+export function hourReadings(s: Loose, now: Date): { at: string; n: number; reported: boolean; name: string; text: string; faded: boolean }[] {
+  const { at, silent } = readNow(s, now);
+  return (Array.isArray(s.hours) ? (s.hours as unknown[]) : []).flatMap((h) => {
+    if (!isObj(h) || !isTime(h.at) || !isInt(h.peak)) return [];
+    const when = clock(h.at, now, false);
+    const reported = at === undefined || Date.parse(h.at) <= Date.parse(at);
+    const what = reported ? `${h.peak} at once` : "not reported yet";
+    return [{ at: h.at, n: reported ? h.peak : 0, reported, name: `${when}: ${what}`, text: `${what} · council agents · ${when}`, faded: silent }];
+  });
+}
 
 /** Agents: a light for each one working now, by role; a cell for each hour and
  *  each day the snapshot lists, newest first, shaded by the most at once; then
@@ -330,10 +363,7 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
     fill(doc, id, nodes);
   };
 
-  const at = isObj(s.now) && isTime(s.now.at) && isInt(s.now.total) ? s.now.at : undefined;
-  const { total, roles } = isObj(s.now) ? s.now : {};
-  /** Whether the Mac's last report is old, or there is none. */
-  const silent = at === undefined || isStale(at, now);
+  const { at, total, roles, silent } = readNow(s, now);
   const lights: Node[] = [];
   if (at !== undefined && total !== 0) {
     const each = tally(ROLES, roles).flatMap(([role, n]) => Array.from({ length: Math.min(n, MAX_LIGHTS) }, () => `${role}: ${n} working`));
@@ -350,13 +380,7 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   if (at !== undefined && total === 0) row("agents-now", [{ n: 0, name: "no agents working", text: `no agents working · agent counter · ${clock(at, now)}`, faded: silent }]);
   else fill(doc, "agents-now", lights);
 
-  const hours = (s.hours as unknown[]).flatMap((h) => {
-    if (!isObj(h) || !isTime(h.at) || !isInt(h.peak)) return [];
-    const when = clock(h.at, now, false);
-    const reported = at === undefined || Date.parse(h.at) <= Date.parse(at);
-    const what = reported ? `${h.peak} at once` : "not reported yet";
-    return [{ n: reported ? h.peak : 0, name: `${when}: ${what}`, text: `${what} · council agents · ${when}`, faded: silent }];
-  });
+  const hours = hourReadings(s, now).map(({ n, name, text, faded }) => ({ n, name, text, faded }));
   row("agents-hours", hours.reverse());
 
   // The first day the Mac may not have reported in full.

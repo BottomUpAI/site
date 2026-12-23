@@ -42,6 +42,33 @@
         "held": 24,
         "finished": 3
       }
-    }
+    },
+    "days": [
+      {
+        "date": "2026-12-17",
+        "filed": 9,
+        "finished": 7
+      },
+      {
+        "date": "2026-12-18",
+        "filed": 14,
+        "finished": 12
+      },
+      {
+        "date": "2026-12-19",
+        "filed": 3,
+        "finished": 5
+      },
+      {
+        "date": "2026-12-20",
+        "filed": 0,
+        "finished": 0
+      },
+      {
+        "date": "2026-12-21",
+        "filed": 11,
+        "finished": 6
+      }
+    ]
   }
 }

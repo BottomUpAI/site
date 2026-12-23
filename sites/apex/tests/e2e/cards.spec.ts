@@ -2,10 +2,10 @@
 // Focus"): dismissible (Escape closes the open card and focus stays where it
 // is), hoverable (the pointer may move onto the card, which then stays) and
 // persistent (until the pointer leaves the mark and the card, focus leaves, or
-// Escape). One table drives home's live marks and the timeline's dots; the
-// council page adds its own rows when it reuses the module.
+// Escape). One table drives home's live marks, the timeline's dots and the
+// council page's marks.
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { FIXTURE_NOW, serveLive } from "./live-fixtures";
+import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-fixtures";
 
 type Target = { name: string; path: string; mark: string; /** a link: a tap follows it, so the touch test skips it */ link?: boolean };
 const TARGETS: Target[] = [
@@ -19,14 +19,22 @@ const TARGETS: Target[] = [
   { name: "home council turn", path: "/", mark: "#council-today > .turn[data-voice=agent] > .rail" },
   { name: "timeline dot", path: "/timeline/", mark: ".dot:not(a)" },
   { name: "timeline link dot", path: "/timeline/", mark: "a.dot", link: true },
+  { name: "council turn mark", path: "/council/", mark: "#c-lanes .turn-mark" },
+  { name: "council hour cell", path: "/council/", mark: "#c-hours .cell" },
+  { name: "council matrix cell (a row that wraps on a phone)", path: "/council/", mark: "#c-matrix .cell" },
+  { name: "council chip", path: "/council/", mark: "#c-chips .chip" },
+  { name: "council queue bar", path: "/council/", mark: "#c-bars .qrow .m" },
+  { name: "council panel word", path: "/council/", mark: "#c-today .head .word" },
 ];
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
 async function open(page: Page, path: string): Promise<void> {
   await page.clock.setFixedTime(FIXTURE_NOW);
-  await serveLive(page, FIXTURE_NOW);
+  if (path === "/council/") await serveCouncil(page, FIXTURE_NOW, councilSnapshots(FIXTURE_NOW));
+  else await serveLive(page, FIXTURE_NOW);
   await page.goto(path, { waitUntil: "networkidle" });
+  if (path === "/council/") await expect(page.locator("#c-now")).toBeVisible();
   if (path === "/") await expect(page.locator("#council-month > .cell").first()).toBeVisible();
 }
 
@@ -48,8 +56,12 @@ const centered = (mark: Locator) => mark.evaluate((el) => el.scrollIntoView({ bl
 async function ontoCard(page: Page, mark: Locator, card: Locator): Promise<void> {
   const m = (await mark.boundingBox())!;
   const c = (await card.boundingBox())!;
-  const x = Math.min(Math.max(m.x + m.width / 2, c.x + 4), c.x + c.width - 4);
-  await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2);
+  // Straight down through the gap, at an x that is on both: a long bar and a
+  // narrow card share only the card's width.
+  const left = Math.max(m.x, c.x) + 4;
+  const right = Math.min(m.x + m.width, c.x + c.width) - 4;
+  const x = left <= right ? (left + right) / 2 : Math.min(Math.max(m.x + m.width / 2, c.x + 4), c.x + c.width - 4);
+  await page.mouse.move(x, m.y + m.height / 2);
   await page.mouse.move(x, c.y + Math.min(12, c.height / 2), { steps: 12 });
 }
 
@@ -58,7 +70,7 @@ for (const t of TARGETS) {
     test.beforeEach(async ({ page }) => open(page, t.path));
 
     test("(a) the pointer may move onto the card, which stays", async ({ page }) => {
-      const mark = page.locator(t.mark).first();
+      const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await centered(mark);
       await mark.hover();
@@ -71,7 +83,7 @@ for (const t of TARGETS) {
     });
 
     test("(c) it stays until the pointer leaves both mark and card", async ({ page }) => {
-      const mark = page.locator(t.mark).first();
+      const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await centered(mark);
       await mark.hover();
@@ -86,7 +98,7 @@ for (const t of TARGETS) {
     });
 
     test("(b) Escape closes a focused mark's card and focus stays", async ({ page }) => {
-      const mark = page.locator(t.mark).first();
+      const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await page.keyboard.press("Tab");
       await mark.focus();
@@ -97,7 +109,7 @@ for (const t of TARGETS) {
     });
 
     test("(b) Escape closes a hovered card too; moving off and back opens it again", async ({ page }) => {
-      const mark = page.locator(t.mark).first();
+      const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await mark.hover();
       await expect(card).toBeVisible();
@@ -111,7 +123,7 @@ for (const t of TARGETS) {
     });
 
     test("(e) the card never covers its mark", async ({ page }) => {
-      const mark = page.locator(t.mark).first();
+      const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await mark.hover();
       await expect(card).toBeVisible();
@@ -121,7 +133,7 @@ for (const t of TARGETS) {
     });
 
     test("(e) near the foot of the window the card goes above its mark, on screen and apart", async ({ page }) => {
-      const mark = page.locator(t.mark).first();
+      const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await mark.evaluate((el) => el.scrollIntoView({ block: "start" }));
       const m0 = (await mark.boundingBox())!;
@@ -144,7 +156,7 @@ test.describe("touch", () => {
   for (const t of TARGETS.filter((x) => !x.link)) {
     test(`(d) ${t.name}: a tap opens, a second tap elsewhere closes`, async ({ page }) => {
       await open(page, t.path);
-      const mark = page.locator(t.mark).first();
+      const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await mark.scrollIntoViewIfNeeded();
       await mark.tap();

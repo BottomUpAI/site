@@ -5,6 +5,7 @@ import { siteConfig } from "@bottomuplabs/ui/config";
 import { remarkWikiLinks } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import { buildStampIntegration } from "./src/lib/build-stamp.mjs";
 import { contentDirs } from "./src/lib/content-dirs.mjs";
+import { COUNCIL_PAGE_FILE, councilPageOn } from "./src/lib/council-page.mjs";
 import { hasFeed } from "./src/lib/learning-feed.mjs";
 
 const config = siteConfig({
@@ -41,7 +42,19 @@ const learningWindow = {
     },
   },
 };
+// The council page's file is src/council/pages/index.astro, outside src/pages,
+// and its route is added only when the switch is on (src/lib/council-page.mjs):
+// a build with it off has no /council/ at all.
+/** @type {import("astro").AstroIntegration} */
+const councilPage = {
+  name: "council-page",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (councilPageOn()) injectRoute({ pattern: "/council", entrypoint: COUNCIL_PAGE_FILE });
+    },
+  },
+};
 // /build.json: the commit and time of this build, for the live-snapshot check.
-config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow];
+config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage];
 
 export default defineConfig(config);

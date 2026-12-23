@@ -9,7 +9,7 @@
    gap, so the pointer can go from the mark to the card without the card going.
    Persistent: .card:hover keeps it open while the pointer is on it. */
 
-:is(.cell, .dot, .light, .nb, .said-inline) + .card,
+:is(.cell, .dot, .light, .nb, .said-inline, .m, .word) + .card,
 .turn > .card,
 .check-mark::after {
   display: none;
@@ -29,7 +29,7 @@
 }
 
 /* The strip over the gap: part of the card, so hovering it keeps the card. */
-:is(.cell, .dot, .light, .nb, .said-inline) + .card::before {
+:is(.cell, .dot, .light, .nb, .said-inline, .m, .word) + .card::before {
   content: "";
   position: absolute;
   left: -1px;

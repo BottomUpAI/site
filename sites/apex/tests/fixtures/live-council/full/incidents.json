@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "feed": "incidents",
+  "at": "2026-12-21T14:05:00Z",
+  "source": "incident log",
+  "open": 1,
+  "closed": 3,
+  "items": [
+    {
+      "id": "2026-11-27-mirror-lag",
+      "opened": "2026-11-27T03:20:00Z",
+      "closed": "2026-11-27T09:05:00Z",
+      "by": "the Night's Watch",
+      "postmortem": "https://shipped.bitterbridge.net/postmortems/mirror-lag"
+    },
+    {
+      "id": "2026-12-04-disk-pressure",
+      "opened": "2026-12-04T18:40:00Z",
+      "closed": "2026-12-05T02:10:00Z",
+      "by": "the Goldentooth Works"
+    },
+    {
+      "id": "2026-12-12-deploy-rollback",
+      "opened": "2026-12-12T15:30:00Z",
+      "closed": "2026-12-12T16:15:00Z",
+      "by": "the Workshop",
+      "postmortem": "https://shipped.bitterbridge.net/postmortems/deploy-rollback"
+    },
+    {
+      "id": "2026-12-19-flux-stuck",
+      "opened": "2026-12-19T22:10:00Z",
+      "by": "the Goldentooth Works"
+    }
+  ]
+}

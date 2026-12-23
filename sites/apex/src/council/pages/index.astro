@@ -1,0 +1,24 @@
+---
+// /council/: the council at a glance, drawn in the browser from the live
+// snapshots (activity, council, incidents) after load, like home's bands.
+// An agent's page, ◆ throughout: one agent turn wraps all of it, so the rail
+// and label run its whole height. The page holds no prose, only labels, and
+// with no data it is its heading and nothing else (the turn hides itself).
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import CouncilSlots from "../../components/CouncilSlots.astro";
+import Base from "../../layouts/Base.astro";
+import "../../styles/council.css";
+---
+
+<Base title="Council · Bottom-Up Labs" description="Council." path="/council/">
+  <h1 class="vh">Council</h1>
+  <div class="council">
+    <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council"><CouncilSlots /></Turn>
+  </div>
+  <Cards />
+  <script>
+    // Bundled as an external module (/_astro/*.js): the CSP allows no inline script.
+    import "../../scripts/council.ts";
+  </script>
+</Base>
