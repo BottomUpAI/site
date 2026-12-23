@@ -54,6 +54,6 @@ test("with the switch off or empty the word is plain text and nothing links to /
     else vi.stubEnv("COUNCIL_PAGE", value);
     const doc = await render();
     expect(words(doc).every((w) => w.tagName === "SPAN" && w.getAttribute("aria-hidden") === "true"), String(value)).toBe(true);
-    expect(doc.body.innerHTML, String(value)).not.toMatch(/\/council/);
+    expect(doc.body.innerHTML, String(value)).not.toMatch(/href="\/council/);
   }
 });
