@@ -12,6 +12,8 @@ const POSTS = "sites/blog/src/content/posts";
 const PAGES = "sites/wiki/src/content/pages";
 const DAYS = "sites/blog/src/content/days";
 const LEARNING = "sites/apex/src/data/learning";
+const APEX = "sites/apex/src/content/pages";
+const STORE = "content/store";
 
 const GH = `#!/usr/bin/env bash
 echo "$*" >>"$GH_STUB/calls"
@@ -153,20 +155,27 @@ test("only posts and pages are committed: other changes in the checkout stay as 
   expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? notes.txt", `?? ${POSTS}/picture.png`, "M  README.md"].sort());
 });
 
-test("the apex site's home and about pages are never committed, placeholder or not: they go out only by hand", () => {
-  write("sites/apex/src/content/pages/home.md", post("[[WRITE: home]]"));
-  write("sites/apex/src/content/pages/about.md", post("Finished words."));
-  expect(run()).toEqual({ status: 0, out: "skip: clean" });
-  expect(calls()).toBe("");
-  expect(git(work, "status", "--porcelain").split("\n").sort()).toEqual(["?? sites/apex/"]);
+test("the apex site's home and about pages are committed like posts, and a placeholder holds one back", () => {
+  write(`${APEX}/home.md`, post("[[WRITE: home]]"));
+  write(`${APEX}/about.md`, post("Finished words."));
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${APEX}/about.md`);
+  expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: apex/about");
+  expect(git(work, "status", "--porcelain")).toBe(`?? ${APEX}/home.md`);
+  expect(log()).toContain("apex/home still has a [[WRITE: …]] placeholder");
 });
 
-test("of the apex, only the learning feed is committed: never its words, nor anything else in the feed's folder", () => {
+test("entries in the agent store are committed like posts", () => {
+  write(`${STORE}/c/1/c1000000-1111-4222-8333-444455556666.md`, "---\nid: c1000000-1111-4222-8333-444455556666\nby: Claude\n---\nWords.\n");
+  expect(run().out).toMatch(/^pushed: /);
+  expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${STORE}/c/1/c1000000-1111-4222-8333-444455556666.md`);
+});
+
+test("of the learning window, only the feed is committed: never its words, nor anything else in the feed's folder", () => {
   write(`${LEARNING}/feed.json`, '{"version":2}\n');
   write(`${LEARNING}/other.json`, "{}\n");
   write(`${LEARNING}/README.md`, "changed\n");
   write("sites/apex/src/content/learning/window.md", post("[[WRITE: words]]", "hide: true\n"));
-  write("sites/apex/src/content/pages/home.md", post("Finished words."));
   expect(run().out).toMatch(/^pushed: /);
   expect(git(work, "log", "-1", "--format=%s")).toBe("Publish: apex/learning");
   expect(git(work, "show", "--name-only", "--format=", "HEAD")).toBe(`${LEARNING}/feed.json`);

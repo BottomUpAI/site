@@ -1,0 +1,69 @@
+---
+// The timeline at home's coarser scales, under the grid of days: a row of the
+// last twelve months, then a row of the whole years before those, back to the
+// first entry's year. The rows never overlap. Newest first, as the grid's
+// weeks are; each row fainter than the one above (home.css). A cell is a
+// square shaded by how many entries start in it, and a link to /timeline/.
+// Nothing is labeled: a cell's name and its card (under the pointer or the
+// focus) say the count, the time and the source. The rows' section is named
+// for screen readers only.
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { monthCounts, yearCounts } from "@bottomuplabs/ui/timeline/scale";
+
+interface Props {
+  entries: Shown[];
+  /** This month, "YYYY-MM": the newest month cell. */
+  month: string;
+}
+
+const { entries, month } = Astro.props;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const [thisYear, thisMonth] = month.split("-").map(Number) as [number, number];
+
+const byMonth = monthCounts(entries);
+const byYear = yearCounts(entries);
+
+type Cell = { when: string; n: number };
+
+// The last twelve months, newest first.
+const months: Cell[] = Array.from({ length: 12 }, (_, back) => {
+  const at = thisYear * 12 + (thisMonth - 1) - back;
+  const year = Math.floor(at / 12);
+  const m = (at % 12) + 1;
+  return { when: `${MONTHS[m - 1]} ${year}`, n: byMonth.get(`${year}-${String(m).padStart(2, "0")}`) ?? 0 };
+});
+
+// Whole years that end before the month row starts, back to the first
+// entry's, empty years included. A year the month row cuts in two is in
+// neither row (nor are its months before the window): /timeline/ has them.
+const start = thisYear * 12 + (thisMonth - 1) - 11;
+const lastWholeYear = Math.floor(start / 12) - 1;
+const first = Math.min(...byYear.keys());
+const years: Cell[] = [];
+for (let year = lastWholeYear; year >= first; year--) years.push({ when: String(year), n: byYear.get(year) ?? 0 });
+
+const count = (n: number) => `${n} timeline ${n === 1 ? "entry" : "entries"}`;
+/** Shade, 0 to 4, against the row's busiest cell. */
+const level = (n: number, row: Cell[]) => (n === 0 ? 0 : Math.ceil((4 * n) / Math.max(...row.map((c) => c.n))));
+const rows = [
+  { name: "months", cells: months },
+  { name: "years", cells: years },
+].filter((row) => row.cells.length > 0);
+---
+
+{
+  entries.length > 0 && (
+    <section class="rows" aria-label="Timeline, by month and year">
+      {rows.map(({ name, cells }) => (
+        <div class={name}>
+          {cells.map(({ when, n }, i) => (
+            <>
+              <a class="cell" href="/timeline/" data-level={level(n, cells)} aria-label={`${when}: ${count(n)}`} aria-describedby={`tr-${name}-${i}`} />
+              <span class="card" role="tooltip" id={`tr-${name}-${i}`}>{`${count(n)} · ${when} · timeline`}</span>
+            </>
+          ))}
+        </div>
+      ))}
+    </section>
+  )
+}

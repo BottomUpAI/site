@@ -1,0 +1,266 @@
+{
+  "allowed": [
+    [
+      "0020",
+      "007E"
+    ],
+    [
+      "00B7",
+      "00B7"
+    ],
+    [
+      "2013",
+      "2014"
+    ],
+    [
+      "2018",
+      "2019"
+    ],
+    [
+      "201C",
+      "201D"
+    ],
+    [
+      "2026",
+      "2026"
+    ]
+  ],
+  "keys": [
+    "ip",
+    "ipv4",
+    "ipv6",
+    "host",
+    "hostname",
+    "port",
+    "version",
+    "versions",
+    "family",
+    "families",
+    "health",
+    "money",
+    "cost",
+    "price",
+    "food",
+    "meal",
+    "sleep",
+    "application",
+    "applications",
+    "notes",
+    "note",
+    "answer",
+    "answers",
+    "attempt",
+    "attempts",
+    "typed",
+    "email",
+    "phone",
+    "address"
+  ],
+  "patterns": [
+    {
+      "name": "ipv4",
+      "regex": "(?<![\\w.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\w]|\\.\\d)",
+      "flags": ""
+    },
+    {
+      "name": "ipv6",
+      "regex": "(?<![\\w:])(?:(?:[0-9a-f]{1,4}:){5,}[0-9a-f]{1,4}|(?=[0-9a-f:]*[a-f])(?:[0-9a-f]{1,4}:){2,}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:)*[0-9a-f]{0,4}::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4})*)?)(?![\\w:])",
+      "flags": "i"
+    },
+    {
+      "name": "version",
+      "regex": "\\bv\\d+(?:\\.\\d+)+\\b|\\b\\d+\\.\\d+\\.\\d+\\b",
+      "flags": "i"
+    },
+    {
+      "name": "host:port",
+      "regex": "(?<![\\w.-])[a-z_][\\w.-]*:\\d{2,5}\\b",
+      "flags": "i"
+    },
+    {
+      "name": "port",
+      "regex": "\\bport \\d+",
+      "flags": "i"
+    },
+    {
+      "name": "url",
+      "regex": "\\b[a-z][a-z0-9+.-]*://((?:(?![/?#])[!-~])*)",
+      "flags": "i"
+    },
+    {
+      "name": "email",
+      "regex": "[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+",
+      "flags": ""
+    },
+    {
+      "name": "path",
+      "regex": "(?<![\\w/:.])~?/[\\w.-]+/",
+      "flags": ""
+    },
+    {
+      "name": "hostname",
+      "regex": "(?<![\\w.-])(?:[a-z0-9-]+\\.)+[a-z]{2,}(?![\\w-])",
+      "flags": "i"
+    }
+  ],
+  "words": [
+    "wife",
+    "son",
+    "daughter",
+    "kid",
+    "family",
+    "families",
+    "doctor",
+    "dr.",
+    "prescriber",
+    "therapy",
+    "therapies",
+    "medication",
+    "appointment",
+    "salary",
+    "invoice",
+    "dollar",
+    "dollars",
+    "$",
+    "meal",
+    "diet",
+    "sleep",
+    "slept",
+    "application",
+    "applied",
+    "job interview",
+    "employer"
+  ],
+  "tlds": [
+    "com",
+    "net",
+    "org",
+    "io",
+    "ai",
+    "dev",
+    "app",
+    "us",
+    "uk",
+    "co",
+    "me",
+    "xyz",
+    "info",
+    "local",
+    "lan",
+    "home",
+    "internal",
+    "arpa",
+    "localdomain",
+    "edu",
+    "gov",
+    "mil",
+    "int",
+    "biz",
+    "tv",
+    "cc",
+    "eu",
+    "de",
+    "fr",
+    "nl",
+    "ca",
+    "au",
+    "jp",
+    "ch",
+    "se",
+    "cloud",
+    "online",
+    "site",
+    "tech",
+    "page",
+    "club",
+    "corp",
+    "localhost",
+    "test",
+    "example",
+    "invalid"
+  ],
+  "invisible": [
+    [
+      "0000",
+      "001F"
+    ],
+    [
+      "007F",
+      "009F"
+    ],
+    [
+      "00AD",
+      "00AD"
+    ],
+    [
+      "034F",
+      "034F"
+    ],
+    [
+      "061C",
+      "061C"
+    ],
+    [
+      "115F",
+      "1160"
+    ],
+    [
+      "17B4",
+      "17B5"
+    ],
+    [
+      "180B",
+      "180F"
+    ],
+    [
+      "200B",
+      "200F"
+    ],
+    [
+      "202A",
+      "202E"
+    ],
+    [
+      "2060",
+      "206F"
+    ],
+    [
+      "3164",
+      "3164"
+    ],
+    [
+      "FE00",
+      "FE0F"
+    ],
+    [
+      "FEFF",
+      "FEFF"
+    ],
+    [
+      "FFA0",
+      "FFA0"
+    ],
+    [
+      "FFF0",
+      "FFF8"
+    ],
+    [
+      "1BCA0",
+      "1BCA3"
+    ],
+    [
+      "1D173",
+      "1D17A"
+    ],
+    [
+      "E0000",
+      "E0FFF"
+    ]
+  ],
+  "allowedHosts": [
+    "bottomuplabs.ai",
+    "*.bottomuplabs.ai",
+    "bitterbridge.net",
+    "*.bitterbridge.net"
+  ]
+}

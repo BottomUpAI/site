@@ -1,0 +1,19 @@
+---
+// One band of home, under one quiet word in the label column, where a turn's
+// label sits (home.css): `today`, `days`, `timeline`, `council`, `systems`,
+// `incidents`. The word is for the eye only, so screen readers skip it: the
+// grid and the timeline rows are named regions already, and a `live` band (the
+// slots the script fills) is a group named by its word. A band whose slots
+// are all hidden (no data) hides with its word (home.css).
+interface Props {
+  word: string;
+  live?: boolean;
+}
+
+const { word, live = false } = Astro.props;
+---
+
+<div class="band" data-band={word} role={live ? "group" : undefined} aria-label={live ? word : undefined}>
+  <span class="band-word" aria-hidden="true">{word}</span>
+  <div class="band-body"><slot /></div>
+</div>

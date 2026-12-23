@@ -16,6 +16,43 @@
     display: none;
   }
 
+  /* Authorship: no cards and no colored rails on paper; each speaker's label
+     stays as a plain text marker above their turn. */
+  .turn > .card,
+  .said-inline + .card,
+  .turn > .rail::before,
+  .turn > .rail::after,
+  .turn > .rail .label::after {
+    /* Beats the hover and focus rules that show a card. */
+    display: none !important;
+  }
+
+  /* The check mark has no hover on paper, so it is left off. */
+  .check-mark {
+    display: none;
+  }
+
+  .turn:has(> .rail) {
+    display: block;
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .turn > .rail {
+    border: 0;
+    margin: 0;
+  }
+
+  .turn > .rail .label {
+    position: static;
+    margin-bottom: var(--space-1);
+    color: var(--color-muted);
+  }
+
+  .turn[data-continues] > .rail .label {
+    display: none;
+  }
+
   /* Printed pages can't be clicked, so show where external links go. */
   main a[href^="http"]::after {
     content: " (" attr(href) ")";

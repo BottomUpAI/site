@@ -12,6 +12,9 @@
 #   1. _astro/ holds content-hashed assets: cache for a year, never revalidate.
 #   2. Everything else (HTML, favicon, …) must revalidate on every request, and
 #      files no longer in dist/ are deleted.
+# live/ holds the dashboard's snapshots, written by the house's publisher (plan
+# 2's writer owns that prefix), never by a build. Every deleting sync excludes
+# it, so a deploy can't blank the dashboard.
 # --dryrun lists what would change and stops before the invalidation.
 set -euo pipefail
 
@@ -44,12 +47,14 @@ aws s3 sync dist "s3://$SITE_BUCKET" ${dryrun[@]+"${dryrun[@]}"} \
 
 aws s3 sync dist "s3://$SITE_BUCKET" ${dryrun[@]+"${dryrun[@]}"} \
   --exclude "_astro/*" --exclude "*.txt" --exclude "*.md" --delete \
+  --exclude "live/*" \
   --cache-control "public, max-age=0, must-revalidate"
 
 # Text exports (/about.md and /about.txt), as text/plain so browsers show them
 # instead of downloading, with a charset (S3's guess has none, which garbles UTF-8).
 aws s3 sync dist "s3://$SITE_BUCKET" ${dryrun[@]+"${dryrun[@]}"} \
   --exclude "*" --include "*.txt" --include "*.md" --delete \
+  --exclude "live/*" \
   --content-type "text/plain; charset=utf-8" \
   --cache-control "public, max-age=0, must-revalidate"
 

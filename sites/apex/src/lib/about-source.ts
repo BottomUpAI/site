@@ -1,5 +1,8 @@
 import { getEntry } from "astro:content";
-import type { AboutText } from "./about-text";
+import { plainLinks, readPages } from "@bottomuplabs/site-tools/wikilinks.mjs";
+import { loadEntries } from "@bottomuplabs/ui/timeline/load";
+import { aboutEntries, type AboutText } from "./about-text";
+import { contentDirs } from "./content-dirs.mjs";
 
 export async function aboutSource(site: URL | undefined): Promise<AboutText> {
   const about = await getEntry("about", "about");
@@ -8,8 +11,9 @@ export async function aboutSource(site: URL | undefined): Promise<AboutText> {
   return {
     name: home.data.name,
     url: new URL("/about/", site).href,
-    body: about.body ?? "",
-    timeline: about.data.timeline,
+    // [[Links]] as ordinary Markdown links, as the page shows them.
+    body: plainLinks(about.body ?? "", readPages(contentDirs()), "apex"),
+    timeline: aboutEntries(loadEntries()),
     resume: about.data.resume,
   };
 }

@@ -1,0 +1,164 @@
+/* The timeline grid (sites/apex/src/components/TimelineGrid.astro):
+     .yr[style=--fade] > .lead, .mo × 12  >  .dot + .card
+   A row a year, in the look of the grid of days (DayGrid.astro): 1.5rem
+   squares, 1px apart, empty months in the day grid's empty color, each row
+   fainter with age through --fade. A cell holds one square per entry, stacked.
+   Squares are one color whatever the voice; the card, shown while a square is
+   hovered or focused (a tap focuses it), is the compiling agent's, named by
+   its label and edge as authorship.css does. His words, when he wrote some,
+   are a block inside it in his voice, with their own label and edge. CSS
+   only: the CSP allows no script. */
+@import "./days.css";
+
+.tl-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+.yr {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1.5rem));
+  align-items: start;
+  gap: 1px;
+}
+
+/* The year's lead cell, apart from its months; no square when empty. */
+.yr > .lead {
+  margin-right: var(--space-2);
+}
+
+.yr > .lead,
+.yr > .mo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  min-height: 1.5rem;
+  /* Any text that lands in a cell takes no room. */
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+}
+
+.yr > .mo {
+  background: color-mix(in srgb, var(--day-empty) calc(var(--fade, 1) * 100%), transparent);
+}
+
+.dot {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  background: var(--color-muted);
+  opacity: var(--fade, 1);
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+  cursor: help;
+}
+
+a.dot {
+  cursor: pointer;
+}
+
+.dot:is(:hover, :focus) {
+  opacity: 1;
+  background: var(--color-fg);
+}
+
+.dot:hover {
+  outline: 1px solid var(--color-fg);
+}
+
+/* The card: below the row, from its left edge. */
+.yr .card {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  width: min(22rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-rule);
+  border-left: 3px solid var(--voice);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.dot:is(:hover, :focus) + .card {
+  display: block;
+}
+
+.card > span {
+  display: block;
+}
+
+.card > .label,
+.card > .date,
+.card > .tags,
+.card > .source {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.card > .label {
+  letter-spacing: 0.05em;
+  color: var(--voice-text);
+}
+
+.card > .date {
+  color: var(--color-muted);
+}
+
+.card > .title {
+  margin-top: var(--space-1);
+  font-weight: 600;
+}
+
+.card > .body {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+/* His words inside the agent's card: only this block is his. */
+.card > .words {
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--voice);
+}
+
+.card > .words > .by {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  color: var(--voice-text);
+}
+
+.card > .tags,
+.card > .source {
+  color: var(--color-muted);
+}
+
+@media print {
+  .dot {
+    opacity: 1;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .yr > .mo {
+    background: var(--day-empty);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

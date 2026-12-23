@@ -15,6 +15,23 @@
   --color-marker-fg: #3a2c00;
   --color-code-bg: #f3f0e9;
 
+  /* Who is talking (authorship.css). Signal green is only ever Nate: no other
+     rule anywhere may use these greens (tests/authorship/green-reserved.test.ts).
+     Rails are marks beside the text; the label text tokens reach 4.5:1. */
+  --color-voice-me: #12895a;
+  --color-voice-me-text: #118155;
+  --color-voice-agent: #9fb0c8;
+  --color-voice-agent-text: #5f728c;
+  --color-voice-human: #cfc9be;
+  --color-voice-human-text: #767168;
+
+  /* A status light's state (home's lights). Not green: green is his alone,
+     so ok is a quiet blue-slate. Marks, not text. */
+  --color-state-ok: #6a86a6;
+  --color-state-warn: #c98a12;
+  --color-state-bad: #c43c2f;
+  --color-state-unknown: #b5afa5;
+
   --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -48,5 +65,17 @@
     --color-marker-bg: #4a3b00;
     --color-marker-fg: #ffe680;
     --color-code-bg: #201e1b;
+
+    --color-voice-me: #3ddc97;
+    --color-voice-me-text: #3ddc97;
+    --color-voice-agent: #56657c;
+    --color-voice-agent-text: #8496b2;
+    --color-voice-human: #5f5a52;
+    --color-voice-human-text: #8f8a81;
+
+    --color-state-ok: #7b97b8;
+    --color-state-warn: #e0a43a;
+    --color-state-bad: #ec6a5c;
+    --color-state-unknown: #625d55;
   }
 }

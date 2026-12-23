@@ -1,0 +1,70 @@
+---
+// The timeline as a grid: a row a year, newest first, each fainter than the
+// one after it, as the grid of days fades its weeks. A row is a lead cell for
+// entries dated only to the year, then twelve months. Every entry is a dot
+// where it starts: a link when it has one, else a focusable mark.
+//
+// Nothing is labeled: no years, months or key. A dot's name says its date and
+// title, and its card (shown under the pointer, the keyboard's focus or a tap)
+// says which agent compiled the entry (◆), the date, the title, the words, the
+// tags and the sources. The card is always the agent's: when he wrote words
+// for the entry (his ✎ file), only those words are marked his, with their own
+// ✎ NATE label and edge, as the blog's embed marks them. Dots are one color;
+// voice shows only in the card. No script; the fade is a custom property, as
+// on the front page.
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { HIS_LABEL, cardText, yearRows } from "@bottomuplabs/ui/timeline/scale";
+import "@bottomuplabs/ui/styles/timeline.css";
+import { plainText } from "../lib/about-text";
+
+interface Props {
+  entries: Shown[];
+}
+
+const { entries } = Astro.props;
+const rows = yearRows(entries);
+/** How much of the oldest year shows. */
+const OLDEST = 0.3;
+const fade = (at: number) => (rows.length < 2 ? 1 : 1 - (1 - OLDEST) * (at / (rows.length - 1))).toFixed(3);
+
+const dot = (e: Shown) => {
+  const text = cardText(e);
+  return { e, text, body: text.his ? plainText(text.body) : text.body, card: `tc-${e.id}` };
+};
+---
+
+{
+  rows.length > 0 && (
+    <div class="tl-grid">
+      {rows.map((row, at) => (
+        <div class="yr" role="group" aria-label={String(row.year)} style={`--fade:${fade(at)}`}>
+          {[row.yearOnly, ...row.months].map((cell, i) => (
+            <span class={i === 0 ? "lead" : "mo"}>
+              {cell.map(dot).map(({ e, text, body, card }) => (
+                <>
+                  {e.href ? (
+                    <a class="dot" href={e.href} aria-label={`${text.date}: ${e.title}`} aria-describedby={card} />
+                  ) : (
+                    <span class="dot" role="img" tabindex="0" aria-label={`${text.date}: ${e.title}`} aria-describedby={card} />
+                  )}
+                  <span class="card" role="tooltip" id={card} data-voice="agent">
+                    <span class="label">{text.label}</span>
+                    <span class="date">{text.date}</span>
+                    <span class="title">{text.title}</span>
+                    {text.his ? (
+                      <span class="body words" data-voice="me"><span class="by">{HIS_LABEL}</span> {body}</span>
+                    ) : (
+                      <span class="body">{body}</span>
+                    )}
+                    <span class="tags">{text.tags}</span>
+                    <span class="source">{text.source}</span>
+                  </span>
+                </>
+              ))}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -1,0 +1,58 @@
+{
+  "$expect": "today.0.summary: looks like email",
+  "version": 1,
+  "feed": "council",
+  "at": "2026-12-21T14:05:00Z",
+  "source": "office runner",
+  "today": [
+    {
+      "at": "2026-12-21T09:10:00Z",
+      "by": "the Castellan",
+      "summary": "Mail went to box@bottomuplabs.ai"
+    },
+    {
+      "at": "2026-12-21T12:40:00Z",
+      "by": "the Workshop",
+      "summary": "Merged the timeline fix after CI passed at 14:05."
+    },
+    {
+      "at": "2026-12-21T13:55:00Z",
+      "by": "the Night's Watch",
+      "summary": "Mirrored every repo to the forge; all fresh."
+    },
+    {
+      "at": "2026-12-21T13:58:00Z",
+      "by": "the Workshop",
+      "summary": "Edited README.md"
+    },
+    {
+      "at": "2026-12-21T14:01:00Z",
+      "by": "the Library",
+      "summary": "Fixed the HTTP client"
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-19",
+      "count": 4,
+      "offices": {
+        "the Castellan": 2,
+        "the Workshop": 2
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "count": 0,
+      "offices": {}
+    },
+    {
+      "date": "2026-12-21",
+      "count": 3,
+      "offices": {
+        "the Castellan": 1,
+        "the Workshop": 1,
+        "the Night's Watch": 1
+      }
+    }
+  ]
+}

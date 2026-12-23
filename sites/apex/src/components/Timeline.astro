@@ -1,36 +1,68 @@
 ---
-import type { TimelineEntry } from "../lib/schemas";
+// About's list: the timeline's ai-safety entries (aboutEntries), each in a
+// speaker turn. Every row is the compiling agent's (◆, the card naming the
+// agent and its sources): the date and title are always its words. An entry he
+// wrote words for (his ✎ file) shows them in place of the description, and
+// only that block is in his voice, with its own ✎ NATE label, as the blog's
+// embed marks them. Consecutive turns by the same agent continue.
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { isoDate } from "@bottomuplabs/ui/timeline/schema";
 import Text from "@bottomuplabs/ui/Text.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import { HIS_LABEL } from "@bottomuplabs/ui/timeline/scale";
 
 interface Props {
-  entries: TimelineEntry[];
+  entries: Shown[];
 }
 
 const { entries } = Astro.props;
+
+// His words, as HTML, by entry id. The Markdown processor is imported only
+// when there are words to render, as the blog's timeline does.
+const his = new Map<string, string>();
+if (entries.some((entry) => entry.words !== undefined)) {
+  const { createMarkdownProcessor } = await import("@astrojs/markdown-remark");
+  const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+  for (const entry of entries) if (entry.words !== undefined) his.set(entry.id, (await markdown.render(entry.words.markdown)).code);
+}
+
+const turns = entries.map((entry) => ({
+  entry,
+  by: entry.author,
+  card: [entry.author, ...entry.source.map((source) => source.name)].join(" · "),
+}));
+const continues = (i: number) => i > 0 && turns[i - 1]!.by.toLowerCase() === turns[i]!.by.toLowerCase();
 ---
 
 {
-  entries.length > 0 && (
+  turns.length > 0 && (
     <ol class="timeline">
-      {entries.map((entry) => (
+      {turns.map(({ entry, by, card }, i) => (
         <li>
-          <time datetime={entry.date}>{entry.date}</time>
-          <div>
-            <p class="title">
-              {entry.href ? (
-                <a href={entry.href}>
+          <Turn voice="agent" by={by} card={card} idPrefix={`tl-${entry.id}`} continues={continues(i)}>
+            <time datetime={isoDate(entry.date)}>{isoDate(entry.date)}</time>
+            <div>
+              <p class="title">
+                {entry.href ? (
+                  <a href={entry.href}>
+                    <Text value={entry.title} />
+                  </a>
+                ) : (
                   <Text value={entry.title} />
-                </a>
-              ) : (
-                <Text value={entry.title} />
-              )}
-            </p>
-            {entry.detail && (
-              <p class="detail">
-                <Text value={entry.detail} />
+                )}
               </p>
-            )}
-          </div>
+              {his.has(entry.id) ? (
+                <div class="detail words" data-voice="me">
+                  <span class="by">{HIS_LABEL}</span>
+                  <Fragment set:html={his.get(entry.id)} />
+                </div>
+              ) : (
+                <p class="detail">
+                  <Text value={entry.description} />
+                </p>
+              )}
+            </div>
+          </Turn>
         </li>
       ))}
     </ol>
@@ -46,21 +78,45 @@ const { entries } = Astro.props;
   }
 
   li {
-    display: grid;
-    grid-template-columns: 10.5ch 1fr;
-    gap: var(--space-3);
     padding: var(--space-3) 0;
     border-top: 1px solid var(--color-rule);
     font-size: var(--step--1);
   }
 
-  p {
+  /* The turn (packages/ui) holds the row: date, then title and description. */
+  li > :global(.turn) {
+    margin-bottom: 0;
+  }
+
+  li :global(.said) {
+    display: grid;
+    grid-template-columns: 10.5ch 1fr;
+    gap: var(--space-3);
+  }
+
+  p,
+  .detail :global(p) {
     margin: 0;
   }
 
   .detail {
     margin-top: var(--space-1);
     color: var(--color-muted);
+  }
+
+  /* His words inside the agent's row: only this block is his. */
+  .words {
+    padding-left: var(--space-2);
+    border-left: 2px solid var(--voice);
+  }
+
+  .words .by {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.05em;
+    color: var(--voice-text);
   }
 
   /* The body lets text break anywhere; a date never should. */

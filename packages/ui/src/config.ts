@@ -1,4 +1,6 @@
 import type { AstroUserConfig } from "astro";
+import remarkSmartypants from "remark-smartypants";
+import { type AuthorshipOptions, remarkAuthorship } from "./authorship/remark-authorship.ts";
 import { rehypeWriteMarkers } from "./rehype-write-markers.ts";
 import { SHIKI } from "./shiki.ts";
 
@@ -7,10 +9,34 @@ import { SHIKI } from "./shiki.ts";
  *  `markers: false` is for a site with no [[WRITE: …]] placeholders (the
  *  notebooks site, whose text isn't Nathan's alone to write). */
 type RemarkPlugins = NonNullable<NonNullable<AstroUserConfig["markdown"]>["remarkPlugins"]>;
+// The plugin Astro itself runs when `smartypants` is on, with the same (default)
+// options. Its types are written for any unist tree, not a Markdown root.
+const smartypants = remarkSmartypants as unknown as RemarkPlugins[number];
 
 /** `remarkPlugins` are a site's own additions to how its Markdown is read
- *  (the wiki's [[links]]). */
-export function siteConfig({ site, markers = true, remarkPlugins = [] }: { site: string; markers?: boolean; remarkPlugins?: RemarkPlugins }): AstroUserConfig {
+ *  (the wiki's [[links]]).
+ *
+ *  `authorship` marks who is talking (see authorship/remark-authorship.ts):
+ *  `storeDir` is the agent store, and `timelineNote` gives an embedded
+ *  timeline's note for its card. Its plugin runs first, so the text it brings
+ *  in from the store goes through the site's own plugins too; smart
+ *  punctuation, which Astro runs before any site plugin, then runs after it
+ *  instead. Only the dev server shows a broken tag in place rather than
+ *  failing. */
+export function siteConfig({
+  site,
+  markers = true,
+  remarkPlugins = [],
+  authorship,
+}: {
+  site: string;
+  markers?: boolean;
+  remarkPlugins?: RemarkPlugins;
+  authorship?: Pick<AuthorshipOptions, "storeDir" | "timelineNote">;
+}): AstroUserConfig {
+  const authored: RemarkPlugins = authorship
+    ? [[remarkAuthorship, { ...authorship, lenient: process.argv.includes("dev") }], smartypants, ...remarkPlugins]
+    : remarkPlugins;
   return {
     site,
     trailingSlash: "always",
@@ -20,7 +46,8 @@ export function siteConfig({ site, markers = true, remarkPlugins = [] }: { site:
     },
     compressHTML: true,
     markdown: {
-      remarkPlugins,
+      remarkPlugins: authored,
+      ...(authorship && { smartypants: false }),
       rehypePlugins: markers ? [rehypeWriteMarkers] : [],
       shikiConfig: SHIKI,
     },

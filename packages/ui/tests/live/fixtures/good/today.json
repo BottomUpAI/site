@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "feed": "today",
+  "at": "2026-12-21T14:05:00Z",
+  "date": "2026-12-21",
+  "source": "day file",
+  "items": [
+    {
+      "kind": "anki",
+      "title": "Anki: Code",
+      "done": true
+    },
+    {
+      "kind": "mathacademy",
+      "title": "Lesson: Integration by Parts",
+      "done": true
+    },
+    {
+      "kind": "dsa",
+      "title": "DSA",
+      "done": false
+    },
+    {
+      "kind": "system_design",
+      "title": "System design: Design Uber (Hello Interview)",
+      "done": false
+    },
+    {
+      "kind": "questions",
+      "title": "Questions",
+      "done": false
+    },
+    {
+      "kind": "reading",
+      "title": "Read: Toy Models of Superposition",
+      "done": false
+    },
+    {
+      "kind": "row",
+      "title": "Row: 2.5 km in 12 min",
+      "done": true
+    },
+    {
+      "kind": "notebook",
+      "title": "nn.Linear by hand",
+      "done": false
+    },
+    {
+      "kind": "reading",
+      "title": "Read: Node.js docs",
+      "done": false
+    }
+  ],
+  "cards": {
+    "due": {
+      "value": 42,
+      "at": "2026-12-21T11:30:00Z",
+      "source": "day file"
+    },
+    "new": {
+      "value": 10,
+      "at": "2026-12-21T11:30:00Z",
+      "source": "day file"
+    },
+    "settled": {
+      "value": 7,
+      "at": "2026-12-21T13:58:12.250Z",
+      "source": "drill log"
+    }
+  },
+  "notebook": {
+    "id": "arrays/08-running-values",
+    "title": "nn.Linear by hand",
+    "at": "2026-12-20T16:00:00Z",
+    "source": "notebooks index"
+  }
+}

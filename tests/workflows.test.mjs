@@ -47,10 +47,12 @@ for (const id of ["static", "browser", "lighthouse"]) {
   });
 }
 
-// The apex's front page shows the grid of days. Its browser tests and Lighthouse
-// build with the blog's fixture days, so they change only with the code; the
-// static job builds it as it is deployed, from the real days.
-test("the apex's browser tests and Lighthouse run on the fixture days", () => {
+// The apex's front page shows his line, the grid of days and the timeline's
+// rows, and About the timeline. Its browser tests and Lighthouse build with
+// the blog's fixture days, the apex's fixture timeline and lines and a fixed
+// month, so they change only with the code; the static job builds it as it is
+// deployed, from the real days, timeline and lines.
+test("the apex's browser tests and Lighthouse run on the fixture days, timeline and lines", () => {
   for (const id of ["browser", "lighthouse"]) {
     assert.match(job(id), /- run: npm ci\n(\s+#.*\n)*\s+- run: npm run build:fixtures\n/, `${id}: no fixture build of the apex`);
     assert.ok(!/- run: npm run build\n/.test(job(id)), `${id}: builds the apex from the real days`);
@@ -58,8 +60,10 @@ test("the apex's browser tests and Lighthouse run on the fixture days", () => {
   // The static job builds the apex as it is deployed, so a [[WRITE: …]] marker fails it.
   assert.match(job("static"), /- run: npm run build:production\n/);
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
-  // The fixtures: the blog's days in the grid, and the synthetic learning feed, never the real one.
-  assert.equal(scripts["build:fixtures"], "DAYS_DIR=../blog/tests/fixtures/days LEARNING_FEED=tests/fixtures/learning/feed.json astro build");
+  assert.equal(
+    scripts["build:fixtures"],
+    "LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
+  );
   // The production build reads only the published feed: a LEARNING_FEED left in the environment is cleared.
   assert.match(scripts["build:production"], /^LEARNING_FEED= astro build && /);
 });
@@ -427,6 +431,21 @@ test("the preview build has no credentials and builds from fixtures only", () =>
     assert.match(text, new RegExp(`run: npm run build:fixtures\\n\\s+working-directory: sites/${site}\\n`), site);
   }
   assert.ok(!text.includes("NOTEBOOKS_DIR"));
+});
+
+test("a preview's links between sites are moved before upload, and checked once served", () => {
+  const build = previewJob("build");
+  const rewrite = build.indexOf("run: |\n          node packages/site-tools/preview-origins.mjs preview");
+  assert.notEqual(rewrite, -1, "no rewrite step");
+  assert.ok(build.indexOf('cp -R "sites/$site/dist"') < rewrite && rewrite < build.indexOf("upload-artifact"));
+  for (const [host, label] of [["", ""], ["blog.", "-blog"], ["wiki.", "-wiki"], ["notebooks.", "-notebooks"]]) {
+    assert.ok(build.includes(`"${host}bottomuplabs.ai=https://pr-$PR${label}.preview.bottomuplabs.ai"`), `${host || "apex"} has no preview origin`);
+  }
+  assert.match(previewJob("deploy"), /name: Check the preview's links stay in the preview/);
+});
+
+test("the production deploy never rewrites links", () => {
+  assert.ok(!readFileSync(new URL("../.github/workflows/deploy.yaml", import.meta.url), "utf8").includes("preview-origins"));
 });
 
 test("the jobs that assume the preview role check out and install nothing", () => {

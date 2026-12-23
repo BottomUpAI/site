@@ -1,0 +1,321 @@
+/* Who is talking. The remark plugin (src/authorship/remark-authorship.ts)
+   renders each speaker turn as
+     .turn[data-voice] > .rail > .label,  .card,  .said
+   and an inline quote as q.said-inline followed by its .card.
+   On wide screens the rails sit in a gutter left of the text, which stays where
+   it was; on narrow ones each turn gets a thin left line with its label above.
+   Labels show where the speaker changes (a turn with data-continues hides its
+   label until hovered). The card, with the source, shows while the rail is
+   hovered or focused, so a tap shows it on a phone. CSS only: the CSP allows no
+   script and no style attributes. */
+
+[data-voice="me"] {
+  --voice: var(--color-voice-me);
+  --voice-text: var(--color-voice-me-text);
+}
+
+[data-voice="agent"] {
+  --voice: var(--color-voice-agent);
+  --voice-text: var(--color-voice-agent-text);
+}
+
+[data-voice="human"] {
+  --voice: var(--color-voice-human);
+  --voice-text: var(--color-voice-human-text);
+}
+
+.turn {
+  --gutter: 5.5rem;
+  position: relative;
+  margin-bottom: var(--space-3);
+}
+
+/* Positioned, so content that reaches into the gutter (the blog's wide
+   timeline) sits above the rail and takes the pointer there. */
+.turn > .said {
+  position: relative;
+  min-width: 0;
+}
+
+.said > :last-child {
+  margin-bottom: 0;
+}
+
+.turn > .rail {
+  display: block;
+  cursor: help;
+}
+
+/* Narrow screens: a thin line down the turn's left edge, and a strip along it
+   that a tap can reach even where no label shows. */
+.turn:has(> .rail) {
+  padding-left: var(--space-3);
+}
+
+.turn > .rail::before,
+.turn > .rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.turn > .rail::before {
+  border-left: 2px solid var(--voice);
+}
+
+.turn > .rail::after {
+  width: var(--space-3);
+}
+
+.turn > .rail:focus-visible {
+  outline-offset: 0;
+}
+
+/* Home's band words (home.css) take a label's type, in the muted color. */
+.turn > .rail .label,
+.band > .band-word {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  color: var(--voice-text);
+}
+
+/* The hover cue: a small open ring after the label. */
+.turn > .rail .label::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.turn[data-continues] > .rail .label {
+  display: none;
+}
+
+/* The card: who, and from what. */
+.turn > .card,
+.said-inline + .card {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  max-width: min(24rem, 100%);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-style: normal;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.turn > .card {
+  top: 1.25rem;
+  left: var(--space-3);
+  right: 0;
+}
+
+.turn[data-continues] > .card {
+  top: 0;
+}
+
+.turn > .rail:is(:hover, :focus) + .card,
+.said-inline:is(:hover, :focus) + .card,
+.card:hover {
+  display: block;
+}
+
+/* An inline quote: a dotted underline in its voice (its own quotation marks
+   stay), its card below its line. */
+.said-inline {
+  cursor: help;
+  text-decoration: underline dotted var(--voice-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Wide screens: the gutter. */
+@media (min-width: 56rem) {
+  .turn:has(> .rail) {
+    display: grid;
+    grid-template-columns: var(--gutter) minmax(0, 1fr);
+    margin-left: calc(-1 * var(--gutter));
+    padding-left: 0;
+  }
+
+  .turn > .rail {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    margin-right: var(--space-3);
+    border-right: 3px solid var(--voice);
+  }
+
+  .turn > .rail::before,
+  .turn > .rail::after {
+    content: none;
+  }
+
+  .turn > .said {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .turn > .rail .label {
+    position: absolute;
+    top: 0.3rem;
+    right: var(--space-2);
+    margin: 0;
+    /* A long name runs left, into the page's margin. */
+    white-space: nowrap;
+  }
+
+  .turn[data-continues] > .rail .label {
+    display: block;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .turn[data-continues]:hover > .rail .label,
+  .turn[data-continues] > .rail:focus .label {
+    opacity: 1;
+  }
+
+  /* Beside the rail, over the start of the text, touching the line so the
+     pointer can move onto it. */
+  .turn > .card,
+  .turn[data-continues] > .card {
+    top: -0.25rem;
+    left: calc(var(--gutter) - var(--space-3));
+    right: auto;
+    width: max-content;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn[data-continues] > .rail .label {
+    transition: none;
+  }
+}
+
+/* A council turn's check mark (the feed's `check`): a small shape after the
+   turn's text, in the turn's text color. The shape tells the three values
+   apart without color: a filled disc (passed), a half disc (sent back, then
+   passed) and two bars (held, a normal outcome, so no alarm color). The value
+   shows on hover or focus as the mark's whole wording, and the mark's
+   accessible name is that same value. The card hangs from the turn's text
+   (.said), as the turn's own card does, so it never leaves the column. */
+.said > p:has(+ .check-mark) {
+  display: inline;
+}
+
+.check-mark {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: var(--space-1);
+  vertical-align: middle;
+  color: var(--voice-text);
+  cursor: help;
+}
+
+.check-mark::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: 0.4375rem;
+}
+
+.check-mark[data-check="passed"]::before {
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.check-mark[data-check="sent back, then passed"]::before {
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentcolor 50%, transparent 50%);
+}
+
+.check-mark[data-check="held"]::before {
+  background: linear-gradient(90deg, currentcolor 0 30%, transparent 30% 70%, currentcolor 70% 100%);
+}
+
+.check-mark:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.check-mark::after {
+  content: attr(data-check);
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-style: normal;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.check-mark:is(:hover, :focus, :focus-visible)::after {
+  display: block;
+}
+
+/* Forced colors would drop a shape's background, which is all of passed and
+   held, so the mark keeps its own color. The card goes back to the system's. */
+@media (forced-colors: active) {
+  .check-mark {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  .check-mark::after {
+    forced-color-adjust: auto;
+  }
+}
+
+/* A broken tag, shown in place by the dev server (the build fails instead). */
+.turn[data-voice="error"],
+.authorship-error {
+  background: var(--color-marker-bg);
+  color: var(--color-marker-fg);
+  outline: 2px dashed var(--color-marker-fg);
+  outline-offset: -2px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.turn[data-voice="error"] {
+  padding: var(--space-2) var(--space-3);
+}
+
+.authorship-error {
+  padding: 0 0.2em;
+}

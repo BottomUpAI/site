@@ -20,7 +20,6 @@ const validHome = {
 const validAbout = {
   description: "[[WRITE: description]]",
   resume: "https://ndouglas.github.io/resume/resume.pdf",
-  timeline: [],
 };
 
 describe("seeded content", () => {
@@ -60,42 +59,11 @@ describe("links", () => {
   });
 });
 
-describe("timeline", () => {
-  const withDate = (date: string) => ({ ...validAbout, timeline: [{ date, title: "[[WRITE: entry]]" }] });
-
-  test("rejects month 13", () => {
-    expect(aboutSchema.safeParse(withDate("2026-13")).success).toBe(false);
-  });
-
-  test("accepts a year, a year-month or a full date", () => {
-    expect(aboutSchema.safeParse(withDate("2026")).success).toBe(true);
-    expect(aboutSchema.safeParse(withDate("2026-11")).success).toBe(true);
-    expect(aboutSchema.safeParse(withDate("2026-11-08")).success).toBe(true);
-  });
-
-  test("rejects day 32 and a one-digit day", () => {
-    expect(aboutSchema.safeParse(withDate("2026-11-32")).success).toBe(false);
-    expect(aboutSchema.safeParse(withDate("2026-11-8")).success).toBe(false);
-  });
-
-  test("an entry has a title and may add a detail", () => {
-    const entry = { date: "2026-10", title: "A title", href: "https://x.example", detail: "More about it." };
-    expect(aboutSchema.safeParse({ ...validAbout, timeline: [entry] }).success).toBe(true);
-    expect(aboutSchema.safeParse({ ...validAbout, timeline: [{ date: "2026-10", title: "A title" }] }).success).toBe(true);
-  });
-
-  test("an entry without a title is rejected", () => {
-    expect(aboutSchema.safeParse({ ...validAbout, timeline: [{ date: "2026-10", text: "old shape" }] }).success).toBe(false);
-  });
-
-  test("accepts an empty timeline", () => {
+describe("about.md's front matter", () => {
+  // The record is content/timeline/entries.json; a key About doesn't read,
+  // the old `timeline:` block included, is a mistake and fails the build.
+  test("aboutSchema refuses a key it doesn't read", () => {
     expect(aboutSchema.safeParse(validAbout).success).toBe(true);
-  });
-
-  test("rejects a non-https entry link", () => {
-    expect(
-      aboutSchema.safeParse({ ...validAbout, timeline: [{ date: "2026", title: "x", href: "http://x.example" }] })
-        .success,
-    ).toBe(false);
+    expect(aboutSchema.safeParse({ ...validAbout, timeline: [] }).success).toBe(false);
   });
 });

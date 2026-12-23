@@ -77,8 +77,9 @@ files lives in that folder, and no JSON lives beside a post.
   shows at the foot of the window under a pointer or the keyboard's focus, and
   the square then shows in full. There is no script. Squares are 24 pixels
   because the accessibility checks hold every link to that size. The apex's
-  browser tests and screenshots build with the blog's fixture days
-  (`npm run build:fixtures` in `sites/apex`).
+  browser tests and screenshots build with frozen copies of Home and About
+  (`sites/apex/tests/fixtures/pages`) and the blog's fixture days
+  (`npm run build:fixtures` in `sites/apex`), so his edits never fail a screenshot.
 - **`/days.json`** is every record in one file, oldest first.
 - With no records in the folder there is no grid, no day page and an empty
   `/days.json`.
@@ -152,6 +153,11 @@ npm run dev                      # write it; drafts and placeholders are visible
   and for blog posts: `[[Where I'm Going]]` links to that post from either
   site (by its title, or its file name with or without the date). When a page
   and a post share a title, a link means the one on its own site.
+  The apex's Home and About pages take these links too, out to the wiki
+  and the blog (a page before a post, when they share a title); in its
+  `/about.md` and `/about.txt` they become ordinary links. An apex page is
+  not autopublished, so renaming a wiki page or post it links to fails that
+  page's pull request until the apex link is changed with it.
   A link to something published is a link; a link to a draft is its words,
   unlinked, until the draft is published; a link to nothing fails the build.
   So a page or post must exist, at least as a draft, before another points at
@@ -179,7 +185,11 @@ Every pull request from a branch of this repo gets a public preview, built
 from fixtures only (`.github/workflows/preview.yaml`): the apex at
 `https://pr-<N>.preview.bottomuplabs.ai/`, and the blog, wiki and notebooks
 site at `pr-<N>-blog.`, `pr-<N>-wiki.` and `pr-<N>-notebooks.preview.bottomuplabs.ai`.
-A comment on the pull request carries the links. Previews answer noindex, are
+A comment on the pull request carries the links. The links between the sites
+(header, day grid, wikilinks) go to the same pull request's previews:
+`packages/site-tools/preview-origins.mjs` moves each `<a href>` after the build,
+from the map in `preview.yaml`, so production builds don't change. Canonical
+addresses and text still name production. Previews answer noindex, are
 deleted when the pull request closes and expire after 30 days. Fork and
 Dependabot pull requests get none. The bucket, distribution and role are in
 BottomUpAI/terraform (`preview.tf`).
@@ -188,9 +198,17 @@ BottomUpAI/terraform (`preview.tf`).
 
 Posts and pages publish themselves. A launchd agent on Nathan's Mac runs
 `tools/autopublish/autopublish.sh` in this checkout every five minutes. It
-commits changed `.md` and `.json` files in the three content folders (posts,
-wiki pages and the blog's day records) and the learning feed
-(`sites/apex/src/data/learning/feed.json`; nothing else in the tree) to `main` here, pushes them to the `autopublish`
+commits changed `.md` and `.json` files in the content folders, and the learning
+feed (nothing else in the tree) to `main` here:
+
+- `sites/blog/src/content/posts` (posts)
+- `sites/blog/src/content/days` (the blog's day records)
+- `sites/wiki/src/content/pages` (wiki pages)
+- `content/store` (the agent store: the text that authorship tags quote)
+- `sites/apex/src/content/pages` (the home and About pages)
+- `sites/apex/src/data/learning/feed.json` (the learning feed; nothing else in that folder)
+
+It pushes them to the `autopublish`
 branch, and opens a pull request set to merge itself, with a merge commit,
 once the three required checks pass. The merge deploys. A change that is only
 posts, pages, day records and the learning feed skips the browser tests and Lighthouse, which run
@@ -220,15 +238,15 @@ from saving a file to seeing it live is about ten minutes.
   committed together as `blog/days`.
 - **The learning feed goes out the same way.** The same boot-camp command copies
   `public/learning/feed.json` to `sites/apex/src/data/learning/feed.json`, once
-  that folder exists here, and it is committed as `apex/learning`. Nothing else
-  of the apex is ever committed by the agent: Nathan's words for the window
-  (`sites/apex/src/content/learning/`) go out by hand, like Home and About.
+  that folder exists here, and it is committed as `apex/learning`. Nathan's
+  words for the window (`sites/apex/src/content/learning/`) are never committed
+  by the agent; they go out by hand.
   Without a feed the apex has no learning window at all; with one, a
   `[[WRITE: …]]` hole left on its pages fails the static checks' production
   build, so the pull request never merges. Each words file has a `hide:` line:
   `hide: true` publishes that page without his words (no paragraph, a plain
   label for its description).
-- **It never sends anything but posts, pages, day records and the learning feed.** If `main` here holds any
+- **It never sends anything but what is in those folders, and the feed.** If `main` here holds any
   other commit, it stops and says so.
 
 ```sh

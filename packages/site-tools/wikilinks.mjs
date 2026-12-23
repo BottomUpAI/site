@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// [[Links]] between the wiki's pages and the blog's posts, from either site.
+// [[Links]] to the wiki's pages and the blog's posts, from either site or
+// from the apex (which has none of its own, so its links always go out).
 //
 //   [[Mathematics]]                  a page or post, by its title or file name
 //   [[Mathematics|a long history]]   the same, with other words shown
@@ -12,7 +13,8 @@
 //   nothing at all             an error: the build fails, and nothing is published
 //
 // So a page must exist, at least as a draft, before another can point at it.
-// When a page and a post share a title, a link means the one on its own site.
+// When a page and a post share a title, a link means the one on its own site
+// (from the apex, the wiki's page).
 // [[WRITE: …]] placeholders are not links and are left alone.
 //
 // As a command, checks files without building anything:
@@ -120,6 +122,36 @@ const prose = (source) =>
     .replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, "")
     .replace(/`[^`\n]*`/g, "");
 
+/** Where a link goes from `site`, or undefined to show its words alone: it
+ *  names nothing, or a draft (which only the dev server links, on its own site). */
+function hrefOf(part, page, site, lenient) {
+  if (page === undefined || (page.draft && !(lenient && page.site === site))) return undefined;
+  return `${page.site === site ? "" : ORIGIN[page.site]}${page.path}${part.heading === undefined ? "" : `#${headingId(part.heading)}`}`;
+}
+
+/**
+ * Markdown with its links made ordinary: `[words](address)`, or the words
+ * alone for a draft or for nothing. Code is left as it is. For copies of a
+ * page that are not built from its HTML (the apex's /about.md and /about.txt);
+ * the build has already failed on a link to nothing.
+ */
+export function plainLinks(markdown, pages, site) {
+  return markdown
+    .split(/(^(?:```|~~~)[\s\S]*?^(?:```|~~~)[^\n]*$|`[^`\n]*`)/m)
+    .map((piece, i) =>
+      i % 2 === 1
+        ? piece
+        : splitLinks(piece)
+            .map((part) => {
+              if ("text" in part) return part.text;
+              const href = hrefOf(part, findPage(part.target, pages, site), site, false);
+              return href === undefined ? part.shown : `[${part.shown}](${href})`;
+            })
+            .join(""),
+    )
+    .join("");
+}
+
 /** Every link in a Markdown file that names nothing, as lines to show. */
 export function problemsIn(file, source, pages, site) {
   const problems = [];
@@ -130,7 +162,7 @@ export function problemsIn(file, source, pages, site) {
 }
 
 /**
- * The remark plugin, for the site named (`wiki` or `blog`). `wiki` and `blog`
+ * The remark plugin, for the site named (`wiki`, `blog` or `apex`). `wiki` and `blog`
  * are the two content folders. With `lenient` (the dev server) a draft on
  * this site is linked like any page, and a link to nothing is left as its
  * words: writing is not interrupted, publishing is.
@@ -153,9 +185,8 @@ export function remarkWikiLinks({ site, wiki, blog, lenient = false }) {
           if ("text" in part) return { type: "text", value: part.text };
           const page = findPage(part.target, pages, site);
           if (page === undefined && !lenient && !draft) problems.push(missing(name, part.raw));
-          // Only the dev server shows drafts, and only this site's.
-          if (page === undefined || (page.draft && !(lenient && page.site === site))) return { type: "text", value: part.shown };
-          const url = `${page.site === site ? "" : ORIGIN[page.site]}${page.path}${part.heading === undefined ? "" : `#${headingId(part.heading)}`}`;
+          const url = hrefOf(part, page, site, lenient);
+          if (url === undefined) return { type: "text", value: part.shown };
           return { type: "link", url, children: [{ type: "text", value: part.shown }] };
         });
       });

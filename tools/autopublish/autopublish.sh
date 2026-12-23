@@ -7,9 +7,8 @@
 #   tools/autopublish/autopublish.sh [--dry-run]
 #
 # Run every few minutes by a launchd agent (see install.sh). It looks only at
-# .md and .json files in the three content folders below, and at one file of
-# the apex: the learning window's feed (sites/apex/src/data/learning/feed.json),
-# never anything else in that folder or anywhere else in the apex. It:
+# .md and .json files in the content folders below, and at the learning window's
+# feed (sites/apex/src/data/learning/feed.json), nothing else in its folder. It:
 #
 #   - commits a draft (front matter `draft: true`) like anything else, so
 #     that pages and posts can link to it. It is not built into the sites, but
@@ -61,7 +60,7 @@ PUSH_AFTER="${AUTOPUBLISH_PUSH_AFTER:-10800}"
 LOG="${AUTOPUBLISH_LOG:-$HOME/Library/Logs/site-autopublish.log}"
 BRANCH=autopublish
 LEARNING=sites/apex/src/data/learning/feed.json
-FOLDERS=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages)
+FOLDERS=(sites/blog/src/content/posts sites/blog/src/content/days sites/wiki/src/content/pages content/store sites/apex/src/content/pages)
 CONTENT=("${FOLDERS[@]}" "$LEARNING")
 # A [[WRITE: …]] marker as the production builds' checker finds one: any case, any spacing.
 MARKER='\[\[[[:space:]]*[Ww][Rr][Ii][Tt][Ee][[:space:]]*:'
@@ -189,7 +188,7 @@ if $online && [[ -s $STATE/pending ]] && git merge-base --is-ancestor "$(cat "$S
 fi
 
 # 3. What would be committed: changed, deleted and new posts, pages, day records and the
-#    learning feed. (The feed's path is one file, so git lists nothing else of the apex.)
+#    learning feed. (The feed's path is one file, so git lists nothing else in its folder.)
 ready=()
 held=()
 why=""

@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/tools/authorship/hook.mjs\"; [ -f \"$f\" ] || exit 0; command -v node >/dev/null 2>&1 || { echo 'Refused: node is not on PATH, so the authorship guard cannot run.' >&2; exit 2; }; exec node \"$f\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/tools/authorship/today-guard.mjs\"; [ -f \"$f\" ] || exit 0; command -v node >/dev/null 2>&1 || { echo 'Refused: node is not on PATH, so the today guard cannot run.' >&2; exit 2; }; exec node \"$f\""
+          }
+        ]
+      }
+    ]
+  }
+}

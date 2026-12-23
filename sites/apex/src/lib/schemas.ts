@@ -16,17 +16,6 @@ export const linkSchema = z.object({
   href,
 });
 
-export const timelineEntrySchema = z.object({
-  // A year, a year and month, or a full date.
-  date: z
-    .string()
-    .regex(/^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/, "must be YYYY, YYYY-MM or YYYY-MM-DD"),
-  // The title is the link (when there is one); the detail is plain text under it.
-  title: z.string().min(1),
-  href: httpsUrl.optional(),
-  detail: z.string().min(1).optional(),
-});
-
 export const homeSchema = z.object({
   name: z.string().min(1),
   focus: z.string().min(1),
@@ -34,14 +23,12 @@ export const homeSchema = z.object({
   links: z.array(linkSchema),
 });
 
-export const aboutSchema = z.object({
+export const aboutSchema = z.strictObject({
   description: z.string().min(1),
   resume: httpsUrl,
-  timeline: z.array(timelineEntrySchema),
 });
 
 export type Link = z.infer<typeof linkSchema>;
-export type TimelineEntry = z.infer<typeof timelineEntrySchema>;
 
 // Nathan's words for one page of the learning window. `hide: true` is the
 // switch that publishes the page without them: no paragraph, and the page's

@@ -10,11 +10,12 @@ const site = fileURLToPath(new URL("../..", import.meta.url));
 const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("../fixtures/posts", import.meta.url));
 const FIXTURE_DAYS = fileURLToPath(new URL("../fixtures/days", import.meta.url));
+const FIXTURE_STORE = fileURLToPath(new URL("../fixtures/store", import.meta.url));
 
 // Always from a named days folder, never the real one: an empty one unless a test brings its own.
-function build(posts: string, days: string = scratch({})) {
+function build(posts: string, days: string = scratch({}), env: Record<string, string> = {}) {
   const out = mkdtempSync(join(tmpdir(), "blog-site-"));
-  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: days } });
+  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: days, STORE_DIR: FIXTURE_STORE, ...env } });
   return { out, status: run.status, log: run.stdout + run.stderr };
 }
 
@@ -45,8 +46,10 @@ const links = (html: string) => [...html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"[^>
 const DAY = "2026/01/02/with-day-data/index.html";
 const PLAIN = "2026/01/03/plain/index.html";
 const LONG = "2026/01/01/long/index.html";
-// The oldest post, with the timeline embedded in its prose.
+// A post with the timeline embedded in its prose.
 const TIMELINE = "2025/12/31/timeline/index.html";
+// The oldest, quoting other voices with every authorship tag.
+const VOICES = "2025/12/30/voices/index.html";
 // Day pages: every facet and a post; MathAcademy only; two facets and no post.
 const FULL = "2026/01/02/index.html";
 const MATH = "2025/12/20/index.html";
@@ -61,7 +64,7 @@ beforeAll(() => {
 
 describe("the fixture site", () => {
   test("has exactly these files: no draft, no archive pages", () => {
-    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "favicon.svg", "index.html", "sitemap.xml"].sort());
+    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", VOICES, TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "favicon.svg", "index.html", "sitemap.xml"].sort());
   });
 
   test("the index lists the published posts newest first, each with its date", () => {
@@ -70,12 +73,14 @@ describe("the fixture site", () => {
       ["/2026/01/02/with-day-data/", "A fixture post with day data"],
       ["/2026/01/01/long/", "A long fixture post"],
       ["/2025/12/31/timeline/", "A fixture post with a timeline"],
+      ["/2025/12/30/voices/", "A fixture post with quoted voices"],
     ]);
     expect([...postList().matchAll(/<time datetime="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]])).toEqual([
       ["2026-01-03", "2026-01-03"],
       ["2026-01-02", "2026-01-02"],
       ["2026-01-01", "2026-01-01"],
       ["2025-12-31", "2025-12-31"],
+      ["2025-12-30", "2025-12-30"],
     ]);
     expect(text(main("index.html"))).toContain("Fixture description of the post with day data.");
   });
@@ -169,7 +174,7 @@ describe("the fixture site", () => {
     expect(text(nav(DAY))).toBe("Newer A plain fixture post Older A long fixture post");
     expect(text(nav(PLAIN))).toBe("Older A fixture post with day data");
     expect(text(nav(LONG))).toBe("Newer A fixture post with day data Older A fixture post with a timeline");
-    expect(text(nav(TIMELINE))).toBe("Newer A long fixture post");
+    expect(text(nav(TIMELINE))).toBe("Newer A long fixture post Older A fixture post with quoted voices");
   });
 
   test("a timeline marker puts the timeline in the prose, between the paragraphs around it", () => {
@@ -184,9 +189,9 @@ describe("the fixture site", () => {
     expect(after).toBeGreaterThan(timeline);
     expect(text(prose)).toContain("Compiled by an AI (Claude)");
     expect(html).not.toMatch(/<script/);
-    // Sources are text, never links.
+    // Sources are text, never links: the only links are titles with an href.
     const section = /<section class="tl"[\s\S]*$/.exec(prose)![0];
-    expect(links(section)).toEqual([]);
+    expect(links(section)).toEqual([["https://bluedot.org/courses/agi-strategy", "BlueDot Impact: AGI Strategy"]]);
   });
 
   test("days.json holds every published day, oldest first, with its day page's address", () => {
@@ -207,6 +212,7 @@ describe("the fixture site", () => {
       "https://blog.bottomuplabs.ai/2026/01/02/with-day-data/",
       "https://blog.bottomuplabs.ai/2026/01/01/long/",
       "https://blog.bottomuplabs.ai/2025/12/31/timeline/",
+      "https://blog.bottomuplabs.ai/2025/12/30/voices/",
       "https://blog.bottomuplabs.ai/2026/01/05/",
       "https://blog.bottomuplabs.ai/2026/01/02/",
       "https://blog.bottomuplabs.ai/2025/12/20/",
@@ -265,6 +271,23 @@ describe("builds that must fail, or must not", () => {
     expect(built.status, built.log).toBe(0);
     expect(readFileSync(join(built.out, "2026/01/06/index.html"), "utf8")).toContain("Day record");
     expect(readFileSync(join(built.out, "index.html"), "utf8")).not.toContain("day-grid");
+  }, 180_000);
+
+  test("his ✎ file for an entry shows his words in the embed, marked as his (Ruling 10)", () => {
+    const timelinePost = readFileSync(join(FIXTURES, "2025-12-31-timeline.md"), "utf8");
+    const his = scratch({ "hork.md": "His *own* words about Hork.\n" });
+    const built = build(scratch({ "2025-12-31-timeline.md": timelinePost }), scratch({}), { HIS_TIMELINE_DIR: his });
+    expect(built.status, built.log).toBe(0);
+    const html = readFileSync(join(built.out, "2025/12/31/timeline/index.html"), "utf8");
+    const words = /<div class="words" data-voice="me">([\s\S]*?)<\/div>/.exec(html);
+    expect(words?.[1]).toBe("<p>His <em>own</em> words about Hork.</p>");
+    // His words replace the agent's description for that entry, and only there.
+    // The embed runs from its section to the next authorship turn (his paragraph after it).
+    const start = html.indexOf('<section class="tl"');
+    const embed = html.slice(start, html.indexOf('<div class="turn"', start));
+    expect(embed.match(/data-voice="me"/g)).toHaveLength(1);
+    expect(/<li\b[^>]*>(?:(?!<\/li>)[\s\S])*data-voice="me"/.exec(embed)?.[0]).toContain("<strong>Hork</strong>");
+    expect(html).not.toContain("A reimplementation of Zork in Haskell.");
   }, 180_000);
 
   test("no posts at all still builds, with an index that lists nothing", () => {

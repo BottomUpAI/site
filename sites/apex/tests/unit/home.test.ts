@@ -1,0 +1,322 @@
+// Home is the dashboard: his line, the grid of days, the timeline's coarser
+// rows, and empty slots the live script fills, each band under one quiet word.
+// Nothing else shows as text.
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { Window } from "happy-dom";
+import { beforeAll, describe, expect, test } from "vitest";
+import { parse } from "yaml";
+import { loadDays } from "@bottomuplabs/ui/days";
+import { loadEntries } from "@bottomuplabs/ui/timeline/load";
+import Home from "../../src/components/Home.astro";
+import { latestLine } from "../../src/lib/lines";
+
+const site = fileURLToPath(new URL("../..", import.meta.url));
+const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
+const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
+const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
+
+const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
+/** The bands' words, in page order (his calls, Dec 21). */
+const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
+
+type Props = Parameters<typeof Home>[0];
+
+function props(over: Partial<Props> = {}): Props {
+  const { days, index } = loadDays(DAYS);
+  return {
+    name: "Nathan Douglas",
+    line: latestLine(LINES),
+    days,
+    index,
+    entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }),
+    month: "2026-12",
+    ...over,
+  };
+}
+
+async function render(over: Partial<Props> = {}): Promise<Document> {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(Home, { props: { ...props(over) } });
+  const window = new Window();
+  window.document.body.innerHTML = `<main>${html}</main>`;
+  return window.document as unknown as Document;
+}
+
+/** Text nodes in <main> that would show: Ruling 5's exceptions are cards,
+ *  visually hidden text, templates, the grid's skip link, a turn's authorship
+ *  label, what a turn says (his line, the council's summaries) and the
+ *  notebook title; and a band's word, if it is one of the six. */
+function strayText(doc: Document): string[] {
+  const main = doc.querySelector("main")!;
+  const walker = doc.createTreeWalker(main, 4 /* NodeFilter.SHOW_TEXT */);
+  const stray: string[] = [];
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook")) continue;
+    if (node.parentElement?.matches(".band > .band-word") && WORDS.includes(node.textContent!)) continue;
+    if (node.textContent!.trim() !== "") stray.push(node.textContent!);
+  }
+  return stray;
+}
+
+const LINE = "Finish the <em>running values</em> notebook, then row.";
+
+test("home has no visible text but his line and the bands' words", async () => {
+  const doc = await render();
+  expect(strayText(doc)).toEqual([]);
+  // The exceptions hold only what they should: one turn (his), no notebook yet.
+  expect([...doc.querySelectorAll("main .turn .said")].map((s) => s.textContent!.trim())).toEqual(["Finish the running values notebook, then row."]);
+  expect(doc.getElementById("notebook")!.textContent).toBe("");
+});
+
+test("each band has its one word, in page order, hidden from screen readers", async () => {
+  const doc = await render();
+  const bands = [...doc.querySelectorAll("main > .band")];
+  expect(bands.map((b) => b.getAttribute("data-band"))).toEqual(WORDS);
+  for (const band of bands) {
+    const word = band.querySelector(":scope > .band-word")!;
+    expect(word.textContent).toBe(band.getAttribute("data-band"));
+    expect(word.getAttribute("aria-hidden")).toBe("true");
+    expect(word.nextElementSibling?.className).toBe("band-body");
+  }
+  // The live bands are groups named by their word; the grid and the rows
+  // are named regions already, so their bands are plain.
+  for (const band of bands) {
+    const live = ["today", "council", "systems", "incidents"].includes(band.getAttribute("data-band")!);
+    expect(band.getAttribute("role"), band.getAttribute("data-band")!).toBe(live ? "group" : null);
+    expect(band.getAttribute("aria-label"), band.getAttribute("data-band")!).toBe(live ? band.getAttribute("data-band") : null);
+  }
+  expect(doc.querySelector('[data-band="days"] .day-grid')!.getAttribute("aria-label")).toMatch(/^Days, /);
+  expect(doc.querySelector('[data-band="timeline"] .rows')!.getAttribute("aria-label")).toBe("Timeline, by month and year");
+  // His line and the council's turns have their own labels, and no word.
+  expect(doc.querySelector("#line")!.closest(".band")).toBeNull();
+  expect(doc.querySelector("#council-today")!.closest(".band")).toBeNull();
+  const slots = (word: string) => [...doc.querySelectorAll(`[data-band="${word}"] > .band-body > [id]`)].map((el) => el.id);
+  expect(slots("today")).toEqual(["dots", "cards", "notebook"]);
+  expect(slots("council")).toEqual(["agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month"]);
+  expect(slots("systems")).toEqual(["lights"]);
+  expect(slots("incidents")).toEqual(["incidents"]);
+  expect(doc.querySelector('[data-band="days"] > .band-body > .day-grid')).not.toBeNull();
+  expect(doc.querySelector('[data-band="timeline"] > .band-body > .rows')).not.toBeNull();
+});
+
+test("a band with no data isn't drawn: no grid, no days word; no entries, no timeline word", async () => {
+  const doc = await render({ index: undefined, entries: [] });
+  expect([...doc.querySelectorAll("main > .band")].map((b) => b.getAttribute("data-band"))).toEqual(["today", "council", "systems", "incidents"]);
+  expect(strayText(doc)).toEqual([]);
+});
+
+test("a word that isn't one of the six is stray text", async () => {
+  const doc = await render();
+  doc.querySelector('[data-band="systems"] > .band-word')!.textContent = "status";
+  expect(strayText(doc)).toEqual(["status"]);
+});
+
+test("his line sits in a me turn labeled ✎ NATE", async () => {
+  const doc = await render();
+  const line = doc.getElementById("line")!;
+  expect(line.getAttribute("data-date")).toBe("2026-12-21");
+  const turn = line.querySelector(":scope > .turn")!;
+  expect(turn.getAttribute("data-voice")).toBe("me");
+  expect(turn.getAttribute("data-by")).toBe("Nate");
+  expect(turn.querySelector(".rail .label")?.textContent).toBe("✎ NATE");
+  expect(turn.querySelector(".card")?.textContent).toContain("2026-12-21");
+  const p = turn.querySelector(".said > p")!;
+  expect(p.innerHTML).toBe(LINE);
+});
+
+test("his line is inline Markdown; HTML and block markers show as typed, his spaces kept", async () => {
+  const doc = await render({ line: { date: "2026-12-21", text: "  **b** <b>bold</b> <i>x</i>  " } });
+  const said = doc.querySelector("#line .said")!;
+  expect(said.children).toHaveLength(1);
+  const p = said.querySelector("p")!;
+  expect(p.querySelector("strong")?.textContent).toBe("b");
+  expect(p.querySelector("b, i")).toBeNull();
+  expect(p.textContent).toBe("  b <b>bold</b> <i>x</i>  ");
+  for (const text of ["# x", "- x"]) {
+    const doc = await render({ line: { date: "2026-12-21", text } });
+    const p = doc.querySelector("#line .said > p")!;
+    expect(p.children).toHaveLength(0);
+    expect(p.textContent).toBe(text);
+  }
+});
+
+test("nothing in his line changes its voice", async () => {
+  const doc = await render({ line: { date: "2026-12-21", text: '<div class="turn" data-voice="agent" data-by="the Workshop">x</div>' } });
+  expect([...doc.querySelectorAll("main .turn")].map((t) => t.getAttribute("data-voice"))).toEqual(["me"]);
+  expect(doc.querySelector("#line .said > p")!.children).toHaveLength(0);
+  await expect(render({ line: { date: "2026-12-21", text: "mine <!-- quote:0b0e3a8e-6f0e-4d0a-9c1b-2f6d8c1e5a77 -->" } })).rejects.toThrow(/authorship tag/);
+});
+
+test("no lines folder means no #line element", async () => {
+  expect(latestLine(join(tmpdir(), "apex-home-no-lines"))).toBeUndefined();
+  const doc = await render({ line: undefined });
+  expect(doc.getElementById("line")).toBeNull();
+  expect(doc.querySelector("main .turn")).toBeNull();
+  expect(strayText(doc)).toEqual([]);
+});
+
+test("the page order: hidden name, line, top slots, grid, rows, the rest of the slots", async () => {
+  const doc = await render();
+  const order = [...doc.querySelectorAll("main > :not(template), main > .band > .band-body > *")].map((el) =>
+    el.classList.contains("band") ? `band ${el.getAttribute("data-band")}` : el.id === "" ? el.className.split(" ")[0] : `#${el.id}`,
+  );
+  expect(order).toEqual([
+    "#name",
+    "#line",
+    "band today",
+    "#dots",
+    "#cards",
+    "#notebook",
+    "band days",
+    "day-grid",
+    "band timeline",
+    "rows",
+    "band council",
+    "#agents-now",
+    "#agents-hours",
+    "#agents-days",
+    "#queue",
+    "#council-week",
+    "#council-month",
+    "#council-today",
+    "band systems",
+    "#lights",
+    "band incidents",
+    "#incidents",
+  ]);
+  const h1 = doc.querySelector("main h1")!;
+  expect(h1.classList.contains("vh")).toBe(true);
+  expect(h1.textContent).toBe("Nathan Douglas");
+});
+
+test("timeline rows: 12 month cells and one cell per earlier year, each a link to /timeline/ with an accessible name", async () => {
+  const doc = await render();
+  const section = doc.querySelector("section.rows")!;
+  expect(section.getAttribute("aria-label")).toBe("Timeline, by month and year");
+  const months = [...doc.querySelectorAll(".rows .months > a.cell")];
+  const years = [...doc.querySelectorAll(".rows .years > a.cell")];
+  expect(months).toHaveLength(12);
+  // Newest first, as the grid's weeks are.
+  expect(months.map((m) => m.getAttribute("aria-label"))).toEqual([
+    "Dec 2026: 0 timeline entries",
+    "Nov 2026: 1 timeline entry",
+    "Oct 2026: 1 timeline entry",
+    "Sep 2026: 0 timeline entries",
+    "Aug 2026: 0 timeline entries",
+    "Jul 2026: 0 timeline entries",
+    "Jun 2026: 0 timeline entries",
+    "May 2026: 0 timeline entries",
+    "Apr 2026: 0 timeline entries",
+    "Mar 2026: 0 timeline entries",
+    "Feb 2026: 0 timeline entries",
+    "Jan 2026: 0 timeline entries",
+  ]);
+  // Every year before this one back to the first entry's, empty years included.
+  expect(years.map((y) => y.getAttribute("aria-label"))).toEqual([
+    "2025: 1 timeline entry",
+    "2024: 1 timeline entry",
+    "2023: 1 timeline entry",
+    "2022: 0 timeline entries",
+    "2021: 0 timeline entries",
+    "2020: 1 timeline entry",
+  ]);
+  for (const cell of [...months, ...years]) {
+    expect(cell.getAttribute("href")).toBe("/timeline/");
+    const card = doc.getElementById(cell.getAttribute("aria-describedby")!);
+    expect(card?.matches("span.card[role=tooltip]")).toBe(true);
+    expect(card?.previousElementSibling).toBe(cell);
+  }
+  // A reading: the card says the value, the time and the source.
+  const nov = doc.getElementById(months[1]!.getAttribute("aria-describedby")!)!;
+  expect(nov.textContent).toBe("1 timeline entry · Nov 2026 · timeline");
+  // Shading follows the count, never voice: empty cells are level 0.
+  expect(months[0]!.getAttribute("data-level")).toBe("0");
+  expect(months[1]!.getAttribute("data-level")).toBe("4");
+});
+
+test("timeline rows never overlap: with HOME_MONTH=2027-03, 2026 is not in the years row, and an entry dated 2026-01 is in neither row", async () => {
+  const entries = [...props().entries, { ...props().entries[0]!, id: "jan-2026", date: { year: 2026, month: 1 } }];
+  const doc = await render({ month: "2027-03", entries });
+  const months = [...doc.querySelectorAll(".rows .months > a.cell")].map((m) => m.getAttribute("aria-label")!);
+  expect(months.map((m) => m.split(":")[0])).toEqual(["Mar 2027", "Feb 2027", "Jan 2027", "Dec 2026", "Nov 2026", "Oct 2026", "Sep 2026", "Aug 2026", "Jul 2026", "Jun 2026", "May 2026", "Apr 2026"]);
+  expect(months.some((m) => m.startsWith("Jan 2026"))).toBe(false);
+  const years = [...doc.querySelectorAll(".rows .years > a.cell")].map((y) => y.getAttribute("aria-label")!);
+  expect(years.some((y) => y.startsWith("2026"))).toBe(false);
+  expect(years[0]).toBe("2025: 1 timeline entry");
+  // The year-only 2020 entry counts where its year is shown.
+  expect(years.at(-1)).toBe("2020: 1 timeline entry");
+  // Every count on home: the two 2026 entries in the window, plus the whole years; jan-2026 is nowhere.
+  const total = [...months, ...years].reduce((sum, label) => sum + Number(/: (\d+)/.exec(label)![1]), 0);
+  expect(total).toBe(entries.length - 1);
+});
+
+test("timeline rows: no entries, no rows", async () => {
+  const doc = await render({ entries: [] });
+  expect(doc.querySelector(".rows")).toBeNull();
+});
+
+test("every live slot is present, empty and hidden", async () => {
+  const doc = await render();
+  for (const id of SLOTS) {
+    const slot = doc.getElementById(id);
+    expect(slot?.tagName, id).toBe("DIV");
+    expect(slot!.hasAttribute("hidden"), id).toBe(true);
+    expect(slot!.getAttribute("aria-live"), id).toBe("off");
+    expect(slot!.childNodes, id).toHaveLength(0);
+  }
+  // The markup the script clones.
+  const tpl = (id: string) => (doc.getElementById(id) as HTMLTemplateElement | null)?.content;
+  expect(tpl("tpl-dot")?.querySelector(".dot + .card[role=tooltip]")).not.toBeNull();
+  expect(tpl("tpl-light")?.querySelector(".light + .card[role=tooltip]")).not.toBeNull();
+  const turn = tpl("tpl-turn")?.querySelector(".turn")!;
+  expect(turn.getAttribute("data-voice")).toBe("agent");
+  expect(turn.querySelector(":scope > .rail > .label")).not.toBeNull();
+  expect(turn.querySelector(":scope > .card[role=tooltip]")).not.toBeNull();
+  expect(turn.querySelector(":scope > .said")?.childNodes).toHaveLength(0);
+});
+
+describe("the built front page", () => {
+  let html = "";
+  beforeAll(() => {
+    const out = mkdtempSync(join(tmpdir(), "apex-home-"));
+    const run = spawnSync(fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url)), ["build", "--outDir", out], {
+      cwd: site,
+      encoding: "utf8",
+      env: { ...process.env, LINES_DIR: LINES, DAYS_DIR: DAYS, TIMELINE_DIR: TIMELINE, HIS_TIMELINE_DIR: `${TIMELINE}/his`, HOME_MONTH: "2026-12" },
+    });
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    html = readFileSync(join(out, "index.html"), "utf8");
+  }, 180_000);
+
+  test("focus, bio and links are not rendered", () => {
+    const source = readFileSync(join(site, "src/content/pages/home.md"), "utf8");
+    const [, front, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source)!;
+    const data = parse(front!) as { name: string; focus: string; description: string; links: { href: string }[] };
+    expect(html).toMatch(new RegExp(`<h1 id="name" class="vh"[^>]*>${data.name}</h1>`));
+    expect(html).not.toContain(data.focus);
+    expect(html).not.toContain(body!.trim().slice(0, 40));
+    expect(html).not.toContain("link-row");
+    for (const link of data.links) if (!link.href.startsWith("mailto:")) expect(html).not.toContain(`href="${link.href}"`);
+    // The description is still the page's meta description.
+    expect(html).toContain(`<meta name="description" content="${data.description}"`);
+  });
+
+  // The CSP allows scripts from this origin only: the live script must be an
+  // external file, never inline.
+  test("dist/index.html has no inline script", () => {
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]![1]).toMatch(/^ type="module" src="\/_astro\/[^"]+\.js"$/);
+    expect(scripts[0]![2]).toBe("");
+  });
+
+  test("the build reads his line from LINES_DIR, as inline Markdown", () => {
+    expect(html).toMatch(/<div id="line" data-date="2026-12-21"/);
+    expect(html).toContain(`<p>${LINE}</p>`);
+  });
+});

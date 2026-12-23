@@ -8,7 +8,7 @@
     "check": "astro check && tsc --noEmit",
     "test:unit": "vitest run",
     "build": "astro build",
-    "build:fixtures": "DAYS_DIR=../blog/tests/fixtures/days LEARNING_FEED=tests/fixtures/learning/feed.json astro build",
+    "build:fixtures": "LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
     "build:production": "LEARNING_FEED= astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
     "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist",
     "test:e2e": "playwright test",
@@ -16,6 +16,7 @@
     "baselines": "../../packages/site-tools/update-baselines.sh"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "7.3.5",
     "@bottomuplabs/ui": "*",
     "astro": "7.4.5"
   },
