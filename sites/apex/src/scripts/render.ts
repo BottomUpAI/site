@@ -48,13 +48,13 @@ export function shaped(feed: Feed, value: unknown): Loose | undefined {
 /** Fetches /live/v1/<feed>.json. Anything wrong (a failed or slow fetch, a
  *  status other than 200, a body that isn't JSON, a file without the shape
  *  above) gives undefined, and nothing is logged. */
-export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000): Promise<unknown | undefined> {
+export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000, shape: (feed: Feed, value: unknown) => unknown = shaped): Promise<unknown | undefined> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const res = await fetcher(`/live/v1/${feed}.json`, { cache: "no-cache", signal: ctl.signal });
     if (res.status !== 200) return undefined;
-    return shaped(feed, JSON.parse(await res.text()));
+    return shape(feed, JSON.parse(await res.text()));
   } catch {
     return undefined;
   } finally {
@@ -133,7 +133,7 @@ export const stale = (els: Element[], yes: boolean) => yes && els.forEach((el) =
  *  The slot is one row of marks (data-row, in LiveSlots.astro): once it shows,
  *  it is settled, so it has exactly one Tab stop however often it is redrawn,
  *  and the stop (and focus) stays at the same position in the row. */
-function fill(doc: Document, id: string, nodes: Node[]): void {
+export function fill(doc: Document, id: string, nodes: Node[]): void {
   const slot = doc.getElementById(id);
   if (!slot) return;
   // A redraw keeps the reader's place in the row (roving.ts).
