@@ -119,7 +119,7 @@ text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`
 
 ## The council page and `queue.days`
 
-`/council/` (`sites/apex/src/pages/council/index.astro`) is an agent page, ◆
+`/council/` (`sites/apex/src/council/pages/index.astro`, built only when `COUNCIL_PAGE=1`: see live-insight/council-page.md) is an agent page, ◆
 throughout, drawn from the same five snapshots after load; its panels are in
 [live-insight/council-page.md](live-insight/council-page.md). It has no prose,
 only labels.

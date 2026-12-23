@@ -546,7 +546,7 @@ test("the header's brand and the page's content share a left edge, at 1280 and 1
     await page.setViewportSize({ width, height: 900 });
     await open(page);
     const [brand, panel] = await Promise.all([page.locator(".site-nav a.home").boundingBox(), page.locator(".council .panel:visible").first().boundingBox()]);
-    expect(Math.abs(brand!.x - panel!.x), `${width}: brand ${brand!.x}, content ${panel!.x}`).toBeLessThanOrEqual(2 + 16);
+    expect(Math.abs(brand!.x - panel!.x), `${width}: brand ${brand!.x}, content ${panel!.x}`).toBeLessThanOrEqual(2);
     // The main column and the header's container themselves line up exactly.
     const [nav, main] = await Promise.all([page.locator(".site-nav > nav").boundingBox(), page.locator("main.page").boundingBox()]);
     expect(Math.abs(nav!.x - main!.x)).toBeLessThanOrEqual(2);
@@ -579,5 +579,34 @@ test("tab stops: no more focusable elements in the panels than rows, one stop pe
     });
     expect(rows, `${width}: rows`).toBeGreaterThan(5);
     expect(stops, `${width}: stops ${stops}, rows ${rows}`).toBeLessThanOrEqual(rows);
+  }
+});
+
+test("the page's rail label stays inside the window at every width from 900 to 1300", async ({ page }) => {
+  for (const width of [900, 1000, 1100, 1200, 1280, 1300]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page);
+    const box = (await page.locator(".council .turn > .rail .label").first().boundingBox())!;
+    expect(box.x, `${width}px: label at ${box.x}`).toBeGreaterThanOrEqual(0);
+    const [nav, main] = await Promise.all([page.locator(".site-nav > nav").boundingBox(), page.locator("main.page").boundingBox()]);
+    expect(Math.abs(nav!.x - main!.x), `${width}px: nav ${nav!.x}, main ${main!.x}`).toBeLessThanOrEqual(2);
+  }
+});
+
+test("every row has exactly one tab stop among its shown marks, and no mark outside a row is focusable", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, councilSnapshots(NOW, "checks"));
+    const bad = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const row of document.querySelectorAll<HTMLElement>(".council .panel [data-row]")) {
+        const stops = [...row.querySelectorAll<HTMLElement>(".m, .check-mark, .rail")].filter((m) => m.tabIndex === 0 && m.checkVisibility());
+        if (row.getBoundingClientRect().width > 0 && stops.length > 1) out.push(`${row.className}: ${stops.length} stops`);
+        const shown = [...row.querySelectorAll<HTMLElement>(".m, .check-mark")].filter((m) => m.checkVisibility());
+        if (shown.length > 0 && stops.length === 0) out.push(`${row.className}: no stop`);
+      }
+      return out;
+    });
+    expect(bad, `${width}px`).toEqual([]);
   }
 });

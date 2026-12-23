@@ -222,9 +222,8 @@ function drawNow(doc: Document, s: Loose | undefined, now: Date): string | undef
 type Turn = { at: string; shown: string; by: string; summary: string; check: Check | undefined; x: number };
 
 /** A turn's time as the page draws it: floored to five minutes, as the
- *  council-thread spec rounds its starts (rulings R-10, review item 6). The
- *  feed carries seconds, and a list of minute-exact times would also show,
- *  indirectly, when his own sessions ran. Floored, never nearest: a turn is
+ *  council-thread spec rounds its starts: five-minute marks are all the page
+ *  says about when. Floored, never nearest: a turn is
  *  never drawn in the future or past midnight, and every New York offset is a
  *  whole number of half hours, so five-minute steps of the instant are
  *  five-minute steps of the wall clock. */

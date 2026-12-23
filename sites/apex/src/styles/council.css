@@ -20,6 +20,16 @@ body:has(main.page > .council) .site-nav > nav {
   max-width: 64rem;
 }
 
+/* On wide screens the turn's rail hangs in a gutter left of the page
+   (authorship.css), so the page keeps 8rem each side or its label would be
+   cut off the window's left edge between 56rem and 80rem. */
+@media (min-width: 56rem) {
+  main.page:has(> .council),
+  body:has(main.page > .council) .site-nav > nav {
+    max-width: min(64rem, calc(100vw - 16rem));
+  }
+}
+
 .council {
   --ink: var(--color-voice-agent-text);
   --empty: color-mix(in srgb, var(--color-rule) 70%, var(--color-bg));
