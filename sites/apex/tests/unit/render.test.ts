@@ -442,15 +442,41 @@ describe("activity", () => {
     expect(cardOf(doc, cells[0]!)).toBe("none reported working · laptop not reporting · server not reporting · agent counter · 09:04");
   });
 
-  test("a hostile or misshapen missing draws no note, and no word of it", async () => {
+  test("a missing that is not understood is not a whole count: not all reporting; none counted never reads no agents working", async () => {
     const doc = await home();
-    for (const missing of [[], null, "the laptop", [7], ["<b>x</b>"], { 0: "the laptop" }]) {
+    for (const missing of [[], null, "the laptop", [7], ["<b>x</b>"], ["The Laptop"], { 0: "the laptop" }]) {
       const snap = fixture("activity");
       snap.now.missing = missing;
       renderActivity(doc, snap, NOW);
-      expect(names($(doc, "#agents-now > .light"))[0], JSON.stringify(missing)).toBe("the Castellan: 1 working");
+      const lights = $(doc, "#agents-now > .light");
+      expect(names(lights)[0], JSON.stringify(missing)).toBe("the Castellan: 1 working, not all reporting");
+      expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · not all reporting · agent counter · 09:04");
       expect(doc.getElementById("agents-now")!.innerHTML).not.toContain("<b>");
+      snap.now.total = 0;
+      snap.now.roles = {};
+      renderActivity(doc, snap, NOW);
+      const cells = $(doc, "#agents-now > .cell");
+      expect(names(cells), JSON.stringify(missing)).toEqual(["none reported working"]);
+      expect(cells[0]!.hasAttribute("data-unreported")).toBe(true);
     }
+  });
+
+  test("missing is visible without hover: the cell and the lights carry data-unreported, a whole count does not", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    renderActivity(doc, snap, NOW);
+    expect($(doc, "#agents-now > .light").some((l) => l.hasAttribute("data-unreported"))).toBe(false);
+    snap.now.missing = ["the laptop"];
+    renderActivity(doc, snap, NOW);
+    expect($(doc, "#agents-now > .light").every((l) => l.hasAttribute("data-unreported"))).toBe(true);
+    snap.now.total = 0;
+    snap.now.roles = {};
+    renderActivity(doc, snap, NOW);
+    expect($(doc, "#agents-now > .cell")[0]!.hasAttribute("data-unreported")).toBe(true);
+    delete snap.now.missing;
+    renderActivity(doc, snap, NOW);
+    expect(names($(doc, "#agents-now > .cell"))).toEqual(["no agents working"]);
+    expect($(doc, "#agents-now > .cell")[0]!.hasAttribute("data-unreported")).toBe(false);
   });
 
   test("no now: no lights and no cell, hidden, never a zero (even with a stray missing)", async () => {

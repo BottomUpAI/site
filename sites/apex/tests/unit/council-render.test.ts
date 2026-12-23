@@ -264,14 +264,34 @@ describe("missing", () => {
       const { doc, chips: c } = await chips((n) => (n.missing = ["the laptop"]));
       expect(c.map((x) => x.getAttribute("aria-label"))).toEqual([
         "6 agents working, laptop not reporting",
-        "the Castellan: 1 working",
-        "the Workshop: 1 working",
-        "session: 1 working",
-        "building: 2 working",
-        "reading: 1 working",
+        "the Castellan: 1 working, laptop not reporting",
+        "the Workshop: 1 working, laptop not reporting",
+        "session: 1 working, laptop not reporting",
+        "building: 2 working, laptop not reporting",
+        "reading: 1 working, laptop not reporting",
       ]);
       expect(cardOf(doc, c[0]!)).toBe("6 agents working · laptop not reporting · agent counter · 09:04");
-      expect(c[0]!.textContent).toContain("6");
+      // Visible without hover: the total's own body says it; the role chips say it in their name.
+      expect(c[0]!.textContent).toBe("6agentslaptop not reporting");
+      expect(c[1]!.textContent).toBe("the Castellan1");
+    });
+
+    test.each([[[]], [null], ["the laptop"], [["the cloud"]], [["The Laptop"]], [[7]], [{ 0: "the laptop" }]])("a missing that is not understood (%j) counts as not all reporting", async (missing) => {
+      const { doc, chips: c } = await chips((n) => (n.missing = missing));
+      expect(c[0]!.getAttribute("aria-label")).toBe("6 agents working, not all reporting");
+      expect(c[0]!.textContent).toBe("6agentsnot all reporting");
+      expect(c[1]!.getAttribute("aria-label")).toBe("the Castellan: 1 working, not all reporting");
+      expect(cardOf(doc, c[0]!)).toBe("6 agents working · not all reporting · agent counter · 09:04");
+    });
+
+    test.each([[[]], [null], ["the laptop"], [["the cloud"]], [{}]])("none counted and a missing not understood (%j): none reported working, nothing else", async (missing) => {
+      const { chips: c } = await chips((n) => {
+        n.total = 0;
+        n.roles = {};
+        n.missing = missing;
+      });
+      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working"]);
+      expect(c[0]!.textContent).toBe("none reported working");
     });
 
     test("none counted: none reported working, never 0 agents", async () => {
@@ -282,7 +302,7 @@ describe("missing", () => {
       });
       expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working, laptop not reporting"]);
       expect(cardOf(doc, c[0]!)).toBe("none reported working · laptop not reporting · agent counter · 09:04");
-      expect(c[0]!.textContent).toBe("none reported working");
+      expect(c[0]!.textContent).toBe("none reported workinglaptop not reporting");
     });
 
     test("both missing: both named, laptop first", async () => {
