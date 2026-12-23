@@ -119,6 +119,8 @@ text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`
 
 ## The council page and `queue.days`
 
+
+When the page is on, the word `council` in home's council band is a link to it (named "council", the same quiet word, the page's focus ring; the header gets no Council item). The link hides with the band when home has no council data.
 `/council/` (`sites/apex/src/council/pages/index.astro`, built only when `COUNCIL_PAGE=1`: see live-insight/council-page.md) is an agent page, ◆
 throughout, drawn from the same five snapshots after load; its panels are in
 [live-insight/council-page.md](live-insight/council-page.md). It has no prose,

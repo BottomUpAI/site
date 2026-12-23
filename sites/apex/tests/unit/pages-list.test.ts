@@ -7,7 +7,7 @@ test("home and the council page are the pages with a script", () => {
   expect(PAGES.filter((p) => p.script).map((p) => p.name)).toEqual(["home", "council"]);
 });
 
-test("the council page has no visual baseline until CI renders one", () => {
-  expect(PAGES.find((p) => p.name === "council")!.visual).toBe(false);
-  expect(PAGES.filter((p) => p.visual === false).map((p) => p.name)).toEqual(["council"]);
+test("the council page has a visual baseline once the page is on: every page is checked", () => {
+  expect(PAGES.filter((p) => p.visual === false).map((p) => p.name)).toEqual([]);
+  expect(PAGES.find((p) => p.name === "council")).toBeDefined();
 });

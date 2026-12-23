@@ -34,6 +34,38 @@
   padding-left: var(--space-3);
 }
 
+/* A word that is a link (the council band's, when the council page is on)
+   stays the same quiet word: no underline until it is pointed at, and the
+   page's focus ring. */
+.band > a.band-word,
+.band > a.band-word:visited {
+  color: var(--voice-text);
+  text-decoration: none;
+}
+
+/* Only as wide as the word: the link is the word, never the empty gutter or
+   the row beside it. */
+.band > a.band-word {
+  width: fit-content;
+}
+
+@media (min-width: 56rem) {
+  .band > a.band-word {
+    justify-self: end;
+    align-self: start;
+  }
+}
+
+.band > a.band-word:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.band > a.band-word:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .band > .band-body {
   min-width: 0;
 }
@@ -82,7 +114,7 @@
   /* The label's right edge, as a turn's: the rail's margin, its line and
      the label's inset (authorship.css). */
   /* span: above the shared label rule, which loads after this file. */
-  .band > span.band-word {
+  .band > :is(span, a).band-word {
     grid-column: 1;
     margin: 0;
     padding: 0.25rem calc(var(--space-3) + 3px + var(--space-2)) 0 0;

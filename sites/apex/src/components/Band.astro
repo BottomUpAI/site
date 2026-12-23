@@ -8,12 +8,16 @@
 interface Props {
   word: string;
   live?: boolean;
+  /** Where the word leads, when it leads anywhere (the council band's word,
+   *  once the council page is on: R-3). Then it is a link named by the word,
+   *  the same quiet word, and no longer hidden from screen readers. */
+  href?: string | undefined;
 }
 
-const { word, live = false } = Astro.props;
+const { word, live = false, href } = Astro.props;
 ---
 
 <div class="band" data-band={word} role={live ? "group" : undefined} aria-label={live ? word : undefined}>
-  <span class="band-word" aria-hidden="true">{word}</span>
+  {href === undefined ? <span class="band-word" aria-hidden="true">{word}</span> : <a class="band-word" href={href}>{word}</a>}
   <div class="band-body"><slot /></div>
 </div>

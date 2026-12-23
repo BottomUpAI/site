@@ -5,9 +5,8 @@ export type PageCase = {
   status: number;
   /** The page's own scripts (home and the council page draw from the live snapshots). */
   script?: boolean;
-  /** Whether visual.spec holds a baseline for it. A new page's baseline has to be
-   *  rendered in CI's container (docs/live-insight/ci-notes.md), so council is off
-   *  until it is committed. */
+  /** Whether visual.spec holds a baseline for it (false: none). Baselines are
+   *  rendered in CI's container (docs/live-insight/ci-notes.md). */
   visual?: boolean;
 };
 
@@ -15,6 +14,6 @@ export const PAGES: PageCase[] = [
   { name: "home", path: "/", status: 200, script: true },
   { name: "about", path: "/about/", status: 200 },
   { name: "timeline", path: "/timeline/", status: 200 },
-  { name: "council", path: "/council/", status: 200, script: true, visual: false },
+  { name: "council", path: "/council/", status: 200, script: true },
   { name: "404", path: "/definitely-missing/", status: 404 },
 ];
