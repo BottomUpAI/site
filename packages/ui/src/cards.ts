@@ -30,7 +30,7 @@ export const CLOSED = "data-cards-closed";
 const MARK = "[aria-describedby], .turn > .rail, .check-mark, .day-sq, .said-inline";
 
 /** Marks whose card goes under them (the card is the mark's next sibling). */
-const UNDER = ".cell, .dot, .light, .nb, .said-inline";
+const UNDER = ".cell, .dot, .light, .nb, .said-inline, .m, .word";
 
 /** The gap between a mark and the card under it, in pixels (cards.css's strip bridges it). */
 export const GAP = 4;
@@ -68,6 +68,8 @@ function place(mark: HTMLElement, at?: { x: number; y: number }): void {
   const edge = box.getBoundingClientRect();
   const above = goesAbove(line.top, line.bottom, height, mark.ownerDocument.documentElement.clientHeight);
   card.toggleAttribute("data-above", above);
+  // The page's own CSS may centre a card on a mark by --x (the council page); placed here, it is already right.
+  card.style.transform = "none";
   card.style.top = `${(above ? line.top - GAP - height : line.bottom + GAP) - edge.top - box.clientTop}px`;
   card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth)}px`;
 }
