@@ -10,8 +10,9 @@
 // mark. A card is then shown again if its mark is still under the pointer or
 // focused, which is only ever on the reader's own move.
 //
-// A day's label in the grid of days is a pseudo-element, flush under its
-// square; the script only keeps it inside the window (--card-left).
+// A day's label in the grid of days and a check mark's card are
+// pseudo-elements, flush under their mark; the script keeps them inside the
+// window (--card-left, data-above).
 //
 // A card that sits under its mark in a row of marks that wraps (a month of
 // days) would be under the row's last line, past other marks, so the script
@@ -71,10 +72,16 @@ function place(mark: HTMLElement, at?: { x: number; y: number }): void {
   card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth)}px`;
 }
 
-/** The grid of days' squares: their label is a pseudo-element, flush under the square. */
-const LABELED = "a.day-sq";
+/** Marks whose card is a pseudo-element, flush under the mark: a day's square
+ *  in the grid of days, and a council turn's check mark. */
+const LABELED = "a.day-sq, .check-mark";
 
-/** Keeps a day's label inside the window: sets `--card-left` on the square, the
+/** The root attribute that says the script is running: the pseudo-element
+ *  cards hang from their marks only then (see authorship.css, DayGrid.astro);
+ *  without it they keep their old, script-free places. */
+export const READY = "data-cards";
+
+/** Keeps a label inside the window: sets `--card-left` on the square, the
  *  label's offset from the square's left edge. */
 function keepInside(mark: HTMLElement): void {
   // Show the label for a moment, to measure it, as :hover will.
@@ -117,6 +124,7 @@ export function enableCards(doc: Document): () => void {
   const had = enabled.get(doc);
   if (had) return had;
   const root = doc.documentElement;
+  root.setAttribute(READY, "");
   /** The mark the pointer was last over, and the one Escape closed. */
   let under: Element | null = null;
   let closedOn: Element | null = null;
@@ -146,6 +154,7 @@ export function enableCards(doc: Document): () => void {
     doc.removeEventListener("pointerover", onOver);
     doc.removeEventListener("focusin", onFocus);
     root.removeAttribute(CLOSED);
+    root.removeAttribute(READY);
     enabled.delete(doc);
   };
   enabled.set(doc, off);

@@ -116,24 +116,22 @@ const last = days.at(-1)?.date;
     outline: 1px solid var(--color-fg);
   }
 
-  /* The day's label, flush under its square for a pointer or the keyboard. A
-     square's neighbors are 1px away, so there is no gap to cross: the label
-     starts at the square's edge and covers the squares below it, and the
-     pointer goes from the square straight onto it (hoverable, WCAG 1.4.13).
-     cards.ts sets --card-left so the label stays inside the window. */
-  a.day-sq {
-    position: relative;
-    overflow: visible;
-  }
-
+  /* The day's label. Without the script it is at the foot of the window, as it
+     always was. With it (cards.ts sets data-cards on the root), it hangs flush
+     under its square: a square's neighbors are 1px away, so there is no gap to
+     cross; the label starts at the square's edge and covers the squares below
+     it, and the pointer goes from the square straight onto it (hoverable, WCAG
+     1.4.13). cards.ts sets --card-left so the label stays inside the window, and
+     data-above puts it above the square near the foot of the window. */
   a.day-sq:is(:hover, :focus-visible, [data-measure])::after {
     content: attr(aria-label);
-    position: absolute;
+    position: fixed;
     z-index: 5;
-    top: 100%;
-    left: var(--card-left, 0);
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
     width: max-content;
-    max-width: min(22rem, calc(100vw - 2 * var(--space-3)));
+    max-width: calc(100vw - 2 * var(--space-3));
     padding: var(--space-1) var(--space-2);
     border-radius: 2px;
     background: var(--color-fg);
@@ -142,8 +140,21 @@ const last = days.at(-1)?.date;
     line-height: 1.4;
   }
 
-  /* Near the foot of the window, above its square (cards.ts). */
-  a.day-sq[data-above]::after {
+  :global(:root[data-cards]) a.day-sq {
+    position: relative;
+    overflow: visible;
+  }
+
+  :global(:root[data-cards]) a.day-sq:is(:hover, :focus-visible, [data-measure])::after {
+    position: absolute;
+    top: 100%;
+    bottom: auto;
+    left: var(--card-left, 0);
+    transform: none;
+    max-width: min(22rem, calc(100vw - 2 * var(--space-3)));
+  }
+
+  :global(:root[data-cards]) a.day-sq[data-above]:is(:hover, :focus-visible, [data-measure])::after {
     top: auto;
     bottom: 100%;
   }

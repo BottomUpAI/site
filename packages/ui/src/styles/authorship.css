@@ -253,8 +253,27 @@
   text-align: left;
 }
 
-.check-mark:is(:hover, :focus, :focus-visible)::after {
+.check-mark:is(:hover, :focus, :focus-visible)::after,
+.check-mark[data-measure]::after {
   display: block;
+}
+
+/* With the script (cards.ts) the card hangs from the mark itself, flush under
+   it, and is kept inside the window (--card-left; above the mark near the foot
+   of the window). Without it, it hangs from the turn's text, as above. */
+:root[data-cards] .check-mark {
+  position: relative;
+}
+
+:root[data-cards] .check-mark::after {
+  left: var(--card-left, 0);
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2 * var(--space-3)));
+}
+
+:root[data-cards] .check-mark[data-above]::after {
+  top: auto;
+  bottom: 100%;
 }
 
 /* Forced colors would drop a shape's background, which is all of passed and
