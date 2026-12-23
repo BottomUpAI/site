@@ -448,7 +448,7 @@ describe("accessible names and no stray text", () => {
       "The queue, by office and by day",
       "Incidents",
     ]);
-    expect(regions.map((r) => r.querySelector("h2 [aria-hidden]")!.textContent)).toEqual(["now", "today", "offices", "queue", "incidents"]);
+    expect(regions.map((r) => r.querySelector("h2 [aria-hidden]")!.textContent)).toEqual(["now", "today ET", "offices", "queue", "incidents"]);
     expect(regions.every((r) => r.hasAttribute("hidden"))).toBe(true);
     expect($(doc, "[data-slot]").every((s) => s.hidden && s.children.length === 0)).toBe(true);
   });
