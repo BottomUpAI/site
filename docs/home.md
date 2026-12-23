@@ -135,11 +135,9 @@ timeline entry, a day) still follows its link on a tap.
 A pseudo-element card (a day's label, a check mark's card) hangs under its own
 mark only while the script runs (`data-cards` on the root); without it the label
 stays at the foot of the window and the check mark's card under the turn's text.
-`packages/site-tools/check-cards.mjs`, part of `verify` for apex, blog and
-notebooks, fails a built page that has a card and no cards script. The wiki is
-not wired in yet: its pages that carry a Nate turn have a card and no script
-(Escape does not close it there); fixing that needs `<Cards />` in its page and
-a 3 KB script budget.
+`packages/site-tools/check-cards.mjs`, part of `verify` for apex, blog, wiki and
+notebooks, fails a built page that has a card and no cards script (wiki pages
+load `<Cards />` for their turns' cards, within a 3 KB script budget).
 
 ## Staleness
 

@@ -6,5 +6,12 @@
     "fonts": 170,
     "images": 100,
     "total": 250
-  }
+  },
+  "overrides": [
+    {
+      "name": "a wiki page: its turns have cards, and Escape closes them (the cards script, 2.1 KB)",
+      "match": "^[^/]+/index\\.html$",
+      "budgets": { "js": 3 }
+    }
+  ]
 }
