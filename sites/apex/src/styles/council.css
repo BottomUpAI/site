@@ -571,6 +571,18 @@ a.m {
   vertical-align: middle;
 }
 
+/* Rows are 28px apart, so the shared card (flush under the mark) would cover
+   the next row's mark. In the list it sits beside the mark instead, level with
+   it, over the turn's own text, which is not interactive. */
+:root[data-cards] .turns .check-mark::after,
+:root[data-cards] .turns .check-mark[data-above]::after {
+  top: 0;
+  bottom: auto;
+  left: auto;
+  right: 100%;
+  max-width: min(16rem, calc(100vw - 2 * var(--space-3)));
+}
+
 @container (min-width: 40rem) {
   .turns li {
     grid-template-columns: 3.25rem var(--label) minmax(0, 1fr);

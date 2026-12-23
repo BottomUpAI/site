@@ -593,7 +593,7 @@ test("the page's rail label stays inside the window at every width from 900 to 1
   }
 });
 
-test("every row has exactly one tab stop among its shown marks, and no mark outside a row is focusable", async ({ page }) => {
+test("every row has exactly one tab stop among its shown marks", async ({ page }) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await open(page, councilSnapshots(NOW, "checks"));
