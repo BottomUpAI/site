@@ -55,11 +55,13 @@ test("the whole page is one agent turn, ◆, and nothing in it is prose", () => 
   expect(doc.querySelector("main")!.textContent!.replace(/\s+/g, "")).toBe("Council◆THEWORKSHOPtheWorkshop·agentpagenowAgentsworkingnowtodayETCouncilturnstoday,NewYorktimeofficesCouncilactionsbyofficeanddayqueueThequeue,byofficeandbydayincidentsIncidents");
 });
 
-test("no inline script: one external module from this origin", () => {
+test("no inline script: two external modules from this origin (the cards script and the page's own)", () => {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
-  expect(scripts).toHaveLength(1);
-  expect(scripts[0]![1]).toMatch(/src="\/_astro\/[^"]+\.js"/);
-  expect(scripts[0]![2]).toBe("");
+  expect(scripts).toHaveLength(2);
+  for (const s of scripts) {
+    expect(s[1]).toMatch(/src="\/_astro\/[^"]+\.js"/);
+    expect(s[2]).toBe("");
+  }
   expect(html).not.toMatch(/\son[a-z]+=/);
 });
 
