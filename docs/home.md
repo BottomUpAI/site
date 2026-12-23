@@ -110,6 +110,24 @@ slot. Both draw a mark only for a value in `CHECKS` (`packages/ui/src/live/core.
 which a test compares with the schema's enum); any other value draws no mark. In
 forced-colors mode the mark keeps `CanvasText`, so its shape stays visible.
 
+## Cards
+
+Every card (a mark's value, time and source, a turn's source, a day's label in
+the grid) meets WCAG 1.4.13. It shows under the pointer or the keyboard's focus
+by CSS alone, and a tap shows it on a phone. It is **hoverable**: it has no
+`pointer-events: none`, and sits flush under its mark with a 4 px gap that an
+invisible strip over the card bridges, so the pointer can go from the mark to the
+card. It is **persistent**: it stays while the pointer is on the mark or the card,
+or the focus is on the mark. It is **dismissible**: Escape closes it without moving
+the focus (`packages/ui/src/cards.ts`, loaded by the shared layout on every page;
+`enableCards(document)` for a page with its own layout). The card box is in one
+place, `packages/ui/src/styles/cards.css`; `home.css`, `timeline.css` and
+`authorship.css` only say where each card goes. A page that adds a card of its
+own adds its selector to the box rule in `cards.css`, and, if its card follows
+its mark, to `UNDER` in `cards.ts` so a row that wraps still puts the card under
+its own mark. A mark that links (a timeline entry, a day) still follows its link
+on a tap.
+
 ## Staleness
 
 A reading older than `STALE_MINUTES` (20, in `packages/ui/src/live/core.ts`)
