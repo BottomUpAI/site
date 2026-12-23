@@ -37,6 +37,26 @@ from its feed and shows it. A slot with nothing to draw stays empty and hidden.
 The script builds marks only from the `tpl-dot`, `tpl-light` and `tpl-turn`
 templates and sets text with `textContent`, never as markup.
 
+### One Tab stop per slot
+
+Every slot is one row of marks (`data-row data-flat` in `LiveSlots.astro`) with
+one Tab stop, so a keyboard reader crosses the live bands in about a dozen Tab
+presses and not one per mark. `scripts/roving.ts` does it, and the council page
+shares it; its header defines what a row and a mark are. In a filled slot the
+first mark has `tabindex="0"` and the others `-1`; Left, Right, Up, Down, Home
+and End move along the row (no wrap), and Tab leaves the row and comes back to
+the mark last focused. A mark is anything matching `MARK` (`.cell`, `.dot`,
+`.light`, `.nb`, `.rail`, `.check-mark`, and `.m` on the council page), including
+an incident's postmortem link, which is still a link and is reached by arrow.
+Marks that are `[hidden]` or that CSS hides are skipped. `render.ts` settles a
+slot each time it fills it, so a feed that arrives late, or a redraw that
+replaces the nodes, still leaves exactly one stop (a redraw loses the position
+inside the row, and focus if it was on a replaced mark); `watchRoving` settles
+every row again when the window is resized. `#council-today` is one row of every
+turn's rail and check mark in document order: one stop for the slot, and an
+arrow steps rail, check mark, next rail. Names, cards, hover and tap are
+unchanged, and the grid of days and its skip link are not in a row.
+
 ## The snapshot contract
 
 The snapshots are five files at `/live/v1/<feed>.json`, same origin:
@@ -99,7 +119,8 @@ feed from before the field existed still validates. It is never `null` and never
 another value (rule 18 in `PARITY.md`).
 
 A turn with a `check` shows a small mark after its text, a focusable
-`<span class="check-mark" role="img" tabindex="0">` whose accessible name is
+`<span class="check-mark" role="img" tabindex="0">` (on home's live slot, `-1`
+unless it is the row's stop; see "One Tab stop per slot") whose accessible name is
 the value. On hover or focus the value shows as a card, and a tap shows it too. The shape tells
 the values apart without color: a filled disc is `passed`, a half disc is `sent
 back, then passed`, and two bars are `held`. All three use the turn's text
