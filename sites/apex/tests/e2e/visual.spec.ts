@@ -16,7 +16,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test.describe(`${colorScheme} ${viewport.label}`, () => {
       test.use({ colorScheme, viewport: { width: viewport.width, height: viewport.height } });
 
-      for (const { name, path } of PAGES) {
+      for (const { name, path } of PAGES.filter((p) => p.visual !== false)) {
         test(`${name}`, async ({ page }) => {
           // A long page takes
           // ~10s to capture full-page, twice over the 5s expect default.

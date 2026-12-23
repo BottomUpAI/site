@@ -345,7 +345,8 @@ a.m {
 @container (max-width: 48.99rem) {
   .cells > .d:nth-last-child(n + 26),
   .flow > .d:nth-last-child(n + 26),
-  .dates .first {
+  .matrix .dates .first,
+  .flow-wrap .dates .first {
     display: none;
   }
 }

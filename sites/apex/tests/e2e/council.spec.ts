@@ -1,0 +1,309 @@
+// The council page in a real browser, under the production CSP: the snapshots
+// fill every panel, and each way the house can fail leaves the page quiet (no
+// console error, no stray text). The reader is in Tokyo and the clock is
+// fixed, so New York's day is the one that counts.
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { councilSnapshots, FIXTURE_NOW, serveCouncil } from "./live-fixtures";
+
+const NOW = FIXTURE_NOW;
+const LATER = new Date("2026-12-21T16:35:00Z");
+const PANELS = ["c-now", "c-today", "c-offices", "c-queue", "c-incidents"];
+
+test.use({ timezoneId: "Asia/Tokyo" });
+
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (msg) => {
+    const text = msg.text();
+    if (text.startsWith("Failed to load resource") || text.startsWith("net::ERR_ABORTED")) return;
+    if (text === "Error with Permissions-Policy header: Unrecognized feature: 'interest-cohort'.") return;
+    errors.push(`console.${msg.type()}: ${text}`);
+  });
+  page.on("securitypolicyviolation" as never, () => undefined);
+  return errors;
+}
+
+async function open(page: Page, snaps = councilSnapshots(NOW), now = NOW): Promise<void> {
+  await page.clock.setFixedTime(now);
+  await serveCouncil(page, now, snaps);
+  await page.goto("/council/", { waitUntil: "networkidle" });
+}
+
+const visiblePanels = (page: Page) => page.locator("section.panel:visible").evaluateAll((els) => els.map((e) => e.id));
+
+/** Visible text in <main> that is not a label, a number, a date, a card, or a
+ *  turn's own words (the list's summaries). Any other sentence is stray. */
+const strayText = (page: Page) =>
+  page.evaluate(() => {
+    const words = new Set([
+      "Council", "now", "today", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "closed", "agents", "agent",
+      "passed", "sent back, then passed", "session", "building", "reading", "loop", "the on-call engineer",
+      "the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch",
+      "◆ CLAUDE CODE",
+    ]);
+    const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+    const stray: string[] = [];
+    for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
+      const t = n.textContent!.trim();
+      const p = n.parentElement!;
+      if (t === "" || p.closest(".card, .vh, template, .turns .s")) continue;
+      if (getComputedStyle(p).display === "none" || p.closest("[hidden]")) continue;
+      if (/^(\d+|\d\d:\d\d|[A-Z][a-z]{2} \d+|\d+h)$/.test(t) || words.has(t)) continue;
+      stray.push(t);
+    }
+    return stray;
+  });
+
+test("fills every panel from the fixtures", async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  expect(await visiblePanels(page)).toEqual(PANELS);
+  await expect(page.locator("#c-chips .chip")).toHaveCount(6);
+  await expect(page.locator("#c-hours .cell")).toHaveCount(24);
+  await expect(page.locator("#c-lanes .turn-mark")).toHaveCount(12);
+  await expect(page.locator("#c-list li")).toHaveCount(12);
+  await expect(page.locator("#c-checks")).toBeHidden();
+  await expect(page.locator("#c-matrix .mrow")).toHaveCount(7);
+  await expect(page.locator("#c-bars .qrow")).toHaveCount(9);
+  await expect(page.locator("#c-flow .flow-day")).toHaveCount(31);
+  await expect(page.locator("#c-strips .inc")).toHaveCount(4);
+  await expect(page.locator("#c-fresh .cell")).toBeVisible();
+  expect(await strayText(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("the checks tally shows when a turn has a check, and not when none does", async ({ page }) => {
+  await open(page, councilSnapshots(NOW, "checks"));
+  await expect(page.locator("#c-checks .chip")).toHaveCount(3);
+  await expect(page.locator("#c-lanes .turn-mark[data-check]")).not.toHaveCount(0);
+  expect(await strayText(page)).toEqual([]);
+});
+
+test("a card shows on hover and on focus, with the turn's office, time and summary", async ({ page }) => {
+  await open(page);
+  const mark = page.locator("#c-lanes .turn-mark").first();
+  const card = page.locator("#c-lanes .card").first();
+  await expect(card).toBeHidden();
+  await mark.hover();
+  await expect(card).toBeVisible();
+  await expect(card).toHaveText(/^the Castellan · 06:12 · /);
+  await page.mouse.move(0, 0);
+  await expect(card).toBeHidden();
+  await mark.focus();
+  await expect(card).toBeVisible();
+  const box = await card.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test.describe("failures leave the page quiet", () => {
+  test("(a) every feed 404: the page is its heading and nothing else", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, {});
+    expect(await visiblePanels(page)).toEqual([]);
+    await expect(page.locator(".council")).toBeHidden();
+    expect((await page.locator("main").innerText()).trim()).toBe("Council");
+    expect(await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().height > 0 && !e.closest(".vh") && e.className !== "vh").map((e) => e.tagName))).toEqual([]);
+    expect(await strayText(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("(b) one feed missing: its panels hide, the rest stay", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, councilSnapshots(NOW, "full", ["council"]));
+    expect(await visiblePanels(page)).toEqual(["c-now", "c-queue", "c-incidents"]);
+    expect(await strayText(page)).toEqual([]);
+    expect(errors).toEqual([]);
+    await open(page, councilSnapshots(NOW, "full", ["incidents"]));
+    expect(await visiblePanels(page)).toEqual(["c-now", "c-today", "c-offices", "c-queue"]);
+  });
+
+  test("(c) stale feeds: faded, still readable", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, councilSnapshots(NOW), LATER);
+    expect(await visiblePanels(page)).toEqual(PANELS);
+    await expect(page.locator("#c-fresh .cell[data-stale]")).toHaveCount(1);
+    expect(await page.locator(".m[data-stale]:not(.chip)").count()).toBeGreaterThan(100);
+    const [marked, faded] = await page.locator("#c-lanes .turn-mark").first().evaluate((el) => [el.hasAttribute("data-stale"), Number(getComputedStyle(el).opacity)]);
+    expect(marked).toBe(true);
+    expect(faded).toBeLessThan(1);
+    // Text never fades.
+    expect(await page.locator("#c-list li .s").first().evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    expect(await page.locator("#c-chips .chip").first().evaluate((el) => getComputedStyle(el).borderStyle)).toBe("dashed");
+    await page.locator("#c-chips .chip").first().focus();
+    await expect(page.locator("#c-chips .card").first()).toHaveText(/Dec 21 09:04$/);
+    expect(await strayText(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  const BROKEN = {
+    html: (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!DOCTYPE html><html><body>Not found</body></html>" }),
+    truncated: (route) => route.fulfill({ status: 200, contentType: "application/json", body: '{"version": 1, "feed": "council", "at": "2026-12-21T14:05' }),
+    wrong: (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ version: 1, feed: "council", at: "2026-12-21T14:05:00Z", today: "x", days: { a: 1 } }) }),
+    hung: () => undefined,
+  } satisfies Record<string, Parameters<Page["route"]>[1]>;
+
+  for (const [name, handler] of Object.entries(BROKEN)) {
+    test(`(d) ${name} JSON in every feed: nothing drawn, no error`, async ({ page }) => {
+      test.setTimeout(30_000);
+      const errors = watchErrors(page);
+      let asked = 0;
+      await page.clock.setFixedTime(NOW);
+      await page.route("**/live/v1/*.json", (route) => {
+        asked++;
+        return handler(route);
+      });
+      await page.goto("/council/");
+      await expect.poll(() => asked).toBe(3);
+      await page.waitForTimeout(name === "hung" ? 6_000 : 500);
+      expect(await visiblePanels(page)).toEqual([]);
+      await expect(page.locator(".council")).toBeHidden();
+      expect(await strayText(page)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("(d) one truncated feed: the others still draw", async ({ page }) => {
+    const errors = watchErrors(page);
+    const snaps = councilSnapshots(NOW);
+    await page.clock.setFixedTime(NOW);
+    await page.route("**/live/v1/*.json", (route) => {
+      const feed = /([a-z]+)\.json$/.exec(route.request().url())![1]!;
+      return feed === "activity"
+        ? route.fulfill({ status: 200, contentType: "application/json", body: '{"version": 1, "feed": "activity", "at": "2026-12-2' })
+        : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(snaps[feed]) });
+    });
+    await page.goto("/council/", { waitUntil: "networkidle" });
+    expect(await visiblePanels(page)).toEqual(["c-today", "c-offices", "c-incidents"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("(e) an activity feed from before queue.days: the flow hides, the bars stay", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, councilSnapshots(NOW, "old-activity"));
+    expect(await visiblePanels(page)).toEqual(PANELS);
+    await expect(page.locator("#c-flow")).toBeHidden();
+    await expect(page.locator("#c-bars .qrow")).toHaveCount(9);
+    expect(await strayText(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("(f) partial days and the Mac asleep: now is stale, its hours stop, the rest is fresh", async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, councilSnapshots(NOW, "partial"));
+    expect(await visiblePanels(page)).toEqual(PANELS);
+    await expect(page.locator("#c-chips .chip[data-stale]")).toHaveCount(6);
+    await expect(page.locator("#c-hours .cell")).toHaveCount(19);
+    await expect(page.locator("#c-hours .cell[data-stale]")).toHaveCount(19);
+    await expect(page.locator("#c-bars .bar[data-stale]")).toHaveCount(0);
+    await expect(page.locator("#c-flow .flow-day")).toHaveCount(31);
+    expect(await strayText(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("keyboard", () => {
+  test("a modest number of tab stops, and arrows inside each row", async ({ page }) => {
+    await open(page);
+    const stops = await page.evaluate(() => {
+      const focusable = [...document.querySelectorAll<HTMLElement>("main [tabindex], main a[href]")].filter((e) => e.tabIndex >= 0 && e.getBoundingClientRect().width > 0);
+      return focusable.length;
+    });
+    expect(stops).toBeLessThanOrEqual(40);
+    // Tab through to the first lane, then walk it with the arrows.
+    const lane = page.locator("#c-lanes .lane").first().locator(".turn-mark");
+    await lane.first().focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(lane.nth(1)).toBeFocused();
+    await expect(page.locator("#c-lanes .card").nth(1)).toBeVisible();
+    await page.keyboard.press("End");
+    await expect(lane.last()).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(lane.first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator("#c-lanes .lane").nth(1).locator(".turn-mark:focus")).toHaveCount(1);
+    // Tab leaves the row (one stop per row), landing on the next row's stop.
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#c-lanes .lane").nth(2).locator(".turn-mark").first()).toBeFocused();
+    // And comes back to where it was.
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#c-lanes .lane").nth(1).locator(".turn-mark:focus")).toHaveCount(1);
+  });
+
+  test("the incidents are one stop: arrows step through them", async ({ page }) => {
+    await open(page);
+    const incs = page.locator("#c-strips .inc");
+    await incs.first().focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(incs.nth(1)).toBeFocused();
+    await expect(incs.nth(1)).toHaveAttribute("tabindex", "0");
+    await expect(incs.first()).toHaveAttribute("tabindex", "-1");
+  });
+});
+
+for (const width of [320, 390, 1280]) {
+  test(`no horizontal overflow at ${width}px, with every panel drawn`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, councilSnapshots(NOW, "checks"));
+    expect(await visiblePanels(page)).toEqual(PANELS);
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    // Nothing a reader can focus is cut off the right edge, and every mark takes at least 24px.
+    const bad = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".m")]
+        .filter((m) => m.checkVisibility())
+        .map((m) => [m.className, m.getBoundingClientRect()] as const)
+        .filter(([, r]) => r.right > document.documentElement.clientWidth + 0.5 || r.height < 23.5 || (r.width < 23.5 && r.height > 0))
+        .map(([c, r]) => `${c} ${Math.round(r.width)}x${Math.round(r.height)}`),
+    );
+    expect(bad).toEqual([]);
+  });
+}
+
+test("no layout shift while it draws", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { cls: number }).cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) (window as unknown as { cls: number }).cls += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await open(page);
+  expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.01);
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const [label, viewport] of [["desktop", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]] as const) {
+    test.describe(`${colorScheme} ${label}`, () => {
+      test.use({ colorScheme, viewport });
+      for (const [name, variant, now] of [["full", "full", NOW], ["checks", "checks", NOW], ["stale", "full", LATER]] as const) {
+        test(`${name}: no axe violations`, async ({ page }) => {
+          await open(page, councilSnapshots(NOW, variant), now);
+          expect(await visiblePanels(page)).toEqual(PANELS);
+          const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+          expect(results.violations).toEqual([]);
+        });
+      }
+    });
+  }
+}
+
+test("forced colors: the shapes and bars are still there", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const errors = watchErrors(page);
+  await open(page, councilSnapshots(NOW, "checks"));
+  expect(await visiblePanels(page)).toEqual(PANELS);
+  const inc = page.locator("#c-strips .inc").last();
+  const bg = await inc.evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
+  expect(bg).toContain("repeating-linear-gradient");
+  expect(await page.locator("#c-bars .seg[data-kind=held]").first().evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("repeating-linear-gradient");
+  expect(errors).toEqual([]);
+});
+
+test("the Tokyo reader sees New York's day: a turn at 22:00 in New York is still today", async ({ page }) => {
+  const snaps = councilSnapshots(NOW);
+  (snaps["council"] as { today: unknown[] }).today.push({ at: "2026-12-22T03:00:00Z", by: "the Garden", summary: "Late turn." });
+  await open(page, snaps, new Date("2026-12-22T03:30:00Z"));
+  await expect(page.locator("#c-list li").last()).toContainText("22:00");
+});
