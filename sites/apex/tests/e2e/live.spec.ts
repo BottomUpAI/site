@@ -23,9 +23,6 @@ function watchErrors(page: Page): string[] {
   page.on("console", (msg) => {
     const text = msg.text();
     if (text.startsWith("Failed to load resource") || text.startsWith("net::ERR_ABORTED")) return;
-    // The live header still names interest-cohort, which Chromium has dropped. Remove this line
-    // and the directive in serve.mjs once BottomUpAI/terraform#62 is applied.
-    if (text === "Error with Permissions-Policy header: Unrecognized feature: 'interest-cohort'.") return;
     errors.push(`console.${msg.type()}: ${text}`);
   });
   return errors;
