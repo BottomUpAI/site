@@ -11,8 +11,8 @@ function page() {
   doc.body.innerHTML = `<span id="a" class="dot" tabindex="0" aria-describedby="ca"></span><span class="card" id="ca">A</span>
     <span id="b" class="dot" tabindex="0" aria-describedby="cb"></span><span class="card" id="cb">B</span><p id="text">text</p>`;
   const press = (key: string) => doc.dispatchEvent(new win.KeyboardEvent("keydown", { key, bubbles: true }) as unknown as Event);
-  const over = (id: string) => doc.getElementById(id)!.dispatchEvent(new win.Event("pointerover", { bubbles: true }));
-  const focus = (id: string) => doc.getElementById(id)!.dispatchEvent(new win.Event("focusin", { bubbles: true }));
+  const over = (id: string) => doc.getElementById(id)!.dispatchEvent(new win.Event("pointerover", { bubbles: true }) as unknown as Event);
+  const focus = (id: string) => doc.getElementById(id)!.dispatchEvent(new win.Event("focusin", { bubbles: true }) as unknown as Event);
   const closed = () => doc.documentElement.hasAttribute(CLOSED);
   return { doc, press, over, focus, closed };
 }
