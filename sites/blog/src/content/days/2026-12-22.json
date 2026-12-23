@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "date": "2026-12-22",
+  "mathacademy": {
+    "xp": 52,
+    "tasks": [
+      {
+        "type": "Assessment",
+        "name": "Quiz 29",
+        "xp": 15
+      },
+      {
+        "type": "Review",
+        "name": "Parametric Equations of Circles",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Parametric Equations of Ellipses",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Determining Polynomial Coefficients Using the Factor Theorem",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "Relating Concavity to the Second Derivative",
+        "xp": 16
+      },
+      {
+        "type": "Review",
+        "name": "Introduction to Linear Transformations",
+        "xp": 6
+      }
+    ]
+  }
+}
