@@ -416,8 +416,10 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
     if (!isObj(d) || !isDate(d.date) || !isInt(d.runs) || !isInt(d.peak)) return [];
     const agents = `${d.runs} ${d.runs === 1 ? "agent" : "agents"}`;
     const when = monthDay(d.date);
-    const partial = d.partial === true ? " · not fully counted" : "";
-    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${partial}`, faded: d.date >= unsettled ? silent : old }];
+    const uncounted = d.partial === true ? " · not fully counted" : "";
+    // Today's count lacks a source too when `now` says one did not report.
+    const unreported = d.partial === true || (d.date >= unsettled && partial);
+    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${uncounted}`, faded: d.date >= unsettled ? silent : old, unreported }];
   });
   row("agents-days", days.reverse());
 
