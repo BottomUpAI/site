@@ -380,6 +380,18 @@ test("the newest date's label sits over the newest column on a phone, in the mat
   }
 });
 
+for (const width of [1280, 1024, 700]) {
+  test(`the flow's dates sit at the two ends of its columns at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const last = await page.locator("#c-flow .dates .last").boundingBox();
+    const columns = await page.locator("#c-flow .flow-day").evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));
+    expect(Math.abs(last!.x + last!.width - Math.max(...columns.map((c) => c.right)))).toBeLessThan(2);
+    const first = page.locator("#c-flow .dates .first");
+    if (await first.isVisible()) expect(Math.abs((await first.boundingBox())!.x - Math.min(...columns.map((c) => c.left)))).toBeLessThan(2);
+  });
+}
+
 for (const width of [1280, 390]) {
   test(`queue bars never outgrow their track at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

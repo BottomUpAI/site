@@ -192,6 +192,11 @@ a.m {
   }
 }
 
+/* The flow has no label column, so its dates run the whole width. */
+.axis.dates-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .lane > .lane-label,
 .mrow > .lane-label,
 .inc-row > .lane-label,
