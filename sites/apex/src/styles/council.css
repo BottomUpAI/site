@@ -1,4 +1,4 @@
-/* The council page (src/pages/council/index.astro), an agent's page: one ◆
+/* The council page (src/council/pages/index.astro), an agent's page: one ◆
    turn wraps every panel (authorship.css gives it its rail and label).
    Everything in a panel is a mark or a label; a mark's card (hover, focus or
    tap) says the rest. The marks use the agent's slate (--color-voice-agent-text,

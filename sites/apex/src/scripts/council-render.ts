@@ -1,5 +1,5 @@
 // What the council page's script (council.ts) draws from the live snapshots
-// into the page's empty slots (pages/council/index.astro). Pure DOM work on
+// into the page's empty slots (src/council/pages/index.astro). Pure DOM work on
 // the document it is given, so happy-dom can test it.
 //
 // Only three of the five feeds are read: activity, council and incidents.

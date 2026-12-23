@@ -20,7 +20,7 @@ beforeAll(() => {
   const run = spawnSync(fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url)), ["build", "--outDir", out], {
     cwd: site,
     encoding: "utf8",
-    env: { ...process.env, LINES_DIR: LINES, DAYS_DIR: DAYS, TIMELINE_DIR: TIMELINE, HIS_TIMELINE_DIR: `${TIMELINE}/his`, HOME_MONTH: "2026-12" },
+    env: { ...process.env, COUNCIL_PAGE: "1", LINES_DIR: LINES, DAYS_DIR: DAYS, TIMELINE_DIR: TIMELINE, HIS_TIMELINE_DIR: `${TIMELINE}/his`, HOME_MONTH: "2026-12" },
   });
   expect(run.status, run.stdout + run.stderr).toBe(0);
   html = readFileSync(join(out, "council", "index.html"), "utf8");
