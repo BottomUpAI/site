@@ -19,7 +19,7 @@ const PANELS = [
 {
   PANELS.map((p) => (
     <section class="panel" id={p.id} aria-labelledby={`${p.id}-h`} hidden>
-      <div class="head" data-row>
+      <div class="head">
         <h2 id={`${p.id}-h`} class="word"><span aria-hidden="true">{p.word}{"zone" in p && <span class="zone"> {p.zone}</span>}</span><span class="vh">{p.name}</span></h2>
       </div>
       {p.slots.map((slot) => (

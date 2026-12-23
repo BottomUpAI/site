@@ -24,6 +24,6 @@ Forced colors: an unreported hour or day keeps its hatching and a dashed outline
 
 ## Known limits
 - After a resize the focused mark can disappear (a narrow screen hides it): focus then falls back to the page, and the next Tab starts again from the top. Not fixed.
-- A panel's heading is a row of one (`data-row`): one stop for its "as of" card, so the panels hold at most as many stops as rows.
+- A panel's heading is a row of one: one stop for its "as of" card, so the panels hold at most as many stops as rows (`data-row` rows and headings).
 - The hours strip draws only the hours the feed lists, in its order, with no gap for an unlisted hour. It is shared with home (`hourReadings`), so it is not changed here.
 - Below about 11rem of slot width fewer than a week of days show; the page is not designed for widths under 300px.

@@ -573,7 +573,8 @@ test("tab stops: no more focusable elements in the panels than rows, one stop pe
     await open(page, councilSnapshots(NOW, "checks"));
     const { stops, rows } = await page.evaluate(() => {
       const focusable = [...document.querySelectorAll<HTMLElement>(".council .panel [tabindex], .council .panel a[href]")].filter((e) => e.tabIndex >= 0 && e.getBoundingClientRect().width > 0);
-      const rows = [...document.querySelectorAll<HTMLElement>(".council .panel [data-row]")].filter((r) => r.getBoundingClientRect().width > 0);
+      // A row is a [data-row]; a panel's heading, which holds the "as of" card, is a row of one.
+      const rows = [...document.querySelectorAll<HTMLElement>(".council .panel [data-row], .council .panel > .head")].filter((r) => r.getBoundingClientRect().width > 0);
       return { stops: focusable.length, rows: rows.length };
     });
     expect(rows, `${width}: rows`).toBeGreaterThan(5);
