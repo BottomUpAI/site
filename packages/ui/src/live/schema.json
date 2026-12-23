@@ -1058,6 +1058,35 @@
             },
             "required": [],
             "additionalProperties": false
+          },
+          "days": {
+            "type": "array",
+            "maxItems": 31,
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "filed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "finished": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "date",
+                "filed",
+                "finished"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

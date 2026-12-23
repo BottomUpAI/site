@@ -75,7 +75,7 @@ export type Activity = {
   now?: { at: string; total: number; roles: Partial<Record<Role, number>> };
   hours: { at: string; peak: number }[];
   days: { date: string; runs: number; peak: number; roles: Partial<Record<Role, number>>; partial?: boolean }[];
-  queue?: { at: string; offices: Partial<Record<Office, QueueCounts>> } & QueueCounts;
+  queue?: { at: string; offices: Partial<Record<Office, QueueCounts>>; days?: { date: string; filed: number; finished: number }[] } & QueueCounts;
 };
 export type Snapshot = { today: Today; council: Council; systems: Systems; incidents: Incidents; activity: Activity };
 

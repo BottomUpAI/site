@@ -35,7 +35,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(46);
+    expect(files.length).toBe(51);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -314,6 +314,17 @@ describe("activity (P19, P20)", () => {
       const { [key]: _, ...rest } = value;
       expect(checkSnapshot("activity", rest), key).toEqual([`${key}: missing`]);
     }
+  });
+
+  test("queue.days is optional, at most 31 rows, and absent (never null) in a feed from before it existed (P21)", () => {
+    const value = structuredClone(good("activity")) as Record<string, any>;
+    const row = value["queue"].days[0];
+    expect(value["queue"].days.length).toBeGreaterThan(1);
+    expect(checkSnapshot("activity", { ...value, queue: { ...value["queue"], days: Array(31).fill(row) } })).toEqual([]);
+    delete value["queue"].days;
+    expect(checkSnapshot("activity", value)).toEqual([]);
+    expect(Object.keys(at("queue.days.[]").properties!)).toEqual(["date", "filed", "finished"]);
+    expect(at("queue.days.[]").required).toEqual(["date", "filed", "finished"]);
   });
 
   test("at most 24 hours and 400 days", () => {
