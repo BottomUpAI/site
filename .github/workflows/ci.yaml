@@ -165,7 +165,7 @@ jobs:
     # Visual baselines are rendered here, in this exact image, so they match
     # run to run. Keep the tag in step with @playwright/test in each site's package.json.
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     defaults:
       run:
         working-directory: sites/apex
