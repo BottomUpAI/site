@@ -2,7 +2,10 @@
 // to running in sites/apex, so these steps have to opt back out to the root.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const ci = readFileSync(new URL("../.github/workflows/ci.yaml", import.meta.url), "utf8");
 
@@ -442,6 +445,50 @@ test("a preview's links between sites are moved before upload, and checked once 
     assert.ok(build.includes(`"${host}bottomuplabs.ai=https://pr-$PR${label}.preview.bottomuplabs.ai"`), `${host || "apex"} has no preview origin`);
   }
   assert.match(previewJob("deploy"), /name: Check the preview's links stay in the preview/);
+});
+
+/** The links check's script, run as Actions runs it, against the pages CloudFront serves in turn. */
+function checkLinks(...pages) {
+  const step = previewJob("deploy").split("- name: Check the preview's links stay in the preview\n")[1];
+  const script = step
+    .split("run: |\n")[1]
+    .split(/\n(?= {0,8}\S)/)[0]
+    .replace(/^ {10}/gm, "");
+  const dir = mkdtempSync(join(tmpdir(), "links-check-"));
+  pages.forEach((page, i) => writeFileSync(join(dir, `page${i + 1}`), page));
+  // The last page is served from then on.
+  const curl = `#!/bin/sh\necho x >> "${dir}/calls"\nn=$(($(wc -l < "${dir}/calls")))\n[ $n -gt ${pages.length} ] && n=${pages.length}\ncat "${dir}/page$n"\n`;
+  writeFileSync(join(dir, "curl"), curl, { mode: 0o755 });
+  writeFileSync(join(dir, "sleep"), "#!/bin/sh\n", { mode: 0o755 });
+  const result = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], {
+    env: { PATH: `${dir}:${process.env.PATH}`, PR: "7" },
+    encoding: "utf8",
+  });
+  const calls = readFileSync(join(dir, "calls"), "utf8").split("\n").length - 1;
+  rmSync(dir, { recursive: true, force: true });
+  return { code: result.status, out: result.stdout + result.stderr, calls };
+}
+
+const MOVED = '<a href="https://pr-7-blog.preview.bottomuplabs.ai/">blog</a>\n';
+const STALE = '<a href="https://blog.bottomuplabs.ai/">blog</a>\n';
+
+test("the links check waits out a page CloudFront hasn't replaced yet", () => {
+  for (const old of [STALE, "", MOVED + '<a href="https://wiki.bottomuplabs.ai/">wiki</a>\n']) {
+    const result = checkLinks(old, old, MOVED);
+    assert.equal(result.code, 0, result.out);
+    assert.equal(result.calls, 3, "stops once the page is right");
+  }
+});
+
+test("the links check still fails a preview that stays wrong, naming what is wrong", () => {
+  const missing = checkLinks("<p>nothing</p>\n");
+  assert.equal(missing.code, 1, missing.out);
+  assert.match(missing.out, /doesn't link to the blog preview/);
+  assert.equal(missing.calls, 6);
+  const production = checkLinks(MOVED + STALE);
+  assert.equal(production.code, 1, production.out);
+  assert.match(production.out, /still links to production/);
+  assert.ok(production.out.includes('href="https://blog.bottomuplabs.ai/"'), "the offending link is shown");
 });
 
 test("the production deploy never rewrites links", () => {

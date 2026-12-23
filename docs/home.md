@@ -180,9 +180,11 @@ Edit/Write hook and CI refuse it like any other.
 
 `today` as an ordinary word, in a grep or a commit message, passes. The shell
 has other ways to hide a command: `eval` of a built string, aliases,
-`sudo -u x today`, a relative path after several `cd` hops, and a file in
+`sudo -u x today`, a relative path after several `cd` hops, a file in
 `lines/` whose name isn't a date, written from a command that names neither
-`pages` nor `apex/src`, are not caught. CI's authorship check
+`pages` nor `apex/src`, and a path under the content folder spelled with glob
+or brace characters (`content/pages/li*/`, `content/pages/{lines,}/`), which
+the shell expands after the hook has read it, are not caught. CI's authorship check
 refuses any branch but `autopublish` that touches the folder, but a line
 written in his live checkout would go out through autopublish, so the guard is
 the main protection there.

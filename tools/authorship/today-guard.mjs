@@ -21,10 +21,12 @@
 // folder, tests/fixtures/lines/, isn't his.
 // `today` as an ordinary word (`grep today`, a commit message) passes. The
 // shell has endless ways to hide a command, and this catches the plain ones.
-// Known gaps: eval of a built string, aliases, `sudo -u someone today`, and a
+// Known gaps: eval of a built string, aliases, `sudo -u someone today`, a
 // relative path after several cd hops (`cd pages; cd lines; echo x >
-// 2026-12-22.md`). CI refuses any branch but autopublish that touches his
-// files.
+// 2026-12-22.md`), and a path under the content folder spelled with glob or
+// brace characters (`content/pages/li*/…`, `content/pages/{lines,}/…`), which
+// the shell expands after this has read it. CI refuses any branch but
+// autopublish that touches his files.
 //
 // Exit 0 lets the tool run; exit 2 blocks it and shows stderr to the model.
 // Keep this file free of imports other than Node's builtins (node:*).
