@@ -34,7 +34,7 @@ async function draw(): Promise<Document> {
 }
 
 test("the fixture really has turns whose times are not on a five-minute mark", () => {
-  const raw = snaps()["council"]!.today.map((t: Json) => t.at as string);
+  const raw: string[] = snaps()["council"]!.today.map((t: Json) => t.at as string);
   expect(raw.length).toBeGreaterThan(8);
   expect(raw.filter((t) => !t.endsWith(":00Z")).length).toBeGreaterThan(5);
   expect(raw.filter((t) => Number(t.slice(14, 16)) % 5 !== 0).length).toBeGreaterThan(3);
