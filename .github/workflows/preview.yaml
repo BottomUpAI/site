@@ -157,16 +157,24 @@ jobs:
           exit 1
 
       # End to end: what CloudFront serves links to the blog preview, and no
-      # link there still goes to a production site.
+      # link there still goes to a production site. The invalidation isn't
+      # awaited, so the old page may be served for a while: try again.
       - name: Check the preview's links stay in the preview
         run: |
-          page=$(curl -sf --max-time 20 "https://pr-$PR.preview.bottomuplabs.ai/")
-          grep -qF "href=\"https://pr-$PR-blog.preview.bottomuplabs.ai/" <<<"$page" ||
-            { echo "::error::the apex preview doesn't link to the blog preview"; exit 1; }
-          if grep -oE '<a [^>]*href="https://((blog|wiki|notebooks)\.)?bottomuplabs\.ai[/"][^>]*>' <<<"$page"; then
-            echo "::error::the apex preview still links to production"
-            exit 1
-          fi
+          for attempt in 1 2 3 4 5 6; do
+            page=$(curl -sf --max-time 20 "https://pr-$PR.preview.bottomuplabs.ai/" || true)
+            if ! grep -qF "href=\"https://pr-$PR-blog.preview.bottomuplabs.ai/" <<<"$page"; then
+              problem="the apex preview doesn't link to the blog preview"
+            elif links=$(grep -oE '<a [^>]*href="https://((blog|wiki|notebooks)\.)?bottomuplabs\.ai[/"][^>]*>' <<<"$page"); then
+              problem="the apex preview still links to production"
+            else
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "${links:-}"
+          echo "::error::$problem"
+          exit 1
 
       - name: Comment the links
         env:
