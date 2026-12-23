@@ -430,6 +430,21 @@ test("the preview build has no credentials and builds from fixtures only", () =>
   assert.ok(!text.includes("NOTEBOOKS_DIR"));
 });
 
+test("a preview's links between sites are moved before upload, and checked once served", () => {
+  const build = previewJob("build");
+  const rewrite = build.indexOf("run: |\n          node packages/site-tools/preview-origins.mjs preview");
+  assert.notEqual(rewrite, -1, "no rewrite step");
+  assert.ok(build.indexOf('cp -R "sites/$site/dist"') < rewrite && rewrite < build.indexOf("upload-artifact"));
+  for (const [host, label] of [["", ""], ["blog.", "-blog"], ["wiki.", "-wiki"], ["notebooks.", "-notebooks"]]) {
+    assert.ok(build.includes(`"${host}bottomuplabs.ai=https://pr-$PR${label}.preview.bottomuplabs.ai"`), `${host || "apex"} has no preview origin`);
+  }
+  assert.match(previewJob("deploy"), /name: Check the preview's links stay in the preview/);
+});
+
+test("the production deploy never rewrites links", () => {
+  assert.ok(!readFileSync(new URL("../.github/workflows/deploy.yaml", import.meta.url), "utf8").includes("preview-origins"));
+});
+
 test("the jobs that assume the preview role check out and install nothing", () => {
   for (const id of ["deploy", "remove"]) {
     const text = previewJob(id);

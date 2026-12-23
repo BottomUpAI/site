@@ -25,8 +25,12 @@ from its feed and shows it. A slot with nothing to draw stays empty and hidden.
 | `#dots` | `today` | One dot per day-file item, filled when done. |
 | `#cards` | `today` | Cards due, new and settled. |
 | `#notebook` | `today` | The notebook he is on, by title. |
-| `#council-today` | `council` | Today's council actions, as ◆ turns by office. |
+| `#agents-now` | `activity` | One light per agent working now, by role, at most 40; one unlit cell when there are none. |
+| `#agents-hours` | `activity` | One cell per hour for 24 hours, shaded by the most agents at once. |
+| `#agents-days` | `activity` | One cell per day, shaded by the most agents at once, wrapping. |
+| `#queue` | `activity` | The council's queue: a cell each for open, held and finished today. |
 | `#council-week`, `#council-month` | `council` | One cell per day for 7 and 31 days, shaded by count. |
+| `#council-today` | `council` | Today's council actions, as ◆ turns by office. |
 | `#lights` | `systems` | One light per system, with a spark line where there is one. |
 | `#incidents` | `incidents` | Open and closed incidents, with postmortem links. |
 
@@ -35,8 +39,8 @@ templates and sets text with `textContent`, never as markup.
 
 ## The snapshot contract
 
-The snapshots are four files at `/live/v1/<feed>.json`, same origin:
-`today`, `council`, `systems` and `incidents`. Plan 2's writer, the house's
+The snapshots are five files at `/live/v1/<feed>.json`, same origin:
+`today`, `council`, `systems`, `incidents` and `activity`. Plan 2's writer, the house's
 publisher, publishes them after its gate validates each one. The deploy never deletes
 anything under `live/`.
 
@@ -54,6 +58,55 @@ anything under `live/`.
 
 The page doesn't carry the validator. It checks only the shape it draws, and
 it treats a failed fetch, a 404, a timeout or a malformed file as missing.
+
+## Activity: the agents and the queue
+
+The agents and the queue open the `council` band, right after the timeline.
+The council's turns come right after the band, before `systems`.
+
+`activity` counts agents (a Claude session or subagent) by role. It has no free
+text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`
+(`packages/ui/src/live/core.ts`), and its integers stop at 100000 (rules 19 and
+20 in `PARITY.md`). A name in neither list is skipped.
+
+- `now` and `queue` are optional and carry their own times. A missing one
+  leaves its slot hidden and the others drawn.
+- While the Mac sleeps, `now` keeps its last count and goes stale at its own
+  time. The hours go stale with it, and so does every day from `now.at`'s New
+  York date on, since a day the Mac slept through the end of isn't complete.
+  They go by `now.at` and not the feed's `at`. With no `now`, the hours and the
+  current day are stale.
+  An hour that began after `now.at` is unlit and its card says `not reported
+  yet`, whatever number the feed gives. So silence never reads as a zero.
+  Earlier days go stale by the feed's `at`.
+- Nathan's own sessions and their subagents are left out of `hours`, which
+  would show when he works. They count in `now` and `days`.
+- Hours and days run newest first. Only the ones the feed lists are drawn, so a
+  missing one isn't shown as zero, and the writer lists the quiet ones as 0.
+- `partial` marks a day whose counts are incomplete: it is from before council
+  jobs were recorded, or the Mac wasn't reporting. Its card ends `not fully
+  counted`.
+- The days are many rows, so a day's card shows at the foot of the window, as
+  the grid of days' label does.
+
+## A turn's check
+
+An item of `council.today` may carry `check`, one of `passed`, `sent back, then
+passed` or `held`. It is optional: an item without it has no `check` key, and a
+feed from before the field existed still validates. It is never `null` and never
+another value (rule 18 in `PARITY.md`).
+
+A turn with a `check` shows a small mark after its text, a focusable
+`<span class="check-mark" role="img" tabindex="0">` whose accessible name is
+the value. On hover or focus the value shows as a card, and a tap shows it too. The shape tells
+the values apart without color: a filled disc is `passed`, a half disc is `sent
+back, then passed`, and two bars are `held`. All three use the turn's text
+color, so `held` doesn't read as an error. The mark adds no caption or legend.
+A turn without `check` has no mark. The mark is not printed. `Turn.astro` takes
+a `check` prop and makes the same mark, and `render.ts` makes it for the live
+slot. Both draw a mark only for a value in `CHECKS` (`packages/ui/src/live/core.ts`,
+which a test compares with the schema's enum); any other value draws no mark. In
+forced-colors mode the mark keeps `CanvasText`, so its shape stays visible.
 
 ## Staleness
 
@@ -118,6 +171,12 @@ any command that:
   `apex/src` (`cd …/pages && echo x > lines/whatever.md`).
 - names `lines/` followed by `$` or a backquote anywhere, a file name the shell
   computes (`lines/$(date +%F).md`, `"lines/$d.md"`).
+
+Paths are read with and without quotes, so `"lines"/x` counts as `lines/x`.
+The tests' lines in `tests/fixtures/lines/` aren't his and pass, as do other
+folders whose names merely end in `lines` before a computed name
+(`deadlines/$d`). In the lines folder itself a `_` name is no template: the
+Edit/Write hook and CI refuse it like any other.
 
 `today` as an ordinary word, in a grep or a commit message, passes. The shell
 has other ways to hide a command: `eval` of a built string, aliases,

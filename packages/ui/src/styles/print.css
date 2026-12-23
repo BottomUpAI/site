@@ -27,6 +27,11 @@
     display: none !important;
   }
 
+  /* The check mark has no hover on paper, so it is left off. */
+  .check-mark {
+    display: none;
+  }
+
   .turn:has(> .rail) {
     display: block;
     margin-left: 0;

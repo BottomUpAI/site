@@ -4,11 +4,11 @@
 // and the clock is fixed, so New York's day is the one that counts.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { FIXTURE_NOW, serveLive } from "./live-fixtures";
+import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
-const SLOTS = ["dots", "cards", "notebook", "council-today", "council-week", "council-month", "lights", "incidents"];
+const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
 const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
@@ -61,6 +61,10 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#cards > .cell")).toHaveCount(3);
   await expect(page.locator("#notebook > .nb")).toHaveText("nn.Linear by hand");
   await expect(page.locator("#council-today > .turn[data-voice=agent]")).toHaveCount(5);
+  await expect(page.locator("#agents-now > .light")).toHaveCount(5);
+  await expect(page.locator("#agents-hours > .cell")).toHaveCount(1);
+  await expect(page.locator("#agents-days > .cell")).toHaveCount(1);
+  await expect(page.locator("#queue > .cell")).toHaveCount(3);
   await expect(page.locator("#council-week > .cell")).toHaveCount(7);
   await expect(page.locator("#council-month > .cell")).toHaveCount(31);
   await expect(page.locator("#lights > .light")).toHaveCount(6);
@@ -100,7 +104,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
         return handler(route);
       });
       await open(page);
-      await expect.poll(() => asked).toBe(4);
+      await expect.poll(() => asked).toBe(5);
       // Past the script's 5-second abort, so a hung fetch has given up.
       await page.waitForTimeout(name === "hung" ? 6_000 : 500);
       for (const id of SLOTS) {
@@ -192,3 +196,121 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(results.violations).toEqual([]);
   });
 }
+
+/** A feed with a full 400 days, the most the contract allows. */
+async function serveLongHistory(page: Page): Promise<void> {
+  await serveLive(page, NOW, "pictures");
+  const activity = snapshots(NOW, "pictures").activity as { days: { date: string; runs: number; peak: number; roles: Record<string, number>; partial?: boolean }[] };
+  activity.days = Array.from({ length: 400 }, (_, i) => ({
+    date: new Date(Date.parse("2026-12-21") - (399 - i) * 86_400_000).toISOString().slice(0, 10),
+    runs: 137,
+    peak: i % 9,
+    roles: { "the Small Council": 12, "the Goldentooth Works": 21, "the Night's Watch": 9, "the on-call engineer": 5, loop: 20, session: 14, building: 30, reading: 26 },
+    partial: true,
+  }));
+  await page.route("**/live/v1/activity.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(activity) }));
+}
+
+for (const width of [320, 390, 1280]) {
+  test(`agents: 400 days wrap at ${width}px, and every card stays in the window`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await serveLongHistory(page);
+    await open(page);
+    const days = page.locator("#agents-days > .cell");
+    await expect(days).toHaveCount(400);
+    // First, middle and last days, an hour at the row's end, and the queue.
+    const marks = [days.first(), days.nth(200), days.last(), page.locator("#agents-hours > .cell").last(), page.locator("#agents-now > .light").last(), page.locator("#queue > .cell").first()];
+    for (const mark of marks) {
+      await mark.focus();
+      const card = page.locator(`[id="${await mark.getAttribute("aria-describedby")}"]`);
+      await expect(card).toBeVisible();
+      const box = (await card.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(800);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+// A council turn's check mark: three shapes, a card on focus that stays in
+// the column, and shapes that survive forced colors.
+const CHECK_VALUES = ["passed", "sent back, then passed", "held"];
+const LONG = "Fixed the HTTP client and then wrote quite a long sentence so that each mark lands near the right edge of a phone screen";
+
+/** Serves the good fixtures with every turn's summary made long. */
+async function serveLongTurns(page: Page): Promise<void> {
+  await serveLive(page, NOW);
+  const council = snapshots(NOW).council as { today: { summary: string }[] };
+  for (const turn of council.today) turn.summary = LONG;
+  await page.route("**/live/v1/council.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(council) }));
+}
+
+test("check marks: one per value, named by it, at least 24px, none without a check", async ({ page }) => {
+  await serveLive(page, NOW);
+  await open(page);
+  const marks = page.locator("#council-today .check-mark");
+  await expect(marks).toHaveCount(3);
+  expect(await marks.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))).toEqual(CHECK_VALUES);
+  for (let i = 0; i < 3; i++) {
+    const box = (await marks.nth(i).boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(24);
+    expect(box.height).toBeGreaterThanOrEqual(24);
+  }
+  await marks.nth(2).focus();
+  expect(await marks.nth(2).evaluate((el) => getComputedStyle(el, "::after").content)).toBe('"held"');
+  // Turns 1 and 2 of the fixture have no check, and no mark.
+  await expect(page.locator("#council-today > .turn").nth(1).locator(".check-mark")).toHaveCount(0);
+});
+
+test.describe("a phone", () => {
+  test.use({ viewport: { width: 390, height: 800 } });
+
+  test("focusing each mark on long turns never widens the page", async ({ page }) => {
+    await serveLongTurns(page);
+    await open(page);
+    const marks = page.locator("#council-today .check-mark");
+    await expect(marks).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await marks.nth(i).focus();
+      expect(await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])).toEqual([390, 390]);
+      const card = await marks.nth(i).evaluate((el) => {
+        const said = el.closest(".said")!.getBoundingClientRect();
+        const style = getComputedStyle(el, "::after");
+        return { display: style.display, width: parseFloat(style.width), said: said.width };
+      });
+      expect(card.display).toBe("block");
+      expect(card.width).toBeLessThanOrEqual(card.said);
+    }
+  });
+});
+
+test.describe("forced colors", () => {
+  test.use({ forcedColors: "active" });
+
+  test("each shape still paints, in the system's text color", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    const marks = page.locator("#council-today .check-mark");
+    await expect(marks).toHaveCount(3);
+    const painted = await marks.evaluateAll((els) =>
+      els.map((el) => {
+        const s = getComputedStyle(el, "::before");
+        const text = getComputedStyle(el).color;
+        return { color: text, image: s.backgroundImage !== "none", fill: s.backgroundColor !== "rgba(0, 0, 0, 0)" };
+      }),
+    );
+    const canvasText = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "CanvasText";
+      document.body.append(probe);
+      return getComputedStyle(probe).color;
+    });
+    // passed fills a disc, the other two draw with a gradient; all in CanvasText.
+    expect(painted.map((p) => p.color)).toEqual([canvasText, canvasText, canvasText]);
+    expect(painted[0]!.fill).toBe(true);
+    expect(painted[1]!.image).toBe(true);
+    expect(painted[2]!.image).toBe(true);
+  });
+});

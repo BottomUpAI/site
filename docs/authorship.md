@@ -76,7 +76,17 @@ Set `STORE_DIR` to write somewhere other than `content/store/`.
 
 Agents may change his posts and pages only by adding or removing a line that is
 exactly a `quote:<uuid>`, `timeline:` or `embed:` tag. `begin-quote`, `end-quote`
-and the one-line form carry text, so only he writes them. The rule lives in
+and the one-line form carry text, so only he writes them.
+
+Agents may also change one data field in front matter, which the site reads and
+which holds none of his words: `resume` in
+`sites/apex/src/content/pages/about.md`, as
+`"https://resume.bottomuplabs.ai/resume.pdf"`, optionally dated
+(`resume-2026.pdf`, `resume-2026-12.pdf`). The field can't be added, dropped
+or moved, and it counts as data only while every field above it is a
+double-quoted value on one line. Everything else in front matter is his.
+
+The rule lives in
 `tools/authorship/guard.mjs`; the Claude Code hook and the CI check both run it.
 Files whose names start with `_` (the templates) are skipped and never published.
 His daily line on home (`today`, and the Bash hook that keeps agents from running it) is in [home.md](home.md).

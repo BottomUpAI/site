@@ -1,6 +1,6 @@
 // Claude Code PreToolUse hook for Edit, MultiEdit and Write: refuses any
-// change to Nathan's posts and pages other than adding or removing tags (see
-// guard.mjs). It works out the whole file before and after the proposed change
+// change to Nathan's posts and pages other than adding or removing tags, or
+// changing About's resume link (see guard.mjs). It works out the whole file before and after the proposed change
 // and asks allowedChange.
 //
 // Exit 0 lets the tool run; exit 2 blocks it and shows stderr to the model.
@@ -13,7 +13,7 @@ import { isAbsolute, resolve } from "node:path";
 
 // Loaded inside the try below, not by a static import: if guard.mjs is missing
 // or broken, a static import would make Node exit 1, which lets the tool run.
-let RULE, allowedChange, findSiteRoot, guardedPath, realPath, untouchedPath;
+let RULE, allowedChange, findSiteRoot, guardedPath, realPath, repoRelative, untouchedPath;
 
 const refuse = (message) => {
   process.stderr.write(`${message}\n`);
@@ -39,7 +39,7 @@ function readOrNull(file) {
 }
 
 async function main() {
-  ({ RULE, allowedChange, findSiteRoot, guardedPath, realPath, untouchedPath } = await import("./guard.mjs"));
+  ({ RULE, allowedChange, findSiteRoot, guardedPath, realPath, repoRelative, untouchedPath } = await import("./guard.mjs"));
   let input;
   try {
     input = JSON.parse(readFileSync(0, "utf8"));
@@ -82,7 +82,7 @@ async function main() {
       refuse(`Refused: the authorship guard can't check a ${tool} call on ${given}. ${RULE}`);
   }
 
-  if (!allowedChange(before, after)) refuse(`Refused: this changes Nathan's words in ${given}. ${RULE}`);
+  if (!allowedChange(before, after, repoRelative(root, file))) refuse(`Refused: this changes Nathan's words in ${given}. ${RULE}`);
   process.exit(0);
 }
 

@@ -2,7 +2,8 @@
      h1.vh, #line,
      .band[today] > #dots, #cards, #notebook,  .band[days] > the grid of days,
      .band[timeline] > .rows > .months, .years  >  a.cell + .card,
-     #council-today,  .band[council] > #council-week, #council-month,
+     .band[council] > #agents-now, #agents-hours, #agents-days, #queue,
+       #council-week, #council-month,  #council-today,
      .band[systems] > #lights,  .band[incidents] > #incidents
    (each .band is .band-word + .band-body). The live slots (#dots and on) are
    filled by src/scripts/live.ts in apex. One scroll, time as distance: each
@@ -84,7 +85,11 @@
   --fade: 0.65;
 }
 
-#council-today {
+#council-today,
+#agents-now,
+#agents-hours,
+#agents-days,
+#queue {
   --fade: 0.55;
 }
 
@@ -104,6 +109,11 @@
   --fade: 0.35;
 }
 
+/* The turns follow the band's cells by the space between two turns. */
+#council-today {
+  padding-top: var(--space-2);
+}
+
 .rows {
   margin: var(--space-5) 0;
 }
@@ -112,6 +122,10 @@
 #dots,
 #cards,
 #notebook,
+#agents-now,
+#agents-hours,
+#agents-days,
+#queue,
 #council-week,
 #council-month,
 #lights,
@@ -248,6 +262,16 @@ a.cell {
 
 :is(.cell, .dot, .light, .nb):is(:hover, :focus-visible) + .card {
   display: block;
+}
+
+/* The agents' days are many rows, so a day's card goes to the foot of the
+   window, as the grid's label does, never below the last row. */
+#agents-days > .card {
+  position: fixed;
+  top: auto;
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 @media print {

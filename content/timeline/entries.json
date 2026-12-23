@@ -1229,6 +1229,28 @@
         "ai-safety",
         "research"
       ]
+    },
+    {
+      "id": "council-activity-monitor",
+      "date": {
+        "year": 2026,
+        "month": 12,
+        "day": 22
+      },
+      "kind": "tool",
+      "title": "Agent activity on the home page",
+      "href": "https://bottomuplabs.ai/",
+      "description": "Live counts of the agents at work: how many now and in what roles, the most at once by hour and day, and the council's queue by office. Designed with Nathan; built by agents and reviewed by a separate one.",
+      "author": "Claude",
+      "source": [
+        {
+          "name": "BottomUpAI/site",
+          "detail": "PR #118"
+        }
+      ],
+      "tags": [
+        "infra"
+      ]
     }
   ]
 }

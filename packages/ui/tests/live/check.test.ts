@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import { ALLOWED_HOSTS, isAllowedHost } from "../../src/live/core.ts";
+import { ALLOWED_HOSTS, CHECKS, isAllowedHost, OFFICES, ROLES } from "../../src/live/core.ts";
 import { FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
@@ -35,7 +35,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(38);
+    expect(files.length).toBe(46);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -168,7 +168,7 @@ describe("the never-list", () => {
 
 describe("the schema", () => {
   test("uses only the subset both validators implement", () => {
-    const allowed = new Set(["type", "properties", "required", "additionalProperties", "items", "enum", "pattern", "maxLength", "maxItems", "minimum", "format", "anyOf"]);
+    const allowed = new Set(["type", "properties", "required", "additionalProperties", "items", "enum", "pattern", "maxLength", "maxItems", "minimum", "maximum", "format", "anyOf"]);
     const walk = (node: Record<string, unknown>, path: string): void => {
       for (const [key, v] of Object.entries(node)) {
         expect(allowed.has(key), `${path}.${key}`).toBe(true);
@@ -247,6 +247,97 @@ describe("echoes nothing", () => {
     expect(lines).toContain("today.1.(key #3): unknown key");
     expect(lines).toContain("today.2.(key #3): unknown key");
     for (const secret of ["Nate", "Private", "example-house", "wife"]) expect(lines).not.toContain(secret);
+  });
+});
+
+describe("a turn's check (P18)", () => {
+  const withCheck = (check: unknown) => {
+    const value = structuredClone(good("council")) as { today: Record<string, unknown>[] };
+    value.today[1]!["check"] = check;
+    return value;
+  };
+
+  test("accepts exactly the three values", () => {
+    for (const check of ["passed", "sent back, then passed", "held"]) expect(checkSnapshot("council", withCheck(check)), check).toEqual([]);
+  });
+
+  test("refuses any other value, null and a different case", () => {
+    for (const check of ["approved", "Passed", "HELD", "sent back", "sent back,then passed", "", null, true, 1, ["held"]]) {
+      expect(checkSnapshot("council", withCheck(check)).length, JSON.stringify(check)).toBeGreaterThan(0);
+    }
+  });
+
+  test("an item with no check still passes, and an unknown key beside it is refused", () => {
+    const old = structuredClone(good("council")) as { today: Record<string, unknown>[] };
+    for (const turn of old.today) delete turn["check"];
+    expect(checkSnapshot("council", old)).toEqual([]);
+    const value = withCheck("held") as { today: Record<string, unknown>[] };
+    value.today[1]!["checked"] = "held";
+    expect(checkSnapshot("council", value)).toEqual(["today.1.(key #4): unknown key"]);
+  });
+
+  test("the schema's only check values are the three, in this order", () => {
+    const schema = JSON.parse(readFileSync(join(import.meta.dirname, "../../src/live/schema.json"), "utf8"));
+    expect(schema.council.properties.today.items.properties.check).toEqual({ type: "string", enum: ["passed", "sent back, then passed", "held"] });
+    expect(schema.council.properties.today.items.required).not.toContain("check");
+  });
+
+  test("core.ts's CHECKS equals the schema's enum, in order (the page's copy)", () => {
+    const schema = JSON.parse(readFileSync(join(import.meta.dirname, "../../src/live/schema.json"), "utf8"));
+    expect([...CHECKS]).toEqual(schema.council.properties.today.items.properties.check.enum);
+  });
+
+  test("the problem line does not repeat the refused value", () => {
+    expect(checkSnapshot("council", withCheck("approved-by-someone")).join("\n")).not.toContain("approved-by-someone");
+  });
+});
+
+describe("activity (P19, P20)", () => {
+  type Node = { type?: string; properties?: Record<string, Node>; items?: Node; required?: string[]; minimum?: number; maximum?: number; maxItems?: number; enum?: unknown[] };
+  const schema = SCHEMA.activity as Node;
+  const at = (path: string) => path.split(".").reduce((node, key) => (key === "[]" ? node.items! : node.properties![key]!), schema);
+
+  test("the schema's role keys equal ROLES, and its office keys OFFICES, in order", () => {
+    expect([...ROLES]).toEqual([...OFFICES, "the on-call engineer", "loop", "session", "building", "reading"]);
+    expect(Object.keys(at("now.roles").properties!)).toEqual([...ROLES]);
+    expect(Object.keys(at("days.[].roles").properties!)).toEqual([...ROLES]);
+    expect(Object.keys(at("queue.offices").properties!)).toEqual([...OFFICES]);
+  });
+
+  test("now, queue and partial are optional; the rest is not", () => {
+    const value = structuredClone(good("activity")) as Record<string, any>;
+    delete value["now"];
+    delete value["queue"];
+    delete value["days"][0].partial;
+    expect(checkSnapshot("activity", value)).toEqual([]);
+    for (const key of ["at", "source", "hours", "days"]) {
+      const { [key]: _, ...rest } = value;
+      expect(checkSnapshot("activity", rest), key).toEqual([`${key}: missing`]);
+    }
+  });
+
+  test("at most 24 hours and 400 days", () => {
+    const value = structuredClone(good("activity")) as Record<string, any>;
+    const [hour, day] = [value["hours"][0], value["days"][0]];
+    expect(checkSnapshot("activity", { ...value, hours: Array(24).fill(hour), days: Array(400).fill(day) })).toEqual([]);
+    expect(checkSnapshot("activity", { ...value, hours: Array(25).fill(hour), days: Array(401).fill(day) })).toEqual(["hours: more than 24 items", "days: more than 400 items"]);
+  });
+
+  test("every integer but version is 0 to 100000, and no string is free text", () => {
+    const loose: string[] = [];
+    const walk = (node: Node & { format?: string }, path: string): void => {
+      if (node.type === "integer" && node.enum === undefined && (node.minimum !== 0 || node.maximum !== 100_000)) loose.push(path);
+      if (node.type === "string" && node.enum === undefined && node.format === undefined) loose.push(path);
+      for (const [key, sub] of Object.entries(node.properties ?? {})) walk(sub, `${path}.${key}`);
+      if (node.items) walk(node.items, `${path}[]`);
+    };
+    walk(schema, "activity");
+    expect(loose).toEqual([]);
+    const value = structuredClone(good("activity")) as Record<string, any>;
+    value["days"][0].runs = 100_000;
+    expect(checkSnapshot("activity", value)).toEqual([]);
+    value["days"][0].runs = 100_001;
+    expect(checkSnapshot("activity", value)).toEqual(["days.0.runs: more than 100000"]);
   });
 });
 

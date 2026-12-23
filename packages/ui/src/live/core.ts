@@ -1,10 +1,10 @@
 // The small pieces of the live contract that home's script needs: the feed
-// names, the offices, the light ids, the hosts a link may point at, and his
+// names, the offices and roles, the light ids, the hosts a link may point at, and his
 // day and staleness. check.ts
 // re-exports them; the browser imports this file, so the validator and its
 // JSON stay out of home's bundle.
 
-export const FEEDS = ["today", "council", "systems", "incidents"] as const;
+export const FEEDS = ["today", "council", "systems", "incidents", "activity"] as const;
 export type Feed = (typeof FEEDS)[number];
 
 export const OFFICES = [
@@ -19,6 +19,17 @@ export const OFFICES = [
   "the Night's Watch",
 ] as const;
 export type Office = (typeof OFFICES)[number];
+
+/** What a working agent can be counted as: an office's job, the on-call
+ *  engineer, a loop, a session, or a subagent that is building (it edited
+ *  files) or reading. A fixed list, in the order home draws them. */
+export const ROLES = [...OFFICES, "the on-call engineer", "loop", "session", "building", "reading"] as const;
+export type Role = (typeof ROLES)[number];
+
+/** The values of a council turn's `check`, as the contract spells them (the
+ *  schema's enum, which a test compares). */
+export const CHECKS = ["passed", "sent back, then passed", "held"] as const;
+export type Check = (typeof CHECKS)[number];
 
 export const LIGHT_IDS = ["cluster-nodes", "cluster-alerts", "cluster-flux", "site", "site-deploy", "forge-mirror", "downdelving-prs"] as const;
 export type LightId = (typeof LIGHT_IDS)[number];
