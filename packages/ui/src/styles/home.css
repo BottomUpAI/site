@@ -40,16 +40,35 @@
 
 /* The word is level with the band's top: the space above a band is the
    band's own, never its first row's (the grid's goes on its band). */
-.band > .band-body > :first-child {
+.band > .band-body > :first-child,
+.band > .band-body > .skip:first-child + * {
   margin-top: 0;
+}
+
+/* A band of many tab stops opens with a link past them, seen only while the
+   keyboard is on it, as the grid's is (DayGrid.astro). */
+.band > .band-body > .skip {
+  position: absolute;
+  left: -100vw;
+}
+
+.band > .band-body > .skip:focus-visible {
+  position: static;
+}
+
+@media print {
+  .band > .band-body > .skip {
+    display: none;
+  }
 }
 
 .band[data-band="days"] {
   margin-top: var(--space-5);
 }
 
-/* A band with nothing to show (its slots all hidden) hides with its word. */
-.band:not(:has(> .band-body > :not([hidden]))) {
+/* A band with nothing to show (its slots all hidden) hides with its word and
+   its skip link. */
+.band:not(:has(> .band-body > :not([hidden], .skip))) {
   display: none;
 }
 
