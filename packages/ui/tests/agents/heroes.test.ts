@@ -267,37 +267,90 @@ describe("what must be told apart", () => {
 });
 
 // A lit mark must stand off what it sits on, not only off an unlit one. Each row finds the lit mark's rim in the markup
-// (its stroke class), the ground it sits on (the gradient stops it spans, with what is laid between), and the floor.
-// Rulings (see the fix report): halfrung's lit half rung and detent's lit window, in light, are below 3:1 against their
-// wall and gear and no small palette change lifts them without a dark rim the approved look does not have; their floors
-// are the measured values rounded down, so they cannot get worse unseen. Lit against unlit is 3:1 or more for both.
+// (its stroke class and width), the ground it sits on (the gradient stops it spans, with what is laid between), and the floor.
+// Halfrung and detent lay a blurred copy of the lit shape (hf-halo, at the halo opacity) under it, so the ground beside
+// the rim carries that halo: the test reads the blur from the markup and composites the halo at the worse of two
+// coverages, one half (the blurred shape's own edge, under the rim's middle) and the coverage at the rim's outer edge.
+// Floors are 3:1 or, under a Ruling, the measured worst rounded down, so they cannot get worse unseen:
+// Ruling (halfrung light, 1.93:1): the lit half rung's amber rim on the pale wall's foot (w-lo with the halo) stays under
+// 3:1. Why: the approved look is a glowing amber bar on a light wall, and a rim dark enough for 3:1 would read as a
+// dark outline the design does not have. Cost if wrong: a low-vision reader in light mode sees the lit bar's edge soft
+// against the wall; lit is still told from waiting by its fill and by the dashed ink outline (4.5:1) of a waiting one.
+// Ruling (detent, light 1.02:1 and dark 1.35:1): the lit window's rim on the gear's bright brass (o-hi with the halo)
+// does not stand off it; a brass gear lit from the top-left carries a pale glow there by design. Why: lifting it needs a
+// dark rim round every lit window or a darker gear, both changes to the approved object. Cost if wrong: where a lit
+// window sits on the gear's highlight its outline merges with the brass, so its shape there is read from the dark
+// gear beyond and the hub; lit from unlit stays clear, which the next test holds on the drawn markup. The light rim has
+// no floor at all (a floor of about 1 cannot fail); the dark one is held at its measured 1.35.
 describe("a lit mark stands off what it sits on", () => {
   const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const hex = (c: number[]) => `#${c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`;
   const over = (top: string, a: number, under: string) => hex(rgb(top).map((x, i) => x * a + rgb(under)[i]! * (1 - a)));
   const dim = Number(css("agents-hero-lintel.css").match(/\.hf-dim\{opacity:([.\d]+)\}/)?.[1]);
-  type Row = { h: HeroHandle; r: unknown; rim: RegExp; grounds: (v: Record<string, string>) => string[]; floor: { light: number; dark: number } };
+  // the standard normal's cumulative share (Abramowitz and Stegun 7.1.26): a blurred straight edge's coverage at distance d is Phi(-d / sd)
+  const phi = (z: number) => {
+    const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+    const erf = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+  };
+  test("the coverage helper is the normal's cumulative share", () => {
+    expect(phi(0)).toBeCloseTo(0.5, 6);
+    expect(phi(-1)).toBeCloseTo(0.158655, 5);
+    expect(phi(1.96)).toBeCloseTo(0.975002, 5);
+  });
+  /** the halo laid under the lit mark: its blur's standard deviation, read from the markup (undefined when there is none) */
+  const haloBlur = (html: string) => {
+    const id = html.match(/class="hf-halo h-halo" filter="url\(#([^)]+)\)"/)?.[1];
+    return id ? Number(html.match(new RegExp(`<filter id="${id}"[^>]*><feGaussianBlur stdDeviation="([.\\d]+)"`))?.[1]) : undefined;
+  };
+  type Row = { h: HeroHandle; r: unknown; rim: RegExp; base: (v: Record<string, string>) => string[]; halo: boolean; floor: { light: number | null; dark: number } };
   const ROWS: Row[] = [
     // the roundel's rim sits on its ring (o-lo at the dim opacity) over the beam (o-hi to o-lo), with half the lamp's halo between
-    { h: "lintel", r: ok(1, 6), rim: /<circle[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="3.5"\/>/, floor: { light: 3, dark: 3 },
-      grounds: (v) => ["o-hi", "o-mid", "o-lo"].map((k) => over(v["o-lo"]!, dim, over(v["halo"]!, Number(v["halo-o"]) * 0.5, v[k]!))) },
-    // Ruling: the lit half rung's rim on the wall (w-hi to w-lo); light measured 1.66
-    { h: "halfrung", r: ok(1, 3), rim: /<rect[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="2.5"\/>/, floor: { light: 1.6, dark: 3 },
-      grounds: (v) => [v["w-hi"]!, v["w-lo"]!] },
-    // Ruling: the lit window's rim on the gear (o-hi to o-lo); light measured 1.03, dark 1.65
-    { h: "detent", r: ok(1, 5), rim: /<path[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="3.5" stroke-linejoin="round"\/>/, floor: { light: 1, dark: 1.6 },
-      grounds: (v) => [v["o-hi"]!, v["o-mid"]!, v["o-lo"]!] },
+    { h: "lintel", r: ok(1, 6), rim: /<circle[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="(3.5)"\/>/, floor: { light: 3, dark: 3 }, halo: false,
+      base: (v) => ["o-hi", "o-mid", "o-lo"].map((k) => over(v["o-lo"]!, dim, over(v["halo"]!, Number(v["halo-o"]) * 0.5, v[k]!))) },
+    // the lit half rung's rim on the wall (w-hi to w-lo), over its halo; dark measured 3.27, light 1.93 (Ruling above)
+    { h: "halfrung", r: ok(1, 3), rim: /<rect[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="(2.5)"\/>/, floor: { light: 1.93, dark: 3 }, halo: true,
+      base: (v) => [v["w-hi"]!, v["w-lo"]!] },
+    // the lit window's rim on the gear (o-hi to o-lo), over its halo; dark measured 1.35, light 1.02 (Ruling above)
+    { h: "detent", r: ok(1, 5), rim: /<path[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="(3.5)" stroke-linejoin="round"\/>/, floor: { light: null, dark: 1.35 }, halo: true,
+      base: (v) => [v["o-hi"]!, v["o-mid"]!, v["o-lo"]!] },
   ];
   test("the lintel sheet's dim opacity was read", () => expect(dim).toBeGreaterThan(0));
-  for (const { h, r, rim, grounds, floor } of ROWS)
-    for (const s of ["light", "dark"] as const)
-      test(`${h} ${s}: a lit mark's rim is at least ${floor[s]}:1 on what it sits on`, () => {
+  for (const { h, r, rim, base, halo, floor } of ROWS)
+    for (const s of ["light", "dark"] as const) {
+      const min = floor[s];
+      if (min === null) continue;
+      test(`${h} ${s}: a lit mark's rim is at least ${min}:1 on what it sits on`, () => {
         const v = PALETTE.agents[h]![s];
-        const cls = hero(h, r).match(rim)?.[1];
-        expect(cls, `${h}: the lit mark`).toMatch(/^hk-/);
-        const key = cls!.slice(3);
-        for (const g of grounds(v)) expect(contrast(v[key]!, g), `${h} ${s} ${key} on ${g}`).toBeGreaterThanOrEqual(floor[s]);
+        const html = hero(h, r);
+        const m = html.match(rim);
+        expect(m?.[1], `${h}: the lit mark`).toMatch(/^hk-/);
+        const key = m![1]!.slice(3), sw = Number(m![2]);
+        let grounds = base(v);
+        const sd = haloBlur(html);
+        if (halo) {
+          expect(sd, `${h}: the halo under the lit mark and its blur`).toBeGreaterThan(0);
+          const a = Number(v["halo-o"]);
+          grounds = grounds.flatMap((g) => [0.5, phi(-sw / 2 / sd!)].map((c) => over(v["halo"]!, a * c, g)));
+        } else expect(sd, `${h}: no halo is laid under the rim unaccounted for`).toBeUndefined();
+        for (const g of grounds) expect(contrast(v[key]!, g), `${h} ${s} ${key} on ${g}`).toBeGreaterThanOrEqual(min);
       });
+    }
+  // what holds detent's lit window apart where its rim does not: its fill, as drawn, against an empty window's fill
+  for (const s of ["light", "dark"] as const)
+    test(`detent ${s}: a lit window's fill, as drawn, is at least 3:1 from an empty window's`, () => {
+      const v = PALETTE.agents.detent![s];
+      const html = hero("detent", ok(2, 5));
+      const fillOf = (cls: string) => html.match(new RegExp(`<path d="[^"]*" fill="url\\(#([^)]+)\\)" class="${cls}" stroke-width="3.5"`))?.[1];
+      const stopsOf = (id: string | undefined) => {
+        const g = id ? html.match(new RegExp(`<(?:linear|radial)Gradient id="${id}"[^>]*>([\\s\\S]*?)</(?:linear|radial)Gradient>`))?.[1] : undefined;
+        return [...(g ?? "").matchAll(/class="hs-([a-z-]+)"/g)].map((x) => v[x[1]!]!);
+      };
+      const lit = stopsOf(fillOf("hk-lit-edge")), empty = stopsOf(fillOf("hk-o-edge"));
+      expect(lit.length, "the lit window's stops").toBeGreaterThan(0);
+      expect(empty.length, "the empty window's stops").toBeGreaterThan(0);
+      for (const a of lit) for (const b of empty) expect(contrast(a, b), `${s} ${a} on ${b}`).toBeGreaterThanOrEqual(3);
+    });
 });
 
 // Isobath's contours are nested loops on a sheet (the paper gradient, sky-top to sky-bot), over an island (the outermost
