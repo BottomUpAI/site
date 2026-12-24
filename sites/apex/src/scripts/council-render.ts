@@ -10,7 +10,7 @@
 // time once, under the sheet.
 import { almanac, asOf as asOfLine } from "@bottomuplabs/ui/agents/parts";
 import { bigFigure, flow, hall, incidents, LANE_STEP, lanes, ledger, MARK, onWatch, packRows, turnLog } from "@bottomuplabs/ui/agents/council-parts";
-import { defs } from "@bottomuplabs/ui/agents/draw";
+import { defs } from "@bottomuplabs/ui/agents/defs";
 import { type Feed, isStale } from "@bottomuplabs/ui/live/core";
 import { fill, isObj, isTime, type Loose, nextCardId } from "./render.ts";
 import { settleRoving } from "./roving.ts";
