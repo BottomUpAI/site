@@ -973,3 +973,32 @@ describe("a count the contract does not allow is never drawn", () => {
     expect(lights.map((l) => l.getAttribute("aria-label"))).not.toContain(expect.stringContaining("Goldentooth nodes ready"));
   });
 });
+
+describe("an incident whose closing time is garbled", () => {
+  test.each(["soon", 0, true, { at: "x" }, "2026-13-45T00:00:00Z"])("closed %o: unreadable, after the open one, no lamp, no duration", async (closed) => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.items[0].closed = closed; // the Dec 19 incident; the Dec 21 one is open
+    renderIncidents(doc, snap, NOW);
+    const cells = $(doc, "#incidents > .cell");
+    expect(cells.map((c) => c.querySelector(".ln-st")!.textContent)).toEqual(["open", "unreadable"]);
+    const bad = cells[1]!;
+    expect(bad.hasAttribute("data-unreadable")).toBe(true);
+    expect(bad.getAttribute("data-level")).not.toBe("4"); // the amber lamp is level 4 (home-agents.css)
+    expect(bad.querySelector(".ln-when")!.textContent).toBe("opened Dec 18 22:12, closing time unreadable");
+    expect(cardOf(doc, bad)).toBe("incident 2026-12-19-flux-stuck: unreadable · the Goldentooth Works · opened Dec 18 22:12, closing time unreadable");
+  });
+
+  test("closed null is open, as absent is", async () => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.items[1].closed = null;
+    renderIncidents(doc, snap, NOW);
+    expect($(doc, "#incidents > .cell .ln-st").map((c) => c.textContent)).toEqual(["open", "closed"]);
+  });
+
+  test("the stylesheet draws no lamp for an unreadable one", () => {
+    const css = readFileSync(new URL("../../../../packages/ui/src/styles/home-agents.css", import.meta.url), "utf8");
+    expect(css).toMatch(/#incidents > \.cell\[data-unreadable\] \.ln-st::before \{\s*content: none;/);
+  });
+});

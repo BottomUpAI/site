@@ -552,28 +552,29 @@ export function renderIncidents(doc: Document, snap: unknown, now: Date): void {
   light.append(words(doc, "ln-sum", `${open} open · ${s.closed} closed in 90 days`));
   const nodes: Node[] = [light, lightCard];
   const marks: Element[] = [light];
-  // Open first, then the newest: the line that needs a look is the top one.
+  // Open first, then the newest: the line that needs a look is the top one. Only an absent or null `closed` means open (as on the
+  // council page); any other value that is not a time is unreadable: no lamp, no duration, never "open".
   const listed = (s.items as unknown[]).filter((item): item is Record<string, any> => isObj(item) && isStr(item.id) && isTime(item.opened) && isOffice(item.by));
   const opened = (i: Record<string, any>) => Date.parse(i.opened as string);
-  listed.sort((a, b) => Number(isTime(a.closed)) - Number(isTime(b.closed)) || opened(b) - opened(a));
+  const isOpen = (i: Record<string, any>) => i.closed === undefined || i.closed === null;
+  listed.sort((a, b) => Number(!isOpen(a)) - Number(!isOpen(b)) || opened(b) - opened(a));
   for (const item of listed) {
     const closed = isTime(item.closed) ? item.closed : undefined;
+    const open = isOpen(item);
+    const unreadable = !open && closed === undefined;
     const href = https(item.postmortem);
-    const [el, card] = cell(doc, closed === undefined ? 4 : 1, href);
-    const state = closed === undefined ? "open" : "closed";
-    describe(
-      el,
-      card,
-      `incident ${item.id}: ${state}${href === undefined ? "" : ", postmortem"}`,
-      `incident ${item.id}: ${state} · ${item.by} · opened ${clock(item.opened, now, false)}${closed === undefined ? "" : `, closed ${clock(closed, now, false)}`}`,
-    );
+    const [el, card] = cell(doc, open ? 4 : unreadable ? 0 : 1, href);
+    if (unreadable) el.setAttribute("data-unreadable", "");
+    const state = open ? "open" : unreadable ? "unreadable" : "closed";
+    const tail = unreadable ? ", closing time unreadable" : closed === undefined ? "" : `, closed ${clock(closed, now, false)}`;
+    describe(el, card, `incident ${item.id}: ${state}${href === undefined ? "" : ", postmortem"}`, `incident ${item.id}: ${state} · ${item.by} · opened ${clock(item.opened, now, false)}${tail}`);
     // A log line: the state in a word, the incident's id, the office, then the dates and how long it lasted.
-    const lasted = span((closed === undefined ? now.getTime() : Date.parse(closed)) - Date.parse(item.opened));
+    const lasted = unreadable ? undefined : span((open ? now.getTime() : Date.parse(closed!)) - Date.parse(item.opened));
     el.append(
       words(doc, "ln-st", state),
       words(doc, "ln-id", item.id),
       words(doc, "ln-by", item.by),
-      words(doc, "ln-when", `opened ${clock(item.opened, now, false)}${lasted === undefined ? "" : closed === undefined ? `, open for ${lasted}` : `, lasted ${lasted}`}`),
+      words(doc, "ln-when", `opened ${clock(item.opened, now, false)}${unreadable ? ", closing time unreadable" : lasted === undefined ? "" : open ? `, open for ${lasted}` : `, lasted ${lasted}`}`),
     );
     nodes.push(el, card);
     marks.push(el);
