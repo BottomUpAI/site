@@ -344,7 +344,9 @@ describe("missing", () => {
     expect($(doc, "#c-counts .ow").map((c) => c.textContent)).toEqual(["open 0", "closed in 90 days 0"]);
     const old = await draw({ ...full(), incidents }, LATER);
     expect(old.getElementById("c-strips")!.hidden).toBe(true);
-    expect(old.getElementById("c-counts")!.hidden).toBe(true);
+    // the counts it gives are still shown (stale), as a stale feed with items shows them
+    expect(old.getElementById("c-counts")!.hidden).toBe(false);
+    expect($(old, "#c-counts .ow").map((c) => c.textContent)).toEqual(["open 0", "closed in 90 days 0"]);
   });
 
   test("a council feed from another day has no turns today", async () => {

@@ -283,6 +283,11 @@ describe("turnLog on a long day", () => {
 });
 
 describe("one bad item drops only itself, a long list keeps the newest", () => {
+  test("a list of 3000 rows keeps the newest, not the first 1001", () => {
+    const many = P.turnLog!({ state: "ok", rows: Array.from({ length: 3000 }, (_, i) => row({ text: `turn ${i}` })) });
+    expect(many).toContain("turn 2999<");
+    expect(many).not.toContain("turn 0<");
+  });
   const ok = (html: string) => expect(html).toContain('data-state="ok"');
   test("turn log: an empty or overlong summary, or a bad time, drops that row only; 201 rows keep the latest 200", () => {
     const html = P.turnLog!({ state: "ok", rows: [row({ text: "" }), row({ text: "x".repeat(401) }), row({ at: "nope" }), row({ text: "Kept." })] });

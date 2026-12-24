@@ -4,7 +4,8 @@
 // Sizes are uncompressed bytes on disk, so the real transfer is smaller.
 // Scripts count with the chunks they load: a page's <script src> and <link rel="modulepreload"> files, and every file those import
 // statically (`import ... from "./x.js"`, `import "./x.js"`, `export ... from "./x.js"`), each file once, so a bundler that splits
-// shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import()` loads on demand and is not counted.
+// shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import("./x.js")` with a literal path counts too (a page that
+// loads a chunk after it starts still pays for it); one whose path is computed cannot be followed, and is not counted.
 //
 //   node check-budgets.mjs <dir> [--config <file>]
 //
@@ -109,7 +110,11 @@ function importGraph(roots) {
     const file = join(dir, url);
     if (!existsSync(file) || !/\.m?js$/.test(url)) continue;
     const code = readFileSync(file, "utf8");
-    const specs = [...code.matchAll(/(?:^|[;}\s])(?:import|export)\s*(?:[\w*${},\s]*?\s*from\s*)?["']([^"']+)["']/g)].map((m) => m[1]);
+    // a static import or export may follow a statement end, a block, a space or a closing block comment (`*/import"./x.js"`)
+    const specs = [
+      ...[...code.matchAll(/(?:^|[;}\s/])(?:import|export)\s*(?:[\w*${},\s]*?\s*from\s*)?["']([^"']+)["']/g)].map((m) => m[1]),
+      ...[...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]),
+    ];
     for (const spec of specs) {
       if (!spec.startsWith("./") && !spec.startsWith("../") && !spec.startsWith("/")) continue;
       const next = spec.startsWith("/") ? spec : posix.normalize(posix.join(posix.dirname(url), spec));

@@ -171,15 +171,29 @@ describe("one bad item is left out, never the whole reading", () => {
   });
   test("incidents: the axis names its real end, the latest of the snapshot and the incident times", async () => {
     const { incidentsReadings } = await import("../../src/lib/agent-readings");
-    const r = incidentsReadings(feed({ items: [{ id: "later", by: "the Workshop", opened: "2026-12-30T09:00:00Z", closed: "2026-12-30T10:00:00Z" }] }), NOW) as any;
-    expect(r.log.to).toBe("2026-12-30T10:00:00.000Z");
+    const r = incidentsReadings(feed({ items: [{ id: "later", by: "the Workshop", opened: "2026-12-21T14:01:00Z", closed: "2026-12-21T14:08:00Z" }] }), NOW) as any;
+    expect(r.log.to).toBe("2026-12-21T14:08:00.000Z");
+  });
+  test("incidents: a time more than five minutes after the snapshot is unreadable and does not stretch the axis", async () => {
+    const { incidentsReadings } = await import("../../src/lib/agent-readings");
+    const r = incidentsReadings(feed({ items: [{ id: "future", by: "the Workshop", opened: "2099-01-01T00:00:00Z" }, { id: "now", by: "the Workshop", opened: "2026-12-20T09:00:00Z", closed: "2026-12-20T10:00:00Z" }] }), NOW) as any;
+    expect(r.log.to).toBe("2026-12-21T14:05:00.000Z");
+    const f = r.log.items.find((i: any) => i.id === "future");
+    expect(f.bad).toBe("future");
+    expect(r.log.items.find((i: any) => i.id === "now").x0).toBeGreaterThan(0.5);
+  });
+  test("incidents: a stale feed with counts and no items shows its counts, as one with items does", async () => {
+    const { incidentsReadings } = await import("../../src/lib/agent-readings");
+    const r = incidentsReadings(feed({ items: [], open: 0, closed: 3 }), new Date("2026-12-21T20:00:00Z")) as any;
+    expect(r.counts.state).toBe("stale");
+    expect(r.counts.items).toEqual([{ label: "open", n: 0 }, { label: "closed in 90 days", n: 3 }]);
   });
   test("incidents: an empty fresh feed is a log of none with its counts; stale or a nonzero count is not", async () => {
     const { incidentsReadings } = await import("../../src/lib/agent-readings");
     const none = incidentsReadings(feed({ items: [], open: 0, closed: 0 }), NOW) as any;
     expect(none.log.items).toEqual([]);
     expect(none.counts.items).toEqual([{ label: "open", n: 0 }, { label: "closed in 90 days", n: 0 }]);
-    expect(incidentsReadings(feed({ items: [], open: 0, closed: 0 }), new Date("2026-12-21T20:00:00Z"))).toEqual({ at: AT });
+    expect((incidentsReadings(feed({ items: [], open: 0, closed: 0 }), new Date("2026-12-21T20:00:00Z")) as any).log).toBeUndefined();
     const counted = incidentsReadings(feed({ items: [], open: 2, closed: 0 }), NOW) as any;
     expect(counted.log).toBeUndefined();
     expect(counted.counts.items[0].n).toBe(2);

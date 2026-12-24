@@ -124,7 +124,32 @@ test("a script counts with the chunks it imports (static import, side-effect imp
   const over = run(site({ ...base, "dist/_astro/e.js": chunk(1), "dist/index.html": page('<link rel="modulepreload" href="/_astro/e.js">') }));
   expect(over.status).toBe(1);
   expect(over.out).toMatch(/js/);
-  // A dynamic import() is on demand, not counted; neither is an import of a package name.
+  // A dynamic import() with a literal path counts like a static one (9 KB of it tips the page over); a package name is not followed.
   const dyn = run(site({ ...base, "dist/_astro/a.js": `import("./e.js");import "lodash";import"./b.js";import"./c.js";import"./d.js";${chunk(1)}`, "dist/_astro/e.js": chunk(9), "dist/index.html": page() }));
-  expect(dyn.status, dyn.out).toBe(0);
+  expect(dyn.status, dyn.out).toBe(1);
+  const dynSmall = run(site({ ...base, "dist/_astro/a.js": `const h=await import('./e.js');import "lodash";import"./b.js";import"./c.js";import"./d.js";${chunk(1)}`, "dist/_astro/e.js": chunk(0.5), "dist/index.html": page() }));
+  expect(dynSmall.status, dynSmall.out).toBe(0);
+  expect(dynSmall.out).toMatch(/\b4\.[5-9]\b/);
+  // A computed path cannot be followed and is not counted.
+  const computed = run(site({ ...base, "dist/_astro/a.js": `import("./"+n);import"./b.js";import"./c.js";import"./d.js";${chunk(1)}`, "dist/_astro/e.js": chunk(9), "dist/index.html": page() }));
+  expect(computed.status, computed.out).toBe(0);
+});
+
+test("an import right after a block comment is followed, and a cycle of imports is counted once and ends", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 5, fonts: 170, images: 100, total: 250 } });
+  const chunk = (n: number) => "y".repeat(n * 1024);
+  const files = {
+    "budgets.json": cfg,
+    "dist/index.html": '<script type="module" src="/_astro/a.js"></script>',
+    // a -> b -> c -> a (a cycle), and b is reached right after a block comment
+    "dist/_astro/a.js": `/* header */import"./b.js";${chunk(1)}`,
+    "dist/_astro/b.js": `/* x */import"./c.js";/**/export*from"./c.js";${chunk(1)}`,
+    "dist/_astro/c.js": `import"./a.js";${chunk(1)}`,
+  };
+  const r = run(site(files));
+  expect(r.status, r.out).toBe(0);
+  expect(r.out).toMatch(/\b3\.[0-2]\b/);
+  // the same chunks, each 2 KB: 6 KB of the three, over the 5 KB budget, so the comment-led import really was counted
+  const over = run(site({ ...files, "dist/_astro/b.js": `/* x */import"./c.js";${chunk(3)}` }));
+  expect(over.status).toBe(1);
 });

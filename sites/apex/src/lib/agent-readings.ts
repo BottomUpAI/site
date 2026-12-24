@@ -175,6 +175,8 @@ const DAY_MS = 86_400_000;
 /** An incident axis never covers more than this many days: older incidents are pinned to its left edge and say so, so one old incident
  *  can't squeeze the rest. */
 export const MAX_SPAN_DAYS = 400;
+/** An incident time later than the snapshot by more than this is not a reading of anything that happened. */
+export const FUTURE_SLACK_MS = 5 * 60_000;
 
 /** A position along a span, 0 to 1, clamped. */
 export const along = (t: number, from: number, to: number) => (to <= from ? 0 : Math.min(1, Math.max(0, (t - from) / (to - from))));
@@ -211,12 +213,14 @@ export function incidentsReadings(s: Loose | undefined, now: Date): { log?: Read
     const to = Date.parse(s.at as string);
     return {
       ...(none ? { log: { state, at: s.at, from: monthDay(todayIn(HOME_ZONE, new Date(to - 30 * DAY_MS))), to: s.at, items: [] } } : {}),
-      ...(chips.length > 0 && state === "ok" ? { counts: { state, items: chips } } : {}),
+      ...(chips.length > 0 ? { counts: { state, items: chips } } : {}),
       at: s.at as string,
     };
   }
-  const unreadable = (i: Inc) => i.garbled || (i.closed !== undefined && i.closed < i.opened);
-  const [start, end] = incidentSpan(incs.map((i) => i.opened), incs.flatMap((i) => (i.closed === undefined || unreadable(i) ? [] : [i.closed])), Date.parse(s.at as string));
+  // A time more than FUTURE_SLACK_MS after the snapshot cannot have happened: it is unreadable, drawn as such, and never stretches the axis.
+  const horizon = Date.parse(s.at as string) + FUTURE_SLACK_MS;
+  const unreadable = (i: Inc) => i.garbled || (i.closed !== undefined && i.closed < i.opened) || i.opened > horizon || (i.closed !== undefined && i.closed > horizon);
+  const [start, end] = incidentSpan(incs.flatMap((i) => (i.opened > horizon ? [] : [i.opened])), incs.flatMap((i) => (i.closed === undefined || unreadable(i) ? [] : [i.closed])), Date.parse(s.at as string));
   const items = incs.map((i) => {
     const bad = unreadable(i);
     const x0 = along(i.opened, start, end);
@@ -224,7 +228,7 @@ export function incidentsReadings(s: Loose | undefined, now: Date): { log?: Read
     const early = i.opened < start || (!bad && i.closed !== undefined && i.closed < start);
     return {
       id: i.id, by: i.by, opened: i.openedAt, closed: i.closedAt ?? null, x0, x1,
-      ...(bad ? { bad: i.garbled ? "garbled" : "backwards" } : {}),
+      ...(bad ? { bad: i.garbled ? "garbled" : i.opened > horizon || (i.closed !== undefined && i.closed > horizon) ? "future" : "backwards" } : {}),
       ...(early ? { early: true } : {}),
       ...(i.href ? { href: i.href } : {}),
     };

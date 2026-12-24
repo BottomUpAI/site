@@ -25,7 +25,8 @@ function snap(v: any, depth = 0): any {
   try {
     if (Array.isArray(v)) {
       const out: any[] = [];
-      for (let i = 0; i < Math.min(v.length, 1001); i++) {
+      // the newest 1001 (the end of the list), so a long list keeps what the parts' own `slice(-N)` wants
+      for (let i = Math.max(0, v.length - 1001); i < v.length; i++) {
         try {
           out.push(snap(v[i], depth + 1));
         } catch {
@@ -324,12 +325,12 @@ export function flow(reading: any, opts?: any): string {
 // the postmortem as a link when there is one, and a thin bar from opened to closed on the axis the page chose. reading: `at` (the snapshot's
 // instant: an open incident has been open until then), `from` (the axis's first day, "Nov 21"), `to` (an instant, the axis's real end: the later of the
 // snapshot and the latest incident time; the right-hand label names its day; `at` if absent), `items`: [{ id, by, opened, closed (an instant, or
-// null while open), bad? ("garbled" or "backwards": its times cannot be read, so it has no bar), x0, x1 (0..1 on the axis), early? (it began
+// null while open), bad? ("garbled", "backwards" or "future" (a time after the snapshot): its times cannot be read, so it has no bar), x0, x1 (0..1 on the axis), early? (it began
 // before the axis), href? (https only) }] (0 to 100; none is a true zero).
 export function incidents(reading: any, opts?: any): string {
   const r = q(reading), o = q(opts);
   const unit = (v: any) => isNum(v) && v >= 0 && v <= 1;
-  const goodItem = (i: any) => i && typeof i === "object" && text(i.id, 120) && text(i.by, 60) && isInstant(i.opened) && (i.closed === null || i.closed === undefined || isInstant(i.closed)) && (i.bad === undefined || i.bad === "garbled" || i.bad === "backwards") && unit(i.x0) && unit(i.x1) && i.x1 >= i.x0 && (i.href === undefined || (typeof i.href === "string" && /^https:\/\/[^\s"'<>]+$/.test(i.href)));
+  const goodItem = (i: any) => i && typeof i === "object" && text(i.id, 120) && text(i.by, 60) && isInstant(i.opened) && (i.closed === null || i.closed === undefined || isInstant(i.closed)) && (i.bad === undefined || i.bad === "garbled" || i.bad === "backwards" || i.bad === "future") && unit(i.x0) && unit(i.x1) && i.x1 >= i.x0 && (i.href === undefined || (typeof i.href === "string" && /^https:\/\/[^\s"'<>]+$/.test(i.href)));
   // One bad item is dropped, never the whole log; more than 100 keep the newest 100 (by opening). If items were given and none can be read: not reported.
   const items = Array.isArray(r.items) ? r.items.filter(goodItem).sort((a: any, b: any) => Date.parse(a.opened) - Date.parse(b.opened)).slice(-100) : null;
   const bad = r.state === "missing" || !items || (items.length === 0 && r.items.length > 0) || !isInstant(r.at) || !text(r.from, 20) || (r.to !== undefined && !isInstant(r.to));
@@ -343,7 +344,7 @@ export function incidents(reading: any, opts?: any): string {
   const lis = list.map((i: any) => {
     const open = i.closed === null || i.closed === undefined, t0 = Date.parse(i.opened);
     const st = i.bad ? "unreadable" : open ? "open" : "closed";
-    const when = i.bad ? `opened ${at(i.opened)} · times unreadable (${i.bad === "garbled" ? "closing time garbled" : "closed before opened"})` : open ? `opened ${at(i.opened)} · ${atMs >= t0 ? `open for ${spanText(atMs - t0)}` : "open"}` : `${at(i.opened)} to ${at(i.closed)} · closed after ${spanText(Date.parse(i.closed) - t0)}`;
+    const when = i.bad ? `opened ${at(i.opened)} · times unreadable (${i.bad === "garbled" ? "closing time garbled" : i.bad === "future" ? "a time after this reading" : "closed before opened"})` : open ? `opened ${at(i.opened)} · ${atMs >= t0 ? `open for ${spanText(atMs - t0)}` : "open"}` : `${at(i.opened)} to ${at(i.closed)} · closed after ${spanText(Date.parse(i.closed) - t0)}`;
     // A closed incident is its span, drawn from opening to closing with a cap at each end (a span too short to see is a single tick, never a
     // square); an open one is a hatched span with an arrow, running to the axis's end.
     const barBody = i.bad ? "" : open ? `<rect x="${pc(i.x0)}" y="2" width="${pc(Math.max(i.x1 - i.x0, 0.007))}" height="10" fill="url(#hatch-${safeId(o.agent)})" class="mk-line"/><svg x="${pc(i.x1)}" y="0" width="1" height="14" overflow="visible"><path d="M0 1L7 7L0 13" class="arrowtip"/></svg>` : `<line x1="${pc(i.x0)}" x2="${pc(i.x1)}" y1="7" y2="7" class="inc-span"/><line x1="${pc(i.x0)}" x2="${pc(i.x0)}" y1="2" y2="12" class="inc-cap"/><line x1="${pc(i.x1)}" x2="${pc(i.x1)}" y1="2" y2="12" class="inc-cap"/>`;
