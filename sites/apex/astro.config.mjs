@@ -79,7 +79,17 @@ const agentPages = {
     },
   },
 };
+// The builds shelf: src/builds/pages/index.astro, added only in a build with LOOK=chart (the whole-site switch).
+/** @type {import("astro").AstroIntegration} */
+const buildsShelf = {
+  name: "builds-shelf",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (process.env["LOOK"] === "chart") injectRoute({ pattern: "/builds", entrypoint: "./src/builds/pages/index.astro" });
+    },
+  },
+};
 // /build.json: the commit and time of this build, for the live-snapshot check.
-config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage, agentPages];
+config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage, agentPages, buildsShelf];
 
 export default defineConfig(config);
