@@ -14,14 +14,14 @@ import { fmtDay } from "@bottomuplabs/ui/agents/text";
 import { HOME_ZONE, todayIn } from "@bottomuplabs/ui/live/core";
 import { isCount, isObj, isOffice, isStr, isTime } from "../scripts/render.ts";
 import type { PageSpec } from "./agent-page-compose.ts";
-import { feedOf, type FeedName, light, missing, readDays, readQueue, type Reading, type Snaps, sourceOf, stateAt } from "./agent-page-readings.ts";
+import { feedOf, type FeedName, light, missing, readDays, readQuestions, readQueue, type Reading, type Snaps, sourceOf, stateAt } from "./agent-page-readings.ts";
 
 /** the handles whose page is NinePage (the hero object kind). Listed here, not imported from the heroes' index, so the page script need not load all nine pictures; a test keeps this equal to HERO_ORDER. */
 export const NINE = ["lintel", "tickwright", "detent", "isobath", "collator", "hindcast", "halfrung", "concordator", "evenhand"] as const;
 export const isNine = (h: unknown): boolean => typeof h === "string" && (NINE as readonly string[]).includes(h);
 
-/** questions per week the picture can scale to: the hero wants a whole `of` of 1 to 100 and the feed has no limit, so the scale is 8 or the count, whichever is larger */
-export const QUESTIONS_SCALE = 8;
+/** the scale of the questions bank: three a day for a rolling seven days (the council's budget) */
+export const QUESTIONS_SCALE = 21;
 const MAX_TURNS = 50;
 const TURN_TEXT = 140;
 
@@ -33,15 +33,18 @@ function lamp(snaps: Snaps, id: string, now: Date, kind: "mirror" | "site" | "de
   if (!x) return missing("systems");
   const v = x.l.value;
   const st = x.l.state;
-  const tone = st === "ok" || st === "warn" || st === "bad" ? st : undefined;
+  // the tone is the value's: a state word that is not one of ours, or that contradicts the value, makes the lamp not reported
+  if (st !== "ok" && st !== "warn" && st !== "bad") return missing("systems");
   if (kind === "deploy") {
+    if (st === "bad") return missing("systems");
     if (!isTime(v) || Date.parse(v) - now.getTime() > 60_000) return missing("systems");
     return { state: x.state, at: x.at, source: x.source, word: `deployed ${fmtDay(v)}`, s: "none", flagAt: v };
   }
   const word = kind === "mirror" ? (v === "ok" ? "ok" : v === "failed" ? "failed" : undefined) : v === "up" ? "up" : v === "down" ? "down" : undefined;
   if (word === undefined) return missing("systems");
-  const s = word === "ok" || word === "up" ? "ok" : "bad";
-  return { state: x.state, at: x.at, source: x.source, word, s: tone ?? s, flagAt: x.at };
+  const good = word === "ok" || word === "up";
+  if (good ? st === "bad" : st !== "bad") return missing("systems");
+  return { state: x.state, at: x.at, source: x.source, word, s: good ? (st === "warn" ? "warn" : "ok") : "bad", flagAt: x.at };
 }
 
 /** council.today for `office`, today's turns (New York day): one line each as the office wrote it. An empty list in a fresh feed is a true "no turns yet". One unreadable item makes the whole log not reported. */
@@ -62,7 +65,7 @@ export function readToday(snaps: Snaps, office: string | null, now: Date): Readi
   return { state, at: s.at as string, source, rows };
 }
 
-/** incidents.open for `office`: the open incidents it holds, from the listed items. The feed lists at most 20: an empty answer is a true 0 only when the feed's own open total is 0 or equals the open items listed. */
+/** incidents.open for `office`: the open incidents it holds, from the listed items. The feed lists at most 20 items: the answer is read only when the open items listed (all offices) are exactly the feed's own open total; fewer would be a partial list drawn as the whole, so it is not reported. */
 export function readOpenIncidents(snaps: Snaps, office: string | null, now: Date): Reading {
   const s = feedOf(snaps, "incidents");
   if (!s || !office || !isOffice(office) || !Array.isArray(s.items) || !isCount(s.open)) return missing("incident log");
@@ -79,20 +82,15 @@ export function readOpenIncidents(snaps: Snaps, office: string | null, now: Date
     listedOpen++;
     if (i.by === office) rows.push({ id: i.id, opened: i.opened, closed: null, office });
   }
-  if (rows.length === 0 && s.open !== 0 && listedOpen !== s.open) return missing(source);
+  // the feed lists at most 20 items: a list that holds fewer open incidents than the feed's own open total (for every office) is partial, and a partial list must not pass for the whole, so it is not reported
+  if (listedOpen !== s.open) return missing(source);
   return { state, at: s.at as string, source, rows };
 }
 
-/** activity.counts.questions_week: whole count from 0, in a block with a fresh `at`. Absent anywhere: not reported, never 0. The hero draws it on a scale of QUESTIONS_SCALE, or the count itself when larger (to 100). */
-export function readQuestions(snaps: Snaps, now: Date): Reading {
-  const s = feedOf(snaps, "activity");
-  const counts: unknown = s ? (s as Record<string, unknown>)["counts"] : undefined;
-  const c = isObj(counts) ? counts : undefined;
-  if (!c || !isTime(c.at)) return missing("activity");
-  const state = stateAt(c.at, now);
-  const v = (c as Record<string, unknown>)["questions_week"];
-  if (state === "missing" || !isCount(v)) return missing("activity");
-  return { state, at: c.at as string, source: sourceOf(s?.["source"], "activity"), value: v, of: Math.max(QUESTIONS_SCALE, v) };
+/** activity.questions-this-week: the counts block's `questions`, read as the council's pages read every count (agent-page-readings.ts). The hero is a bank of pips that holds 21 (three a day, a rolling week) and grows by rows past it, so the hero's `of` is the larger of 21 and the count: the picture holds what it names. The feed sends no limit and the page says none. Over 100 the hero is not reported (its `of` reaches 100 only). */
+export function readQuestionsHero(snaps: Snaps, now: Date): Reading {
+  const r = readQuestions(snaps, now);
+  return r.state === "ok" && typeof r["value"] === "number" ? { ...r, of: Math.max(QUESTIONS_SCALE, r["value"]) } : r;
 }
 
 type Rd = (snaps: Snaps, office: string | null, now: Date) => Reading;
@@ -104,7 +102,7 @@ export const NINE_READERS: Record<string, Rd> = {
   "council.turns-by-day": readDays,
   "activity.queue": readQueue,
   "incidents.open": readOpenIncidents,
-  "activity.questions-week": (s, _o, n) => readQuestions(s, n),
+  "activity.questions-this-week": (s, _o, n) => readQuestionsHero(s, n),
 };
 export const NINE_FEED_OF: Record<string, FeedName> = {
   "systems.forge-mirror": "systems",
@@ -114,7 +112,7 @@ export const NINE_FEED_OF: Record<string, FeedName> = {
   "council.turns-by-day": "council",
   "activity.queue": "activity",
   "incidents.open": "incidents",
-  "activity.questions-week": "activity",
+  "activity.questions-this-week": "activity",
 };
 
 export function readAllNine(spec: PageSpec, snaps: Snaps, now: Date): Record<string, Reading> {
@@ -129,11 +127,16 @@ export function readAllNine(spec: PageSpec, snaps: Snaps, now: Date): Record<str
 // ---- composition ----
 
 /** what the hero is called on the page (agents.json hero.caption), and which instrument is its reading, if any */
-export type NineSpec = PageSpec & { caption: string; heroInstrument: string | null };
+export type NineSpec = PageSpec & {
+  caption: string;
+  heroInstrument: string | null;
+  /** the other agents of a shared office, named when they are few: the page says it once, in the crumb above the name ("the Workshop, shared with Akmon"), because the log, queue and days are the office's, not this agent's alone */
+  sharedWith?: string | undefined;
+};
 /** the reading of the hero, if the agent has one (evenhand); every other hero has no source and is drawn "not reported" */
 export const heroReadingOf = (spec: NineSpec, rs: Record<string, Reading>): Reading | undefined => (spec.heroInstrument ? (rs[spec.heroInstrument] ?? missing("")) : undefined);
 
-const OFFICE_EYEBROW = (office: string | null) => (office ? ` · ${office}` : "");
+const eyebrowOf = (spec: NineSpec) => (spec.office ? ` · ${spec.office}` : "");
 const flagLabel: Record<string, string> = { "systems.forge-mirror": "Forge mirror", "systems.site-up": "Site answering", "systems.site-deploy": "Last deploy" };
 export type ComposedNine = { a: string; b: string; foot: string; asof: string };
 
@@ -157,10 +160,10 @@ export function composeNine(spec: NineSpec, rs: Record<string, Reading>, now: Da
   // the part is missing when no lamp can be read, stale when every readable lamp is late
   const lampState = flags.every((f) => f.state === "missing") ? "missing" : flags.filter((f) => f.state !== "missing").every((f) => f.state === "stale") ? "stale" : "ok";
   const hoist = lamps.length ? PARTS.hoist({ state: lampState, flags }, { ...common, title: "Lamps", eyebrow: "signals" }) : "";
-  const today = at("council.turns-today", (r) => PARTS.log(r, { ...common, unit: "turns", title: "Today's turns", eyebrow: `log · turns${OFFICE_EYEBROW(spec.office)}`, empty: "No turns yet today." }));
-  const open = at("incidents.open", (r) => PARTS.log(r, { ...common, unit: "incidents", title: "Incidents open", eyebrow: `log · incidents${OFFICE_EYEBROW(spec.office)}`, empty: "No incidents open." }));
-  const queue = at("activity.queue", (r) => PARTS.manifest(r, { ...common, title: "Queue", unit: "lines", eyebrow: `manifest${OFFICE_EYEBROW(spec.office)}` }));
-  const days = at("council.turns-by-day", (r) => PARTS.almanac(r, { ...common, title: "Turns a day", unit: "turns", eyebrow: `almanac${OFFICE_EYEBROW(spec.office)}` }));
+  const today = at("council.turns-today", (r) => PARTS.log(r, { ...common, unit: "turns", title: "Today's turns", eyebrow: `log · turns${eyebrowOf(spec)}`, empty: "No turns yet today." }));
+  const open = at("incidents.open", (r) => PARTS.log(r, { ...common, unit: "incidents", title: "Incidents open", eyebrow: `log · incidents${eyebrowOf(spec)}`, empty: "No incidents open." }));
+  const queue = at("activity.queue", (r) => PARTS.manifest(r, { ...common, title: "Queue", unit: "lines", eyebrow: `manifest${eyebrowOf(spec)}` }));
+  const days = at("council.turns-by-day", (r) => PARTS.almanac(r, { ...common, title: "Turns a day", unit: "turns", eyebrow: `almanac${eyebrowOf(spec)}` }));
   // the line says once what the page was drawn from: the oldest drawn reading, each source named
   // (a stale hero reading is not drawn as a number, so it is not one of the sources the line names)
   const drawn = Object.entries(rs)

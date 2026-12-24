@@ -7,7 +7,7 @@ import { HERO_ORDER } from "@bottomuplabs/ui/agents/heroes";
 import { agentPaletteCss } from "@bottomuplabs/ui/agents/palette";
 import { AGENTS, agentOf } from "../../src/lib/agent-data.ts";
 import { EMBLEMS } from "../../src/lib/agent-emblems.ts";
-import { composeNine, emptyNine, isNine, NINE, type NineSpec, readAllNine, readOpenIncidents, readQuestions, readToday } from "../../src/lib/agent-page-nine.ts";
+import { composeNine, emptyNine, isNine, NINE, type NineSpec, readAllNine, readOpenIncidents, readQuestionsHero, readToday } from "../../src/lib/agent-page-nine.ts";
 import type { Snaps } from "../../src/lib/agent-page-readings.ts";
 import { liveNine, LIVE_AGENTS, NINE_AGENTS } from "../../src/lib/agent-pages.mjs";
 
@@ -99,11 +99,14 @@ describe("incidents open", () => {
     expect(z.state).toBe("ok");
     expect(z["rows"]).toEqual([]);
   });
-  test("a zero the feed cannot vouch for (its total says more are open than are listed) is not reported", () => {
+  test("a list the feed cannot vouch for (its total says more are open than are listed, for every office) is not reported, zero or not", () => {
     const s = snaps();
     (s.incidents as { open: number }).open = 5;
     expect(readOpenIncidents(s, "the Castellan", NOW).state).toBe("missing");
-    expect((readOpenIncidents(s, "the Goldentooth Works", NOW)["rows"] as unknown[]).length).toBe(1);
+    // a partial list must not pass for the whole: not even for the office that has one listed
+    expect(readOpenIncidents(s, "the Goldentooth Works", NOW).state).toBe("missing");
+    (s.incidents as { open: number }).open = 0; // the feed says none, the list holds one: inconsistent
+    expect(readOpenIncidents(s, "the Castellan", NOW).state).toBe("missing");
   });
   test("hostile items and totals are not reported", () => {
     for (const patch of [{ open: -1 }, { open: 1.5 }, { open: "1" }, { items: "x" }, { items: [null] }, { items: [{ id: 3, opened: "2026-12-19T22:10:00Z", by: "the Castellan" }] }, { items: [{ id: "a", opened: "no", by: "the Castellan" }] }]) {
@@ -115,23 +118,29 @@ describe("incidents open", () => {
 });
 
 describe("questions this week (evenhand): only from a fresh counts block", () => {
-  const counts = (v: unknown, at = "2026-12-21T14:05:00Z") => ({ ...snaps(), activity: { ...(snaps().activity as object), counts: { at, questions_week: v } } });
+  const counts = (v: unknown, at = "2026-12-21T14:05:00Z") => ({ ...snaps(), activity: { ...(snaps().activity as object), counts: { at, ...(v === undefined ? {} : { questions: v }), missing: v === undefined ? ["waiting", "builds", "questions"] : ["waiting", "builds"] } } });
   test("the field is not in the feed yet: not reported, never 0", () => {
-    const r = readQuestions(snaps(), NOW);
+    const r = readQuestionsHero(snaps(), NOW);
     expect(r.state).toBe("missing");
     expect(r["value"]).toBeUndefined();
+    expect(readQuestionsHero(counts(undefined), NOW).state).toBe("missing");
   });
-  test("a fresh count draws; 0 is a true 0 only when present; the scale is 8 or the count", () => {
-    expect(readQuestions(counts(3), NOW)).toMatchObject({ state: "ok", value: 3, of: 8 });
-    expect(readQuestions(counts(0), NOW)).toMatchObject({ state: "ok", value: 0, of: 8 });
-    expect(readQuestions(counts(40), NOW)).toMatchObject({ value: 40, of: 40 });
+  test("a fresh count draws; 0 is a true 0 only when present; the scale is 21 (three a day for a week) or the count", () => {
+    expect(readQuestionsHero(counts(3), NOW)).toMatchObject({ state: "ok", value: 3, of: 21 });
+    expect(readQuestionsHero(counts(0), NOW)).toMatchObject({ state: "ok", value: 0, of: 21 });
+    expect(readQuestionsHero(counts(21), NOW)).toMatchObject({ value: 21, of: 21 });
+    expect(readQuestionsHero(counts(40), NOW)).toMatchObject({ value: 40, of: 40 });
   });
-  test("absent, stale, future, malformed and out-of-range are all not reported", () => {
-    for (const v of [undefined, null, "3", -1, 1.5, 1e9, true, [3], {}]) expect(readQuestions(counts(v), NOW).state, String(v)).toBe("missing");
-    expect(readQuestions(counts(3, "2026-12-21T13:00:00Z"), NOW).state).toBe("stale");
-    expect(readQuestions(counts(3, "2027-01-01T00:00:00Z"), NOW).state).toBe("missing");
-    expect(readQuestions(counts(3, "nonsense"), NOW).state).toBe("missing");
-    expect(readQuestions({ activity: { ...(snaps().activity as object), counts: "x" } }, NOW).state).toBe("missing");
+  test("absent, named in missing, old, future, malformed and out-of-range are all not reported", () => {
+    for (const v of [null, "3", -1, 1.5, 1e9, true, [3], {}]) expect(readQuestionsHero(counts(v), NOW).state, String(v)).toBe("missing");
+    expect(readQuestionsHero(counts(3, "2026-12-21T12:30:00Z"), NOW).state, "100 minutes old").toBe("missing");
+    expect(readQuestionsHero(counts(3, "2026-12-21T12:45:00Z"), NOW).state, "85 minutes old is read").toBe("ok");
+    expect(readQuestionsHero(counts(3, "2027-01-01T00:00:00Z"), NOW).state).toBe("missing");
+    expect(readQuestionsHero(counts(3, "nonsense"), NOW).state).toBe("missing");
+    expect(readQuestionsHero({ activity: { ...(snaps().activity as object), counts: "x" } }, NOW).state).toBe("missing");
+    const named = counts(3);
+    ((named.activity as { counts: { missing: string[] } }).counts).missing = ["questions"];
+    expect(readQuestionsHero(named, NOW).state, "given and named in missing").toBe("missing");
   });
 });
 
@@ -146,6 +155,13 @@ describe("the lamps", () => {
     const isobath = readAllNine(specOf("isobath"), s, NOW);
     expect(isobath["site"]).toMatchObject({ word: "up", s: "ok" });
     expect(isobath["deploy"]).toMatchObject({ s: "none", word: "deployed Dec 21" });
+    // the tone is the value's: a state word that contradicts the value (or is unknown) is not reported
+    for (const [value, state] of [["ok", "bad"], ["failed", "ok"], ["failed", "warn"], ["ok", "unknown"], ["ok", "<b>"], ["ok", 3]] as const) {
+      const c = snaps();
+      const light = (c.systems as { lights: { id: string; value: unknown; state: unknown; at: string }[] }).lights.find((l) => l.id === "forge-mirror")!;
+      Object.assign(light, { value, state, at: "2026-12-21T14:05:00Z" });
+      expect(readAllNine(specOf("lintel"), c, NOW)["mirror"]!.state, `${value} with ${String(state)}`).toBe("missing");
+    }
     for (const v of ["<img src=x>", 3, null, "unknown", "failing"]) {
       const h = snaps();
       (h.systems as { lights: { id: string; value: unknown }[] }).lights.find((l) => l.id === "forge-mirror")!.value = v;
@@ -212,9 +228,9 @@ describe("what is not live yet, in the data's plain words", () => {
 });
 
 describe("evenhand's hero reading", () => {
-  test("a stale count is not drawn, so the one line does not name it", () => {
+  test("an old count (past 90 minutes) is not drawn, so the one line does not name it", () => {
     const spec = specOf("evenhand");
-    const s = { ...snaps(), activity: { ...(snaps().activity as object), counts: { at: "2026-12-21T13:00:00Z", questions_week: 3 } } };
+    const s = { ...snaps(), activity: { ...(snaps().activity as object), counts: { at: "2026-12-21T12:30:00Z", questions: 3, missing: ["waiting", "builds"] } } };
     const c = composeNine(spec, readAllNine(spec, s, NOW), NOW);
     expect(c.asof).toBe('<p class="asof">No reading yet.</p>');
   });

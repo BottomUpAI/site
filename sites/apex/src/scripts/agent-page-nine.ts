@@ -32,6 +32,10 @@ export async function draw(doc: Document, s: NineSpec, snaps: Snaps, now: Date):
     const [{ evenhand }, { renderHero }] = await Promise.all([import("@bottomuplabs/ui/agents/heroes/evenhand"), import("@bottomuplabs/ui/agents/heroes/common")]);
     put("ap-hero", renderHero(evenhand, heroReadingOf(s, rs)));
   }
+  // a reading that was waiting for the feed and has arrived is no longer "not live yet": its line goes, and the fold with its last line
+  const fold = doc.querySelector("details.notlive");
+  for (const li of Array.from(fold?.querySelectorAll("li[data-reading]") ?? [])) if (rs[li.getAttribute("data-reading") ?? ""]?.state === "ok") li.remove();
+  if (fold && fold.querySelector("li") === null) fold.remove();
   for (const [id, html] of [["ap-a", c.a], ["ap-b", c.b], ["ap-foot", c.foot], ["ap-asof", c.asof]] as const) put(id, html);
 }
 

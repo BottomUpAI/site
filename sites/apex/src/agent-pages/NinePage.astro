@@ -7,7 +7,7 @@ import Cards from "@bottomuplabs/ui/Cards.astro";
 import * as D from "@bottomuplabs/ui/agents/draw";
 import { hero, type HeroHandle } from "@bottomuplabs/ui/agents/heroes";
 import Base from "../layouts/Base.astro";
-import { agentOf } from "../lib/agent-data.ts";
+import { AGENTS, agentOf } from "../lib/agent-data.ts";
 import { EMBLEMS } from "../lib/agent-emblems.ts";
 import { notLiveFold } from "../lib/agent-page-compose.ts";
 import { composeNine, emptyNine, isNine, type NineSpec } from "../lib/agent-page-nine.ts";
@@ -23,11 +23,18 @@ interface Props {
 const { handle } = Astro.props;
 const agent = agentOf(handle);
 if (!agent || !isNine(handle)) throw new Error(`no page for ${handle}`);
+/** the other agents of the same office, named when there are at most two ("Akmon"); more is just "shared" */
+function sharedWith(handle: string, office: string | null): string | undefined {
+  const others = office ? AGENTS.filter((a) => a.office === office && a.handle !== handle).map((a) => a.name) : [];
+  return others.length > 0 && others.length <= 2 ? others.join(" and ") : undefined;
+}
 const spec: NineSpec = {
   handle: agent.handle,
   name: agent.name,
   office: agent.office,
   instruments: agent.instruments.map(({ id, metric, why }) => ({ id, metric, why })),
+  shared: agent.shared,
+  sharedWith: sharedWith(agent.handle, agent.office),
   caption: agent.hero.caption ?? "",
   heroInstrument: agent.hero.instrument,
 };
@@ -35,7 +42,7 @@ const c = composeNine(spec, emptyNine(spec), new Date(0));
 const heroHtml = hero(agent.handle as HeroHandle, undefined);
 const fold = notLiveFold(
   agent.notLive.map(({ name, reason }) => ({ name, reason })),
-  agent.arrives.map((id) => agent.instruments.find((i) => i.id === id)?.label ?? id),
+  agent.arrives.map((id) => ({ id, label: agent.instruments.find((i) => i.id === id)?.label ?? id })),
 );
 const live = agent.instruments.length > 0;
 ---
@@ -46,7 +53,7 @@ const live = agent.instruments.length > 0;
     <header class="masthead">
       <span class="emblem" set:html={EMBLEMS[agent.handle] ?? ""} />
       <div class="mast-id">
-        <p class="crumb">agents / {agent.handle}{agent.office ? ` · ${agent.office}` : ""}</p>
+        <p class="crumb"><span>agents / {agent.handle}</span><span>{agent.office ? `${agent.office}${sharedWith(agent.handle, agent.office) ? `, shared with ${sharedWith(agent.handle, agent.office)}` : agent.shared ? ", shared" : ""}` : ""}</span></p>
         <h1>{agent.name}</h1>
       </div>
       {
@@ -61,13 +68,6 @@ const live = agent.instruments.length > 0;
     <section class="stage stage-nine" aria-labelledby="ap-cap">
       <h2 class="stage-cap" id="ap-cap">{spec.caption}</h2>
       <div id="ap-hero" set:html={heroHtml} />
-      {
-        !spec.heroInstrument && (
-          <p class="stage-note">
-            {agent.name}'s picture is drawn empty: nothing reports its count yet. What it will count is listed at the foot of the page.
-          </p>
-        )
-      }
     </section>
     {
       live && (
