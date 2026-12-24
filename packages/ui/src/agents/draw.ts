@@ -226,6 +226,8 @@ function dialImpl(r: any, o: any) {
   if (r.of == null && o.scale) r.of = o.scale;
   const v = o.variant || DIAL_OF[o.agent] || 'ring';
   const d = v === 'fan' ? fanDial(r, o) : v === 'gauge' ? gaugeDial(r, o) : ringDial(r, { ...o, big: hero });
+  // `noOf`: the scale is the page's own choice, not a limit, so the figure does not say "of N" (the dial's end plates still show the scale)
+  if (o.noOf) d.fig = d.fig.replace(/<span class="of">of \d+<\/span>/, '');
   if (hero) return { body: { object: d.svg, read: `${d.fig}<div class="word">${esc(o.word)}</div>` }, col: false };
   return { body: `${d.svg.replace('class="marks dialsvg"', 'class="marks dialsvg small"')}<div class="read">${d.fig}<div class="word">${esc(o.word)}</div></div>`, col: false };
 }
@@ -409,7 +411,7 @@ function cleanOptions(o: any) {
   o.now = Number.isFinite(o.now) ? o.now : Date.now();
   o.agent = safeId(o.agent); o.id = safeId(o.id === undefined ? 'x' : o.id);
   o.unit = str(o.unit); o.one = str(o.one); o.aria = str(o.aria); o.word = str(o.word);
-  o.hero = o.hero === true; o.window = Number.isInteger(o.window) && o.window >= 1 && o.window <= 400 ? o.window : 31;
+  o.hero = o.hero === true; o.pin = o.pin === true; o.noOf = o.noOf === true; o.window = Number.isInteger(o.window) && o.window >= 1 && o.window <= 400 ? o.window : 31;
   if (o.windowText !== undefined) o.windowText = str(o.windowText) || undefined;
   return o;
 }
@@ -423,7 +425,7 @@ function cleanReading(kind: any, r: any, o: any) {
     case 'dial': {
       const of = r.of == null ? o.scale : r.of; // a reading's own scale, if it gives one and it is bad, is a bad reading; only an absent one falls back to the page's
       const okOf = Number.isInteger(of) && of >= 1 && of <= 100;
-      if (m || !Number.isInteger(r.value) || !fin(r.value) || !okOf || r.value > of) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
+      if (m || !Number.isInteger(r.value) || !fin(r.value) || !okOf || (r.value > of && !o.pin)) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
       if (!o.word) o.word = 'ready';
       return { ...base, value: r.value, of, change: r.change };
     }

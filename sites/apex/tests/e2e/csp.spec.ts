@@ -9,8 +9,8 @@ import { serveLive } from "./live-fixtures";
 // script (Escape closes a card); the pages with cards but no live script have
 // the cards script alone, and the others none. The council page has both, as
 // home does.
-const CARDS = new Set(["/", "/about/", "/timeline/", "/council/", "/agents/rook/"]);
-const LIVE = new Set(["/", "/council/", "/agents/rook/"]);
+const CARDS = new Set(["/", "/about/", "/timeline/", "/council/", "/agents/rook/", "/agents/postern/"]);
+const LIVE = new Set(["/", "/council/", "/agents/rook/", "/agents/postern/"]);
 const scriptsOn = (path: string) => (LIVE.has(path) ? 2 : CARDS.has(path) ? 1 : 0);
 for (const { name, path, status } of PAGES) {
   test(`${name}: no CSP violations and ${LIVE.has(path) ? "only the live and cards scripts" : CARDS.has(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
@@ -34,7 +34,7 @@ for (const { name, path, status } of PAGES) {
       expect(await script.textContent()).toBe("");
     }
     if (path === "/council/") await expect(page.locator("#c-now")).toBeVisible();
-    if (path === "/agents/rook/") await expect(page.locator("#ap-hero")).toBeVisible();
+    if (path.startsWith("/agents/")) await expect(page.locator("#ap-hero")).toBeVisible();
     if (path === "/") await expect(page.locator("#lights")).toBeVisible();
   });
 }

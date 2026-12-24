@@ -15,7 +15,21 @@ import { READERS, type Reading, type Snaps } from "./agent-page-readings.ts";
 type Slot = "a" | "b" | "foot";
 export type Plan = {
   /** the hero: a dial, with its own lamp in its reading column */
-  hero: { id: string; name: string; unit: string; word: string; lamp?: string; /** instruments drawn in the hero's reading column, under the lamp */ also?: string[] };
+  hero: {
+    id: string;
+    name: string;
+    unit: string;
+    word: string;
+    lamp?: string;
+    /** instruments drawn in the hero's reading column, under the lamp */
+    also?: string[];
+    /** the dial's scale is the page's choice, not a limit: do not say "of N" */
+    noOf?: boolean;
+    /** a value above the scale is drawn as given, the needle pinned */
+    pin?: boolean;
+    /** the agent's `why` line is its own words (false: it is not drawn as a ◆ turn) */
+    quote?: boolean;
+  };
   a: string[];
   b: string[];
   foot: string[];
@@ -24,10 +38,12 @@ export type Plan = {
 export const PLANS: Record<string, Plan> = {
   // the alerts scale sits in the hero's column (it is short, and the leaves then hold one block each, of about one height)
   rook: { hero: { id: "nodes", name: "Nodes ready", unit: "nodes", word: "ready", lamp: "gitops", also: ["alerts"] }, a: ["incidents"], b: ["queue"], foot: ["days"] },
+  // the whole council's slice: the crowd of the house and who is on watch in its office on the left, the queue on the right, its turns across the foot
+  postern: { hero: { id: "waiting", name: "Waiting on him", unit: "items", word: "waiting on him", noOf: true, pin: true }, a: ["crowd", "now"], b: ["queue"], foot: ["turns"] },
 };
 
 /** What an agent page needs to compose: the instruments (id, metric, the agent's own `why`) and its office. */
-export type PageSpec = { handle: string; name: string; office: string | null; /** the agent's own line, shown under its name: with one, the hero says nothing of its own (one quote a page) */ hasVoice?: boolean; instruments: { id: string; metric: string; why: string }[] };
+export type PageSpec = { handle: string; name: string; office: string | null; shared?: boolean; /** the agent's own line, shown under its name: with one, the hero says nothing of its own (one quote a page) */ hasVoice?: boolean; instruments: { id: string; metric: string; why: string }[] };
 export type Composed = { hero: string; a: string; b: string; foot: string; asof: string };
 
 const cap = (s: string) => (s ? s[0]!.toUpperCase() + s.slice(1) : s);
@@ -57,9 +73,14 @@ function part(id: string, r: Reading, spec: PageSpec, nowMs: number): string {
     case "alerts":
       return PARTS.scale(r, { ...common, title: "Alerts firing", unit: "alerts", eyebrow: "scale", window: WINDOW, count: true });
     case "queue":
-      return PARTS.manifest(r, { ...common, title: "Queue", unit: "lines", eyebrow: `manifest · ${office}` });
+      return PARTS.manifest(r, { ...common, title: "Queue", unit: "lines", eyebrow: `manifest · ${office}${spec.shared ? ", shared" : ""}` });
     case "days":
-      return PARTS.almanac(r, { ...common, title: "Turns a day", unit: "turns", eyebrow: `almanac · ${office}` });
+    case "turns":
+      return PARTS.almanac(r, { ...common, title: "Turns a day", unit: "turns", eyebrow: `almanac · ${office}${spec.shared ? ", shared" : ""}` });
+    case "crowd":
+      return PARTS.watchBill(r, { ...common, title: "Busiest each hour", slot: "hour", unit: "agents", peakWord: "busiest", eyebrow: "watch bill · 24 hours, the whole house" });
+    case "now":
+      return PARTS.scale(r, { ...common, title: "Working now", unit: "agents", eyebrow: `scale · ${office}${spec.shared ? ", shared" : ""}`, count: true });
     default:
       return "";
   }
@@ -69,12 +90,12 @@ function part(id: string, r: Reading, spec: PageSpec, nowMs: number): string {
 function hero(spec: PageSpec, plan: Plan, rs: Record<string, Reading>, nowMs: number): string {
   const h = plan.hero;
   const r = rs[h.id] ?? ({ state: "missing", at: null, source: "" } as Reading);
-  const aria = r.state === "missing" ? `${h.name}: not reported.` : `${h.name}: ${String(r["value"])} of ${String(r["of"])} ${h.unit}${r.state === "stale" ? ", stale" : ""}.`;
-  const d = D.KINDS.dial(r, { hero: true, agent: spec.handle, unit: h.unit, word: h.word, aria, id: `hero-${spec.handle}`, now: nowMs });
+  const aria = r.state === "missing" ? `${h.name}: not reported.` : `${h.name}: ${String(r["value"])}${h.noOf ? "" : ` of ${String(r["of"])}`} ${h.unit}${r.state === "stale" ? ", stale" : ""}.`;
+  const d = D.KINDS.dial(r, { hero: true, noOf: h.noOf, pin: h.pin, agent: spec.handle, unit: h.unit, word: h.word, aria, id: `hero-${spec.handle}`, now: nowMs });
   const body = d.body && d.body.object !== undefined ? { object: d.body.object, read: d.body.read } : { object: String(d.body) + (d.readout || ""), read: d.lead || "", wide: true };
   const lampSpec = h.lamp ? dealt(spec, h.lamp) : undefined;
   const lamp = lampSpec && rs[lampSpec.id] ? lampPart(rs[lampSpec.id]!, lampSpec.id, nowMs, spec) : "";
-  const why = spec.hasVoice ? undefined : dealt(spec, h.id)?.why;
+  const why = spec.hasVoice || h.quote === false ? undefined : dealt(spec, h.id)?.why;
   const words = why ? `<div class="said-by heroline"><span class="label">◆ ${D.esc(spec.name.toUpperCase())}</span><p class="said">${D.esc(why)}</p></div>` : "";
   const also = (h.also ?? []).map((id) => part(id, rs[id] ?? ({ state: "missing", at: null, source: "" } as Reading), spec, nowMs)).join("");
   const html = D.frame({ name: h.name, state: r.state, body, reading: "", details: null, hero: true, col: d.col, kind: "dial", sentence: "", aside: lamp + words + also }) as string;
@@ -109,11 +130,15 @@ export function compose(spec: PageSpec, rs: Record<string, Reading>, now: Date):
 }
 
 /** The "What is not live yet" fold: each ask in the agent's words of reason, plain. Once per page. Empty when there is nothing to say. */
-export function notLiveFold(items: { name: string; reason: string }[], arrives: string[]): string {
+export function notLiveFold(items: { name: string; reason: string }[], arrives: (string | { id: string; label: string })[]): string {
   if (items.length === 0 && arrives.length === 0) return "";
   const lis = [
     ...items.map((n) => `<li><b>${D.esc(n.name)}.</b> ${D.esc(n.reason)}</li>`),
-    ...arrives.map((n) => `<li><b>${D.esc(cap(n))}.</b> Not reported until the live feed carries it.</li>`),
+    ...arrives.map((a) => {
+      const { id, label } = typeof a === "string" ? { id: "", label: a } : a;
+      // `data-reading` lets the page's script take the line out once that reading arrives and is drawn
+      return `<li${id ? ` data-reading="${D.esc(id)}"` : ""}><b>${D.esc(cap(label))}.</b> Not reported yet: this number is waiting for the live feed.</li>`;
+    }),
   ].join("");
   return `<details class="fold notlive"><summary>What is not live yet</summary><div class="foldbody"><ul>${lis}</ul></div></details>`;
 }

@@ -142,6 +142,77 @@ export function readIncidents(snaps: Snaps, office: string | null, now: Date): R
   return { state, at: s.at as string, source, rows };
 }
 
+// ---- the activity feed's own fields: the three counts, working now, the hours ----
+
+const COUNT_KEYS = ["at", "waiting_on_him", "builds_today", "questions_week"];
+/** The `counts` block of the activity feed (CONTRACT-counts.md), only when it is whole and fresh: an absent, malformed (an unknown key, not an object), future or stale `counts.at` is no block at all, never a zero, and never faded ("not reported", as the contract says). Each field is then checked on its own, so one bad field leaves the others drawn. */
+function counts(snaps: Snaps, now: Date): { c: Record<string, unknown>; at: string; source: string } | undefined {
+  const s = feedOf(snaps, "activity");
+  const c = (s as Record<string, unknown> | undefined)?.counts;
+  if (!s || !isObj(c) || !Object.keys(c).every((k) => COUNT_KEYS.includes(k)) || !isTime(c.at)) return undefined;
+  if (stateAt(c.at, now) !== "ok") return undefined;
+  return { c: c as Record<string, unknown>, at: c.at as string, source: sourceOf(s.source, "agent counter") };
+}
+/** The dial scales a page may choose for a count with no limit (the dial draws at most 100). */
+export const WAITING_SCALES = [10, 20, 50, 100] as const;
+/** activity.waiting-on-him: a number; the scale is the page's choice (the smallest of 10, 20, 50, 100 that holds it, else 100 with the needle pinned). 0 is a true reading only in a fresh block. */
+export function readWaiting(snaps: Snaps, now: Date): Reading {
+  const x = counts(snaps, now);
+  const v = x?.c.waiting_on_him;
+  if (!x || !isCount(v)) return missing("agent counter");
+  return { state: "ok", at: x.at, source: x.source, value: v, of: WAITING_SCALES.find((k) => k >= (v as number)) ?? 100 };
+}
+/** activity.builds-today: `used` of `limit`. Used above the limit is drawn as given (the needle pinned). A limit the dial cannot draw (over 100) is not reported. */
+export function readBuilds(snaps: Snaps, now: Date): Reading {
+  const x = counts(snaps, now);
+  const b = x?.c.builds_today;
+  if (!x || !isObj(b) || !Object.keys(b).every((k) => k === "used" || k === "limit")) return missing("agent counter");
+  const { used, limit } = b as Record<string, unknown>;
+  if (!isCount(used) || !isInt(limit) || (limit as number) < 1 || (limit as number) > 100) return missing("agent counter");
+  return { state: "ok", at: x.at, source: x.source, value: used, of: limit };
+}
+/** activity.questions-week: a number only. */
+export function readQuestions(snaps: Snaps, now: Date): Reading {
+  const x = counts(snaps, now);
+  const v = x?.c.questions_week;
+  if (!x || !isCount(v)) return missing("agent counter");
+  return { state: "ok", at: x.at, source: x.source, value: v };
+}
+
+/** activity.working-now for `office`: `now.roles[office]`. A late `now.at` is stale (the Mac asleep keeps its last count: drawn faded, saying so). An office with no key is a true 0 only when every source reported; with `now.missing` it is not reported. */
+export function readWorking(snaps: Snaps, office: string | null, now: Date): Reading {
+  const s = feedOf(snaps, "activity");
+  const n = s && isObj(s.now) ? s.now : undefined;
+  if (!n || !office || !isOffice(office) || !isTime(n.at) || !isObj(n.roles)) return missing("agent counter");
+  const state = stateAt(n.at, now);
+  if (state === "missing") return missing("agent counter");
+  const source = sourceOf(s?.source, "agent counter");
+  const roles = n.roles as Record<string, unknown>;
+  if (!Object.hasOwn(roles, office)) return Array.isArray(n.missing) && n.missing.length > 0 ? missing(source) : { state, at: n.at as string, source, value: 0 };
+  return isCount(roles[office]) ? { state, at: n.at as string, source, value: roles[office] } : missing(source);
+}
+
+/** activity.peak-by-hour: the busiest count of each of the last 24 hours, oldest first, ending at the feed's current hour. An hour the feed does not list (or lists twice, or badly) is null: a gap, never 0. */
+export function readCrowd(snaps: Snaps, now: Date): Reading {
+  const s = feedOf(snaps, "activity");
+  if (!s || !Array.isArray(s.hours)) return missing("agent counter");
+  const state = stateAt(s.at, now);
+  if (state === "missing") return missing("agent counter");
+  const source = sourceOf(s.source, "agent counter");
+  const HOUR = 3_600_000;
+  const end = Math.floor(Date.parse(s.at as string) / HOUR) * HOUR;
+  const byHour = new Map<number, number | null>();
+  for (const h of s.hours as unknown[]) {
+    if (!isObj(h) || !isTime(h.at)) continue;
+    const t = Date.parse(h.at as string);
+    if (t % HOUR !== 0 || t > end || t <= end - 24 * HOUR) continue;
+    byHour.set(t, byHour.has(t) || !isCount(h.peak) ? null : (h.peak as number));
+  }
+  const samples = Array.from({ length: 24 }, (_, i) => byHour.get(end - (23 - i) * HOUR) ?? null);
+  if (samples.every((v) => v === null)) return missing(source);
+  return { state, at: s.at as string, source, samples };
+}
+
 /** Every reading of the metric catalogue an agent page draws, by metric id. */
 export const READERS: Record<string, (snaps: Snaps, office: string | null, now: Date) => Reading> = {
   "systems.cluster-nodes": (s, _o, n) => readNodes(s, n),
@@ -150,6 +221,11 @@ export const READERS: Record<string, (snaps: Snaps, office: string | null, now: 
   "activity.queue": (s, o, n) => readQueue(s, o, n),
   "council.turns-by-day": (s, o, n) => readDays(s, o, n),
   "incidents.recent": (s, o, n) => readIncidents(s, o, n),
+  "activity.waiting-on-him": (s, _o, n) => readWaiting(s, n),
+  "activity.builds-today": (s, _o, n) => readBuilds(s, n),
+  "activity.questions-week": (s, _o, n) => readQuestions(s, n),
+  "activity.working-now": (s, o, n) => readWorking(s, o, n),
+  "activity.peak-by-hour": (s, _o, n) => readCrowd(s, n),
 };
 /** The feed each metric is read from (metrics.json `feed`). */
 export const FEED_OF: Record<string, FeedName> = {
@@ -159,4 +235,9 @@ export const FEED_OF: Record<string, FeedName> = {
   "activity.queue": "activity",
   "council.turns-by-day": "council",
   "incidents.recent": "incidents",
+  "activity.waiting-on-him": "activity",
+  "activity.builds-today": "activity",
+  "activity.questions-week": "activity",
+  "activity.working-now": "activity",
+  "activity.peak-by-hour": "activity",
 };

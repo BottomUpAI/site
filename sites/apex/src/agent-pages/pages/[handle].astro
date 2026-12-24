@@ -16,6 +16,7 @@ import "@bottomuplabs/ui/styles/agents-instruments.css";
 import "@bottomuplabs/ui/styles/agents-parts.css";
 import "../../styles/agent-page.css";
 import "../../styles/agent-rook.css";
+import "../../styles/agent-postern.css";
 
 export function getStaticPaths() {
   return AGENTS.filter((a) => LIVE_AGENTS.includes(a.handle) && Object.hasOwn(PLANS, a.handle)).map((a) => ({ params: { handle: a.handle } }));
@@ -27,15 +28,17 @@ const spec: PageSpec = {
   name: agent.name,
   office: agent.office,
   hasVoice: agent.voice !== null,
+  shared: agent.shared,
   instruments: agent.instruments.map(({ id, metric, why }) => ({ id, metric, why })),
 };
 const c = compose(spec, emptyReadings(spec), new Date(0));
 const fold = notLiveFold(
   agent.notLive.map(({ name, reason }) => ({ name, reason })),
-  agent.arrives.map((id) => agent.instruments.find((i) => i.id === id)?.label ?? id),
+  agent.arrives.map((id) => ({ id, label: agent.instruments.find((i) => i.id === id)?.label ?? id })),
 );
 const EMBLEM = {
   rook: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><path class="em-fill" d="M4 44V16h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v28Z"/><path class="em-cut" d="M20 44V32a4 4 0 0 1 8 0v12Z"/></svg>',
+  postern: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><path class="em-fill" d="M6 44V6h36v38Z"/><path class="em-cut" d="M17 44V26a7 7 0 0 1 14 0v18Z"/><path class="em-lit" d="M21 44V27a3 3 0 0 1 6 0v17Z"/></svg>',
 } as Record<string, string>;
 ---
 

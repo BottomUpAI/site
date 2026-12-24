@@ -24,7 +24,7 @@ describe("the copied data validates against what the page code expects", () => {
     for (const a of AGENTS) for (const n of a.notLive) expect(`${n.name} ${n.reason}`).not.toMatch(JARGON);
   });
   test("every live agent has a palette, a plan, a reader for each metric it draws, and its data", () => {
-    expect(LIVE_AGENTS).toEqual(["rook"]);
+    expect(LIVE_AGENTS).toEqual(["rook", "postern"]);
     for (const h of LIVE_AGENTS) {
       const a = agentOf(h)!;
       expect(a, h).toBeDefined();
@@ -33,7 +33,9 @@ describe("the copied data validates against what the page code expects", () => {
       const plan = PLANS[h]!;
       const ids = a.instruments.map((i) => i.id);
       for (const id of [plan.hero.id, ...(plan.hero.lamp ? [plan.hero.lamp] : []), ...plan.a, ...plan.b, ...plan.foot]) expect(ids, `${h}: ${id}`).toContain(id);
-      for (const id of a.real) expect(READERS, `${h}.${id}`).toHaveProperty([a.instruments.find((i) => i.id === id)!.metric]);
+      // everything it has that is real or arriving is drawn, and read by a reader
+      for (const id of [...a.real, ...a.arrives]) expect([plan.hero.id, ...(plan.hero.lamp ? [plan.hero.lamp] : []), ...plan.a, ...plan.b, ...plan.foot], `${h}.${id} is drawn`).toContain(id);
+      for (const id of [...a.real, ...a.arrives]) expect(READERS, `${h}.${id}`).toHaveProperty([a.instruments.find((i) => i.id === id)!.metric]);
       expect(a.hero.instrument).toBe(plan.hero.id);
       expect(a.office).not.toBeNull();
     }

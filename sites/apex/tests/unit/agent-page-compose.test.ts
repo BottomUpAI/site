@@ -132,3 +132,82 @@ describe("the fold", () => {
   });
   test("escapes", () => expect(notLiveFold([{ name: "<b>x</b>", reason: "<i>y</i>" }], [])).not.toMatch(/<b>x|<i>y/));
 });
+
+// ---- Postern ----
+const specOf = (h: string): PageSpec => {
+  const a = agentOf(h)!;
+  return { handle: h, name: a.name, office: a.office, shared: a.shared, instruments: a.instruments.map(({ id, metric, why }) => ({ id, metric, why })) };
+};
+const postern = specOf("postern");
+const countsSnaps = (counts?: unknown): Snaps => {
+  const s = snaps();
+  if (counts !== undefined) (s.activity as any).counts = counts;
+  (s.activity as any).now.roles["the Small Council"] = 2;
+  return s;
+};
+const COUNTS = { at: "2026-12-21T14:05:00Z", waiting_on_him: 2, builds_today: { used: 3, limit: 5 }, questions_week: 1 };
+
+describe("postern", () => {
+  test("the shell: every block not reported, Postern's own words, no stamp", () => {
+    const c = compose(postern, emptyReadings(postern), NOW);
+    expect(c.hero).toContain('data-state="missing"');
+    expect(c.hero).toContain("◆ POSTERN");
+    expect(c.hero).toContain("If this climbs, I am handing him too much paperwork.");
+    for (const html of [c.a, c.b, c.foot]) expect(html).toContain('data-state="missing"');
+    expect(all(c)).not.toMatch(/class="reading"|As of/);
+    expect(c.asof).toBe('<p class="asof">No reading yet.</p>');
+  });
+  test("with no counts in the feed the dial is not reported, and the rest of the page is drawn", () => {
+    const c = compose(postern, readAll(postern, countsSnaps(), NOW), NOW);
+    expect(c.hero).toContain('data-state="missing"');
+    expect(c.hero).toContain("not reported");
+    expect(c.hero).not.toMatch(/class="figure"[^>]*>\s*0\b/);
+    expect(c.a).toContain("p-bill");
+    expect(c.a).toContain('data-state="ok"');
+    expect(c.b).toContain("p-manifest");
+    expect(c.foot).toContain("p-almanac");
+  });
+  test("with counts the dial says 2 and does not say 'of' (the scale is the page's own)", () => {
+    const c = compose(postern, readAll(postern, countsSnaps(COUNTS), NOW), NOW);
+    expect(c.hero).toContain('data-state="ok"');
+    expect(c.hero).toMatch(/class="figure"[^>]*>2</);
+    expect(c.hero).not.toMatch(/class="of"/);
+    expect(c.hero).toContain("Waiting on him: 2 items.");
+    expect(c.asof.match(/class="asof"/g)).toHaveLength(1);
+  });
+  test("working now says whose office it is, and the shared offices say so", () => {
+    const c = compose(postern, readAll(postern, countsSnaps(COUNTS), NOW), NOW);
+    expect(c.a).toContain("Working now");
+    expect(c.a).toContain("the Small Council, shared");
+    expect(c.b).toContain("manifest · the Small Council, shared");
+    expect(c.a).toContain("the whole house");
+  });
+  test("a stale count block is not shown as stale: it is not reported", () => {
+    const later = new Date("2026-12-21T14:40:00Z");
+    expect(compose(postern, readAll(postern, countsSnaps(COUNTS), later), later).hero).toContain('data-state="missing"');
+  });
+  test("hostile counts and hours never draw", () => {
+    const H = "<img src=x onerror=alert(1)>";
+    const s = countsSnaps({ ...COUNTS, waiting_on_him: H });
+    (s.activity as any).hours.forEach((h: any) => (h.peak = H));
+    (s.activity as any).now.roles["the Small Council"] = H;
+    const c = compose(postern, readAll(postern, s, NOW), NOW);
+    expect(all(c)).not.toContain("<img");
+    expect(c.hero).toContain('data-state="missing"');
+    expect(c.a).not.toContain('data-state="ok"');
+  });
+  test("no green or red, no style, no script", () => {
+    const c = compose(postern, readAll(postern, countsSnaps(COUNTS), NOW), NOW);
+    expect(all(c)).not.toMatch(/\sstyle=|<script|\son[a-z]+=|state-ok|state-bad|\bgreen\b|\bred\b/i);
+  });
+});
+
+describe("the fold names the counts that have no feed yet", () => {
+  test("one plain line each, with its id so the page can take it away when the reading arrives", () => {
+    const html = notLiveFold(postern ? agentOf("postern")!.notLive : [], [{ id: "waiting", label: "waiting on him" }]);
+    expect(html).toContain('<li data-reading="waiting"><b>Waiting on him.</b> Not reported yet: this number is waiting for the live feed.</li>');
+    expect(html).toContain("Runs handed over a day");
+    expect(html.match(/What is not live yet/g)).toHaveLength(1);
+    expect(html).not.toMatch(/needs-|collector/i);
+  });
+});

@@ -131,3 +131,12 @@ Route `/agents/<handle>/`, built from `sites/apex/src/data/agents/agents.json` (
 - **In the browser**: `src/scripts/agent-page.ts` fetches the feeds the page's instruments read, draws all blocks at once with the same pure functions (`agent-page-compose.ts`), and says the one source-and-time line from the oldest reading drawn.
 - **Readers**: `src/lib/agent-page-readings.ts`, one per metric, with the gap rules of `metrics.json`. Worker D's `src/lib/agent-readings.ts` (branch `agent-council`) is the council page's own; merge the shared steps when both land (a light, the queue's office row, an office's day counts).
 - Rook's palette is a file (`agent-rook.css`), identical to `agentPaletteCss('rook')` (a test checks it), so the page has no inline style.
+
+## Postern (piece 6)
+
+`LIVE_AGENTS` is now `['rook', 'postern']`; it has a plan in `PLANS` and a palette file (`agent-postern.css`, tested equal to `agentPaletteCss`).
+
+- **The three counts.** `activity.counts` is a new optional block of the live contract (`packages/ui/src/live/schema.json`, PARITY rule 23, fixtures `good/activity-counts*.json` and `bad/counts-*.json`; contract text: small-council `panels/CONTRACT-counts.md`): `{at, waiting_on_him?, builds_today?: {used, limit}, questions_week?}`, closed, integers 0..100000 (limit 1..100000). Install order: this site's schema first, then the gate's contract. Readers: `readWaiting`, `readBuilds`, `readQuestions` in `agent-page-readings.ts`. The block is used only when whole and fresh (20 minutes): an absent block, an unknown key, a missing, future or older `counts.at` is "not reported" (never faded to "stale", never 0). Each field is then checked alone, so one bad field leaves the others drawn. `used` above `limit` is drawn as given (needle pinned); a limit the dial cannot draw (over 100) is not reported.
+- **Postern.** Hero: the fan dial, things waiting on him (the dial's scale is the page's own, 10/20/50/100, so the figure does not say "of N"). Left leaf: busiest each hour (the whole house; 24 hours ending at the feed's hour, an hour the feed does not list is a gap) and working now (the Small Council's roles count; a late count is stale, a silent source means not reported, not 0). Right leaf: the queue row of the Small Council. Foot: turns a day. The office is shared, and the eyebrows say so.
+- **The fold.** A reading that is only waiting for the feed gets one plain line ("Not reported yet: this number is waiting for the live feed."), which the page's script takes away when the reading arrives and is drawn.
+

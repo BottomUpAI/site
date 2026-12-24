@@ -108,8 +108,8 @@ test("hostile feed values never draw", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("only Rook has a page yet: the others are a 404", async ({ page }) => {
-  for (const handle of ["postern", "akmon", "nobody"]) {
+test("only Rook and Postern have a page yet: the others are a 404", async ({ page }) => {
+  for (const handle of ["akmon", "hindcast", "nobody"]) {
     const res = await page.goto(`/agents/${handle}/`);
     expect(res?.status()).toBe(404);
   }
@@ -153,4 +153,80 @@ test("stray words: the page says only what its data says", async ({ page }) => {
   await open(page, {});
   const text = await page.locator("#agent-page").innerText();
   expect(text).not.toMatch(/needs-yes|needs-collector|\bmock\b|made up|sample/i);
+});
+
+// ---- Postern: the three counts arrive in activity.counts (fixture values, labelled as such) ----
+const withCounts = (counts: unknown | undefined): Snaps => {
+  const s = rookSnaps();
+  const activity = structuredClone(s["activity"]) as Record<string, any>;
+  activity["now"].roles["the Small Council"] = 2;
+  if (counts !== undefined) activity["counts"] = { at: activity["at"], ...(counts as object) };
+  return { ...s, activity };
+};
+const FIXTURE_COUNTS = { waiting_on_him: 2, builds_today: { used: 3, limit: 5 }, questions_week: 1 };
+
+test.describe("postern", () => {
+  test("without counts: the dial is not reported, the rest is drawn, the fold says the number is waiting", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.clock.setFixedTime(NOW);
+    await serve(page, withCounts(undefined));
+    await page.goto("/agents/postern/", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toHaveText("Postern");
+    await expect(page.locator(".mast-voice .said")).toHaveText("Handing work over with instructions good enough that nobody has to guess.");
+    await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
+    await expect(page.locator("#ap-hero")).not.toContainText(/\b0\b/);
+    await expect(page.locator(".p-bill")).toHaveAttribute("data-state", "ok");
+    await expect(page.locator(".p-almanac")).toHaveAttribute("data-state", "ok");
+    await expect(page.locator(".p-manifest")).toHaveAttribute("data-state", "ok");
+    await expect(page.locator("#ap-asof .asof")).toHaveCount(1);
+    const fold = page.locator("details.notlive");
+    await fold.locator("summary").click();
+    await expect(fold).toContainText("Waiting on him. Not reported yet: this number is waiting for the live feed.");
+    await expect(fold).toContainText("Runs handed over a day");
+    expect(errors).toEqual([]);
+  });
+  test("with counts: the dial says 2, and the fold no longer lists it", async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    await serve(page, withCounts(FIXTURE_COUNTS));
+    await page.goto("/agents/postern/", { waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "ok");
+    await expect(page.locator("#ap-hero .figure")).toHaveText("2");
+    await expect(page.locator("details.notlive")).not.toContainText("waiting for the live feed");
+    await expect(page.locator("details.notlive")).toContainText("Runs handed over a day");
+  });
+  test("a stale or hostile counts block is not reported, never 0", async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    const old = withCounts(FIXTURE_COUNTS);
+    (old["activity"] as any).counts.at = "2026-12-01T00:00:00Z";
+    for (const s of [old, withCounts({ waiting_on_him: -1 }), withCounts({ waiting_on_him: "<img src=x onerror=alert(1)>" }), withCounts({ waiting_on_him: 1.5 })]) {
+      await page.unrouteAll();
+      await serve(page, s);
+      await page.goto("/agents/postern/", { waitUntil: "networkidle" });
+      await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
+      await expect(page.locator("#agent-page img[src='x']")).toHaveCount(0);
+    }
+  });
+  test("a 390 px phone has no sideways scroll, light and dark, with and without counts", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const counts of [undefined, FIXTURE_COUNTS]) {
+        await page.unrouteAll();
+        await page.clock.setFixedTime(NOW);
+        await serve(page, withCounts(counts));
+        await page.goto("/agents/postern/", { waitUntil: "networkidle" });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      }
+    }
+  });
+  test("axe: no violations, with counts and without", async ({ page }) => {
+    for (const counts of [undefined, FIXTURE_COUNTS]) {
+      await page.unrouteAll();
+      await page.clock.setFixedTime(NOW);
+      await serve(page, withCounts(counts));
+      await page.goto("/agents/postern/", { waitUntil: "networkidle" });
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    }
+  });
 });

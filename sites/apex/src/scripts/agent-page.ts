@@ -21,7 +21,12 @@ function parseSpec(raw: string | null | undefined): PageSpec | undefined {
 
 /** Puts the composed markup into the page's slots. The markup is built by the kit's pure functions, which escape every dynamic value. */
 export function draw(doc: Document, s: PageSpec, snaps: Snaps, now: Date): void {
-  const c = compose(s, readAll(s, snaps, now), now);
+  const rs = readAll(s, snaps, now);
+  const c = compose(s, rs, now);
+  // a reading that was waiting for the feed and has arrived is no longer "not live yet"
+  const fold = doc.querySelector("details.notlive");
+  for (const li of Array.from(fold?.querySelectorAll("li[data-reading]") ?? [])) if (rs[li.getAttribute("data-reading") ?? ""]?.state === "ok") li.remove();
+  if (fold && fold.querySelector("li") === null) fold.remove();
   for (const [id, html] of [["ap-hero", c.hero], ["ap-a", c.a], ["ap-b", c.b], ["ap-foot", c.foot], ["ap-asof", c.asof]] as const) {
     const el = doc.getElementById(id);
     if (el) el.innerHTML = html;
