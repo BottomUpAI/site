@@ -3,7 +3,7 @@
 // markup, text in HTML wherever it is a figure, nothing animated, and a missing reading is never
 // drawn as zero. What is new is material: gradients, grain and depth, all from the palette's
 // variables, so every instrument takes its agent's skin and its day or night from CSS alone.
-import { esc, fmtTime, fmtDay, ago } from "./text";
+import { esc, fmtTime, fmtDay, ago, unitWord } from "./text";
 export { esc, fmtTime, fmtDay, ago };
 // Everything here is deliberately loosely typed at the edge: a reading is whatever a feed gave us, and `guard()` is the gate.
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -401,7 +401,7 @@ function lampImpl(r: any, o: any) {
 function logImpl(r: any, o: any) {
   const A = o.agent, rows = r.rows;
   if (r.state === 'missing') return { body: `<div class="tidewrap"><div class="figure none" aria-hidden="true">—</div></div>`, col: true };
-  const head = `<div class="figure count" aria-hidden="true">${rows.length}<span class="unit">${rows.length === 1 ? esc(o.unit).replace(/s$/, '') : esc(o.unit)}</span></div>`;
+  const head = `<div class="figure count" aria-hidden="true">${rows.length}<span class="unit">${esc(unitWord(rows.length, o.unit, o.one))}</span></div>`;
   let items;
   if (o.spans) {
     items = rows.map((x: any) => {
@@ -438,7 +438,7 @@ function cleanOptions(o: any) {
   o = plain(o);
   o.now = Number.isFinite(o.now) ? o.now : Date.now();
   o.agent = safeId(o.agent); o.id = safeId(o.id === undefined ? 'x' : o.id);
-  o.unit = str(o.unit); o.aria = str(o.aria); o.word = str(o.word);
+  o.unit = str(o.unit); o.one = str(o.one); o.aria = str(o.aria); o.word = str(o.word);
   o.hero = o.hero === true; o.window = Number.isInteger(o.window) && o.window >= 1 && o.window <= 400 ? o.window : 31;
   if (o.windowText !== undefined) o.windowText = str(o.windowText) || undefined;
   return o;

@@ -163,6 +163,18 @@ describe("the watch bill's axis sits at the bars it names", () => {
   });
 });
 
+describe("one of a thing is said in the singular", () => {
+  test("1 entry, 1 turn, 1 glass; 2 entries; an explicit singular wins", () => {
+    const one = { ...base, rows: [{ at: AT, text: "x" }] }, two = { ...base, rows: [{ at: AT, text: "x" }, { at: AT, text: "y" }] };
+    const sub = (html: string) => html.match(/<p class="sub">([^<]*)/)?.[1];
+    expect(sub(PARTS.log(one))).toBe("1 entry");
+    expect(sub(PARTS.log(two))).toBe("2 entries");
+    expect(sub(PARTS.log(one, { unit: "turns" }))).toBe("1 turn");
+    expect(sub(PARTS.log(one, { unit: "glass" }))).toBe("1 glass");
+    expect(sub(PARTS.log(one, { unit: "people", one: "person" }))).toBe("1 person");
+  });
+});
+
 describe("how long an incident lasted", () => {
   test("one way to say it", () => {
     expect([spanText(30 * 3600000 + 0), spanText(5.5 * 3600000), spanText(30 * 60000), spanText(-5)]).toEqual(["1 d 6 h", "5 h 30 min", "30 min", "0 min"]);

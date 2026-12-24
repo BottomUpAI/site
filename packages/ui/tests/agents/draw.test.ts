@@ -134,6 +134,15 @@ describe("a strip or tide with nothing to draw has no numbers on its axis, and s
   });
 });
 
+describe("the log's count is said in the singular for one", () => {
+  test("1 entry, not 1 entrie", () => {
+    const unit = (o: any) => (D.log({ ...base, rows: [{ at, text: "x" }] }, o).body as string).match(/<span class="unit">([^<]*)/)?.[1];
+    expect(unit({ unit: "entries" })).toBe("entry");
+    expect(unit({ unit: "turns" })).toBe("turn");
+    expect(unit({ unit: "people", one: "person" })).toBe("person");
+  });
+});
+
 describe("helpers", () => {
   test("esc, safeId and the time helpers", () => {
     expect(D.esc(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;");

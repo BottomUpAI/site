@@ -12,7 +12,7 @@
 //     The flag "missing" can only make a reading more missing, never less.
 //   * A true zero is printed: 0.   * No style attribute, no script, no motion.   * Every string goes through esc().
 //   * No part carries a source-and-time stamp: a page says that once, with asOf().   * `now` (ms) is an option, never read from a constant.
-import { esc, fmtDay, fmtTime, ago } from './text';
+import { esc, fmtDay, fmtTime, ago, unitWord } from './text';
 const ET = 'America/New_York';
 const isNum = (v: any) => typeof v === 'number' && Number.isFinite(v);
 const isCount = (v: any) => Number.isInteger(v) && v >= 0 && v <= 100000;
@@ -35,7 +35,7 @@ function snap(v: any, depth = 0): any {
 const q = (r: any): any => { const c = snap(r); return c && typeof c === 'object' && !Array.isArray(c) ? c : Object.create(null); };
 /** a string option or field as text: a real string, a finite number, or the fallback (never "[object Object]") */
 const wd = (v: any, d = ''): string => (typeof v === 'string' && v.trim() ? v : isNum(v) ? String(v) : d);
-const plural = (n: any, unit: any) => `${n} ${n === 1 ? wd(unit).replace(/s$/, '') : wd(unit)}`;
+const plural = (n: any, many: any, one?: any) => `${n} ${unitWord(n, wd(many), wd(one))}`;
 const dayOf = (d: any) => fmtDay(`${d}T17:00:00Z`);
 const etDate = (iso: any) => new Intl.DateTimeFormat('en-CA', { timeZone: ET }).format(new Date(iso));
 const etHour = (iso: any) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: ET, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)));
@@ -65,7 +65,7 @@ const gap = (words: any) => `<div class="gapframe"><p class="none">${esc(words)}
 // these makes the whole reading missing (a log with a row we cannot read is not a log we can vouch for).
 const dayPart = (iso: any) => { const h = etHour(iso); return h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'; };
 export function log(reading: any, opts?: any): string {
-  const o = q(opts), r = q(reading), title = wd(o.title, 'Log'), unit = wd(o.unit, 'entries');
+  const o = q(opts), r = q(reading), title = wd(o.title, 'Log'), unit = wd(o.unit, 'entries'), one = wd(o.one);
   const rows = Array.isArray(r.rows) && r.rows.length <= 200 ? r.rows : null;
   const kindOf = (x: any) => {
     if (!x || typeof x !== 'object') return null;
@@ -103,7 +103,7 @@ export function log(reading: any, opts?: any): string {
     }
   }
   const n = list.length, nOpen = list.filter((x: any) => x.k === 'incident' && x.closed == null).length;
-  const sub = list.length === 1 && list[0].figure != null ? '' : `${plural(n, unit)}${nOpen ? `, ${nOpen} open` : list.some((x: any) => x.k === 'incident') ? ', none open' : ''}`;
+  const sub = list.length === 1 && list[0].figure != null ? '' : `${plural(n, unit, one)}${nOpen ? `, ${nOpen} open` : list.some((x: any) => x.k === 'incident') ? ', none open' : ''}`;
   const body = n ? `<ol class="logbook">${items}</ol>` : `<p class="empty">${esc(wd(o.empty, 'Nothing to report. The watch was quiet.'))}</p>`;
   return shell({ kind: 'log', title, eyebrow, state, sub, body });
 }
@@ -155,7 +155,7 @@ export function almanac(reading: any, opts?: any): string {
   const spanDays = Math.round((endMs - startMs) / 86400000) + 1;
   // a tie is said as a tie: "most 19, on 4 days", never one date out of four
   const ext = (word: any, pick: any) => { const same = read.filter((d: any) => d.v === pick.v); return `${word} <b>${pick.v}</b>, ${same.length > 1 ? `on ${same.length} days` : `on ${dayOf(pick.date)}`}`; };
-  const covered = nRead === spanDays ? plural(spanDays, 'days') : `${nRead} of ${spanDays} days`;
+  const covered = nRead === spanDays ? plural(spanDays, 'days', 'day') : `${nRead} of ${spanDays} days`;
   const side = `<div class="alm-side"><p class="alm-total"><b>${total}</b> ${u} in ${covered}</p><p class="alm-ext">${ext('Most', hi)} · ${ext('fewest', lo)}</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`;
   const body = `<div class="alm"><table class="almanac"><caption class="vh">${esc(title)}: one figure a day${unit ? `, ${esc(unit)}` : ''}</caption><thead>${head}</thead><tbody>${rowsHtml}</tbody></table>${side}</div>`;
   return shell({ kind: 'almanac', title, eyebrow, state, body });
