@@ -153,3 +153,34 @@ test("an import right after a block comment is followed, and a cycle of imports 
   const over = run(site({ ...files, "dist/_astro/b.js": `/* x */import"./c.js";${chunk(3)}` }));
   expect(over.status).toBe(1);
 });
+
+test("a referenced file that isn't there fails, rather than counting as 0 bytes", () => {
+  for (const html of [
+    '<link rel="stylesheet" href="/gone.css">',
+    '<script src="/gone.js"></script>',
+    '<img src="/gone.png">',
+  ]) {
+    const r = run(site({ "budgets.json": CONFIG, "dist/index.html": html }));
+    expect(r.status, html).toBe(1);
+    expect(r.out).toContain("missing: index.html references /gone.");
+  }
+  const font = run(site({
+    "budgets.json": CONFIG,
+    "dist/index.html": '<link rel="stylesheet" href="/css/a.css">',
+    "dist/css/a.css": "@font-face { src: url(/fonts/gone.woff2) }",
+  }));
+  expect(font.status).toBe(1);
+  expect(font.out).toContain("missing: index.html references /fonts/gone.woff2");
+});
+
+test("a relative font url is measured against its stylesheet, so its budget can fail", () => {
+  const files = {
+    "budgets.json": CONFIG,
+    "dist/index.html": '<link rel="stylesheet" href="/css/a.css">',
+    "dist/css/a.css": "@font-face { src: url('../fonts/big.woff2') }",
+  };
+  expect(run(site({ ...files, "dist/fonts/big.woff2": KB })).status).toBe(0);
+  const r = run(site({ ...files, "dist/fonts/big.woff2": KB.repeat(171) }));
+  expect(r.status, r.out).toBe(1);
+  expect(r.out).toMatch(/index\.html.*fonts/s);
+});

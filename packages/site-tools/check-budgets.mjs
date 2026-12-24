@@ -93,11 +93,22 @@ function* htmlFiles(root) {
   }
 }
 
-const size = (url) => {
+// A referenced file that isn't there is a failure, not 0 bytes: a budget
+// can't pass for a file it never measured.
+const missing = [];
+const size = (url, page) => {
   const file = join(dir, url.split(/[?#]/)[0]);
-  return existsSync(file) ? statSync(file).size : 0;
+  if (existsSync(file)) return statSync(file).size;
+  missing.push(`${page} references ${url}, which is not in ${dir}`);
+  return 0;
 };
 const local = (url) => url.startsWith("/") && !url.startsWith("//");
+// A font url as the browser resolves it against its stylesheet's path:
+// relative urls are relative to the stylesheet; other origins are not ours.
+const fontPath = (font, cssUrl) => {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(font) || font.startsWith("//")) return undefined;
+  return new URL(font, `http://site${cssUrl}`).pathname;
+};
 
 /** The scripts and every file they import statically, as site-absolute urls, each once. */
 function importGraph(roots) {
@@ -124,26 +135,32 @@ function importGraph(roots) {
   return seen;
 }
 
-function measure(htmlPath) {
+function measure(htmlPath, page) {
   const html = readFileSync(htmlPath, "utf8");
   const sizes = { html: Buffer.byteLength(html), css: 0, js: 0, fonts: 0, images: 0 };
   const fonts = new Set();
   for (const [, url] of html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) {
     if (!local(url)) continue;
-    sizes.css += size(url);
-    const css = readFileSync(join(dir, url), "utf8");
-    for (const [, font] of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) fonts.add(font);
+    const cssBytes = size(url, page);
+    sizes.css += cssBytes;
+    const cssFile = join(dir, url.split(/[?#]/)[0]);
+    if (!existsSync(cssFile)) continue;
+    const css = readFileSync(cssFile, "utf8");
+    for (const [, font] of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) {
+      const path = fontPath(font, url.split(/[?#]/)[0]);
+      if (path !== undefined) fonts.add(path);
+    }
   }
-  for (const font of fonts) sizes.fonts += size(font);
+  for (const font of fonts) sizes.fonts += size(font, page);
   const scripts = new Set();
   for (const [, url] of html.matchAll(/<script\b[^>]*src="([^"]+)"/g)) if (local(url)) scripts.add(url.split(/[?#]/)[0]);
   for (const [, tag] of html.matchAll(/<link\b([^>]*)>/g)) {
     const href = /\brel="modulepreload"/.test(tag) ? /\bhref="([^"]+)"/.exec(tag)?.[1] : undefined;
     if (href && local(href)) scripts.add(href.split(/[?#]/)[0]);
   }
-  for (const url of importGraph(scripts)) sizes.js += size(url);
+  for (const url of importGraph(scripts)) sizes.js += size(url, page);
   sizes.js += [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + (m[1]?.length ?? 0), 0);
-  for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.images += size(url);
+  for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.images += size(url, page);
   sizes.total = sizes.html + sizes.css + sizes.js + sizes.fonts + sizes.images;
   return sizes;
 }
@@ -152,8 +169,8 @@ let over = false;
 const rows = [];
 const warnings = [];
 for (const path of [...htmlFiles(dir)].sort()) {
-  const sizes = measure(path);
   const page = relative(dir, path).split("\\").join("/");
+  const sizes = measure(path, page);
   const override = overrideFor(page);
   const budgets = override?.budgets ?? BUDGETS;
   const failed = Object.keys(budgets).filter((k) => sizes[k] > budgets[k]);
@@ -173,4 +190,5 @@ const describe = (budgets) => MEASURES.map((k) => `${k} ${budgets[k] / KB}`).joi
 console.log(`budgets (KB): ${describe(BUDGETS)}`);
 for (const override of OVERRIDES) console.log(`${override.name} (KB${override.warn ? ", warn only" : ""}): ${describe(override.budgets)}`);
 for (const warning of warnings) console.log(warning);
-process.exit(over ? 1 : 0);
+for (const line of missing) console.log(`missing: ${line}`);
+process.exit(over || missing.length > 0 ? 1 : 0);
