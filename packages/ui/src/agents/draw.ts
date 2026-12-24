@@ -429,7 +429,8 @@ const plain = (x: any) => {
 const fin = (v: any) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const LEVEL_MAX = 1e6;
 const str = (v: any, d = ''): string => (typeof v === 'string' ? v : v == null || typeof v === 'object' || typeof v === 'function' ? d : String(v));
-const isDayStr = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`));
+// a real calendar day: Date.parse rolls '2026-02-31' over to March 3, so the day must come back as written
+const isDayStr = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s;
 const objs = (a: any) => Array.isArray(a) && a.every((x: any) => x && typeof x === 'object' && !Array.isArray(x));
 const STATES = ['ok', 'warn', 'bad', 'none', 'unknown'];
 const CLASSES = ['open', 'held', 'finished'];

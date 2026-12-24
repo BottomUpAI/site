@@ -158,6 +158,14 @@ describe("a strip's lead is text, never markup", () => {
   });
 });
 
+describe("a tide's days are on the calendar", () => {
+  test("2026-02-31 is not a day, so the tide is not reported", () => {
+    const html = flatten(D.tide({ ...base, days: [{ date: "2026-02-28", v: 1 }, { date: "2026-02-31", v: 9 }] }, { agent: "rook", id: "t" }));
+    expect(html).toMatch(/glass-miss/);
+    expect(html).not.toContain("Mar 3");
+  });
+});
+
 describe("helpers", () => {
   test("esc, safeId and the time helpers", () => {
     expect(D.esc(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
