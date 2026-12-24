@@ -3,9 +3,9 @@
 // fresh feed is a true 0).
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { checkSnapshot } from "@bottomuplabs/ui/live/check";
+import { FUTURE_MINUTES, checkSnapshot } from "@bottomuplabs/ui/live/check";
 import { describe, expect, test } from "vitest";
-import { readAlerts, readBuilds, readCrowd, readDays, readFlux, readIncidents, readNodes, readQueue, readQuestions, readWaiting, readWorking, type Snaps } from "../../src/lib/agent-page-readings.ts";
+import { FUTURE_MS, readAlerts, readBuilds, readCrowd, readDays, readFlux, readIncidents, readNodes, readQueue, readQuestions, readWaiting, readWorking, type Snaps } from "../../src/lib/agent-page-readings.ts";
 
 const OFFICE = "the Goldentooth Works";
 const NOW = new Date("2026-12-21T14:10:00Z");
@@ -236,8 +236,15 @@ describe("counts: absent, stale or malformed is never 0", () => {
     expect(readWaiting(s, NOW)).toMatchObject({ state: "ok", value: 2 });
     expect(readQuestions(s, NOW).state).toBe("missing");
   });
-  test("a time 91 seconds ahead is not a reading", () => {
-    expect(readWaiting(withCounts({ ...COUNTS, at: "2026-12-21T14:11:30Z" }), NOW).state).toBe("missing");
+  test("a time up to the contract's 5 minutes ahead is read (a slow visitor clock); 6 minutes ahead is not a reading", () => {
+    expect(readWaiting(withCounts({ ...COUNTS, at: "2026-12-21T14:12:00Z" }), NOW)).toMatchObject({ state: "ok", value: 2 });
+    expect(readWaiting(withCounts({ ...COUNTS, at: "2026-12-21T14:16:00Z" }), NOW).state).toBe("missing");
+    const s = snaps();
+    light(s, "cluster-nodes").at = "2026-12-21T14:12:00Z";
+    expect(readNodes(s, NOW).state).toBe("ok");
+    light(s, "cluster-nodes").at = "2026-12-21T14:16:00Z";
+    expect(readNodes(s, NOW).state).toBe("missing");
+    expect(FUTURE_MS).toBe(FUTURE_MINUTES * 60_000);
   });
   test.each([
     ["no time", { ...COUNTS, at: undefined }],

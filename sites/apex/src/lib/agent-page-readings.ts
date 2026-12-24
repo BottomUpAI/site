@@ -24,7 +24,8 @@ export type State = "ok" | "stale" | "missing";
 export type Reading = { state: State; at: string | null; source: string } & Record<string, unknown>;
 
 const SOURCE = /^[A-Za-z][A-Za-z0-9 '-]{0,39}$/;
-const FUTURE_MS = 60_000;
+/** How far ahead of the visitor's clock a time may be and still be read: the live contract's FUTURE_MINUTES (check.ts), which the producer also allows. Not imported, so the schema stays out of the page's script; a test holds the two equal. */
+export const FUTURE_MS = 5 * 60_000;
 export const WINDOW_DAYS = 31;
 
 /** The feed's source name if it is one the contract allows, else the fallback. */
