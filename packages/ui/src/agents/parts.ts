@@ -99,7 +99,7 @@ export function log(reading: any, opts?: any): string {
     } else {
       const open = x.closed == null, t0 = Date.parse(x.opened);
       const how = open ? (nowMs >= t0 ? `open ${spanText(nowMs - t0)}` : 'open') : `closed after ${spanText(Date.parse(x.closed) - t0)}`;
-      items += `<li class="entry inc ${open ? 'open' : 'closed'}"><time class="when" datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><p class="line"><span class="lampdot ${open ? 'on' : 'off'}" aria-hidden="true"></span><span class="vh">${open ? 'open' : 'closed'}: </span>${esc(String(x.id).replaceAll('-', ' '))}</p><p class="small"><span class="s">${fmtTime(x.opened)} ET · ${how}</span>${text(x.office, 80) || x.postmortem ? `<span class="s">${[text(x.office, 80) ? esc(x.office) : '', x.postmortem ? 'postmortem filed' : ''].filter(Boolean).join(' · ')}</span>` : ''}</p></li>`;
+      items += `<li class="entry inc ${open ? 'open' : 'closed'}"><time class="when" datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><p class="line"><span class="lampdot ${open ? 'on' : 'off'}" aria-hidden="true"></span><span class="vh">${open ? 'open' : 'closed'}: </span>${esc(String(x.id))}</p><p class="small"><span class="s">${fmtTime(x.opened)} ET · ${how}</span>${text(x.office, 80) || x.postmortem ? `<span class="s">${[text(x.office, 80) ? esc(x.office) : '', x.postmortem ? 'postmortem filed' : ''].filter(Boolean).join(' · ')}</span>` : ''}</p></li>`;
     }
   }
   const n = list.length, nOpen = list.filter((x: any) => x.k === 'incident' && x.closed == null).length;

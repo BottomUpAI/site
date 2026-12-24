@@ -9,7 +9,7 @@ import type { Snaps } from "../../src/lib/agent-page-readings.ts";
 
 const NOW = new Date("2026-12-21T14:10:00Z");
 const rook = agentOf("rook")!;
-const spec: PageSpec = { handle: "rook", name: rook.name, office: rook.office, instruments: rook.instruments.map(({ id, metric, why }) => ({ id, metric, why })) };
+const spec: PageSpec = { handle: "rook", name: rook.name, office: rook.office, hasVoice: rook.voice !== null, instruments: rook.instruments.map(({ id, metric, why }) => ({ id, metric, why })) };
 const json = (p: string) => JSON.parse(readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8"));
 const snaps = (): Snaps => ({
   systems: json("../../../../packages/ui/tests/live/fixtures/good/systems.json"),
@@ -31,9 +31,10 @@ describe("the shell: every reading not reported", () => {
   test("no block carries a source and time stamp of its own", () => {
     expect(all(c)).not.toMatch(/class="reading"|class="stamp"|As of/);
   });
-  test("the agent's own words on the hero are Rook's, verbatim, marked ◆", () => {
-    expect(c.hero).toContain("◆ ROOK");
-    expect(c.hero).toContain("The first thing I look at: how many of the cluster&#39;s nodes are ready, and whether the line dipped overnight while nobody watched.");
+  test("the agent's own words on the hero (when it has no voice under its name) are its own, verbatim, marked ◆", () => {
+    const hero = compose({ ...spec, hasVoice: false }, emptyReadings(spec), NOW).hero;
+    expect(hero).toContain("◆ ROOK");
+    expect(hero).toContain("The first thing I look at: how many of the cluster&#39;s nodes are ready, and whether the line dipped overnight while nobody watched.");
   });
 });
 
@@ -44,6 +45,19 @@ describe("the filled page", () => {
     expect(c.hero).toContain("synced");
     expect(c.hero).toMatch(/>7</);
     expect(c.hero).toContain("of 8");
+  });
+  test("the agent's own words once: its voice under the name, so the hero carries none; with no voice the hero says its why", () => {
+    expect(c.hero).not.toContain("heroline");
+    const without = compose({ ...spec, hasVoice: false }, readAll(spec, snaps(), NOW), NOW);
+    expect(without.hero).toContain("heroline");
+  });
+  test("the alerts scale sits in the hero's column, not on a leaf", () => {
+    expect(c.hero).toContain("Alerts firing");
+    expect(c.a + c.b + c.foot).not.toContain("Alerts firing");
+  });
+  test("an incident's id is shown as written, hyphens and all", () => {
+    expect(c.a).toContain("2026-12-19-flux-stuck");
+    expect(c.a).not.toContain("2026 12 19 flux stuck");
   });
   test("one source-and-time line, from the oldest reading, naming every source drawn", () => {
     expect(c.asof.match(/class="asof"/g)).toHaveLength(1);

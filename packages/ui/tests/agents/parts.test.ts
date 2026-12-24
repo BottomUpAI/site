@@ -182,6 +182,11 @@ describe("how long an incident lasted", () => {
     expect(html).toContain("open 1 d 6 h");
     expect(html).toContain("closed after 5 h 30 min");
   });
+  test("an incident's id is shown as written: hyphens are not stripped into words", () => {
+    const html = PARTS.log({ ...base, rows: [{ id: "2026-12-19-flux-stuck", opened: "2026-12-22T14:10:00Z", closed: null }] }, { now: NOW });
+    expect(html).toContain("2026-12-19-flux-stuck");
+    expect(html).not.toContain("2026 12 19");
+  });
 });
 
 describe("asOf: the page's one source-and-time line", () => {

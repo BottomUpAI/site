@@ -75,7 +75,7 @@ const LATER = new Date("2026-12-21T16:35:00Z");
 test("a stale feed fades, says so, and the line gives the age", async ({ page }) => {
   await open(page, rookSnaps(NOW), LATER);
   await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "stale");
-  await expect(page.locator("#ap-hero .flag.stale")).toHaveText("stale");
+  await expect(page.locator("#ap-hero .flag.stale").first()).toHaveText("stale"); // the dial, and the alerts scale beside it
   await expect(page.locator("#ap-asof")).toContainText("ago");
   expect(await states(page)).not.toContain("figure:ok");
 });

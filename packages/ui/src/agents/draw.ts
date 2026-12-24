@@ -125,7 +125,7 @@ function ringDial(r: any, o: any) {
   const f = missing ? 0 : Math.min(1, r.value / of), lit = missing ? 0 : (r.value > 0 ? Math.max(1, Math.round(f * n)) : 0);
   const cx = 300, cy = 340, big = hero || o.big;
   const S = hero ? slab(A, 600, 640, { crenel: A === 'rook' }) : { layers: '' };
-  const yFloor = 500, yTop = 180, yw = yFloor - f * (yFloor - yTop);
+  const yFloor = 500, yTop = 212, yw = yFloor - f * (yFloor - yTop);
   let wins = '', rivets = '';
   const rw = n > 14 ? 8 : n > 10 ? 12 : 17, rh = n > 14 ? 40 : 56, wy = 340 - 230;
   for (let i = 0; i < n; i++) {
@@ -408,7 +408,7 @@ function logImpl(r: any, o: any) {
       const t0 = Date.parse(x.opened), t1 = x.closed ? Date.parse(x.closed) : o.now, win = 31 * 86400000, start = o.now - win;
       const a = Math.max(0, (t0 - start) / win) * 100, b = Math.min(100, ((t1 - start) / win) * 100);
       const dur = Math.round((t1 - t0) / 3600000), d = dur >= 48 ? `${Math.round(dur / 24)} d` : `${Math.max(1, dur)} h`;
-      return `<li><time datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><div>${esc(x.id.replaceAll('-', ' '))} · ${x.closed ? `closed after ${d}` : `open ${d}`}${x.postmortem ? ' · postmortem filed' : ''}<svg class="span marks" width="100%" height="14" aria-hidden="true"><rect y="3" width="100%" height="8" rx="4" class="groove"/><rect y="3" width="100%" height="8" rx="4" fill="url(#track-${A})"/><rect fill="url(#ink-${A})" class="seg-open" x="${num(a)}%" y="3" width="${num(Math.max(2.4, b - a))}%" height="8" rx="4"/>${x.closed ? '' : `<rect class="cap" x="${num(b - 1.1)}%" y="0" width="1.1%" height="14" rx="2"/>`}</svg></div></li>`;
+      return `<li><time datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><div>${esc(x.id)} · ${x.closed ? `closed after ${d}` : `open ${d}`}${x.postmortem ? ' · postmortem filed' : ''}<svg class="span marks" width="100%" height="14" aria-hidden="true"><rect y="3" width="100%" height="8" rx="4" class="groove"/><rect y="3" width="100%" height="8" rx="4" fill="url(#track-${A})"/><rect fill="url(#ink-${A})" class="seg-open" x="${num(a)}%" y="3" width="${num(Math.max(2.4, b - a))}%" height="8" rx="4"/>${x.closed ? '' : `<rect class="cap" x="${num(b - 1.1)}%" y="0" width="1.1%" height="14" rx="2"/>`}</svg></div></li>`;
     }).join('');
   } else items = rows.map((x: any) => `<li><time datetime="${esc(x.at)}">${fmtTime(x.at)}</time><span>${esc(x.text)}</span></li>`).join('');
   const axis = o.spans ? `<div class="ticks logaxis" aria-hidden="true"><span>${fmtDay(new Date(o.now - 31 * 86400000).toISOString())}</span><span>${fmtDay(new Date(o.now - 21 * 86400000).toISOString())}</span><span>${fmtDay(new Date(o.now - 10 * 86400000).toISOString())}</span><span>now</span></div>` : '';

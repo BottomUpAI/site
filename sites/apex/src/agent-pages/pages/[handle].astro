@@ -26,6 +26,7 @@ const spec: PageSpec = {
   handle: agent.handle,
   name: agent.name,
   office: agent.office,
+  hasVoice: agent.voice !== null,
   instruments: agent.instruments.map(({ id, metric, why }) => ({ id, metric, why })),
 };
 const c = compose(spec, emptyReadings(spec), new Date(0));

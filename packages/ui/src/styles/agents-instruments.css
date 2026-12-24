@@ -64,7 +64,7 @@ details.ask th { color: var(--color-muted); }
 .s-lit { stop-color: var(--lit); } .s-litedge { stop-color: var(--lit-edge); } .s-halo { stop-color: var(--halo); }
 .s-black { stop-color: #000; } .s-white { stop-color: #fff; }
 .st-mortar { fill: var(--w-lo); } .st-a { fill: var(--w-mid); } .st-b { fill: var(--w-hi); }
-.slab-edge { stroke: var(--w-lo); } .grain { fill: #808080; opacity: .16; }
+.slab-edge { stroke: var(--w-lo); } @media (prefers-color-scheme: dark) { .slab-edge { stroke: var(--m-hi); stroke-width: 4.5; } } .grain { fill: #808080; opacity: .16; }
 .cast { fill: #000; opacity: var(--shadow-o); }
 .rivet { stroke: var(--m-lo); stroke-width: 1; }
 .bezel-edge { stroke: #fff; stroke-opacity: .38; }
