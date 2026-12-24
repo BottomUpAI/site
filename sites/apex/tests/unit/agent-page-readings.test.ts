@@ -1,8 +1,9 @@
 // The readers: each feed field becomes a reading the kit can draw, or "missing". Fixtures only; the
 // gap rules are metrics.json's (a missing day is a gap, a late feed is missing, an absent office key in a
 // fresh feed is a true 0).
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { checkSnapshot } from "@bottomuplabs/ui/live/check";
 import { describe, expect, test } from "vitest";
 import { readAlerts, readBuilds, readCrowd, readDays, readFlux, readIncidents, readNodes, readQueue, readQuestions, readWaiting, readWorking, type Snaps } from "../../src/lib/agent-page-readings.ts";
 
@@ -270,6 +271,35 @@ describe("counts: absent, stale or malformed is never 0", () => {
   test("a poisoned prototype key is nothing", () => {
     const s = withCounts(JSON.parse('{"at":"2026-12-21T14:05:00Z","__proto__":{"waiting":5}}'));
     expect(readWaiting(s, NOW).state).toBe("missing");
+  });
+});
+
+// The contract's own good fixtures go through the gate's checker AND the readers: what the schema accepts
+// the page draws, under the same names (the oracle is the fixture's own block: a count given is drawn as
+// given, a count named in `missing` is not reported).
+describe("counts: the contract's good fixtures are read under the schema's names", () => {
+  const dir = "../../../../packages/ui/tests/live/fixtures/good/";
+  const files = readdirSync(fileURLToPath(new URL(dir, import.meta.url))).filter((f) => /^activity-counts.*\.json$/.test(f));
+  test("there are fixtures to read", () => expect(files.length).toBeGreaterThanOrEqual(5));
+  test.each(files)("%s", (file) => {
+    const activity = json(dir + file);
+    const at = new Date(Date.parse(activity.counts.at) + 5 * 60_000);
+    expect(checkSnapshot("activity", activity, { now: at })).toEqual([]);
+    const c = activity.counts as Record<string, any>;
+    const named: string[] = c.missing ?? [];
+    const s: Snaps = { activity };
+    const expectOf = (name: string, r: Record<string, unknown>, ok: Record<string, unknown>) =>
+      named.includes(name) ? expect(r.state, `${file} ${name}`).toBe("missing") : expect(r, `${file} ${name}`).toMatchObject({ state: "ok", at: c.at, ...ok });
+    expectOf("waiting", readWaiting(s, at), { value: c.waiting });
+    expectOf("builds", readBuilds(s, at), { value: c.builds?.used, of: c.builds?.limit });
+    expectOf("questions", readQuestions(s, at), { value: c.questions });
+  });
+  test("a block under the old names is refused by both", () => {
+    const activity = json(dir + "activity-counts.json");
+    activity.counts = { at: activity.counts.at, waiting_on_him: 2, builds_today: { used: 3, limit: 5 }, questions_week: 1 };
+    const at = new Date(Date.parse(activity.counts.at) + 60_000);
+    expect(checkSnapshot("activity", activity, { now: at })).not.toEqual([]);
+    for (const read of [readWaiting, readBuilds, readQuestions]) expect(read({ activity }, at).state).toBe("missing");
   });
 });
 
