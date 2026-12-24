@@ -11,7 +11,7 @@
 // can import it too.
 
 /** The handles that have a page. The one place to add an agent. */
-export const LIVE_AGENTS = ["rook", "postern", "akmon", "lintel", "isobath", "detent"];
+export const LIVE_AGENTS = ["rook", "postern", "akmon", "lintel", "isobath", "detent", "collator"];
 
 /** The nine agents whose page is NinePage (the hero object kind), in the order they are added. Each has its own entry file in NINE_PAGE_DIR (its own palette and hero css, so no page downloads another's) and a route of its own, so it needs LIVE_AGENTS too. */
 export const NINE_AGENTS = ["lintel", "isobath", "detent", "collator", "halfrung", "concordator", "tickwright", "evenhand", "hindcast"];
