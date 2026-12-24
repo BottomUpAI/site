@@ -29,4 +29,18 @@ describe("hindcast's dusk stage", () => {
     expect(groundAt("linear-gradient(#000000, #ff0000 50%, #ffffff)", 50)).toBe("#ff0000");
     expect(worstContrast("linear-gradient(180deg, #2a283c, #f0f0f0)", "#f1ecf7").ratio).toBeLessThan(1.1);
   });
+  test("a part it cannot read is an error, not a stop left out", () => {
+    for (const g of [
+      "linear-gradient(#000000, color(srgb 1 1 1), #ffffff)",
+      "linear-gradient(#000000, transparent, #ffffff)",
+      "linear-gradient(#000000, color-mix(in srgb, #ffffff 50%, #000000), #ffffff)",
+      "linear-gradient(#000000, #ffffff 40px)",
+      "linear-gradient(#000000, #ffffff 20% 40%)",
+      "linear-gradient(#000000, 180deg, #ffffff)",
+      "linear-gradient(rgb(0 0 0), #ffffff)",
+    ])
+      expect(() => groundAt(g, 50), g).toThrow(/not a colour stop/);
+    expect(groundAt("linear-gradient(to bottom, #000000, #ffffff)", 0)).toBe("#000000");
+    expect(groundAt("linear-gradient(0.5turn, #000000, #ffffff)", 100)).toBe("#ffffff");
+  });
 });

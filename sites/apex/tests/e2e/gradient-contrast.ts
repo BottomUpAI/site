@@ -2,7 +2,8 @@
 // stage (a ground made of gradients, which axe does not measure): by the e2e spec on the browser's computed
 // background-image, and by a unit test on the declared CSS, so the arithmetic is checked where it can run.
 // Accepts #rrggbb, rgb() and rgba(); stops with a % position or none (spread evenly, as CSS does); a leading direction
-// or angle is skipped (these gradients run top to bottom). Layers are listed top first, as in CSS; the last must be opaque.
+// or angle, first, is skipped (these gradients run top to bottom); any other part it cannot read throws. Layers are
+// listed top first, as in CSS; the last must be opaque.
 import { contrast } from "../../../../packages/ui/src/contrast";
 
 type Rgba = [number, number, number, number];
@@ -36,12 +37,15 @@ export function parseColour(s: string): Rgba | null {
 function stopsOf(gradient: string): Stop[] {
   const inner = /^linear-gradient\(([\s\S]*)\)$/.exec(gradient.trim())?.[1];
   if (inner === undefined) throw new Error(`not a linear gradient: ${gradient}`);
-  const raw = split(inner)
-    .map((part) => {
-      const m = /^(#[0-9a-f]{6}|rgba?\([^)]*\))\s*(?:([\d.]+)%)?$/i.exec(part);
-      return m ? { c: parseColour(m[1]!)!, at: m[2] === undefined ? NaN : Number(m[2]) } : null;
-    })
-    .filter((x): x is Stop => x !== null);
+  // only the first part may be a direction or an angle; any other part that is not a stop we can read is an error, never
+  // dropped (a dropped stop would measure the words against a ground the page does not have)
+  const raw = split(inner).flatMap((part, i): Stop[] => {
+    if (i === 0 && /^(?:to(?:\s+(?:top|bottom|left|right)){1,2}|-?[\d.]+(?:deg|grad|rad|turn))$/i.test(part)) return [];
+    const m = /^(#[0-9a-f]{6}|rgba?\([^)]*\))\s*(?:([\d.]+)%)?$/i.exec(part);
+    const c = m ? parseColour(m[1]!) : null;
+    if (!m || !c) throw new Error(`a gradient part that is not a colour stop this reads: "${part}" in ${gradient}`);
+    return [{ c, at: m[2] === undefined ? NaN : Number(m[2]) }];
+  });
   if (raw.length < 2) throw new Error(`fewer than two colour stops: ${gradient}`);
   if (Number.isNaN(raw[0]!.at)) raw[0]!.at = 0;
   if (Number.isNaN(raw[raw.length - 1]!.at)) raw[raw.length - 1]!.at = 100;
