@@ -1,0 +1,25 @@
+---
+// The chart room's foot: every room of the site, in four groups, on every page
+// of every host. Plain links, no script. Only in a build with LOOK=chart.
+import { chartMap } from "./nav";
+
+interface Props { apex: boolean; council: boolean; learning: boolean }
+const { apex, council, learning } = Astro.props;
+---
+
+<footer class="site-foot">
+  <nav aria-label="All rooms">
+    {
+      chartMap(apex, council, learning).map((group) => (
+        <section>
+          <h2>{group.heading}</h2>
+          <ul>
+            {group.links.map((l) => (
+              <li><a href={l.href}>{l.label}</a></li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </nav>
+</footer>

@@ -1,5 +1,7 @@
 ---
-import type { NavItem } from "./nav";
+import { chartLook, chartNav, type NavItem } from "./nav";
+import SiteFooter from "./SiteFooter.astro";
+import chartCss from "./styles/chart.css?url";
 import SiteNav from "./SiteNav.astro";
 import "./styles/fonts.css";
 import "./styles/tokens.css";
@@ -25,10 +27,13 @@ interface Props {
 
 const { title, description, path, preloadFonts = [], home, nav } = Astro.props;
 const canonical = new URL(path, Astro.site);
+// The chart-room look (LOOK=chart): one frame and one six-item header on every host.
+const chart = chartLook();
+const items = chart ? chartNav(nav, home.href === "/") : nav;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look={chart ? "chart" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -40,15 +45,17 @@ const canonical = new URL(path, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:type" content="website" />
+    {chart && <link rel="stylesheet" href={chartCss} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteNav home={home} items={nav} />
+    <SiteNav home={home} items={items} />
     <main id="main" class="page">
       <slot />
     </main>
+    {chart && <SiteFooter apex={home.href === "/"} council={process.env["COUNCIL_PAGE"] === "1"} learning={nav.some((i) => i.label === "Learning")} />}
   </body>
 </html>
 

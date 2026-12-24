@@ -10,3 +10,51 @@ export function currentState(href: string, pathname: string): "page" | "true" | 
   if (pathname === href) return "page";
   return pathname.startsWith(href) ? "true" : undefined;
 }
+
+/** The chart-room look is a build switch, off unless LOOK=chart (docs/whole-site.md). */
+export const chartLook = (): boolean => process.env["LOOK"] === "chart";
+
+const APEX = "https://bottomuplabs.ai";
+const ROOMS: { label: string; host: string; path: string }[] = [
+  { label: "Blog", host: "https://blog.bottomuplabs.ai", path: "/" },
+  { label: "Wiki", host: "https://wiki.bottomuplabs.ai", path: "/" },
+  { label: "Notebooks", host: "https://notebooks.bottomuplabs.ai", path: "/" },
+  { label: "Learning", host: APEX, path: "/learning/" },
+  { label: "Builds", host: APEX, path: "/builds/" },
+  { label: "About", host: APEX, path: "/about/" },
+];
+
+/** The same six items in the same order on every host (design R-8), each an
+ *  address on its own host; the one this site hosts keeps its short path so it
+ *  can be marked current. Learning appears on the apex only when it has a window. */
+export function chartNav(items: NavItem[], apex: boolean): NavItem[] {
+  const local = new Map(items.filter((i) => i.href.startsWith("/")).map((i) => [i.label, i.href]));
+  return ROOMS.filter((r) => r.label !== "Learning" || !apex || items.some((i) => i.label === "Learning"))
+    .map((r) => ({ label: r.label, href: local.get(r.label) ?? r.host + r.path }));
+}
+
+/** The footer's map of every room: a directed graph the reader can walk from any page.
+ *  The apex lists Council only in a build that has the page (COUNCIL_PAGE=1, as its band word does) and Learning only in a build
+ *  with the window; the other hosts always list both, because the apex has them in production. */
+export function chartMap(apex: boolean, council: boolean, learning: boolean) {
+  return MAP.map((g) => ({ heading: g.heading, links: g.links.filter((l) => (l.label !== "Council" || !apex || council) && (l.label !== "Learning" || !apex || learning)) })).filter((g) => g.links.length > 0);
+}
+const MAP: { heading: string; links: NavItem[] }[] = [
+  { heading: "Read", links: [
+    { label: "Blog", href: "https://blog.bottomuplabs.ai/" },
+    { label: "Wiki", href: "https://wiki.bottomuplabs.ai/" },
+    { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
+  ] },
+  { heading: "Watch", links: [
+    { label: "Council", href: `${APEX}/council/` },
+    { label: "Learning", href: `${APEX}/learning/` },
+    { label: "Timeline", href: `${APEX}/timeline/` },
+  ] },
+  { heading: "Make", links: [
+    { label: "Builds", href: `${APEX}/builds/` },
+  ] },
+  { heading: "Know", links: [
+    { label: "About", href: `${APEX}/about/` },
+    { label: "Home", href: `${APEX}/` },
+  ] },
+];

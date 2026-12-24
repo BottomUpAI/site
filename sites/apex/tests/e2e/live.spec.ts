@@ -11,7 +11,10 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 const NOW = FIXTURE_NOW;
 const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
-const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
+/** A build with LOOK=chart (design/whole-site.md) adds the builds band, drawn by the build, after the timeline. */
+const CHART = process.env["LOOK"] === "chart";
+const BUILD_WORDS = CHART ? ["builds"] : [];
+const WORDS = ["today", "days", "timeline", ...BUILD_WORDS, "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
 
 test.use({ timezoneId: "Asia/Tokyo" });
@@ -44,7 +47,7 @@ const strayText = (page: Page) =>
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof")) continue;
+      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .band[data-band=\"builds\"] .b-name")) continue;
       if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }
@@ -121,7 +124,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       }), SLOTS);
       expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
       // A band with nothing to show hides with its word; the council band, once every feed has had its turn, says "not reported" once.
-      expect(await shownWords(page)).toEqual(["days", "timeline", "council"]);
+      expect(await shownWords(page)).toEqual(["days", "timeline", ...BUILD_WORDS, "council"]);
       await expect(page.locator("#council-line")).toHaveText("not reported");
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#line")).toBeVisible();
@@ -176,7 +179,7 @@ test("no visible text appears outside cards and his line, before and after the s
   await still.goto("/");
   await expect(still.locator("#line")).toBeVisible();
   expect(await strayText(still)).toEqual([]);
-  expect(await shownWords(still)).toEqual(["days", "timeline"]);
+  expect(await shownWords(still)).toEqual(["days", "timeline", ...BUILD_WORDS]);
   await before.close();
 
   await serveLive(page, NOW);
@@ -613,7 +616,8 @@ test("the council word is a link to /council/ with the ring on focus, and the sa
   expect(ring[0]).toBe("solid");
   expect(ring[1]).toBe("2px");
   // The header keeps its five items (Blog, Wiki, Notebooks, About, plus Learning where the window is built), and none is Council.
-  const items = (await page.locator(".site-nav ul a").allInnerTexts()).map((t) => t.trim());
-  expect(items).toEqual(["Blog", "Wiki", "Notebooks", "Learning", "About"]);
+  // With LOOK=chart it has six: Builds joins, in the same order (design/whole-site.md); the words are set in capitals by CSS.
+  const items = (await page.locator(".site-nav ul a")[process.env["LOOK"] === "chart" ? "allTextContents" : "allInnerTexts"]()).map((t) => t.trim());
+  expect(items).toEqual(process.env["LOOK"] === "chart" ? ["Blog", "Wiki", "Notebooks", "Learning", "Builds", "About"] : ["Blog", "Wiki", "Notebooks", "Learning", "About"]);
   expect(errors).toEqual([]);
 });

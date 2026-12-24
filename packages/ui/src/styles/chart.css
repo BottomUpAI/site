@@ -1,0 +1,146 @@
+/* The chart room: the ship's-instruments look carried from the agents' pages to the frame of every page (design/whole-site.md).
+   Loaded only when the build has LOOK=chart (Base.astro); every rule is scoped by html[data-look="chart"], so a build without
+   the switch is unchanged. Prose, his line, the authorship marks and the learning ramp's meanings are not touched here:
+   the frame, the plates the data sits on, and the type of the interface's own words are. Nothing moves. No green (his alone). */
+html[data-look="chart"] {
+  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
+  --color-instrument: #3d5071;
+  --color-instrument-soft: color-mix(in srgb, var(--color-instrument) 30%, var(--color-bg));
+  --color-instrument-faint: color-mix(in srgb, var(--color-instrument) 9%, var(--color-bg));
+  --color-paper: color-mix(in srgb, #f5f0e4 58%, var(--color-bg));
+  --plate-bg: #f5f0e4;
+  --plate-edge: #e2d9c3;
+  --plate-shadow: rgba(60, 50, 30, 0.18);
+  --chart-hair: color-mix(in srgb, var(--color-fg) 22%, var(--color-bg));
+  --chart-grid: color-mix(in srgb, var(--color-instrument) 7%, transparent);
+  --chart-mono: 500 0.75rem/1.2 var(--font-mono);
+  --chart-brass: #b08d4a;
+  --chart-wide: 64rem;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-look="chart"] {
+    --color-instrument: #9db4d6;
+    --color-paper: color-mix(in srgb, #2a251c 70%, var(--color-bg));
+    --color-instrument-soft: color-mix(in srgb, var(--color-instrument) 46%, var(--color-bg));
+    --plate-bg: #27231d;
+    --plate-edge: #4a4132;
+    --plate-shadow: rgba(0, 0, 0, 0.6);
+    --chart-brass: #a98649;
+    --chart-hair: #5a4d38;
+  }
+}
+
+/* ---- the masthead: staff, name in small capitals, the six rooms, a double rule ---- */
+html[data-look="chart"] .site-nav {
+  border-bottom: 1px solid var(--chart-hair);
+  box-shadow: 0 3px 0 var(--color-bg), 0 4px 0 var(--chart-hair);
+  background:
+    linear-gradient(var(--chart-grid) 1px, transparent 1px) 0 0 / 100% 1.5rem,
+    linear-gradient(90deg, var(--chart-grid) 1px, transparent 1px) 0 0 / 1.5rem 100%,
+    var(--color-paper);
+}
+html[data-look="chart"] .site-nav nav { align-items: center; padding-block: var(--space-3); max-width: var(--chart-wide); }
+html[data-look="chart"] .site-nav ul { font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-look="chart"] .site-nav .home { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 24px; font: 600 0.9375rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; }
+/* the tide staff: the painted gauge on a harbour wall */
+html[data-look="chart"] .site-nav .home::before {
+  content: ""; flex: none; width: 0.55rem; height: 1.6rem;
+  border: 1px solid var(--color-instrument);
+  background: repeating-linear-gradient(to bottom, var(--color-instrument) 0 0.32rem, var(--color-bg) 0.32rem 0.64rem);
+}
+html[data-look="chart"] .site-nav ul { gap: var(--space-1) var(--space-3); flex-wrap: wrap; }
+@media (max-width: 30rem) { html[data-look="chart"] .site-nav ul { gap: var(--space-1) 0.7rem; letter-spacing: 0.04em; } }
+html[data-look="chart"] .site-nav ul a { display: inline-block; padding-block: 0.4rem; border-bottom: 2px solid transparent; text-underline-offset: 0; }
+html[data-look="chart"] .site-nav a:hover { text-decoration: none; border-bottom-color: var(--color-instrument-soft); }
+html[data-look="chart"] .site-nav ul a[aria-current] { text-decoration: none; border-bottom-color: var(--color-instrument); }
+
+/* ---- the plate: what every figure and chart sits on, as on the agents' pages ---- */
+html[data-look="chart"] .day-record,
+html[data-look="chart"] .lw-plate {
+  background: var(--plate-bg);
+  border: 1px solid var(--plate-edge);
+  border-radius: 18px;
+  padding: var(--space-3) var(--space-4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 28px -18px var(--plate-shadow);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-look="chart"] .day-record, html[data-look="chart"] .lw-plate { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 28px -18px var(--plate-shadow); }
+}
+/* an interface word names its plate in the mono, as an instrument's name does */
+html[data-look="chart"] .day-record > h2 { font: var(--chart-mono); letter-spacing: 0.05em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); }
+
+/* ---- the foot: every room, in four groups ---- */
+html[data-look="chart"] .site-foot {
+  margin-top: var(--space-6);
+  padding: var(--space-4) 0 var(--space-5);
+  border-top: 1px solid var(--chart-hair);
+  box-shadow: 0 -3px 0 var(--color-bg), 0 -4px 0 var(--chart-hair);
+  background:
+    linear-gradient(var(--chart-grid) 1px, transparent 1px) 0 0 / 100% 1.5rem,
+    linear-gradient(90deg, var(--chart-grid) 1px, transparent 1px) 0 0 / 1.5rem 100%,
+    var(--color-paper);
+}
+html[data-look="chart"] .site-foot nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); max-width: var(--chart-wide); margin: 0 auto; padding: 0 var(--space-4); }
+html[data-look="chart"] .site-foot h2 { margin: 0 0 var(--space-1); font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); }
+html[data-look="chart"] .site-foot ul { list-style: none; margin: 0; padding: 0; }
+html[data-look="chart"] .site-foot a { display: inline-block; padding-block: 0.2rem; min-height: 24px; font: var(--step--1)/1.4 var(--font-ui); color: var(--color-fg); text-decoration-color: var(--color-instrument-soft); }
+html[data-look="chart"] .site-foot a:visited { color: var(--color-fg); }
+@media (max-width: 36rem) {
+  html[data-look="chart"] .site-foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print { html[data-look="chart"] .site-foot { display: none; } }
+@media (forced-colors: active) {
+  html[data-look="chart"] .site-nav, html[data-look="chart"] .site-foot { background: Canvas; }
+  html[data-look="chart"] .site-nav .home::before { background: CanvasText; }
+}
+
+/* ---- home: the days and the timeline sit on plates like the council's instruments; the builds band has room ---- */
+html[data-look="chart"] .band[data-band="builds"] { margin-block: var(--space-5); }
+html[data-look="chart"] .band[data-band="days"] > .band-body,
+html[data-look="chart"] .band[data-band="timeline"] > .band-body {
+  background: var(--plate-bg); border: 1px solid var(--plate-edge); border-radius: 18px; padding: var(--space-3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 28px -18px var(--plate-shadow);
+  overflow-x: auto;
+}
+html[data-look="chart"] .band[data-band="timeline"] { margin-top: var(--space-4); }
+@media (prefers-color-scheme: dark) {
+  html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 28px -18px var(--plate-shadow); }
+}
+
+/* ---- the plates' edge: a brass lip on top, as the agent hero's slate one; the foot stays at the foot of a short page ---- */
+html[data-look="chart"] .day-record, html[data-look="chart"] .lw-plate,
+html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { border-top: 3px solid var(--chart-brass); }
+html[data-look="chart"] body { min-height: 100vh; display: flex; flex-direction: column; }
+html[data-look="chart"] body > main { flex: 1 0 auto; width: 100%; }
+html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { width: fit-content; max-width: 100%; }
+html[data-look="chart"] #lights .pn-word { font-size: 1.375rem; font-weight: 600; }
+html[data-look="chart"] .band[data-band="days"] > .band-body > *, html[data-look="chart"] .band[data-band="timeline"] > .band-body > * { margin-bottom: 0; }
+html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { padding: var(--space-2) var(--space-3); }
+/* the live pages keep their foot below the fold, so a page that grows as its readings arrive never moves the foot into view */
+html[data-look="chart"] main:has(#agents-now, .council, .agentpage) { min-height: 100vh; }
+/* one label style: the mono small caps, for interface words wherever they stand */
+html[data-look="chart"] .posts time { font: var(--chart-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* ---- round 3: one label voice, no stranded words, a rule under a window's title, display numerals in a plate ---- */
+html[data-look="chart"] .band > .band-word { text-transform: uppercase; letter-spacing: 0.08em; }
+html[data-look="chart"] :is(main > h1, .daytide figcaption, .builds-title, .b-name, .lw-eyebrow) { text-wrap: balance; }
+html[data-look="chart"] :is(.b-line, .asof, .reading, .b-access) { text-wrap: pretty; }
+html[data-look="chart"] main > h1:first-child { padding-bottom: var(--space-2); border-bottom: 1px solid var(--chart-hair); margin-bottom: var(--space-4); }
+html[data-look="chart"] .day-record .figure { font: 600 var(--step-2)/1.1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; margin-left: var(--space-2); }
+
+/* ---- blog: the days round this one (sites/blog/src/components/DayTide.astro) ---- */
+  html[data-look="chart"] .daytide { margin: var(--space-5) 0 0; max-width: var(--measure); }
+  html[data-look="chart"] .daytide figcaption { font: 500 0.75rem/1.2 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); margin-bottom: var(--space-2); }
+  html[data-look="chart"] .daytide .dt-scale { color: var(--color-muted); }
+  html[data-look="chart"] .daytide ol { list-style: none; margin: 0; padding: var(--space-2) var(--space-2) 0; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; background: var(--plate-bg); border: 1px solid var(--plate-edge); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.55); }
+  html[data-look="chart"] .daytide li { display: block; min-width: 0; }
+  html[data-look="chart"] .daytide ol { border-bottom: 1px solid var(--plate-edge); border-top: 3px solid var(--chart-brass); }
+  html[data-look="chart"] .daytide li > a, html[data-look="chart"] .daytide li > span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 5rem; min-height: 24px; text-decoration: none; color: var(--color-fg); position: relative; }
+  html[data-look="chart"] .daytide i { display: block; width: 62%; height: calc(var(--h) * 2.9rem); min-height: 0.35rem; background: var(--color-instrument); border-radius: 3px 3px 0 0; }
+  html[data-look="chart"] .daytide .none i { background: none; border: 1px dashed var(--color-instrument-soft); border-bottom: 0; min-height: 0.35rem; height: 0.35rem; }
+  html[data-look="chart"] .daytide em { font: 400 0.6875rem/1.4 var(--font-mono); font-style: normal; font-variant-numeric: tabular-nums; color: var(--color-muted); min-height: 1rem; }
+  html[data-look="chart"] .daytide b { font: 400 0.6875rem/1.8 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  html[data-look="chart"] .daytide a:hover i, html[data-look="chart"] .daytide a:focus-visible i { background: var(--color-link); }
+  html[data-look="chart"] .daytide li.now > span::before { content: ""; position: absolute; top: 0; left: 50%; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 9px solid var(--color-fg); }
+  html[data-look="chart"] .daytide li.now b { color: var(--color-fg); font-weight: 600; }
+  @media (max-width: 30rem) { html[data-look="chart"] .daytide b { font-size: 0.625rem; } }

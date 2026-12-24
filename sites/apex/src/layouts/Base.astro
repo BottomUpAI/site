@@ -3,6 +3,7 @@
 import SharedBase from "@bottomuplabs/ui/Base.astro";
 import type { NavItem } from "@bottomuplabs/ui/nav";
 import { hasFeed } from "../lib/learning-feed.mjs";
+import { chartLook } from "@bottomuplabs/ui/nav";
 
 interface Props {
   title: string;
@@ -18,6 +19,8 @@ const NAV: NavItem[] = [
   { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
   // Only in a build that has the learning window (src/lib/learning-feed.mjs).
   ...(hasFeed() ? [{ label: "Learning", href: "/learning/" }] : []),
+  // The builds shelf exists only in a chart-room build (astro.config.mjs).
+  ...(chartLook() ? [{ label: "Builds", href: "/builds/" }] : []),
   { label: "About", href: "/about/" },
 ];
 const HOME: NavItem = { label: "Bottom-Up Labs", href: "/" };
