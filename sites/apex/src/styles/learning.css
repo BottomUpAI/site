@@ -236,4 +236,4 @@ html[data-look="chart"] .lw-table th, html[data-look="chart"] .lw-key, html[data
 html[data-look="chart"] .lw-table th { letter-spacing: 0.05em; }
 html[data-look="chart"] .lw svg text { font-family: var(--font-mono); font-size: 14px; }
 html[data-look="chart"] .lw-key li { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.04em; }
-@media (min-width: 40rem) { html[data-look="chart"] .lw-plate .lw-figures { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); } html[data-look="chart"] .lw-plate .lw-figures span { font-size: 0.6875rem; } }
+@media (min-width: 40rem) { html[data-look="chart"] .lw-plate .lw-figures { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); } html[data-look="chart"] .lw-plate .lw-figures span { font-size: 0.6875rem; } html[data-look="chart"] .lw-plate .lw-figures b { font-size: var(--step-2); } }
