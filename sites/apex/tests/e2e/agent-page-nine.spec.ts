@@ -187,7 +187,10 @@ for (const handle of liveNine()) {
 if (liveNine().includes("evenhand")) {
   const withCounts = (counts: unknown, now = NOW): Snaps => {
     const s = fresh(now);
-    (s["activity"] as Record<string, unknown>)["counts"] = counts;
+    // every count is given or named in `missing`, once (the contract's rule 23)
+    const given = counts as Record<string, unknown> | null;
+    const missing = given && typeof given === "object" && !Array.isArray(given) ? ["waiting", "builds", "questions"].filter((n) => !(n in given)) : [];
+    (s["activity"] as Record<string, unknown>)["counts"] = missing.length && given && !Array.isArray(given) && typeof given === "object" ? { ...given, missing } : counts;
     return s;
   };
   const at = new Date(NOW.getTime() - 5 * 60_000).toISOString();
@@ -195,27 +198,30 @@ if (liveNine().includes("evenhand")) {
     test("absent from the feed: not reported, no digit", async ({ page }) => {
       await open(page, "evenhand");
       await expect(page.locator(".hero")).toHaveAttribute("data-state", "missing");
-      await expect(page.locator(".hero-fig")).toHaveText("—");
+      await expect(page.locator(".hero-fig")).toHaveCount(0);
+      await expect(page.locator(".hero-word")).toHaveText("not reported");
       await expect(page.locator("#ap-asof")).toHaveText("No reading yet.");
     });
     test("a fresh count draws, with no 'of' and one line naming where it came from", async ({ page }) => {
       const errors = watchErrors(page);
-      await open(page, "evenhand", withCounts({ at, questions_week: 3 }));
+      await open(page, "evenhand", withCounts({ at, questions: 3 }));
       await expect(page.locator(".hero")).toHaveAttribute("data-state", "ok");
       await expect(page.locator(".hero-fig")).toHaveText(/^3/);
-      await expect(page.locator(".hero-of")).toBeHidden();
+      await expect(page.locator(".hero-of")).toHaveCount(0);
+      await expect(page.locator(".hero-svg")).toHaveAttribute("aria-label", "3 reached him this week.");
+      await expect(page.locator(".notlive")).toHaveCount(0); // the one line it had is gone, and the fold with it
       await expect(page.locator(".hero-word")).toContainText("reached him");
       await expect(page.locator("#ap-asof .asof")).toHaveCount(1);
       expect(errors).toEqual([]);
     });
     test("a true zero draws as 0 only in a fresh block", async ({ page }) => {
-      await open(page, "evenhand", withCounts({ at, questions_week: 0 }));
+      await open(page, "evenhand", withCounts({ at, questions: 0 }));
       await expect(page.locator(".hero-fig")).toHaveText(/^0/);
-      await open(page, "evenhand", withCounts({ at: "2026-12-21T12:00:00Z", questions_week: 0 }));
+      await open(page, "evenhand", withCounts({ at: "2026-12-21T10:00:00Z", questions: 0 }));
       await expect(page.locator(".hero")).toHaveAttribute("data-state", "missing");
     });
     test("hostile values are not reported", async ({ page }) => {
-      for (const counts of [{ at, questions_week: -1 }, { at, questions_week: 1.5 }, { at, questions_week: "3" }, { at, questions_week: 1e9 }, { questions_week: 3 }, { at: "x", questions_week: 3 }, "3", [3]]) {
+      for (const counts of [{ at, questions: -1 }, { at, questions: 1.5 }, { at, questions: "3" }, { at, questions: 1e9 }, { questions: 3 }, { at: "x", questions: 3 }, "3", [3]]) {
         await open(page, "evenhand", withCounts(counts));
         await expect(page.locator(".hero"), JSON.stringify(counts)).toHaveAttribute("data-state", "missing");
       }
