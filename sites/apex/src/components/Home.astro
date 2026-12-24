@@ -16,7 +16,11 @@ import "@bottomuplabs/ui/styles/home.css";
 import "@bottomuplabs/ui/styles/agents-tokens.css";
 import "@bottomuplabs/ui/styles/home-agents.css";
 import { councilPageOn } from "../lib/council-page.mjs";
+import { chartLook } from "@bottomuplabs/ui/nav";
+import builds from "../data/builds.json";
+import buildsCss from "../styles/builds.css?url";
 import Band from "./Band.astro";
+import BuildEmblem from "./BuildEmblem.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
 import TimelineRows from "./TimelineRows.astro";
@@ -34,6 +38,7 @@ interface Props {
 const { name, line, days, index, entries, month } = Astro.props;
 ---
 
+{chartLook() && <link rel="stylesheet" href={buildsCss} />}
 <h1 id="name" class="vh">{name}</h1>
 <Line line={line} />
 <Cards />
@@ -49,6 +54,25 @@ const { name, line, days, index, entries, month } = Astro.props;
   entries.length > 0 && (
     <Band word="timeline">
       <TimelineRows entries={entries} month={month} />
+    </Band>
+  )
+}
+{
+  chartLook() && (
+    <Band word="builds" href="/builds/">
+      <ul class="b-shelf b-compact">
+        {builds.builds.map((b) => (
+          <li class="b-specimen" data-access={b.access}>
+            <a class="b-plate" href={b.href}>
+              <BuildEmblem kind={b.emblem} />
+              <span class="b-body">
+                <span class="b-name">{b.name}</span>
+                <span class="b-access"><span class="b-lamp" aria-hidden="true"></span><span class="vh">{b.access === "open" ? "open to anyone" : "invitation only"}</span></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </Band>
   )
 }
