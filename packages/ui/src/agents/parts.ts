@@ -158,9 +158,9 @@ export function almanac(reading: any, opts?: any): string {
   // a tie is said as a tie: "most 19, on 4 days", never one date out of four
   const ext = (word: any, pick: any) => { const same = read.filter((d: any) => d.v === pick.v); return `${word} <b>${pick.v}</b>, ${same.length > 1 ? `on ${same.length} days` : `on ${dayOf(pick.date)}`}`; };
   const covered = nRead === spanDays ? plural(spanDays, 'days', 'day') : `${nRead} of ${spanDays} days`;
-  if (allZero && !nGap) return shell({ kind: 'almanac', title, eyebrow, state, body: `<p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on these ${spanDays} days.</p>` });
+  if (allZero && !nGap) return shell({ kind: 'almanac', title, eyebrow, state, body: `<p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on ${spanDays === 1 ? 'this' : 'these'} ${plural(spanDays, 'days', 'day')}.</p>` });
   const side = allZero
-    ? `<div class="alm-side"><p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on the ${nRead} days it reported.</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`
+    ? `<div class="alm-side"><p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on the ${plural(nRead, 'days', 'day')} it reported.</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`
     : `<div class="alm-side"><p class="alm-total"><b>${total}</b> ${u} in ${covered}</p><p class="alm-ext">${ext('Most', hi)} · ${ext('fewest', lo)}</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`;
   const body = `<div class="alm"><table class="almanac"><caption class="vh">${esc(title)}: one figure a day${unit ? `, ${esc(unit)}` : ''}</caption><thead>${head}</thead><tbody>${rowsHtml}</tbody></table>${side}</div>`;
   return shell({ kind: 'almanac', title, eyebrow, state, body });

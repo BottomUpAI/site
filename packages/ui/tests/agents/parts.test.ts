@@ -121,6 +121,16 @@ describe("ranges, holes, ties and true zeros", () => {
     expect(some).toMatch(/class="day gap/); // the day with no reading is still its hatched tile
     expect(some).not.toMatch(/<span class="n">0<\/span>/);
     expect(some).not.toMatch(/Most|fewest/);
+    // one day is one day, on both paths
+    const one = PARTS.almanac({ ...base, days: [{ date: "2026-12-23", v: 0 }] }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(one).toContain("The Small Council filed no turns on this 1 day.");
+    expect(one).not.toMatch(/1 days/);
+    const oneRead = PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: null }] }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(oneRead).toContain("The Small Council filed no turns on the 1 day it reported.");
+    expect(oneRead).not.toMatch(/1 days/);
+    const oneDay = PARTS.almanac({ ...base, days: [{ date: "2026-12-23", v: 4 }] }, { unit: "turns" });
+    expect(oneDay).toMatch(/<b>4<\/b> turns in 1 day</);
+    expect(oneDay).not.toMatch(/1 days/);
     // one day above zero and it is an almanac again
     expect(PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 2 }] })).toMatch(/<span class="n">2<\/span>/);
   });
