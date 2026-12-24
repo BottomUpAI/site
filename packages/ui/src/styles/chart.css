@@ -30,29 +30,85 @@ html[data-look="chart"] {
   }
 }
 
-/* ---- the masthead: staff, name in small capitals, the six rooms, a double rule ---- */
-html[data-look="chart"] .site-nav {
-  border-bottom: 1px solid var(--chart-hair);
-  box-shadow: 0 3px 0 var(--color-bg), 0 4px 0 var(--chart-hair);
+html[data-look="chart"] {
+  --timber: color-mix(in srgb, #cdb78c 62%, var(--color-bg));
+  --timber-seam: rgba(70, 48, 18, 0.2);
+  --brass-hi: #e9d08e; --brass-mid: #c9a452; --brass-lo: #9a7a35; --brass-ink: #1c1608;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-look="chart"] { --timber: color-mix(in srgb, #3a2d1d 78%, var(--color-bg)); --timber-seam: rgba(0, 0, 0, 0.42); }
+}
+/* ---- the masthead: a bulkhead of timber with a brass rail; the room you are in is a lit brass door-plate ---- */
+html[data-look="chart"] {
+.site-nav {
+  position: relative;
+  border-bottom: 0; padding-bottom: 9px;
   background:
-    linear-gradient(var(--chart-grid) 1px, transparent 1px) 0 0 / 100% 1.5rem,
-    linear-gradient(90deg, var(--chart-grid) 1px, transparent 1px) 0 0 / 1.5rem 100%,
-    var(--color-paper);
+    repeating-linear-gradient(90deg, transparent 0 7.5rem, var(--timber-seam) 0 calc(7.5rem + 1px)),
+    var(--timber);
 }
-html[data-look="chart"] .site-nav nav { align-items: center; padding-block: var(--space-3); max-width: var(--chart-wide); }
-html[data-look="chart"] .site-nav ul { font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; }
-html[data-look="chart"] .site-nav .home { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 24px; font: 600 0.9375rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; }
-/* the tide staff: the painted gauge on a harbour wall */
-html[data-look="chart"] .site-nav .home::before {
+/* the brass rail along its foot, with a rivet every so often */
+.site-nav::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; pointer-events: none;
+  background:
+    radial-gradient(circle, var(--brass-lo) 0 1.5px, transparent 2px) 0 0 / 2.25rem 9px,
+    linear-gradient(var(--brass-hi), var(--brass-mid) 45%, var(--brass-lo));
+  border-top: 1px solid var(--brass-lo);
+}
+.site-nav nav { align-items: center; padding-block: var(--space-3); max-width: var(--chart-wide); }
+.site-nav ul { font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; gap: var(--space-1) var(--space-2); }
+.site-nav .home { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 24px; font: 600 0.9375rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; }
+/* the tide staff, now a brass-capped gauge board bolted to the timber */
+.site-nav .home::before {
   content: ""; flex: none; width: 0.55rem; height: 1.6rem;
-  border: 1px solid var(--color-instrument);
-  background: repeating-linear-gradient(to bottom, var(--color-instrument) 0 0.32rem, var(--color-bg) 0.32rem 0.64rem);
+  border: 1px solid var(--brass-ink); box-shadow: 0 0 0 2px var(--brass-mid);
+  background: repeating-linear-gradient(to bottom, var(--brass-ink) 0 0.32rem, #efe6cf 0.32rem 0.64rem);
 }
-html[data-look="chart"] .site-nav ul { gap: var(--space-1) var(--space-3); flex-wrap: wrap; }
-@media (max-width: 30rem) { html[data-look="chart"] .site-nav ul { gap: var(--space-1) 0.7rem; letter-spacing: 0.04em; } }
-html[data-look="chart"] .site-nav ul a { display: inline-block; padding-block: 0.4rem; border-bottom: 2px solid transparent; text-underline-offset: 0; }
-html[data-look="chart"] .site-nav a:hover { text-decoration: none; border-bottom-color: var(--color-instrument-soft); }
-html[data-look="chart"] .site-nav ul a[aria-current] { text-decoration: none; border-bottom-color: var(--color-instrument); }
+.site-nav ul { flex-wrap: wrap; }
+.site-nav ul a {
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.7rem; border: 1px solid transparent; border-radius: 4px; text-underline-offset: 0;
+}
+.site-nav ul a:hover { text-decoration: none; border-color: var(--brass-lo); background: rgba(233, 208, 142, 0.22); }
+.site-nav ul a[aria-current] {
+  text-decoration: none; color: var(--brass-ink); font-weight: 600;
+  border-color: var(--brass-lo);
+  background: linear-gradient(var(--brass-hi), var(--brass-mid) 55%, var(--brass-lo));
+  box-shadow: inset 0 1px 0 #fff9, 0 0 14px 1px #e9be5a80;
+}
+.site-nav ul a[aria-current]:visited { color: var(--brass-ink); }
+@media (max-width: 40rem) {
+  /* a phone: the six rooms are a 3 by 2 panel of door-plates */
+  .site-nav ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; letter-spacing: 0.04em; }
+  .site-nav ul a { justify-content: center; padding: 0 0.25rem; width: 100%; box-sizing: border-box; border-color: color-mix(in srgb, var(--brass-lo) 55%, transparent); }
+}
+}
+
+/* ---- the door plate: a room's name at the top of its pages (RoomPlate.astro) ---- */
+html[data-look="chart"] {
+.room-plate {
+  position: relative; display: flex; align-items: center; gap: var(--space-2); width: fit-content; max-width: 100%; box-sizing: border-box;
+  margin: 0 0 var(--space-5); padding: 0.4rem 1.4rem 0.4rem 0.5rem;
+  color: var(--color-fg);
+  background: linear-gradient(var(--plate-bg), color-mix(in srgb, var(--plate-bg) 82%, var(--brass-mid)));
+  border: 1px solid var(--brass-lo); border-radius: 5px;
+  box-shadow: inset 0 0 0 3px var(--plate-bg), inset 0 0 0 4px var(--brass-mid);
+}
+/* two screws, and a hairline under the plate: the horizon, with a porthole on it */
+.room-plate::before {
+  content: ""; position: absolute; right: 0.5rem; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--brass-hi), var(--brass-lo));
+}
+.room-plate::after {
+  content: ""; position: absolute; left: -0.25rem; right: calc(-1 * var(--space-6)); top: calc(100% + var(--space-2)); height: 11px; pointer-events: none; min-width: 12rem;
+  background:
+    radial-gradient(circle at 1.4rem 50%, var(--color-bg) 0 3.5px, var(--chart-hair) 3.7px 4.6px, transparent 5px),
+    linear-gradient(var(--chart-hair), var(--chart-hair)) 0 50% / 100% 1px no-repeat;
+  mask-image: linear-gradient(90deg, #000 60%, transparent);
+}
+.room-plate .rp-emblem { flex: none; width: 2.5rem; height: 2.5rem; padding: 0.15rem; box-sizing: border-box; color: var(--color-instrument); border-radius: 50%; background: var(--color-instrument-faint); box-shadow: 0 0 0 1px var(--brass-mid); }
+.room-plate .rp-name { font: 600 1.0625rem/1.1 var(--font-display); font-variant-caps: all-small-caps; letter-spacing: 0.16em; padding-right: 0.5rem; }
+@media print { .room-plate { display: none; } }
+}
 
 /* ---- the plate: what every figure and chart sits on, as on the agents' pages ---- */
 html[data-look="chart"] .day-record,
@@ -69,29 +125,34 @@ html[data-look="chart"] .lw-plate {
 /* an interface word names its plate in the mono, as an instrument's name does */
 html[data-look="chart"] .day-record > h2 { font: var(--chart-mono); letter-spacing: 0.05em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); }
 
-/* ---- the foot: every room, in four groups ---- */
-html[data-look="chart"] .site-foot {
-  margin-top: var(--space-6);
-  padding: var(--space-4) 0 var(--space-5);
-  border-top: 1px solid var(--chart-hair);
-  box-shadow: 0 -3px 0 var(--color-bg), 0 -4px 0 var(--chart-hair);
+/* ---- the foot: every room, in four groups, on a ship's chart: rhumb lines run out from a compass rose ---- */
+html[data-look="chart"] {
+.site-foot {
+  --rose: calc(100% - 4rem) 3.5rem; position: relative; overflow: hidden;
+  margin-top: var(--space-6); padding: var(--space-5) 0;
+  border-top: 4px solid var(--brass-mid);
   background:
+    repeating-conic-gradient(at var(--rose), color-mix(in srgb, var(--color-instrument) 15%, transparent) 0 0.35deg, transparent 0.35deg 11.25deg),
     linear-gradient(var(--chart-grid) 1px, transparent 1px) 0 0 / 100% 1.5rem,
     linear-gradient(90deg, var(--chart-grid) 1px, transparent 1px) 0 0 / 1.5rem 100%,
     var(--color-paper);
 }
-html[data-look="chart"] .site-foot nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); max-width: var(--chart-wide); margin: 0 auto; padding: 0 var(--space-4); }
-html[data-look="chart"] .site-foot h2 { margin: 0 0 var(--space-1); font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); }
-html[data-look="chart"] .site-foot ul { list-style: none; margin: 0; padding: 0; }
-html[data-look="chart"] .site-foot a { display: inline-block; padding-block: 0.2rem; min-height: 24px; font: var(--step--1)/1.4 var(--font-ui); color: var(--color-fg); text-decoration-color: var(--color-instrument-soft); }
-html[data-look="chart"] .site-foot a:visited { color: var(--color-fg); }
-@media (max-width: 36rem) {
-  html[data-look="chart"] .site-foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site-foot nav { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 6rem; gap: var(--space-3) var(--space-4); max-width: var(--chart-wide); margin: 0 auto; padding: 0 var(--space-4); }
+.site-foot .rose { grid-column: 5; grid-row: 1; justify-self: end; margin: -1rem -0.5rem 0 0; color: var(--color-instrument); }
+.site-foot h2 { margin: 0 0 var(--space-1); font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); }
+.site-foot ul { list-style: none; margin: 0; padding: 0; }
+.site-foot a { display: inline-block; padding-block: 0.2rem; min-height: 24px; font: var(--step--1)/1.4 var(--font-ui); color: var(--color-fg); text-decoration-color: var(--color-instrument-soft); }
+.site-foot a:visited { color: var(--color-fg); }
+@media (max-width: 52rem) {
+  .site-foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-foot .rose { grid-column: 1 / -1; grid-row: auto; justify-self: center; margin: var(--space-2) 0 0; }
+  .site-foot { --rose: 50% calc(100% - 3.5rem); }
 }
-@media print { html[data-look="chart"] .site-foot { display: none; } }
+@media print { .site-foot { display: none; } }
 @media (forced-colors: active) {
-  html[data-look="chart"] .site-nav, html[data-look="chart"] .site-foot { background: Canvas; }
-  html[data-look="chart"] .site-nav .home::before { background: CanvasText; }
+  .site-nav, .site-foot { background: Canvas; }
+  .site-nav .home::before { background: CanvasText; }
+}
 }
 
 /* ---- home: the days and the timeline sit on plates like the council's instruments; the builds band has room ---- */
@@ -125,7 +186,7 @@ html[data-look="chart"] .posts time { font: var(--chart-mono); letter-spacing: 0
 html[data-look="chart"] .band > .band-word { text-transform: uppercase; letter-spacing: 0.08em; }
 html[data-look="chart"] :is(main > h1, .daytide figcaption, .builds-title, .b-name, .lw-eyebrow) { text-wrap: balance; }
 html[data-look="chart"] :is(.b-line, .asof, .reading, .b-access) { text-wrap: pretty; }
-html[data-look="chart"] main > h1:first-child { padding-bottom: var(--space-2); border-bottom: 1px solid var(--chart-hair); margin-bottom: var(--space-4); }
+html[data-look="chart"] main > h1:first-child, html[data-look="chart"] main > .room-plate + h1 { padding-bottom: var(--space-2); border-bottom: 1px solid var(--chart-hair); margin-bottom: var(--space-4); }
 html[data-look="chart"] .day-record .figure { font: 600 var(--step-2)/1.1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; margin-left: var(--space-2); }
 
 /* ---- blog: the days round this one (sites/blog/src/components/DayTide.astro) ---- */

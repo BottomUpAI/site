@@ -1,5 +1,5 @@
 {
-  "_comment": "The budgets for a build with LOOK=chart (docs/whole-site.md; run `npm run verify:chart`): budgets.json with the chart frame's css counted (chart.css, 7.4 KB on every page; measured Dec 24, 2026: home css 36.4, council 56.6, dial pages 53.1, the nine 53.9 to 55.9). budgets.json is unchanged, so a build without the switch is held to the old numbers.",
+  "_comment": "Round 2 (Dec 24): the frame grew by about 3 KB of css on every page (chart.css 9.0 to 11.7 KB: the timber-and-brass masthead, the door plates and the chart foot with its compass rose), so the css ceilings of home, council, the agents' pages and the learning pages moved up 3 to 4 KB, and the totals of the pages that were already near theirs by up to 5 KB; the common pages (blog, wiki, notebooks, about) stay under the default 30 KB css and 170 KB fonts, and js stays 0. The budgets for a build with LOOK=chart (docs/whole-site.md; run `npm run verify:chart`): budgets.json with the chart frame's css counted (chart.css, 7.4 KB on every page; measured Dec 24, 2026: home css 36.4, council 56.6, dial pages 53.1, the nine 53.9 to 55.9). budgets.json is unchanged, so a build without the switch is held to the old numbers.",
   "default": {
     "html": 30,
     "css": 30,
@@ -12,13 +12,14 @@
     {
       "name": "the builds shelf (/builds/, exists only with LOOK=chart): the chart frame, the agents' sheet that declares Fraunces and the plates' own rules; the plate names are set in Fraunces (36.4 KB), so fonts are 197.2 KB, 27 KB over the default; the 2.1 KB of script is the cards script the agent turn uses. Measured Dec 24: css 22.5, js 2.1, fonts 197.2, total 227.0",
       "match": "^builds/index\\.html$",
-      "budgets": { "js": 3, "fonts": 200, "total": 240 }
+      "budgets": { "js": 3, "fonts": 200, "total": 245 }
     },
     {
       "name": "the learning window's heartbeat: a dot and a row of review ticks for every card, and the stream's beats (counted as script: they sit in a data block, about 13 bytes a beat) with the replay that reads them",
       "match": "^learning/heartbeat/index\\.html$",
       "budgets": {
         "html": 220,
+        "css": 32,
         "js": 72,
         "total": 460
       }
@@ -28,28 +29,29 @@
       "match": "^learning/(?:[a-z0-9-]+/){0,2}index\\.html$",
       "budgets": {
         "html": 100,
+        "css": 32,
         "total": 290
       }
     },
     {
       "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; measured Dec 23 with the chunks the page imports counted: 67.9 KB of html, 25.0 KB of css (the agents' tokens and home-agents.css included, under the default 30; no Fraunces, so fonts stay at 161.6 KB under the default 170), 17.4 KB of JS and 272.0 KB in all. The JS is what home really loads: its own 0.2 KB entry, the live helpers chunk (render.ts: 15.1 KB, which draws his bands and the agents' side: the figure, the sentence, the flags, the incident lines, the one line) and the cards script (2.1 KB); it does not load the drawing kit the council page loads. 18 KB leaves 0.6 KB; total has 350 for the grid's growth",
       "match": "^index\\.html$",
-      "budgets": { "html": 120, "css": 37, "js": 18, "total": 350 }
+      "budgets": { "html": 120, "css": 40, "js": 18, "total": 350 }
     },
     {
       "name": "the council page in the ship language, measured with the scripts it imports counted (Dec 23; js re-measured Dec 24 at 62.1 KB, the live helpers chunk now 15.7 KB): 4.1 KB of html, 47.8 KB of css (48.1 at Dec 24, with the hatched queue cell in the shared parts sheet), 61.6 KB of js, 197.2 KB of fonts and 310.8 KB in all. The panels are drawn in the browser, so the html is small; the css is the shared agent sheets (agents, instruments, parts, council) plus the house palette and the page's own rules; the js is the page's script (9.2 KB) and the council parts it draws with (15.8 KB), the kit chunk it shares with the agents' pages (20.4 KB: the gradient defs, the text helpers, parts.ts and the palette, pinned in astro.config.mjs so it is the same whichever pages are built; a pinned chunk carries the whole of parts.ts, about 11 KB more than the council page alone would need), the live helpers chunk it shares with home (render.ts, 15.5 KB: the council page imports its readers) and the cards script (2.1 KB); it does not load the dials. The fonts are 27 KB over the 170 KB default because the page sets its headings in Fraunces",
       "match": "^council/index\\.html$",
-      "budgets": { "css": 57, "js": 63, "fonts": 200, "total": 323 }
+      "budgets": { "css": 61, "js": 63, "fonts": 200, "total": 330 }
     },
     {
       "name": "the dial pages (agents/rook, postern, akmon), measured with the scripts they import counted (Dec 24): 76.9 KB of JS, 44.8 KB of css, 197.2 KB of fonts, 10.4 to 14.7 KB of html and 329.4 to 333.6 KB in all. The JS is the page script (40.2 KB: the dials, tides, levels, the readers and the composer), the kit chunk it shares with the council page (20.4 KB, pinned in astro.config.mjs), the live helpers chunk (render.ts, 15.5 KB) and the cards script (2.1 KB). The css is the site's base plus the agent sheets (tokens, instruments, parts and the page); fonts are the 161.6 KB every page loads plus Fraunces (36.4 KB, the Latin subset, weight axis only)",
       "match": "^agents/(rook|postern|akmon)/index\\.html$",
-      "budgets": { "css": 54, "js": 79, "fonts": 200, "total": 345 }
+      "budgets": { "css": 57, "js": 79, "fonts": 200, "total": 350 }
     },
     {
       "name": "the nine other agents' pages (agents/<handle>/ for the hero-object agents, NinePage), measured with the scripts they import counted (Dec 24): 50.6 KB of JS on every one (the drawing kit's pinned chunk with the parts, 20.4 KB, the page script and the readers it needs, the live helpers chunk and the cards script; the nine pictures are drawn at build time, and evenhand's is a separate chunk loaded on demand, not counted), 45.4 to 47.5 KB of css (the base, the agent sheets, the page, the palette, the hero's two sheets), 197.2 KB of fonts, 12.2 to 24.1 KB of html (isobath's is the largest: its log is the Workshop's) and 305.5 to 317.9 KB in all. The pages do not load the dials, which is 26 KB of JS less than Rook's",
       "match": "^agents/(lintel|isobath|detent|collator|halfrung|concordator|tickwright|evenhand|hindcast)/index\\.html$",
-      "budgets": { "css": 56, "js": 52, "fonts": 200, "total": 328 }
+      "budgets": { "css": 60, "js": 52, "fonts": 200, "total": 333 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",
