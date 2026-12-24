@@ -15,6 +15,7 @@ function draw(K: Kit, r: Reading) {
   const spill = K.lin([[0, "halo", 0.55], [1, "halo", 0]]);
   const litG = K.rad([[0, "lit"], [0.6, "lit"], [1, "lit-edge"]], 'cx="0.4" cy="0.4" r="0.7"');
   const haloG = K.rad([[0, "halo", 1], [1, "halo", 0]]);
+  // a lit roundel's rim is the palette's `now` (a dark amber in light, the lamp gold in dark): the pale lit-edge rim was 1.0:1 on the ring in light
   let round = "", glows = "";
   for (let i = 0; i < n; i++) {
     const cx = bx0 + 15 + (i + 0.5) * step;
@@ -22,7 +23,7 @@ function draw(K: Kit, r: Reading) {
     if (on) glows += `<circle cx="${num(cx)}" cy="${cy}" r="${num(rr * 2)}" fill="${haloG}" class="h-halo"/>`;
     round += `<circle cx="${num(cx)}" cy="${cy}" r="${num(rr + 7)}" class="hf-o-lo hf-dim"/>`
       + (on
-        ? `<circle cx="${num(cx)}" cy="${cy}" r="${num(rr)}" fill="${litG}" class="hk-lit-edge" stroke-width="3.5"/><circle cx="${num(cx)}" cy="${cy}" r="${num(rr * 0.3)}" class="hf-o-edge"/>`
+        ? `<circle cx="${num(cx)}" cy="${cy}" r="${num(rr)}" fill="${litG}" class="hk-now" stroke-width="3.5"/><circle cx="${num(cx)}" cy="${cy}" r="${num(rr * 0.3)}" class="hf-o-edge"/>`
         : `<circle cx="${num(cx)}" cy="${cy}" r="${num(rr)}" class="hf-unlit hk-unlit-edge" stroke-width="3"/>`);
   }
   const jambRect = (x: number) => `<rect x="${x}" y="${by1}" width="${jw}" height="${dy1 - by1}" fill="${jamb}" class="hk-a-edge" stroke-width="3"/>`;

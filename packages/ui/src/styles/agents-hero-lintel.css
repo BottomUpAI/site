@@ -5,7 +5,7 @@
 .hf-o-lo{fill:var(--o-lo)}
 .hf-unlit{fill:var(--unlit)}
 .hk-a-edge{stroke:var(--a-edge)}
-.hk-lit-edge{stroke:var(--lit-edge)}
+.hk-now{stroke:var(--now)}
 .hk-o-edge{stroke:var(--o-edge)}
 .hk-unlit-edge{stroke:var(--unlit-edge)}
 .hs-a-hi{stop-color:var(--a-hi)}

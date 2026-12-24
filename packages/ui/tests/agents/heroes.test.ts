@@ -59,7 +59,7 @@ describe("hostile readings", () => {
         expect(readBody(html), `${label}: a digit in the figure or word`).not.toMatch(/\d/);
         expect(svgText(html), `${label}: a digit in svg text`).not.toMatch(/\d/);
         expect(aria(html), `${label}: a digit in the label`).not.toMatch(/\d/);
-        expect(html, `${label}: a drawn unit`).not.toMatch(/class="[^"]*\bhk-lit-edge\b/);
+        expect(html, `${label}: a drawn unit`).not.toMatch(/class="[^"]*\bhk-(?:lit-edge|now)\b/);
         expect(html, `${label}: a dashed stencil instead of the object`).not.toContain("h-miss");
         expect(html, `${label}: the full material object`).toMatch(/<linearGradient/);
         expect(html, label).not.toMatch(/class="hero-fig/);
@@ -139,7 +139,7 @@ describe("good readings", () => {
       expect(hero(h, ok(s.of, s.of))).toContain(`>${s.of}<span class="hero-of">of ${s.of}</span>`);
     });
     test(`${h}: a count past what the picture can show still draws, and a lit mark is never none for a real count`, () => {
-      const mark = ({ halfrung: "hk-now", concordator: "hf-now", collator: "hf-carve", evenhand: "hk-gold-hi" } as Record<string, string>)[h] ?? "hk-lit-edge";
+      const mark = ({ lintel: "hk-now", halfrung: "hk-now", concordator: "hf-now", collator: "hf-carve", evenhand: "hk-gold-hi" } as Record<string, string>)[h] ?? "hk-lit-edge";
       const lit = (v: number, of: number) => (hero(h, ok(v, of)).match(new RegExp(`class="[^"]*\\b${mark}\\b`, "g")) ?? []).length;
       expect(lit(1, 100)).toBeGreaterThan(0);
       expect(lit(0, 100)).toBe(0);
@@ -264,6 +264,40 @@ describe("what must be told apart", () => {
     const v = PALETTE.agents.isobath!.dark;
     expect(contrast(v["sky-top"]!, v["w-mid"]!)).toBeGreaterThanOrEqual(1.8);
   });
+});
+
+// A lit mark must stand off what it sits on, not only off an unlit one. Each row finds the lit mark's rim in the markup
+// (its stroke class), the ground it sits on (the gradient stops it spans, with what is laid between), and the floor.
+// Rulings (see the fix report): halfrung's lit half rung and detent's lit window, in light, are below 3:1 against their
+// wall and gear and no small palette change lifts them without a dark rim the approved look does not have; their floors
+// are the measured values rounded down, so they cannot get worse unseen. Lit against unlit is 3:1 or more for both.
+describe("a lit mark stands off what it sits on", () => {
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const hex = (c: number[]) => `#${c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`;
+  const over = (top: string, a: number, under: string) => hex(rgb(top).map((x, i) => x * a + rgb(under)[i]! * (1 - a)));
+  const dim = Number(css("agents-hero-lintel.css").match(/\.hf-dim\{opacity:([.\d]+)\}/)?.[1]);
+  type Row = { h: HeroHandle; r: unknown; rim: RegExp; grounds: (v: Record<string, string>) => string[]; floor: { light: number; dark: number } };
+  const ROWS: Row[] = [
+    // the roundel's rim sits on its ring (o-lo at the dim opacity) over the beam (o-hi to o-lo), with half the lamp's halo between
+    { h: "lintel", r: ok(1, 6), rim: /<circle[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="3.5"\/>/, floor: { light: 3, dark: 3 },
+      grounds: (v) => ["o-hi", "o-mid", "o-lo"].map((k) => over(v["o-lo"]!, dim, over(v["halo"]!, Number(v["halo-o"]) * 0.5, v[k]!))) },
+    // Ruling: the lit half rung's rim on the wall (w-hi to w-lo); light measured 1.66
+    { h: "halfrung", r: ok(1, 3), rim: /<rect[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="2.5"\/>/, floor: { light: 1.6, dark: 3 },
+      grounds: (v) => [v["w-hi"]!, v["w-lo"]!] },
+    // Ruling: the lit window's rim on the gear (o-hi to o-lo); light measured 1.03, dark 1.65
+    { h: "detent", r: ok(1, 5), rim: /<path[^>]*fill="url\(#[^)]*\)" class="(hk-[a-z-]+)" stroke-width="3.5" stroke-linejoin="round"\/>/, floor: { light: 1, dark: 1.6 },
+      grounds: (v) => [v["o-hi"]!, v["o-mid"]!, v["o-lo"]!] },
+  ];
+  test("the lintel sheet's dim opacity was read", () => expect(dim).toBeGreaterThan(0));
+  for (const { h, r, rim, grounds, floor } of ROWS)
+    for (const s of ["light", "dark"] as const)
+      test(`${h} ${s}: a lit mark's rim is at least ${floor[s]}:1 on what it sits on`, () => {
+        const v = PALETTE.agents[h]![s];
+        const cls = hero(h, r).match(rim)?.[1];
+        expect(cls, `${h}: the lit mark`).toMatch(/^hk-/);
+        const key = cls!.slice(3);
+        for (const g of grounds(v)) expect(contrast(v[key]!, g), `${h} ${s} ${key} on ${g}`).toBeGreaterThanOrEqual(floor[s]);
+      });
 });
 
 // Isobath's contours are nested loops on a sheet (the paper gradient, sky-top to sky-bot), over an island (the outermost
