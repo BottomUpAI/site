@@ -65,7 +65,7 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#notebook > .nb")).toHaveText("nn.Linear by hand");
   await expect(page.locator("#council-today > .turn[data-voice=agent]")).toHaveCount(4);
   await expect(page.locator("#agents-now > .light")).toHaveCount(5);
-  await expect(page.locator("#agents-hours > .cell")).toHaveCount(1);
+  await expect(page.locator("#agents-hours > .cell")).toHaveCount(2);
   await expect(page.locator("#agents-now > .figure")).toHaveText("5 agents working now");
   await expect(page.locator("#council-line")).toHaveText("Four offices took turns today, last turn 09:01, one held for review.");
   await expect(page.locator("#agents-asof")).toContainText("source: council, activity, systems, incidents");
@@ -314,6 +314,41 @@ test.describe("forced colors", () => {
     expect(painted.map((p) => p.color)).toEqual([canvasText, canvasText]);
     expect(painted[0]!.image).toBe(true);
     expect(painted[1]!.image).toBe(true);
+  });
+});
+
+test.describe("forced colors: the hoist's flags", () => {
+  test.use({ forcedColors: "active" });
+
+  test("a flag keeps its ink and its shape: ok and warn are CanvasText, with different shapes; unknown is hatched, not blank", async ({ page }) => {
+    await serveLive(page, NOW);
+    await open(page);
+    await expect(page.locator("#lights .light").first()).toBeVisible();
+    const canvas = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "CanvasText";
+      const bg = document.createElement("span");
+      bg.style.color = "Canvas";
+      document.body.append(probe, bg);
+      return { text: getComputedStyle(probe).color, page: getComputedStyle(bg).color };
+    });
+    const flags = await page.locator("#lights .light").evaluateAll((els) =>
+      els.map((el) => {
+        const s = getComputedStyle(el, "::before");
+        return { state: el.getAttribute("data-state"), bg: s.backgroundColor, image: s.backgroundImage, clip: s.clipPath };
+      }),
+    );
+    const by = (state: string) => flags.find((f) => f.state === state);
+    for (const state of ["ok", "warn"]) {
+      expect(by(state), state).toBeDefined();
+      expect(by(state)!.bg, state).toBe(canvas.text);
+      expect(by(state)!.bg, state).not.toBe(canvas.page);
+    }
+    expect(by("ok")!.clip).not.toBe(by("warn")!.clip);
+    if (by("unknown")) {
+      expect(by("unknown")!.image).toContain("gradient");
+      expect(by("unknown")!.clip).toBe("none");
+    }
   });
 });
 

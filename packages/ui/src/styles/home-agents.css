@@ -102,7 +102,9 @@
 /* ---- systems: the signal hoist, a flag a state; the shape says it, the word and the time sit under it ---- */
 #lights {
   display: grid;
+  /* Three columns at most (two on a phone), so six flags are two even rows of three, not four and two. */
   grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+  max-width: 28rem;
   gap: var(--space-3) var(--space-2);
 }
 
@@ -156,8 +158,16 @@
   outline-offset: -1px;
 }
 
+/* Every flag has the same rows (name of two lines, word, time, trend), a flag without a trend keeping its row, so the words and
+   the times of a row sit on one baseline. */
 #lights .pn-name {
+  min-height: 2.6em;
   color: var(--color-muted);
+}
+
+#lights .light {
+  grid-template-rows: auto auto auto auto 1rem;
+  align-content: start;
 }
 
 #lights .pn-word {
@@ -248,9 +258,10 @@
   box-shadow: inset 0 0 0 1.5px var(--color-instrument);
 }
 
+/* An open incident's lamp is the amber dot every other page uses (the council's lamp, the warn flag): lit amber in a darker amber ring. */
 #incidents > .cell[data-level="4"] .ln-st::before {
-  background: var(--color-fg);
-  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3px var(--color-fg);
+  background: var(--color-state-warn);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-state-warn) 55%, #000);
 }
 
 #incidents > .light::before {
@@ -264,7 +275,8 @@
 }
 
 #incidents > .light[data-state="bad"]::before {
-  background: var(--color-fg);
+  background: var(--color-state-warn);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-state-warn) 55%, #000);
 }
 
 #incidents .ln-id {
@@ -285,8 +297,18 @@
   font-size: var(--step--2);
 }
 
+/* An old reading: the lamp fades and the rule above the line turns dotted, as a flag fades; the words never do. */
 :is(#incidents > .cell, #incidents > .light)[data-stale] {
   opacity: 1;
+}
+
+:is(#incidents > .cell, #incidents > .light)[data-stale] :is(.ln-st, .ln-sum)::before,
+#incidents > .light[data-stale]::before {
+  opacity: 0.5;
+}
+
+#incidents > .cell[data-stale] {
+  border-top-style: dotted;
 }
 
 /* ---- the agents' one line ---- */
@@ -308,5 +330,38 @@
   #lights .light::before {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ---- forced colors: a flag's shape is a clipped box of one colour, which forced colors would turn to the page's own (a flag nobody can
+   see); the shapes keep their ink, and every state keeps the shape that says it ---- */
+@media (forced-colors: active) {
+  #lights .light[data-state]::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  #lights .light[data-state="bad"]::before {
+    background: linear-gradient(CanvasText 0 38%, Canvas 38% 56%, CanvasText 56%);
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  #lights .light[data-state="unknown"]::before {
+    background: repeating-linear-gradient(135deg, Canvas 0 3px, CanvasText 3px 4px);
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  #agents-now .light[data-state],
+  #incidents .ln-st::before,
+  #incidents > .light::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  #incidents > .cell:not([data-level="4"]) .ln-st::before {
+    background: Canvas;
   }
 }
