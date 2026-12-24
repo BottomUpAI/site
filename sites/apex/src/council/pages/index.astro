@@ -3,7 +3,7 @@
 // snapshots (activity, council, incidents) after load, like home's bands.
 // An agent's page, ◆ throughout: one agent turn wraps all of it, so the rail
 // and label run its whole height. The page holds no prose, only labels, and
-// with no data it is its heading and nothing else (the turn hides itself).
+// with no data the panels hide and the page is its heading and the list of the agents (links, not readings; tests/e2e/council.spec.ts holds the list to that).
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import CouncilSlots from "../../components/CouncilSlots.astro";
@@ -22,13 +22,10 @@ const agents = agentPagesOn() ? AGENTS.filter((a) => LIVE_AGENTS.includes(a.hand
 
 <Base title="Council · Bottom-Up Labs" description="Council." path="/council/">
   <h1 class="council-title">Council</h1>
-  <div class="council" data-agent="house">
-    <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council"><CouncilSlots /></Turn>
-  </div>
   {
     agents.length > 0 && (
       <div class="council-list" data-agent="house">
-        <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council-agents" continues>
+        <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council-agents">
           <nav class="council-agents" aria-label="The agents">
             <ul>
               {agents.map((a) => (
@@ -43,6 +40,10 @@ const agents = agentPagesOn() ? AGENTS.filter((a) => LIVE_AGENTS.includes(a.hand
       </div>
     )
   }
+  {/* The list is above the panels, not under them: the panels are drawn after load and grow, and a list under them would be pushed down the window (layout shift, tests/e2e/council.spec.ts). */}
+  <div class="council" data-agent="house">
+    <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council" continues={agents.length > 0}><CouncilSlots /></Turn>
+  </div>
   <Cards />
   <script>
     // Bundled as an external module (/_astro/*.js): the CSP allows no inline script.

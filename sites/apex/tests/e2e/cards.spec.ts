@@ -129,7 +129,7 @@ for (const t of TARGETS) {
       expect(apart(m, c), `mark ${JSON.stringify(m)} card ${JSON.stringify(c)}`).toBe(true);
     });
 
-      // Centred, not at the top: a page long enough to scroll a mark to the very top (home has a band below the council since the builds band) leaves no room above a short window for the card.
+      // Centred, not at the top: a page long enough to scroll a mark to the very top leaves no room above a short window for the card.
     test("(e) near the foot of the window the card goes above its mark, on screen and apart", async ({ page }) => {
       test.skip(t.tall === true, "a chart-tall mark leaves no room above it in a window this short; the page scrolls");
       const mark = page.locator(`${t.mark}:visible`).first();

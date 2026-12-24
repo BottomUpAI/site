@@ -66,24 +66,39 @@ const strayText = (page: Page) =>
  *  /agents/<handle>/ (and may carry the office's name), outside every panel and
  *  outside .council. A panel that should have hidden cannot hide in it. */
 async function agentsList(page: Page): Promise<string[]> {
-  const list = page.locator(".council-list .council-agents");
-  await expect(list).toBeVisible();
-  expect(await page.locator(".council .council-agents, .council-list section.panel, .council-list .m").count()).toBe(0);
-  const items = await list.locator("li").evaluateAll((lis) =>
-    lis.map((li) => ({
-      links: [...li.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.textContent] as const),
-      text: li.textContent!.replace(/\s+/g, " ").trim(),
-      other: [...li.children].filter((c) => c.tagName !== "A" && c.tagName !== "SPAN").length,
-    })),
-  );
-  expect(items.length).toBeGreaterThan(0);
-  for (const item of items) {
-    expect(item.links).toHaveLength(1);
-    expect(item.links[0]![0]).toMatch(/^\/agents\/[a-z0-9-]+\/$/);
-    expect(item.other).toBe(0);
-    expect(item.text.startsWith(item.links[0]![1]!)).toBe(true);
+  const root = page.locator(".council-list");
+  await expect(root.locator(".council-agents")).toBeVisible(); // strict: exactly one
+  expect(await page.locator(".council .council-agents, .council-list section, .council-list .m, .council-list [data-slot], .council-list [id^='c-']").count()).toBe(0);
+  const found = await root.evaluate((el) => {
+    const nav = el.querySelector(".council-agents")!;
+    const clean = (t: string | null) => (t ?? "").replace(/\s+/g, " ").trim();
+    return {
+      // Everything the block says, in the block (the turn's own rail label and card aside): nothing outside the nav's items.
+      all: clean([...el.querySelectorAll(".turn > :not(.rail):not(.card)")].map((e) => e.textContent).join(" ")),
+      items: [...nav.querySelectorAll(":scope > ul > li")].map((li) => ({
+        tags: [...li.childNodes].map((n) => (n.nodeType === 1 ? (n as Element).tagName : n.nodeType === 3 && clean(n.textContent) === "" ? "" : "TEXT")).filter((t) => t !== ""),
+        link: li.querySelector("a")!.getAttribute("href"),
+        name: clean(li.querySelector("a")!.textContent),
+        office: clean(li.querySelector("span")?.textContent ?? ""),
+        spanKids: li.querySelector("span")?.children.length ?? 0,
+        text: clean(li.textContent),
+      })),
+      navKids: [...nav.children].map((c) => c.tagName),
+    };
+  });
+  expect(found.navKids).toEqual(["UL"]);
+  expect(found.items.length).toBeGreaterThan(0);
+  for (const item of found.items) {
+    expect(item.tags[0]).toBe("A");
+    expect(["A", "A,SPAN"]).toContain(item.tags.join(","));
+    expect(item.link).toMatch(/^\/agents\/[a-z0-9-]+\/$/);
+    expect(item.name).not.toBe("");
+    expect(item.spanKids).toBe(0);
+    expect(item.text).toBe(item.office === "" ? item.name : `${item.name} ${item.office}`);
   }
-  return items.map((i) => i.text);
+  // The names and offices are all the block says.
+  expect(found.all).toBe(found.items.map((i) => i.text).join(" "));
+  return found.items.map((i) => i.text);
 }
 
 test("fills every panel from the fixtures", async ({ page }) => {
@@ -101,6 +116,7 @@ test("fills every panel from the fixtures", async ({ page }) => {
   // One source-and-time line for the whole page, not one a panel.
   await expect(page.locator(".asof")).toHaveCount(1);
   await expect(page.locator("#c-asof")).toContainText("As of 09:04 ET"); // the count (now.at 09:04:10) is the oldest reading drawn
+  await agentsList(page);
   expect(await strayText(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -489,7 +505,7 @@ test("the hall is two rows of twelve at 1280 and at 390", async ({ page }) => {
 test("the kicker is not stranded in a gutter: it sits at the content's left edge, at 1280", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
-  const [label, panel] = await Promise.all([page.locator(".turn > .rail .label").boundingBox(), page.locator("#c-now").boundingBox()]);
+  const [label, panel] = await Promise.all([page.locator(".council .turn > .rail .label").boundingBox(), page.locator("#c-now").boundingBox()]);
   expect(label!.x).toBeGreaterThanOrEqual(panel!.x - 24);
   expect(label!.x).toBeLessThan(panel!.x + 24);
 });

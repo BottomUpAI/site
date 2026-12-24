@@ -37,7 +37,7 @@ const SCENES = {
   missing: { now: NOW, variant: "full", drop: ["council"] },
   // The Mac slept: its last report is old, the hours stop at it, the days are there.
   partial: { now: NOW, variant: "partial", drop: [] },
-  // Every feed missing: the page is its heading and nothing else.
+  // Every feed missing: the panels hide; the page is its heading and the list of the agents.
   empty: { now: NOW, variant: "full", drop: ["council", "activity", "incidents"] },
 };
 const VIEWPORTS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } };
