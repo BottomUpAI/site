@@ -309,7 +309,7 @@ test("the page's heading and nav do not wrap at 320 or 390", async ({ page }) =>
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
-    const second = process.env["LOOK"] === "chart" && width < 360;
+    const second = process.env["LOOK"] === "chart";
     const wraps = await page.evaluate((second) => {
       const out: string[] = [];
       for (const el of document.querySelectorAll<HTMLElement>("main h1, .council .word, .council .rail .label")) {
@@ -317,7 +317,7 @@ test("the page's heading and nav do not wrap at 320 or 390", async ({ page }) =>
         if (el.getClientRects().length > 1) out.push(`${el.className || el.textContent} wraps`);
       }
       const tops = new Set([...document.querySelectorAll<HTMLElement>(".site-nav li a")].map((a) => Math.round(a.getBoundingClientRect().top)));
-      // The chart-room header has six rooms (design/whole-site.md): at 320 px they take a second row under the name; at 390 they fit one.
+      // The chart-room header has six rooms (design/whole-site.md): on a phone the six door plates stand three and three, two rows under the name (round two).
       if (tops.size > (second ? 2 : 1)) out.push("nav links on more than one row");
       return out;
     }, second);

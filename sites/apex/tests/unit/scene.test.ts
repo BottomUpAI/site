@@ -41,6 +41,25 @@ describe("the markup", () => {
   });
 });
 
+describe("the scene's words", () => {
+  test("before any script: the eyebrow, his name and his focus, and nothing else", async () => {
+    const doc = await scene();
+    const text = [...doc.querySelectorAll("#scene .scene-title, #scene .scene-plaque, #scene .wake-read, #scene .scene-note")].map((n) => n.textContent!.replace(/\s+/g, " ").trim()).join("|");
+    expect(text).toBe("Under way Nathan Douglas A focus, as he wrote it|||");
+  });
+  test("after the clock and the feeds: the watch, the date, the bells, the moon, a count, an hour: words from the clock or a feed", async () => {
+    const doc = await scene();
+    paintSky(doc, NOW);
+    const act = fixture("activity");
+    act.hours = [{ at: "2026-12-21T12:00:00Z", peak: 2 }, { at: "2026-12-21T13:00:00Z", peak: 5 }];
+    paintFeeds(doc, { activity: act, incidents: fixture("incidents") }, NOW);
+    const text = (id: string) => doc.getElementById(id)!.textContent!;
+    expect(text("scene-plaque")).toMatch(/^Forenoon watchMon Dec 21 · 09:10 ETtwo bells$/);
+    expect(text("scene-note")).toMatch(/^Moon \d+% lit · (No incident open|\d+ incidents? open: a squall to windward)$/);
+    expect(text("wake-read")).toMatch(/^The last 2 hours, Eastern\./);
+  });
+});
+
 describe("the clock", () => {
   test("the sky, the plaque, the bells", async () => {
     const doc = await scene();
