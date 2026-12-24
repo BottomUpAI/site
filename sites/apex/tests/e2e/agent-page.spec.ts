@@ -188,6 +188,23 @@ test("print: the hero's picture loses its drop shadow, and the page is black on 
   }
 });
 
+test("a long office line in the crumb wraps on a 320 px phone, never sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.clock.setFixedTime(NOW);
+  await serve(page, withCounts(undefined));
+  await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+  const office = page.locator(".masthead .crumb span + span");
+  await expect(office).toHaveCount(1);
+  // the longest office line on the stack's pages (Isobath's, later): set here so this page can test the layout
+  await office.evaluate((e) => { e.textContent = "the Workshop, shared with Akmon"; });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const box = await office.boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  expect(box!.height).toBeGreaterThan(20); // it took a second line
+  const first = await page.locator(".masthead .crumb span").first().boundingBox();
+  expect(first!.height).toBeLessThan(20); // "agents / akmon" stays one line
+});
+
 // the largest values the contract allows (fixture values): six digits must not push a 320 px phone sideways
 const withHuge = (): Snaps => {
   const s = withCounts({ waiting: 100000, builds: { used: 100000, limit: 100000 }, questions: 100000 });
