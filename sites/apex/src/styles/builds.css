@@ -35,4 +35,4 @@
 .b-compact .b-plate { align-items: center; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-2); padding: var(--space-2); border-radius: 14px; }
 .b-compact .b-emblem { width: 4rem; }
 .b-compact .b-name { font-size: var(--step-1); }
-html[data-look="chart"] .builds-title { padding-left: var(--space-3); }
+html[data-look="chart"] .builds-title { margin-left: var(--space-3); }
