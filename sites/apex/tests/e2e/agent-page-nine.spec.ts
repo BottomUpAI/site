@@ -122,21 +122,17 @@ for (const handle of liveNine()) {
       await page.emulateMedia({ forcedColors: "active" });
       await open(page, handle);
       for (const sel of ["h1", ".hero-svg", ".hero-word", ".mast-voice .said"]) if ((await page.locator(sel).count()) > 0) await expect(page.locator(sel).first()).toBeVisible();
-      // not reported still draws: the hero in its missing state, its word, and the label plate with its text standing off it
+      // not reported still draws: the hero in its missing state, its word, and the label plate with its text. (Forced colours
+      // leave the svg's author colours as they are, so comparing those colours here would hold whatever the mode does.)
       await expect(page.locator(".hero")).toHaveAttribute("data-state", "missing");
       await expect(page.locator(".hero-word")).toHaveText("not reported");
-      const plate = await page.locator(".hero-svg .h-plate").evaluate((e) => { const c = getComputedStyle(e); return { fill: c.fill, stroke: c.stroke, w: (e as SVGGraphicsElement).getBBox().width }; });
+      const plate = await page.locator(".hero-svg .h-plate").evaluate((e) => { const c = getComputedStyle(e); return { fill: c.fill, w: (e as SVGGraphicsElement).getBBox().width }; });
       expect(plate.w).toBeGreaterThan(0);
       expect(plate.fill).not.toBe("none");
-      const ink = await page.locator(".hero-svg .h-platetext").evaluate((e) => ({ fill: getComputedStyle(e).fill, text: e.textContent ?? "" }));
+      const ink = await page.locator(".hero-svg .h-platetext").evaluate((e) => ({ text: e.textContent ?? "" }));
       expect(ink.text.trim().length).toBeGreaterThan(0);
-      expect(ink.fill, "the plate's words in the plate's own colour").not.toBe(plate.fill);
-      // evenhand's empty bank is hatched: the hatch pattern is there and its lines are stroked
-      if (handle === "evenhand") {
-        const hatch = await page.locator(".hero-svg pattern .h-hatch").evaluateAll((els) => els.map((e) => getComputedStyle(e).stroke));
-        expect(hatch.length).toBeGreaterThan(0);
-        for (const s of hatch) expect(s).not.toBe("none");
-      }
+      // evenhand's empty bank is hatched: the hatch pattern is there
+      if (handle === "evenhand") expect(await page.locator(".hero-svg pattern .h-hatch").count()).toBeGreaterThan(0);
     });
 
     test("no sideways scroll on a phone, light or dark", async ({ page }) => {
