@@ -6,6 +6,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { liveNine } from "../../src/lib/agent-pages.mjs";
 import { councilSnapshots, FIXTURE_NOW, snapshots } from "./live-fixtures";
+import { worstContrast } from "./gradient-contrast";
 
 type Agent = { handle: string; name: string; voice: string | null; hero: { caption: string | null; instrument: string | null }; instruments: { id: string; metric: string }[]; notLive: { name: string }[]; arrives: string[] };
 const AGENTS = (JSON.parse(readFileSync(new URL("../../src/data/agents/agents.json", import.meta.url), "utf8")) as { agents: Agent[] }).agents;
@@ -240,11 +241,17 @@ if (liveNine().includes("hindcast")) {
     await expect(page.locator("details.notlive li")).toHaveCount(5, { timeout: 1000 }).catch(() => undefined);
     expect(await page.locator("details.notlive li").count()).toBe(5);
     expect(requests).toEqual([]);
-    // the stage is the dark setting in both schemes; the words on it stay readable (axe checks the contrast)
+    // the stage is the dark setting in both schemes, a ground of gradients axe does not measure: the caption and the
+    // word on it reach 4.5:1 at every point of the ground the browser computed (tests/unit/hindcast-dusk.test.ts runs
+    // the same arithmetic on the declared css: 7.4:1 ink, 5.5:1 caption at worst, light)
     for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       const bg = await page.locator(".stage-nine").evaluate((e) => getComputedStyle(e).backgroundImage);
-      expect(bg).toContain("gradient");
+      for (const sel of [".stage-cap", ".hero-word"]) {
+        const fg = await page.locator(sel).first().evaluate((e) => getComputedStyle(e).color);
+        const w = worstContrast(bg, fg);
+        expect(w.ratio, `${scheme} ${sel} (${fg}) worst at ${w.at}% on ${w.ground}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 }
