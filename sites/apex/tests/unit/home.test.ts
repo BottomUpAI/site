@@ -22,7 +22,7 @@ const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.m
 
 const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-line", "council-today", "lights", "incidents", "agents-asof"];
 /** The bands' words, in page order (his calls, Dec 21). */
-const WORDS = ["today", "days", "timeline", "council", "systems", "incidents", "builds"];
+const WORDS = ["today", "days", "timeline", "builds", "council", "systems", "incidents"];
 
 type Props = Parameters<typeof Home>[0];
 
@@ -108,7 +108,7 @@ test("each band has its one word, in page order, hidden from screen readers", as
 
 test("a band with no data isn't drawn: no grid, no days word; no entries, no timeline word", async () => {
   const doc = await render({ index: undefined, entries: [] });
-  expect([...doc.querySelectorAll("main > .band")].map((b) => b.getAttribute("data-band"))).toEqual(["today", "council", "systems", "incidents", "builds"]);
+  expect([...doc.querySelectorAll("main > .band")].map((b) => b.getAttribute("data-band"))).toEqual(["today", "builds", "council", "systems", "incidents"]);
   expect(strayText(doc)).toEqual([]);
 });
 
@@ -178,6 +178,8 @@ test("the page order: hidden name, line, top slots, grid, rows, the rest of the 
     "day-grid",
     "band timeline",
     "rows",
+    "band builds",
+    "builds-line",
     "band council",
     "skip",
     "#agents-now",
@@ -190,8 +192,6 @@ test("the page order: hidden name, line, top slots, grid, rows, the rest of the 
     "band incidents",
     "#incidents",
     "#agents-asof",
-    "band builds",
-    "builds-line",
   ]);
   const h1 = doc.querySelector("main h1")!;
   expect(h1.classList.contains("vh")).toBe(true);

@@ -55,6 +55,16 @@ const builds = loadBuilds();
     </Band>
   )
 }
+{/* Builds sit above every live band, not below: the bands the script fills (council, systems, incidents) grow after the first paint, and a band under them is pushed out of the window (layout shift: Lighthouse home performance 0.90, CLS 0.19). Nothing of ours is under a live band. */}
+{
+  builds.length > 0 && (
+    <Band word="builds" href="/builds/">
+      <p class="builds-line">
+        <span class="vh">Builds by Akmon, an agent: </span><span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
+      </p>
+    </Band>
+  )
+}
 {/* The word is the link to /council/ only in a build that has the page (R-3). */}
 <Band word="council" live href={councilPageOn() ? "/council/" : undefined}>
   <a class="skip" href="#council-band-end">Skip the council band</a>
@@ -65,13 +75,4 @@ const builds = loadBuilds();
 <Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
 <Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
 <LiveSlots ids={[]} text={["agents-asof"]} />
-{
-  builds.length > 0 && (
-    <Band word="builds" href="/builds/">
-      <p class="builds-line">
-        <span class="vh">Builds by Akmon, an agent: </span><span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
-      </p>
-    </Band>
-  )
-}
 <LiveSlots ids={[]} templates />
