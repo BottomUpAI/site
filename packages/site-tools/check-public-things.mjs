@@ -399,7 +399,7 @@ async function main(argv) {
       const value = argv[++i];
       if (value === undefined) usage(`${arg} needs a value`);
       if (arg === "--start") start = value;
-      else if (/^\d{4}-\d{2}-\d{2}$/.test(value)) today = value;
+      else if (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value) today = value;
       else usage("--today must be YYYY-MM-DD");
     } else if (arg === "--live") live = true;
     else if (arg === "--skip-own-site") skipOwn = true;

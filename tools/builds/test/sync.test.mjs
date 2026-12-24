@@ -328,3 +328,19 @@ test("an unreadable image does not take an existing entry down", () => {
   assert.equal(w.data().things.some((t) => t.id === "build-keeper"), true);
   w.done();
 });
+
+test("a build that gains app.json needs approval too, and --approve-app must name a real app", () => {
+  const w = world();
+  w.add("game");
+  assert.equal(w.run().code, 0);
+  w.add("game", { app: true });
+  const r = w.run();
+  assert.match(r.out, /needs approval: game/);
+  assert.equal("app" in w.data().things.find((t) => t.id === "build-game"), false);
+  const typo = w.run("--approve-app", "gmae");
+  assert.equal(typo.code, 1);
+  assert.match(typo.err, /--approve-app gmae: no such app folder/);
+  assert.equal(w.run("--approve-app", "game").code, 0);
+  assert.equal(w.data().things.find((t) => t.id === "build-game").app, true);
+  w.done();
+});

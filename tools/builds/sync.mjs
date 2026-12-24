@@ -239,6 +239,7 @@ const byNewest = (a, b) => (a.built < b.built ? 1 : a.built > b.built ? -1 : a.n
  */
 export async function plan({ builds, file, pictures, domain, approveApps = [] }) {
   const sharp = await loadSharp();
+  for (const a of approveApps) if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a) || !existsSync(join(builds, a, "app.json"))) throw new Error(`--approve-app ${a}: no such app folder (a folder with app.json) in the builds clone`);
   const raw = readFileSync(file, "utf8");
   const data = JSON.parse(raw);
   const before = problems(data);
@@ -267,8 +268,9 @@ export async function plan({ builds, file, pictures, domain, approveApps = [] })
       continue;
     }
     // An app has a guest list: a new one is listed only when someone says so (--approve-app), never by itself.
-    if (r.entry.app === true && !old.has(r.entry.id) && !approveApps.includes(name)) {
+    if (r.entry.app === true && old.get(r.entry.id)?.app !== true && !approveApps.includes(name)) {
       result.needsApproval.push(name);
+      kept.add(`build-${name}`); // an entry already there stays as it was until the app is approved
       continue;
     }
     let jpeg;
