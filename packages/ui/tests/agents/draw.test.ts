@@ -39,7 +39,8 @@ describe("hostile readings through every draw kind", () => {
         for (const m of html.matchAll(/<div class="yaxis"[^>]*>(.*?)<\/div>/g)) expect(m[1], `${kind}: numeral on a missing axis`).not.toMatch(/\d/);
         for (const f of figures(html)) expect(f, `${kind}: a missing reading shows "${f}"`).not.toMatch(/\d/);
         for (const m of html.matchAll(/<dd[^>]*>([^<]*)/g)) expect(m[1]).not.toMatch(/\d/);
-        for (const m of html.matchAll(/<text[^>]*>([^<]*)/g)) expect(m[1], `${kind}: numeral on a missing drawing`).not.toMatch(/\d/);
+        // (the scale's own numerals on a hero's face and staff are the instrument, not a reading, and stay)
+        for (const m of html.matchAll(/<text(?![^>]*(?:gauge-num|onplate|nlabel))[^>]*>([^<]*)/g)) expect(m[1], `${kind}: numeral on a missing drawing`).not.toMatch(/\d/);
       }
     }
     expect(n).toBe(4 * 2 * 2 * 7 * hostile.length);
@@ -228,12 +229,25 @@ describe("akmon's gauge", () => {
   test("labels are whole numbers whatever the limit", () => {
     for (const of of [1, 2, 5, 7, 12, 13, 25, 99, 100, 1000]) for (const l of labels(gauge({ ...base, value: 1, of }).body.object)) expect(l).toMatch(/^\d+$/);
   });
-  test("a limit that is not whole, or over 100000, is not reported: no needle, no ticks", () => {
+  test("a limit that is not whole, or over 100000, is not reported: the instrument stays whole (ticks), with no needle and no solid fill", () => {
     for (const of of [2.5, 0, 100001]) {
       const html = gauge({ ...base, value: 1, of }).body.object;
       expect(html).not.toContain('class="needle"');
-      expect(html).not.toContain('class="tick"');
-      expect(html).toContain("miss-wash");
+      expect(html).toContain('class="tick"');
+      expect(html).toContain("miss-arc");
+      expect(html).not.toContain("miss-wash");
     }
+  });
+});
+
+describe("a hero dial with no reading keeps the whole instrument and says its one word on a plate inside it", () => {
+  const miss = { state: "missing", at: null, source: "x" };
+  test.each([["rook", { scale: 8 }], ["postern", { scale: 10 }], ["akmon", { scale: 5, pin: true }]])("%s: frame and glass stay, ticks or staff numerals show, no needle, one word", (agent, extra) => {
+    const d = D.KINDS.dial(miss, { hero: true, agent, unit: "u", word: "x", aria: "a", id: "m", ...extra }) as any;
+    const svg: string = d.body.object;
+    expect(svg).not.toContain('class="needle"');
+    expect(svg.match(/not reported/g)).toHaveLength(1);
+    expect(d.body.read).not.toContain("not reported"); // not said a second time beside it
+    expect(svg).toMatch(agent === "rook" ? /class="nlabel/ : /class="tick/);
   });
 });

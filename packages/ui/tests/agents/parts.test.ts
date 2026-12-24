@@ -111,6 +111,13 @@ describe("ranges, holes, ties and true zeros", () => {
     expect(tie).toMatch(/in 3 days/);
     expect(PARTS.almanac({ ...base, days: [{ date: "2026-12-21", v: 9 }, { date: "2026-12-22", v: null }, { date: "2026-12-23", v: 3 }] }, { unit: "turns" })).toMatch(/in 2 of 3 days/);
   });
+  test("a queue not reported is one hatched cell with the word, once, inside its frame: no rows, no line below", () => {
+    const html = PARTS.manifest({ state: "missing", at: null, source: "x" }, {});
+    expect(html.match(/not reported/g)).toHaveLength(1);
+    expect(html).toMatch(/<div class="gapframe"><p class="none">not reported<\/p><\/div>/);
+    expect(html).not.toMatch(/<dl|<dd/);
+    expect(html.indexOf("not reported")).toBeLessThan(html.lastIndexOf("</div>"));
+  });
   test("an almanac of nothing but zeros is one plain sentence, not a wall of 0 boxes; days with no reading stay hatched", () => {
     const days = [{ date: "2026-12-21", v: 0 }, { date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 0 }];
     const all = PARTS.almanac({ ...base, days }, { unit: "turns", none: "The Small Council filed no turns" });

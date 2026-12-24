@@ -131,7 +131,7 @@ export function compose(spec: PageSpec, rs: Record<string, Reading>, now: Date):
   };
 }
 
-/** The "What is not live yet" fold: each ask in the agent's words of reason, plain. Once per page. Empty when there is nothing to say. */
+/** The "What is not live yet" note (the "fold": it began as a disclosure, and is now plain text): each ask in the agent's words of reason, plain. Once per page. Empty when there is nothing to say. */
 export function notLiveFold(items: { name: string; reason: string }[], arrives: (string | { id: string; label: string })[]): string {
   if (items.length === 0 && arrives.length === 0) return "";
   const lis = [
@@ -142,5 +142,6 @@ export function notLiveFold(items: { name: string; reason: string }[], arrives: 
       return `<li${id ? ` data-reading="${D.esc(id)}"` : ""}><b>${D.esc(cap(label))}.</b> Not reported yet: this number is waiting for the live feed.</li>`;
     }),
   ].join("");
-  return `<details class="fold notlive"><summary>What is not live yet</summary><div class="foldbody"><ul>${lis}</ul></div></details>`;
+  // plain text, open, once: a heading and a short list (never a disclosure the reader has to open to learn what is missing)
+  return `<section class="fold notlive" aria-labelledby="notlive-h"><h2 id="notlive-h" class="foldh">What is not live yet</h2><div class="foldbody"><ul>${lis}</ul></div></section>`;
 }

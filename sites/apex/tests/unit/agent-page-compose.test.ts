@@ -122,6 +122,7 @@ describe("the fold", () => {
   test("says each ask once in the data's own plain reason, with no build words", () => {
     const html = notLiveFold(rook.notLive, []);
     expect(html.match(/What is not live yet/g)).toHaveLength(1);
+    expect(html).not.toMatch(/<details|<summary/); // plain text, open: not a disclosure
     expect(html).toContain("Reboots that needed a hand");
     expect(html).toContain("Change records still open");
     expect(html).not.toMatch(/needs-|collector|yes\b.*\bmerge/i);

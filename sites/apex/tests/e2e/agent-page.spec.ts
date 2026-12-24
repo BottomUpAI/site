@@ -46,9 +46,9 @@ test("the shell: the masthead, Rook's own words, every reading not reported, the
   await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
   for (const id of ["ap-a", "ap-b", "ap-foot"]) expect(await page.locator(`#${id} [data-part]`).evaluateAll((els) => els.map((e) => e.getAttribute("data-state")))).not.toContain("ok");
   await expect(page.locator("#ap-asof")).toHaveText("No reading yet.");
-  const fold = page.locator("details.notlive");
-  await expect(fold.locator("summary")).toHaveText("What is not live yet");
-  await fold.locator("summary").click();
+  const fold = page.locator(".notlive");
+  await expect(fold.locator("h2")).toHaveText("What is not live yet");
+  await expect(fold.locator("li").first()).toBeVisible(); // plain text, open: nothing to click
   await expect(fold).toContainText("Reboots that needed a hand");
   await expect(fold).toContainText("Change records still open");
   expect(await fold.textContent()).not.toMatch(/needs-yes|needs-collector|collector/i);
@@ -207,8 +207,7 @@ test.describe("postern", () => {
     await expect(page.locator(".p-almanac")).toHaveAttribute("data-state", "ok");
     await expect(page.locator(".p-manifest")).toHaveAttribute("data-state", "ok");
     await expect(page.locator("#ap-asof .asof")).toHaveCount(1);
-    const fold = page.locator("details.notlive");
-    await fold.locator("summary").click();
+    const fold = page.locator(".notlive");
     await expect(fold).toContainText("Waiting on him. Not reported yet: this number is waiting for the live feed.");
     await expect(fold).toContainText("Runs handed over a day");
     expect(errors).toEqual([]);
@@ -219,8 +218,8 @@ test.describe("postern", () => {
     await page.goto("/agents/postern/", { waitUntil: "networkidle" });
     await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "ok");
     await expect(page.locator("#ap-hero .figure")).toHaveText("2");
-    await expect(page.locator("details.notlive")).not.toContainText("waiting for the live feed");
-    await expect(page.locator("details.notlive")).toContainText("Runs handed over a day");
+    await expect(page.locator(".notlive")).not.toContainText("waiting for the live feed");
+    await expect(page.locator(".notlive")).toContainText("Runs handed over a day");
   });
   test("a stale or hostile counts block is not reported, never 0", async ({ page }) => {
     await page.clock.setFixedTime(NOW);
@@ -270,8 +269,7 @@ test.describe("akmon", () => {
     await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
     await expect(page.locator(".book")).toBeHidden();
     await expect(page.locator("#ap-asof")).toHaveText("No reading yet.");
-    const fold = page.locator("details.notlive");
-    await fold.locator("summary").click();
+    const fold = page.locator(".notlive");
     await expect(fold).toContainText("Builds used today. Not reported yet: this number is waiting for the live feed.");
     await expect(fold).toContainText("Minutes to build");
     expect(errors).toEqual([]);
@@ -283,7 +281,7 @@ test.describe("akmon", () => {
     await expect(page.locator("#ap-hero .figure")).toContainText("3");
     await expect(page.locator("#ap-hero .figure .of")).toHaveText("of 5");
     await expect(page.locator("#ap-asof")).toContainText("As of ");
-    await expect(page.locator("details.notlive")).not.toContainText("waiting for the live feed");
+    await expect(page.locator(".notlive")).not.toContainText("waiting for the live feed");
     await page.unrouteAll();
     await serve(page, withCounts({ builds: { used: 7, limit: 5 } }));
     await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
@@ -293,7 +291,7 @@ test.describe("akmon", () => {
     await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
     await expect(page.locator("#ap-hero .figure .of")).toHaveText("of 250");
     await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "ok");
-    await expect(page.locator("details.notlive")).not.toContainText("Builds used today");
+    await expect(page.locator(".notlive")).not.toContainText("Builds used today");
     await page.unrouteAll();
     await serve(page, withCounts({ builds: { used: 0, limit: 0 } }));
     await page.goto("/agents/akmon/", { waitUntil: "networkidle" });

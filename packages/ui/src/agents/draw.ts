@@ -51,6 +51,9 @@ function staff(units: any, x: any, w: any, yZero: any, yTop: any, missing: any) 
 const staffLabels = (units: any, x: any, w: any, yZero: any, yTop: any) => { if (units > 12) return ''; const n = Math.min(units, 12), h = (yZero - yTop) / n; let out = ''; for (let i = 0; i < n; i++) out += `<text x="${x + w / 2}" y="${num(yZero - (i + 0.5) * h + 6.5)}" text-anchor="middle" class="nlabel ${i % 2 === 0 ? 'on-a' : 'on-b'}">${i + 1}</text>`; return out; };
 const plate = (x: any, y: any, w: any, h: any, text: any) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="plate"/><text x="${num(x + w / 2)}" y="${num(y + h / 2 + 8)}" text-anchor="middle" class="platetext">${text}</text>`;
 
+/** The one word of a hero dial that has no reading, on a plate inside the instrument's own frame (its centre cx, cy; w wide). Only a hero has it. */
+const notReported = (o: any, cx: number, cy: number, w: number) => `<rect x="${num(cx - w / 2)}" y="${num(cy - 21)}" width="${w}" height="42" rx="5" class="plate"/><text x="${num(cx)}" y="${num(cy + 7)}" text-anchor="middle" class="svgtext onplate sm">${esc(o.word || 'not reported')}</text>`;
+
 // ---- frame ----------------------------------------------------------------------------------
 
 const okAt = (s: any) => typeof s === 'string' && Number.isFinite(Date.parse(s));
@@ -129,7 +132,8 @@ function ringDial(r: any, o: any) {
   </g>
   <path d="M142 288A168 168 0 0 1 270 172" class="gloss" fill="none" stroke-width="16" stroke-linecap="round"/><ellipse cx="190" cy="236" rx="38" ry="14" transform="rotate(-42 190 236)" fill="url(#gloss-${A})" class="glossfill"/>
   <circle cx="${cx}" cy="${cy}" r="190" class="glass-line" fill="none" stroke-width="2"/>
-  ${missing || !big ? '' : staffLabels(of, 222, 20, yFloor, yTop)}${missing ? '' : `<path d="M204 ${num(yw - 10)}L218 ${num(yw)}L204 ${num(yw + 10)}Z" class="pointer"/>`}
+  ${!big ? '' : staffLabels(of, 222, 20, yFloor, yTop)}${missing ? '' : `<path d="M204 ${num(yw - 10)}L218 ${num(yw)}L204 ${num(yw + 10)}Z" class="pointer"/>`}
+  ${missing && hero ? notReported(o, cx, cy, 200) : ''}
   ${hero && A === 'rook' ? rook() : ''}
 </svg>`;
   const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="of">of ${of}</span></div>`;
@@ -176,11 +180,11 @@ function fanDial(r: any, o: any) {
   <g clip-path="url(#${clip})">${stars}<path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}Z" fill="url(#shade-${A})"/>
     ${hero ? `<line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy}" class="astragal" stroke-width="5"/>` : ''}
     ${ticks}
-    ${missing || !hero ? '' : [0, of].map((i: any) => { const t2 = Math.PI - (i / of) * Math.PI, rr = R - 44, tx = cx + Math.cos(t2) * rr, ty = cy - 12, pw = String(i).length * 15 + 22; return `<rect x="${num(tx - pw / 2)}" y="${num(ty - 25)}" width="${pw}" height="36" rx="8" class="plate"/><text x="${num(tx)}" y="${num(ty)}" class="svgtext onplate" text-anchor="middle">${i}</text>`; }).join('')}
+    ${!hero ? '' : [0, of].map((i: any) => { const t2 = Math.PI - (i / of) * Math.PI, rr = R - 44, tx = cx + Math.cos(t2) * rr, ty = cy - 12, pw = String(i).length * 15 + 22; return `<rect x="${num(tx - pw / 2)}" y="${num(ty - 25)}" width="${pw}" height="36" rx="8" class="plate"/><text x="${num(tx)}" y="${num(ty)}" class="svgtext onplate" text-anchor="middle">${i}</text>`; }).join('')}
     <path d="M${cx - 130} ${cy - 40}A150 150 0 0 1 ${cx - 40} ${cy - 130}" class="gloss" fill="none" stroke-width="10" stroke-linecap="round"/>
   </g>
   <path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}" class="${missing ? 'glass-miss' : 'glass-line'}" fill="none" stroke-width="${missing ? 3 : 2}"/>
-  ${missing ? `<path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}Z" fill="url(#hatch-${A})" class="hatched miss-wash"/>` : ''}
+  ${missing ? `<path d="${arc(R - 46)}" fill="none" stroke="url(#hatch-${A})" stroke-width="10" class="hatched miss-arc"/>${hero ? notReported(o, cx, cy - 78, 200) : ''}` : ''}
   ${needle}
   <circle cx="${cx}" cy="${cy}" r="${missing ? 16 : 18}" fill="url(#rivet-${A})" class="pivot"/><circle cx="${cx}" cy="${cy}" r="6" class="pivot-dot"/>
   ${hero ? door + key : ''}${missing && hero ? `<rect x="${cx - 120}" y="${cy + 14}" width="240" height="${600 - cy - 14}" fill="url(#hatch-${A})" class="hatched miss-wash"/>` : ''}
@@ -200,23 +204,24 @@ function gaugeDial(r: any, o: any) {
   let ticks = '';
   // a whole limit up to 12 gets a tick per build; a larger one gets ten even ticks (the face, not a count)
   const n = of <= 12 ? of : 10, minor = n > 6 ? 5 : 1;
-  if (!missing) for (let i = 0; i <= n; i++) { const [x1, y1] = at(i / n, R - 44), [x2, y2] = at(i / n, R - (i % minor === 0 ? 82 : 68)); ticks += `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" class="tick" stroke-width="${i % 5 === 0 || i === n ? 5 : 3}" stroke-linecap="round"/>`; }
+  for (let i = 0; i <= n; i++) { const [x1, y1] = at(i / n, R - 44), [x2, y2] = at(i / n, R - (i % minor === 0 ? 82 : 68)); ticks += `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" class="tick" stroke-width="${i % 5 === 0 || i === n ? 5 : 3}" stroke-linecap="round"/>`; }
   const tip = at(f, R - 52), tail = at(f + 2 / 3, 40), perp = a0 + f * sweep + Math.PI / 2;
   const needle = missing ? '' : `<polygon points="${num(tip[0])},${num(tip[1])} ${num(cx + Math.cos(perp) * 10)},${num(cy + Math.sin(perp) * 10)} ${num(tail[0])},${num(tail[1])} ${num(cx - Math.cos(perp) * 10)},${num(cy - Math.sin(perp) * 10)}" class="needle"/>`;
-  const band = missing ? '' : `<path d="${arcPath(0, Math.max(f, 0.004), R - 40)}" class="usedband" fill="none" stroke-width="12" stroke-linecap="butt"/>`;
+  const band = missing ? `<path d="${arcPath(0, 1, R - 40)}" fill="none" stroke="url(#hatch-${A})" stroke-width="12" class="hatched miss-arc"/>` : `<path d="${arcPath(0, Math.max(f, 0.004), R - 40)}" class="usedband" fill="none" stroke-width="12" stroke-linecap="butt"/>`;
   // whole numbers only: every tick up to 6, then each fifth and the end (a limit to 12), and past 12 just 0 and the limit
   const labelled = (i: number) => (of <= 12 ? of <= 6 || i % 5 === 0 || i === n : i === 0 || i === n);
-  const nums = missing || !hero ? '' : [...Array(n + 1).keys()].filter(labelled).map((i: any) => { const [px, py] = at(i / n, R - 4); return `<text x="${num(px)}" y="${num(py + 8)}" class="svgtext gauge-num" text-anchor="middle">${i === n ? of : Math.round(i * (of / n))}</text>`; }).join('');
+  const nums = !hero ? '' : [...Array(n + 1).keys()].filter(labelled).map((i: any) => { const [px, py] = at(i / n, R - 4); return `<text x="${num(px)}" y="${num(py + 8)}" class="svgtext gauge-num" text-anchor="middle">${i === n ? of : Math.round(i * (of / n))}</text>`; }).join('');
   const panel = hero ? (() => { const id = nid('pn'); return `<clipPath id="${id}"><rect width="600" height="680" rx="26"/></clipPath><g clip-path="url(#${id})"><rect width="600" height="680" fill="url(#wall-${A})"/><rect width="600" height="680" fill="url(#grid-${A})" opacity=".9"/><rect width="600" height="680" fill="url(#shade-${A})"/><rect class="grain" width="600" height="680" filter="url(#grain-${A})"/></g><rect width="600" height="680" rx="26" class="slab-edge" fill="none" stroke-width="3"/>${[[18, 18, 1, 1], [582, 18, -1, 1], [18, 662, 1, -1], [582, 662, -1, -1]].map(([x, y, dx, dy]: any) => `<path d="M${x} ${y + dy * 54}V${y}H${x + dx * 54}" fill="none" class="bracket" stroke-width="9" stroke-linecap="round"/>${rivet(A, x + dx * 9, y + dy * 9, 5)}`).join('')}${plate(190, 588, 220, 50, 'BUILDS USED')}`; })() : '';
   const svg = `<svg class="marks dialsvg" viewBox="${hero ? '0 0 600 680' : '36 46 528 528'}" role="img" aria-label="${esc(o.aria)}">
   ${panel}<circle cx="${cx}" cy="${cy + 10}" r="262" class="cast" filter="url(#blur-${A})"/>
   <circle cx="${cx}" cy="${cy}" r="260" fill="url(#metal-${A})"/><circle cx="${cx}" cy="${cy}" r="260" class="bezel-edge" fill="none" stroke-width="3"/>
   <circle cx="${cx}" cy="${cy}" r="236" fill="url(#metal2-${A})"/>
   <circle cx="${cx}" cy="${cy}" r="226" fill="url(#sky-${A})" class="${missing ? 'glass-miss' : 'gaugeface'}"/>
-  ${missing ? `<circle cx="${cx}" cy="${cy}" r="226" fill="url(#hatch-${A})" class="hatched miss-wash"/>` : ''}${band}${ticks}
+  ${band}${ticks}
   ${missing ? '' : needle}
   ${nums}
   <circle cx="${cx}" cy="${cy}" r="20" fill="url(#rivet-${A})" class="pivot"/><circle cx="${cx}" cy="${cy}" r="7" class="pivot-dot"/>
+  ${missing && hero ? notReported(o, cx, cy + 118, 170) : ''}
   <ellipse cx="372" cy="128" rx="60" ry="18" transform="rotate(34 372 128)" fill="url(#gloss-${A})" class="glossfill"/>
 </svg>`;
   const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="of">of ${of}</span></div>`;
@@ -231,8 +236,8 @@ function dialImpl(r: any, o: any) {
   const d = v === 'fan' ? fanDial(r, o) : v === 'gauge' ? gaugeDial(r, o) : ringDial(r, { ...o, big: hero });
   // `noOf`: the scale is the page's own choice, not a limit, so the figure does not say "of N" (the dial's end plates still show the scale)
   if (o.noOf) d.fig = d.fig.replace(/<span class="of">of \d+<\/span>/, '');
-  // a hero with no reading says "not reported" once (its word), with no flag and no dash beside it
-  if (hero) return { body: { object: d.svg, read: `${r.state === 'missing' ? '' : d.fig}<div class="word">${esc(o.word)}</div>` }, col: false };
+  // a hero with no reading says "not reported" once, on a plate inside the instrument (its frame), with no flag, no dash and no second word beside it
+  if (hero) return { body: { object: d.svg, read: r.state === 'missing' ? '' : `${d.fig}<div class="word">${esc(o.word)}</div>` }, col: false };
   return { body: `${d.svg.replace('class="marks dialsvg"', 'class="marks dialsvg small"')}<div class="read">${d.fig}<div class="word">${esc(o.word)}</div></div>`, col: false };
 }
 
