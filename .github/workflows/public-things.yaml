@@ -1,0 +1,26 @@
+name: Public Things
+on:
+  schedule:
+    - cron: "15 9 * * *" # Daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: "Public things are live"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Addresses die without any change here, so this runs daily; a held
+      # entry whose date has passed is caught by the offline check in ci.yaml.
+      - name: Check that every public address answers
+        run: node packages/site-tools/check-public-things.mjs content/public-things.json --live
