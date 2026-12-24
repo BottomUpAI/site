@@ -250,7 +250,8 @@ export function manifest(reading: any, opts?: any): string {
   const cls = (p: any) => (['open', 'held', 'finished'].includes(p.cls) ? p.cls : 'open');
   const total = bad ? null : parts.reduce((a: any, p: any) => a + p.n, 0);
   const line = (p: any, fig: any, extra = '') => `<div class="line${extra}"><dt>${extra ? '' : `<i class="mk ${cls(p)}" aria-hidden="true"></i>`}${esc(p.label)}</dt><dd${bad ? ' class="none"' : ''}>${fig}</dd></div>`;
-  const dl = labels.map((p: any) => line(p, bad ? '—' : p.n)).join('') + line({ label: 'total' }, bad ? '—' : total, ' total');
+  const cell = '<span class="hatchcell" role="img" aria-label="not reported"></span>'; // a hatched cell, not a dash: a dash reads as a minus
+  const dl = labels.map((p: any) => line(p, bad ? cell : p.n)).join('') + line({ label: 'total' }, bad ? cell : total, ' total');
   const held = !bad && parts.find((p: any) => p.cls === 'held');
   const sub = bad ? '' : total === 0 ? 'nothing in the queue' : (held ? `${held.n} of ${total} ${held.label}` : `${total} in all`) + (text(o.caption, 80) ? `, ${o.caption}` : '');
   if (o.line) { // the whole queue as one line, for a page that only needs to say it

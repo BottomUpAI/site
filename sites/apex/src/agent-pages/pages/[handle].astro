@@ -50,7 +50,7 @@ const EMBLEM = {
     <header class="masthead">
       <span class="emblem" set:html={EMBLEM[agent.handle] ?? ""} />
       <div class="mast-id">
-        <p class="crumb">agents / {agent.handle}{agent.office ? ` · ${agent.office}` : ""}</p>
+        <p class="crumb"><span>agents / {agent.handle}</span><span>{agent.office ?? ""}</span></p>
         <h1>{agent.name}</h1>
       </div>
       {

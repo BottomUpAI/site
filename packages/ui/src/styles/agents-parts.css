@@ -30,6 +30,7 @@
 .part[data-state="stale"] :is(.logbook, .almanac, .bill, .hoist, .ledger, .scalewrap) { filter: saturate(.3); }
 .gapframe { margin: var(--space-2) 0; padding: var(--space-3); border: 1px dashed var(--line); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-fg) 12%, transparent) 0 1.5px, transparent 1.5px 6px); }
 .gapframe.slim { padding: 10px var(--space-3); }
+.hatchcell { display: inline-block; width: 2.4rem; height: .85em; vertical-align: -.1em; border: 1px dashed var(--line); box-sizing: border-box; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 55%, transparent) 0 1.2px, transparent 1.2px 4px); }
 .gapframe .none { color: var(--ink); background: var(--paper); display: inline-block; padding: 0 6px; }
 .lampdot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; border: 1.5px solid var(--ink); margin-right: .55em; vertical-align: -0.04em; box-sizing: border-box; flex: none; }
 .lampdot.on { background: var(--lamp); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 38%, transparent); }
