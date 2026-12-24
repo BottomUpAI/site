@@ -1,8 +1,9 @@
 ---
 // Home is the dashboard, one scroll with time as distance: his line, the
 // day's slots, the grid of days, the timeline's coarser rows, then the
-// council's slots (the agents and the queue, its days, then its turns) and the
-// systems'. Each band but his line and the council's
+// council's slots (the lean band: the agents working now, the strip of hours and one
+// sentence; then up to four turns), the systems' (a signal hoist) and the
+// incidents' (log lines), then the agents' side's one source-and-time line. Each band but his line and the council's
 // turns has one quiet word beside it (Band.astro); nothing else is labeled.
 // The name is a heading for screen readers only. Everything the build knows is
 // drawn here; the live slots stay empty and hidden until the live script
@@ -12,6 +13,8 @@ import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
 import { BLOG, type Day, type DayIndex } from "@bottomuplabs/ui/days";
 import type { Shown } from "@bottomuplabs/ui/timeline/load";
 import "@bottomuplabs/ui/styles/home.css";
+import "@bottomuplabs/ui/styles/agents-tokens.css";
+import "@bottomuplabs/ui/styles/home-agents.css";
 import { councilPageOn } from "../lib/council-page.mjs";
 import Band from "./Band.astro";
 import Line from "./Line.astro";
@@ -52,10 +55,11 @@ const { name, line, days, index, entries, month } = Astro.props;
 {/* The word is the link to /council/ only in a build that has the page (R-3). */}
 <Band word="council" live href={councilPageOn() ? "/council/" : undefined}>
   <a class="skip" href="#council-band-end">Skip the council band</a>
-  <LiveSlots ids={["agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month"]} />
+  <LiveSlots ids={["agents-now", "agents-hours"]} text={["council-line"]} />
 </Band>
 <span id="council-band-end" tabindex="-1"></span>
 <LiveSlots ids={["council-today"]} />
 <Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
 <Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
+<LiveSlots ids={[]} text={["agents-asof"]} />
 <LiveSlots ids={[]} templates />

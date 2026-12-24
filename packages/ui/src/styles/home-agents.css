@@ -1,0 +1,312 @@
+/* The agents' side of home, in the agents' language (docs/agents.md, design 08/09): the council band (one small figure
+   of agents working now, the strip of hours, one sentence), systems as a signal hoist and incidents as log lines.
+   Loaded after home.css, and only by home. It restyles the marks home.css draws for these bands; his bands, his line
+   and every other page keep home.css as it is.
+   No green and no red: ok is the instrument slate, warn is lamp-amber, bad is plain ink with a different flag and its word
+   (R-62). No ok or bad token. No Fraunces here (home's fonts budget): the site's own faces carry it.
+   A reading is never faded to nothing: only a mark fades when stale, the words stay at full strength. */
+
+#agents-now,
+#agents-hours,
+#council-today,
+#lights,
+#incidents {
+  --fade: 1;
+}
+
+/* ---- the figure: the count, small, and a lamp for each agent working ---- */
+#agents-now {
+  align-items: center;
+  gap: 0.25rem;
+}
+
+#agents-now > .figure {
+  flex: 0 0 100%;
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--step-0, 1rem);
+  line-height: 1.3;
+  color: var(--color-fg);
+}
+
+#agents-now > .figure .n {
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.15em;
+  color: var(--color-instrument);
+}
+
+#agents-now .light,
+#agents-now .cell {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+#agents-now .light[data-state] {
+  background: var(--color-instrument);
+  box-shadow: 0 0 0 2px var(--color-instrument-soft);
+}
+
+#agents-now .cell {
+  border-radius: 50%;
+  background: var(--color-instrument-faint);
+  box-shadow: inset 0 0 0 1px var(--color-instrument-soft);
+}
+
+/* Not every source reported: hatched, as the light itself is on the page today (home.css). */
+#agents-now .light[data-unreported][data-state],
+#agents-now .cell[data-unreported] {
+  background: repeating-linear-gradient(135deg, var(--color-instrument-faint) 0 2px, var(--color-instrument) 2px 3px);
+}
+
+/* ---- the strip: a window an hour, filled to the most agents at once ---- */
+#agents-hours {
+  flex-wrap: nowrap;
+  gap: 2px;
+  margin-bottom: var(--space-3);
+}
+
+#agents-hours .cell {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 1.1rem;
+  height: 1.5rem;
+  border-radius: 7px 7px 1px 1px;
+  background: linear-gradient(to top, var(--color-instrument) var(--shade), var(--color-instrument-faint) var(--shade));
+  box-shadow: inset 0 0 0 1px var(--color-instrument-soft);
+}
+
+/* An hour with no reading is a hatched window, never an empty one. */
+#agents-hours .cell[data-unreported] {
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--color-instrument-soft) 3px 4px);
+}
+
+:is(#agents-now, #agents-hours) :is(.cell, .light)[data-stale] {
+  opacity: 0.55;
+}
+
+:is(#agents-now, #agents-hours) :is(.cell, .light):is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* ---- one sentence, from the feed's own fields ---- */
+#council-line {
+  margin: 0 0 var(--space-3);
+  max-width: 38rem;
+  font-family: var(--font-display);
+  line-height: 1.4;
+}
+
+/* ---- systems: the signal hoist, a flag a state; the shape says it, the word and the time sit under it ---- */
+#lights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+  gap: var(--space-3) var(--space-2);
+}
+
+#lights .light {
+  display: grid;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  gap: 1px;
+  justify-items: start;
+  padding: 0 0 0 0.6rem;
+  border-radius: 0;
+  border-left: 2px solid var(--color-fg);
+  background: none;
+  font-size: var(--step--1);
+  line-height: 1.3;
+  color: var(--color-fg);
+}
+
+/* The flag, whose shape is the state. */
+#lights .light::before {
+  content: "";
+  display: block;
+  width: 2.6rem;
+  height: 1rem;
+  margin: 0 0 0.25rem -0.6rem;
+  background: var(--color-instrument);
+  border-radius: 0;
+}
+
+#lights .light[data-state="ok"]::before {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+#lights .light[data-state="warn"]::before {
+  background: var(--color-state-warn);
+  clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%);
+}
+
+/* Bad is plain ink, a square flag with a bar across it. */
+#lights .light[data-state="bad"]::before {
+  width: 1.4rem;
+  height: 1.1rem;
+  background: linear-gradient(var(--color-fg) 0 38%, var(--color-bg) 38% 56%, var(--color-fg) 56%);
+}
+
+/* Unknown: a hollow, hatched ribbon. */
+#lights .light[data-state="unknown"]::before {
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--color-muted) 3px 4px);
+  outline: 1px solid var(--color-muted);
+  outline-offset: -1px;
+}
+
+#lights .pn-name {
+  color: var(--color-muted);
+}
+
+#lights .pn-word {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--color-fg);
+}
+
+#lights .tm {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--color-muted);
+}
+
+/* An old reading: the flag fades, the words never do. */
+#lights .light[data-stale] {
+  opacity: 1;
+}
+
+#lights .light[data-stale]::before {
+  opacity: 0.5;
+}
+
+/* A trend, small, in the flag's line. */
+#lights .spark {
+  width: 3rem;
+  height: 1rem;
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* ---- incidents: log lines, ruled, the state in a word ---- */
+#incidents {
+  display: block;
+  margin-bottom: var(--space-3);
+}
+
+#incidents > :is(.cell, .light) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  width: auto;
+  height: auto;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-rule);
+  border-radius: 0;
+  background: none;
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--color-fg);
+  overflow: visible;
+  text-decoration: none;
+}
+
+#incidents > .light {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  border-top: 0;
+}
+
+#incidents > a.cell:hover .ln-id {
+  text-decoration: underline;
+}
+
+#incidents > a.cell:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+#incidents .ln-st {
+  min-width: 4.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The state's disc: filled ink while open, hollow slate once closed; the word says it too. */
+#incidents .ln-st::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  vertical-align: baseline;
+  box-shadow: inset 0 0 0 1.5px var(--color-instrument);
+}
+
+#incidents > .cell[data-level="4"] .ln-st::before {
+  background: var(--color-fg);
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3px var(--color-fg);
+}
+
+#incidents > .light::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.1rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-instrument);
+}
+
+#incidents > .light[data-state="bad"]::before {
+  background: var(--color-fg);
+}
+
+#incidents .ln-id {
+  font-family: var(--font-display);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#incidents .ln-by,
+#incidents .ln-when {
+  color: var(--color-muted);
+}
+
+#incidents .ln-when {
+  flex: 0 0 100%;
+  padding-left: 4.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+}
+
+:is(#incidents > .cell, #incidents > .light)[data-stale] {
+  opacity: 1;
+}
+
+/* ---- the agents' one line ---- */
+#agents-asof {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--color-muted);
+}
+
+@media (max-width: 30rem) {
+  #incidents .ln-when {
+    padding-left: 0;
+  }
+}
+
+@media print {
+  #agents-hours .cell,
+  #lights .light::before {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -26,7 +26,7 @@
       }
     },
     {
-      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; total is 241.7 KB measured plus that room; 17 KB of JS (16.1 KB measured with the chunks the page imports counted): the live script and the live helpers chunk it shares with the council page (roving tab stops included) and the cards script (about 2.1 KB)",
+      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; total is 241.7 KB measured plus that room; 16 KB of JS for the live script, the roving tab stops it shares with the council page (scripts/roving.ts: about 2 KB minified) and the cards script (about 2.1 KB); the agents' side in the agents' language adds 5.5 KB of css (24.0 KB measured at Dec 23, under the default 30: the tokens and home-agents.css, 5.5 KB minified, no Fraunces, so fonts stay at 161.6 KB under the default 170) and no budget of its own is raised: measured total 255.9 KB of the 350 above",
       "match": "^index\\.html$",
       "budgets": { "html": 120, "js": 17, "total": 350 }
     },

@@ -10,13 +10,16 @@ import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 
 interface Props {
   ids: readonly string[];
+  /** Slots that hold a sentence, not marks: no row, no Tab stop. */
+  text?: readonly string[];
   templates?: boolean;
 }
 
-const { ids, templates = false } = Astro.props;
+const { ids, text = [], templates = false } = Astro.props;
 ---
 
 {ids.map((id) => <div id={id} aria-live="off" data-row hidden />)}
+{text.map((id) => <p id={id} aria-live="off" hidden />)}
 {
   templates && (
     <>

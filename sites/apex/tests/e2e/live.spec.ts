@@ -9,7 +9,7 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
-const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
+const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
 const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
@@ -36,13 +36,15 @@ async function open(page: Page): Promise<void> {
 
 /** Visible text in <main> outside Ruling 5's exceptions: cards, visually
  *  hidden text, templates, the grid's skip link, a turn's label and what it
- *  says, and the notebook title; and a band's word, if it is one of the six. */
+ *  says, and the notebook title; and a band's word, if it is one of the six.
+ *  The agents' side (the figure and the sentence, the flags' words, the incidents'
+ *  lines and their one source-and-time line) says its words, as the design asks. */
 const strayText = (page: Page) =>
   page.evaluate((words) => {
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook")) continue;
+      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof")) continue;
       if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }
@@ -61,15 +63,15 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#dots > .dot[data-done]")).toHaveCount(3);
   await expect(page.locator("#cards > .cell")).toHaveCount(3);
   await expect(page.locator("#notebook > .nb")).toHaveText("nn.Linear by hand");
-  await expect(page.locator("#council-today > .turn[data-voice=agent]")).toHaveCount(5);
+  await expect(page.locator("#council-today > .turn[data-voice=agent]")).toHaveCount(4);
   await expect(page.locator("#agents-now > .light")).toHaveCount(5);
   await expect(page.locator("#agents-hours > .cell")).toHaveCount(1);
-  await expect(page.locator("#agents-days > .cell")).toHaveCount(1);
-  await expect(page.locator("#queue > .cell")).toHaveCount(3);
-  await expect(page.locator("#council-week > .cell")).toHaveCount(7);
-  await expect(page.locator("#council-month > .cell")).toHaveCount(31);
+  await expect(page.locator("#agents-now > .figure")).toHaveText("5 agents working now");
+  await expect(page.locator("#council-line")).toHaveText("Four offices took turns today, last turn 09:01, one held for review.");
+  await expect(page.locator("#agents-asof")).toContainText("source: council, activity, systems, incidents");
+  for (const gone of ["agents-days", "queue", "council-week", "council-month"]) await expect(page.locator(`#${gone}`)).toHaveCount(0);
   await expect(page.locator("#lights > .light")).toHaveCount(6);
-  await expect(page.locator("#lights > svg.spark polyline")).toHaveCount(2);
+  await expect(page.locator("#lights > .light > svg.spark polyline")).toHaveCount(2);
   await expect(page.locator("#incidents > .light, #incidents > .cell")).toHaveCount(3);
   await expect(page.locator("#line")).toBeVisible();
   expect(await shownWords(page)).toEqual(WORDS);
@@ -153,7 +155,7 @@ test("a stale mark is at full strength while it is hovered or focused", async ({
   await page.clock.setFixedTime(new Date(NOW.getTime() + 2 * 3_600_000));
   await page.goto("/");
   const opacity = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).opacity);
-  const light = "#lights > .light[data-stale] >> nth=0";
+  const light = "#agents-now > .light[data-stale] >> nth=0";
   const cell = "#cards > .cell[data-stale] >> nth=0";
   expect(Number(await opacity(light))).toBeLessThan(1);
   await page.locator(light).hover();
@@ -161,6 +163,10 @@ test("a stale mark is at full strength while it is hovered or focused", async ({
   expect(Number(await opacity(cell))).toBeLessThan(1);
   await page.locator(cell).focus();
   expect(await opacity(cell)).toBe("1");
+  // A stale flag on the hoist fades its flag, never its words.
+  const flag = "#lights > .light[data-stale] >> nth=0";
+  expect(await opacity(flag)).toBe("1");
+  expect(await page.locator(flag).evaluate((el) => getComputedStyle(el, "::before").opacity)).toBe("0.5");
 });
 
 test("no visible text appears outside cards and his line, before and after the script runs", async ({ browser, page }) => {
@@ -198,29 +204,26 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-/** A feed with a full 400 days, the most the contract allows. */
+/** A feed with a full day of hours and the most lights the page draws (40). */
 async function serveLongHistory(page: Page): Promise<void> {
   await serveLive(page, NOW, "pictures");
-  const activity = snapshots(NOW, "pictures").activity as { days: { date: string; runs: number; peak: number; roles: Record<string, number>; partial?: boolean }[] };
-  activity.days = Array.from({ length: 400 }, (_, i) => ({
-    date: new Date(Date.parse("2026-12-21") - (399 - i) * 86_400_000).toISOString().slice(0, 10),
-    runs: 137,
-    peak: i % 9,
-    roles: { "the Small Council": 12, "the Goldentooth Works": 21, "the Night's Watch": 9, "the on-call engineer": 5, loop: 20, session: 14, building: 30, reading: 26 },
-    partial: true,
-  }));
+  const activity = snapshots(NOW, "pictures").activity as { hours: { at: string; peak: number }[]; now: { total: number; roles: Record<string, number> } };
+  activity.hours = Array.from({ length: 24 }, (_, i) => ({ at: new Date(Date.parse("2026-12-20T15:00:00Z") + i * 3_600_000).toISOString(), peak: i % 9 }));
+  activity.now.total = 60;
+  activity.now.roles = { "the Small Council": 12, "the Goldentooth Works": 21, "the Night's Watch": 9, session: 14, building: 4 };
   await page.route("**/live/v1/activity.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(activity) }));
 }
 
 for (const width of [320, 390, 1280]) {
-  test(`agents: 400 days wrap at ${width}px, and every card stays in the window`, async ({ page }) => {
+  test(`agents: 24 hours and 40 lights fit at ${width}px, and every card stays in the window`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await serveLongHistory(page);
     await open(page);
-    const days = page.locator("#agents-days > .cell");
-    await expect(days).toHaveCount(400);
-    // First, middle and last days, an hour at the row's end, and the queue.
-    const marks = [days.first(), days.nth(200), days.last(), page.locator("#agents-hours > .cell").last(), page.locator("#agents-now > .light").last(), page.locator("#queue > .cell").first()];
+    const hours = page.locator("#agents-hours > .cell");
+    await expect(hours).toHaveCount(24);
+    await expect(page.locator("#agents-now > .light")).toHaveCount(40);
+    // The strip's first and last hour and the figure's first and last lamp, a flag and a log line.
+    const marks = [hours.first(), hours.last(), page.locator("#agents-now > .light").first(), page.locator("#agents-now > .light").last(), page.locator("#lights > .light").last(), page.locator("#incidents > .cell").last()];
     for (const mark of marks) {
       await mark.focus();
       const card = page.locator(`[id="${await mark.getAttribute("aria-describedby")}"]`);
@@ -252,17 +255,17 @@ test("check marks: one per value, named by it, at least 24px, none without a che
   await serveLive(page, NOW);
   await open(page);
   const marks = page.locator("#council-today .check-mark");
-  await expect(marks).toHaveCount(3);
-  expect(await marks.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))).toEqual(CHECK_VALUES);
-  for (let i = 0; i < 3; i++) {
+  await expect(marks).toHaveCount(2);
+  expect(await marks.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")))).toEqual(["held", "sent back, then passed"]);
+  for (let i = 0; i < 2; i++) {
     const box = (await marks.nth(i).boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(24);
     expect(box.height).toBeGreaterThanOrEqual(24);
   }
-  await marks.nth(2).focus();
-  expect(await marks.nth(2).evaluate((el) => getComputedStyle(el, "::after").content)).toBe('"held"');
-  // Turns 1 and 2 of the fixture have no check, and no mark.
-  await expect(page.locator("#council-today > .turn").nth(1).locator(".check-mark")).toHaveCount(0);
+  await marks.nth(0).focus();
+  expect(await marks.nth(0).evaluate((el) => getComputedStyle(el, "::after").content)).toBe('"held"');
+  // The newest four are held, sent back, and two with no check, and no mark.
+  await expect(page.locator("#council-today > .turn").nth(2).locator(".check-mark")).toHaveCount(0);
 });
 
 test.describe("a phone", () => {
@@ -272,8 +275,8 @@ test.describe("a phone", () => {
     await serveLongTurns(page);
     await open(page);
     const marks = page.locator("#council-today .check-mark");
-    await expect(marks).toHaveCount(3);
-    for (let i = 0; i < 3; i++) {
+    await expect(marks).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
       await marks.nth(i).focus();
       expect(await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])).toEqual([390, 390]);
       const card = await marks.nth(i).evaluate((el) => {
@@ -294,7 +297,7 @@ test.describe("forced colors", () => {
     await serveLive(page, NOW);
     await open(page);
     const marks = page.locator("#council-today .check-mark");
-    await expect(marks).toHaveCount(3);
+    await expect(marks).toHaveCount(2);
     const painted = await marks.evaluateAll((els) =>
       els.map((el) => {
         const s = getComputedStyle(el, "::before");
@@ -308,11 +311,10 @@ test.describe("forced colors", () => {
       document.body.append(probe);
       return getComputedStyle(probe).color;
     });
-    // passed fills a disc, the other two draw with a gradient; all in CanvasText.
-    expect(painted.map((p) => p.color)).toEqual([canvasText, canvasText, canvasText]);
-    expect(painted[0]!.fill).toBe(true);
+    // held and sent back, then passed draw with a gradient; both in CanvasText (a passed disc is the council page's).
+    expect(painted.map((p) => p.color)).toEqual([canvasText, canvasText]);
+    expect(painted[0]!.image).toBe(true);
     expect(painted[1]!.image).toBe(true);
-    expect(painted[2]!.image).toBe(true);
   });
 });
 
@@ -351,7 +353,7 @@ test.describe("each filled slot is one Tab stop", () => {
   test("the live slots hold at most one focusable element each", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#council-month > .cell")).toHaveCount(31);
+    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
     const tabbable = await page.evaluate(
       (ids) =>
         ids.map((id) => {
@@ -365,7 +367,7 @@ test.describe("each filled slot is one Tab stop", () => {
     const total = tabbable.reduce((n, [, k]) => n + (k as number), 0);
     expect(total).toBeLessThanOrEqual(SLOTS.length);
     // The marks are still all focusable, by script: -1, not removed.
-    expect(await page.locator("#council-month > .cell[tabindex='-1']").count()).toBe(30);
+    expect(await page.locator("#agents-now > .light[tabindex='-1']").count()).toBe(4);
   });
 
   test("pressing Tab through the page stops once in each live slot", async ({ page }) => {
@@ -394,10 +396,10 @@ test.describe("each filled slot is one Tab stop", () => {
   test("arrows move along a row; Home and End go to its ends; a row's ends stop", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#council-month > .cell")).toHaveCount(31);
-    await page.locator("#council-month > .cell").first().focus();
+    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
+    await page.locator("#agents-now > .light").first().focus();
     await page.keyboard.press("ArrowRight");
-    expect(await where(page)).toEqual({ slot: "council-month", index: 1, of: 31 });
+    expect(await where(page)).toEqual({ slot: "agents-now", index: 1, of: 5 });
     // Up and Down are not the row's: the page takes them.
     await page.keyboard.press("ArrowDown");
     expect((await where(page)).index).toBe(1);
@@ -408,26 +410,26 @@ test.describe("each filled slot is one Tab stop", () => {
     await page.keyboard.press("ArrowLeft");
     expect((await where(page)).index).toBe(0);
     await page.keyboard.press("End");
-    expect((await where(page)).index).toBe(30);
+    expect((await where(page)).index).toBe(4);
     await page.keyboard.press("ArrowRight");
-    expect((await where(page)).index).toBe(30);
+    expect((await where(page)).index).toBe(4);
     await page.keyboard.press("Home");
     expect((await where(page)).index).toBe(0);
     // The stop moved with focus: one 0 in the row, on the focused mark.
     await page.keyboard.press("End");
-    expect(await page.locator("#council-month > .cell[tabindex='0']").evaluateAll((els) => els.map((e) => e === document.activeElement))).toEqual([true]);
+    expect(await page.locator("#agents-now > .light[tabindex='0']").evaluateAll((els) => els.map((e) => e === document.activeElement))).toEqual([true]);
   });
 
   test("Tab leaves the row, and coming back lands on the mark left", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#council-week > .cell")).toHaveCount(7);
-    await page.locator("#council-week > .cell").first().focus();
+    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
+    await page.locator("#agents-now > .light").first().focus();
     for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Tab");
-    expect((await where(page)).slot).not.toBe("council-week");
+    expect((await where(page)).slot).not.toBe("agents-now");
     await page.keyboard.press("Shift+Tab");
-    expect(await where(page)).toEqual({ slot: "council-week", index: 3, of: 7 });
+    expect(await where(page)).toEqual({ slot: "agents-now", index: 3, of: 5 });
     // Forward again, away and back with Tab only from the row before.
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");
@@ -446,9 +448,9 @@ test.describe("each filled slot is one Tab stop", () => {
   test("the turns are one row: each rail and check mark in order, one stop", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#council-today > .turn")).toHaveCount(5);
+    await expect(page.locator("#council-today > .turn")).toHaveCount(4);
     const order = await page.locator("#council-today .rail, #council-today .check-mark").evaluateAll((els) => els.map((e) => (e.classList.contains("rail") ? "rail" : e.getAttribute("data-check"))));
-    expect(order).toEqual(["rail", "passed", "rail", "rail", "rail", "sent back, then passed", "rail", "held"]);
+    expect(order).toEqual(["rail", "held", "rail", "sent back, then passed", "rail", "rail"]);
     await page.locator("#council-today .rail").first().focus();
     const seen: string[] = [];
     for (let i = 0; i < order.length - 1; i++) {
@@ -477,11 +479,11 @@ test.describe("each filled slot is one Tab stop", () => {
   test("every mark keeps its role and accessible name, as on main before roving (golden)", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#council-month > .cell")).toHaveCount(31);
+    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
     const read = () =>
       page.evaluate((ids) => ids.flatMap((id) => [...document.querySelectorAll(`#${id} :is(.cell, .dot, .light, .nb, .rail, .check-mark)`)].map((m) => [id, m.getAttribute("role"), m.getAttribute("aria-label") ?? m.textContent])), SLOTS);
     const golden = JSON.parse(readFileSync(new URL("./live-names.golden.json", import.meta.url), "utf8"));
-    expect(golden).toHaveLength(78);
+    expect(golden).toHaveLength(34);
     expect(await read()).toEqual(golden);
     // Moving about changes nothing.
     await page.locator("#lights > .light").first().focus();
@@ -492,12 +494,13 @@ test.describe("each filled slot is one Tab stop", () => {
   test("a mark a screen hides loses the stop to the next shown one, and resizing settles it", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#council-week > .cell")).toHaveCount(7);
-    await page.addStyleTag({ content: "@media (max-width: 500px) { #council-week > .cell:nth-child(-n+8) { display: none } }" });
+    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
+    // The figure is the first child, then each light and its card.
+    await page.addStyleTag({ content: "@media (max-width: 500px) { #agents-now > :nth-child(-n+9) { display: none } }" });
     await page.setViewportSize({ width: 480, height: 800 });
-    await expect(page.locator("#council-week > .cell").nth(0)).toBeHidden();
+    await expect(page.locator("#agents-now > .light").nth(0)).toBeHidden();
     // Marks the screen hides are skipped: after the resize settles, the stop is on the first shown mark (the 5th).
-    const stop = () => page.locator("#council-week > .cell[tabindex='0']").evaluateAll((els) => els.map((e) => [...e.parentElement!.querySelectorAll(":scope > .cell")].indexOf(e)));
+    const stop = () => page.locator("#agents-now > .light[tabindex='0']").evaluateAll((els) => els.map((e) => [...e.parentElement!.querySelectorAll(":scope > .light")].indexOf(e)));
     await expect.poll(stop).toEqual([4]);
     await page.setViewportSize({ width: 800, height: 800 });
     // Shown again, the stop stays where it was: still exactly one.
@@ -524,7 +527,7 @@ test.describe("each filled slot is one Tab stop", () => {
   test("the grid of days and its skip link still work", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#council-week > .cell")).toHaveCount(7);
+    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
     // Nothing in the grid of days is in a roving row, and its linked squares stay in the Tab order.
     expect(await page.locator("[data-row] .day-sq, .day-grid [data-row]").count()).toBe(0);
     expect(await page.locator("a.day-sq").evaluateAll((els) => els.every((e) => (e as HTMLElement).tabIndex === 0))).toBe(true);

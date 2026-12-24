@@ -36,6 +36,8 @@
     "./agents/parts": "./src/agents/parts.ts",
     "./agents/council-parts": "./src/agents/council-parts.ts",
     "./styles/agents.css": "./src/styles/agents.css",
+    "./styles/agents-tokens.css": "./src/styles/agents-tokens.css",
+    "./styles/home-agents.css": "./src/styles/home-agents.css",
     "./styles/agents-instruments.css": "./src/styles/agents-instruments.css",
     "./styles/agents-parts.css": "./src/styles/agents-parts.css",
     "./styles/agents-council.css": "./src/styles/agents-council.css",

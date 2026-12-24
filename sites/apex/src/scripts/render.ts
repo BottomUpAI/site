@@ -13,6 +13,7 @@
 // and source are in the mark's card, shown on hover or focus. Times are New
 // York times (Ruling 9), whatever the reader's time zone.
 import { CHECKS, type Feed, HOME_ZONE, isAllowedHost, isStale, LIGHT_IDS, type LightId, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
+import { asOfLine, figure, sentence, span, type TurnReading } from "../lib/home-readings.ts";
 import { keepPosition } from "./roving.ts";
 
 /** Every field the page reads, from any feed; none is trusted until checked. */
@@ -151,6 +152,27 @@ export function fill(doc: Document, id: string, nodes: Node[]): void {
   });
 }
 
+// --- The agents' side's one source-and-time line ---------------------------
+
+/** The agents' feeds a page has drawn, with their times, per document. */
+const drawn = new WeakMap<Document, Map<string, string>>();
+/** The order the sources are named in. */
+const SOURCES = ["council", "activity", "systems", "incidents"];
+
+/** Records that a feed was drawn at `at`, and says the one line for the agents'
+ *  side (#agents-asof): the latest time of the feeds drawn and their names.
+ *  Said once; no band carries a stamp of its own. */
+function stamp(doc: Document, feed: string, at: string, now: Date): void {
+  const all = drawn.get(doc) ?? new Map<string, string>();
+  drawn.set(doc, all);
+  all.set(feed, at);
+  const latest = [...all.values()].reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
+  const slot = doc.getElementById("agents-asof");
+  if (!slot) return;
+  slot.textContent = asOfLine(clock(latest, now, false), SOURCES.filter((f) => all.has(f)), isStale(latest, now));
+  slot.hidden = false;
+}
+
 // --- His line -------------------------------------------------------------
 
 /** Hides his line if its New York day is over, judged at load: a page left
@@ -222,10 +244,10 @@ export function renderToday(doc: Document, snap: unknown, now: Date): void {
   fill(doc, "notebook", book);
 }
 
-// --- council: today's turns, the week and month rows ----------------------
+// --- council: today's turns and the one sentence --------------------------
 
-/** Today's council actions as ◆ turns, then a row of the last 7 days and one
- *  of the last 31, newest first; a day the snapshot doesn't list counts 0. */
+/** Today's council actions: the latest four as ◆ turns, newest first, and one
+ *  sentence about all of today's (home-readings.ts), from the feed's own fields. */
 export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
   const s = shaped("council", snap);
   if (!s) return;
@@ -233,12 +255,14 @@ export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
   const today = todayIn(HOME_ZONE, now);
 
   const tpl = doc.getElementById("tpl-turn") as HTMLTemplateElement | null;
+  // Today's turns, newest first; the page shows four and says one sentence about all of them.
+  const mine = (s.today as unknown[])
+    .flatMap((item) => (isObj(item) && isTime(item.at) && isOffice(item.by) && isStr(item.summary) && todayIn(HOME_ZONE, new Date(item.at)) === today ? [{ ...item, at: item.at, by: item.by, summary: item.summary }] : []))
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const turns: Node[] = [];
   let before: string | undefined;
-  for (const item of s.today as unknown[]) {
-    if (!tpl || !isObj(item) || !isTime(item.at) || !isOffice(item.by) || !isStr(item.summary)) continue;
-    if (todayIn(HOME_ZONE, new Date(item.at)) !== today) continue;
-    const turn = tpl.content.querySelector(".turn")?.cloneNode(true) as HTMLElement | undefined;
+  for (const item of tpl ? mine.slice(0, 4) : []) {
+    const turn = tpl?.content.querySelector(".turn")?.cloneNode(true) as HTMLElement | undefined;
     const rail = turn?.querySelector(":scope > .rail");
     const label = rail?.querySelector(".label");
     rail?.setAttribute("tabindex", "-1");
@@ -270,38 +294,20 @@ export function renderCouncil(doc: Document, snap: unknown, now: Date): void {
     before = item.by;
   }
   fill(doc, "council-today", turns);
-
-  const byDate = new Map<string, Item>();
-  for (const day of s.days as unknown[]) if (isObj(day) && isStr(day.date)) byDate.set(day.date, day);
-  for (const [id, span] of [
-    ["council-week", 7],
-    ["council-month", 31],
-  ] as const) {
-    const days = Array.from({ length: span }, (_, back) => {
-      const date = daysBefore(today, back);
-      const day = byDate.get(date);
-      const n = isInt(day?.count) ? day.count : 0;
-      const offices = isObj(day?.offices) ? (day.offices as Record<string, unknown>) : {};
-      const who = OFFICES.filter((o) => Object.hasOwn(offices, o) && isInt(offices[o]) && (offices[o] as number) > 0).map((o) => `${o} ${offices[o]}`);
-      return { date, n, who };
-    });
-    const nodes: Node[] = [];
-    for (const { date, n, who } of days) {
-      const [el, card] = cell(doc, level(n, days.map((d) => d.n)));
-      const count = `${n} council ${n === 1 ? "action" : "actions"}`;
-      describe(el, card, `${monthDay(date)}: ${count}`, `${count}${who.length > 0 ? ` (${who.join(", ")})` : ""} · office runner · ${monthDay(date)}`);
-      stale([el], old);
-      nodes.push(el, card);
-    }
-    fill(doc, id, nodes);
+  const facts: TurnReading[] = mine.map((t) => ({ by: t.by, clock: clock(t.at, now, false), held: t.check === "held" }));
+  const line = sentence(facts);
+  const slot = doc.getElementById("council-line");
+  if (slot) {
+    slot.textContent = line ?? "";
+    slot.hidden = line === undefined;
   }
+  if (turns.length > 0) stamp(doc, "council", s.at as string, now);
 }
 
 // --- activity: agents now, by hour and by day, and the queue --------------
 
 /** At most this many lights for the agents working now. */
 const MAX_LIGHTS = 40;
-const QUEUE = ["open", "held", "finished"] as const;
 
 /** The counts above 0 that `of` holds for the names in `list`, in the list's
  *  order. A name not in the list is skipped. */
@@ -359,16 +365,15 @@ export function hourReadings(s: Loose, now: Date): { at: string; n: number; repo
   });
 }
 
-/** Agents: a light for each one working now, by role; a cell for each hour and
- *  each day the snapshot lists, newest first, shaded by the most at once; then
- *  the queue's counts. `now` and `queue` have their own times. While the Mac
- *  sleeps, its last reading goes stale, and so do the hours and the days
- *  from that reading's on, which rest on it; an hour that began since says it
- *  isn't reported. So silence never reads as a zero. */
+/** Agents: the count and a light for each one working now, by role; a cell for
+ *  each hour the snapshot lists, shaded by the most at once. `now` has its own
+ *  time. While the Mac sleeps, its last reading goes stale, and so do the hours
+ *  from that reading's on, which rest on it; an hour that began since is
+ *  hatched and says it isn't reported. So silence never reads as a zero. (The
+ *  days and the queue are the council page's: home draws neither.) */
 export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   const s = shaped("activity", snap);
   if (!s) return;
-  const old = isStale(s.at as string, now);
 
   /** Fills a slot with a row of cells, shaded against each other. */
   const row = (id: string, cells: { n: number; name: string; text: string; faded: boolean; unreported?: boolean }[]) => {
@@ -406,32 +411,32 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
     row("agents-now", [{ n: 0, name: `${what}${notes.map((n) => `, ${n}`).join("")}`, text: `${what}${note} · agent counter · ${clock(at, now)}`, faded: silent, unreported: partial }]);
   }
   else fill(doc, "agents-now", lights);
+  // The one small figure: the count and its words, before the lights. Only a count the feed gave.
+  const now_ = doc.getElementById("agents-now");
+  if (now_ && !now_.hidden && at !== undefined && isInt(total)) {
+    const f = figure(total, { clock: clock(at, now), partial, silent });
+    const p = doc.createElement("p");
+    p.className = "figure";
+    const n = doc.createElement("span");
+    n.className = "n";
+    n.textContent = f.n;
+    const words = doc.createElement("span");
+    words.textContent = ` ${f.words}${notes.map((x) => ` · ${x}`).join("")}`;
+    p.append(n, words);
+    now_.prepend(p);
+    stamp(doc, "activity", s.at as string, now);
+  }
 
-  const hours = hourReadings(s, now).map(({ n, name, text, faded }) => ({ n, name, text, faded }));
+  const hours = hourReadings(s, now).map(({ n, name, text, faded, reported }) => ({ n, name, text, faded, unreported: !reported }));
   row("agents-hours", hours.reverse());
+}
 
-  // Today, by the count's own time: the day that may still be filling in.
-  const unsettled = todayIn(HOME_ZONE, at === undefined ? now : new Date(at));
-  const days = (s.days as unknown[]).flatMap((d) => {
-    if (!isObj(d) || !isDate(d.date) || !isInt(d.runs) || !isInt(d.peak)) return [];
-    const agents = `${d.runs} ${d.runs === 1 ? "agent" : "agents"}`;
-    const when = monthDay(d.date);
-    const uncounted = d.partial === true ? " · not fully counted" : "";
-    // Only today is hatched: `partial` or a source `now` says did not report. Most
-    // older days are partial for good (counted before every source was), and say so in words.
-    const unreported = d.date >= unsettled && (d.partial === true || partial);
-    return [{ n: d.peak, name: `${when}: ${agents}`, text: `${agents}, ${d.peak} at once${listed(tally(ROLES, d.roles))} · ${when}${uncounted}`, faded: d.date >= unsettled ? silent : old, unreported }];
-  });
-  row("agents-days", days.reverse());
-
-  const q = isObj(s.queue) && isTime(s.queue.at) ? s.queue : undefined;
-  const counts = QUEUE.flatMap((key) => {
-    const n = q?.[key];
-    if (!isInt(n)) return [];
-    const offices = tally(OFFICES, q?.offices, (v) => (isObj(v) ? v[key] : undefined));
-    return [{ n, name: `${key}: ${n}`, text: `${key}: ${n}${listed(offices)}`, faded: isStale(q?.at as string, now) }];
-  });
-  row("queue", counts);
+/** A span with a class and text, set through textContent. */
+function words(doc: Document, cls: string, text: string): HTMLElement {
+  const el = doc.createElement("span");
+  el.className = cls;
+  el.textContent = text;
+  return el;
 }
 
 // --- systems: the lights and their sparks ---------------------------------
@@ -488,6 +493,7 @@ export function renderSystems(doc: Document, snap: unknown, now: Date): void {
   const s = shaped("systems", snap);
   if (!s) return;
   const nodes: Node[] = [];
+  let latest: string | undefined;
   for (const light of s.lights as unknown[]) {
     if (!isObj(light) || !(LIGHT_IDS as readonly unknown[]).includes(light.id) || !isTime(light.at) || !isStr(light.source)) continue;
     const value = valueText(light, now);
@@ -497,11 +503,16 @@ export function renderSystems(doc: Document, snap: unknown, now: Date): void {
     const what = WHAT[light.id as LightId];
     el.setAttribute("data-state", isStr(light.state) && STATES.includes(light.state) ? light.state : "unknown");
     describe(el, card, `${what}: ${value}`, `${what}: ${value} · ${light.source} · ${clock(light.at, now)}`);
+    // A flag on the hoist: the shape is the state (CSS), the name, the word and the time are said under it.
+    el.append(words(doc, "pn-name", what), words(doc, "pn-word", value ?? ""), words(doc, "tm", clock(light.at, now, false)));
     const line = spark(doc, light.spark);
+    if (line) el.append(line);
     stale(line ? [el, line] : [el], isStale(light.at, now));
-    nodes.push(el, card, ...(line ? [line] : []));
+    nodes.push(el, card);
+    latest = latest === undefined || Date.parse(light.at) > Date.parse(latest) ? light.at : latest;
   }
   fill(doc, "lights", nodes);
+  if (nodes.length > 0 && latest !== undefined) stamp(doc, "systems", latest, now);
 }
 
 // --- incidents ------------------------------------------------------------
@@ -529,6 +540,7 @@ export function renderIncidents(doc: Document, snap: unknown, now: Date): void {
   const [light, lightCard] = made;
   light.setAttribute("data-state", open > 0 ? "bad" : "ok");
   describe(light, lightCard, `incidents open: ${open}`, `incidents open: ${open}, closed in 90 days: ${s.closed} · ${isStr(s.source) ? s.source : "incident log"} · ${clock(s.at as string, now)}`);
+  light.append(words(doc, "ln-sum", `${open} open · ${s.closed} closed in 90 days`));
   const nodes: Node[] = [light, lightCard];
   const marks: Element[] = [light];
   for (const item of s.items as unknown[]) {
@@ -543,11 +555,20 @@ export function renderIncidents(doc: Document, snap: unknown, now: Date): void {
       `incident ${item.id}: ${state}${href === undefined ? "" : ", postmortem"}`,
       `incident ${item.id}: ${state} · ${item.by} · opened ${clock(item.opened, now, false)}${closed === undefined ? "" : `, closed ${clock(closed, now, false)}`}`,
     );
+    // A log line: the state in a word, the incident's id, the office, then the dates and how long it lasted.
+    const lasted = span((closed === undefined ? now.getTime() : Date.parse(closed)) - Date.parse(item.opened));
+    el.append(
+      words(doc, "ln-st", state),
+      words(doc, "ln-id", item.id),
+      words(doc, "ln-by", item.by),
+      words(doc, "ln-when", `opened ${clock(item.opened, now, false)}${lasted === undefined ? "" : closed === undefined ? `, open for ${lasted}` : `, lasted ${lasted}`}`),
+    );
     nodes.push(el, card);
     marks.push(el);
   }
   stale(marks, old);
   fill(doc, "incidents", nodes);
+  stamp(doc, "incidents", s.at as string, now);
 }
 
 /** Each feed's renderer. */

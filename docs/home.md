@@ -25,14 +25,15 @@ from its feed and shows it. A slot with nothing to draw stays empty and hidden.
 | `#dots` | `today` | One dot per day-file item, filled when done. |
 | `#cards` | `today` | Cards due, new and settled. |
 | `#notebook` | `today` | The notebook he is on, by title. |
-| `#agents-now` | `activity` | One light per agent working now, by role, at most 40; one unlit cell when there are none. |
-| `#agents-hours` | `activity` | One cell per hour for 24 hours, shaded by the most agents at once. |
-| `#agents-days` | `activity` | One cell per day, shaded by the most agents at once, wrapping. |
-| `#queue` | `activity` | The council's queue: a cell each for open, held and finished today. |
-| `#council-week`, `#council-month` | `council` | One cell per day for 7 and 31 days, shaded by count. |
-| `#council-today` | `council` | Today's council actions, as ◆ turns by office. |
-| `#lights` | `systems` | One light per system, with a spark line where there is one. |
-| `#incidents` | `incidents` | Open and closed incidents, with postmortem links. |
+| `#agents-now` | `activity` | The figure ("5 agents working now") and one lamp per agent working now, by role, at most 40; one unlit cell when there are none. |
+| `#agents-hours` | `activity` | One window per hour the feed lists, shaded by the most agents at once; an hour not reported yet is hatched. |
+| `#council-line` | `council` | One sentence about today's turns (offices, last turn, how many held). |
+| `#council-today` | `council` | Today's latest four council actions, newest first, as ◆ turns by office. |
+| `#lights` | `systems` | One flag per system on the hoist (its shape the state), with its name, word, time and spark line where there is one. |
+| `#incidents` | `incidents` | The counts and each open or closed incident as a log line, with postmortem links. |
+| `#agents-asof` | all of the above | The one source-and-time line of the agents' side. |
+
+The council, systems and incidents bands are drawn in the agents' language (docs/agents.md, "Home's agents' side"). The days, the queue and the week and month rows are on `/council/` only.
 
 The script builds marks only from the `tpl-dot`, `tpl-light` and `tpl-turn`
 templates and sets text with `textContent`, never as markup.
@@ -87,10 +88,12 @@ it treats a failed fetch, a 404, a timeout or a malformed file as missing.
 
 ## Activity: the agents and the queue
 
-The agents and the queue open the `council` band, right after the timeline.
-The council's turns come right after the band, before `systems`. The band opens
-with a skip link, "Skip the council band", past its roughly 115 tab stops; it
-shows only on keyboard focus and hides with the band.
+The agents working now and the strip of hours open the `council` band, right
+after the timeline, with the band's one sentence. The council's turns (the
+latest four) come right after the band, before `systems`. The band opens with a
+skip link, "Skip the council band"; it shows only on keyboard focus and hides
+with the band. (Home no longer draws the days or the queue: they are the council
+page's. The notes below on days and `partial` still describe the feed.)
 
 `activity` counts agents (a Claude session or subagent) by role. It has no free
 text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`

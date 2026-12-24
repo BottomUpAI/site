@@ -20,7 +20,7 @@ const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 
-const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
+const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-line", "council-today", "lights", "incidents", "agents-asof"];
 /** The bands' words, in page order (his calls, Dec 21). */
 const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
 
@@ -97,7 +97,7 @@ test("each band has its one word, in page order, hidden from screen readers", as
   expect(doc.querySelector("#council-today")!.closest(".band")).toBeNull();
   const slots = (word: string) => [...doc.querySelectorAll(`[data-band="${word}"] > .band-body > [id]`)].map((el) => el.id);
   expect(slots("today")).toEqual(["dots", "cards", "notebook"]);
-  expect(slots("council")).toEqual(["agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month"]);
+  expect(slots("council")).toEqual(["agents-now", "agents-hours", "council-line"]);
   expect(slots("systems")).toEqual(["lights"]);
   expect(slots("incidents")).toEqual(["incidents"]);
   expect(doc.querySelector('[data-band="days"] > .band-body > .day-grid')).not.toBeNull();
@@ -180,16 +180,14 @@ test("the page order: hidden name, line, top slots, grid, rows, the rest of the 
     "skip",
     "#agents-now",
     "#agents-hours",
-    "#agents-days",
-    "#queue",
-    "#council-week",
-    "#council-month",
+    "#council-line",
     "#council-band-end",
     "#council-today",
     "band systems",
     "#lights",
     "band incidents",
     "#incidents",
+    "#agents-asof",
   ]);
   const h1 = doc.querySelector("main h1")!;
   expect(h1.classList.contains("vh")).toBe(true);
@@ -266,7 +264,7 @@ test("every live slot is present, empty and hidden", async () => {
   const doc = await render();
   for (const id of SLOTS) {
     const slot = doc.getElementById(id);
-    expect(slot?.tagName, id).toBe("DIV");
+    expect(slot?.tagName, id).toBe(["council-line", "agents-asof"].includes(id) ? "P" : "DIV");
     expect(slot!.hasAttribute("hidden"), id).toBe(true);
     expect(slot!.getAttribute("aria-live"), id).toBe("off");
     expect(slot!.childNodes, id).toHaveLength(0);

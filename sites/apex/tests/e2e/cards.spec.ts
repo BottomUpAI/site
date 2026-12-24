@@ -14,8 +14,8 @@ const TARGETS: Target[] = [
   { name: "home light", path: "/", mark: "#lights > .light" },
   { name: "home notebook", path: "/", mark: "#notebook > .nb" },
   { name: "home hour cell", path: "/", mark: "#agents-hours > .cell" },
-  { name: "home day cell", path: "/", mark: "#agents-days > .cell" },
-  { name: "home month cell (a row that wraps)", path: "/", mark: "#council-month > .cell" },
+  { name: "home light (a lamp of the figure)", path: "/", mark: "#agents-now > .light" },
+  { name: "home incident line", path: "/", mark: "#incidents > span.cell" },
   { name: "home council turn", path: "/", mark: "#council-today > .turn[data-voice=agent] > .rail" },
   { name: "timeline dot", path: "/timeline/", mark: ".dot:not(a)" },
   { name: "timeline link dot", path: "/timeline/", mark: "a.dot", link: true },
@@ -32,7 +32,7 @@ async function open(page: Page, path: string): Promise<void> {
   else await serveLive(page, FIXTURE_NOW);
   await page.goto(path, { waitUntil: "networkidle" });
   if (path === "/council/") await expect(page.locator("#c-now")).toBeVisible();
-  if (path === "/") await expect(page.locator("#council-month > .cell").first()).toBeVisible();
+  if (path === "/") await expect(page.locator("#agents-hours > .cell").first()).toBeVisible();
 }
 
 const cardOf = async (page: Page, mark: Locator) => page.locator(`[id="${await mark.getAttribute("aria-describedby")}"]`);
