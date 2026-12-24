@@ -176,13 +176,16 @@ export function readWaiting(snaps: Snaps, now: Date): Reading {
   if (!x || !isCount(v)) return missing("agent counter");
   return { state: "ok", at: x.at, source: x.source, value: v, of: WAITING_SCALES.find((k) => k > (v as number)) ?? 100 };
 }
-/** activity.builds-today: `used` of `limit`. Used above the limit is drawn as given (the needle pinned). A limit the dial cannot draw (over 100) is not reported. */
+const utcDay = (t: string): string => new Date(Date.parse(t)).toISOString().slice(0, 10);
+/** activity.builds-today: `used` of `limit`, for the builder's UTC day only (a `counts.at` of another UTC day than now is not reported). Used above the limit is drawn as given (the needle pinned). A limit the dial cannot draw (over 100) is not reported. */
 export function readBuilds(snaps: Snaps, now: Date): Reading {
   const x = counts(snaps, now);
   const b = given(x, "builds");
   if (!x || !isObj(b) || !Object.keys(b).every((k) => k === "used" || k === "limit")) return missing("agent counter");
   const { used, limit } = b as Record<string, unknown>;
   if (!isCount(used) || !isInt(limit) || (limit as number) < 1 || (limit as number) > 100) return missing("agent counter");
+  // the builder's day turns at 00:00 UTC; a block from yesterday (UTC) still in the window counts a day that is over
+  if (utcDay(x.at) !== utcDay(now.toISOString())) return missing("agent counter");
   return { state: "ok", at: x.at, source: x.source, value: used, of: limit };
 }
 /** activity.questions-this-week: a number only (a rolling 7 x 24 hours; the council's budget is three a day, so 21 is the ceiling a drawing's scale must reach). */

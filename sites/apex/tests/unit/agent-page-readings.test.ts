@@ -217,6 +217,16 @@ describe("counts: absent, stale or malformed is never 0", () => {
     for (const [v, of] of [[0, 10], [9, 10], [10, 20], [11, 20], [49, 50], [50, 100], [99, 100], [100, 100], [4000, 100]] as const) expect(readWaiting(withCounts({ at: COUNTS.at, waiting: v }), NOW), String(v)).toMatchObject({ value: v, of });
   });
   test("used above the limit is drawn as given", () => expect(readBuilds(withCounts({ at: COUNTS.at, builds: { used: 7, limit: 5 }, missing: ["waiting", "questions"] }), NOW)).toMatchObject({ state: "ok", value: 7, of: 5 }));
+  test("builds are the builder's UTC day: a block from before 00:00 UTC is not reported after it", () => {
+    const s = withCounts({ at: "2026-12-24T23:50:00Z", waiting: 1, builds: { used: 5, limit: 5 }, questions: 0 });
+    expect(readBuilds(s, new Date("2026-12-24T23:59:00Z"))).toMatchObject({ state: "ok", value: 5, of: 5 });
+    expect(readBuilds(s, new Date("2026-12-25T00:01:00Z")).state).toBe("missing");
+    expect(readBuilds(s, new Date("2026-12-25T01:15:00Z"))).not.toHaveProperty("value");
+    // the other counts are not day counts: they stay drawn
+    expect(readWaiting(s, new Date("2026-12-25T00:01:00Z"))).toMatchObject({ state: "ok", value: 1 });
+    // a block a little ahead of a slow clock across midnight is the new day's: not yesterday's count
+    expect(readBuilds(withCounts({ at: "2026-12-25T00:01:00Z", builds: { used: 0, limit: 5 }, missing: ["waiting", "questions"] }), new Date("2026-12-24T23:59:00Z")).state).toBe("missing");
+  });
   test("one field missing leaves the others drawn", () => {
     const s = withCounts({ at: COUNTS.at, questions: 3, missing: ["waiting", "builds"] });
     expect(readWaiting(s, NOW).state).toBe("missing");
