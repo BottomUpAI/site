@@ -13,7 +13,7 @@ watchRoving(document);
 hideStaleLine(document, new Date());
 // The chart room's ship (HomeScene.astro, only in a build with LOOK=chart) has its own chunk, loaded only when the page has the scene.
 const snaps: Partial<Record<string, unknown>> = {};
-const scene = document.getElementById("scene") ? import("./scene.ts") : undefined;
+const scene = __CHART__ && document.getElementById("scene") ? import("./scene.ts") : undefined;
 scene?.then((m) => m.startScene(document, window, () => snaps)).catch(() => undefined);
 Promise.all(
   FEEDS.map((feed) =>

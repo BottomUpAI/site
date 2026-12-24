@@ -12,13 +12,14 @@ import { loadBuilds } from "../../lib/public-things.ts";
 import "../../styles/builds.css";
 import chartCss from "../../styles/builds-chart.css?url";
 import { chartLook } from "@bottomuplabs/ui/nav";
-import "@bottomuplabs/ui/styles/agents.css";
+import agentsCss from "@bottomuplabs/ui/styles/agents.css?url";
 
 const items = loadBuilds();
 const chart = chartLook();
 ---
 
 <Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/">
+  {chart && <link rel="stylesheet" href={agentsCss} />}
   {chart && <link rel="stylesheet" href={chartCss} />}
   <h1 class="builds-title">Builds</h1>
   {

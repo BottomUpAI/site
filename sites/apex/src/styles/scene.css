@@ -19,10 +19,12 @@
   background: linear-gradient(to bottom, var(--sky-top) 0, var(--sky-mid) 55%, var(--sky-low) 87.3%, var(--sea-top) 87.3%, var(--sea-top) 100%);
 }
 .scene-frame { position: relative; max-width: 46rem; margin-inline: auto; }
+/* the scene is as wide as the window (100vw); a classic scrollbar makes 100vw wider than the page, so the page clips what is past it, never scrolls sideways */
+html[data-look="chart"] body { overflow-x: clip; }
 .scene-art { display: block; width: 100%; height: auto; overflow: visible; }
 .sc-stars { opacity: var(--stars); }
 .sc-birds { opacity: calc(1 - var(--night)); }
-.sc-clouds { opacity: calc(1 - var(--night) * 0.7); }
+.sc-clouds { opacity: calc(1 - var(--night) * 0.7); fill: color-mix(in srgb, #fff calc((1 - var(--night)) * 100%), var(--sky-mid)); }
 .sc-sea-fill { fill: var(--sea-top); }
 .sc-ship-art { filter: brightness(calc(0.45 + 0.55 * (1 - var(--night)))); }
 .sc-nm { font: 700 7.2px var(--font-mono); letter-spacing: 0.34em; fill: #e2bd62; }
@@ -54,6 +56,7 @@
 .scene-wake[hidden] { display: none; }
 .wake-svg { display: block; height: 200px; width: 100%; touch-action: pan-y; cursor: crosshair; outline-offset: -3px; }
 .wake-svg:focus-visible { outline: 3px solid #ffc86a; }
+.wake-svg:not([role]) { cursor: default; }
 .wk-hour { font: 500 9px var(--font-mono); fill: #f6ecd2; letter-spacing: 0.08em; }
 .wk-more { font: 700 10px var(--font-mono); fill: #f6ecd2; }
 .wk-col.on > rect:first-child { stroke: #ffc86a; stroke-width: 1.5; }

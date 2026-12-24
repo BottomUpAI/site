@@ -21,7 +21,7 @@ const NAV: NavItem[] = [
   { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
   // Only in a build that has the learning window (src/lib/learning-feed.mjs).
   ...(hasFeed() ? [{ label: "Learning", href: "/learning/" }] : []),
-  // The builds shelf exists only in a chart-room build (astro.config.mjs).
+  // The Builds room is in the header only in a chart-room build; /builds/ itself exists in every build (the list of public things).
   ...(chartLook() ? [{ label: "Builds", href: "/builds/" }] : []),
   { label: "About", href: "/about/" },
 ];

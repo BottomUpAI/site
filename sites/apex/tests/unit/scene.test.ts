@@ -34,10 +34,12 @@ describe("the markup", () => {
     expect((doc.getElementById("scene-plaque") as HTMLElement).hidden).toBe(true);
     expect((doc.getElementById("scene-wake") as HTMLElement).hidden).toBe(false);
   });
-  test("no activity feed: the wake gives up its room", async () => {
+  test("no activity feed: the wake keeps its room and says it is not reported", async () => {
     const doc = await scene();
     paintFeeds(doc, {}, NOW);
-    expect((doc.getElementById("scene-wake") as HTMLElement).hidden).toBe(true);
+    expect((doc.getElementById("scene-wake") as HTMLElement).hidden).toBe(false);
+    expect(doc.getElementById("wake-read")!.textContent).toBe("The wake is not reported.");
+    expect(doc.getElementById("wake-svg")!.hasAttribute("role")).toBe(false);
   });
 });
 
@@ -108,7 +110,8 @@ describe("the feeds", () => {
     const act = fixture("activity");
     act.hours = [{ at: "2026-12-21T14:00:00Z", peak: 1 }];
     renderWake(doc, act, NOW, undefined);
-    expect((doc.getElementById("scene-wake") as HTMLElement).hidden).toBe(true);
+    expect(doc.getElementById("wake-read")!.textContent).toBe("The wake is not reported.");
+    expect(doc.querySelectorAll("#wake-svg .wk-col").length).toBe(0);
   });
   test("arrow keys read an hour; the text is the reading's, set as text", async () => {
     const doc = await scene();
@@ -116,9 +119,18 @@ describe("the feeds", () => {
     act.hours = [{ at: "2026-12-21T12:00:00Z", peak: 2 }, { at: "2026-12-21T13:00:00Z", peak: 5 }];
     renderWake(doc, act, NOW, undefined);
     const svg = doc.getElementById("wake-svg") as any;
+    expect(svg.getAttribute("role")).toBe("slider");
+    expect(svg.getAttribute("aria-valuenow")).toBe("1"); // starts at the latest hour
     svg.onkeydown({ key: "ArrowLeft", preventDefault() {} });
+    expect(doc.getElementById("wake-read")!.textContent).toMatch(/2 at once/);
+    expect(svg.getAttribute("aria-valuetext")).toMatch(/2 at once/);
+    expect(svg.getAttribute("aria-valuenow")).toBe("0");
+    svg.onkeydown({ key: "ArrowRight", preventDefault() {} });
     expect(doc.getElementById("wake-read")!.textContent).toMatch(/5 at once/);
-    svg.onkeydown({ key: "ArrowLeft", preventDefault() {} });
+    svg.onkeydown({ key: "Home", preventDefault() {} });
+    // a redraw keeps the hour that was chosen
+    renderWake(doc, act, NOW, undefined);
+    expect(svg.getAttribute("aria-valuenow")).toBe("0");
     expect(doc.getElementById("wake-read")!.textContent).toMatch(/2 at once/);
   });
   test("hands: one for each agent at work, six at most, faded when the count is old", async () => {
@@ -134,6 +146,34 @@ describe("the feeds", () => {
     paintFeeds(doc, { activity: act }, NOW);
     expect(doc.querySelectorAll("#sc-hands use").length).toBe(0);
   });
+  test("an old incident reading claims nothing", async () => {
+    const doc = await scene();
+    paintSky(doc, NOW);
+    const inc = fixture("incidents");
+    inc.open = 3;
+    paintFeeds(doc, { incidents: inc }, new Date("2026-12-23T14:10:00Z"));
+    expect(doc.getElementById("sc-squall")!.hasAttribute("hidden")).toBe(true);
+    expect(doc.getElementById("scene-note")!.textContent).toMatch(/Incident reading is old/);
+  });
+  test("lanterns: only the day's own entries", async () => {
+    const doc = await scene();
+    const council = fixture("council");
+    council.today = [
+      { at: "2026-12-20T15:00:00Z", by: "the Castellan", summary: "Yesterday." },
+      { at: "2026-12-21T12:00:00Z", by: "the Castellan", summary: "Today." },
+    ];
+    paintFeeds(doc, { council }, NOW);
+    expect(doc.querySelectorAll("#sc-lanterns use").length).toBe(1);
+  });
+  test("an old activity reading says so in the caption", async () => {
+    const doc = await scene();
+    const act = fixture("activity");
+    act.now.at = "2026-12-21T01:00:00Z";
+    act.hours = [{ at: "2026-12-20T23:00:00Z", peak: 3 }, { at: "2026-12-21T00:00:00Z", peak: 4 }];
+    renderWake(doc, act, NOW, undefined);
+    expect(doc.getElementById("wake-read")!.textContent).toMatch(/^Old reading: the 2 hours up to /);
+    expect(doc.getElementById("wake-read")!.textContent).toMatch(/Last count \d+ at work/);
+  });
   test("a squall only while an incident is open; nothing from a feed that did not arrive", async () => {
     const doc = await scene();
     paintSky(doc, NOW);
@@ -148,5 +188,18 @@ describe("the feeds", () => {
     const before = doc.getElementById("scene-note")!.textContent;
     paintFeeds(doc, {}, NOW);
     expect(doc.getElementById("scene-note")!.textContent).toBe(before);
+  });
+});
+
+describe("the drawing", () => {
+  test("every gradient or pattern the art points at is defined", async () => {
+    const doc = await scene();
+    const html = doc.querySelector(".scene")!.innerHTML;
+    for (const [, id] of html.matchAll(/url\(#([\w-]+)\)/g)) expect(html, `#${id}`).toContain(`id="${id}"`);
+  });
+  test("the tag on the window and the art's own words are fixed words, nothing from a feed", async () => {
+    const doc = await scene();
+    expect(doc.querySelector(".wake-tag")!.textContent!.replace(/\s+/g, " ").trim()).toBe("The wake agents at work, by hour");
+    expect([...doc.querySelectorAll("svg.scene-art text")].map((t) => t.textContent)).toEqual(["SMALL COUNCIL"]);
   });
 });

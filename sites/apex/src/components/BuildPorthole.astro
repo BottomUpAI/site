@@ -2,7 +2,7 @@
 // One build as a porthole in the ship's hold: its real screenshot seen through a brass ring (drawn in CSS,
 // styles/builds-chart.css), and, unless `compact`, a paper tag hung under it with the name, the access lamp,
 // the build's own line, the day it was built and the host. Everything shown is a field of the public-things
-// entry (or, for the host, its url); nothing is added. The sentence is the build's, so the caller sets this inside
+// entry (or, for the host, its url); the only words of the page's own are the lamp's two (open to anyone, invitation only), read from the entry's `app` flag. The sentence is the build's, so the caller sets this inside
 // an Akmon turn. Renders an <li>: put it in <ul class="bp-shelf"> (or <ul class="bp-shelf bp-compact"> for the band).
 // `eager` is for the first picture on a page; the others load lazily.
 interface Build { name: string; url: string; line?: string; picture?: string; app?: boolean; built?: string }
