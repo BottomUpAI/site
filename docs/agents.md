@@ -31,13 +31,13 @@ Budgets are per page and measured by `packages/site-tools/check-budgets.mjs` (cs
 
 | fonts | 170 KB | **200 KB** for `agents/*` (measured on Rook's: 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others), on top of the 161.6 KB every page loads (measured in piece 5; the earlier estimate of 114 KB for the other faces was low). The mock's 66 KB file had four axes the pages do not use. |
 | css | 30 KB | raised per page, in each piece's own override in `sites/apex/budgets.json` | the shared agent styles are split by page (tokens, parts, one hero) and each override says what it holds. |
-| js | 0 KB | raised per page, in each piece's own override | a page that draws live readings needs its script. |
+| js | 0 KB | raised per page, in each piece's own override: `/council/` 62 KB, `agents/*` 77 KB (measured 76.4 KB on all three pages, chunks counted: the page script 40.2, the shared kit 20.4, the live helpers 15.5, the cards script 2.1) | a page that draws live readings needs its script. |
 
 `agents.css` is imported only by the pages that draw an agent, never by `Base`, so no other page downloads Fraunces or the extra css (`tests/agents/palette.test.ts` checks that Base does not load it).
 
 ## The drawing kit and the parts (piece 2)
 
-Code: `packages/ui/src/agents/draw.ts` (the instruments), `parts.ts` (the six parts and `asOf`), `text.ts` (escaping, Eastern time). Styles: `styles/agents-instruments.css` and `styles/agents-parts.css`. Tests: `packages/ui/tests/agents/{draw,parts,escape,colours}.test.ts` with fixtures in `fixtures.ts` (fixtures only, labelled, never imported by a page). No page uses any of this yet.
+Code: `packages/ui/src/agents/draw.ts` (the instruments), `defs.ts` (the gradients every agent's scope draws with, split out so the council page does not carry the dials), `parts.ts` (the six parts and `asOf`), `text.ts` (escaping, Eastern time). Styles: `styles/agents-instruments.css` and `styles/agents-parts.css`. Tests: `packages/ui/tests/agents/{draw,parts,escape,colours}.test.ts` with fixtures in `fixtures.ts` (fixtures only, labelled, never imported by a page). No page uses any of this yet.
 
 Rules every function keeps:
 
@@ -98,7 +98,7 @@ The feed-to-reading adapters are `sites/apex/src/lib/agent-readings.ts` (`nowRea
 
 Styles: `agents-council.css` (the parts' own rules, a stale part fades to `--stale` 0.85 and desaturates, forced colors keep the hatch) and `sites/apex/src/styles/council-house.css`, the house palette as a real stylesheet (generated from `palette.json` and kept equal to `agentPaletteCss("house")` by `council-house.test.ts`, so no inline `<style>` is needed under the CSP). `/council/` loads agents, instruments, parts, council and house css only there.
 
-`/council/` budget (override in `sites/apex/budgets.json`), measured with the chunks the page imports counted (`check-budgets.mjs` follows static imports and modulepreloads): html 4.1 KB, css 47.4 KB (48), js 50.3 KB (51), fonts 197.2 KB (200), total 299.0 KB (302); the first figure is measured, the ceiling in brackets. The drawing kit is always one chunk (`agents-kit`, 24.6 KB, a group in `astro.config.mjs`), so what /council/ downloads does not change with the pages that are built beside it.
+`/council/` budget (override in `sites/apex/budgets.json`), measured with the chunks the page imports counted (`check-budgets.mjs` follows static imports and modulepreloads), on the top of the stack: html 4.1 KB, css 47.8 KB (48), js 61.6 KB (62), fonts 197.2 KB (200), total 310.8 KB (312); the first figure is measured, the ceiling in brackets. The js is the page script (9.2 KB), the council parts (15.8 KB), the shared kit chunk (`agents-kit`, 20.4 KB: defs, text, parts and the palette, a group in `astro.config.mjs`), the live helpers chunk (15.5 KB) and the cards script (2.1 KB). The kit is always one chunk, so what /council/ downloads does not change with the pages that are built beside it; the price of pinning it is that the chunk holds all of `parts.ts` (the council page uses two of its parts), about 11 KB the page would not carry alone. The dials (`draw.ts`) are not in it: the council page draws none (`defs.ts` is the one piece of the drawing module it uses).
 
 ## Home's agents' side (piece 4)
 
