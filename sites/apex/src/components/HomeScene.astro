@@ -53,7 +53,11 @@ const [first, ...rest] = name.split(" ");
    </div>
   </div>
   <div class="scene-wake" id="scene-wake">
+    <div class="wake-window">
+    <p class="wake-tag" aria-hidden="true"><b>The wake</b> agents at work, by hour</p>
     <svg id="wake-svg" class="wake-svg" height="200" role="group" tabindex="0" aria-describedby="wake-read" focusable="true"></svg>
+    <i class="wake-glass" aria-hidden="true"></i>
+    </div>
     <p class="wake-read" id="wake-read" aria-live="polite"></p>
   </div>
   <p class="scene-note" id="scene-note"></p>

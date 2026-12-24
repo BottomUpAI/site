@@ -205,3 +205,12 @@ html[data-look="chart"] .day-record .figure { font: 600 var(--step-2)/1.1 var(--
   html[data-look="chart"] .daytide li.now > span::before { content: ""; position: absolute; top: 0; left: 50%; width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 9px solid var(--color-fg); }
   html[data-look="chart"] .daytide li.now b { color: var(--color-fg); font-weight: 600; }
   @media (max-width: 30rem) { html[data-look="chart"] .daytide b { font-size: 0.625rem; } }
+
+/* ---- the paper: every page sits on chart paper, a faint grid and a warm edge, so the room does not end at the masthead (prose is untouched; contrast tests hold) ---- */
+html[data-look="chart"] body {
+  background:
+    linear-gradient(var(--chart-grid) 1px, transparent 1px) 0 0 / 100% 1.5rem,
+    linear-gradient(90deg, var(--chart-grid) 1px, transparent 1px) 0 0 / 1.5rem 100%,
+    radial-gradient(120% 60% at 50% 0, transparent 60%, color-mix(in srgb, var(--chart-brass) 9%, transparent)),
+    var(--color-bg);
+}

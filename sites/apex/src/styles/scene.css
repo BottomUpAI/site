@@ -52,7 +52,7 @@
 .scene-wake { position: relative; z-index: 0; background: var(--sea-deep); }
 .scene-note { position: relative; z-index: 0; }
 .scene-wake[hidden] { display: none; }
-.wake-svg { display: block; height: 200px; width: 100%; max-width: 46rem; margin-inline: auto; touch-action: pan-y; cursor: crosshair; outline-offset: -3px; }
+.wake-svg { display: block; height: 200px; width: 100%; touch-action: pan-y; cursor: crosshair; outline-offset: -3px; }
 .wake-svg:focus-visible { outline: 3px solid #ffc86a; }
 .wk-hour { font: 500 9px var(--font-mono); fill: #f6ecd2; letter-spacing: 0.08em; }
 .wk-more { font: 700 10px var(--font-mono); fill: #f6ecd2; }
@@ -86,3 +86,23 @@ html[data-look="chart"] #intro { margin-top: var(--space-4); }
   }
   html[data-look="chart"] .band > span.band-word::after { content: ""; flex: 1; max-width: 14rem; border-top: 1px solid var(--chart-hair); }
 }
+
+/* the wake in a brass-bound viewing window, with a paper tag on its frame: the one object of the page's second half-screen */
+.scene-wake { padding: var(--space-3) var(--space-3) 0; }
+.wake-window {
+  position: relative; max-width: 46rem; margin-inline: auto; border-radius: 1.1rem; padding: 0.6rem; margin-top: 0.6rem;
+  background:
+    radial-gradient(circle at 0.55rem 0.55rem, #fff8 0 0.12rem, #5a3f10 0.16rem 0.3rem, transparent 0.34rem) 0 0 / 100% 100% no-repeat,
+    linear-gradient(135deg, #e7c875, #9a7228 45%, #d9b560 70%, #7a5818);
+  box-shadow: 0 0.6rem 1.4rem -0.6rem #000c, inset 0 1px 0 #fff7;
+}
+.wake-window .wake-svg { border-radius: 0.55rem; box-shadow: inset 0 0 0 1px #0008, inset 0 0.5rem 1rem -0.4rem #000a; }
+.wake-glass { position: absolute; inset: 0.6rem; border-radius: 0.55rem; pointer-events: none; background: linear-gradient(115deg, #fff3 0, #fff0 22%, #fff0 70%, #fff2 100%); }
+.wake-tag {
+  position: absolute; z-index: 2; left: 1.1rem; top: -0.55rem; margin: 0; padding: 0.3rem 0.7rem 0.3rem 1.1rem; transform: rotate(-1.4deg); transform-origin: left top;
+  background: #f3ead2; color: #2a1d12; font: 500 0.625rem/1.3 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+  clip-path: polygon(0.5rem 0, 100% 0, 100% 100%, 0.5rem 100%, 0 50%); filter: drop-shadow(0 2px 2px #0006);
+}
+.wake-tag b { font-weight: 700; color: #7b3a14; margin-right: 0.35rem; }
+.wk-hour { font: 600 10.5px var(--font-mono); fill: #fff6df; }
+.scene-plaque { transform: rotate(-1.2deg); }
