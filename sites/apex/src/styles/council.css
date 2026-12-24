@@ -126,6 +126,11 @@ body:has(main.page > .council) .site-nav > nav {
 }
 
 @media print {
+  /* The shared print stylesheet appends " (https://...)" after a link in main; a postmortem link here is already in the log. */
+  .council a[href]::after {
+    content: none;
+  }
+
   .council .said .card {
     display: none;
   }

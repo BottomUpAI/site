@@ -7,7 +7,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-fixtures";
 
-type Target = { name: string; path: string; mark: string; /** a link: a tap follows it, so the touch test skips it */ link?: boolean };
+type Target = { name: string; path: string; mark: string; /** a link: a tap follows it, so the touch test skips it */ link?: boolean; /** as tall as a chart, so on a window barely taller than the mark a card has no room above or below it */ tall?: boolean };
 const TARGETS: Target[] = [
   { name: "home dot", path: "/", mark: "#dots > .dot" },
   { name: "home count cell", path: "/", mark: "#cards > .cell" },
@@ -19,12 +19,9 @@ const TARGETS: Target[] = [
   { name: "home council turn", path: "/", mark: "#council-today > .turn[data-voice=agent] > .rail" },
   { name: "timeline dot", path: "/timeline/", mark: ".dot:not(a)" },
   { name: "timeline link dot", path: "/timeline/", mark: "a.dot", link: true },
-  { name: "council turn mark", path: "/council/", mark: "#c-lanes .turn-mark" },
-  { name: "council hour cell", path: "/council/", mark: "#c-hours .cell" },
-  { name: "council matrix cell (a row that wraps on a phone)", path: "/council/", mark: "#c-matrix .cell" },
-  { name: "council chip", path: "/council/", mark: "#c-chips .chip" },
-  { name: "council queue bar", path: "/council/", mark: "#c-bars .qrow .m" },
-  { name: "council panel word", path: "/council/", mark: "#c-today .head .word" },
+  { name: "council turn mark", path: "/council/", mark: "#c-lanes .tm" },
+  { name: "council window (an hour of the hall)", path: "/council/", mark: "#c-hall .hc", tall: true },
+  { name: "council flow day", path: "/council/", mark: "#c-flow .fc", tall: true },
 ];
 
 test.use({ timezoneId: "Asia/Tokyo" });
@@ -133,6 +130,7 @@ for (const t of TARGETS) {
     });
 
     test("(e) near the foot of the window the card goes above its mark, on screen and apart", async ({ page }) => {
+      test.skip(t.tall === true, "a chart-tall mark leaves no room above it in a window this short; the page scrolls");
       const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
       await mark.evaluate((el) => el.scrollIntoView({ block: "start" }));

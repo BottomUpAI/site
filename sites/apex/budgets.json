@@ -31,9 +31,9 @@
       "budgets": { "html": 120, "js": 16, "total": 350 }
     },
     {
-      "name": "the council page: no html of its own to speak of (the panels are drawn in the browser), 18 KB of JS for its script, the helpers it shares with the live script, the roving tab stops and the cards script, and its stylesheet",
+      "name": "the council page in the ship language, measured at 4.1 KB of html, 46.8 KB of css, 34.2 KB of js, 197.2 KB of fonts and 282.3 KB in all (Dec 23): the panels are drawn in the browser, so the html is small; the css is the shared agent sheets (agents, instruments, parts, council) plus the house palette and the page's own rules; the js is the page's script, the shared readings and parts that draw eight kinds of figure, the live helpers, the roving tab stops and the cards script; the fonts are 36 KB over the 170 KB default because the page sets its headings in Fraunces",
       "match": "^council/index\\.html$",
-      "budgets": { "js": 18 }
+      "budgets": { "css": 48, "js": 35, "fonts": 200, "total": 285 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",

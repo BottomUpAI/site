@@ -6,7 +6,7 @@ Design: `design/agent-panels/08-ship-language.md` and `09-ship.md` in BottomUpAI
 
 1. Tokens and Fraunces (`packages/ui/src/styles/agents.css`, `packages/ui/src/agents/palette.*`). No page changes.
 2. The parts: log, almanac, watch bill, signal hoist, manifest, scale, as pure functions with hostile-reading and escape tests.
-3. `/council/` panel by panel.
+3. `/council/` panel by panel (done: branch `agent-council`; see "The council parts" below and `docs/live-insight/council-page.md`).
 4. Home: the lean council band below his own.
 5. The agent page template, with Rook.
 6. Postern and Akmon.
@@ -27,7 +27,7 @@ Budgets are per page and measured by `packages/site-tools/check-budgets.mjs` (cs
 
 | | before | agent pages | why |
 |---|---|---|---|
-| fonts | 170 KB | **unchanged** | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others). The other faces a page uses are about 114 KB, so an agent page loads about 150 KB. The mock's 66 KB file had four axes the pages do not use. |
+| fonts | 170 KB | unchanged for the sheets; **`/council/` is raised to 200 KB** (measured 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others). The other faces a page uses are about 114 KB, so an agent page loads about 150 KB. The mock's 66 KB file had four axes the pages do not use. |
 | css | 30 KB | raised per page, in each piece's own override in `sites/apex/budgets.json` | the shared agent styles are split by page (tokens, parts, one hero) and each override says what it holds. |
 | js | 0 KB | raised per page, in each piece's own override | a page that draws live readings needs its script. |
 
@@ -76,3 +76,24 @@ How a page composes them: print `D.defs(handle)` once, then the instruments and 
 | `agents-parts.css` (log, almanac, watch bill, hoist, manifest, scale, `asOf`) | 15.9 KB | 3.9 KB |
 
 The mock's sheets were 37 KB (`ship-pages.css`) and 26 KB (`warm.css`) before gzip; they carried the mock's own masthead, nav bar, board, specimen sheets, the three-heroes picture and four rounds of overrides, none of which is ported. The watch bill's axis labels sit on a shared grid (`.at0`..`.at23`) instead of 45 per-count rules. Every class the instruments and parts print either has a rule or is a hook with none. A page that draws only parts loads `agents.css` and `agents-parts.css`; a page that draws only instruments loads `agents.css` and `agents-instruments.css`; the council page and an agent page load all three.
+
+## The council parts (piece 3)
+
+`packages/ui/src/agents/council-parts.ts` (`import { COUNCIL_PARTS } from "@bottomuplabs/ui/agents/council-parts"`) holds the figures `parts.ts` has no equivalent for. Each is a pure function from a reading to a string; all text goes through `esc()`, a malformed reading is a hatched "not reported" frame (never a zero), nothing carries a `style` attribute or a script, and a mark is only a `data-card` / `data-name` / `data-x` / `data-r` attribute that the page script (`enhance()` in `council-render.ts`) turns into a focusable mark and a card.
+
+| part | reading | draws |
+|---|---|---|
+| `bigFigure` | `{ n, unit }` or `{ words }`, `notes` | the one big number or word of a panel |
+| `onWatch` | `{ items: [{ label, n }], total? }` | who is on watch now |
+| `hall` | `{ windows: [{ v or null, label, card }], lamp }` | a hall of lit windows, one a listed hour; a wide view and a two-row phone view; hatched for an hour not reported |
+| `lanes` | `{ lanes: [{ label, turns: [{ x, card }] }], nowX? }` | the watch bill: a lane an office, a diamond a turn, packed in sub-rows |
+| `turnLog` | `{ rows: [{ at, shown, by, text, check? }] }` | the day's log; a check is a shape and its word; more than six rows fold to the last three on a phone |
+| `ledger` | `{ rows: [{ label, open, held, finished }], total? }` | the manifest: a figure per state and a bar |
+| `flow` | `{ days: [{ label, filed, finished }] }` (2 to 62) | filed up, finished down, a hatched cell for a day with no reading |
+| `incidents` | `{ at, from, items: [{ id, by, opened, closed, x0, x1, ... }] }` | an incident log, newest first, with an https-only postmortem link and a bar |
+
+The feed-to-reading adapters are `sites/apex/src/lib/agent-readings.ts` (`nowReadings`, `todayReadings`, `officesReading`, `queueReadings`, `incidentsReadings`); they reuse `readNow` and `hourReadings` and are tested with the `packages/ui/tests/live/fixtures/good` feeds. `council-parts.test.ts` runs every part against hostile readings.
+
+Styles: `agents-council.css` (the parts' own rules, a stale part fades to `--stale` 0.85 and desaturates, forced colors keep the hatch) and `sites/apex/src/styles/council-house.css`, the house palette as a real stylesheet (generated from `palette.json` and kept equal to `agentPaletteCss("house")` by `council-house.test.ts`, so no inline `<style>` is needed under the CSP). `/council/` loads agents, instruments, parts, council and house css only there.
+
+`/council/` budget (override in `sites/apex/budgets.json`): html 4.1 KB, css 46.8 KB (48), js 34.2 KB (35), fonts 197.2 KB (200), total 282.3 KB (285); the first figure is measured, the ceiling in brackets.

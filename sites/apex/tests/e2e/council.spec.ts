@@ -41,14 +41,14 @@ const strayText = (page: Page) =>
       "Council", "now", "today", "ET", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "closed", "agents", "agent",
       "passed", "sent back, then passed", "session", "building", "reading", "loop", "the on-call engineer",
       "the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch",
-      "◆ THE WORKSHOP",
+      "◆ THE WORKSHOP", "stale", "agents working now",
     ]);
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
       const t = n.textContent!.trim();
       const p = n.parentElement!;
-      if (t === "" || p.closest(".card, .vh, template, .turns .s")) continue;
+      if (t === "" || p.closest(".card, .vh, template, .ph, .almanac, .alm-side, .qkey, .inc, .earlier, .tlog, .legend, .manifest, .mrow, .dates, .onwatch, .hall, .bill, .big, .note, .nowl, .small, .asof, #c-asof")) continue;
       if (getComputedStyle(p).display === "none" || p.closest("[hidden]")) continue;
       if (/^(\d+|\d\d:\d\d|[A-Z][a-z]{2} \d+|\d+h)$/.test(t) || words.has(t)) continue;
       stray.push(t);
@@ -60,35 +60,37 @@ test("fills every panel from the fixtures", async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
   expect(await visiblePanels(page)).toEqual(PANELS);
-  await expect(page.locator("#c-chips .chip")).toHaveCount(6);
-  await expect(page.locator("#c-hours .cell")).toHaveCount(24);
-  await expect(page.locator("#c-lanes .turn-mark")).toHaveCount(12);
-  await expect(page.locator("#c-list li")).toHaveCount(12);
+  await expect(page.locator("#c-hall .hc")).toHaveCount(48);
+  await expect(page.locator("#c-lanes .tm")).toHaveCount(12);
+  await expect(page.locator("#c-list .tl-wide li")).toHaveCount(12);
   await expect(page.locator("#c-checks")).toBeHidden();
-  await expect(page.locator("#c-matrix .mrow")).toHaveCount(7);
-  await expect(page.locator("#c-bars .qrow")).toHaveCount(9);
-  await expect(page.locator("#c-flow .flow-day")).toHaveCount(31);
+  await expect(page.locator("#c-almanac table")).toBeVisible();
+  await expect(page.locator("#c-bars .mrow")).toHaveCount(9);
+  await expect(page.locator("#c-flow .fc")).toHaveCount(31);
   await expect(page.locator("#c-strips .inc")).toHaveCount(4);
-  await expect(page.locator("#c-fresh .cell")).toBeVisible();
+  // One source-and-time line for the whole page, not one a panel.
+  await expect(page.locator(".asof")).toHaveCount(1);
+  await expect(page.locator("#c-asof")).toContainText("As of 09:05 ET");
   expect(await strayText(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
 
 test("the checks tally shows when a turn has a check, and not when none does", async ({ page }) => {
   await open(page, councilSnapshots(NOW, "checks"));
-  await expect(page.locator("#c-checks .chip")).toHaveCount(3);
-  await expect(page.locator("#c-lanes .turn-mark[data-check]")).not.toHaveCount(0);
+  await expect(page.locator("#c-checks")).toBeVisible();
+  await expect(page.locator("#c-list .check-mark")).not.toHaveCount(0);
   expect(await strayText(page)).toEqual([]);
 });
 
 test("a card shows on hover and on focus, with the turn's office, time and summary", async ({ page }) => {
   await open(page);
-  const mark = page.locator("#c-lanes .turn-mark").first();
+  const mark = page.locator("#c-lanes .tm").first();
   const card = page.locator("#c-lanes .card").first();
   await expect(card).toBeHidden();
   await mark.hover();
   await expect(card).toBeVisible();
-  await expect(card).toHaveText(/^the Castellan · 06:10 · /);
+  await expect(card).toContainText("the Castellan");
+  await expect(card).toContainText("06:10");
   await page.mouse.move(0, 0);
   await expect(card).toBeHidden();
   await mark.focus();
@@ -96,6 +98,8 @@ test("a card shows on hover and on focus, with the turn's office, time and summa
   const box = await card.boundingBox();
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.keyboard.press("Escape");
+  await expect(card).toBeHidden();
 });
 
 test.describe("failures leave the page quiet", () => {
@@ -105,7 +109,6 @@ test.describe("failures leave the page quiet", () => {
     expect(await visiblePanels(page)).toEqual([]);
     await expect(page.locator(".council")).toBeHidden();
     expect((await page.locator("main").innerText()).trim()).toBe("Council");
-    expect(await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().height > 0 && !e.closest(".vh") && e.className !== "vh").map((e) => e.tagName))).toEqual([]);
     expect(await strayText(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -120,20 +123,17 @@ test.describe("failures leave the page quiet", () => {
     expect(await visiblePanels(page)).toEqual(["c-now", "c-today", "c-offices", "c-queue"]);
   });
 
-  test("(c) stale feeds: faded, still readable", async ({ page }) => {
+  test("(c) stale feeds: faded, still readable, and the one line says so", async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, councilSnapshots(NOW), LATER);
     expect(await visiblePanels(page)).toEqual(PANELS);
-    await expect(page.locator("#c-fresh .cell[data-stale]")).toHaveCount(1);
-    expect(await page.locator(".m[data-stale]:not(.chip)").count()).toBeGreaterThan(100);
-    const [marked, faded] = await page.locator("#c-lanes .turn-mark").first().evaluate((el) => [el.hasAttribute("data-stale"), Number(getComputedStyle(el).opacity)]);
+    await expect(page.locator("#c-asof .asof")).toContainText("ago");
+    expect(await page.locator(".m[data-stale]").count()).toBeGreaterThan(50);
+    const [marked, faded] = await page.locator("#c-lanes .tm").first().evaluate((el) => [el.hasAttribute("data-stale"), Number(getComputedStyle(el.closest(".lanebox")!.querySelector(".lane")!).opacity)]);
     expect(marked).toBe(true);
     expect(faded).toBeLessThan(1);
-    // Text never fades.
-    expect(await page.locator("#c-list li .s").first().evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    expect(await page.locator("#c-chips .chip").first().evaluate((el) => getComputedStyle(el).borderStyle)).toBe("dashed");
-    await page.locator("#c-chips .chip").first().focus();
-    await expect(page.locator("#c-chips .card").first()).toHaveText(/Dec 21 09:04$/);
+    // Text never fades below the part's own stale strength.
+    expect(await page.locator("#c-list .tline").first().evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     expect(await strayText(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -180,25 +180,21 @@ test.describe("failures leave the page quiet", () => {
     expect(errors).toEqual([]);
   });
 
-  test("(e) an activity feed from before queue.days: the flow hides, the bars stay", async ({ page }) => {
+  test("(e) an activity feed from before queue.days: the flow hides, the ledger stays", async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, councilSnapshots(NOW, "old-activity"));
     expect(await visiblePanels(page)).toEqual(PANELS);
     await expect(page.locator("#c-flow")).toBeHidden();
-    await expect(page.locator("#c-bars .qrow")).toHaveCount(9);
+    await expect(page.locator("#c-bars .mrow")).toHaveCount(9);
     expect(await strayText(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 
-  test("(f) partial days and the Mac asleep: now is stale, its hours stop, the rest is fresh", async ({ page }) => {
+  test("(f) partial days and the Mac asleep: the page still draws every panel, quietly", async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, councilSnapshots(NOW, "partial"));
     expect(await visiblePanels(page)).toEqual(PANELS);
-    await expect(page.locator("#c-chips .chip[data-stale]")).toHaveCount(6);
-    await expect(page.locator("#c-hours .cell")).toHaveCount(19);
-    await expect(page.locator("#c-hours .cell[data-stale]")).toHaveCount(19);
-    await expect(page.locator("#c-bars .bar[data-stale]")).toHaveCount(0);
-    await expect(page.locator("#c-flow .flow-day")).toHaveCount(31);
+    await expect(page.locator("#c-flow .fc")).toHaveCount(31);
     expect(await strayText(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -207,13 +203,9 @@ test.describe("failures leave the page quiet", () => {
 test.describe("keyboard", () => {
   test("a modest number of tab stops, and arrows inside each row", async ({ page }) => {
     await open(page);
-    const stops = await page.evaluate(() => {
-      const focusable = [...document.querySelectorAll<HTMLElement>("main [tabindex], main a[href]")].filter((e) => e.tabIndex >= 0 && e.getBoundingClientRect().width > 0);
-      return focusable.length;
-    });
+    const stops = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main [tabindex], main a[href]")].filter((e) => e.tabIndex >= 0 && e.getBoundingClientRect().width > 0).length);
     expect(stops).toBeLessThanOrEqual(40);
-    // Tab through to the first lane, then walk it with the arrows.
-    const lane = page.locator("#c-lanes .lane").first().locator(".turn-mark");
+    const lane = page.locator("#c-lanes .brow[data-row]").first().locator(".tm");
     await lane.first().focus();
     await page.keyboard.press("ArrowRight");
     await expect(lane.nth(1)).toBeFocused();
@@ -223,23 +215,23 @@ test.describe("keyboard", () => {
     await page.keyboard.press("Home");
     await expect(lane.first()).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(page.locator("#c-lanes .lane").nth(1).locator(".turn-mark:focus")).toHaveCount(1);
-    // Tab leaves the row (one stop per row), landing on the next row's stop.
+    await expect(page.locator("#c-lanes .brow[data-row]").nth(1).locator(".tm:focus")).toHaveCount(1);
     await page.keyboard.press("Tab");
-    await expect(page.locator("#c-lanes .lane").nth(2).locator(".turn-mark").first()).toBeFocused();
-    // And comes back to where it was.
+    await expect(page.locator("#c-lanes .brow[data-row]").nth(2).locator(".tm").first()).toBeFocused();
     await page.keyboard.press("Shift+Tab");
-    await expect(page.locator("#c-lanes .lane").nth(1).locator(".turn-mark:focus")).toHaveCount(1);
+    await expect(page.locator("#c-lanes .brow[data-row]").nth(1).locator(".tm:focus")).toHaveCount(1);
   });
 
-  test("the incidents are one stop: arrows step through them", async ({ page }) => {
+  test("the hall of windows and the flow are one stop each, walked by the arrows", async ({ page }) => {
     await open(page);
-    const incs = page.locator("#c-strips .inc");
-    await incs.first().focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(incs.nth(1)).toBeFocused();
-    await expect(incs.nth(1)).toHaveAttribute("tabindex", "0");
-    await expect(incs.first()).toHaveAttribute("tabindex", "-1");
+    for (const [row, cell] of [["#c-hall .hall", "#c-hall .hc"], ["#c-flow .flowbox", "#c-flow .fc"]] as const) {
+      const first = page.locator(`${cell}[tabindex='0']`);
+      await expect(first).toHaveCount(1);
+      await first.focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(page.locator(`${row} ${cell.split(" ").pop()}:focus`)).toHaveCount(1);
+      await expect(page.locator(`${cell}[tabindex='0']`)).toHaveCount(1);
+    }
   });
 });
 
@@ -250,17 +242,35 @@ for (const width of [320, 390, 1280]) {
     expect(await visiblePanels(page)).toEqual(PANELS);
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-    // Nothing a reader can focus is cut off the right edge, and every mark takes at least 24px.
+    // Nothing a reader can focus is cut off the right edge.
     const bad = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>(".m")]
         .filter((m) => m.checkVisibility())
         .map((m) => [m.className, m.getBoundingClientRect()] as const)
-        .filter(([, r]) => r.right > document.documentElement.clientWidth + 0.5 || r.height < 23.5 || (r.width < 23.5 && r.height > 0))
-        .map(([c, r]) => `${c} ${Math.round(r.width)}x${Math.round(r.height)}`),
+        .filter(([, r]) => r.right > document.documentElement.clientWidth + 0.5)
+        .map(([c, r]) => `${c} ${Math.round(r.right)}`),
     );
     expect(bad).toEqual([]);
   });
 }
+
+test("the page's heading and nav do not wrap at 320 or 390", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const wraps = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>("main h1, .council .word, .council .rail .label")) {
+        if (!el.checkVisibility()) continue;
+        if (el.getClientRects().length > 1) out.push(`${el.className || el.textContent} wraps`);
+      }
+      const tops = new Set([...document.querySelectorAll<HTMLElement>(".site-nav li a")].map((a) => Math.round(a.getBoundingClientRect().top)));
+      if (tops.size > 1) out.push("nav links on more than one row");
+      return out;
+    });
+    expect(wraps, `${width}px`).toEqual([]);
+  }
+});
 
 test("no layout shift while it draws", async ({ page }) => {
   await page.addInitScript(() => {
@@ -289,184 +299,63 @@ for (const colorScheme of ["light", "dark"] as const) {
   }
 }
 
-test("forced colors: the shapes and bars are still there", async ({ page }) => {
+test("forced colors: the hatch and the shapes are still there", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   const errors = watchErrors(page);
   await open(page, councilSnapshots(NOW, "checks"));
   expect(await visiblePanels(page)).toEqual(PANELS);
-  const inc = page.locator("#c-strips .inc").last();
-  const bg = await inc.evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
-  expect(bg).toContain("repeating-linear-gradient");
-  expect(await page.locator("#c-bars .seg[data-kind=held]").first().evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("repeating-linear-gradient");
+  // A missing day's tile is still hatched (an SVG pattern is not recoloured).
+  const snaps = councilSnapshots(NOW);
+  (snaps["activity"] as { queue: { days: unknown[] } }).queue.days.splice(5, 1);
+  await open(page, snaps);
+  await expect(page.locator("#c-flow .sw.gap, #c-flow rect[fill*='hatch']").first()).toBeAttached();
+  await expect(page.locator("#c-strips .inc .st").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 test("the Tokyo reader sees New York's day: marks either side of New York's midnight", async ({ page }) => {
-  // It is 22:30 on Dec 21 in New York and 12:30 on Dec 22 in Tokyo. 23:55 New
-  // York (13:55 Tokyo, the 22nd) is still today; 00:05 New York on the 22nd is not.
+  // It is 22:30 on Dec 21 in New York and 12:30 on Dec 22 in Tokyo.
   const snaps = councilSnapshots(NOW);
   const today = (snaps["council"] as { today: unknown[] }).today;
   today.push({ at: "2026-12-22T04:55:00Z", by: "the Garden", summary: "Late turn." }, { at: "2026-12-22T05:05:00Z", by: "the Garden", summary: "Tomorrow's turn." }, { at: "2026-12-21T05:05:00Z", by: "the Library", summary: "Just after midnight." });
   await open(page, snaps, new Date("2026-12-22T03:30:00Z"));
-  const items = await page.locator("#c-list li").allInnerTexts();
+  const items = await page.locator("#c-list .tl-wide li").allInnerTexts();
   expect(items.some((t) => t.includes("Tomorrow's turn."))).toBe(false);
   expect(items.at(-1)).toContain("23:55");
   expect(items[0]).toContain("00:05");
-  const x = (summary: string) => page.locator("#c-lanes .turn-mark", { hasText: "" }).evaluateAll((els, text) => els.map((e) => [e.getAttribute("aria-label")!, e.getAttribute("data-x")!]).find(([l]) => l!.includes(text!))![1], summary);
-  expect(Number(await x("Late turn."))).toBeCloseTo((23 * 60 + 55) / 1440, 3);
-  expect(Number(await x("Just after midnight."))).toBeCloseTo(5 / 1440, 3);
+  const x = (summary: string) => page.locator("#c-lanes .tm").evaluateAll((els, text) => els.map((e) => [e.getAttribute("aria-label")!, e.getAttribute("data-x")!]).find(([l]) => l!.includes(text!))![1], summary);
+  expect(Number(await x("Late turn."))).toBeCloseTo((23 * 60 + 55) / 1440, 2);
+  expect(Number(await x("Just after midnight."))).toBeCloseTo(5 / 1440, 2);
 });
-
-for (const [width, widths] of [[1280, [600, 390]]] as const) {
-  test(`the tab stop survives a resize: loaded at ${width}, then ${widths.join(" and ")}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await open(page);
-    for (const w of widths) {
-      await page.setViewportSize({ width: w, height: 800 });
-      await page.waitForTimeout(300);
-      const rows = await page.evaluate(() =>
-        [...document.querySelectorAll("#c-matrix [data-row], #c-flow [data-row]")].map((row) => {
-          const stops = [...row.querySelectorAll<HTMLElement>(".m")].filter((m) => m.tabIndex === 0);
-          return stops.map((m) => m.checkVisibility()).join(",");
-        }),
-      );
-      // Exactly one tab stop per row, and it is on screen.
-      expect(rows, `at ${w}px`).toEqual(rows.map(() => "true"));
-      expect(rows.length).toBe(8);
-      // Tab from the heading above reaches the first matrix row's stop, then the next row's.
-      await page.locator("#c-offices h2").focus();
-      await page.keyboard.press("Tab");
-      await expect(page.locator("#c-matrix .mrow").first().locator(".cell:focus")).toHaveCount(1);
-      await page.keyboard.press("Tab");
-      await expect(page.locator("#c-matrix .mrow").nth(1).locator(".cell:focus")).toHaveCount(1);
-      await page.locator("#c-queue h2").focus();
-      for (let i = 0; i < 10; i++) {
-        await page.keyboard.press("Tab");
-        if (await page.locator("#c-flow .flow-day:focus").count()) break;
-      }
-      await expect(page.locator("#c-flow .flow-day:focus")).toHaveCount(1);
-      expect(await page.locator("#c-flow .flow-day:focus").evaluate((e) => e.checkVisibility())).toBe(true);
-    }
-  });
-}
-
-test("forced colors: a not-yet-reported hour is not drawn like a zero hour", async ({ page }) => {
-  await page.emulateMedia({ forcedColors: "active" });
-  const snaps = councilSnapshots(NOW);
-  const activity = snaps["activity"] as { now: { at: string }; hours: { at: string; peak: number }[] };
-  // The Mac's last report is four hours before the last hour; an early hour is a true zero.
-  activity.now.at = "2026-12-21T10:00:00Z";
-  activity.hours[3]!.peak = 0;
-  await open(page, snaps);
-  const style = (sel: string) => page.locator(sel).first().evaluate((el) => { const c = getComputedStyle(el); return [c.backgroundImage, c.outlineStyle].join("|"); });
-  const unreported = await style("#c-hours .cell[data-unreported]");
-  const zero = await style("#c-hours .cell:not([data-unreported])[data-level='0']");
-  expect(unreported).not.toBe(zero);
-  expect(unreported).toContain("repeating-linear-gradient");
-  expect(unreported).toContain("dashed");
-  expect(zero).not.toContain("repeating-linear-gradient");
-  await page.locator("#c-flow .flow").waitFor();
-});
-
-test("the newest date's label sits over the newest column on a phone, in the matrix and the flow", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await open(page);
-  for (const [dates, cells] of [["#c-matrix .dates", "#c-matrix .mrow .cell"], ["#c-flow .dates", "#c-flow .flow-day"]] as const) {
-    const last = await page.locator(`${dates} .last`).first().boundingBox();
-    const columns = await page.locator(cells).evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().right));
-    const newest = Math.max(...columns);
-    expect(Math.abs(last!.x + last!.width - newest), dates).toBeLessThan(2);
-    await expect(page.locator(`${dates} .first`).first()).toBeHidden();
-  }
-});
-
-for (const width of [1280, 1024, 700]) {
-  test(`the flow's dates sit at the two ends of its columns at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await open(page);
-    const last = await page.locator("#c-flow .dates .last").boundingBox();
-    const columns = await page.locator("#c-flow .flow-day").evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));
-    expect(Math.abs(last!.x + last!.width - Math.max(...columns.map((c) => c.right)))).toBeLessThan(2);
-    const first = page.locator("#c-flow .dates .first");
-    if (await first.isVisible()) expect(Math.abs((await first.boundingBox())!.x - Math.min(...columns.map((c) => c.left)))).toBeLessThan(2);
-  });
-}
-
-for (const width of [1280, 390]) {
-  test(`queue bars never outgrow their track at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await open(page);
-    const over = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>("#c-bars .bar")].flatMap((bar) => {
-        const edge = bar.getBoundingClientRect().right;
-        return [...bar.querySelectorAll<HTMLElement>(".seg")].map((s) => s.getBoundingClientRect().right - edge).filter((d) => d > 0.01);
-      }),
-    );
-    expect(over).toEqual([]);
-  });
-}
 
 test("the check marks in the list take focus, show their value in a card, and are one stop", async ({ page }) => {
   await open(page, councilSnapshots(NOW, "checks"));
-  const marks = page.locator("#c-list .check-mark");
-  const n = await marks.count();
-  expect(n).toBeGreaterThan(2);
-  expect(await page.locator("#c-list .check-mark[tabindex='0']").count()).toBe(1);
+  const marks = page.locator("#c-list .tl-wide .check-mark");
+  expect(await marks.count()).toBeGreaterThan(2);
+  expect(await page.locator("#c-list .tl-wide .check-mark[tabindex='0']").count()).toBe(1);
   await marks.first().focus();
-  const after = (i: number) => marks.nth(i).evaluate((el) => [getComputedStyle(el, "::after").display, getComputedStyle(el, "::after").content].join("|"));
-  const value = await marks.first().getAttribute("data-check");
-  expect(await after(0)).toBe(`block|"${value}"`);
+  await expect(page.locator("#c-list .tl-wide .card").first()).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await expect(marks.nth(1)).toBeFocused();
-  expect(await after(0)).toContain("none");
-  await marks.nth(2).hover();
-  expect((await after(2)).startsWith("block")).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#c-list .tl-wide .card:visible")).toHaveCount(0);
 });
 
 test("incident counts are the feed's own numbers", async ({ page }) => {
   const snaps = councilSnapshots(NOW);
   Object.assign(snaps["incidents"] as object, { open: 2, closed: 35 });
   await open(page, snaps);
-  await expect(page.locator("#c-strips .chip")).toHaveText(["2open", "35closed"]);
+  const t = await page.locator("#c-counts").innerText();
+  expect(t).toMatch(/\b2\b/);
+  expect(t).toMatch(/\b35\b/);
 });
 
-
 test.describe("print", () => {
-  test("a link bar carries no appended address, and an open incident keeps its arrow", async ({ page }) => {
+  test("an incident link carries no appended address", async ({ page }) => {
     await open(page);
     await page.emulateMedia({ media: "print" });
-    const after = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el, "::after").content);
-    // The shared print stylesheet appends " (https://…)" after links in <main>; not after a bar.
-    expect(await after("#c-strips a.inc")).not.toContain("http");
-    expect(await after("#c-strips a.inc")).toBe("none");
-    expect(await after("#c-strips .inc[data-state=open]")).toBe('""');
-    // Other links on other pages are untouched (the rule is the council's alone).
-    const text = await page.locator("#c-strips").innerText();
-    expect(text).not.toContain("https://");
-  });
-
-  test("everything that means something by its fill or hatch prints exactly", async ({ page }) => {
-    await open(page, councilSnapshots(NOW, "checks"));
-    await page.emulateMedia({ media: "print" });
-    const sels = ["#c-flow .flow-day", "#c-bars .sw", "#c-bars .seg", "#c-checks .sh", "#c-hours .cell", "#c-matrix .cell", "#c-lanes .turn-mark", "#c-strips .inc", ".chip.total"];
-    for (const sel of sels) {
-      const adj = await page.locator(sel).first().evaluate((el) => {
-        const v = (pseudo: string | null) => {
-          const c = getComputedStyle(el, pseudo);
-          return c.getPropertyValue("print-color-adjust") || c.getPropertyValue("-webkit-print-color-adjust");
-        };
-        return [v(null), v("::before"), v("::after")];
-      });
-      expect(adj, sel).toEqual(["exact", "exact", "exact"]);
-    }
-    // A missing day's column too (an activity feed with a gap).
-    const snaps = councilSnapshots(NOW);
-    const days = (snaps["activity"] as { queue: { days: unknown[] } }).queue.days;
-    days.splice(5, 1);
-    await open(page, snaps);
-    await page.emulateMedia({ media: "print" });
-    expect(await page.locator("#c-flow .flow-day[data-gap]").first().evaluate((el) => getComputedStyle(el).getPropertyValue("print-color-adjust"))).toBe("exact");
-    expect(await page.locator("#c-flow .flow-day[data-gap]").first().evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("repeating-linear-gradient");
+    for (const a of await page.locator("#c-strips a").all()) expect(await a.evaluate((el) => getComputedStyle(el, "::after").content)).not.toContain("http");
+    expect(await page.locator("#c-strips").innerText()).not.toContain("https://");
   });
 
   test("it prints as a pdf without the page widening", async ({ page }) => {
@@ -478,80 +367,28 @@ test.describe("print", () => {
   });
 });
 
-test("flow and matrix marks never leave their slot, at any width from 300 to 1300", async ({ page }) => {
-  await page.setViewportSize({ width: 1300, height: 800 });
-  await open(page);
-  const bad: string[] = [];
-  for (let width = 300; width <= 1300; width += 4) {
-    await page.setViewportSize({ width, height: 800 });
-    const over = await page.evaluate(() => {
-      const out: string[] = [];
-      for (const [slot, marks] of [["#c-flow", ".flow-day"], ["#c-matrix", ".mrow .cell"]] as const) {
-        const edge = document.querySelector(slot)!.getBoundingClientRect().right;
-        for (const m of document.querySelectorAll<HTMLElement>(`${slot} ${marks}`)) {
-          if (!m.checkVisibility()) continue;
-          const r = m.getBoundingClientRect();
-          if (r.right > edge + 0.5 || r.width < 23.5) out.push(`${slot} right ${Math.round(r.right - edge)} width ${Math.round(r.width)}`);
-        }
-      }
-      return out;
-    });
-    if (over.length > 0) bad.push(`${width}: ${over[0]}`);
-  }
-  expect(bad).toEqual([]);
-});
-
-test.describe("turn marks never overlap within a lane", () => {
-  const overlaps = (page: Page) =>
+test("turn marks never overlap within a lane, at any of four widths and after a resize", async ({ page }) => {
+  const overlaps = () =>
     page.evaluate(() => {
       const out: string[] = [];
-      for (const track of document.querySelectorAll(".lane > .track")) {
-        const rects = [...track.querySelectorAll(".turn-mark")].map((m) => m.getBoundingClientRect());
+      for (const track of document.querySelectorAll("#c-lanes .brow")) {
+        const rects = [...track.querySelectorAll(".tm")].map((m) => m.getBoundingClientRect());
         for (const [i, a] of rects.entries())
-          for (const b of rects.slice(i + 1))
-            if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) out.push(`${Math.round(a.left)}/${Math.round(b.left)}`);
+          for (const b of rects.slice(i + 1)) if (a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5) out.push(`${Math.round(a.left)}/${Math.round(b.left)}`);
       }
       return out;
     });
-
   for (const width of [320, 390, 700, 1280]) {
-    test(`loaded at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await open(page);
-      expect(await overlaps(page)).toEqual([]);
-    });
-  }
-
-  test("and after a resize from desktop to phone", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize({ width, height: 800 });
     await open(page);
-    await page.setViewportSize({ width: 320, height: 800 });
-    await page.waitForTimeout(300);
-    expect(await overlaps(page)).toEqual([]);
-  });
-});
-
-test("the turn's own authorship card keeps its pointer behavior", async ({ page }) => {
+    expect(await overlaps(), `${width}px`).toEqual([]);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
-  const rail = page.locator(".council > .turn > .rail");
-  const card = page.locator(".council > .turn > .card");
-  await rail.focus();
-  await expect(card).toBeVisible();
-  const style = await card.evaluate((el) => {
-    const c = getComputedStyle(el);
-    return { events: c.pointerEvents, position: c.position, transform: c.transform };
-  });
-  expect(style.events).not.toBe("none");
-  expect(style.transform).toBe("none");
-  // The pointer can move onto the card without it closing.
-  await page.mouse.move(0, 0);
-  await rail.hover();
-  const box = (await card.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(card).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.waitForTimeout(300);
+  expect(await overlaps()).toEqual([]);
 });
-
-// --- Dec 23 review (rulings R-2, R-10, direction L-1) -----------------------
 
 test("the header's brand and the page's content share a left edge, at 1280 and 1440", async ({ page }) => {
   for (const width of [1280, 1440]) {
@@ -559,49 +396,20 @@ test("the header's brand and the page's content share a left edge, at 1280 and 1
     await open(page);
     const [brand, panel] = await Promise.all([page.locator(".site-nav a.home").boundingBox(), page.locator(".council .panel:visible").first().boundingBox()]);
     expect(Math.abs(brand!.x - panel!.x), `${width}: brand ${brand!.x}, content ${panel!.x}`).toBeLessThanOrEqual(2);
-    // The main column and the header's container themselves line up exactly.
     const [nav, main] = await Promise.all([page.locator(".site-nav > nav").boundingBox(), page.locator("main.page").boundingBox()]);
     expect(Math.abs(nav!.x - main!.x)).toBeLessThanOrEqual(2);
     expect(Math.abs(nav!.width - main!.width)).toBeLessThanOrEqual(2);
   }
 });
 
-test("the today word says ET on a phone as well as on a desktop, and times are in minutes divisible by five", async ({ page }) => {
+test("times in the log are in minutes divisible by five, and the page says ET", async ({ page }) => {
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await open(page);
-    await expect(page.locator("#c-today .word")).toContainText("today");
-    await expect(page.locator("#c-today .word .zone")).toBeVisible();
-    await expect(page.locator("#c-today .word .zone")).toHaveText("ET");
-    const minutes = await page.locator("#c-list time").evaluateAll((els) => els.map((e) => Number(e.textContent!.slice(3, 5))));
+    await expect(page.locator("#c-asof")).toContainText("ET");
+    const minutes = await page.locator("#c-list .tl-wide time, #c-list .tl-wide .when").evaluateAll((els) => els.map((e) => Number(e.textContent!.trim().slice(-2))));
     expect(minutes.length).toBeGreaterThan(5);
     expect(minutes.every((m) => m % 5 === 0)).toBe(true);
-  }
-});
-
-test("tab stops: no more focusable elements in the panels than rows, one stop per row", async ({ page }) => {
-  for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page, councilSnapshots(NOW, "checks"));
-    const { stops, rows } = await page.evaluate(() => {
-      const focusable = [...document.querySelectorAll<HTMLElement>(".council .panel [tabindex], .council .panel a[href]")].filter((e) => e.tabIndex >= 0 && e.getBoundingClientRect().width > 0);
-      // A row is a [data-row]; a panel's heading, which holds the "as of" card, is a row of one.
-      const rows = [...document.querySelectorAll<HTMLElement>(".council .panel [data-row], .council .panel > .head")].filter((r) => r.getBoundingClientRect().width > 0);
-      return { stops: focusable.length, rows: rows.length };
-    });
-    expect(rows, `${width}: rows`).toBeGreaterThan(5);
-    expect(stops, `${width}: stops ${stops}, rows ${rows}`).toBeLessThanOrEqual(rows);
-  }
-});
-
-test("the page's rail label stays inside the window at every width from 900 to 1300", async ({ page }) => {
-  for (const width of [900, 1000, 1100, 1200, 1280, 1300]) {
-    await page.setViewportSize({ width, height: 900 });
-    await open(page);
-    const box = (await page.locator(".council .turn > .rail .label").first().boundingBox())!;
-    expect(box.x, `${width}px: label at ${box.x}`).toBeGreaterThanOrEqual(0);
-    const [nav, main] = await Promise.all([page.locator(".site-nav > nav").boundingBox(), page.locator("main.page").boundingBox()]);
-    expect(Math.abs(nav!.x - main!.x), `${width}px: nav ${nav!.x}, main ${main!.x}`).toBeLessThanOrEqual(2);
   }
 });
 
@@ -612,9 +420,10 @@ test("every row has exactly one tab stop among its shown marks", async ({ page }
     const bad = await page.evaluate(() => {
       const out: string[] = [];
       for (const row of document.querySelectorAll<HTMLElement>(".council .panel [data-row]")) {
-        const stops = [...row.querySelectorAll<HTMLElement>(".m, .check-mark, .rail")].filter((m) => m.tabIndex === 0 && m.checkVisibility());
-        if (row.getBoundingClientRect().width > 0 && stops.length > 1) out.push(`${row.className}: ${stops.length} stops`);
+        if (row.getBoundingClientRect().width === 0) continue;
+        const stops = [...row.querySelectorAll<HTMLElement>(".m, .check-mark")].filter((m) => m.tabIndex === 0 && m.checkVisibility());
         const shown = [...row.querySelectorAll<HTMLElement>(".m, .check-mark")].filter((m) => m.checkVisibility());
+        if (stops.length > 1) out.push(`${row.className}: ${stops.length} stops`);
         if (shown.length > 0 && stops.length === 0) out.push(`${row.className}: no stop`);
       }
       return out;

@@ -97,7 +97,7 @@ export function todayReadings(s: Loose | undefined, now: Date): { lanes?: Readin
   }));
   const out: { lanes?: Reading; turns?: Reading; checks?: Reading; at?: string } = {
     lanes: { state, lanes, ...(todayIn(HOME_ZONE, now) === todayIn(HOME_ZONE, new Date(s.at as string)) ? { nowX: dayFraction(now) } : {}) },
-    turns: { state, rows: turns.map((t) => ({ at: t.at, shown: clock(t.shown, now, false), by: t.by, text: t.summary, ...(t.check ? { check: t.check } : {}) })) },
+    turns: { state, rows: turns.map((t) => ({ at: t.shown, shown: clock(t.shown, now, false), by: t.by, text: t.summary, ...(t.check ? { check: t.check } : {}) })) },
     at: s.at as string,
   };
   const checked = turns.filter((t) => t.check !== undefined);
