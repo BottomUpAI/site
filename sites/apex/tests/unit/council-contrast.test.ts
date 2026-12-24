@@ -52,6 +52,28 @@ describe("non-text contrast", () => {
 
   test("no hatch line is drawn at partial strength", () => {
     for (const css of [CSS, PARTS_CSS]) expect(css).not.toMatch(/color-mix\(in srgb, var\(--ink\) \d+%, transparent\)/);
-    expect(PARTS_CSS).not.toMatch(/\.(?:lane|manifest|flowsvg|incs|hallsvg)[^{]*\{[^}]*opacity:\s*0\.[0-7]\d?;/);
   });
+
+  // Every rule in the agent sheets that sets an opacity, found by parsing, not by a list of selectors: a mark's ink faded to that
+  // strength must still reach 3:1 on the page in both schemes. Only drawing that carries no meaning of its own is exempt, by name.
+  const SHEETS = [read("../../../../packages/ui/src/styles/agents.css"), read("../../../../packages/ui/src/styles/agents-instruments.css"), read("../../../../packages/ui/src/styles/agents-parts.css"), PARTS_CSS, CSS].map((c) => c.replace(/\/\*[\s\S]*?\*\//g, ""));
+  const EXEMPT = /halo|grain|shade|mullion|win-floor|wall|glow|rivet|sheen|caustics|sill-hi|streak|glint|glossfill|star|spill|cast|rose|spark|innerglow/; // lighting and trim of the instruments: no meaning of its own
+  const opacities = SHEETS.flatMap((c) => [...c.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap((m) => [...m[2]!.matchAll(/(?<![-\w])opacity:\s*([^;]+)/g)].map((o) => ({ sel: m[1]!.trim().replace(/\s+/g, " "), value: o[1]!.trim() }))));
+  test("the parser finds the faded rules (so the check below is not empty)", () => {
+    expect(opacities.length).toBeGreaterThan(5);
+    expect(opacities.some((o) => o.value === "var(--stale)")).toBe(true);
+  });
+  for (const scheme of ["light", "dark"] as const) {
+    test(`${scheme}: every rule with an opacity leaves its ink at 3:1 or better, except what carries no meaning`, () => {
+      const ink = slate(scheme), bg = token("color-bg", scheme);
+      const faults: string[] = [];
+      for (const { sel, value } of opacities) {
+        if (EXEMPT.test(sel)) continue;
+        const o = value === "var(--stale)" ? stale : /^[\d.]+$/.test(value) ? Number(value) : NaN;
+        if (!Number.isFinite(o)) faults.push(`${sel}: opacity ${value} is neither a number nor --stale`);
+        else if (contrast(mix(ink, bg, o), bg) < 3) faults.push(`${sel}: opacity ${value} gives ${contrast(mix(ink, bg, o), bg).toFixed(2)}:1`);
+      }
+      expect(faults).toEqual([]);
+    });
+  }
 });
