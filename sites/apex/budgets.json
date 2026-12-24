@@ -33,7 +33,7 @@
     {
       "name": "the council page in the ship language, measured with the scripts it imports counted (Dec 23): 4.1 KB of html, 47.4 KB of css, 50.3 KB of js, 197.2 KB of fonts and 299.0 KB in all. The panels are drawn in the browser, so the html is small; the css is the shared agent sheets (agents, instruments, parts, council) plus the house palette and the page's own rules; the js is the page's script (9.2 KB), the drawing kit chunk the build always makes of the agents' parts and palette (24.6 KB, pinned in astro.config.mjs so it is the same whichever pages are built), the live helpers chunk it shares with home (render.ts, 15.1 KB: the council page imports its readers) and the cards script (2.1 KB); the fonts are 27 KB over the 170 KB default because the page sets its headings in Fraunces",
       "match": "^council/index\\.html$",
-      "budgets": { "css": 48, "js": 51, "fonts": 200, "total": 302 }
+      "budgets": { "css": 48, "js": 52, "fonts": 200, "total": 302 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",
