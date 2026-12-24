@@ -170,6 +170,24 @@ const withCounts = (counts: unknown | undefined): Snaps => {
 };
 const FIXTURE_COUNTS = { waiting: 2, builds: { used: 3, limit: 5 }, questions: 1 };
 
+test("print: the hero's picture loses its drop shadow, and the page is black on white", async ({ page }) => {
+  for (const path of ["/agents/rook/", "/agents/postern/", "/agents/akmon/"]) {
+    await page.emulateMedia({ media: "screen" });
+    await page.unrouteAll();
+    await page.clock.setFixedTime(NOW);
+    await serve(page, withCounts(FIXTURE_COUNTS));
+    await page.goto(path, { waitUntil: "networkidle" });
+    const svg = page.locator("#ap-hero .stage-object > svg");
+    await expect(svg, path).toHaveCount(1);
+    const filter = () => svg.evaluate((e) => getComputedStyle(e).filter);
+    // on screen the shadow is there, so the print check below says something
+    expect(await filter(), `${path} screen`).toContain("drop-shadow");
+    await page.emulateMedia({ media: "print" });
+    expect(await filter(), `${path} print`).toBe("none");
+    expect(await page.locator(".agentpage").evaluate((e) => getComputedStyle(e).color), path).toBe("rgb(0, 0, 0)");
+  }
+});
+
 // the largest values the contract allows (fixture values): six digits must not push a 320 px phone sideways
 const withHuge = (): Snaps => {
   const s = withCounts({ waiting: 100000, builds: { used: 100000, limit: 100000 }, questions: 100000 });

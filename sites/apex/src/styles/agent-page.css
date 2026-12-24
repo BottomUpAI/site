@@ -93,6 +93,6 @@ body:has(main.page > .agentpage) .site-nav > nav { max-width: 64rem; }
   .agentpage { color: #000; }
   .book, .leaf, .leaf + .leaf, .leaf.foot { box-shadow: none; background: none; }
   .agentpage .gapframe, .agentpage .almanac td, .agentpage .sw, .agentpage .lampdot, .agentpage .emblem { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .agentpage .hero-svg { filter: none; }
+  .agentpage .stage-object > svg { filter: none; }
   .nine .stage-nine { box-shadow: none; }
 }
