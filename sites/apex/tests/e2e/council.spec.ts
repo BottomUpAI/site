@@ -61,7 +61,7 @@ const strayText = (page: Page) =>
     return stray;
   });
 
-/** The list of the agents' pages under the panels: it is always there, whatever
+/** The list of the agents' pages above the panels: it is always there, whatever
  *  the feeds do, and it is links and nothing else: each item is one link to
  *  /agents/<handle>/ (and may carry the office's name), outside every panel and
  *  outside .council. A panel that should have hidden cannot hide in it. */
@@ -74,7 +74,13 @@ async function agentsList(page: Page): Promise<string[]> {
     const clean = (t: string | null) => (t ?? "").replace(/\s+/g, " ").trim();
     return {
       // Everything the block says, in the block (the turn's own rail label and card aside): nothing outside the nav's items.
-      all: clean([...el.querySelectorAll(".turn > :not(.rail):not(.card)")].map((e) => e.textContent).join(" ")),
+      all: clean(el.textContent), // every word the block holds: the turn's label and card, the names and offices, nothing else
+      children: [...el.children].map((c) => c.tagName),
+      turnKids: [...(el.querySelector(":scope > .turn")?.children ?? [])].map((c) => c.className.split(" ")[0]),
+      linkKids: [...nav.querySelectorAll("a")].reduce((n, a) => n + a.children.length, 0),
+      hrefs: [...nav.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+      label: clean(el.querySelector(".turn > .rail .label")?.textContent ?? ""),
+      card: clean(el.querySelector(".turn > .card")?.textContent ?? ""),
       items: [...nav.querySelectorAll(":scope > ul > li")].map((li) => ({
         tags: [...li.childNodes].map((n) => (n.nodeType === 1 ? (n as Element).tagName : n.nodeType === 3 && clean(n.textContent) === "" ? "" : "TEXT")).filter((t) => t !== ""),
         link: li.querySelector("a")!.getAttribute("href"),
@@ -96,8 +102,12 @@ async function agentsList(page: Page): Promise<string[]> {
     expect(item.spanKids).toBe(0);
     expect(item.text).toBe(item.office === "" ? item.name : `${item.name} ${item.office}`);
   }
-  // The names and offices are all the block says.
-  expect(found.all).toBe(found.items.map((i) => i.text).join(" "));
+  // The block is one turn (its label, its card, what it says), links without markup, each agent once, and every word in it is the label, the card or a name and an office.
+  expect(found.children).toEqual(["DIV"]);
+  expect(found.turnKids).toEqual(["rail", "card", "said"]);
+  expect(found.linkKids).toBe(0);
+  expect(new Set(found.hrefs).size).toBe(found.hrefs.length);
+  expect(found.all).toBe([found.label, found.card, ...found.items.map((i) => i.text)].join(" "));
   return found.items.map((i) => i.text);
 }
 
@@ -507,7 +517,7 @@ test("the hall is two rows of twelve at 1280 and at 390", async ({ page }) => {
 test("the kicker is not stranded in a gutter: it sits at the content's left edge, at 1280", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
-  const [label, panel] = await Promise.all([page.locator(".council .turn > .rail .label").boundingBox(), page.locator("#c-now").boundingBox()]);
+  const [label, panel] = await Promise.all([page.locator(".council-list .turn > .rail .label").boundingBox(), page.locator("#c-now").boundingBox()]);
   expect(label!.x).toBeGreaterThanOrEqual(panel!.x - 24);
   expect(label!.x).toBeLessThan(panel!.x + 24);
 });

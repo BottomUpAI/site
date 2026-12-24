@@ -80,7 +80,7 @@ const builds = loadBuilds();
     </Band>
   )
 }
-{/* Builds sit above every live band, not below: the bands the script fills (council, systems, incidents) grow after the first paint, and a band under them is pushed out of the window (layout shift: Lighthouse home performance 0.90, CLS 0.19). Nothing of ours is under a live band. */}
+{/* Builds sit above every live band, not below: the bands the script fills (council, systems, incidents) grow after the first paint, and a band under them is pushed out of the window (layout shift: Lighthouse home performance 0.90, CLS 0.19). Nothing static is under the council, systems and incidents bands (the `today` band above also grows, as it does for days and timeline on main). */}
 {
   builds.length > 0 && (
     <Band word="builds" href="/builds/">
