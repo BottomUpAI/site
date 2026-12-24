@@ -120,8 +120,15 @@ describe("a day with no reading in a tide is a hatched cell, never a full-height
 describe("a strip or tide with nothing to draw has no numbers on its axis, and says so", () => {
   const yaxis = (html: string) => html.match(/<div class="yaxis"[^>]*>(.*?)<\/div>/)![1]!;
   test("missing, and every sample not reported", () => {
-    for (const [kind, r] of [["strip", { state: "missing" }], ["strip", { ...base, samples: [null, null, null] }], ["strip", { ...base, samples: "x" }], ["tide", { state: "missing" }], ["tide", { ...base, days: [] }]] as const) {
-      const html = flatten(D.KINDS[kind](r, { agent: "rook", unit: "u", aria: "a", id: "t", now: NOW }));
+    const cases: [string, any, number?][] = [
+      ["strip", { state: "missing" }], ["strip", { ...base, samples: [null, null, null] }], ["strip", { ...base, samples: "x" }],
+      ["tide", { state: "missing" }], ["tide", { ...base, days: [] }],
+      ["tide", { ...base, days: [{ date: "2026-12-22", v: null }, { date: "2026-12-23", v: null }] }],
+      // older days have figures, but none of the drawn window does
+      ["tide", { ...base, days: [{ date: "2026-12-21", v: 7 }, { date: "2026-12-22", v: null }, { date: "2026-12-23", v: null }] }, 2],
+    ];
+    for (const [kind, r, window] of cases) {
+      const html = flatten((D.KINDS as any)[kind](r, { agent: "rook", unit: "u", aria: "a", id: "t", now: NOW, window }));
       expect(yaxis(html), `${kind} ${JSON.stringify(r)}`).not.toMatch(/\d/);
       expect(html, `${kind} ${JSON.stringify(r)}`).toContain("not reported");
     }

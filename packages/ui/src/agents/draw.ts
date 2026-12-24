@@ -470,7 +470,8 @@ function cleanReading(kind: any, r: any, o: any) {
     }
     case 'tide': {
       const days = Array.isArray(r.days) && r.days.length && r.days.length <= 400 && objs(r.days) && r.days.every((d: any) => isDayStr(d.date) && (d.v == null || fin(d.v))) ? r.days : null;
-      if (m || !days) return gone();
+      // no figure in the drawn window is the missing drawing, as strip has it: no axis digits over an empty tank
+      if (m || !days || !days.slice(-o.window).some((d: any) => d.v != null)) return gone();
       return { ...base, days: days.map((d: any) => ({ date: d.date, v: d.v ?? null, partial: d.partial === true })) };
     }
     case 'strip': {
