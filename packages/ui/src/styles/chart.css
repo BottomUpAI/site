@@ -99,14 +99,14 @@ html[data-look="chart"] {
   background: radial-gradient(circle at 35% 35%, var(--brass-hi), var(--brass-lo));
 }
 .room-plate::after {
-  content: ""; position: absolute; left: -0.25rem; right: calc(-1 * var(--space-6)); top: calc(100% + var(--space-2)); height: 11px; pointer-events: none; min-width: 12rem;
+  content: ""; position: absolute; left: -0.25rem; width: min(calc(100% + 3rem), 17rem); top: calc(100% + var(--space-2)); height: 11px; pointer-events: none;
   background:
     radial-gradient(circle at 1.4rem 50%, var(--color-bg) 0 3.5px, var(--chart-hair) 3.7px 4.6px, transparent 5px),
     linear-gradient(var(--chart-hair), var(--chart-hair)) 0 50% / 100% 1px no-repeat;
   mask-image: linear-gradient(90deg, #000 60%, transparent);
 }
 .room-plate .rp-emblem { flex: none; width: 2.5rem; height: 2.5rem; padding: 0.15rem; box-sizing: border-box; color: var(--color-instrument); border-radius: 50%; background: var(--color-instrument-faint); box-shadow: 0 0 0 1px var(--brass-mid); }
-.room-plate .rp-name { font: 600 1.0625rem/1.1 var(--font-display); font-variant-caps: all-small-caps; letter-spacing: 0.16em; padding-right: 0.5rem; }
+.room-plate .rp-name { font: 600 1.0625rem/1.1 var(--font-display); font-variant-caps: all-small-caps; letter-spacing: 0.16em; padding-right: 0.5rem; min-width: 0; overflow-wrap: anywhere; }
 @media print { .room-plate { display: none; } }
 }
 
