@@ -3,14 +3,13 @@
 // markup, text in HTML wherever it is a figure, nothing animated, and a missing reading is never
 // drawn as zero. What is new is material: gradients, grain and depth, all from the palette's
 // variables, so every instrument takes its agent's skin and its day or night from CSS alone.
-import { esc, fmtTime, fmtDay, ago, unitWord } from "./text";
-export { esc, fmtTime, fmtDay, ago };
+import { esc, fmtTime, fmtDay, ago, num, unitWord } from "./text";
+export { esc, fmtTime, fmtDay, ago, num };
 import { defs, safeId } from "./defs";
 export { defs, safeId };
 // Everything here is deliberately loosely typed at the edge: a reading is whatever a feed gave us, and `guard()` is the gate.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-export const num = (n: number) => (Math.round(n * 100) / 100).toString();
 const nice = (v: number): number => { if (v <= 10) return Math.max(1, Math.ceil(v)); const p = 10 ** Math.floor(Math.log10(v)); for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (k * p >= v) return k * p;  return v; };
 const pol = (cx: number, cy: number, r: number, a: number): [number, number] => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
 /** an id or class word that may reach markup: lower-case letters, digits and hyphens only */

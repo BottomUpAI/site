@@ -31,9 +31,8 @@ function draw(K: Kit, r: Reading) {
     else ghosts += `<rect ${rect} class="hk-svg-ink" fill="none" stroke-width="3.2" stroke-dasharray="10 7"/>`;
   }
   const body = `<g transform="${G}"><path d="${stile("L")}" class="h-cast" filter="${K.blur(9)}" transform="translate(6 10)"/><path d="${stile("R")}" class="h-cast" filter="${K.blur(9)}" transform="translate(6 10)"/><path d="${stile("L")}" fill="${stileGrad}" class="hk-m-lo" stroke-width="2.5" stroke-linejoin="round"/><path d="${stile("R")}" fill="${stileGrad}" class="hk-m-lo" stroke-width="2.5" stroke-linejoin="round"/>${rungs}${ghosts}${halves}</g>`;
-  const missArt = `<g transform="${G}"><path d="${stile("L")}" class="h-miss"/><path d="${stile("R")}" class="h-miss"/>${rungsMiss}</g>`;
   const word = r.value === 0 ? "none in yet" : r.value === r.of ? "all in" : "in so far";
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const halfrung: HeroSpec = {

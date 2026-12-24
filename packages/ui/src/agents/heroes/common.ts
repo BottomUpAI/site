@@ -1,11 +1,11 @@
 // The shared base of the nine first-days heroes (lintel, tickwright, detent, isobath, collator, hindcast,
 // halfrung, concordator, evenhand). Every hero is a pure function: a reading (or nothing) in, one escaped
 // HTML string out. A reading that is absent, stale, malformed, negative, fractional or huge is drawn as
-// "not reported": the same picture, empty and hatched, and never a digit or a zero.
+// "not reported": the same full picture, with every counted unit neutral and unlit, and never a digit or a zero.
 // Colours come only from CSS variables (the agent's palette block) through the hf-, hk- and hs- classes
 // (fill, stroke, stop-colour) of agents-hero-common.css and the hero's own css. No style attributes, no
 // script, nothing animated.
-import { esc, num } from "../draw";
+import { esc, num } from "../text";
 
 export { esc, num };
 
@@ -22,8 +22,8 @@ export interface Real {
   value: number;
   of: number;
 }
-/** what a hero draws: its object in the middle square, the dashed outline of that object for a missing reading, and its plain word */
-export type Drawn = { body: string; missArt: string; word: string };
+/** what a hero draws: its object in the middle square (drawn in full material when the reading is missing too, its counted units unlit), and its plain word */
+export type Drawn = { body: string; word: string };
 export interface HeroSpec {
   handle: string;
   name: string;
@@ -38,6 +38,8 @@ export interface HeroSpec {
   cap: number;
   dflt: number;
   draw: (K: Kit, r: Reading) => Drawn;
+  /** what a real reading says to a screen reader and in the figure, when it is not "N of M" (the feed sends no M) */
+  said?: (value: number) => string;
 }
 
 const isCount = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 100000;
@@ -114,25 +116,21 @@ export function kit(): Kit {
 }
 
 /** the one plate every hero sits on (600 by 680): wall, grid, vignette and grain, brackets at the corners,
-    the object in the middle square (40 to 560), one label plate. A missing reading draws only `missArt`, dashed, on a hatched square. */
-export function plate(K: Kit, o: { body: string; missArt: string; missing: boolean; label: string; aria: string }): string {
+    the object in the middle square (40 to 560), one label plate. A missing reading draws the same object in full: its counted units are all unlit, and nothing says a number. */
+export function plate(K: Kit, o: { body: string; missing: boolean; label: string; aria: string }): string {
   const wall = K.lin([[0, "w-hi"], [1, "w-lo"]], 'x1="0" y1="0" x2="0.4" y2="1"');
   const shade = K.rad([[0.55, "black", 0], [1, "black", 0.55]]);
   const riv = K.rad([[0, "m-hi"], [1, "m-lo"]], 'cx="0.35" cy="0.3" r="0.75"');
   const gid = nid("p");
   const grid = `<pattern id="${gid}" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" class="h-gridline"/></pattern>`;
-  const hatch = K.hatch();
   const edge = K.clip('<rect width="600" height="680" rx="26"/>');
   const gr = nid("n");
   const grain = `<filter id="${gr}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.9 0.9 0.9 0 -0.9"/></filter>`;
   const brackets = ([[18, 18, 1, 1], [582, 18, -1, 1], [18, 662, 1, -1], [582, 662, -1, -1]] as const)
     .map(([x, y, dx, dy]) => `<path d="M${x} ${y + dy * 54}V${y}H${x + dx * 54}" fill="none" class="h-bracket"/><circle cx="${x + dx * 9}" cy="${y + dy * 9}" r="5" fill="${riv}" class="h-rivet"/>`)
     .join("");
-  const stage = o.missing
-    ? `<rect x="40" y="40" width="520" height="520" rx="16" fill="${hatch}"/><rect x="40" y="40" width="520" height="520" rx="16" class="h-miss"/>${o.missArt}`
-    : o.body;
   return `<svg class="hero-svg" viewBox="0 0 600 680" role="img" aria-label="${o.aria}"><defs>${K.defs()}${grid}${grain}</defs>
-<g clip-path="${edge}"><rect width="600" height="680" fill="${wall}"/><rect width="600" height="680" fill="url(#${gid})" opacity=".9"/><rect width="600" height="680" fill="${shade}"/><rect class="h-grain" width="600" height="680" filter="url(#${gr})"/>${brackets}${stage}</g>
+<g clip-path="${edge}"><rect width="600" height="680" fill="${wall}"/><rect width="600" height="680" fill="url(#${gid})" opacity=".9"/><rect width="600" height="680" fill="${shade}"/><rect class="h-grain" width="600" height="680" filter="url(#${gr})"/>${brackets}${o.body}</g>
 <rect x="1.5" y="1.5" width="597" height="677" rx="25" class="h-slab" fill="none"/>
 <rect x="190" y="588" width="220" height="50" rx="5" class="h-plate"/><text x="300" y="621" text-anchor="middle" class="h-platetext">${esc(o.label)}</text></svg>`;
 }
@@ -153,14 +151,15 @@ export const diamond = (x: number, y: number, s: number) => `M${P(x, y - s)}L${P
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 export { plural };
 
-/** render one hero: the picture, the figure and the plain word. With no real reading: the empty picture, a dash and "not reported". */
+/** render one hero: the picture, the figure and the plain word. With no real reading: the full picture with every unit unlit, and "not reported" said once (no figure, no dash). */
 export function renderHero(spec: HeroSpec, reading: unknown): string {
   const r = guard(reading);
-  const aria = r.missing ? `${spec.caption}: not reported.` : `${spec.caption}: ${r.value} of ${r.of}.`;
+  const said = !r.missing && r.value !== null && spec.said ? spec.said(r.value) : undefined;
+  const aria = r.missing ? `${spec.caption}: not reported.` : said ? `${said}.` : `${spec.caption}: ${r.value} of ${r.of}.`;
   const K = kit();
   const o = spec.draw(K, r);
-  const svg = plate(K, { body: o.body, missArt: o.missArt, missing: r.missing, label: spec.label, aria: esc(aria) });
-  const fig = r.missing ? '<p class="hero-fig hero-none" aria-hidden="true">—</p>' : `<p class="hero-fig" aria-hidden="true">${r.value}<span class="hero-of">of ${r.of}</span></p>`;
+  const svg = plate(K, { body: o.body, missing: r.missing, label: spec.label, aria: esc(aria) });
+  const fig = r.missing ? "" : said ? `<p class="hero-fig" aria-hidden="true">${r.value}</p>` : `<p class="hero-fig" aria-hidden="true">${r.value}<span class="hero-of">of ${r.of}</span></p>`;
   const word = r.missing ? "not reported" : o.word;
   return `<div class="hero hero-${spec.handle}" data-agent="${spec.handle}" data-state="${r.missing ? "missing" : "ok"}"><div class="hero-art">${svg}</div><div class="hero-read">${fig}<p class="hero-word">${esc(word)}</p></div></div>`;
 }

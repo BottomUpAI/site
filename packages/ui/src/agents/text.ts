@@ -3,6 +3,9 @@
 // pure function of its inputs and a test can fix the hour.
 const ET = "America/New_York";
 
+/** a number as a short svg coordinate: two decimals at most */
+export const num = (n: number) => (Math.round(n * 100) / 100).toString();
+
 const ENT: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 /** Escape any value for HTML text or a quoted attribute. A value whose toString throws becomes "". */
 export const esc = (s: unknown): string => {

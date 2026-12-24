@@ -37,9 +37,8 @@ function draw(K: Kit, r: Reading) {
   const body = `<rect x="${sx0}" y="${sy0}" width="${sx1 - sx0}" height="${sy1 - sy0}" rx="6" class="h-cast" filter="${K.blur(9)}" transform="translate(0 10)"/>
 <rect x="${sx0}" y="${sy0}" width="${sx1 - sx0}" height="${sy1 - sy0}" rx="6" fill="${paper}" class="hk-o-lo" stroke-width="2"/>
 <g clip-path="${sheet}"><path d="${loop(0)}" class="hf-e-hi" opacity=".9"/>${lines}</g>`;
-  const missArt = `<path d="${loop(0)}" class="h-miss"/><path d="${loop(Math.floor(n / 2))}" class="h-miss"/><path d="${loop(n - 1)}" class="h-miss"/>`;
   const word = r.value === 0 ? "none held today" : r.value === r.of ? "all held today" : `${r.value} ${plural(r.value ?? 0, "run", "runs")} held today`;
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const isobath: HeroSpec = {

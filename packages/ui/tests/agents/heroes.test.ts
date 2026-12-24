@@ -50,7 +50,10 @@ describe("hostile readings", () => {
         expect(svgText(html), `${label}: a digit in svg text`).not.toMatch(/\d/);
         expect(aria(html), `${label}: a digit in the label`).not.toMatch(/\d/);
         expect(html, `${label}: a drawn unit`).not.toMatch(/class="[^"]*\bhk-lit-edge\b/);
-        expect(html, label).toContain("h-miss");
+        expect(html, `${label}: a dashed stencil instead of the object`).not.toContain("h-miss");
+        expect(html, `${label}: the full material object`).toMatch(/<linearGradient/);
+        expect(html, label).not.toMatch(/class="hero-fig/);
+        expect((readBody(html).match(/not reported/g) ?? []).length, `${label}: "not reported" said once`).toBe(1);
       }
     });
   }
@@ -67,10 +70,36 @@ describe("hostile readings", () => {
   });
 });
 
+describe("evenhand: the picture and the count agree", () => {
+  const pips = (html: string) => ({ lit: (html.match(/class="hk-gold-hi"/g) ?? []).length, all: (html.match(/<circle[^>]*class="(?:hk-gold-hi|hk-paint-b)"/g) ?? []).length });
+  const ev = (v: number) => hero("evenhand", ok(v, Math.max(21, v)));
+  test.each([0, 1, 2, 3, 7, 20, 21, 22, 40, 100])("%i questions: that many lit pips, 21 or more in the bank, and the label reads what is drawn", (v) => {
+    const html = ev(v);
+    expect(pips(html)).toEqual({ lit: v, all: Math.max(21, v) });
+    expect(aria(html)).toBe(`${v} reached him this week.`);
+    expect(html).toContain(`<p class="hero-fig" aria-hidden="true">${v}</p>`);
+    expect(html).not.toMatch(/hero-of|\bof\b \d/);
+  });
+  test("no word of build status in its word", () => {
+    for (const v of [0, 1, 21]) expect(readBody(ev(v))).not.toMatch(/yes|approv|needs/i);
+    expect(readBody(ev(0))).toContain("none reached him");
+  });
+  test("past 100 is not reported (the hero's of reaches 100 only)", () => {
+    expect(hero("evenhand", ok(101, 101))).toContain('data-state="missing"');
+    expect(hero("evenhand", ok(0, 21))).toContain('data-state="ok"');
+  });
+  test("a missing bank has 21 hatched pips, none lit", () => {
+    const html = hero("evenhand", undefined);
+    expect(pips(html)).toEqual({ lit: 0, all: 21 });
+    expect(html).toContain("not reported");
+  });
+});
+
 describe("good readings", () => {
   for (const h of HERO_ORDER) {
     test(`${h}: the figure is the count, a true zero is drawn as 0, a full count as all of it`, () => {
       const s = SAMPLE[h];
+      if (h === "evenhand") return; // its figure is a count with no scale of its own: see the evenhand tests below
       const html = hero(h, ok(s.value, s.of));
       expect(html).toContain(`>${s.value}<span class="hero-of">of ${s.of}</span>`);
       expect(html).toContain('data-state="ok"');
@@ -80,7 +109,7 @@ describe("good readings", () => {
       expect(hero(h, ok(s.of, s.of))).toContain(`>${s.of}<span class="hero-of">of ${s.of}</span>`);
     });
     test(`${h}: a count past what the picture can show still draws, and a lit mark is never none for a real count`, () => {
-      const mark = ({ halfrung: "hk-now", concordator: "hf-now", collator: "hf-carve", evenhand: "hk-ring" } as Record<string, string>)[h] ?? "hk-lit-edge";
+      const mark = ({ halfrung: "hk-now", concordator: "hf-now", collator: "hf-carve", evenhand: "hk-gold-hi" } as Record<string, string>)[h] ?? "hk-lit-edge";
       const lit = (v: number, of: number) => (hero(h, ok(v, of)).match(new RegExp(`class="[^"]*\\b${mark}\\b`, "g")) ?? []).length;
       expect(lit(1, 100)).toBeGreaterThan(0);
       expect(lit(0, 100)).toBe(0);
@@ -183,8 +212,8 @@ const SEPARATION: [HeroHandle, string, string, number, string][] = [
   ["concordator", "now", "sky-top", 3, "a moved tab on the page"],
   ["concordator", "m-lo", "sky-top", 3, "an outline tab on the page"],
   ["halfrung", "svg-ink", "w-mid", 4.5, "a waiting half rung on the wall"],
-  ["evenhand", "svg-ink", "w-mid", 4.5, "a weight that has not reached him"],
-  ["evenhand", "lit-edge", "unlit", 3, "the lit from the unlit"],
+  ["evenhand", "paint-b", "paint-a", 4.5, "an empty pip in the bank"],
+  ["evenhand", "gold-mid", "paint-a", 3, "a lit pip in the bank"],
 ];
 describe("what must be told apart", () => {
   for (const [h, a, b, min, what] of SEPARATION)

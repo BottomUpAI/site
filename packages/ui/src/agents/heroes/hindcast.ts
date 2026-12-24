@@ -45,9 +45,8 @@ function draw(K: Kit, r: Reading) {
   <rect x="${num(bx)}" y="${by}" width="${num(bw)}" height="${bh}" rx="20" fill="${K.lin([[0, "m-hi"], [0.45, "m-mid"], [1, "m-lo"]])}"/><rect x="${num(bx)}" y="${by}" width="${num(bw)}" height="${bh}" rx="20" class="h-bezel" fill="none" stroke-width="2"/>
   <rect x="${num(bx + 9)}" y="${by + 9}" width="${num(bw - 18)}" height="${bh - 18}" rx="13" class="hf-ring"/>${pegs}`;
   const body = `<g transform="${G}">${frame}${scene}${rail}</g>`;
-  const missArt = `<g transform="${G}"><path d="${inner}" class="h-miss"/><rect x="${num(bx + 9)}" y="${by + 9}" width="${num(bw - 18)}" height="${bh - 18}" rx="13" class="h-miss"/></g>`;
   const word = r.value === 0 ? "none resolved yet" : r.value === r.of ? "all resolved" : "resolved so far";
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const hindcast: HeroSpec = {

@@ -38,9 +38,8 @@ ${doorRect.replace(`height="${dy1 - by1}"`, 'height="40"')} fill="${under}"/>
 <rect x="${bx0}" y="${by0 + 8}" width="${bx1 - bx0}" height="${by1 - by0}" rx="8" class="h-cast" filter="${K.blur(3)}"/>
 <rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" rx="8" fill="${beam}" class="hk-o-edge" stroke-width="3"/>
 ${glows}${round}</g>`;
-  const missArt = `<g><rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" rx="8" class="h-miss"/><rect x="${dx0}" y="${by1}" width="${dx1 - dx0}" height="${dy1 - by1}" class="h-miss"/></g>`;
   const word = r.value === r.of ? "all fresh" : r.value === 0 ? "none fresh" : `${(r.of ?? 0) - (r.value ?? 0)} ${plural((r.of ?? 0) - (r.value ?? 0), "backup", "backups")} stale`;
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const lintel: HeroSpec = {

@@ -36,10 +36,9 @@ function draw(K: Kit, r: Reading) {
 <circle cx="${cx}" cy="${cy}" r="${Rg - 2}" fill="${glass}"/>
 <g clip-path="${lens}">${rows}<circle cx="${cx}" cy="${cy}" r="${Rg}" fill="${shade}"/></g>
 <circle cx="${cx}" cy="${cy}" r="${Rg - 2}" fill="none" class="hk-m-lo" stroke-width="2.5"/>`;
-  const missArt = `<circle cx="${cx}" cy="${cy}" r="${Rg}" class="h-miss"/><g transform="rotate(${ang} ${cx} ${cy})"><rect x="${cx + hl0}" y="${cy - 16}" width="${hl1 - hl0}" height="32" rx="13" class="h-miss"/></g>`;
   const left = (r.of ?? 0) - (r.value ?? 0);
   const word = left === 0 ? "all checked" : r.value === 0 ? "none checked yet" : `${left} unverified`;
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const collator: HeroSpec = {

@@ -9,8 +9,6 @@
 .hero-of{margin-left:.35em;font-weight:400;font-size:.32em;letter-spacing:0;color:var(--color-muted)}
 .hero-none{color:var(--color-muted)}
 .hero-word{margin:.4rem 0 0;font:500 var(--step-1,1.1rem)/1.25 var(--font-display);color:var(--color-fg)}
-.h-hatch{stroke:var(--hatch);stroke-width:1.6;opacity:.55}
-.h-miss{fill:none;stroke:var(--hatch);stroke-width:3;stroke-dasharray:9 7}
 .h-gridline{stroke:var(--grid);fill:none;stroke-width:1}
 .h-bracket{stroke:var(--m-mid);stroke-width:9;stroke-linecap:round}
 .h-rivet{stroke:var(--m-lo);stroke-width:1}

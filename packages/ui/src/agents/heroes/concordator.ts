@@ -25,9 +25,8 @@ function draw(K: Kit, r: Reading) {
   const tabs = side(nl, 0, true) + side(nr, nl, false);
   const gutter = `<rect x="262" y="90" width="38" height="458" fill="${K.lin([[0, "ring", 0], [1, "ring", 0.28]], 'x1="0" y1="0" x2="1" y2="0"')}"/><rect x="300" y="90" width="38" height="458" fill="${K.lin([[0, "ring", 0.28], [1, "ring", 0]], 'x1="0" y1="0" x2="1" y2="0"')}"/>`;
   const body = `<g transform="${G}">${book}${tabs}${gutter}</g>`;
-  const missArt = `<g transform="${G}"><path d="${lp}" class="h-miss"/><path d="${rp}" class="h-miss"/></g>`;
   const word = r.value === 0 ? "none moved yet" : r.value === r.of ? "all moved" : "moved so far";
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const concordator: HeroSpec = {

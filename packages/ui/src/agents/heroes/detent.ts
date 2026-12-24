@@ -32,7 +32,7 @@ function draw(K: Kit, r: Reading) {
   for (let k = 0; k < n; k++) {
     const on = k < lit, mid = -90 + (360 / n) * (k + 0.5), wd = win(k), [lx, ly] = pol(cx, cy, 236, mid);
     wins += `${on ? `<path d="${wd}" class="hf-halo h-halo" filter="${K.blur(3)}"/>` : ""}<path d="${wd}" fill="${on ? litG : voidG}" class="${on ? "hk-lit-edge" : "hk-o-edge"}" stroke-width="3.5" stroke-linejoin="round"/>`;
-    labels += `<text x="${num(lx)}" y="${num(ly + 8)}" text-anchor="middle" class="h-count">${k + 1}</text>`;
+    if (!r.missing) labels += `<text x="${num(lx)}" y="${num(ly + 8)}" text-anchor="middle" class="h-count">${k + 1}</text>`;
   }
   const G = `translate(300 300) scale(.95) translate(-${cx} -${cy})`;
   const body = `<g transform="${G}">
@@ -44,10 +44,9 @@ ${labels}
 <path d="M${cx - 118} 66C${cx - 84} 56 ${cx - 40} 62 ${cx - 6} 92" fill="none" class="hk-steel-lo" stroke-width="15" stroke-linecap="round"/><path d="M${cx - 118} 64C${cx - 84} 54 ${cx - 40} 60 ${cx - 6} 90" fill="none" stroke="${arm}" stroke-width="10" stroke-linecap="round"/>
 <rect x="${cx - 168}" y="34" width="62" height="62" rx="8" fill="${block}" class="hk-a-edge" stroke-width="3"/>
 <circle cx="${cx}" cy="${cy - Rr - 8}" r="12" fill="${pearl}" class="hk-steel-lo" stroke-width="2"/></g>`;
-  const missArt = `<g transform="${G}"><circle cx="${cx}" cy="${cy}" r="${Ro}" class="h-miss"/><circle cx="${cx}" cy="${cy}" r="62" class="h-miss"/></g>`;
   const left = (r.of ?? 0) - (r.value ?? 0);
   const word = left === 0 ? "all steps done" : r.value === 0 ? "none done yet" : `${left} ${plural(left, "step", "steps")} to go`;
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const detent: HeroSpec = {

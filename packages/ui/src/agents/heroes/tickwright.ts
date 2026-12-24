@@ -37,10 +37,9 @@ function draw(K: Kit, r: Reading) {
 </g>
 <circle cx="${cx}" cy="${cy}" r="${R - 20}" fill="none" class="hk-m-lo" stroke-width="3"/>
 </g>`;
-  const missArt = `<g transform="translate(300 300) scale(.94) translate(-${cx} -${cy})"><circle cx="${cx}" cy="${cy}" r="${R - 20}" class="h-miss"/><rect x="${px0}" y="${py0}" width="${px1 - px0}" height="${py1 - py0}" class="h-miss"/></g>`;
   const off = (r.of ?? 0) - (r.value ?? 0);
   const word = off === 0 ? "all well" : r.value === 0 ? "none well" : `${off} ${plural(off, "job", "jobs")} off`;
-  return { body, missArt, word };
+  return { body, word };
 }
 
 export const tickwright: HeroSpec = {
