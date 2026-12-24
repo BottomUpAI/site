@@ -11,7 +11,7 @@
 // can import it too.
 
 /** The handles that have a page. The one place to add an agent. */
-export const LIVE_AGENTS = ["rook", "postern"];
+export const LIVE_AGENTS = ["rook", "postern", "akmon"];
 
 /** The page's file, outside src/pages (Astro builds every file under it). */
 export const AGENT_PAGE_FILE = "./src/agent-pages/pages/[handle].astro";

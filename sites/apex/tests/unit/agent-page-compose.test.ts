@@ -133,12 +133,13 @@ describe("the fold", () => {
   test("escapes", () => expect(notLiveFold([{ name: "<b>x</b>", reason: "<i>y</i>" }], [])).not.toMatch(/<b>x|<i>y/));
 });
 
-// ---- Postern ----
+// ---- Postern and Akmon ----
 const specOf = (h: string): PageSpec => {
   const a = agentOf(h)!;
   return { handle: h, name: a.name, office: a.office, shared: a.shared, instruments: a.instruments.map(({ id, metric, why }) => ({ id, metric, why })) };
 };
 const postern = specOf("postern");
+const akmon = specOf("akmon");
 const countsSnaps = (counts?: unknown): Snaps => {
   const s = snaps();
   if (counts !== undefined) (s.activity as any).counts = counts;
@@ -199,6 +200,39 @@ describe("postern", () => {
   test("no green or red, no style, no script", () => {
     const c = compose(postern, readAll(postern, countsSnaps(COUNTS), NOW), NOW);
     expect(all(c)).not.toMatch(/\sstyle=|<script|\son[a-z]+=|state-ok|state-bad|\bgreen\b|\bred\b/i);
+  });
+});
+
+describe("akmon", () => {
+  test("no words of its own are shown, none are invented", () => {
+    const c = compose(akmon, emptyReadings(akmon), NOW);
+    expect(c.hero).not.toContain("◆");
+    expect(c.hero).not.toContain("said-by");
+    expect(agentOf("akmon")!.voice).toBeNull();
+  });
+  test("with no counts the gauge is not reported and the leaves are empty", () => {
+    const c = compose(akmon, readAll(akmon, countsSnaps(), NOW), NOW);
+    expect(c.hero).toContain('data-state="missing"');
+    expect(c.hero).toContain("not reported");
+    expect([c.a, c.b, c.foot]).toEqual(["", "", ""]);
+    expect(c.asof).toBe('<p class="asof">No reading yet.</p>');
+  });
+  test("builds used of the limit", () => {
+    const c = compose(akmon, readAll(akmon, countsSnaps(COUNTS), NOW), NOW);
+    expect(c.hero).toContain('data-state="ok"');
+    expect(c.hero).toMatch(/class="figure"[^>]*>3<span class="of">of 5</);
+    expect(c.asof).toContain("As of ");
+  });
+  test("used above the limit is drawn as given, a limit of 0 is not reported", () => {
+    const over = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds_today: { used: 7, limit: 5 } }), NOW), NOW);
+    expect(over.hero).toMatch(/>7<span class="of">of 5</);
+    const zero = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds_today: { used: 0, limit: 0 } }), NOW), NOW);
+    expect(zero.hero).toContain('data-state="missing"');
+    expect(zero.hero).not.toMatch(/class="figure"[^>]*>0/);
+  });
+  test("a true 0 used is drawn as 0", () => {
+    const c = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds_today: { used: 0, limit: 5 } }), NOW), NOW);
+    expect(c.hero).toMatch(/class="figure"[^>]*>0<span class="of">of 5</);
   });
 });
 

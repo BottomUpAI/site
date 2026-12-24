@@ -40,6 +40,8 @@ export const PLANS: Record<string, Plan> = {
   rook: { hero: { id: "nodes", name: "Nodes ready", unit: "nodes", word: "ready", lamp: "gitops", also: ["alerts"] }, a: ["incidents"], b: ["queue"], foot: ["days"] },
   // the whole council's slice: the crowd of the house and who is on watch in its office on the left, the queue on the right, its turns across the foot
   postern: { hero: { id: "waiting", name: "Waiting on him", unit: "items", word: "waiting on him", noOf: true, pin: true }, a: ["crowd", "now"], b: ["queue"], foot: ["turns"] },
+  // the Workshop's builder: one dial and nothing else is real yet (no words of its own on file, so none are shown)
+  akmon: { hero: { id: "builds", name: "Builds used today", unit: "builds", word: "used today", pin: true, quote: false }, a: [], b: [], foot: [] },
 };
 
 /** What an agent page needs to compose: the instruments (id, metric, the agent's own `why`) and its office. */

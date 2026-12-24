@@ -39,7 +39,7 @@ test("the package scripts that build the site turn the pages on, dev does not", 
   expect(scripts["dev"]).not.toMatch(/AGENT_PAGES/);
 });
 
-test.each(["rook", "postern"])("%s's palette file is exactly agentPaletteCss", (h) => {
+test.each(["rook", "postern", "akmon"])("%s's palette file is exactly agentPaletteCss", (h) => {
   const file = readFileSync(join(site, `src/styles/agent-${h}.css`), "utf8");
   expect(file.replace(/^\/\*[\s\S]*?\*\/\n/, "").trim()).toBe(agentPaletteCss(h));
 });
@@ -58,16 +58,17 @@ describe("builds", { timeout: 300_000 }, () => {
   });
   test("with it on, exactly the live agents have a page, built from the data", () => {
     const out = build({ AGENT_PAGES: "1" });
-    expect(LIVE_AGENTS).toEqual(["rook", "postern"]);
-    const VOICE: Record<string, string | null> = { rook: "A node that comes back on its own. Every reboot that needs a hand is a defect.", postern: "Handing work over with instructions good enough that nobody has to guess.",  };
+    expect(LIVE_AGENTS).toEqual(["rook", "postern", "akmon"]);
+    const VOICE: Record<string, string | null> = { rook: "A node that comes back on its own. Every reboot that needs a hand is a defect.", postern: "Handing work over with instructions good enough that nobody has to guess.", akmon: null };
     for (const h of LIVE_AGENTS) {
       const html = readFileSync(join(out, "agents", h, "index.html"), "utf8");
       expect(html).toContain(`<h1>${h[0]!.toUpperCase()}${h.slice(1)}</h1>`);
-      expect(html).toContain(VOICE[h]!);
+      if (VOICE[h]) expect(html).toContain(VOICE[h]);
+      else expect(html).not.toContain("mast-voice");
       expect(html).toContain("What is not live yet");
       expect(html).toContain("No reading yet.");
       expect(html.match(/What is not live yet/g)).toHaveLength(1);
     }
-    for (const h of ["akmon", "hindcast", "house", "evenhand"]) expect(existsSync(join(out, "agents", h)), h).toBe(false);
+    for (const h of ["hindcast", "house", "evenhand"]) expect(existsSync(join(out, "agents", h)), h).toBe(false);
   });
 });

@@ -108,8 +108,8 @@ test("hostile feed values never draw", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("only Rook and Postern have a page yet: the others are a 404", async ({ page }) => {
-  for (const handle of ["akmon", "hindcast", "nobody"]) {
+test("only Rook, Postern and Akmon have a page yet: the others are a 404", async ({ page }) => {
+  for (const handle of ["hindcast", "evenhand", "nobody"]) {
     const res = await page.goto(`/agents/${handle}/`);
     expect(res?.status()).toBe(404);
   }
@@ -155,7 +155,7 @@ test("stray words: the page says only what its data says", async ({ page }) => {
   expect(text).not.toMatch(/needs-yes|needs-collector|\bmock\b|made up|sample/i);
 });
 
-// ---- Postern: the three counts arrive in activity.counts (fixture values, labelled as such) ----
+// ---- Postern and Akmon: the three counts arrive in activity.counts (fixture values, labelled as such) ----
 const withCounts = (counts: unknown | undefined): Snaps => {
   const s = rookSnaps();
   const activity = structuredClone(s["activity"]) as Record<string, any>;
@@ -256,5 +256,57 @@ test.describe("postern", () => {
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
     }
+  });
+});
+
+test.describe("akmon", () => {
+  test("no words of its own; the gauge is not reported until the counts arrive; the fold lists its asks", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.clock.setFixedTime(NOW);
+    await serve(page, withCounts(undefined));
+    await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toHaveText("Akmon");
+    await expect(page.locator(".mast-voice, .said-by")).toHaveCount(0);
+    await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
+    await expect(page.locator(".book")).toBeHidden();
+    await expect(page.locator("#ap-asof")).toHaveText("No reading yet.");
+    const fold = page.locator("details.notlive");
+    await fold.locator("summary").click();
+    await expect(fold).toContainText("Builds used today. Not reported yet: this number is waiting for the live feed.");
+    await expect(fold).toContainText("Minutes to build");
+    expect(errors).toEqual([]);
+  });
+  test("with counts: 3 of 5; used above the limit is drawn as given", async ({ page }) => {
+    await page.clock.setFixedTime(NOW);
+    await serve(page, withCounts(FIXTURE_COUNTS));
+    await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero .figure")).toContainText("3");
+    await expect(page.locator("#ap-hero .figure .of")).toHaveText("of 5");
+    await expect(page.locator("#ap-asof")).toContainText("As of ");
+    await expect(page.locator("details.notlive")).not.toContainText("waiting for the live feed");
+    await page.unrouteAll();
+    await serve(page, withCounts({ builds_today: { used: 7, limit: 5 } }));
+    await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero .figure")).toContainText("7");
+    await page.unrouteAll();
+    await serve(page, withCounts({ builds_today: { used: 0, limit: 0 } }));
+    await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
+  });
+  test("phone, forced colors, reduced motion and axe", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    for (const counts of [undefined, FIXTURE_COUNTS]) {
+      await page.unrouteAll();
+      await page.clock.setFixedTime(NOW);
+      await serve(page, withCounts(counts));
+      await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.locator("#ap-hero")).toBeVisible();
+    }
+    await page.emulateMedia({ forcedColors: "none", reducedMotion: "no-preference" });
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   });
 });

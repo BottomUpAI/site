@@ -24,7 +24,7 @@ describe("the copied data validates against what the page code expects", () => {
     for (const a of AGENTS) for (const n of a.notLive) expect(`${n.name} ${n.reason}`).not.toMatch(JARGON);
   });
   test("every live agent has a palette, a plan, a reader for each metric it draws, and its data", () => {
-    expect(LIVE_AGENTS).toEqual(["rook", "postern"]);
+    expect(LIVE_AGENTS).toEqual(["rook", "postern", "akmon"]);
     for (const h of LIVE_AGENTS) {
       const a = agentOf(h)!;
       expect(a, h).toBeDefined();
@@ -40,6 +40,7 @@ describe("the copied data validates against what the page code expects", () => {
       expect(a.office).not.toBeNull();
     }
   });
+  test("Akmon has no words on file: none are shown", () => expect(agentOf("akmon")!.voice).toBeNull());
   test("Rook's own words are verbatim", () => {
     expect(agentOf("rook")!.voice).toBe("A node that comes back on its own. Every reboot that needs a hand is a defect.");
   });
