@@ -18,6 +18,8 @@ export const esc = (s: unknown): string => {
 const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: ET, hour: "2-digit", minute: "2-digit", hour12: false });
 const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: ET, month: "short", day: "numeric" });
 const isValid = (d: Date) => Number.isFinite(d.getTime());
+// only a string is an instant: new Date(null) is the epoch, which would print as 19:00 on Dec 31
+const dateOf = (iso: unknown) => new Date(typeof iso === "string" ? iso : NaN);
 /** The word for a count of `n`: `many` unless n is 1, then `one` if it is given, else `many` made singular
  *  (entries → entry, turns → turn, glass stays glass). */
 export const unitWord = (n: unknown, many: string, one?: string): string => {
@@ -25,14 +27,14 @@ export const unitWord = (n: unknown, many: string, one?: string): string => {
   if (one) return one;
   return /[^aeiou]ies$/i.test(many) ? many.replace(/ies$/i, "y") : /[^s]s$/i.test(many) ? many.slice(0, -1) : many;
 };
-/** "15:20" in Eastern time. An unparseable value gives "". */
+/** "15:20" in Eastern time. Anything but a parseable string gives "". */
 export const fmtTime = (iso: unknown): string => {
-  const d = new Date(iso as string);
+  const d = dateOf(iso);
   return isValid(d) ? timeFmt.format(d) : "";
 };
-/** "Dec 23" in Eastern time. An unparseable value gives "". */
+/** "Dec 23" in Eastern time. Anything but a parseable string gives "". */
 export const fmtDay = (iso: unknown): string => {
-  const d = new Date(iso as string);
+  const d = dateOf(iso);
   return isValid(d) ? dayFmt.format(d) : "";
 };
 /** How long before `now` (ms) the instant `iso` was: "just now", "12 min ago", "3 h 5 min ago", "4 d ago". */

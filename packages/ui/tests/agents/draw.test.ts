@@ -166,6 +166,10 @@ describe("helpers", () => {
     expect(D.safeId(undefined)).toBe("house");
     expect(D.fmtTime("2026-12-23T20:20:00Z")).toBe("15:20");
     expect(D.fmtTime("nonsense")).toBe("");
+    for (const v of [null, undefined, 0, 1766520000000, true, [], {}]) {
+      expect(D.fmtTime(v), String(v)).toBe("");
+      expect(D.fmtDay(v), String(v)).toBe("");
+    }
     expect(D.fmtDay("2026-12-23T17:00:00Z")).toBe("Dec 23");
     expect(D.ago("2026-12-23T20:19:50Z", NOW)).toBe("just now");
     expect(D.ago("2026-12-20T20:20:00Z", NOW)).toBe("3 d ago");
