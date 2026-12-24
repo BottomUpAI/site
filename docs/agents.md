@@ -117,4 +117,4 @@ The council, systems and incidents bands of home, below his own bands (his line,
 | js, html | | 17.4 KB js | the live helpers chunk (15.1 KB) and the cards script, with the chunks a page imports now counted; his bands' html is byte-identical to main |
 | total | 250.5 KB | 255.8 KB | under the 350 KB home already has; no override is raised (its description in `budgets.json` says what was measured) |
 
-If Nathan wants Fraunces on home's agent words, the cost is 36.4 KB of fonts (an override of 200 KB for `index.html`).
+If home's agent words are to be set in Fraunces, the cost is 36.4 KB of fonts (an override of 200 KB for `index.html`).
