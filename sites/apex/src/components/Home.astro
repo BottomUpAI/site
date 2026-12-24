@@ -19,13 +19,17 @@ import { councilPageOn } from "../lib/council-page.mjs";
 import { chartLook } from "@bottomuplabs/ui/nav";
 import buildsCss from "../styles/builds-chart.css?url";
 import { loadBuilds } from "../lib/public-things.ts";
+import sceneCss from "../styles/scene.css?url";
 import Band from "./Band.astro";
+import HomeScene from "./HomeScene.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
 import TimelineRows from "./TimelineRows.astro";
 
 interface Props {
   name: string;
+  /** His focus, from home.md, as he wrote it (shown only in the chart room's scene). */
+  focus?: string;
   line: { date: string; text: string } | undefined;
   days: Day[];
   index: DayIndex | undefined;
@@ -34,13 +38,27 @@ interface Props {
   month: string;
 }
 
-const { name, line, days, index, entries, month } = Astro.props;
+const { name, focus, line, days, index, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
 ---
 
 {chartLook() && <link rel="stylesheet" href={buildsCss} />}
-<h1 id="name" class="vh">{name}</h1>
+{
+  chartLook() ? (
+    <>
+      <link rel="stylesheet" href={sceneCss} />
+      <HomeScene name={name} focus={focus ?? ""} />
+      {Astro.slots.has("intro") && (
+        <div id="intro">
+          <slot name="intro" />
+        </div>
+      )}
+    </>
+  ) : (
+    <h1 id="name" class="vh">{name}</h1>
+  )
+}
 <Line line={line} />
 <Cards />
 <Band word="today" live><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
