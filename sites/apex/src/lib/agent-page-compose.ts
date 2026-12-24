@@ -76,9 +76,9 @@ function part(id: string, r: Reading, spec: PageSpec, nowMs: number): string {
       return PARTS.manifest(r, { ...common, title: "Queue", unit: "lines", eyebrow: `manifest · ${office}${spec.shared ? ", shared" : ""}` });
     case "days":
     case "turns":
-      return PARTS.almanac(r, { ...common, title: "Turns a day", unit: "turns", eyebrow: `almanac · ${office}${spec.shared ? ", shared" : ""}` });
+      return PARTS.almanac(r, { ...common, title: "Turns a day", unit: "turns", eyebrow: `almanac · ${office}${spec.shared ? ", shared" : ""}`, none: `${cap(office)} filed no turns` });
     case "crowd":
-      return PARTS.watchBill(r, { ...common, title: "Busiest each hour", slot: "hour", unit: "agents", peakWord: "busiest", eyebrow: "watch bill · 24 hours, the whole house" });
+      return PARTS.watchBill(r, { ...common, title: "The whole house", slot: "hour", unit: "agents", peakWord: "busiest", eyebrow: "watch bill · 24 hours, every office together" });
     case "now":
       return PARTS.scale(r, { ...common, title: "Working now", unit: "agents", eyebrow: `scale · ${office}${spec.shared ? ", shared" : ""}`, count: true });
     default:

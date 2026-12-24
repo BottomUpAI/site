@@ -180,7 +180,7 @@ describe("postern", () => {
     expect(c.a).toContain("Working now");
     expect(c.a).toContain("the Small Council, shared");
     expect(c.b).toContain("manifest · the Small Council, shared");
-    expect(c.a).toContain("the whole house");
+    expect(c.a).toContain("The whole house");
   });
   test("a stale count block is not shown as stale: it is not reported", () => {
     const later = new Date("2026-12-21T14:40:00Z");

@@ -127,6 +127,8 @@ export function almanac(reading: any, opts?: any): string {
   const last = days.at(-1).date, endMs = t(last);
   const vals = days.filter((d: any) => t(d.date) >= startMs && isCount(d.v)).map((d: any) => d.v);
   const max = Math.max(...vals, 1);
+  // Every day read is a true zero: no wall of 0 boxes, one plain sentence (the days with no reading stay hatched, and are counted)
+  const allZero = vals.length > 0 && vals.every((v: any) => v === 0);
   const today = isAt(r.at) && etDate(r.at) === last ? last : null;
   const iso = (ms: any) => new Date(ms).toISOString().slice(0, 10);
   const dow = (ms: any) => (new Date(ms).getUTCDay() + 6) % 7;
@@ -141,7 +143,7 @@ export function almanac(reading: any, opts?: any): string {
       const part = d.partial === true;
       nRead++; total += v; if (part) nPart++;
       const lv = v === 0 ? 'z' : v / max <= 0.25 ? 'l1' : v / max <= 0.5 ? 'l2' : v / max <= 0.75 ? 'l3' : 'l4';
-      row += `<td class="day ${lv}${part ? ' partial' : ''}${isToday ? ' today' : ''}${v >= 10000 ? ' w5' : v >= 1000 ? ' w4' : ''}"><span class="n">${v}</span>${part ? '<span class="vh"> partial day</span>' : ''}${isToday ? '<span class="vh"> today</span>' : ''}</td>`;
+      row += `<td class="day ${lv}${part ? ' partial' : ''}${isToday ? ' today' : ''}${v >= 10000 ? ' w5' : v >= 1000 ? ' w4' : ''}">${allZero ? '<span class="vh">0</span>' : `<span class="n">${v}</span>`}${part ? '<span class="vh"> partial day</span>' : ''}${isToday ? '<span class="vh"> today</span>' : ''}</td>`;
     }
     rowsHtml += `<tr>${row}</tr>`;
   }
@@ -156,7 +158,10 @@ export function almanac(reading: any, opts?: any): string {
   // a tie is said as a tie: "most 19, on 4 days", never one date out of four
   const ext = (word: any, pick: any) => { const same = read.filter((d: any) => d.v === pick.v); return `${word} <b>${pick.v}</b>, ${same.length > 1 ? `on ${same.length} days` : `on ${dayOf(pick.date)}`}`; };
   const covered = nRead === spanDays ? plural(spanDays, 'days', 'day') : `${nRead} of ${spanDays} days`;
-  const side = `<div class="alm-side"><p class="alm-total"><b>${total}</b> ${u} in ${covered}</p><p class="alm-ext">${ext('Most', hi)} · ${ext('fewest', lo)}</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`;
+  if (allZero && !nGap) return shell({ kind: 'almanac', title, eyebrow, state, body: `<p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on these ${spanDays} days.</p>` });
+  const side = allZero
+    ? `<div class="alm-side"><p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on the ${nRead} days it reported.</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`
+    : `<div class="alm-side"><p class="alm-total"><b>${total}</b> ${u} in ${covered}</p><p class="alm-ext">${ext('Most', hi)} · ${ext('fewest', lo)}</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`;
   const body = `<div class="alm"><table class="almanac"><caption class="vh">${esc(title)}: one figure a day${unit ? `, ${esc(unit)}` : ''}</caption><thead>${head}</thead><tbody>${rowsHtml}</tbody></table>${side}</div>`;
   return shell({ kind: 'almanac', title, eyebrow, state, body });
 }

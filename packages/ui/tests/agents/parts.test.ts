@@ -111,9 +111,22 @@ describe("ranges, holes, ties and true zeros", () => {
     expect(tie).toMatch(/in 3 days/);
     expect(PARTS.almanac({ ...base, days: [{ date: "2026-12-21", v: 9 }, { date: "2026-12-22", v: null }, { date: "2026-12-23", v: 3 }] }, { unit: "turns" })).toMatch(/in 2 of 3 days/);
   });
+  test("an almanac of nothing but zeros is one plain sentence, not a wall of 0 boxes; days with no reading stay hatched", () => {
+    const days = [{ date: "2026-12-21", v: 0 }, { date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 0 }];
+    const all = PARTS.almanac({ ...base, days }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(all).toContain("The Small Council filed no turns on these 3 days.");
+    expect(all).not.toMatch(/<table|<span class="n">/);
+    const some = PARTS.almanac({ ...base, days: [{ date: "2026-12-21", v: 0 }, { date: "2026-12-22", v: null }, { date: "2026-12-23", v: 0 }] }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(some).toContain("The Small Council filed no turns on the 2 days it reported.");
+    expect(some).toMatch(/class="day gap/); // the day with no reading is still its hatched tile
+    expect(some).not.toMatch(/<span class="n">0<\/span>/);
+    expect(some).not.toMatch(/Most|fewest/);
+    // one day above zero and it is an almanac again
+    expect(PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 2 }] })).toMatch(/<span class="n">2<\/span>/);
+  });
   test("true zeros draw 0", () => {
     const zeros: [string, RegExp][] = [
-      [PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 0 }] }), /<span class="n">0<\/span>/],
+      [PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 0 }] }), /<span class="n">0<\/span>|filed no|No \w+ on these 2 days/],
       [PARTS.manifest({ ...base, open: 0, held: 0, finished: 0 }), /<dd>0<\/dd>/],
       [PARTS.scale({ ...base, value: 0, lo: 0, hi: 4 }), /<b class="figure">0<\/b>/],
       [PARTS.watchBill({ ...base, samples: Array(24).fill(0), now: { value: 0, state: "ok", at: AT } }), /now: <b>0<\/b>/],

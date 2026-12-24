@@ -69,7 +69,7 @@ export function details({ voiceLabel, why, rows, headers }: any) {
 }
 /** One instrument: a plate with a label and flag, the drawn object, its reading line (also the one control), and for a hero the plain sentence. */
 export function frame({ name, state, body, reading, details: det, hero = false, col = false, kind, tag = '', sentence = '', byline = '', aside = '' }: any) {
-  const flag = state === 'stale' ? '<span class="flag stale">stale</span>' : state === 'missing' ? '<span class="flag missing">not reported</span>' : '';
+  const flag = state === 'stale' ? '<span class="flag stale">stale</span>' : state === 'missing' && !hero ? '<span class="flag missing">not reported</span>' : '';
   const head = `<header><span class="name">${esc(name)}</span>${tag ? `<span class="flag tag">${esc(tag)}</span>` : byline ? `${flag}<span class="by">◆ ${esc(byline)}</span>` : flag}</header>`;
   const foot = det ? det.replace('<summary>Why and data</summary>', `<summary><span class="reading">${reading}</span><span class="vh"> · why and data</span></summary>`) : `<p class="reading">${reading}</p>`;
   if (hero) return `<figure class="inst hero${body.wide ? ' wide' : ''}" data-kind="${esc(kind)}" data-state="${esc(state)}">
@@ -180,9 +180,10 @@ function fanDial(r: any, o: any) {
     <path d="M${cx - 130} ${cy - 40}A150 150 0 0 1 ${cx - 40} ${cy - 130}" class="gloss" fill="none" stroke-width="10" stroke-linecap="round"/>
   </g>
   <path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}" class="${missing ? 'glass-miss' : 'glass-line'}" fill="none" stroke-width="${missing ? 3 : 2}"/>
+  ${missing ? `<path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}Z" fill="url(#hatch-${A})" class="hatched miss-wash"/>` : ''}
   ${needle}
   <circle cx="${cx}" cy="${cy}" r="${missing ? 16 : 18}" fill="url(#rivet-${A})" class="pivot"/><circle cx="${cx}" cy="${cy}" r="6" class="pivot-dot"/>
-  ${hero ? door + key : ''}
+  ${hero ? door + key : ''}${missing && hero ? `<rect x="${cx - 120}" y="${cy + 14}" width="240" height="${600 - cy - 14}" fill="url(#hatch-${A})" class="hatched miss-wash"/>` : ''}
 </svg>`;
   const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="of">of ${of}</span></div>`;
   return { svg, fig };
@@ -228,7 +229,8 @@ function dialImpl(r: any, o: any) {
   const d = v === 'fan' ? fanDial(r, o) : v === 'gauge' ? gaugeDial(r, o) : ringDial(r, { ...o, big: hero });
   // `noOf`: the scale is the page's own choice, not a limit, so the figure does not say "of N" (the dial's end plates still show the scale)
   if (o.noOf) d.fig = d.fig.replace(/<span class="of">of \d+<\/span>/, '');
-  if (hero) return { body: { object: d.svg, read: `${d.fig}<div class="word">${esc(o.word)}</div>` }, col: false };
+  // a hero with no reading says "not reported" once (its word), with no flag and no dash beside it
+  if (hero) return { body: { object: d.svg, read: `${r.state === 'missing' ? '' : d.fig}<div class="word">${esc(o.word)}</div>` }, col: false };
   return { body: `${d.svg.replace('class="marks dialsvg"', 'class="marks dialsvg small"')}<div class="read">${d.fig}<div class="word">${esc(o.word)}</div></div>`, col: false };
 }
 

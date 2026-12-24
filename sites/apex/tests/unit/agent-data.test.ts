@@ -32,9 +32,9 @@ describe("the copied data validates against what the page code expects", () => {
       expect(PLANS[h], h).toBeDefined();
       const plan = PLANS[h]!;
       const ids = a.instruments.map((i) => i.id);
-      for (const id of [plan.hero.id, ...(plan.hero.lamp ? [plan.hero.lamp] : []), ...plan.a, ...plan.b, ...plan.foot]) expect(ids, `${h}: ${id}`).toContain(id);
+      for (const id of [plan.hero.id, ...(plan.hero.lamp ? [plan.hero.lamp] : []), ...(plan.hero.also ?? []), ...plan.a, ...plan.b, ...plan.foot]) expect(ids, `${h}: ${id}`).toContain(id);
       // everything it has that is real or arriving is drawn, and read by a reader
-      for (const id of [...a.real, ...a.arrives]) expect([plan.hero.id, ...(plan.hero.lamp ? [plan.hero.lamp] : []), ...plan.a, ...plan.b, ...plan.foot], `${h}.${id} is drawn`).toContain(id);
+      for (const id of [...a.real, ...a.arrives]) expect([plan.hero.id, ...(plan.hero.lamp ? [plan.hero.lamp] : []), ...(plan.hero.also ?? []), ...plan.a, ...plan.b, ...plan.foot], `${h}.${id} is drawn`).toContain(id);
       for (const id of [...a.real, ...a.arrives]) expect(READERS, `${h}.${id}`).toHaveProperty([a.instruments.find((i) => i.id === id)!.metric]);
       expect(a.hero.instrument).toBe(plan.hero.id);
       expect(a.office).not.toBeNull();
