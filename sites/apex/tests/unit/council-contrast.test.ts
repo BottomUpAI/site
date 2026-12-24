@@ -10,7 +10,7 @@ const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.ur
 const TOKENS = read("../../../../packages/ui/src/styles/tokens.css");
 const CSS = read("../../src/styles/council.css");
 const PARTS_CSS = read("../../../../packages/ui/src/styles/agents-council.css");
-const AGENTS = read("../../../../packages/ui/src/styles/agents.css");
+const AGENTS = read("../../../../packages/ui/src/styles/agents-tokens.css");
 
 /** A token's value in the light block (the first) or the dark one (inside the media query). */
 function token(name: string, scheme: "light" | "dark"): string {
