@@ -62,10 +62,10 @@ for (const handle of liveNine()) {
       await expect(page.locator(".hero-fig")).toHaveText("—");
       // no block shows a figure while every feed is down
       expect(await page.locator("#agent-page [data-part][data-state]").evaluateAll((els) => els.map((e) => e.getAttribute("data-state")))).not.toContain("ok");
-      const fold = page.locator("details.notlive");
+      const fold = page.locator(".notlive");
       if (agent.notLive.length + agent.arrives.length > 0) {
-        await expect(fold.locator("summary")).toHaveText("What is not live yet");
-        await fold.locator("summary").click();
+        // plain text, open: a heading and a list, never a disclosure
+        await expect(fold.locator("h2")).toHaveText("What is not live yet");
         for (const n of agent.notLive) await expect(fold).toContainText(n.name);
         expect(await fold.textContent()).not.toMatch(/needs-yes|needs-collector|collector/i);
       } else await expect(fold).toHaveCount(0);
