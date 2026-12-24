@@ -12,7 +12,7 @@ import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Home from "../../src/components/Home.astro";
 import { latestLine } from "../../src/lib/lines";
 import { arrowTarget } from "../../src/scripts/roving";
-import { hideStaleLine, https, load, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday } from "../../src/scripts/render";
+import { hideStaleLine, https, load, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday, settleAgents } from "../../src/scripts/render";
 
 const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
@@ -575,13 +575,13 @@ describe("the agents' side", () => {
     const fig = doc.querySelector("#agents-now > .figure")!;
     expect(fig.textContent).toBe("5 agents working now");
     expect(fig.nextElementSibling!.classList.contains("light")).toBe(true);
-    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 09:05 ET · source: activity");
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 09:04 ET · source: activity"); // the count's own time (now.at)
     renderSystems(doc, fixture("systems"), NOW);
     renderIncidents(doc, fixture("incidents"), NOW);
     renderCouncil(doc, fixture("council"), NOW);
     const line = doc.getElementById("agents-asof")!;
     expect(line.hidden).toBe(false);
-    expect(line.textContent).toBe("As of 09:05 ET · source: council, activity, systems, incidents");
+    expect(line.textContent).toBe("As of 03:00 ET · source: council, activity, systems, incidents · older than 20 minutes"); // the oldest light drawn is the 03:00 forge mirror
     // One line; no band carries a stamp of its own.
     expect($(doc, "#council-line, #lights, #incidents, #agents-now, #agents-hours").some((el) => /As of|source:/.test(el.textContent ?? ""))).toBe(false);
   });
@@ -594,7 +594,43 @@ describe("the agents' side", () => {
     expect(doc.querySelector("#agents-now > .figure")!.textContent).toBe("5 agents reported working at Dec 21 08:49");
     snap.at = "2026-12-21T13:30:00Z";
     renderActivity(doc, snap, NOW);
-    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:30 ET · source: activity · older than 20 minutes");
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:49 ET · source: activity · older than 20 minutes");
+  });
+
+  test("the line uses the reading's own time: the count's now.at, and each light's own at, oldest drawn", async () => {
+    const doc = await home();
+    const act = fixture("activity");
+    act.now.at = "2026-12-21T13:50:00Z"; // 08:50, while the snapshot itself says 09:05
+    renderActivity(doc, act, NOW);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:50 ET · source: activity");
+    const sys = fixture("systems");
+    for (const l of sys.lights) l.at = "2026-12-21T14:00:00Z";
+    sys.lights[0].at = "2026-12-21T13:20:00Z"; // the oldest light: 08:20, older than 20 minutes
+    renderSystems(doc, sys, NOW);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:20 ET · source: activity, systems · older than 20 minutes");
+  });
+
+  test("with no agents' feed drawn the council band says not reported, once; with one drawn it says nothing of the kind", async () => {
+    const down = await home();
+    settleAgents(down);
+    expect(down.getElementById("council-line")!.hidden).toBe(false);
+    expect(down.getElementById("council-line")!.textContent).toBe("not reported");
+    expect(down.getElementById("agents-asof")!.hidden).toBe(true);
+    expect(down.body.textContent!.match(/not reported/g)).toHaveLength(1);
+    const up = await home();
+    renderActivity(up, fixture("activity"), NOW);
+    settleAgents(up);
+    expect(up.getElementById("council-line")!.hidden).toBe(true);
+  });
+
+  test("the hours strip names its source in the line even when the figure's now is invalid", async () => {
+    const doc = await home();
+    const act = fixture("activity");
+    act.now = { at: "not a time", total: "x", roles: {} };
+    renderActivity(doc, act, NOW);
+    expect($(doc, "#agents-hours .cell").length).toBeGreaterThanOrEqual(2);
+    expect(doc.querySelector("#agents-now > .figure")).toBeNull();
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 09:05 ET · source: activity");
   });
 
   test("the one line gives the OLDEST feed's time and says older than 20 minutes when any drawn feed is", async () => {

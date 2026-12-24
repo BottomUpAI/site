@@ -428,12 +428,14 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
     words.textContent = ` ${f.words}${notes.map((x) => ` · ${x}`).join("")}`;
     p.append(n, words);
     now_.prepend(p);
-    stamp(doc, "activity", s.at as string, now);
+    stamp(doc, "activity", at, now); // the count's own time (`now.at`), not the snapshot's
   }
 
   const hours = hourReadings(s, now).map(({ n, name, text, faded, reported }) => ({ n, name, text, faded, unreported: !reported }));
   // A strip of one or two windows says little and sits orphaned at the end of the lamps' row: it is drawn only from this many hours (a single window alone is no strip).
   row("agents-hours", hours.length >= MIN_HOURS ? hours.reverse() : []);
+  // The strip names its source too, even when the figure could not be drawn (`now` invalid): then by the snapshot's own time.
+  if (hours.length >= MIN_HOURS && (at === undefined || !now_ || now_.hidden || !isInt(total))) stamp(doc, "activity", at ?? (s.at as string), now);
 }
 
 /** A span with a class and text, set through textContent. */
@@ -498,7 +500,7 @@ export function renderSystems(doc: Document, snap: unknown, now: Date): void {
   const s = shaped("systems", snap);
   if (!s) return;
   const nodes: Node[] = [];
-  let latest: string | undefined;
+  let oldest: string | undefined;
   for (const light of s.lights as unknown[]) {
     if (!isObj(light) || !(LIGHT_IDS as readonly unknown[]).includes(light.id) || !isTime(light.at) || !isStr(light.source)) continue;
     const value = valueText(light, now);
@@ -514,10 +516,11 @@ export function renderSystems(doc: Document, snap: unknown, now: Date): void {
     if (line) el.append(line);
     stale(line ? [el, line] : [el], isStale(light.at, now));
     nodes.push(el, card);
-    latest = latest === undefined || Date.parse(light.at) > Date.parse(latest) ? light.at : latest;
+    // the OLDEST light drawn: the line must not say a fresher time than any light shows
+    oldest = oldest === undefined || Date.parse(light.at) < Date.parse(oldest) ? light.at : oldest;
   }
   fill(doc, "lights", nodes);
-  if (nodes.length > 0 && latest !== undefined) stamp(doc, "systems", latest, now);
+  if (nodes.length > 0 && oldest !== undefined) stamp(doc, "systems", oldest, now);
 }
 
 // --- incidents ------------------------------------------------------------
@@ -577,6 +580,16 @@ export function renderIncidents(doc: Document, snap: unknown, now: Date): void {
   stale(marks, old);
   fill(doc, "incidents", nodes);
   stamp(doc, "incidents", s.at as string, now);
+}
+
+/** After every feed has had its turn: when none of the agents' feeds drew anything (no source-and-time line was said), the council band says
+ *  "not reported" once, in place of nothing. His own bands (his line, the days, the timeline, today) are not the agents' and stay as they are. */
+export function settleAgents(doc: Document): void {
+  if (doc.getElementById("agents-asof")?.hidden === false) return;
+  const slot = doc.getElementById("council-line");
+  if (!slot) return;
+  slot.textContent = "not reported";
+  slot.hidden = false;
 }
 
 /** Each feed's renderer. */
