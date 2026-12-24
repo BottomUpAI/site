@@ -160,6 +160,44 @@ jobs:
           args: --config sites/wiki/lychee.toml --offline --root-dir ${{ github.workspace }}/sites/wiki/dist sites/wiki/dist
           fail: true
 
+      # Everything public of ours (content/public-things.json) must be reachable
+      # from the home page by links. Last, when every dist is the one that
+      # check wants: the apex from its fixtures, which build /council/, the
+      # agents' pages and /learning/ (the production build above has no
+      # learning feed), and the blog, wiki and notebooks sites as built above.
+      # With the real list, so an entry the sync adds is checked here; the browser tests build with a fixed
+      # list instead (tests/fixtures/public-things.json), so a new build never moves a visual baseline.
+      - name: Build the apex from its fixtures
+        run: npm run build:fixtures
+        env:
+          PUBLIC_THINGS: ${{ github.workspace }}/content/public-things.json
+      - name: Check that everything public is linked from the home page
+        run: node packages/site-tools/check-public-things.mjs content/public-things.json --held-expiry warn bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist notebooks.bottomuplabs.ai=sites/notebooks/dist
+        working-directory: .
+
+  # Whether every public address still answers. Alone: it needs no build, and
+  # a site that is down is not a reason to hold back a change that does not touch it.
+  public-things-live:
+    name: "Public things are live"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check that every public address answers
+        run: node packages/site-tools/check-public-things.mjs content/public-things.json --live --skip-own-site
+
+      # A hold that has run out fails here, not in the static job: that one gates the deploy, and a
+      # hold running out must not stop a post going live (it warns there).
+      - name: Check that no hold has run out
+        run: node packages/site-tools/check-public-things.mjs content/public-things.json --expiry-only
+
   browser:
     name: "Browser tests"
     needs: [scope]

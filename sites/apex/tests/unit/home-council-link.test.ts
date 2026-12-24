@@ -26,7 +26,8 @@ async function render(): Promise<Document> {
   return window.document as unknown as Document;
 }
 
-const words = (doc: Document) => [...doc.querySelectorAll("main > .band > .band-word")];
+// The builds band's word is the one other link (to /builds/); this file is about the council's.
+const words = (doc: Document) => [...doc.querySelectorAll("main > .band:not([data-band=\"builds\"]) > .band-word")];
 
 test("with the page on, the council band's word is a link named council, and no other word is", async () => {
   vi.stubEnv("COUNCIL_PAGE", "1");

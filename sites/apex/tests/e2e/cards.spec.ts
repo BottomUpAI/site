@@ -129,11 +129,12 @@ for (const t of TARGETS) {
       expect(apart(m, c), `mark ${JSON.stringify(m)} card ${JSON.stringify(c)}`).toBe(true);
     });
 
+      // Centred, not at the top: a page long enough to scroll a mark to the very top leaves no room above a short window for the card.
     test("(e) near the foot of the window the card goes above its mark, on screen and apart", async ({ page }) => {
       test.skip(t.tall === true, "a chart-tall mark leaves no room above it in a window this short; the page scrolls");
       const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
-      await mark.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await mark.evaluate((el) => el.scrollIntoView({ block: "center" }));
       const m0 = (await mark.boundingBox())!;
       await page.setViewportSize({ width: 1280, height: Math.max(240, Math.ceil(m0.y + m0.height + 12)) });
       await mark.hover();

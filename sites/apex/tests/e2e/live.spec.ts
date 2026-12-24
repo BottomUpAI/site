@@ -11,7 +11,7 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 const NOW = FIXTURE_NOW;
 const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
-const WORDS = ["today", "days", "timeline", "council", "systems", "incidents"];
+const WORDS = ["today", "days", "timeline", "builds", "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
 
 test.use({ timezoneId: "Asia/Tokyo" });
@@ -36,7 +36,7 @@ async function open(page: Page): Promise<void> {
 
 /** Visible text in <main> outside Ruling 5's exceptions: cards, visually
  *  hidden text, templates, the grid's skip link, a turn's label and what it
- *  says, and the notebook title; and a band's word, if it is one of the six.
+ *  says, and the notebook title; the builds band's line, and a band's word, if it is one of the seven.
  *  The agents' side (the figure and the sentence, the flags' words, the incidents'
  *  lines and their one source-and-time line) says its words, as the design asks. */
 const strayText = (page: Page) =>
@@ -44,7 +44,7 @@ const strayText = (page: Page) =>
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof")) continue;
+      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .builds-line")) continue; // .builds-line: the names of Akmon's builds, from the list of public things (a static band, not a slot)
       if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }
@@ -121,7 +121,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       }), SLOTS);
       expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
       // A band with nothing to show hides with its word; the council band, once every feed has had its turn, says "not reported" once.
-      expect(await shownWords(page)).toEqual(["days", "timeline", "council"]);
+      expect(await shownWords(page)).toEqual(["days", "timeline", "builds", "council"]);
       await expect(page.locator("#council-line")).toHaveText("not reported");
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#line")).toBeVisible();
@@ -176,7 +176,7 @@ test("no visible text appears outside cards and his line, before and after the s
   await still.goto("/");
   await expect(still.locator("#line")).toBeVisible();
   expect(await strayText(still)).toEqual([]);
-  expect(await shownWords(still)).toEqual(["days", "timeline"]);
+  expect(await shownWords(still)).toEqual(["days", "timeline", "builds"]);
   await before.close();
 
   await serveLive(page, NOW);

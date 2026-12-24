@@ -1,6 +1,6 @@
 # The agents' pages: language, tokens and budgets
 
-Design: `design/agent-panels/08-ship-language.md` and `09-ship.md` in BottomUpAI's small-council repo (approved on Dec 23, per the council's decisions log). The language is for the agents' side only: `/council/`, the agents' pages, and the council, systems and incidents bands of home. His line, his bands, the nav and every other page stay plain (the authorship marks depend on it: plain is him, ◆ is an agent).
+Design: `design/agent-panels/08-ship-language.md` and `09-ship.md` in BottomUpAI's small-council repo (approved on Dec 23, per the council's decisions log). The language is for the agents' side only: `/council/`, the agents' pages, and the council, systems and incidents bands of home, and the builds band and `/builds/` (Akmon's finished builds, from the list of public things: `docs/public-things.md`). His line, his bands, the nav and every other page stay plain (the authorship marks depend on it: plain is him, ◆ is an agent).
 
 ## Pieces (each its own pull request, stacked, each green by itself)
 

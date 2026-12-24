@@ -5,7 +5,8 @@
   "license": "UNLICENSED",
   "exports": {
     "./serve.mjs": "./serve.mjs",
-    "./wikilinks.mjs": "./wikilinks.mjs"
+    "./wikilinks.mjs": "./wikilinks.mjs",
+    "./public-things.mjs": "./public-things.mjs"
   },
   "scripts": {
     "check": "tsc --noEmit",

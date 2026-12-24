@@ -10,7 +10,7 @@ import { serveLive } from "./live-fixtures";
 // the cards script alone, and the others none. The council page has both, as
 // home does.
 const isAgent = (path: string) => path.startsWith("/agents/");
-const CARDS = new Set(["/", "/about/", "/timeline/", "/council/"]);
+const CARDS = new Set(["/", "/about/", "/timeline/", "/council/", "/builds/"]);
 const LIVE = new Set(["/", "/council/"]);
 const live = (path: string) => LIVE.has(path) || isAgent(path);
 const cards = (path: string) => CARDS.has(path) || isAgent(path);
