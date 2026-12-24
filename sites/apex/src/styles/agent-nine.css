@@ -16,7 +16,7 @@
   .nine .stage-nine .hero-art, .nine .stage-nine .hero-read { width: 100%; max-width: 22rem; justify-self: center; }
 }
 .nine .hero-svg { outline: 1px solid var(--hair); outline-offset: 0; border-radius: 26px; }
-.nine .hero-read { margin: 0; }
+.nine .hero-read { margin: 0; text-align: left; justify-self: stretch; }
 .nine .stage-note { margin: 0; font: 400 var(--step-0)/1.5 var(--font-body); color: var(--mute); }
 @media (min-width: 48rem) {
   .nine .stage-nine { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); grid-template-rows: auto 1fr auto 1fr; column-gap: var(--space-6); justify-items: stretch; }
