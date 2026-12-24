@@ -36,6 +36,11 @@ export type Check = (typeof CHECKS)[number];
 export const MISSING = ["the laptop", "the server"] as const;
 export type Missing = (typeof MISSING)[number];
 
+/** The three public counts of `activity.counts`, each given as a value or named
+ *  in its `missing` (the schema's enum, which a test compares). */
+export const COUNT_NAMES = ["waiting", "builds", "questions"] as const;
+export type CountName = (typeof COUNT_NAMES)[number];
+
 export const LIGHT_IDS = ["cluster-nodes", "cluster-alerts", "cluster-flux", "site", "site-deploy", "forge-mirror", "downdelving-prs"] as const;
 export type LightId = (typeof LIGHT_IDS)[number];
 
