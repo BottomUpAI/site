@@ -18,6 +18,8 @@ const hostile: any[] = [
   { ...base, days: [] }, { ...base, days: [{ date: "2026-12-23", v: NaN }] }, { ...base, days: [{ date: "2026-12-23", v: -1 }] }, { ...base, days: [{ date: "x", v: 1 }] },
   { ...base, days: [{ date: "2026-12-23", v: 1.5 }, { date: "2026-12-22", v: 2 }] }, { ...base, days: [{ date: "2026-12-22", v: 1 }, { date: "2026-12-22", v: 2 }] }, { ...base, days: [null] }, { ...base, days: [{ date: "2026-02-31", v: 1 }] },
   { ...base, days: [{ date: "2026-12-22", v: null }, { date: "2026-12-23", v: undefined }] }, { ...base, days: [{ date: "2026-12-22", v: 1e9 }] },
+  // a figure only before the 70 days the almanac draws
+  { ...base, days: Array.from({ length: 100 }, (_, i) => ({ date: new Date(Date.UTC(2026, 8, 1) + i * 86400000).toISOString().slice(0, 10), v: i === 0 ? 3 : null })) },
   { ...base, samples: [NaN, 1] }, { ...base, samples: [null, null] }, { ...base, samples: [1] }, { ...base, samples: [1, -1, 2] }, { ...base, samples: [1, 2.5, 3] }, { ...base, samples: Array(100).fill(1) }, { ...base, samples: "abc" },
   { ...base, rows: [{ at: "nope", text: "x" }] }, { ...base, rows: [{ at: AT, text: "" }] }, { ...base, rows: [{ id: "x", opened: AT, closed: "2020-01-01T00:00:00Z" }] }, { ...base, rows: [null] }, { ...base, rows: "x" }, { ...base, rows: [{ on: "2026-13-01", text: "x" }] },
   { ...base, flags: [] }, { ...base, flags: [null] }, { ...base, flags: "x" }, { ...base, flags: [{ label: "a", word: "", s: "ok", at: AT }] }, { ...base, flags: [{ label: "a", word: "up", s: "fine", at: AT }] },

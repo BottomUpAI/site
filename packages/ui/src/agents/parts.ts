@@ -114,16 +114,17 @@ export function almanac(reading: any, opts?: any): string {
   const days = Array.isArray(r.days) && r.days.length && r.days.length <= 400 ? r.days : null;
   let bad = r.state === 'missing' || !days || days.some((d: any) => !d || typeof d !== 'object' || !isDay(d.date));
   if (!bad) for (let i = 1; i < days.length; i++) if (days[i].date <= days[i - 1].date) bad = true;
-  if (!bad && !days.some((d: any) => isCount(d.v))) bad = true;
+  const t = (d: any) => Date.parse(`${d}T12:00:00Z`);
+  // the page draws the last 70 days: a reading with no figure in them is not reported, whatever came before
+  const startMs = bad ? 0 : Math.max(t(days[0].date), t(days.at(-1).date) - 69 * 86400000);
+  if (!bad && !days.some((d: any) => t(d.date) >= startMs && isCount(d.v))) bad = true;
   const state = stateOf(r, bad);
   if (bad) {
     const wk = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
     return shell({ kind: 'almanac', title, eyebrow, state, body: gap('not reported') }).replace('<div class="gapframe">', `<div class="gapframe wide" data-w="${wk.length}">`);
   }
   const by = new Map<string, any>(days.map((d: any) => [d.date, d]));
-  const t = (d: any) => Date.parse(`${d}T12:00:00Z`);
   const last = days.at(-1).date, endMs = t(last);
-  const startMs = Math.max(t(days[0].date), endMs - 69 * 86400000);
   const vals = days.filter((d: any) => t(d.date) >= startMs && isCount(d.v)).map((d: any) => d.v);
   const max = Math.max(...vals, 1);
   const today = isAt(r.at) && etDate(r.at) === last ? last : null;
