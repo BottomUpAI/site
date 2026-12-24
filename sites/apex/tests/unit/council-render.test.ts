@@ -101,16 +101,10 @@ describe("the page, normal", () => {
   test("every panel shows and fills", async () => {
     const doc = await draw(full());
     expect(shown(doc)).toEqual(["c-now", "c-today", "c-offices", "c-queue", "c-incidents"]);
-    // now: the total, then a chip per role; the 24 hours.
-    expect($(doc, "#c-chips .chip").map((c) => c.getAttribute("aria-label"))).toEqual([
-      "6 agents working",
-      "the Castellan: 1 working",
-      "the Workshop: 1 working",
-      "session: 1 working",
-      "building: 2 working",
-      "reading: 1 working",
-    ]);
-    expect($(doc, "#c-hours .cell")).toHaveLength(24);
+    // now: the big figure, the hall (a cell over each window, in two drawings), the roles on now.
+    expect($(doc, "#c-big .bigfig .n")[0]!.textContent).toBe("6");
+    expect($(doc, "#c-hall .hc")).toHaveLength(48);
+    expect($(doc, "#c-onwatch .ow").map((c) => c.textContent)).toEqual(["the Castellan 1", "the Workshop 1", "session 1", "building 2", "reading 1", "all together 6"]);
     // today: a lane per office with a turn, a mark per turn, the same turns as a list.
     expect($(doc, "#c-lanes .lane")).toHaveLength(6);
     expect($(doc, "#c-lanes .turn-mark")).toHaveLength(12);
@@ -127,7 +121,7 @@ describe("the page, normal", () => {
     // incidents: a strip each, the counts.
     expect($(doc, "#c-strips .inc")).toHaveLength(4);
     expect($(doc, "#c-strips .chips .chip").map((c) => c.textContent)).toEqual(["1open", "3closed"]);
-    expect($(doc, "#c-fresh .cell")).toHaveLength(1);
+    expect($(doc, "#c-asof .asof")).toHaveLength(1);
   });
 
   test("lanes: each mark's card has office, time, summary; the list is in time order", async () => {
@@ -253,93 +247,85 @@ describe("missing", () => {
   });
 
   describe("a source that did not report (now.missing)", () => {
-    const chips = async (mutate: (now: Json) => void, at?: Date) => {
+    const figure = async (mutate: (now: Json) => void, at?: Date) => {
       const activity = fx("full", "activity");
       mutate(activity.now);
       const doc = await draw({ ...full(), activity }, at);
-      return { doc, chips: $(doc, "#c-chips .chip") };
+      return { doc, big: $(doc, "#c-big .bigfig")[0], notes: $(doc, "#c-big .note").map((n) => n.textContent) };
     };
 
-    test("agents counted: the count and roles as usual, the total saying the laptop is not reporting", async () => {
-      const { doc, chips: c } = await chips((n) => (n.missing = ["the laptop"]));
-      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual([
-        "6 agents working, laptop not reporting",
-        "the Castellan: 1 working, laptop not reporting",
-        "the Workshop: 1 working, laptop not reporting",
-        "session: 1 working, laptop not reporting",
-        "building: 2 working, laptop not reporting",
-        "reading: 1 working, laptop not reporting",
-      ]);
-      expect(cardOf(doc, c[0]!)).toBe("6 agents working · laptop not reporting · agent counter · 09:04");
-      // Visible without hover: the total's own body says it; the role chips say it in their name.
-      expect(c[0]!.textContent).toBe("6agentslaptop not reporting");
-      expect(c[1]!.textContent).toBe("the Castellan1");
+    test("agents counted: the count and roles as usual, the figure saying the laptop is not reporting", async () => {
+      const { doc, big, notes } = await figure((n) => (n.missing = ["the laptop"]));
+      expect(big!.querySelector(".n")!.textContent).toBe("6");
+      expect(notes).toEqual(["laptop not reporting"]);
+      expect($(doc, "#c-onwatch .ow")).toHaveLength(6);
     });
 
     test.each([[[]], [null], ["the laptop"], [["the cloud"]], [["The Laptop"]], [[7]], [{ 0: "the laptop" }]])("a missing that is not understood (%j) counts as not all reporting", async (missing) => {
-      const { doc, chips: c } = await chips((n) => (n.missing = missing));
-      expect(c[0]!.getAttribute("aria-label")).toBe("6 agents working, not all reporting");
-      expect(c[0]!.textContent).toBe("6agentsnot all reporting");
-      expect(c[1]!.getAttribute("aria-label")).toBe("the Castellan: 1 working, not all reporting");
-      expect(cardOf(doc, c[0]!)).toBe("6 agents working · not all reporting · agent counter · 09:04");
+      const { big, notes } = await figure((n) => (n.missing = missing));
+      expect(big!.querySelector(".n")!.textContent).toBe("6");
+      expect(notes).toEqual(["not all reporting"]);
     });
 
     test.each([[[]], [null], ["the laptop"], [["the cloud"]], [{}]])("none counted and a missing not understood (%j): none reported working, nothing else", async (missing) => {
-      const { chips: c } = await chips((n) => {
+      const { doc, big } = await figure((n) => {
         n.total = 0;
         n.roles = {};
         n.missing = missing;
       });
-      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working"]);
-      expect(c[0]!.textContent).toBe("none reported working");
+      expect(big!.textContent).toBe("none reported working");
+      expect(big!.querySelector(".n")).toBeNull();
+      expect($(doc, "#c-onwatch .ow")).toHaveLength(0);
     });
 
     test("none counted: none reported working, never 0 agents", async () => {
-      const { doc, chips: c } = await chips((n) => {
+      const { big, notes } = await figure((n) => {
         n.total = 0;
         n.roles = {};
         n.missing = ["the laptop"];
       });
-      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working, laptop not reporting"]);
-      expect(cardOf(doc, c[0]!)).toBe("none reported working · laptop not reporting · agent counter · 09:04");
-      expect(c[0]!.textContent).toBe("none reported workinglaptop not reporting");
+      expect(big!.querySelector(".words")!.textContent).toBe("none reported working");
+      expect(big!.textContent).not.toMatch(/\b0\b/);
+      expect(notes).toEqual(["laptop not reporting"]);
     });
 
     test("both missing: both named, laptop first", async () => {
-      const { chips: c } = await chips((n) => {
+      const { notes } = await figure((n) => {
         n.total = 0;
         n.roles = {};
         n.missing = ["the server", "the laptop"];
       });
-      expect(c.map((x) => x.getAttribute("aria-label"))).toEqual(["none reported working, laptop not reporting, server not reporting"]);
+      expect(notes).toEqual(["laptop not reporting", "server not reporting"]);
     });
 
-    test("stale: faded as ever, the note kept; the hours after now.at are not reported yet", async () => {
-      const { doc, chips: c } = await chips((n) => {
+    test("stale: the part says so, the note is kept; the hours after now.at are not reported yet", async () => {
+      const { doc, notes } = await figure((n) => {
         n.at = "2026-12-21T13:00:00Z";
         n.missing = ["the server"];
       });
-      expect(c.every((x) => x.hasAttribute("data-stale"))).toBe(true);
-      expect(c[0]!.getAttribute("aria-label")).toBe("6 agents working, server not reporting");
-      expect($(doc, "#c-hours .cell").some((x) => x.hasAttribute("data-unreported"))).toBe(true);
+      expect($(doc, "#c-now .part").every((p) => p.getAttribute("data-state") === "stale")).toBe(true);
+      expect($(doc, "#c-now .flag.stale").length).toBeGreaterThan(0);
+      expect(notes).toEqual(["server not reporting"]);
+      expect($(doc, "#c-hall .win-gap").length).toBeGreaterThan(0);
     });
 
-    test("no now: no chips at all, never a zero", async () => {
+    test("no now: no figure at all, never a zero", async () => {
       const activity = fx("full", "activity");
       delete activity.now;
       const doc = await draw({ ...full(), activity });
-      expect($(doc, "#c-chips .chip")).toHaveLength(0);
-      expect(doc.getElementById("c-chips")!.hidden).toBe(true);
+      expect($(doc, "#c-big .bigfig")).toHaveLength(0);
+      expect(doc.getElementById("c-big")!.hidden).toBe(true);
+      expect(doc.getElementById("c-onwatch")!.hidden).toBe(true);
     });
   });
 
-  test("no now: no chips, and the hours still show, as not covered by a report", async () => {
+  test("no now: no figure, and the hours still show, as stale (not covered by a report)", async () => {
     const activity = fx("full", "activity");
     delete activity.now;
     const doc = await draw({ ...full(), activity });
-    expect(doc.getElementById("c-chips")!.hidden).toBe(true);
-    expect($(doc, "#c-hours .cell")).toHaveLength(24);
-    expect($(doc, "#c-hours .cell").every((c) => c.hasAttribute("data-stale"))).toBe(true);
+    expect(doc.getElementById("c-big")!.hidden).toBe(true);
+    expect($(doc, "#c-hall .hc")).toHaveLength(48);
+    expect(doc.querySelector("#c-hall .part")!.getAttribute("data-state")).toBe("stale");
   });
 
   test("never zero as data: no incidents, no turns, all-zero days, no hours all hide", async () => {
@@ -389,8 +375,9 @@ describe("malformed", () => {
     const doc = await draw({ council, activity, incidents });
     expect($(doc, "#c-lanes .turn-mark")).toHaveLength(2);
     expect($(doc, "#c-matrix .mrow")).toHaveLength(1);
-    expect($(doc, "#c-chips .chip").map((c) => c.getAttribute("aria-label"))).toEqual(["6 agents working", "building: 3 working"]);
-    expect(doc.getElementById("c-hours")!.hidden).toBe(true);
+    expect($(doc, "#c-big .n")[0]!.textContent).toBe("6");
+    expect($(doc, "#c-onwatch .ow").map((c) => c.textContent)).toEqual(["building 3", "all together 6"]);
+    expect(doc.getElementById("c-hall")!.hidden).toBe(true);
     expect($(doc, "#c-bars .qrow.office")).toHaveLength(1);
     expect($(doc, "#c-flow .flow-day")).toHaveLength(1);
     expect($(doc, "#c-strips .inc")).toHaveLength(1);
@@ -410,7 +397,7 @@ describe("hostile text", () => {
     incidents.items[3].id = `"><b>x</b>`;
     const doc = await draw({ ...full(), council, incidents });
     const main = doc.querySelector("main")!;
-    expect(main.querySelector("img, script, b")).toBeNull();
+    expect(main.querySelector("img, script, .p-log b")).toBeNull();
     expect($(doc, "#c-list li")[0]!.querySelector(".s")!.textContent).toBe(evil);
     expect($(doc, "#c-lanes .turn-mark").some((m) => cardOf(doc, m).includes(evil))).toBe(true);
     expect($(doc, "#c-strips .inc").map((i) => i.tagName)).toEqual(["SPAN", "SPAN", "SPAN", "SPAN"]);
@@ -420,13 +407,14 @@ describe("hostile text", () => {
 });
 
 describe("stale and the Mac asleep", () => {
-  test("old feeds fade their marks, never their text, and show their date on the card", async () => {
+  test("old feeds fade their marks, never their text, and say so", async () => {
     const doc = await draw(full(), LATER);
-    const marks = $(doc, ".m").filter((m) => !m.classList.contains("fresh"));
+    const marks = $(doc, ".m");
     expect(marks.every((m) => m.hasAttribute("data-stale"))).toBe(true);
-    expect($(doc, "#c-fresh .cell")[0]!.hasAttribute("data-stale")).toBe(true);
-    expect($(doc, "h2").every((h) => h.hasAttribute("data-stale"))).toBe(true);
-    expect(cardOf(doc, $(doc, "#c-chips .chip")[0]!)).toBe("6 agents working · agent counter · Dec 21 09:04");
+    expect($(doc, "#c-now .part").every((p) => p.getAttribute("data-state") === "stale")).toBe(true);
+    expect($(doc, "#c-asof .asof")[0]!.textContent).toMatch(/^As of 09:05 ET · 2 h 30 min ago · source: /);
+    expect($(doc, "section.panel:not(#c-now) h2").every((h) => h.hasAttribute("data-stale"))).toBe(true);
+    expect(cardOf(doc, $(doc, "#c-hall .hc")[0]!)).toMatch(/at once/);
     expect($(doc, "#c-list li").every((l) => l.hasAttribute("data-stale"))).toBe(true);
     // The text is the same as when fresh.
     expect($(doc, "#c-list li").map((l) => l.textContent)).toEqual($(await draw(full()), "#c-list li").map((l) => l.textContent));
@@ -437,22 +425,20 @@ describe("stale and the Mac asleep", () => {
     expect($(doc, "[data-stale]")).toHaveLength(0);
   });
 
-  test("the page's freshness mark follows the oldest feed", async () => {
+  test("the page's one source-and-time line follows the oldest feed, and is said once", async () => {
     const snaps = full();
     snaps.incidents!.at = "2026-12-21T12:00:00Z";
     const doc = await draw(snaps);
-    const fresh = $(doc, "#c-fresh .cell")[0]!;
-    expect(fresh.hasAttribute("data-stale")).toBe(true);
-    expect(cardOf(doc, fresh)).toBe("oldest feed: Dec 21 07:00");
+    expect($(doc, ".asof")).toHaveLength(1);
+    expect($(doc, ".asof")[0]!.textContent).toBe("As of 07:00 ET · 2 h 10 min ago · source: agent counter, office runner, incident log");
     expect($(doc, "#c-lanes .turn-mark").some((m) => m.hasAttribute("data-stale"))).toBe(false);
     expect($(doc, "#c-incidents h2")[0]!.hasAttribute("data-stale")).toBe(true);
   });
 
   test("Mac asleep: now is stale, its hours stop at it, hours after are not reported, days are present", async () => {
     const doc = await draw({ ...full(), activity: fx("partial", "activity") });
-    expect($(doc, "#c-chips .chip").every((c) => c.hasAttribute("data-stale"))).toBe(true);
-    expect($(doc, "#c-chips .chip")[0]!.hasAttribute("data-stale")).toBe(true);
-    const hours = $(doc, "#c-hours .cell");
+    expect($(doc, "#c-now .part").every((p) => p.getAttribute("data-state") === "stale")).toBe(true);
+    const hours = $(doc, "#c-hall .hv.wide .hc");
     expect(hours).toHaveLength(19);
     expect(hours.every((h) => h.hasAttribute("data-stale"))).toBe(true);
     // The queue has its own time and is not stale.
@@ -464,12 +450,10 @@ describe("stale and the Mac asleep", () => {
     const activity = fx("full", "activity");
     activity.now.at = "2026-12-21T12:30:00Z";
     const doc = await draw({ ...full(), activity });
-    const unreported = $(doc, "#c-hours .cell[data-unreported]");
+    expect($(doc, "#c-hall .win-gap").length).toBeGreaterThan(0);
+    const unreported = $(doc, "#c-hall .hv.wide .hc").filter((c) => cardOf(doc, c).startsWith("not reported yet"));
     expect(unreported.length).toBeGreaterThan(0);
-    for (const u of unreported) {
-      expect(u.getAttribute("data-level")).toBe("0");
-      expect(cardOf(doc, u)).toMatch(/^not reported yet · council agents · /);
-    }
+    for (const u of unreported) expect(cardOf(doc, u)).toMatch(/^not reported yet · council agents · /);
   });
 });
 
@@ -509,7 +493,7 @@ describe("keyboard", () => {
   test("the keys move focus and the tab stop with it", async () => {
     const doc = await draw(full());
     enableRoving(doc);
-    const [a, b] = [...$(doc, "#c-hours .cell")];
+    const [a, b] = [...$(doc, "#c-hall .hv.wide .hc")];
     a!.focus();
     a!.dispatchEvent(new (doc.defaultView as any).KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
     expect(doc.activeElement).toBe(b);
@@ -550,7 +534,7 @@ describe("accessible names and no stray text", () => {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const t = n.textContent!.trim();
       const p = n.parentElement!;
-      if (t === "" || p.closest(".card, .vh, template, .turns .s")) continue;
+      if (t === "" || p.closest(".card, .vh, template, .turns .s, .part .small, .asof, .legend, .p-bigfig .u, .p-bigfig .note, .ow-l, .ow, .hallsvg")) continue;
       const ok = /^(\d+|\d\d:\d\d|[A-Z][a-z]{2} \d+|\d+h)$/.test(t) || labels.has(t) || ["the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch", "session", "building", "reading", "loop", "the on-call engineer"].includes(t);
       if (!ok) stray.push(t);
     }

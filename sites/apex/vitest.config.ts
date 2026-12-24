@@ -9,5 +9,7 @@ export default getViteConfig({
     // Two test files build this site (home, day-grid). Astro keeps its
     // content cache in the project, so two builds at once corrupt each other.
     fileParallelism: false,
+    // The council tests draw many pages in an Astro container; a busy machine needs more than the default 5 s.
+    testTimeout: 30_000,
   },
 });

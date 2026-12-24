@@ -1,0 +1,51 @@
+/* The council page's parts (agents/council-parts.ts): the big figure, the line of counts, the hall of windows, the watch bill's lanes,
+   the ledger and the flow. Same rules as the other agent styles: colours only from the agent's palette variables and the site's tokens,
+   no green, no red, no --color-state-ok or --color-state-bad; nothing moves. Loaded only by /council/, after agents-parts.css. */
+
+/* ---- the big figure ---- */
+.bigfig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin: 0; }
+.bigfig .n { font: 600 clamp(3.25rem, 2.2rem + 4vw, 5rem)/.95 var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em; color: var(--ink); }
+.bigfig .u { font: 400 1.0625rem/1.2 var(--font-ui); color: var(--mute); }
+.bigfig .u.words { font: 500 1.375rem/1.3 var(--font-display); color: var(--ink); }
+.bigfig .note { font: 400 .8125rem/1.4 var(--font-mono); color: var(--mute); border: 1px dashed var(--line); padding: 0 6px; border-radius: 3px; }
+.bigfig.none .n { color: var(--mute); }
+.p-bigfig, .p-onwatch, .p-hall { border-bottom: 0; }
+.p-bigfig { margin-bottom: var(--space-2); }
+
+/* ---- the line of counts ---- */
+.onwatch { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; margin: 0; font: 400 .9375rem/1.5 var(--font-ui); color: var(--ink); }
+.onwatch .ow-l { font: 500 .75rem/1 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.onwatch .ow b { font-weight: 600; font-variant-numeric: tabular-nums; margin-left: .15rem; }
+.onwatch .ow + .ow::before { content: ""; display: inline-block; width: 1px; height: .85em; background: var(--line); margin-right: 1rem; vertical-align: -1px; }
+.onwatch .ow-sum { font-weight: 600; }
+@media (max-width: 30rem) {
+  .onwatch { display: grid; grid-template-columns: 1fr 1fr; gap: .15rem .75rem; }
+  .onwatch .ow-l { grid-column: 1 / -1; margin-bottom: .1rem; }
+  .onwatch .ow { padding: .15rem 0; border-top: 1px solid var(--hair); }
+  .onwatch .ow + .ow::before { content: none; }
+}
+
+/* ---- the hall: a window for each hour; one row on a wide screen, two on a phone ---- */
+.hall { display: block; }
+.hv { display: none; }
+.hv.phone { display: block; max-width: 30rem; }
+@media (min-width: 48rem) { .hv.phone { display: none; } .hv.wide { display: block; } }
+.hrow { position: relative; margin: 0 0 var(--space-2); filter: drop-shadow(0 6px 8px var(--plate-shadow, transparent)); }
+.hallsvg { display: block; width: 100%; height: auto; overflow: visible; }
+.hcells { position: absolute; inset: 0; display: flex; padding-inline: 1.7%; }
+.hcells .hc { flex: 1 1 0; min-width: 0; cursor: help; }
+.hc:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.hallsvg .fig { fill: var(--ink); font: 600 14px var(--font-ui); font-variant-numeric: tabular-nums; }
+.hallsvg .fig-phone { font-size: 13px; }
+.hallsvg .hr { fill: var(--mute); font: 400 12px var(--font-mono); }
+.hallsvg .nowtext { fill: var(--now); font-weight: 500; }
+.hallsvg .nowbar { fill: var(--lamp); }
+.win-frame { stroke: var(--m-mid); } .win-now { stroke: var(--now); }
+.mullion { stroke: var(--m-mid); opacity: .7; }
+.win-floor { fill: var(--lit-edge); opacity: .7; }
+.hallsvg .sill { stroke: var(--m-hi); }
+.win-gap { stroke: var(--svg-ink); } .hatched.win-gap { fill-opacity: .9; }
+.part[data-state="stale"] .hallsvg { filter: saturate(.3); }
+.p-hall .flags { margin: 0 0 var(--space-1); }
+.p-hall .small { margin: var(--space-1) 0 var(--space-3); }
+.p-onwatch { margin-bottom: var(--space-3); }

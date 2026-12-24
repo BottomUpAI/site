@@ -34,6 +34,10 @@ import {
   tally,
 } from "./render.ts";
 import { settleRoving } from "./roving.ts";
+import { nowReadings } from "../lib/agent-readings.ts";
+import { asOf as asOfLine } from "@bottomuplabs/ui/agents/parts";
+import { bigFigure, hall, onWatch } from "@bottomuplabs/ui/agents/council-parts";
+import { defs } from "@bottomuplabs/ui/agents/draw";
 
 /** The feeds this page reads. */
 export const COUNCIL_FEEDS = ["council", "activity", "incidents"] as const satisfies readonly Feed[];
@@ -162,57 +166,54 @@ function row(doc: Document, cls: string, ...children: Node[]): HTMLElement {
   return r;
 }
 
+// --- the parts: strings in, marks out -----------------------------------------------------------------------------
+
+/** Parses a part's markup (every dynamic value in it is escaped by the part) into nodes. */
+function parse(doc: Document, html: string): Node[] {
+  return [...doc.createRange().createContextualFragment(html).childNodes];
+}
+
+/** Turns what a part marked with `data-card` into a mark and its card: focusable (the row's tab stop is set by roving.ts), named,
+ *  described by a card that sits beside it. `data-x` is the mark's place along its row. */
+export function enhance(doc: Document, root: ParentNode): void {
+  for (const m of root.querySelectorAll<HTMLElement>("[data-card]")) {
+    const said = m.getAttribute("data-card")!;
+    const [card] = [el(doc, "span", "card", said)];
+    card.setAttribute("role", "tooltip");
+    card.id = nextCardId();
+    m.classList.add("m");
+    if (m.closest('.part[data-state="stale"]')) m.setAttribute("data-stale", "");
+    m.setAttribute("tabindex", "-1");
+    if (!m.hasAttribute("role") && m.tagName !== "A") m.setAttribute("role", "img");
+    m.setAttribute("aria-label", m.getAttribute("data-name") ?? said);
+    m.setAttribute("aria-describedby", card.id);
+    const x = m.getAttribute("data-x");
+    if (x !== null) {
+      setVar(m, "--x", x);
+      setVar(card, "--x", x);
+    }
+    m.removeAttribute("data-card");
+    m.removeAttribute("data-name");
+    m.after(card);
+  }
+}
+
+/** Fills a slot with a part's markup. */
+function put(doc: Document, slot: string, html: string | undefined): void {
+  if (html === undefined) return fill(doc, slot, []);
+  const nodes = parse(doc, html);
+  for (const n of nodes) if (n instanceof doc.defaultView!.Element) enhance(doc, n);
+  fill(doc, slot, nodes);
+}
+
 // --- now: who is working, and the last 24 hours ---------------------------
 
 function drawNow(doc: Document, s: Loose | undefined, now: Date): string | undefined {
-  if (!s) {
-    fill(doc, "c-chips", []);
-    fill(doc, "c-hours", []);
-    return undefined;
-  }
-  const { at, total, roles, notes, partial, silent } = readNow(s, now);
-  const chips: Node[] = [];
-  if (at !== undefined && isCount(total)) {
-    const when = clock(at, now);
-    const nodes: HTMLElement[] = [];
-    const add = (m: HTMLElement, c: HTMLElement) => {
-      stale([m], silent);
-      nodes.push(m, c);
-    };
-    const say = (what: string, extra = notes) => ({ name: `${what}${extra.map((n) => `, ${n}`).join("")}`, text: `${what}${extra.map((n) => ` · ${n}`).join("")} · ${source(s, "agent counter")} · ${when}` });
-    // A silent source is never a zero: with one named, nobody is reported working.
-    add(
-      ...mark(doc, {
-        cls: "chip total",
-        ...(total === 0 && partial
-          ? { ...say("none reported working"), body: [el(doc, "span", "name", "none reported working"), ...notes.map((n) => el(doc, "span", "name", n))] }
-          : { ...say(`${plural(total, "agent", "agents")} working`), body: [el(doc, "span", "n", String(total)), el(doc, "span", "u", total === 1 ? "agent" : "agents"), ...notes.map((n) => el(doc, "span", "name", n))] }),
-      }),
-    );
-    for (const [role, n] of tally(ROLES, roles))
-      add(
-        ...mark(doc, {
-          cls: "chip",
-          ...say(`${role}: ${n} working`),
-          body: [el(doc, "span", "name", role), el(doc, "span", "n", String(n))],
-        }),
-      );
-    chips.push(row(doc, "chips", ...nodes));
-  }
-  fill(doc, "c-chips", chips);
-
-  const readings = hourReadings(s, now);
-  const strip: Node[] = [];
-  const all = readings.map((h) => h.n);
-  for (const [i, h] of readings.entries()) {
-    const [m, c] = mark(doc, { cls: "cell", name: h.name, text: h.text, x: readings.length > 1 ? i / (readings.length - 1) : 0 });
-    m.setAttribute("data-level", String(level(h.n, all)));
-    if (!h.reported) m.setAttribute("data-unreported", "");
-    stale([m], h.faded);
-    strip.push(m, c);
-  }
-  fill(doc, "c-hours", strip.length > 0 ? [row(doc, "strip", ...strip)] : []);
-  return at ?? (isTime(s.at) ? s.at : undefined);
+  const r = nowReadings(s, now);
+  put(doc, "c-big", r.big && bigFigure(r.big));
+  put(doc, "c-hall", r.hall && hall(r.hall, { agent: "house", caption: "Window height: most agents at once that hour. Hatched: not reported." + (r.hall["lamp"] ? " Lamp: this hour, so far." : "") }));
+  put(doc, "c-onwatch", r.onwatch && onWatch(r.onwatch));
+  return r.at;
 }
 
 // --- today: the lanes, the list and the checks ----------------------------
@@ -707,8 +708,8 @@ export function drawCouncilPage(doc: Document, snaps: Partial<Record<CouncilFeed
   const activity = shapedLoose("activity", snaps.activity);
   const incidents = shapedLoose("incidents", snaps.incidents);
 
+  drawNow(doc, activity, now);
   const asof: Record<string, [string | undefined, string]> = {
-    "c-now": [drawNow(doc, activity, now), "agent counter"],
     "c-today": [drawToday(doc, council, now), "office runner"],
     "c-offices": [drawOffices(doc, council, now), "office runner"],
     "c-queue": [drawQueue(doc, activity, now), "agent counter"],
@@ -719,17 +720,17 @@ export function drawCouncilPage(doc: Document, snaps: Partial<Record<CouncilFeed
   }
   for (const [id, [at, from]] of Object.entries(asof)) asOf(doc, id, at, from, now);
 
-  // The one page-level freshness mark: the oldest feed's time.
-  const times = [council, activity, incidents].flatMap((s) => (s && isTime(s.at) ? [s.at] : []));
-  const oldest = times.sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  // The one source-and-time line of the page: the oldest feed's time, once, under the sheet.
+  const feeds: [Loose | undefined, string][] = [[activity, "agent counter"], [council, "office runner"], [incidents, "incident log"]];
+  const times = feeds.flatMap(([f]) => (f && isTime(f.at) ? [f.at] : []));
+  const oldest = [...times].sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   const shownAny = [...doc.querySelectorAll("section.panel")].some((p) => !p.hasAttribute("hidden"));
   if (oldest !== undefined && shownAny) {
-    const [m, c] = mark(doc, { cls: "cell fresh", name: `oldest feed: ${clock(oldest, now)}`, text: `oldest feed: ${clock(oldest, now)}` });
-    m.setAttribute("tabindex", "0");
-    m.setAttribute("data-level", "4");
-    stale([m], isStale(oldest, now));
-    fill(doc, "c-fresh", [m, c]);
-  } else fill(doc, "c-fresh", []);
+    const sources = feeds.flatMap(([f, name]) => (f ? [name] : []));
+    put(doc, "c-asof", asOfLine({ at: [oldest], sources, now: now.getTime(), stale: isStale(oldest, now) }));
+  } else fill(doc, "c-asof", []);
+  const defsSlot = doc.getElementById("c-defs");
+  if (defsSlot && defsSlot.childElementCount === 0) defsSlot.append(...parse(doc, defs("house")));
   layoutLanes(doc);
   settleRoving(doc);
 }

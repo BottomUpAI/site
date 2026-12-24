@@ -90,7 +90,7 @@ export function badColours(text: string): { colour: string; why: string }[] {
 }
 
 const css = (n: string) => readFileSync(fileURLToPath(new URL(`../../src/styles/${n}`, import.meta.url)), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const SHEETS = ["agents.css", "agents-instruments.css", "agents-parts.css"];
+const SHEETS = ["agents.css", "agents-instruments.css", "agents-parts.css", "agents-council.css"];
 
 describe("the colour gate sees every way a colour is written", () => {
   test("it flags green and the miss colour in every spelling", () => {

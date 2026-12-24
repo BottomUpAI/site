@@ -5,7 +5,7 @@
 // its slots are empty and hidden, and the panel hides again if all of them
 // stay empty. Nothing else on the page is text.
 const PANELS = [
-  { id: "c-now", word: "now", name: "Agents working now", slots: ["c-chips", "c-hours"] },
+  { id: "c-now", word: "now", name: "Agents working now", slots: ["c-big", "c-hall", "c-onwatch"] },
   // `zone`: the page's times are New York's whatever the reader's zone, and the
   // word says so, after it (`today ET`), where a phone shows it as well as a desktop.
   { id: "c-today", word: "today", zone: "ET", name: "Council turns today, New York time", slots: ["c-lanes", "c-checks", "c-list"] },
@@ -15,7 +15,7 @@ const PANELS = [
 ] as const;
 ---
 
-<div id="c-fresh" data-slot hidden></div>
+<div id="c-defs" aria-hidden="true"></div>
 {
   PANELS.map((p) => (
     <section class="panel" id={p.id} aria-labelledby={`${p.id}-h`} hidden>
@@ -28,3 +28,4 @@ const PANELS = [
     </section>
   ))
 }
+<div id="c-asof" data-slot hidden></div>

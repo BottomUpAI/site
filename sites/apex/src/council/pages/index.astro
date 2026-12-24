@@ -7,13 +7,18 @@
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import CouncilSlots from "../../components/CouncilSlots.astro";
+import "@bottomuplabs/ui/styles/agents.css";
+import "@bottomuplabs/ui/styles/agents-instruments.css";
+import "@bottomuplabs/ui/styles/agents-parts.css";
+import "@bottomuplabs/ui/styles/agents-council.css";
 import Base from "../../layouts/Base.astro";
+import "../../styles/council-house.css";
 import "../../styles/council.css";
 ---
 
 <Base title="Council · Bottom-Up Labs" description="Council." path="/council/">
   <h1 class="vh">Council</h1>
-  <div class="council">
+  <div class="council" data-agent="house">
     <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council"><CouncilSlots /></Turn>
   </div>
   <Cards />
