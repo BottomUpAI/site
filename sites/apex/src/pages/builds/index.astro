@@ -4,6 +4,7 @@
 // whose build entries tools/builds/sync.mjs keeps): its name, one line, a
 // picture, the link. All of it is the build's own and machine-made, so the
 // whole page is one ◆ turn by Akmon; the page adds no words of its own.
+import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Base from "../../layouts/Base.astro";
 import { loadBuilds } from "../../lib/public-things.ts";
@@ -32,4 +33,5 @@ const items = loadBuilds();
       </Turn>
     )
   }
+  <Cards />
 </Base>
