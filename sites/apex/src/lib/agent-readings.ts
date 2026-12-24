@@ -4,7 +4,7 @@
 // undefined (the panel then hides, or the part draws "not reported"): nothing is ever turned into a zero.
 // No clock is read here: `now` is a parameter.
 import { CHECKS, type Check, HOME_ZONE, isStale, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
-import { clock, hourReadings, isCheck, isCount, isObj, isOffice, isStr, isTime, type Loose, readNow, tally } from "../scripts/render.ts";
+import { clock, hourReadings, isCheck, isCount, isDate, isObj, isOffice, isStr, isTime, type Loose, readNow, tally } from "../scripts/render.ts";
 
 export type Reading = Record<string, unknown>;
 
@@ -103,4 +103,19 @@ export function todayReadings(s: Loose | undefined, now: Date): { lanes?: Readin
   const checked = turns.filter((t) => t.check !== undefined);
   if (checked.length > 0) out.checks = { state, items: CHECKS.map((check) => ({ label: check, n: checked.filter((t) => t.check === check).length })) };
   return out;
+}
+
+// --- offices: the days --------------------------------------------------------------------------------------------
+
+/** The council feed's days as an almanac reading: one count a day, all offices together, ascending by date. A day that is not a real date,
+ *  is after New York's today, or has no readable count is no day (its tile is hatched, "not reported", never 0); a date listed twice
+ *  keeps the last. With no day that has any action, nothing (an all-zero listing is not a reading worth a page). */
+export function officesReading(s: Loose | undefined, now: Date): { reading?: Reading; at?: string } {
+  if (!s) return {};
+  const today = todayIn(HOME_ZONE, now);
+  const byDate = new Map<string, number>();
+  for (const d of list(s.days)) if (isObj(d) && isDate(d.date) && d.date <= today && isCount(d.count) && isObj(d.offices)) byDate.set(d.date, d.count);
+  const days = [...byDate].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, v]) => ({ date, v }));
+  if (!days.some((d) => d.v > 0)) return {};
+  return { reading: { state: isStale(s.at as string, now) ? "stale" : "ok", at: s.at, days }, at: s.at as string };
 }

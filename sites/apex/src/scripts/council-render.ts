@@ -30,10 +30,10 @@ import {
   stale,
 } from "./render.ts";
 import { settleRoving } from "./roving.ts";
-import { nowReadings, todayReadings } from "../lib/agent-readings.ts";
+import { nowReadings, officesReading, todayReadings } from "../lib/agent-readings.ts";
 
 export { dayFraction, fiveMinutes, todaysTurns } from "../lib/agent-readings.ts";
-import { asOf as asOfLine } from "@bottomuplabs/ui/agents/parts";
+import { almanac, asOf as asOfLine } from "@bottomuplabs/ui/agents/parts";
 import { bigFigure, hall, lanes, onWatch, turnLog } from "@bottomuplabs/ui/agents/council-parts";
 import { defs } from "@bottomuplabs/ui/agents/draw";
 
@@ -196,72 +196,12 @@ function drawToday(doc: Document, s: Loose | undefined, now: Date): string | und
   return r.at;
 }
 
-// --- offices: office by day ------------------------------------------------
+// --- offices: a day at a time, in weeks ------------------------------------------------------------------
 
 function drawOffices(doc: Document, s: Loose | undefined, now: Date): string | undefined {
-  /** A day's counts by office: a number, or null when the key is there but is no count. An absent key is a true zero. */
-  type Day = { date: string; counts: Map<string, number | null> };
-  const today = todayIn(HOME_ZONE, now);
-  const days = new Map<string, Day>();
-  for (const d of list(s?.days)) {
-    // A day that isn't a real date, or is after New York's today, or has no readable total, is no row at all.
-    if (!isObj(d) || !isDate(d.date) || d.date > today || !isCount(d.count) || !isObj(d.offices)) continue;
-    const offices = d.offices as Record<string, unknown>;
-    const counts = new Map<string, number | null>();
-    for (const o of OFFICES) if (Object.hasOwn(offices, o)) counts.set(o, isCount(offices[o]) ? (offices[o] as number) : null);
-    days.set(d.date, { date: d.date, counts });
-  }
-  /** A count, 0 for an absent key, or undefined when the day or its count is not reported. */
-  const value = (date: string, office: string): number | undefined => {
-    const day = days.get(date);
-    if (!day) return undefined;
-    return day.counts.has(office) ? (day.counts.get(office) ?? undefined) : 0;
-  };
-  const dates = dayWindow([...days.keys()]);
-  const rows = OFFICES.filter((o) => dates.some((d) => (value(d, o) ?? 0) > 0));
-  if (!s || rows.length === 0 || dates.length === 0) {
-    fill(doc, "c-matrix", []);
-    return undefined;
-  }
-  const old = isStale(s.at as string, now);
-  const shared = rows.flatMap((o) => dates.flatMap((d) => value(d, o) ?? []));
-  const grid = el(doc, "div", "matrix");
-  grid.setAttribute("data-grid", "");
-  const head = el(doc, "div", "axis");
-  head.setAttribute("aria-hidden", "true");
-  head.append(el(doc, "span", "lane-label"), (() => {
-    const t = el(doc, "div", "dates");
-    t.append(el(doc, "span", "first", monthDay(dates[0]!)), el(doc, "span", "last", monthDay(dates[dates.length - 1]!)));
-    return t;
-  })());
-  grid.append(head);
-  const tail = old ? ` · ${clock(s.at as string, now)}` : "";
-  for (const office of rows) {
-    const total = dates.reduce((sum, d) => sum + (value(d, office) ?? 0), 0);
-    const cells: Node[] = [];
-    for (const [i, date] of dates.entries()) {
-      const n = value(date, office);
-      const x = dates.length > 1 ? i / (dates.length - 1) : 0;
-      const [m, c] = mark(doc, {
-        cls: "cell",
-        name: n !== undefined ? `${office}, ${monthDay(date)}: ${plural(n, "action", "actions")}` : `${office}, ${monthDay(date)}: not reported`,
-        text:
-          n !== undefined
-            ? `${office} · ${monthDay(date)} · ${plural(n, "action", "actions")} · ${total} in ${plural(dates.length, "day", "days")} · ${source(s, "office runner")}${tail}`
-            : `${office} · ${monthDay(date)} · not reported${tail}`,
-        x,
-      });
-      if (n !== undefined) m.setAttribute("data-level", String(level(n, shared)));
-      else m.setAttribute("data-gap", "");
-      stale([m], old);
-      cells.push(pair(doc, m, c));
-    }
-    const strip = el(doc, "div", "cells");
-    strip.append(...cells);
-    grid.append(row(doc, "mrow", el(doc, "span", "lane-label", office), strip));
-  }
-  fill(doc, "c-matrix", [grid]);
-  return s.at as string;
+  const r = officesReading(s, now);
+  put(doc, "c-almanac", r.reading && almanac(r.reading, { title: "Actions a day", unit: "actions" }));
+  return r.at;
 }
 
 // --- queue: by office, and the flow of days --------------------------------

@@ -96,3 +96,36 @@ describe("todayReadings", () => {
     expect(todayReadings(undefined, NOW)).toEqual({});
   });
 });
+
+describe("officesReading", () => {
+  test("one count a day, ascending, the last of a date wins, bad and future days dropped", async () => {
+    const { officesReading } = await import("../../src/lib/agent-readings");
+    const c = fx("council");
+    c.at = "2026-12-21T14:05:00Z";
+    c.days = [
+      { date: "2026-12-21", count: 3, offices: {} },
+      { date: "2026-12-19", count: 7, offices: {} },
+      { date: "2026-12-19", count: 9, offices: {} },
+      { date: "2026-12-22", count: 5, offices: {} },
+      { date: "2026-02-30", count: 5, offices: {} },
+      { date: "2026-12-20", count: -1, offices: {} },
+      { date: "2026-12-18", count: "4", offices: {} },
+      { date: "2026-12-17", count: 4 },
+      null,
+    ];
+    const r = officesReading(shapedLoose("council", c), NOW);
+    expect(r.reading).toEqual({ state: "ok", at: "2026-12-21T14:05:00Z", days: [{ date: "2026-12-19", v: 9 }, { date: "2026-12-21", v: 3 }] });
+    expect(r.at).toBe("2026-12-21T14:05:00Z");
+  });
+  test("no day with an action, or no feed: nothing", async () => {
+    const { officesReading } = await import("../../src/lib/agent-readings");
+    const c = fx("council");
+    c.days = [{ date: "2026-12-21", count: 0, offices: {} }];
+    expect(officesReading(shapedLoose("council", c), NOW)).toEqual({});
+    expect(officesReading(undefined, NOW)).toEqual({});
+  });
+  test("an old feed is stale", async () => {
+    const { officesReading } = await import("../../src/lib/agent-readings");
+    expect(officesReading(shapedLoose("council", fx("council")), new Date("2026-12-21T20:00:00Z")).reading!["state"]).toBe("stale");
+  });
+});

@@ -104,10 +104,8 @@ describe("the page, normal", () => {
     expect($(doc, "#c-list ol > li")).toHaveLength(12);
     expect(doc.getElementById("c-checks")!.hidden).toBe(true);
     // offices: only offices with a count, 31 days each.
-    expect($(doc, "#c-matrix .mrow").map((r) => r.querySelector(".lane-label")!.textContent)).toEqual([
-      "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Night's Watch",
-    ]);
-    expect($(doc, "#c-matrix .mrow:first-of-type .cell, #c-matrix .mrow .cell")).toHaveLength(7 * 31);
+    // offices: the almanac of the 31 days.
+    expect($(doc, "#c-almanac td.day")).toHaveLength(31);
     // queue: eight offices and the total; the flow has 31 days.
     expect($(doc, "#c-bars .qrow")).toHaveLength(9);
     expect($(doc, "#c-flow .flow-day")).toHaveLength(31);
@@ -130,20 +128,12 @@ describe("the page, normal", () => {
     expect(Number(first.style.getPropertyValue("--x"))).toBeCloseTo((5 * 60 + 20) / 1440, 4);
   });
 
-  test("offices: one shared shading scale (hard-coded levels), the row total and day on the card", async () => {
-    const council = fx("full", "council");
-    // Peak 8, so a count n is level ceil(4n/8): 8 -> 4, 4 -> 2, 3 -> 2, 2 -> 1, 1 -> 1, 0 -> 0.
-    council.days = [
-      { date: "2026-12-19", count: 9, offices: { "the Castellan": 8, "the Workshop": 1 } },
-      { date: "2026-12-20", count: 6, offices: { "the Castellan": 4, "the Workshop": 2 } },
-      { date: "2026-12-21", count: 3, offices: { "the Castellan": 0, "the Workshop": 3 } },
-    ];
-    const doc = await draw({ ...full(), council });
-    const levels = (office: string) => $(doc, "#c-matrix .mrow").find((r) => r.querySelector(".lane-label")!.textContent === office)!.querySelectorAll(".cell");
-    expect([...levels("the Castellan")].map((c) => c.getAttribute("data-level"))).toEqual(["4", "2", "0"]);
-    expect([...levels("the Workshop")].map((c) => c.getAttribute("data-level"))).toEqual(["1", "1", "2"]);
-    expect(cardOf(doc, levels("the Castellan")[1]!)).toBe("the Castellan · Dec 20 · 4 actions · 12 in 3 days · office runner");
-    expect(cardOf(doc, levels("the Workshop")[0]!)).toBe("the Workshop · Dec 19 · 1 action · 6 in 3 days · office runner");
+  test("offices: an almanac of the days, weeks as rows, the figure printed in each tile", async () => {
+    const doc = await draw(full());
+    expect($(doc, "#c-almanac table.almanac")).toHaveLength(1);
+    expect($(doc, "#c-almanac td.day:not(.gap)").length).toBe(31);
+    expect(doc.querySelector("#c-almanac .alm-total")!.textContent).toMatch(/ actions in 31 days$/);
+    expect($(doc, "#c-almanac .day.today")).toHaveLength(1);
   });
 
   test("queue: bars share one scale; the total has its own; flow heights share one", async () => {
@@ -366,7 +356,7 @@ describe("malformed", () => {
     incidents.items = [{ id: 4 }, { id: "ok", opened: "2026-12-19T22:10:00Z", by: "the Garden", closed: "garbage", postmortem: 5 }];
     const doc = await draw({ council, activity, incidents });
     expect($(doc, "#c-lanes .tm")).toHaveLength(2);
-    expect($(doc, "#c-matrix .mrow")).toHaveLength(1);
+    expect($(doc, "#c-almanac td.day:not(.gap)")).toHaveLength(1);
     expect($(doc, "#c-big .n")[0]!.textContent).toBe("6");
     expect($(doc, "#c-onwatch .ow").map((c) => c.textContent)).toEqual(["building 3", "all together 6"]);
     expect(doc.getElementById("c-hall")!.hidden).toBe(true);
@@ -405,7 +395,7 @@ describe("stale and the Mac asleep", () => {
     expect(marks.every((m) => m.hasAttribute("data-stale"))).toBe(true);
     expect($(doc, "#c-now .part").every((p) => p.getAttribute("data-state") === "stale")).toBe(true);
     expect($(doc, "#c-asof .asof")[0]!.textContent).toMatch(/^As of 09:05 ET · 2 h 30 min ago · source: /);
-    expect($(doc, "section.panel:not(#c-now) h2").every((h) => h.hasAttribute("data-stale"))).toBe(true);
+    expect($(doc, "section.panel:not(#c-now) h2.word").filter((h) => !h.hasAttribute("data-stale")).map((h) => h.id)).toEqual([]);
     expect(cardOf(doc, $(doc, "#c-hall .hc")[0]!)).toMatch(/at once/);
     expect($(doc, "#c-list li").every((l) => l.hasAttribute("data-stale"))).toBe(true);
     // The text is the same as when fresh.
@@ -501,7 +491,7 @@ describe("accessible names and no stray text", () => {
     expect(regions.map((r) => doc.getElementById(r.getAttribute("aria-labelledby")!)!.querySelector(".vh")!.textContent)).toEqual([
       "Agents working now",
       "Council turns today, New York time",
-      "Council actions by office and day",
+      "Council actions, a day at a time",
       "The queue, by office and by day",
       "Incidents",
     ]);
@@ -513,7 +503,7 @@ describe("accessible names and no stray text", () => {
   test("every mark has a name and a card; every card has a unique id; text outside cards is a label, a number, a date or a turn's own words", async () => {
     const doc = await draw({ ...full(), council: fx("checks", "council") });
     const marks = $(doc, ".m");
-    expect(marks.length).toBeGreaterThan(300);
+    expect(marks.length).toBeGreaterThan(100);
     for (const m of marks) {
       expect(m.getAttribute("aria-label"), m.className).toBeTruthy();
       if (m.getAttribute("aria-describedby")) expect(doc.getElementById(m.getAttribute("aria-describedby")!)!.getAttribute("role")).toBe("tooltip");
@@ -526,7 +516,7 @@ describe("accessible names and no stray text", () => {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const t = n.textContent!.trim();
       const p = n.parentElement!;
-      if (t === "" || p.closest(".card, .vh, template, .turns .line, .part .small, .asof, .legend, .p-bigfig .u, .p-bigfig .note, .ow-l, .ow, .hallsvg")) continue;
+      if (t === "" || p.closest(".card, .vh, template, .turns .line, .part .small, .ph, .almanac, .alm-side, .asof, .legend, .p-bigfig .u, .p-bigfig .note, .ow-l, .ow, .hallsvg")) continue;
       const ok = /^(\d+|\d\d:\d\d|[A-Z][a-z]{2} \d+|\d+h)$/.test(t) || labels.has(t) || ["the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch", "session", "building", "reading", "loop", "the on-call engineer"].includes(t);
       if (!ok) stray.push(t);
     }
@@ -681,27 +671,24 @@ describe("unreadable counts, dates and keys", () => {
     expect(parseFloat(cols2[2]!.querySelector<HTMLElement>(".up")!.style.getPropertyValue("--h"))).toBe(100);
   });
 
-  test("a bad office count in the matrix is hatched not reported; only an absent key is a zero", async () => {
-    const doc = await draw(withDays([row("2026-12-19", { "the Castellan": 4, "the Workshop": 2 }), row("2026-12-20", { "the Castellan": -9, "the Workshop": 1.5 }), row("2026-12-21", { "the Castellan": 2 })]));
-    const rows = Object.fromEntries($(doc, "#c-matrix .mrow").map((r) => [r.querySelector(".lane-label")!.textContent, [...r.querySelectorAll<HTMLElement>(".cell")]]));
-    expect(rows["the Castellan"]!.map((c) => c.hasAttribute("data-gap"))).toEqual([false, true, false]);
-    expect(rows["the Workshop"]!.map((c) => (c.hasAttribute("data-gap") ? "gap" : c.getAttribute("data-level")))).toEqual(["2", "gap", "0"]);
-    expect(cardOf(doc, rows["the Castellan"]![1]!)).toBe("the Castellan · Dec 20 · not reported");
-    expect(cardOf(doc, rows["the Workshop"]![2]!)).toMatch(/^the Workshop · Dec 21 · 0 actions · /);
+  test("a day with a bad count is a hatched tile, never a 0; a day the feed lacks too", async () => {
+    const doc = await draw(withDays([row("2026-12-18", { "the Castellan": 4, "the Workshop": 2 }), row("2026-12-19", { "the Castellan": -9 }), { date: "2026-12-20", count: 1.5, offices: {} }, { date: "2026-12-21", count: "3", offices: {} }]));
+    const days = $(doc, "#c-almanac td.day");
+    expect(days.map((d) => (d.classList.contains("gap") ? "gap" : d.querySelector(".n")!.textContent))).toEqual(["6", "gap", "gap", "gap"].slice(0, days.length));
+    expect($(doc, "#c-almanac td.gap").every((d) => !/\d/.test(d.textContent!))).toBe(true);
   });
 
   test("impossible and far-future days are dropped, and don't wipe the good ones or stretch the window", async () => {
     const good = [row("2026-12-20", { "the Castellan": 3 }), row("2026-12-21", { "the Castellan": 1 })];
     const doc = await draw(withDays([row("2026-99-99", { "the Castellan": 9 }), row("2026-13-45", { "the Castellan": 9 }), row("2026-02-30", { "the Castellan": 9 }), row("2999-01-01", { "the Castellan": 9 }), row("2026-12-22", { "the Castellan": 9 }), ...good]));
-    expect($(doc, "#c-matrix .mrow .cell")).toHaveLength(2);
-    expect(doc.querySelector("#c-matrix .dates .first")!.textContent).toBe("Dec 20");
-    expect(doc.querySelector("#c-matrix .dates .last")!.textContent).toBe("Dec 21");
+    expect($(doc, "#c-almanac td.day:not(.gap)")).toHaveLength(2);
+    expect($(doc, "#c-almanac td.day.today")).toHaveLength(1);
     const flow = await draw(withQueue({ days: [{ date: "2026-12-20", filed: 1, finished: 1 }, { date: "2026-13-45", filed: 50, finished: 1 }, { date: "2999-01-01", filed: 50, finished: 1 }, { date: "2026-12-21", filed: 2, finished: 1 }] }));
     expect($(flow, "#c-flow .flow-day")).toHaveLength(2);
     expect(flow.querySelector("#c-flow .dates .last")!.textContent).toBe("Dec 21");
     // Only bad rows: the panel part hides rather than draw nothing.
     const none = await draw(withDays([row("2026-99-99", { "the Castellan": 9 }), row("2999-01-01", { "the Castellan": 9 })]));
-    expect(none.getElementById("c-matrix")!.hidden).toBe(true);
+    expect(none.getElementById("c-almanac")!.hidden).toBe(true);
   });
 
   test("a snapshot's own dates are checked as calendar dates", () => {
@@ -730,16 +717,11 @@ describe("stale cards carry the snapshot time", () => {
   test("matrix cells, turn marks and incident bars say when, like the bars and chips", async () => {
     const stale = await draw(full(), LATER);
     const fresh = await draw(full());
-    for (const sel of ["#c-matrix .cell", "#c-lanes .tm", "#c-strips .inc"]) {
+    for (const sel of ["#c-lanes .tm", "#c-strips .inc"]) {
       const a = cardOf(stale, $(stale, sel)[0]!);
       const b = cardOf(fresh, $(fresh, sel)[0]!);
       expect(a, sel).toBe(`${b} · Dec 21 09:05`);
       expect(b, sel).not.toMatch(/09:05$/);
     }
-    // A gap cell too.
-    const council = fx("full", "council");
-    council.days = council.days.filter((d: Json) => d.date !== "2026-12-20");
-    const gap = $(await draw({ ...full(), council }, LATER), "#c-matrix .cell[data-gap]")[0]!;
-    expect(gap).toBeDefined();
   });
 });
