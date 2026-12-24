@@ -36,6 +36,18 @@ function watchErrors(page: Page): string[] {
 }
 const states = (page: Page) => page.locator("#agent-page [data-state]").evaluateAll((els) => els.map((e) => `${e.tagName.toLowerCase()}:${e.getAttribute("data-state")}`));
 
+/** The hero's "not reported": the plate with its one word, and the hatch, each still painted (computed fill / stroke not none). */
+async function expectNotReportedDrawn(page: Page, hatched = true): Promise<void> {
+  await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
+  await expect(page.locator("#ap-hero text.onplate")).toHaveText("not reported");
+  expect(await page.locator("#ap-hero rect.plate:has(+ text.onplate)").evaluate((e) => getComputedStyle(e).fill)).not.toBe("none");
+  if (!hatched) return; // Rook's dial says it on the plate alone
+  const hatch = page.locator("#ap-hero .hatched").first();
+  await expect(hatch).toHaveCount(1);
+  expect(await hatch.evaluate((e) => getComputedStyle(e).stroke + " " + getComputedStyle(e).fill)).not.toBe("none none");
+  expect(await hatch.evaluate((e) => getComputedStyle(e).display)).not.toBe("none");
+}
+
 test("the shell: the masthead, Rook's own words, every reading not reported, the fold", async ({ page }) => {
   const errors = watchErrors(page);
   // the house is down: every feed 404s
@@ -129,7 +141,10 @@ test("forced colors: the page still reads and every part is visible", async ({ p
   await open(page);
   for (const sel of ["h1", "#ap-hero .figure", ".p-log h2", ".p-almanac table", ".p-manifest dl", ".asof"]) await expect(page.locator(sel).first()).toBeVisible();
   const box = await page.locator(".book").boundingBox();
-  expect(box?.height).toBeGreaterThan(200);
+  expect(box?.height).toBeGreaterThan(200);  // with no feeds, the hero's "not reported" plate and hatch are still drawn (not left to a background that forced colors drops)
+  await page.unrouteAll();
+  await open(page, {});
+  await expectNotReportedDrawn(page, false);
 });
 
 test("no sideways scroll on a phone, light or dark", async ({ page }) => {
@@ -212,7 +227,7 @@ const withHuge = (): Snaps => {
   for (const office of ["the Goldentooth Works", "the Small Council"]) q.offices[office] = { open: 100000, held: 100000, finished: 100000 };
   return s;
 };
-const HUGE_PAGES = ["/agents/rook/", "/agents/postern/"];
+const HUGE_PAGES = ["/agents/rook/", "/agents/postern/", "/agents/akmon/"];
 test("a 320 px phone with six-digit readings has no sideways scroll, light and dark", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   for (const scheme of ["light", "dark"] as const) {
@@ -223,6 +238,7 @@ test("a 320 px phone with six-digit readings has no sideways scroll, light and d
       await serve(page, withHuge());
       await page.goto(path, { waitUntil: "networkidle" });
       if (path === "/agents/postern/") await expect(page.locator("#ap-hero .figure")).toContainText("100000");
+      if (path === "/agents/akmon/") await expect(page.locator("#ap-hero .figure .of")).toHaveText("of 100000");
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} ${scheme}`).toBeLessThanOrEqual(320);
     }
   }
@@ -343,9 +359,18 @@ test.describe("akmon", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator("#ap-hero")).toBeVisible();
+      if (counts === undefined) await expectNotReportedDrawn(page);
     }
+    // axe in each state: the not-reported gauge and the drawn one
     await page.emulateMedia({ forcedColors: "none", reducedMotion: "no-preference" });
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    for (const counts of [undefined, FIXTURE_COUNTS]) {
+      await page.unrouteAll();
+      await page.clock.setFixedTime(NOW);
+      await serve(page, withCounts(counts));
+      await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+      await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", counts === undefined ? "missing" : "ok");
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), counts === undefined ? "missing" : "ok").toEqual([]);
+    }
   });
 });
