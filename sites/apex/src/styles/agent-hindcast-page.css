@@ -7,23 +7,29 @@
   position: relative; overflow: hidden; isolation: isolate; color: var(--dusk-ink);
   border-color: #51476a; border-top-color: #c79a4a;
   background:
-    radial-gradient(ellipse 26rem 16rem at 10% 100%, rgba(255, 196, 104, .5), rgba(255, 196, 104, 0) 70%),
+    radial-gradient(ellipse 24rem 18rem at 8% 38%, rgba(255, 196, 104, .5), rgba(255, 196, 104, 0) 70%),
     linear-gradient(180deg, rgba(212, 206, 226, 0) 55%, rgba(212, 206, 226, .11) 82%, rgba(212, 206, 226, .06)),
     linear-gradient(180deg, #2a283c, #38334e 60%, #453c55);
 }
 .nine[data-agent="hindcast"] .stage-cap { color: var(--dusk-mute); }
 .nine[data-agent="hindcast"] .hero-fig, .nine[data-agent="hindcast"] .hero[data-state] .hero-word { color: var(--dusk-ink); }
-.nine[data-agent="hindcast"] .hero-none, .nine[data-agent="hindcast"] .stage-note { color: var(--dusk-mute); }
+.nine[data-agent="hindcast"] .hero-none { color: var(--dusk-mute); }
 .nine[data-agent="hindcast"] .hero-svg { outline-color: rgba(241, 236, 247, .28); }
 @media (prefers-color-scheme: dark) {
   .nine[data-agent="hindcast"] .stage-nine {
     border-color: #2f2a40; border-top-color: #b98b3f;
     background:
-      radial-gradient(ellipse 26rem 16rem at 10% 100%, rgba(255, 190, 96, .32), rgba(255, 190, 96, 0) 70%),
+      radial-gradient(ellipse 24rem 18rem at 8% 38%, rgba(255, 190, 96, .32), rgba(255, 190, 96, 0) 70%),
       linear-gradient(180deg, rgba(190, 186, 210, 0) 55%, rgba(190, 186, 210, .1) 82%, rgba(190, 186, 210, .05)),
       linear-gradient(180deg, #121119, #1b1928 60%, #24202f);
   }
 }
 @media (forced-colors: active) {
   .nine[data-agent="hindcast"] .stage-nine { background: Canvas; color: CanvasText; border-color: CanvasText; forced-color-adjust: auto; }
+}
+/* print: the dusk is a ground, and a ground is not printed unless asked. Plain ink on white, with the picture (svg) as it is. */
+@media print {
+  .nine[data-agent="hindcast"] .stage-nine { background: none; color: #000; border-color: #000; }
+  .nine[data-agent="hindcast"] .stage-cap, .nine[data-agent="hindcast"] .hero-fig, .nine[data-agent="hindcast"] .hero[data-state] .hero-word, .nine[data-agent="hindcast"] .hero-none { color: #000; }
+  .nine[data-agent="hindcast"] .hero-svg { outline-color: #000; }
 }

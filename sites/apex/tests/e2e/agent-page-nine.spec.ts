@@ -59,8 +59,8 @@ for (const handle of liveNine()) {
       await expect(page.locator(".stage-cap")).toHaveText(agent.hero.caption ?? "");
       await expect(page.locator(".hero")).toHaveAttribute("data-state", "missing");
       await expect(page.locator(".hero-word")).toHaveText("not reported");
+      await expect(page.locator(".hero-fig")).toHaveCount(0);
       await expect(page.locator(".hero-word")).toHaveText("not reported");
-      await expect(page.locator(".hero-fig")).toHaveCount(0); // not reported draws the whole object, no figure and no dash
       // no block shows a figure while every feed is down
       expect(await page.locator("#agent-page [data-part][data-state]").evaluateAll((els) => els.map((e) => e.getAttribute("data-state")))).not.toContain("ok");
       const fold = page.locator(".notlive");
@@ -209,7 +209,7 @@ if (liveNine().includes("evenhand")) {
       await expect(page.locator(".hero-fig")).toHaveText(/^3/);
       await expect(page.locator(".hero-of")).toHaveCount(0);
       await expect(page.locator(".hero-svg")).toHaveAttribute("aria-label", "3 reached him this week.");
-      await expect(page.locator(".notlive")).toHaveCount(0); // the one line it had is gone, and the fold with it
+      await expect(page.locator("details.notlive")).toHaveCount(0); // the one line it had is gone, and the fold with it
       await expect(page.locator(".hero-word")).toContainText("reached him");
       await expect(page.locator("#ap-asof .asof")).toHaveCount(1);
       expect(errors).toEqual([]);

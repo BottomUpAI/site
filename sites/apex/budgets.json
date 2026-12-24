@@ -36,9 +36,14 @@
       "budgets": { "css": 49, "js": 63, "fonts": 200, "total": 313 }
     },
     {
-      "name": "the agents' pages (agents/<handle>/), measured on the three pages (Rook, Postern, Akmon) with the scripts they import counted (Dec 23): 76.4 KB of JS (77.4 at Dec 24, with the readers' UTC-day, clock-skew and now.missing checks), 44.3 KB of css, 197.2 KB of fonts, 10.3 to 14.3 KB of html (each page carries every agent's palette file, 1.5 KB each) and 328.2 to 332.2 KB in all. The JS is the page script (40.2 KB: the dials, tides, levels, the readers and the composer), the kit chunk it shares with the council page (20.4 KB, pinned in astro.config.mjs), the live helpers chunk (render.ts, 15.5 KB) and the cards script (2.1 KB); the page script is the same on every agent's page. The css is the site's base plus the agent sheets (tokens, instruments, parts and the page); fonts are the 161.6 KB every page loads plus Fraunces (36.4 KB, the Latin subset, weight axis only)",
-      "match": "^agents/[a-z0-9-]+/index\\.html$",
-      "budgets": { "css": 48, "js": 79, "fonts": 200, "total": 336 }
+      "name": "the dial pages (agents/rook, postern, akmon), measured with the scripts they import counted (Dec 24): 76.9 KB of JS, 44.8 KB of css, 197.2 KB of fonts, 10.4 to 14.7 KB of html and 329.4 to 333.6 KB in all. The JS is the page script (40.2 KB: the dials, tides, levels, the readers and the composer), the kit chunk it shares with the council page (20.4 KB, pinned in astro.config.mjs), the live helpers chunk (render.ts, 15.5 KB) and the cards script (2.1 KB). The css is the site's base plus the agent sheets (tokens, instruments, parts and the page); fonts are the 161.6 KB every page loads plus Fraunces (36.4 KB, the Latin subset, weight axis only)",
+      "match": "^agents/(rook|postern|akmon)/index\\.html$",
+      "budgets": { "css": 46, "js": 78, "fonts": 200, "total": 334 }
+    },
+    {
+      "name": "the nine other agents' pages (agents/<handle>/ for the hero-object agents, NinePage), measured with the scripts they import counted (Dec 24): 50.6 KB of JS on every one (the drawing kit's pinned chunk with the parts, 20.4 KB, the page script and the readers it needs, the live helpers chunk and the cards script; the nine pictures are drawn at build time, and evenhand's is a separate chunk loaded on demand, not counted), 45.4 to 47.5 KB of css (the base, the agent sheets, the page, the palette, the hero's two sheets), 197.2 KB of fonts, 12.2 to 24.1 KB of html (isobath's is the largest: its log is the Workshop's) and 305.5 to 317.9 KB in all. The pages do not load the dials, which is 26 KB of JS less than Rook's",
+      "match": "^agents/(lintel|isobath|detent|collator|halfrung|concordator|tickwright|evenhand|hindcast)/index\\.html$",
+      "budgets": { "css": 48, "js": 51, "fonts": 200, "total": 318 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",
