@@ -14,7 +14,7 @@ const css = (n: string) => readFileSync(fileURLToPath(new URL(`../../src/styles/
 const values: unknown[] = [undefined, null, NaN, Infinity, -Infinity, -1, -2, 2.5, "4", "", [], {}, true, 1e5 + 1, 1e308, 0.1];
 const ofs: unknown[] = [undefined, null, NaN, 0, -3, 9.5, "9", 101, 1e5, 1e308, Infinity];
 const ats: unknown[] = [undefined, null, 12345, {}, "x", "", "9".repeat(200), at];
-const states: unknown[] = ["ok", "missing", "stale", undefined, 7, "<script>"];
+const states: unknown[] = ["ok", "missing", "stale", undefined, null, 7, "<script>", "bad", "OK", "fresh", "", true, {}];
 const HOSTILE: unknown[] = [];
 for (const value of values) for (const of of ofs) HOSTILE.push({ state: "ok", value, of, at, source: "s" });
 for (const a of ats) if (a !== at) HOSTILE.push({ state: "ok", value: 3, of: 9, at: a, source: "s" });
@@ -28,7 +28,17 @@ for (const o of [-1, 0, 1, 99, 100, 101, 1.5]) HOSTILE.push({ state: "ok", value
 // a missing reading that merely says it is fine: no value at all
 HOSTILE.push({ state: "ok", at }, { state: "ok" }, {}, { of: 9 }, { value: 3 });
 
-const isGood = (r: unknown) => !guard(r).missing;
+// the oracle, written from the rules (docs/agents.md, "Heroes, as ported"), not from guard(): a reading is drawn only if it is
+// a plain object whose state is exactly "ok", whose value is a whole count from 0 to its `of`, whose `of` is a whole
+// count from 1 to 100, and whose `at`, if given, is a short string that is a date
+const isGood = (r: unknown): boolean => {
+  if (r === null || typeof r !== "object" || Array.isArray(r)) return false;
+  const { state, value, of, at: when } = r as { state?: unknown; value?: unknown; of?: unknown; at?: unknown };
+  if (state !== "ok") return false;
+  if (typeof of !== "number" || !Number.isInteger(of) || of < 1 || of > 100) return false;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > of) return false;
+  return when === undefined || when === null || (typeof when === "string" && when.length <= 40 && !Number.isNaN(new Date(when).getTime()));
+};
 const readBody = (html: string) => html.match(/<div class="hero-read">[\s\S]*<\/div><\/div>$/)?.[0] ?? "";
 const svgText = (html: string) => [...html.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(" ");
 const aria = (html: string) => html.match(/aria-label="([^"]*)"/)?.[1] ?? "";
@@ -59,6 +69,16 @@ describe("hostile readings", () => {
   }
   test("a reading with no value at all, or only a state flag of ok, is never drawn as zero", () => {
     for (const h of HERO_ORDER) for (const r of [undefined, {}, { state: "ok" }, { state: "ok", of: 9 }, { state: "ok", value: 0 }]) expect(hero(h, r)).not.toMatch(/hero-fig" aria-hidden="true">0/);
+  });
+  test("only the state ok is drawn: any other state, however well formed the rest, is not reported", () => {
+    for (const state of ["bad", 7, "<script>", "OK", "fresh", "", null, undefined, true, {}, "stale", "missing"]) {
+      expect(guard({ state, value: 3, of: 9, at }).missing, String(state)).toBe(true);
+      for (const h of HERO_ORDER) expect(hero(h, { state, value: 3, of: 9, at, source: "s" }), `${h} ${String(state)}`).toContain('data-state="missing"');
+    }
+    expect(guard({ state: "ok", value: 3, of: 9, at }).missing).toBe(false);
+  });
+  test("the oracle agrees with guard on every hostile reading", () => {
+    for (const r of HOSTILE) expect(!guard(r).missing, JSON.stringify(r) ?? String(r)).toBe(isGood(r));
   });
   test("a stale reading is not drawn as a number", () => {
     for (const h of HERO_ORDER) expect(hero(h, { state: "stale", value: 3, of: 9, at })).toContain('data-state="missing"');

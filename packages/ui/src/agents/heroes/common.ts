@@ -51,10 +51,11 @@ const goodAt = (v: unknown) => v === undefined || v === null || (typeof v === "s
 
 /** the one place that decides a hero's reading is missing, from the payload and never from the state flag alone.
     Every hero draws units, so a reading without a whole `of` (1 to 100), or with more than `of`, is missing.
-    A stale reading is not drawn as a number either; a malformed `at` makes the whole reading malformed. */
+    Only a reading whose state is exactly "ok" is drawn: stale, missing, absent or any other state ("bad", 7, "<script>")
+    is not reported. A malformed `at` makes the whole reading malformed. */
 export function guard(reading: unknown): Reading {
   const q: Record<string, unknown> = reading && typeof reading === "object" && !Array.isArray(reading) ? (reading as Record<string, unknown>) : {};
-  const bad = q.state === "missing" || q.state === "stale" || !isCount(q.value) || !isOf(q.of) || q.value > q.of || !goodAt(q.at);
+  const bad = q.state !== "ok" || !isCount(q.value) || !isOf(q.of) || q.value > q.of || !goodAt(q.at);
   return bad ? { missing: true, value: null, of: null } : { missing: false, value: q.value as number, of: q.of as number };
 }
 
