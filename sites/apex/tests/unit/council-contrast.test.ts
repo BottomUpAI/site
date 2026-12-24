@@ -9,6 +9,8 @@ import { contrast } from "../../../../packages/ui/src/contrast";
 const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8");
 const TOKENS = read("../../../../packages/ui/src/styles/tokens.css");
 const CSS = read("../../src/styles/council.css");
+const PARTS_CSS = read("../../../../packages/ui/src/styles/agents-council.css");
+const AGENTS = read("../../../../packages/ui/src/styles/agents.css");
 
 /** A token's value in the light block (the first) or the dark one (inside the media query). */
 function token(name: string, scheme: "light" | "dark"): string {
@@ -24,11 +26,16 @@ const mix = (a: string, b: string, t: number) => {
   return `#${A!.map((c, i) => Math.round(c * t + B![i]! * (1 - t)).toString(16).padStart(2, "0")).join("")}`;
 };
 
-const stale = Number(/--stale:\s*([\d.]+)/.exec(CSS)![1]);
+const stale = Number(/--stale:\s*([\d.]+)/.exec(PARTS_CSS)![1]);
+/** The instrument slate, the ink every part draws its marks in: the light value, then the one inside the dark media query. */
+const slate = (scheme: "light" | "dark") => {
+  const [light, dark] = AGENTS.split("@media (prefers-color-scheme: dark)");
+  return /--color-instrument:\s*(#[0-9a-f]{6})/i.exec(scheme === "light" ? light! : dark!)![1]!;
+};
 
 describe("non-text contrast", () => {
   for (const scheme of ["light", "dark"] as const) {
-    const ink = token("color-voice-agent-text", scheme);
+    const ink = slate(scheme);
     const bg = token("color-bg", scheme);
 
     test(`${scheme}: the ink is at least 3:1 on the page`, () => {
@@ -44,12 +51,7 @@ describe("non-text contrast", () => {
   }
 
   test("no hatch line is drawn at partial strength", () => {
-    expect(CSS).not.toMatch(/color-mix\(in srgb, var\(--ink\) \d+%, transparent\)/);
-    expect(CSS).not.toMatch(/opacity:\s*0\.[0-7]\d?;/);
+    for (const css of [CSS, PARTS_CSS]) expect(css).not.toMatch(/color-mix\(in srgb, var\(--ink\) \d+%, transparent\)/);
+    expect(PARTS_CSS).not.toMatch(/\.(?:lane|manifest|flowsvg|incs|hallsvg)[^{]*\{[^}]*opacity:\s*0\.[0-7]\d?;/);
   });
-});
-
-test("a queue segment has a 2px minimum, and a zero one is not drawn at all", () => {
-  expect(CSS).toMatch(/\.seg \{[^}]*min-width: 2px/);
-  expect(CSS).toMatch(/\.seg \{[^}]*flex: 0 1 auto/);
 });

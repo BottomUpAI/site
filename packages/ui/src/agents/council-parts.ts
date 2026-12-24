@@ -13,7 +13,8 @@
 //   * A part carries no source-and-time stamp: the page says that once (asOf in parts.ts).
 //   * A mark the reader can point at carries `data-card` (what its hover card says), `data-name` (its accessible name, if it
 //     differs) and `data-x` (0 to 1, its place along its row). The page's script turns those into a focusable mark and its card.
-import { esc } from "./text";
+import { spanText } from "./parts";
+import { esc, fmtDay, fmtTime } from "./text";
 
 const isNum = (v: any) => typeof v === "number" && Number.isFinite(v);
 const isCount = (v: any) => Number.isInteger(v) && v >= 0 && v <= 100000;
@@ -59,7 +60,6 @@ const safeId = (s: any): string => {
     return "house";
   }
 };
-const safeCls = (c: any) => String(c ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "");
 const stateOf = (r: any, bad: boolean) => (bad || r.state === "missing" ? "missing" : r.state === "stale" ? "stale" : "ok");
 const gap = (words: string) => `<div class="gapframe"><p class="none">${esc(words)}</p></div>`;
 const wrap = (kind: string, state: string, body: string) => {
@@ -213,12 +213,119 @@ export function turnLog(reading: any, opts?: any): string {
   const state = stateOf(r, bad);
   if (bad) return wrap("turns", state, gap("not reported"));
   if (rows.length === 0) return wrap("turns", state, `<p class="empty">${esc(text(o.empty, 120) ? o.empty : "No turns yet today.")}</p>`);
-  const checked = rows.some((x: any) => typeof x.check === "string" && Object.hasOwn(CHECKS_SHAPE, x.check));
-  const items = rows.map((x: any) => {
+  const li = (x: any) => {
     const ck = typeof x.check === "string" && Object.hasOwn(CHECKS_SHAPE, x.check) ? ` <span class="check-mark" data-check="${esc(x.check)}"${markAttrs(x.check, x.check)}><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${CHECKS_SHAPE[x.check]}</svg></span>` : "";
-    return `<li class="entry" data-by="${esc(x.by)}"${state === "stale" ? " data-stale" : ""}><time class="when" datetime="${esc(x.at)}">${esc(x.shown)}</time><span class="tsaid"><span class="by">${esc(x.by)}</span><span class="line">${esc(x.text)}${ck}</span></span></li>`;
-  }).join("");
-  return wrap("turns", state, `<ol class="logbook turns"${checked ? " data-row data-flat" : ""}>${items}</ol>`);
+    return `<li class="tentry" data-by="${esc(x.by)}"${state === "stale" ? " data-stale" : ""}><time class="when" datetime="${esc(x.at)}">${esc(x.shown)}</time><span class="tsaid"><span class="tby">${esc(x.by)}</span><span class="tline">${esc(x.text)}${ck}</span></span></li>`;
+  };
+  const ol = (list: any[], label: string) => `<ol class="logbook tlog" aria-label="${esc(label)}"${list.some((x: any) => typeof x.check === "string" && Object.hasOwn(CHECKS_SHAPE, x.check)) ? " data-row data-flat" : ""}>${list.map(li).join("")}</ol>`;
+  if (rows.length <= 6) return wrap("turns", state, ol(rows, "Turns today, in order"));
+  // Many turns: a wide screen lists them all; a phone folds the earlier ones away and shows the last three.
+  const early = rows.slice(0, -3), late = rows.slice(-3);
+  const fold = `<details class="earlier"><summary>${early.length} earlier turns, ${esc(early[0].shown)} to ${esc(early[early.length - 1].shown)}</summary>${ol(early, "Earlier turns today, in order")}</details>`;
+  return wrap("turns", state, `<div class="tl-wide">${ol(rows, "Turns today, in order")}</div><div class="tl-phone">${fold}${ol(late, "The latest turns today, in order")}</div>`);
 }
 
-export const COUNCIL_PARTS = { bigFigure, onWatch, hall, lanes, turnLog };
+// ---- ledger ----------------------------------------------------------------------------------------------------------
+// The queue by office: a name, its open, held and finished counts (each with its own mark: solid, hatched, hollow), the total, and a
+// bar under the row on one shared scale; then a total row on its own scale. reading: `rows: [{ label, open, held, finished }]` (0 to 12),
+// `total: { open, held, finished }` (optional). Any count that is not a count makes the whole ledger "not reported".
+const MK: Record<string, string> = {
+  open: '<rect x="1" y="1" width="10" height="10" class="mk-solid"/>',
+  held: '<rect x="1" y="1" width="10" height="10" fill="url(#hatch-A)" class="mk-line"/>',
+  finished: '<rect x="1.5" y="1.5" width="9" height="9" class="mk-hollow"/>',
+};
+const KINDS3 = ["open", "held", "finished"] as const;
+export function ledger(reading: any, opts?: any): string {
+  const r = q(reading), o = q(opts), A = safeId(o.agent);
+  const rows = Array.isArray(r.rows) && r.rows.length <= 12 ? r.rows : null;
+  const three = (c: any) => c && typeof c === "object" && KINDS3.every((k) => isCount(c[k]));
+  const tot = r.total === undefined || r.total === null ? null : q(r.total);
+  const bad = r.state === "missing" || !rows || rows.some((x: any) => !three(x) || !text(x.label, 60)) || (tot !== null && !three(tot)) || (rows.length === 0 && tot === null);
+  const state = stateOf(r, bad);
+  if (bad) return wrap("ledger", state, gap("not reported"));
+  const sum = (c: any) => c.open + c.held + c.finished;
+  const mark = (k: string) => `<svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${MK[k]!.replace("A", A)}</svg>`;
+  const bar = (c: any, scale: number) => {
+    let x = 0, out = "";
+    for (const k of KINDS3) {
+      if (c[k] === 0) continue;
+      const w = c[k] / scale;
+      out += k === "open" ? `<rect x="${pc(x)}" y="0" width="${pc(w)}" height="6" class="mk-solid"/>` : k === "held" ? `<rect x="${pc(x)}" y="0.75" width="${pc(w)}" height="4.5" fill="url(#hatch-${A})" class="mk-line"/>` : `<rect x="${pc(x)}" y="0.75" width="${pc(w)}" height="4.5" class="mk-hollow"/>`;
+      x += w;
+    }
+    return `<svg class="mbar" width="100%" height="6" aria-hidden="true" focusable="false">${out}</svg>`;
+  };
+  const fig = (k: string, n: number) => `<span class="f f-${k}">${mark(k)}<span class="vh">${k} </span><span class="n">${n}</span></span>`;
+  const line = (label: string, c: any, scale: number, cls = "") => `<li class="mrow${cls}"><span class="mn">${esc(label)}</span><span class="ml" aria-hidden="true"></span>${KINDS3.map((k) => fig(k, c[k])).join("")}<span class="tt"><span class="vh">total </span>${sum(c)}</span>${bar(c, scale)}</li>`;
+  const widest = Math.max(1, ...rows.map(sum));
+  const key = `<p class="qkey" aria-hidden="true">${KINDS3.map((k) => `<span>${mark(k)} ${k}</span>`).join("")}</p>`;
+  return wrap("ledger", state, `${key}<ol class="manifest" aria-label="Queue by office">${rows.map((x: any) => line(x.label, x, widest)).join("")}${tot ? line("total", tot, Math.max(1, sum(tot)), " total") : ""}</ol>`);
+}
+
+// ---- flow ------------------------------------------------------------------------------------------------------------
+// Filed up and finished down, a column a day, oldest first. reading: `days: [{ label: "Nov 22", filed, finished }]` (2 to 62), a day with no
+// reading has `filed: null`: a short hatched cell on the axis, never a full-height bar, and the key says how many are not reported.
+// Each day has a cell over it that carries its card. One scale for both directions.
+export function flow(reading: any, opts?: any): string {
+  const r = q(reading), o = q(opts), A = safeId(o.agent);
+  const days = Array.isArray(r.days) && r.days.length >= 2 && r.days.length <= 62 ? r.days : null;
+  const gapDay = (d: any) => d && typeof d === "object" && (d.filed === null || d.filed === undefined) && (d.finished === null || d.finished === undefined);
+  const goodDay = (d: any) => d && typeof d === "object" && text(d.label, 20) && (gapDay(d) || (isCount(d.filed) && isCount(d.finished)));
+  const bad = r.state === "missing" || !days || !days.every(goodDay) || days.every(gapDay);
+  const state = stateOf(r, bad);
+  if (bad) return wrap("flow", state, gap("not reported"));
+  const n = days.length, bw = 10, mid = 48, top = Math.max(1, ...days.flatMap((d: any) => (gapDay(d) ? [] : [d.filed, d.finished]))), k = 40 / top;
+  let g = "", cells = "";
+  const miss = days.filter(gapDay).length;
+  days.forEach((d: any, i: number) => {
+    const x = i * bw + 1.2, w = bw - 2.4;
+    if (gapDay(d)) {
+      g += `<rect x="${num(x)}" y="${mid - 7}" width="${num(w)}" height="14" fill="url(#hatch-${A})" class="mk-line"/>`;
+      cells += `<span class="fc"${markAttrs(`${d.label}: not reported`, undefined, n > 1 ? i / (n - 1) : 0)}></span>`;
+      return;
+    }
+    g += `<rect x="${num(x)}" y="${num(mid - d.filed * k)}" width="${num(w)}" height="${num(d.filed * k)}" class="mk-solid"/>`;
+    g += d.finished > 0 ? `<rect x="${num(x + 0.6)}" y="${mid + 3.6}" width="${num(w - 1.2)}" height="${num(Math.max(0, d.finished * k - 0.6))}" class="mk-hollow"/>` : `<path d="M${num(x)} ${mid + 3}h${num(w)}" class="mk-zero"/>`;
+    const said = `${d.label}: filed ${d.filed}, finished ${d.finished}`;
+    cells += `<span class="fc"${markAttrs(said, undefined, n > 1 ? i / (n - 1) : 0)}></span>`;
+  });
+  const key = `<p class="qkey" aria-hidden="true"><span><svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${MK.open}</svg> filed, up</span><span><svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${MK.finished}</svg> finished, down</span>${miss ? `<span><i class="sw gap" aria-hidden="true"></i> ${miss} not reported</span>` : ""}</p>`;
+  const svg = `<svg class="flowsvg" viewBox="0 0 ${n * bw + 2} 96" aria-hidden="true" focusable="false">${g}<path d="M0 ${mid}H${n * bw + 2}" class="mk-axis"/></svg>`;
+  const aria = `Filed and finished each day, ${days[0].label} to ${days[n - 1].label}.`;
+  return wrap("flow", state, `${key}<div class="flowbox" role="group" aria-label="${esc(aria)}" data-row data-flat>${svg}<span class="fcells">${cells}</span></div><p class="dates" aria-hidden="true"><span>${esc(days[0].label)}</span><span>${esc(days[n - 1].label)}</span></p>`);
+}
+
+// ---- incidents -------------------------------------------------------------------------------------------------------
+// The incident log, newest first: a lamp (lit while open), the word open or closed, the id and the office, when it opened and how long it ran,
+// the postmortem as a link when there is one, and a thin bar from opened to closed on the axis the page chose. reading: `at` (the snapshot's
+// instant: an open incident has been open until then), `from` (the axis's first day, "Nov 21"), `items`: [{ id, by, opened, closed (an instant, or
+// null while open), bad? ("garbled" or "backwards": its times cannot be read, so it has no bar), x0, x1 (0..1 on the axis), early? (it began
+// before the axis), href? (https only) }] (0 to 100; none is a true zero).
+export function incidents(reading: any, opts?: any): string {
+  const r = q(reading), o = q(opts);
+  const items = Array.isArray(r.items) && r.items.length <= 100 ? r.items : null;
+  const unit = (v: any) => isNum(v) && v >= 0 && v <= 1;
+  const goodItem = (i: any) => i && typeof i === "object" && text(i.id, 120) && text(i.by, 60) && isInstant(i.opened) && (i.closed === null || i.closed === undefined || isInstant(i.closed)) && (i.bad === undefined || i.bad === "garbled" || i.bad === "backwards") && unit(i.x0) && unit(i.x1) && i.x1 >= i.x0 && (i.href === undefined || (typeof i.href === "string" && /^https:\/\/[^\s"'<>]+$/.test(i.href)));
+  const bad = r.state === "missing" || !items || !items.every(goodItem) || !isInstant(r.at) || !text(r.from, 20);
+  const state = stateOf(r, bad);
+  if (bad) return wrap("incidents", state, gap("not reported"));
+  if (items.length === 0) return wrap("incidents", state, `<p class="empty">${esc(text(o.empty, 120) ? o.empty : "No incidents on record.")}</p>`);
+  const atMs = Date.parse(r.at);
+  const lamp = (on: boolean) => (on ? '<svg class="lampsvg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" class="lamp-halo"/><circle cx="12" cy="12" r="6" class="lamp-on"/></svg>' : '<svg class="lampsvg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6" class="lamp-off"/></svg>');
+  const at = (iso: string) => `${fmtDay(iso)} ${fmtTime(iso)}`;
+  const list = [...items].sort((a: any, b: any) => Date.parse(b.opened) - Date.parse(a.opened));
+  const lis = list.map((i: any) => {
+    const open = i.closed === null || i.closed === undefined, t0 = Date.parse(i.opened);
+    const st = i.bad ? "unreadable" : open ? "open" : "closed";
+    const when = i.bad ? `opened ${at(i.opened)} · times unreadable (${i.bad === "garbled" ? "closing time garbled" : "closed before opened"})` : open ? `opened ${at(i.opened)} · ${atMs >= t0 ? `open for ${spanText(atMs - t0)}` : "open"}` : `${at(i.opened)} to ${at(i.closed)} · closed after ${spanText(Date.parse(i.closed) - t0)}`;
+    const w = Math.max(i.x1 - i.x0, 0.007);
+    const x0 = Math.min(i.x0, 1 - w);
+    const barBody = i.bad ? "" : open ? `<rect x="${pc(x0)}" y="2" width="${pc(w)}" height="10" fill="url(#hatch-${safeId(o.agent)})" class="mk-line"/><svg x="${pc(x0 + w)}" y="0" width="1" height="14" overflow="visible"><path d="M0 1L7 7L0 13" class="arrowtip"/></svg>` : `<rect x="${pc(x0)}" y="2" width="${pc(w)}" height="10" class="mk-solid"/>`;
+    const link = i.href ? `<p class="pm"><a href="${esc(i.href)}">postmortem</a></p>` : "";
+    const early = i.early ? `<span class="early"> · before ${esc(r.from)}, off this axis</span>` : "";
+    return `<li class="inc is-${st}" data-state="${st}">${lamp(st === "open")}<div class="ib"><p class="it"><span class="st">${st}</span> <span class="nm">${esc(i.id)}</span> <span class="ibyo">${esc(i.by)}</span></p><p class="iw">${esc(when)}${early}</p>${link}<svg class="ibar" width="100%" height="14" aria-hidden="true" focusable="false"><line x1="0" x2="100%" y1="7" y2="7" class="mk-axis"/>${barBody}</svg></div></li>`;
+  }).join("");
+  return wrap("incidents", state, `<ol class="incs" aria-label="Incidents, newest first">${lis}</ol><p class="dates" aria-hidden="true"><span>${esc(r.from)}</span><span>${esc(fmtDay(r.at))}</span></p>`);
+}
+
+export const COUNCIL_PARTS = { bigFigure, onWatch, hall, lanes, turnLog, ledger, flow, incidents };

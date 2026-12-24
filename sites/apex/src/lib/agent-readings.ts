@@ -4,7 +4,7 @@
 // undefined (the panel then hides, or the part draws "not reported"): nothing is ever turned into a zero.
 // No clock is read here: `now` is a parameter.
 import { CHECKS, type Check, HOME_ZONE, isStale, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
-import { clock, hourReadings, isCheck, isCount, isDate, isObj, isOffice, isStr, isTime, type Loose, readNow, tally } from "../scripts/render.ts";
+import { clock, daysBefore, https, isInt, hourReadings, isCheck, isCount, isDate, isObj, isOffice, isStr, isTime, type Loose, monthDay, readNow, tally } from "../scripts/render.ts";
 
 export type Reading = Record<string, unknown>;
 
@@ -118,4 +118,102 @@ export function officesReading(s: Loose | undefined, now: Date): { reading?: Rea
   const days = [...byDate].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, v]) => ({ date, v }));
   if (!days.some((d) => d.v > 0)) return {};
   return { reading: { state: isStale(s.at as string, now) ? "stale" : "ok", at: s.at, days }, at: s.at as string };
+}
+
+// --- queue: by office, and by day --------------------------------------------------------------------------------------
+
+/** The days a grid covers: the last `max` calendar days up to the newest the snapshot lists, oldest first, including days in between it
+ *  doesn't list. */
+export function dayWindow(dates: string[], max = 31): string[] {
+  if (dates.length === 0) return [];
+  const sorted = [...dates].sort();
+  const end = sorted[sorted.length - 1]!;
+  const out: string[] = [];
+  for (let back = 0; back < max; back++) {
+    const d = daysBefore(end, back);
+    if (d < sorted[0]!) break;
+    out.unshift(d);
+  }
+  return out;
+}
+
+const QUEUE = ["open", "held", "finished"] as const;
+type Counts = Record<(typeof QUEUE)[number], number>;
+const counts = (v: unknown): Counts | undefined => (isObj(v) && QUEUE.every((k) => isCount(v[k])) ? (v as unknown as Counts) : undefined);
+const sumOf = (c: Counts) => c.open + c.held + c.finished;
+
+/** The activity feed's queue: a row for each office with a count (open, held, finished all counts, and some work), the total, and the
+ *  days of filed and finished (sorted by date, the last of a date wins, a day the feed lacks is a gap, never a zero). The queue has its own time. */
+export function queueReadings(s: Loose | undefined, now: Date): { ledger?: Reading; flow?: Reading; at?: string } {
+  const q = s && isObj(s.queue) && isTime(s.queue.at) ? s.queue : undefined;
+  if (!s || !q) return {};
+  const state = isStale(q.at as string, now) ? "stale" : "ok";
+  const out: { ledger?: Reading; flow?: Reading; at?: string } = { at: q.at as string };
+  const offices = isObj(q.offices) ? (q.offices as Record<string, unknown>) : {};
+  const rows = OFFICES.flatMap((o) => {
+    const c = Object.hasOwn(offices, o) ? counts(offices[o]) : undefined;
+    return c && sumOf(c) > 0 ? [{ label: o, open: c.open, held: c.held, finished: c.finished }] : [];
+  });
+  const totals = counts(q);
+  const total = totals && sumOf(totals) > 0 ? { open: totals.open, held: totals.held, finished: totals.finished } : undefined;
+  if (rows.length > 0 || total) out.ledger = { state, rows, ...(total ? { total } : {}) };
+  const byDate = new Map<string, { filed: number; finished: number }>();
+  for (const d of list(q.days)) if (isObj(d) && isDate(d.date) && d.date <= todayIn(HOME_ZONE, now) && isCount(d.filed) && isCount(d.finished)) byDate.set(d.date, { filed: d.filed, finished: d.finished });
+  const dates = dayWindow([...byDate.keys()]);
+  if (dates.length >= 2) out.flow = { state, days: dates.map((date) => ({ label: monthDay(date), ...(byDate.get(date) ?? { filed: null, finished: null }) })) };
+  return out;
+}
+
+// --- incidents ---------------------------------------------------------------------------------------------------------
+
+const DAY_MS = 86_400_000;
+/** An incident axis never covers more than this many days: older incidents are pinned to its left edge and say so, so one old incident
+ *  can't squeeze the rest. */
+export const MAX_SPAN_DAYS = 400;
+
+/** A position along a span, 0 to 1, clamped. */
+export const along = (t: number, from: number, to: number) => (to <= from ? 0 : Math.min(1, Math.max(0, (t - from) / (to - from))));
+
+/** The span an incident axis covers: from the earliest opening (or 30 days before its end, if that is earlier) to the snapshot's time or the
+ *  latest incident time, whichever is later. */
+export function incidentSpan(opened: number[], closed: number[], at: number, minDays = 30, maxDays = MAX_SPAN_DAYS): [number, number] {
+  const end = Math.max(at, ...opened, ...closed);
+  return [Math.max(end - maxDays * DAY_MS, Math.min(end - minDays * DAY_MS, ...opened)), end];
+}
+
+/** The incidents feed: the feed's own open and closed numbers (the items are only the recent ones), and the log of the items with their place
+ *  on one axis. Only an absent or null `closed` means open; any other value that is not a time is garbled, and a closing before its opening
+ *  cannot be drawn as a bar: both say so and have none. A postmortem is a link only for an allowed https host. */
+export function incidentsReadings(s: Loose | undefined, now: Date): { log?: Reading; counts?: Reading; at?: string } {
+  type Inc = { id: string; by: string; opened: number; closed: number | undefined; openedAt: string; closedAt: string | undefined; href: string | undefined; garbled: boolean };
+  const incs: Inc[] = [];
+  for (const item of list(s?.items)) {
+    if (!isObj(item) || !isStr(item.id) || !isTime(item.opened) || !isOffice(item.by)) continue;
+    const absent = item.closed === undefined || item.closed === null;
+    const closedAt = isTime(item.closed) ? item.closed : undefined;
+    incs.push({ id: item.id, by: item.by, opened: Date.parse(item.opened), closed: closedAt === undefined ? undefined : Date.parse(closedAt), openedAt: item.opened, closedAt, href: https(item.postmortem), garbled: !absent && closedAt === undefined });
+  }
+  if (!s || incs.length === 0) return {};
+  const state = isStale(s.at as string, now) ? "stale" : "ok";
+  const unreadable = (i: Inc) => i.garbled || (i.closed !== undefined && i.closed < i.opened);
+  const [start, end] = incidentSpan(incs.map((i) => i.opened), incs.flatMap((i) => (i.closed === undefined || unreadable(i) ? [] : [i.closed])), Date.parse(s.at as string));
+  const items = incs.map((i) => {
+    const bad = unreadable(i);
+    const x0 = along(i.opened, start, end);
+    const x1 = bad ? x0 : i.closed === undefined ? 1 : along(i.closed, start, end);
+    const early = i.opened < start || (!bad && i.closed !== undefined && i.closed < start);
+    return {
+      id: i.id, by: i.by, opened: i.openedAt, closed: i.closedAt ?? null, x0, x1,
+      ...(bad ? { bad: i.garbled ? "garbled" : "backwards" } : {}),
+      ...(early ? { early: true } : {}),
+      ...(i.href ? { href: i.href } : {}),
+    };
+  });
+  const counts = [["open", s.open, "open"], ["closed", s.closed, "closed in 90 days"]] as const;
+  const chips = counts.flatMap(([, n, label]) => (isInt(n) && n >= 0 ? [{ label, n }] : []));
+  return {
+    log: { state, at: s.at, from: monthDay(todayIn(HOME_ZONE, new Date(start))), items },
+    ...(chips.length > 0 ? { counts: { state, items: chips } } : {}),
+    at: s.at as string,
+  };
 }

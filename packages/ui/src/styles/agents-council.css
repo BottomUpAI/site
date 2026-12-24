@@ -2,6 +2,9 @@
    the ledger and the flow. Same rules as the other agent styles: colours only from the agent's palette variables and the site's tokens,
    no green, no red, no --color-state-ok or --color-state-bad; nothing moves. Loaded only by /council/, after agents-parts.css. */
 
+/* A stale part's strength: its ink must still reach 3:1 against the page in both schemes (apps/apex tests/unit/council-contrast.test.ts). */
+.part { --stale: 0.85; }
+
 /* ---- the big figure ---- */
 .bigfig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin: 0; }
 .bigfig .n { font: 600 clamp(3.25rem, 2.2rem + 4vw, 5rem)/.95 var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.02em; color: var(--ink); }
@@ -45,7 +48,7 @@
 .win-floor { fill: var(--lit-edge); opacity: .7; }
 .hallsvg .sill { stroke: var(--m-hi); }
 .win-gap { stroke: var(--svg-ink); } .hatched.win-gap { fill-opacity: .9; }
-.part[data-state="stale"] .hallsvg { filter: saturate(.3); }
+.part[data-state="stale"] .hallsvg { filter: saturate(.3); opacity: var(--stale); }
 .p-hall .flags { margin: 0 0 var(--space-1); }
 .p-hall .small { margin: var(--space-1) 0 var(--space-3); }
 .p-onwatch { margin-bottom: var(--space-3); }
@@ -63,23 +66,95 @@
 .laneaxis .hr { fill: var(--mute); font: 400 12px var(--font-mono); }
 .tm { position: absolute; left: calc(var(--x, 0) * 100%); top: calc(13px + var(--r, 0) * 16px); width: 16px; height: 16px; transform: translate(-50%, -50%); cursor: help; }
 .tm:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; }
-.part[data-state="stale"] .lane { filter: saturate(.3); opacity: .85; }
+.part[data-state="stale"] .lane { filter: saturate(.3); opacity: var(--stale); }
 .p-lanes { border-bottom: 0; margin-bottom: var(--space-3); }
 
 /* ---- the turns: time in the margin, the office, the agent's words ---- */
-.turns .tsaid { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
-@media (min-width: 40rem) { .turns .tsaid { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; } .turns .when { padding-top: 0; } }
-.turns .by { font: 400 .75rem/1.3 var(--font-ui); color: var(--mute); }
-.turns .line { font: 400 1rem/1.45 var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
-.turns .when { grid-row: 1; align-self: baseline; padding-top: 1.1rem; }
-.turns .check-mark { display: inline-block; vertical-align: -1px; margin-left: .25rem; cursor: help; }
-.turns .check-mark:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.tlog { list-style: none; margin: 0; padding: 0; }
+.tentry { display: grid; align-items: baseline; grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: var(--space-3); padding: 9px 0 8px; border-bottom: 1px solid var(--hair); }
+.tentry:last-child { border-bottom: 0; }
+.tlog .tsaid { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
+@media (min-width: 40rem) { .tlog .tsaid { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; } .tlog .when { padding-top: 0; } }
+.tlog .tby { font: 400 .75rem/1.3 var(--font-ui); color: var(--mute); }
+.tlog .tline { font: 400 1rem/1.45 var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
+.tlog .when { grid-row: 1; padding-top: 0; font: 400 .8125rem/1.7 var(--font-mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+.tlog .check-mark { display: inline-block; vertical-align: -1px; margin-left: .25rem; cursor: help; }
+.tlog .check-mark:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .ck-fill { fill: currentcolor; } .ck-line { fill: none; stroke: currentcolor; stroke-width: 1.2; }
 .p-turns .empty { margin: 0; font: 400 .9375rem/1.4 var(--font-ui); color: var(--mute); }
 .p-turns { border-bottom: 0; }
-.entry[data-stale] .line { color: var(--mute); }
+.tentry[data-stale] .tline { color: var(--mute); }
 
 /* ---- on the council page the panel's own word is the heading: a part's eyebrow is not repeated ---- */
 .panel .part .ph .eyebrow { display: none; }
 .panel .part .ph { margin-bottom: var(--space-1); }
 .panel .part .ph h2 { font: 500 1rem/1.3 var(--font-ui); letter-spacing: 0; }
+
+/* ---- the queue: the ledger of offices, the flow of filed and finished ---- */
+.qkey { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 .5rem; font: 400 .8125rem/1.2 var(--font-ui); color: var(--mute); }
+.qkey span { display: inline-flex; align-items: center; gap: .35rem; }
+.mk { flex: none; }
+.mk-solid { fill: var(--color-instrument); } .mk-hollow { fill: var(--color-bg); stroke: var(--color-instrument); stroke-width: 1.5; }
+.mk-line { stroke: var(--color-instrument); stroke-width: 1; } .mk-zero { stroke: var(--color-instrument); stroke-width: 1.5; fill: none; }
+.mk-axis { stroke: var(--line); stroke-dasharray: 3 3; fill: none; stroke-width: 1; }
+.manifest { margin: 0; padding: 0; list-style: none; }
+.mrow { display: grid; grid-template-columns: auto minmax(.5rem, 1fr) repeat(3, 3.4rem) 3.1rem; column-gap: .15rem; align-items: baseline; padding: .4rem 0 .15rem; font: 400 .9375rem/1.3 var(--font-ui); }
+.mn { color: var(--ink); } .ml { align-self: end; margin: 0 .25rem .3em; border-bottom: 2px dotted var(--line); }
+.mrow .f { display: inline-flex; justify-content: flex-end; align-items: baseline; gap: .3rem; font-variant-numeric: tabular-nums; } .mrow .f .mk { align-self: center; }
+.mrow .tt { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mbar { grid-column: 1 / -1; display: block; margin-top: .3rem; }
+.mrow.total { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .6rem; font-size: 1rem; }
+.mrow.total .mn { font: 600 1rem/1.3 var(--font-display); }
+@media (max-width: 30rem) { .mrow { grid-template-columns: auto minmax(.25rem, 1fr) repeat(3, 2.9rem) 2.6rem; font-size: .875rem; } .mrow .f { gap: .2rem; } }
+.p-ledger, .p-flow { border-bottom: 0; }
+.p-ledger { margin-bottom: var(--space-4); }
+.flowbox { position: relative; max-width: 44rem; }
+.flowsvg { display: block; width: 100%; height: auto; }
+.fcells { position: absolute; inset: 0; display: flex; padding-inline: .6%; }
+.fcells .fc { flex: 1 1 0; min-width: 0; cursor: help; }
+.fc:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.p-flow .dates { display: flex; justify-content: space-between; max-width: 44rem; margin: .25rem 0 0; font: 400 .75rem/1.2 var(--font-mono); color: var(--mute); }
+.part[data-state="stale"] :is(.manifest, .flowsvg) { filter: saturate(.3); opacity: var(--stale); }
+.flowsvg .mk-hollow, .mbar .mk-hollow, .flowsvg .mk-line, .mbar .mk-line { vector-effect: non-scaling-stroke; }
+
+/* ---- the incident log: a lamp, the word, the id, when, a bar from opened to closed ---- */
+.incs { margin: 0; padding: 0; list-style: none; }
+.inc { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: .75rem; padding: .7rem 0 .6rem; border-top: 1px solid var(--hair); }
+.inc:last-child { border-bottom: 1px solid var(--hair); }
+.inc .lampsvg { margin-top: .1rem; }
+.lampsvg .lamp-halo { fill: var(--halo); opacity: var(--halo-o); }
+.lampsvg .lamp-on { fill: var(--lit-edge); stroke: var(--now); stroke-width: 2; }
+.lampsvg .lamp-off { fill: none; stroke: var(--mute); stroke-width: 2; }
+.it { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; margin: 0; }
+.it .st { font: 600 .75rem/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.inc.is-open .st { color: var(--now); }
+.it .nm { font: 500 1.0625rem/1.3 var(--font-display); overflow-wrap: anywhere; }
+.it .ibyo { font: 400 .875rem/1.3 var(--font-ui); color: var(--mute); }
+.iw { margin: .1rem 0 .35rem; font: 400 .8125rem/1.45 var(--font-mono); color: var(--mute); }
+.pm { margin: 0 0 .35rem; font: 400 .875rem/1.4 var(--font-ui); }
+.ibar { display: block; }
+.ibar .mk-axis { stroke: var(--hair); stroke-dasharray: none; }
+.arrowtip { fill: none; stroke: var(--color-instrument); stroke-width: 1.6; }
+.inc.is-unreadable .nm { text-decoration: line-through dotted; }
+.p-incidents { border-bottom: 0; }
+.p-incidents .dates { display: flex; justify-content: space-between; margin: .25rem 0 0; font: 400 .75rem/1.2 var(--font-mono); color: var(--mute); }
+.p-incidents .empty { margin: 0; font: 400 .9375rem/1.4 var(--font-ui); color: var(--mute); }
+.part[data-state="stale"] .incs { filter: saturate(.3); opacity: var(--stale); }
+
+/* ---- forced colors: shapes and hatching stay; a hatched cell keeps a dashed outline, so it is never taken for a zero ---- */
+@media (forced-colors: active) {
+  .win-frame, .win-now, .sill, .mullion { stroke: CanvasText; }
+  .win-gap, .mk-line { stroke: CanvasText; }
+  .mk-solid, .lane .lz, .lamp-on { fill: CanvasText; }
+  .mk-hollow { fill: Canvas; stroke: CanvasText; }
+  .nowl, .nowbar { stroke: Highlight; fill: Highlight; }
+  .fig, .hr { fill: CanvasText; }
+  .hc:focus-visible, .fc:focus-visible, .tm:focus-visible { outline-color: Highlight; }
+}
+#c-lanes { margin-bottom: var(--space-3); }
+#c-bars { margin-bottom: var(--space-4); }
+.tl-wide { display: none; } .tl-phone { display: block; }
+@media (min-width: 40rem) { .tl-wide { display: block; } .tl-phone { display: none; } }
+.earlier > summary { cursor: pointer; padding: 6px 0; min-height: 24px; font: 400 .8125rem/1.4 var(--font-mono); color: var(--mute); }
+.earlier[open] > summary { margin-bottom: var(--space-1); }
+@media (max-width: 30rem) { .mrow { grid-template-columns: auto minmax(.25rem, 1fr) repeat(3, 3.2rem) 2.6rem; } .mrow.total { font-size: .9375rem; } }
