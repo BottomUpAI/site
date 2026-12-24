@@ -31,6 +31,8 @@
     "./nav": "./src/nav.ts",
     "./rehype-write-markers": "./src/rehype-write-markers.ts",
     "./shiki": "./src/shiki.ts",
+    "./agents/palette": "./src/agents/palette.ts",
+    "./styles/agents.css": "./src/styles/agents.css",
     "./styles/cards.css": "./src/styles/cards.css",
     "./styles/home.css": "./src/styles/home.css",
     "./styles/timeline.css": "./src/styles/timeline.css",
@@ -44,6 +46,7 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",
+    "@fontsource-variable/fraunces": "5.3.2",
     "@fontsource-variable/inter": "5.3.2",
     "@fontsource-variable/source-serif-4": "5.3.2",
     "@fontsource/ibm-plex-mono": "5.3.2",
