@@ -1,6 +1,6 @@
 // The page's switch and its build: off means no /agents/ at all; on builds only the live agents.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,6 +43,18 @@ test("the package scripts that build the site turn the pages on, dev does not", 
 test.each(["rook", "postern", "akmon"])("%s's palette file is exactly agentPaletteCss", (h) => {
   const file = readFileSync(join(site, `src/styles/agent-${h}.css`), "utf8");
   expect(file.replace(/^\/\*[\s\S]*?\*\/\n/, "").trim()).toBe(agentPaletteCss(h));
+});
+
+test("no comment in the site's stylesheets swallows a rule (an unclosed comment eats the rules after it)", () => {
+  const dir = join(site, "src/styles");
+  for (const f of readdirSync(dir).filter((n) => n.endsWith(".css"))) {
+    const text = readFileSync(join(dir, f), "utf8");
+    for (const m of text.matchAll(/\/\*[\s\S]*?(?:\*\/|$)/g)) expect(m[0], `${f}: a rule inside a comment`).not.toMatch(/\{[^}]*\}/);
+    expect(text.replace(/\/\*[\s\S]*?\*\//g, ""), `${f}: a comment never closed`).not.toContain("/*");
+  }
+  // the crumb's own rules are live, not commented out
+  const page = readFileSync(join(dir, "agent-page.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const sel of [".agentpage .crumb {", ".agentpage .crumb span:first-child {", ".agentpage .crumb span + span {"]) expect(page, sel).toContain(sel);
 });
 
 describe("builds", { timeout: 300_000 }, () => {
