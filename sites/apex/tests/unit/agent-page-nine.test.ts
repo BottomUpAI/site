@@ -155,6 +155,10 @@ describe("the lamps", () => {
     const isobath = readAllNine(specOf("isobath"), s, NOW);
     expect(isobath["site"]).toMatchObject({ word: "up", s: "ok" });
     expect(isobath["deploy"]).toMatchObject({ s: "none", word: "deployed Dec 21" });
+    // the tone follows the word: "ok" with state warn is slate under "ok", never an amber lamp saying ok
+    const w = snaps();
+    Object.assign((w.systems as { lights: { id: string; value: unknown; state: unknown; at: string }[] }).lights.find((l) => l.id === "forge-mirror")!, { value: "ok", state: "warn", at: "2026-12-21T14:05:00Z" });
+    expect(readAllNine(specOf("lintel"), w, NOW)["mirror"]).toMatchObject({ state: "ok", word: "ok", s: "ok" });
     // the tone is the value's: a state word that contradicts the value (or is unknown) is not reported
     for (const [value, state] of [["ok", "bad"], ["failed", "ok"], ["failed", "warn"], ["ok", "unknown"], ["ok", "<b>"], ["ok", 3]] as const) {
       const c = snaps();

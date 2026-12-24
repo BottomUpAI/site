@@ -234,11 +234,12 @@ describe("counts: absent, stale or malformed is never 0", () => {
     expect(readBuilds(s, NOW).state).toBe("missing");
     expect(readQuestions(s, NOW)).toMatchObject({ state: "ok", value: 3 });
   });
-  test("a count named in missing is not reported, even a count that is also given (a contract break)", () => {
+  test("a count named in missing is not reported; one also given is a contract break the gate refuses, so the whole block is not read", () => {
+    const named = withCounts({ at: COUNTS.at, builds: COUNTS.builds, questions: 1, missing: ["waiting"] });
+    expect(readWaiting(named, NOW).state).toBe("missing");
+    expect(readBuilds(named, NOW).state).toBe("ok");
     const s = withCounts({ at: COUNTS.at, waiting: 2, builds: COUNTS.builds, questions: 1, missing: ["waiting"] });
-    expect(readWaiting(s, NOW).state).toBe("missing");
-    expect(readWaiting(s, NOW)).not.toHaveProperty("value");
-    expect(readBuilds(s, NOW).state).toBe("ok");
+    for (const read of [readWaiting, readBuilds, readQuestions]) expect(read(s, NOW).state).toBe("missing");
     const all = withCounts({ at: COUNTS.at, missing: ALL });
     for (const read of [readWaiting, readBuilds, readQuestions]) expect(read(all, NOW).state).toBe("missing");
   });
@@ -269,6 +270,9 @@ describe("counts: absent, stale or malformed is never 0", () => {
     ["a missing with a duplicate", { at: COUNTS.at, questions: 1, builds: COUNTS.builds, missing: ["waiting", "waiting"] }],
     ["a missing with an unknown name", { ...COUNTS, missing: ["money"] }],
     ["a missing that is null", { ...COUNTS, missing: null }],
+    ["a count both given and named in missing", { ...COUNTS, missing: ["waiting"] }],
+    ["a time without seconds (the gate refuses it)", { ...COUNTS, at: "2026-12-21T14:05Z" }],
+    ["a time without Z", { ...COUNTS, at: "2026-12-21T14:05:00" }],
     ["null", null],
     ["an array", [COUNTS]],
     ["a string", "counts"],

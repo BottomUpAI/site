@@ -44,7 +44,8 @@ function lamp(snaps: Snaps, id: string, now: Date, kind: "mirror" | "site" | "de
   if (word === undefined) return missing("systems");
   const good = word === "ok" || word === "up";
   if (good ? st === "bad" : st !== "bad") return missing("systems");
-  return { state: x.state, at: x.at, source: x.source, word, s: good ? (st === "warn" ? "warn" : "ok") : "bad", flagAt: x.at };
+  // the lamp's tone follows the word: "ok" or "up" is the instrument's slate whatever the state says (amber is for a word that is itself a warning), "failed" or "down" is bad
+  return { state: x.state, at: x.at, source: x.source, word, s: good ? "ok" : "bad", flagAt: x.at };
 }
 
 /** council.today for `office`, today's turns (New York day): one line each as the office wrote it. An empty list in a fresh feed is a true "no turns yet". One unreadable item makes the whole log not reported. */
@@ -87,7 +88,7 @@ export function readOpenIncidents(snaps: Snaps, office: string | null, now: Date
   return { state, at: s.at as string, source, rows };
 }
 
-/** activity.questions-this-week: the counts block's `questions`, read as the council's pages read every count (agent-page-readings.ts). The hero is a bank of pips that holds 21 (three a day, a rolling week) and grows by rows past it, so the hero's `of` is the larger of 21 and the count: the picture holds what it names. The feed sends no limit and the page says none. Over 100 the hero is not reported (its `of` reaches 100 only). */
+/** activity.questions-this-week: the counts block's `questions`, read as the council's pages read every count (agent-page-readings.ts). The hero is a bank of pips that holds 21 (three a day, a rolling week) and grows by rows past it, so the hero's `of` is the larger of 21 and the count: the picture holds what it names. The feed sends no limit and the page says none. Over 100 (to 100000) the hero is a full bank saying "more than 100", not "not reported" (heroes/common.ts); past 100000 it is not reported. */
 export function readQuestionsHero(snaps: Snaps, now: Date): Reading {
   const r = readQuestions(snaps, now);
   return r.state === "ok" && typeof r["value"] === "number" ? { ...r, of: Math.max(QUESTIONS_SCALE, r["value"]) } : r;
