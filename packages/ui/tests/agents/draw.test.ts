@@ -151,6 +151,13 @@ describe("an incident's postmortem is words, not a link to nowhere", () => {
   });
 });
 
+describe("a strip's lead is text, never markup", () => {
+  test("escaped, and an object is nothing", () => {
+    expect(D.strip({ ...base, samples: [1, 2] }, { lead: '<img src=x onerror="a()">' }).lead).toBe("&lt;img src=x onerror=&quot;a()&quot;&gt;");
+    expect(D.strip({ ...base, samples: [1, 2] }, { lead: { a: 1 } }).lead).toBe("");
+  });
+});
+
 describe("helpers", () => {
   test("esc, safeId and the time helpers", () => {
     expect(D.esc(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;");

@@ -354,7 +354,7 @@ function stripImpl(r: any, o: any) {
   });
   const svg = `<svg class="marks stripsvg" width="100%" height="${H}" role="img" aria-label="${esc(o.aria)}"><rect width="100%" height="${H}" rx="6" class="track-bg"/><rect width="100%" height="${H}" rx="6" fill="url(#track-${A})"/><line class="floor" x1="1%" x2="99%" y1="${H - 1}" y2="${H - 1}" stroke-width="2"/>${bars}</svg>`;
   const ticks = `<div class="ticks" aria-hidden="true">${(Array.isArray(o.axis) ? o.axis : [o.t0 ?? '', o.t1 ?? '', o.t2 ?? '', o.t3 ?? '', 'now']).map((t: any) => `<span>${esc(t)}</span>`).join('')}</div>`;
-  return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true">${missing ? '<span>—</span><span>—</span>' : `<span>${max}</span><span>0</span>`}</div>${svg}</div><div class="under">${ticks}</div></div>`, col: true, lead: o.lead || '', readout: missing ? NOT_REPORTED : '' };
+  return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true">${missing ? '<span>—</span><span>—</span>' : `<span>${max}</span><span>0</span>`}</div>${svg}</div><div class="under">${ticks}</div></div>`, col: true, lead: esc(str(o.lead)), readout: missing ? NOT_REPORTED : '' };
 }
 
 // ---- tally: enamel segments in a groove --------------------------------------------------------
