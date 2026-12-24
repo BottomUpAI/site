@@ -1,0 +1,52 @@
+---
+// The days round this one, drawn as a tide: eleven days, this one in the middle, each a bar as high as the number of
+// kinds of work the record shows for it (of seven: MathAcademy, notebooks, cards (the five subjects as one), system design, questions,
+// rowing, reading). A day with no record is a dashed stub, never a zero. Each bar with a record links to its page. Only in a
+// build with LOOK=chart. No script, nothing moves. Drawn from the day record the page already shows: no new kind of data.
+import { chartLook } from "@bottomuplabs/ui/nav";
+import { type Day, dayPath, shortDate, summary } from "@bottomuplabs/ui/days";
+
+interface Props {
+  date: string;
+  days: Day[];
+}
+const { date, days } = Astro.props;
+const WINDOW = 5;
+const KINDS = 7;
+const lit = (d: Day) => [d.mathacademy, d.notebooks, d.cards, d.system_design, d.questions, d.rowing, d.reading].filter((v) => v !== undefined).length;
+const byDate = new Map(days.map((d) => [d.date, d]));
+const at = (offset: number) => {
+  const t = new Date(`${date}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + offset);
+  return t.toISOString().slice(0, 10);
+};
+const cells = Array.from({ length: 2 * WINDOW + 1 }, (_, i) => {
+  const d = at(i - WINDOW);
+  const rec = byDate.get(d);
+  return { date: d, rec, n: rec === undefined ? 0 : lit(rec), h: rec === undefined ? 0 : lit(rec) / KINDS, now: d === date };
+});
+const on = chartLook();
+---
+
+{
+  on && (
+    <figure class="daytide">
+      <figcaption>The days round this one <span class="dt-scale">· kinds of work, of seven</span></figcaption>
+      <ol>
+        {cells.map((c) => (
+          <li class:list={{ now: c.now, none: c.rec === undefined }}>
+            {c.rec !== undefined && !c.now ? (
+              <a href={dayPath(c.date)} aria-label={`${shortDate(c.date)}: ${c.n} of ${KINDS} kinds of work. ${summary(c.rec)}`} style={`--h:${c.h}`}>
+                <em>{c.rec === undefined ? "" : c.n}</em><i></i><b>{c.date.slice(8)}</b>
+              </a>
+            ) : (
+              <span aria-current={c.now ? "date" : undefined} aria-label={c.now ? `${shortDate(c.date)}, this day: ${c.n} of ${KINDS} kinds of work` : `${shortDate(c.date)}: no record`} role="img" style={`--h:${c.h}`}>
+                <em>{c.rec === undefined ? "" : c.n}</em><i></i><b>{c.date.slice(8)}</b>
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  )
+}

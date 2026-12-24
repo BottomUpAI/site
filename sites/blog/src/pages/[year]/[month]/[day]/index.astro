@@ -5,6 +5,7 @@
 import DayGlyph from "@bottomuplabs/ui/DayGlyph.astro";
 import Text from "@bottomuplabs/ui/Text.astro";
 import { type Day, type DayIndex, dayPath, longDate, shortDate, summary } from "@bottomuplabs/ui/days";
+import DayTide from "../../../../components/DayTide.astro";
 import DayRecord from "../../../../components/DayRecord.astro";
 import Base from "../../../../layouts/Base.astro";
 import { type Post, postsByDate, publishedDays, publishedPosts } from "../../../../lib/content.ts";
@@ -59,6 +60,7 @@ const title = longDate(record.date);
       )
     }
     <DayRecord day={record} />
+    <DayTide date={record.date} days={publishedDays().days} />
   </article>
   {
     (later !== undefined || earlier !== undefined) && (

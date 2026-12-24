@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import Text from "@bottomuplabs/ui/Text.astro";
+import DayTide from "../../../../../components/DayTide.astro";
 import DayRecord from "../../../../../components/DayRecord.astro";
 import Timeline from "../../../../../components/Timeline.astro";
 import Base from "../../../../../layouts/Base.astro";
@@ -50,6 +51,7 @@ const embedded = parts.some((part) => !("html" in part));
       record !== undefined && (
         <>
           <DayRecord day={record} />
+          <DayTide date={record.date} days={publishedDays().days} />
           <p class="day-link">
             <a href={dayPath(record.date)}>This day's record</a>
           </p>
