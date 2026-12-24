@@ -17,7 +17,8 @@ const ET = 'America/New_York';
 const isNum = (v: any) => typeof v === 'number' && Number.isFinite(v);
 const isCount = (v: any) => Number.isInteger(v) && v >= 0 && v <= 100000;
 const isAt = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) && Number.isFinite(Date.parse(s));
-const isDay = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`));
+// a real calendar day: Date.parse rolls '2026-02-31' over to March 3, so the day must come back as written
+const isDay = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s;
 const text = (s: any, max = 400) => typeof s === 'string' && s.trim().length > 0 && s.length <= max;
 /** A safe copy of whatever arrived: plain objects and arrays only, a getter that throws is a missing field, depth and length are bounded, `__proto__` is just a key. */
 function snap(v: any, depth = 0): any {

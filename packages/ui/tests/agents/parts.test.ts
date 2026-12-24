@@ -96,6 +96,12 @@ describe("ranges, holes, ties and true zeros", () => {
     const skip = PARTS.almanac({ ...base, days: [{ date: "2026-12-20", v: 4 }, { date: "2026-12-23", v: 5 }] });
     expect((skip.match(/class="day gap"/g) || []).length).toBe(2);
   });
+  test("a day that is not on the calendar is not a day: 2026-02-31 does not roll over to Mar 3", () => {
+    const html = PARTS.almanac({ ...base, days: [{ date: "2026-02-28", v: 1 }, { date: "2026-02-31", v: 9 }] });
+    expect(html).toContain('data-state="missing"');
+    expect(html).not.toContain("Mar 3");
+    expect(PARTS.log({ ...base, rows: [{ on: "2026-02-31", text: "x" }] })).toContain('data-state="missing"');
+  });
   test("a tie is said as a tie, and a window with holes says how many days it read", () => {
     const tie = PARTS.almanac({ ...base, days: [{ date: "2026-12-21", v: 9 }, { date: "2026-12-22", v: 9 }, { date: "2026-12-23", v: 3 }] }, { unit: "turns" });
     expect(tie).toMatch(/Most <b>9<\/b>, on 2 days/);
