@@ -1,0 +1,84 @@
+{
+  "$expect": "counts.waiting: must be an integer",
+  "version": 1,
+  "feed": "activity",
+  "at": "2026-12-21T14:05:00Z",
+  "source": "agent counter",
+  "now": {
+    "at": "2026-12-21T14:04:10Z",
+    "total": 5,
+    "roles": {
+      "the Castellan": 1,
+      "session": 1,
+      "building": 2,
+      "reading": 1
+    }
+  },
+  "hours": [
+    {
+      "at": "2026-12-20T15:00:00Z",
+      "peak": 2
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-21",
+      "runs": 58,
+      "peak": 9,
+      "roles": {
+        "session": 6,
+        "building": 30
+      },
+      "partial": true
+    }
+  ],
+  "queue": {
+    "at": "2026-12-21T14:05:00Z",
+    "open": 186,
+    "held": 71,
+    "finished": 6,
+    "offices": {
+      "the Castellan": {
+        "open": 61,
+        "held": 24,
+        "finished": 3
+      }
+    },
+    "days": [
+      {
+        "date": "2026-12-17",
+        "filed": 9,
+        "finished": 7
+      },
+      {
+        "date": "2026-12-18",
+        "filed": 14,
+        "finished": 12
+      },
+      {
+        "date": "2026-12-19",
+        "filed": 3,
+        "finished": 5
+      },
+      {
+        "date": "2026-12-20",
+        "filed": 0,
+        "finished": 0
+      },
+      {
+        "date": "2026-12-21",
+        "filed": 11,
+        "finished": 6
+      }
+    ]
+  },
+  "counts": {
+    "at": "2026-12-21T14:05:00Z",
+    "waiting": "2",
+    "builds": {
+      "used": 1,
+      "limit": 5
+    },
+    "questions": 1
+  }
+}

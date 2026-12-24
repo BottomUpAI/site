@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { ALLOWED_HOSTS, CHECKS, isAllowedHost, MISSING, OFFICES, ROLES } from "../../src/live/core.ts";
-import { FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
+import { COUNT_NAMES, FEEDS, type Feed, FUTURE_MINUTES, HOME_ZONE, SCHEMA, STALE_MINUTES, checkSnapshot, checkText, isStale, numberProblems, todayIn } from "../../src/live/check.ts";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
 const CLI = fileURLToPath(new URL("../../src/live/cli.ts", import.meta.url));
@@ -27,7 +27,7 @@ describe("fixtures", () => {
   test("every good fixture passes", () => {
     const files = folder("good");
     // One file per feed, and variants of the activity feed (`activity-<case>.json`).
-    expect(files.map((f) => f.name)).toEqual([...FEEDS.map((f) => `${f}.json`), "activity-missing-both.json", "activity-missing-laptop.json"].sort());
+    expect(files.map((f) => f.name)).toEqual([...FEEDS.map((f) => `${f}.json`), "activity-counts-all-missing.json", "activity-counts.json", "activity-counts-over-limit.json", "activity-counts-partial.json", "activity-counts-zero.json", "activity-missing-both.json", "activity-missing-laptop.json"].sort());
     for (const { name, text, value } of files) {
       expect(checkSnapshot(feedOf(value), value), name).toEqual([]);
       expect(checkText(feedOf(value), text), name).toEqual([]);
@@ -36,7 +36,7 @@ describe("fixtures", () => {
 
   test("every bad fixture fails with its $expect", () => {
     const files = folder("bad");
-    expect(files.length).toBe(57);
+    expect(files.length).toBe(77);
     for (const { name, text, value } of files) {
       // A runner reads the text for numbers (1.0 is not an integer), then drops
       // $expect from the parsed value and checks the rest.
@@ -185,13 +185,15 @@ describe("the schema", () => {
     for (const feed of FEEDS) walk(SCHEMA[feed] as Record<string, unknown>, feed);
   });
 
-  test("every integer but version has minimum 0 (P17)", () => {
+  // the one integer that starts at 1: a daily limit of 0 is not a limit (P23)
+  const LIMIT_PATH = "schema.activity.properties.counts.properties.builds.properties.limit";
+  test("every integer but version has minimum 0, and the builds limit 1 (P17, P23)", () => {
     const bare: string[] = [];
     const walk = (node: unknown, path: string): void => {
       if (Array.isArray(node)) return node.forEach((n, i) => walk(n, `${path}[${i}]`));
       if (typeof node !== "object" || node === null) return;
       const n = node as Record<string, unknown>;
-      if (n["type"] === "integer" && n["enum"] === undefined && n["minimum"] !== 0) bare.push(path);
+      if (n["type"] === "integer" && n["enum"] === undefined && n["minimum"] !== (path === LIMIT_PATH ? 1 : 0)) bare.push(path);
       for (const [k, v] of Object.entries(n)) walk(v, `${path}.${k}`);
     };
     walk(SCHEMA, "schema");
@@ -328,6 +330,47 @@ describe("activity (P19, P20)", () => {
     expect(at("queue.days.[]").required).toEqual(["date", "filed", "finished"]);
   });
 
+  test("counts is optional, closed, and each count is given or named in missing, once (P23)", () => {
+    const value = structuredClone(good("activity")) as Record<string, any>;
+    expect(value["counts"]).toBeUndefined();
+    expect(at("counts").required).toEqual(["at"]);
+    expect(Object.keys(at("counts").properties!)).toEqual(["at", "waiting", "builds", "questions", "missing"]);
+    expect(at("counts.builds").required).toEqual(["used", "limit"]);
+    expect(at("counts.builds.limit").minimum).toBe(1);
+    expect(at("counts.builds.used").minimum).toBe(0);
+    expect(at("counts.missing")).toMatchObject({ minItems: 1, maxItems: 3, uniqueItems: true });
+    expect((at("counts.missing.[]") as Node).enum).toEqual([...COUNT_NAMES]);
+    const at0 = "2026-12-21T14:05:00Z";
+    const b = { used: 9, limit: 5 };
+    const ok = [
+      { at: at0, waiting: 0, builds: b, questions: 100_000 },
+      { at: at0, missing: ["waiting", "builds", "questions"] },
+      { at: at0, waiting: 0, missing: ["builds", "questions"] },
+      { at: at0, builds: b, missing: ["questions", "waiting"] },
+    ];
+    for (const counts of ok) expect(checkSnapshot("activity", { ...value, counts }), JSON.stringify(counts)).toEqual([]);
+    const bad: [unknown, string][] = [
+      [{}, "counts.at: missing"],
+      [{ at: at0 }, "counts.waiting: neither given nor named in missing"],
+      [{ at: at0, waiting: 1, builds: b }, "counts.questions: neither given nor named in missing"],
+      [{ at: at0, waiting: 1, builds: b, questions: 1, missing: ["builds"] }, "counts.builds: both given and named in missing"],
+      [{ at: at0, waiting: 1, builds: b, questions: 1, missing: ["waiting", "waiting"] }, "counts.missing: items are not unique"],
+      [{ at: at0, waiting: 1, builds: b, questions: 1, missing: ["money"] }, "counts.missing.0: must be one of"],
+      [{ at: at0, waiting: 1, builds: b, questions: 1, missing: "waiting" }, "counts.missing: must be an array"],
+      [{ at: at0, waiting: 1, builds: b, questions: 1, missing: [] }, "counts.missing: fewer than 1 items"],
+      [{ at: at0, waiting: 100_001, builds: b, questions: 1 }, "counts.waiting: more than 100000"],
+      [{ at: at0, waiting: 1, builds: { used: 1, limit: 0 }, questions: 1 }, "counts.builds.limit: less than 1"],
+      [{ at: at0, waiting: 1, builds: {}, questions: 1 }, "counts.builds.used: missing"],
+      [{ at: at0, waiting: 1, builds: b, questions: 1.5 }, "counts.questions: must be an integer"],
+      [{ at: at0, waiting: 1, builds: b, questions: true }, "counts.questions: must be an integer"],
+      [null, "counts: must be an object"],
+      [[], "counts: must be an object"],
+    ];
+    for (const [counts, expected] of bad) expect(checkSnapshot("activity", { ...value, counts }).join(" | "), JSON.stringify(counts)).toContain(expected);
+    // a name in `missing` that is not a string never counts as naming anything
+    expect(checkSnapshot("activity", { ...value, counts: { at: at0, waiting: 1, builds: b, questions: 1, missing: [7] } })).not.toEqual([]);
+  });
+
   test("now.missing is optional, one or two of exactly two words, unique, never null or empty (P22)", () => {
     expect(at("now.missing").enum).toBeUndefined();
     expect((at("now.missing.[]") as Node).enum).toEqual([...MISSING]);
@@ -372,7 +415,7 @@ describe("activity (P19, P20)", () => {
   test("every integer but version is 0 to 100000, and no string is free text", () => {
     const loose: string[] = [];
     const walk = (node: Node & { format?: string }, path: string): void => {
-      if (node.type === "integer" && node.enum === undefined && (node.minimum !== 0 || node.maximum !== 100_000)) loose.push(path);
+      if (node.type === "integer" && node.enum === undefined && (node.minimum !== (path === "activity.counts.builds.limit" ? 1 : 0) || node.maximum !== 100_000)) loose.push(path);
       if (node.type === "string" && node.enum === undefined && node.format === undefined) loose.push(path);
       for (const [key, sub] of Object.entries(node.properties ?? {})) walk(sub, `${path}.${key}`);
       if (node.items) walk(node.items, `${path}[]`);
