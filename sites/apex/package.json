@@ -8,7 +8,7 @@
     "check": "astro check && tsc --noEmit",
     "test:unit": "vitest run",
     "build": "COUNCIL_PAGE=1 AGENT_PAGES=1 astro build",
-    "build:fixtures": "COUNCIL_PAGE=1 AGENT_PAGES=1 LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
+    "build:fixtures": "COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
     "build:production": "LEARNING_FEED= COUNCIL_PAGE=1 AGENT_PAGES=1 astro build && node ../../packages/site-tools/check-placeholders.mjs dist",
     "verify": "node ../../packages/site-tools/check-placeholders.mjs dist --report && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist && node ../../packages/site-tools/check-cards.mjs dist",
     "test:e2e": "playwright test",

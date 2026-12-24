@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { checkLive, checkOffline, links, reach } from "../check-public-things.mjs";
 import type { Thing } from "../public-things.mjs";
 
@@ -215,4 +215,36 @@ test("--skip-own-site leaves out bottomuplabs.ai and its subdomains from the liv
   const run = spawnSync(process.execPath, [new URL("../check-public-things.mjs", import.meta.url).pathname, file, "--live", "--skip-own-site"], { encoding: "utf8" });
   expect(run.status, run.stderr).toBe(0);
   expect(run.stdout).toContain("ok 0 addresses answer");
+});
+
+describe("holds", () => {
+  const held = (since: string, until: string) => ({ id: "x", kind: "site", name: "X", url: "https://example.org/", by: "nathan", held: { reason: "r", since, until } }) as never;
+  test("a hold from the future, or running past 14 days from today, is a problem; an expired one only when asked", async () => {
+    const { holdProblems } = await import("../check-public-things.mjs");
+    expect(holdProblems(held("2026-12-24", "2027-01-07"), "2026-12-24")).toEqual([]);
+    expect(holdProblems(held("2030-01-01", "2030-01-14"), "2026-12-24").join()).toMatch(/future/);
+    expect(holdProblems(held("2026-12-24", "2027-01-08"), "2026-12-24").join()).toMatch(/more than 14 days/);
+    expect(holdProblems(held("2026-12-01", "2026-12-10"), "2026-12-24").join()).toMatch(/has passed/);
+    expect(holdProblems(held("2026-12-01", "2026-12-10"), "2026-12-24", { expired: false })).toEqual([]);
+  });
+  test("a day that is not on the calendar is not a date", async () => {
+    const { problems } = await import("../public-things.mjs");
+    const data = { version: 1, things: [{ id: "x", kind: "site", name: "X", url: "https://example.org/", by: "nathan", held: { reason: "r", since: "2026-02-31", until: "2026-03-01" } }] };
+    expect(problems(data).join()).toMatch(/held needs/);
+  });
+  test("--expiry-only fails on a passed hold and needs no builds; --held-expiry warn only warns offline", async () => {
+    const { spawnSync } = await import("node:child_process");
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = mkdtempSync(join(tmpdir(), "pt-hold-"));
+    const file = join(dir, "things.json");
+    writeFileSync(file, JSON.stringify({ version: 1, things: [{ id: "x", kind: "site", name: "X", url: "https://example.org/", by: "nathan", held: { reason: "r", since: "2026-12-01", until: "2026-12-10" } }] }));
+    const bin = new URL("../check-public-things.mjs", import.meta.url).pathname;
+    const only = spawnSync(process.execPath, [bin, file, "--expiry-only", "--today", "2026-12-24"], { encoding: "utf8" });
+    expect(only.status).toBe(1);
+    expect(only.stderr).toMatch(/has passed/);
+    const fine = spawnSync(process.execPath, [bin, file, "--expiry-only", "--today", "2026-12-05"], { encoding: "utf8" });
+    expect(fine.status, fine.stderr).toBe(0);
+  });
 });

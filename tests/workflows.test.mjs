@@ -65,7 +65,7 @@ test("the apex's browser tests and Lighthouse run on the fixture days, timeline 
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
   assert.equal(
     scripts["build:fixtures"],
-    "COUNCIL_PAGE=1 AGENT_PAGES=1 LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
+    "COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build",
   );
   // The production build reads only the published feed: a LEARNING_FEED left in the environment is cleared.
   assert.match(scripts["build:production"], /^LEARNING_FEED= COUNCIL_PAGE=1 AGENT_PAGES=1 astro build && /);
@@ -525,9 +525,9 @@ test("a cleanup deletes only a pull request that is still closed", () => {
 // commit's builds, last in the static job, when each dist is the one it wants.
 test("the static job checks that everything public is linked from home, after the apex is rebuilt from fixtures", () => {
   const text = job("static");
-  const check = text.indexOf("check-public-things.mjs content/public-things.json bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist notebooks.bottomuplabs.ai=sites/notebooks/dist");
+  const check = text.indexOf("check-public-things.mjs content/public-things.json --held-expiry warn bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist notebooks.bottomuplabs.ai=sites/notebooks/dist");
   assert.notEqual(check, -1);
-  const apexFixtures = text.indexOf("- name: Build the apex from its fixtures\n        run: npm run build:fixtures\n");
+  const apexFixtures = text.indexOf("- name: Build the apex from its fixtures\n        run: npm run build:fixtures\n        env:\n          PUBLIC_THINGS: ${{ github.workspace }}/content/public-things.json\n");
   assert.ok(apexFixtures !== -1 && apexFixtures < check, "the apex is not rebuilt from fixtures before the check");
   // Every other build of a dist, and every check that wants the production apex, comes first.
   assert.ok(apexFixtures > text.indexOf("run: npm run build:fixtures\n        working-directory: sites/wiki"));
@@ -537,12 +537,15 @@ test("the static job checks that everything public is linked from home, after th
 
 test("the live check of public addresses runs alone in CI, nothing deploys after it, and daily", () => {
   const text = job("public-things-live");
-  assert.match(text, /check-public-things\.mjs content\/public-things\.json --live --skip-own-site\s*$/);
+  assert.match(text, /check-public-things\.mjs content\/public-things\.json --live --skip-own-site/);
+  assert.match(text, /check-public-things\.mjs content\/public-things\.json --expiry-only/);
+  assert.match(text, /timeout-minutes:/);
   assert.ok(!/needs:/.test(text));
   assert.ok(!/needs:.*public-things-live/.test(ci.replace(text, "")));
   const daily = readFileSync(new URL("../.github/workflows/public-things.yaml", import.meta.url), "utf8");
   assert.match(daily, /cron: "15 9 \* \* \*"/);
   assert.match(daily, /workflow_dispatch:/);
   assert.match(daily, /check-public-things\.mjs content\/public-things\.json --live/);
+  assert.match(daily, /--expiry-only/);
   assert.match(daily, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+/);
 });

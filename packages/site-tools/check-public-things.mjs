@@ -3,7 +3,7 @@
 // found from the home page by links, and, with --live, that each address
 // answers.
 //
-//   node check-public-things.mjs <things.json> [--start https://bottomuplabs.ai/] [--today YYYY-MM-DD] [--paths] [--live [--skip-own-site]] <host>=<dist> …
+//   node check-public-things.mjs <things.json> [--start https://bottomuplabs.ai/] [--today YYYY-MM-DD] [--paths] [--live [--skip-own-site]] [--held-expiry warn|fail] [--expiry-only] <host>=<dist> …
 //   node check-public-things.mjs content/public-things.json bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist …
 //   node check-public-things.mjs content/public-things.json --live         (the live check alone: no builds needed)
 //
@@ -18,7 +18,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadPublicThings } from "./public-things.mjs";
+import { loadPublicThings, MAX_HELD_DAYS } from "./public-things.mjs";
 
 const ENTITIES = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
 const decodeEntities = (text) =>
@@ -244,7 +244,7 @@ const day = (date) => date.toISOString().slice(0, 10);
  * The offline check. @returns {{ failures: string[], notes: string[], reached: number, held: number, paths: string[] }}
  * @param {import("./public-things.mjs").Thing[]} things @param {Map<string, string>} sites
  */
-export function checkOffline(things, sites, { start = "https://bottomuplabs.ai/", today = day(new Date()) } = {}) {
+export function checkOffline(things, sites, { start = "https://bottomuplabs.ai/", today = day(new Date()), expired = "fail" } = {}) {
   const graph = reach(start, sites);
   const failures = [];
   const notes = [];
@@ -272,7 +272,8 @@ export function checkOffline(things, sites, { start = "https://bottomuplabs.ai/"
     }
     if (thing.held) {
       held += 1;
-      if (thing.held.until < today) failures.push(`${name}: held until ${thing.held.until}, which has passed (${thing.held.reason}): link to it, or take it off the list, or ask for the hold to be renewed`);
+      for (const problem of holdProblems(thing, today, { expired: false })) failures.push(problem);
+      if (thing.held.until < today) (expired === "warn" ? notes : failures).push(`${expired === "warn" ? "WARNING " : ""}${name}: held until ${thing.held.until}, which has passed (${thing.held.reason}): link to it, or take it off the list, or ask for the hold to be renewed`);
       else if (isReached) failures.push(`${name}: held (${thing.held.reason}) but now reachable from ${start}: remove "held" from its entry`);
       else notes.push(`held until ${thing.held.until}: ${thing.id}: ${thing.held.reason}`);
       continue;
@@ -285,6 +286,23 @@ export function checkOffline(things, sites, { start = "https://bottomuplabs.ai/"
     }
   }
   return { failures, notes, reached, held, paths };
+}
+
+/**
+ * What is wrong with an entry's hold, apart from reachability: a hold that starts in the future or runs more
+ * than MAX_HELD_DAYS from today is a way round the limit; a hold whose date has passed is expired.
+ * @param {import("./public-things.mjs").Thing} thing
+ */
+export function holdProblems(thing, today, { expired = true } = {}) {
+  const h = thing.held;
+  if (!h) return [];
+  const out = [];
+  const name = `${thing.id} (${thing.url})`;
+  if (h.since > today) out.push(`${name}: held since ${h.since}, which is in the future`);
+  const limit = new Date(Date.parse(today) + MAX_HELD_DAYS * 86_400_000).toISOString().slice(0, 10);
+  if (h.until > limit) out.push(`${name}: held until ${h.until}, more than ${MAX_HELD_DAYS} days from today (${today})`);
+  if (expired && h.until < today) out.push(`${name}: held until ${h.until}, which has passed: link to it, or take it off the list, or renew the hold`);
+  return out;
 }
 
 const USER_AGENT = "bottomuplabs-public-things-check";
@@ -371,6 +389,8 @@ async function main(argv) {
   let today = day(new Date());
   let live = false;
   let skipOwn = false;
+  let expiryOnly = false;
+  let heldExpiry = "fail";
   let showPaths = false;
   const positional = [];
   for (let i = 0; i < argv.length; i += 1) {
@@ -383,6 +403,12 @@ async function main(argv) {
       else usage("--today must be YYYY-MM-DD");
     } else if (arg === "--live") live = true;
     else if (arg === "--skip-own-site") skipOwn = true;
+    else if (arg === "--expiry-only") expiryOnly = true;
+    else if (arg === "--held-expiry") {
+      const value = argv[++i];
+      if (value !== "warn" && value !== "fail") usage("--held-expiry must be warn or fail");
+      heldExpiry = value;
+    }
     else if (arg === "--paths") showPaths = true;
     else if (arg.startsWith("--")) usage(`unknown option ${arg}`);
     else positional.push(arg);
@@ -395,7 +421,7 @@ async function main(argv) {
     if (at <= 0 || at === arg.length - 1) usage(`${arg}: expected <host>=<dist folder>`);
     sites.set(arg.slice(0, at).toLowerCase(), arg.slice(at + 1));
   }
-  if (sites.size === 0 && !live) usage("no builds given: pass <host>=<dist folder>, or --live to check the addresses alone");
+  if (sites.size === 0 && !live && !expiryOnly) usage("no builds given: pass <host>=<dist folder>, or --live to check the addresses alone");
   for (const dir of sites.values()) {
     if (!existsSync(dir) || !statSync(dir).isDirectory()) {
       console.error(`check-public-things: ${dir}: no such folder (build that site first)`);
@@ -411,8 +437,15 @@ async function main(argv) {
     process.exit(1);
   }
   let failed = false;
+  if (expiryOnly) {
+    // Holds alone, no builds needed: the daily run says when one has run out (a deploy is never held back for it).
+    const found = things.flatMap((t) => holdProblems(t, today));
+    for (const line of found) console.error(line);
+    if (found.length > 0) failed = true;
+    else console.log(`ok ${things.filter((t) => t.held).length} holds are in date`);
+  }
   if (sites.size > 0) {
-    const result = checkOffline(things, sites, { start, today });
+    const result = checkOffline(things, sites, { start, today, expired: heldExpiry });
     for (const note of result.notes) console.log(note);
     if (showPaths) for (const line of result.paths) console.log(line);
     if (result.failures.length > 0) {

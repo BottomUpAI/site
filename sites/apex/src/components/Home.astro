@@ -69,7 +69,7 @@ const builds = loadBuilds();
   builds.length > 0 && (
     <Band word="builds" href="/builds/">
       <p class="builds-line">
-        <span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
+        <span class="vh">Builds by Akmon, an agent: </span><span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
       </p>
     </Band>
   )

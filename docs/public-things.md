@@ -29,16 +29,15 @@ Add the entry, then link to it from a page that is itself reachable (the home pa
 
 ## `held`
 
-`"held": {"reason": "...", "since": "YYYY-MM-DD", "until": "YYYY-MM-DD"}` lets one entry not be linked yet, for at most 14 days from `since`. While `until` has not passed, the entry is reported (`held until ...: <reason>`) and does not fail. It fails when `until` has passed, and when it is in fact reachable (remove `held`). A page on a built host must exist even when held. It expires so that "we will link it soon" cannot become permanent. The live check reports a dead held address but does not fail for it.
+`"held": {"reason": "...", "since": "YYYY-MM-DD", "until": "YYYY-MM-DD"}` lets one entry not be linked yet, for at most 14 days from `since`. While `until` has not passed, the entry is reported (`held until ...: <reason>`) and does not fail. It fails when it is in fact reachable (remove `held`), when `since` is in the future or `until` is more than 14 days from today (the limit cannot be got round by choosing the dates). When `until` has passed: the daily workflow and the live job in CI fail (`--expiry-only`); the static job, which gates the deploy, only warns (`--held-expiry warn`), so a hold running out never stops a post going live. A page on a built host must exist even when held. It expires so that "we will link it soon" cannot become permanent. The live check reports a dead held address but does not fail for it.
 
 ## Builds
 
 Akmon's finished builds are listed on /builds/ without anyone remembering to add them. They are the entries with
 `"source": "builds"`; the others are edited by hand and the sync never touches them.
 
-**How an entry appears.** BottomUpAI/builds is private and the site's CI cannot read it, so the entries are made on
-lefford and proposed as a pull request. Once a day `council-builds-listing` (small-council,
-`infra/builder/builds-listing/`) runs `node tools/builds/sync.mjs --builds <clone>` in a fresh clone of this repo
+**How an entry appears.** The builds repo is private and this repo's CI cannot read it, so the entries are made on the
+host that keeps a clone of it and proposed as a pull request. Once a day a job there (the council's `builds-listing`) runs `node tools/builds/sync.mjs --builds <clone>` in a fresh clone of this repo
 and, if anything changed, opens a PR "Builds: listing follows the builds repo" (it never merges). Merge it after
 looking at the pictures. Locally: `node tools/builds/sync.mjs --builds <clone> --check` says whether the file is out
 of date (exit 1) and what would change; without `--check` it writes the file and the pictures.
@@ -56,16 +55,18 @@ BUILD.md's request text is ever read or copied: it is untrusted and may name peo
 - a test build (its BUILD.md header says `request \`b-...\` (test)`): made by the builder's smoke test, not for the public;
 - a build with no title, no description, no `share.jpg`, or an image sharp cannot read: the page would be empty or broken;
 - a name over 80 characters or a first sentence over 160: it will not fit its place on the page;
-- a folder whose name is not lowercase letters, digits and hyphens, or that is a link.
+- a folder whose name is not lowercase words joined by single hyphens, or that is a link, or whose `site/` is a link;
+- a NEW app (a folder with `app.json`: it has a guest list): the tool prints `needs approval: <name> ...` and lists it only when someone runs it with `--approve-app <name>`. An app already on the list is refreshed like any build. Booth Six was approved by hand (Nathan named it on Dec 24).
+
+A fault in a build's picture (unreadable, or still over 60 KB at the smallest size) leaves an existing entry as it is.
 
 **What is refused** (exit 1, loud): a name or line containing `@`, `://`, `www.`, `bsky` or an angle bracket. The text is
 machine-made and goes on a public page; a handle, an address or markup there is a person or a link we did not choose.
 A refused build is not added, and an existing entry is left as it was. Fix it by changing the page's own tags.
 
 **Hiding one build.** There is no `hidden` list, and no way for Nathan or Akmon to mark a real build as "not for the
-list": the builder writes `(test)` only for requests made through Theatre's test endpoint (fake test DIDs; Nathan's
-own DID is refused there), so that is not a switch to use. Today the honest ways are to delete the folder from
-BottomUpAI/builds (which also takes the site down), or to make the page itself fail the rules above, which is a
+list": the builder writes `(test)` only for requests made through the builder's own test path (never for a real request), so that is not a switch to use. Today the honest ways are to delete the folder from
+the builds repo (which also takes the site down), or to make the page itself fail the rules above, which is a
 hack. The smallest real fix is a marker file: an empty `<name>/UNLISTED` in the builds repo, which the sync would
 report as "skipped: marked UNLISTED" and remove the entry for. It is two lines in `tools/builds/sync.mjs` and a test;
 it is not built, because it adds a way to un-publish things from a list and that is Nathan's call.

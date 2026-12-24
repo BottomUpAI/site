@@ -20,6 +20,8 @@ export const BY = ["nathan", "agent"];
 export const MAX_HELD_DAYS = 14;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A real calendar day written YYYY-MM-DD (2026-02-31 is not one). */
+const isDay = (v) => DATE.test(String(v)) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
 
 /** @typedef {{ reason: string, since: string, until: string }} Held
  *  @typedef {{ id: string, kind: string, name: string, url: string, by: "nathan"|"agent", line?: string, picture?: string, app?: boolean, built?: string, source?: "builds", held?: Held }} Thing */
@@ -62,7 +64,7 @@ export function problems(data) {
       if (!isStr(t.line)) out.push(`${at}: a build needs its one line`);
       if (!isStr(t.picture) || !/^\/builds\/[a-z0-9-]+\.jpg$/.test(t.picture)) out.push(`${at}: a build's picture must be /builds/<name>.jpg`);
       if (t.by !== "agent") out.push(`${at}: a build is agent work (by "agent")`);
-      if (!DATE.test(String(t.built ?? ""))) out.push(`${at}: a build needs "built": YYYY-MM-DD`);
+      if (!isDay(t.built)) out.push(`${at}: a build needs "built": YYYY-MM-DD`);
     } else {
       for (const k of ["picture", "app", "built"]) if (t[k] !== undefined) out.push(`${at}: "${k}" is for builds`);
     }
@@ -70,7 +72,7 @@ export function problems(data) {
     if (t.app !== undefined && typeof t.app !== "boolean") out.push(`${at}: app must be true or false`);
     if (t.held !== undefined) {
       const h = t.held;
-      if (!isObj(h) || !isStr(h.reason) || !DATE.test(String(h.since)) || !DATE.test(String(h.until))) out.push(`${at}: held needs reason, since and until (YYYY-MM-DD)`);
+      if (!isObj(h) || !isStr(h.reason) || !isDay(h.since) || !isDay(h.until)) out.push(`${at}: held needs reason, since and until (YYYY-MM-DD)`);
       else {
         const days = (Date.parse(h.until) - Date.parse(h.since)) / 86_400_000;
         if (!(days >= 0 && days <= MAX_HELD_DAYS)) out.push(`${at}: held may last at most ${MAX_HELD_DAYS} days from since`);

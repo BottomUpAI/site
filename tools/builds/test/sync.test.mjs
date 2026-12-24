@@ -49,7 +49,7 @@ function world() {
 test("a good build gets its entry and a small picture", async () => {
   const w = world();
   w.add("tiny-game", { app: true });
-  const r = w.run();
+  const r = w.run("--approve-app", "tiny-game");
   assert.equal(r.code, 0, r.err);
   const e = w.data().things.find((t) => t.id === "build-tiny-game");
   assert.deepEqual(e, { id: "build-tiny-game", kind: "build", name: "A Tiny Game", url: "https://tiny-game.build.bitterbridge.net/", by: "agent", line: "A small game about boats.", picture: "/builds/tiny-game.jpg", app: true, built: "2026-12-22", source: "builds" });
@@ -272,5 +272,59 @@ test("misuse exits 2", () => {
   assert.equal(spawnSync(process.execPath, [SYNC], { encoding: "utf8" }).status, 2);
   assert.equal(w.run("--nope").code, 2);
   assert.equal(spawnSync(process.execPath, [SYNC, "--builds", join(w.root, "absent")], { encoding: "utf8" }).status, 2);
+  w.done();
+});
+
+test("a new app (it has a guest list) is not listed until someone approves it; an approved one is refreshed without the flag", () => {
+  const w = world();
+  w.add("guest-app", { app: true });
+  const r = w.run();
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /needs approval: guest-app is an app/);
+  assert.equal(w.data().things.length, HAND.length);
+  assert.equal(w.run("--approve-app", "guest-app").code, 0);
+  assert.equal(w.data().things.some((t) => t.id === "build-guest-app"), true);
+  w.add("guest-app", { app: true, html: page({ desc: "A new line." }) });
+  const again = w.run();
+  assert.equal(again.code, 0, again.err);
+  assert.equal(w.data().things.find((t) => t.id === "build-guest-app").line, "A new line.");
+  assert.doesNotMatch(again.out, /needs approval/);
+  w.done();
+});
+
+test("folder names with a leading, trailing or doubled hyphen are skipped, not fatal", () => {
+  const w = world();
+  w.add("good-one");
+  for (const bad of ["-lead", "trail-", "a--b"]) w.add(bad);
+  const r = w.run();
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.err, /skipped -lead: folder name/);
+  assert.deepEqual(w.data().things.filter((t) => t.kind === "build").map((t) => t.id), ["build-good-one"]);
+  w.done();
+});
+
+test("a site/ that is a link is not followed", () => {
+  const w = world();
+  w.add("linked");
+  const outside = join(w.root, "outside");
+  mkdirSync(outside);
+  writeFileSync(join(outside, "index.html"), page({ title: "Elsewhere" }));
+  writeFileSync(join(outside, "share.jpg"), JPEG);
+  rmSync(join(w.clone, "linked", "site"), { recursive: true });
+  symlinkSync(outside, join(w.clone, "linked", "site"));
+  const r = w.run();
+  assert.match(r.err, /skipped linked: site\/ is not a plain folder/);
+  assert.equal(w.data().things.some((t) => t.kind === "build"), false);
+  w.done();
+});
+
+test("an unreadable image does not take an existing entry down", () => {
+  const w = world();
+  w.add("keeper");
+  assert.equal(w.run().code, 0);
+  w.add("keeper", { image: Buffer.from("not an image") });
+  const r = w.run();
+  assert.match(r.err, /skipped keeper: share.jpg is not an image/);
+  assert.equal(w.data().things.some((t) => t.id === "build-keeper"), true);
   w.done();
 });

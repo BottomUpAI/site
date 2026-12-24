@@ -33,7 +33,7 @@ from its feed and shows it. A slot with nothing to draw stays empty and hidden.
 | `#incidents` | `incidents` | The counts and each open or closed incident as a log line, with postmortem links. |
 | `#agents-asof` | all of the above | The one source-and-time line of the agents' side. |
 
-The council, systems and incidents bands are drawn in the agents' language (docs/agents.md, "Home's agents' side"). The days, the queue and the week and month rows are on `/council/` only.
+After the agents' as-of line is one more band, `builds`: Akmon's build names under a ◆, its word the one link to `/builds/` (the list is `content/public-things.json`; the fixtures build uses `tests/fixtures/public-things.json`). The council, systems and incidents bands are drawn in the agents' language (docs/agents.md, "Home's agents' side"). The days, the queue and the week and month rows are on `/council/` only.
 
 The script builds marks only from the `tpl-dot`, `tpl-light` and `tpl-turn`
 templates and sets text with `textContent`, never as markup.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Keeps the entries of kind "build" in content/public-things.json (the ones with
-// "source": "builds") in step with a clone of the private BottomUpAI/builds repo.
+// "source": "builds") in step with a clone of the builds repo (where Akmon's builds are kept).
 //
 //   node tools/builds/sync.mjs --builds <clone> [--file content/public-things.json]
 //        [--pictures sites/apex/public/builds] [--domain build.bitterbridge.net] [--check]
@@ -31,7 +31,7 @@ const NAME_MAX = 80;
 const LINE_MAX = 160;
 const PICTURE_WIDTH = 640;
 const PICTURE_BYTES = 60 * 1024;
-const FOLDER = /^[a-z0-9-]+$/;
+const FOLDER = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Machine-made text that goes on a public page must not carry a handle, an address or markup.
 const REFUSED = /@|:\/\/|www\.|bsky|[<>]/i;
 
@@ -156,6 +156,12 @@ export function inspectBuild(dir, name, domain) {
   const m = built && /^- Built (\d{4}-\d{2}-\d{2}) /.exec(built + " ");
   if (!m || Number.isNaN(Date.parse(m[1]))) return bad("skip", "no 'Built YYYY-MM-DD' line in BUILD.md");
   if (/request `[^`]*` \(test\)/.test(built)) return bad("skip", "a test build");
+  try {
+    const siteDir = lstatSync(join(dir, "site"));
+    if (siteDir.isSymbolicLink() || !siteDir.isDirectory()) return bad("skip", "site/ is not a plain folder");
+  } catch {
+    return bad("skip", "no site/ folder");
+  }
   let html;
   try {
     html = readHead(join(dir, "site", "index.html"), READ_LIMIT, "site/index.html").toString("utf8");
@@ -231,14 +237,14 @@ const byNewest = (a, b) => (a.built < b.built ? 1 : a.built > b.built ? -1 : a.n
  * Works out the new file text and the picture changes; writes nothing.
  * @returns {Promise<{ text: string, added: string[], updated: string[], removed: string[], skipped: [string,string][], refused: [string,string][], writes: Map<string, Buffer>, deletes: string[], errors: string[] }>}
  */
-export async function plan({ builds, file, pictures, domain }) {
+export async function plan({ builds, file, pictures, domain, approveApps = [] }) {
   const sharp = await loadSharp();
   const raw = readFileSync(file, "utf8");
   const data = JSON.parse(raw);
   const before = problems(data);
   if (before.length) throw new Error(`${file} is not valid before the sync:\n  ${before.join("\n  ")}`);
   const old = new Map(data.things.filter((t) => t.source === "builds").map((t) => [t.id, t]));
-  const result = { added: [], updated: [], removed: [], skipped: [], refused: [], writes: new Map(), deletes: [], errors: [] };
+  const result = { added: [], updated: [], removed: [], skipped: [], refused: [], needsApproval: [], writes: new Map(), deletes: [], errors: [] };
   const fresh = [];
   const kept = new Set();
   for (const d of readdirSync(builds, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
@@ -260,11 +266,22 @@ export async function plan({ builds, file, pictures, domain }) {
       result.skipped.push([name, r.reason]);
       continue;
     }
+    // An app has a guest list: a new one is listed only when someone says so (--approve-app), never by itself.
+    if (r.entry.app === true && !old.has(r.entry.id) && !approveApps.includes(name)) {
+      result.needsApproval.push(name);
+      continue;
+    }
     let jpeg;
     try {
       jpeg = await makePicture(sharp, r.source);
     } catch {
       result.skipped.push([name, "share.jpg is not an image sharp can read"]);
+      kept.add(`build-${name}`); // a fault in the image is not a reason to take the entry down
+      continue;
+    }
+    if (jpeg.length > PICTURE_BYTES) {
+      result.skipped.push([name, "the picture is still over 60 KB at the smallest size"]);
+      kept.add(`build-${name}`);
       continue;
     }
     const file_ = join(pictures, `${name}.jpg`);
@@ -305,16 +322,20 @@ export async function plan({ builds, file, pictures, domain }) {
 
 function usage(msg) {
   if (msg) console.error(msg);
-  console.error("usage: sync.mjs --builds <clone> [--file content/public-things.json] [--pictures sites/apex/public/builds] [--domain build.bitterbridge.net] [--check]");
+  console.error("usage: sync.mjs --builds <clone> [--file content/public-things.json] [--pictures sites/apex/public/builds] [--domain build.bitterbridge.net] [--approve-app <name>]... [--check]");
   return 2;
 }
 
 export async function main(argv) {
   const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
-  const o = { file: join(root, "content/public-things.json"), pictures: join(root, "sites/apex/public/builds"), domain: "build.bitterbridge.net", check: false };
+  const o = { file: join(root, "content/public-things.json"), pictures: join(root, "sites/apex/public/builds"), domain: "build.bitterbridge.net", check: false, approve: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--check") o.check = true;
+    else if (a === "--approve-app") {
+      if (i + 1 >= argv.length) return usage(`${a} needs a value`);
+      o.approve.push(argv[++i]);
+    }
     else if (["--builds", "--file", "--pictures", "--domain"].includes(a)) {
       if (i + 1 >= argv.length) return usage(`${a} needs a value`);
       o[a.slice(2)] = argv[++i];
@@ -326,13 +347,14 @@ export async function main(argv) {
   if (!existsSync(o.file)) return usage(`no such file: ${o.file}`);
   let p;
   try {
-    p = await plan({ builds: resolve(o.builds), file: resolve(o.file), pictures: resolve(o.pictures), domain: o.domain });
+    p = await plan({ builds: resolve(o.builds), file: resolve(o.file), pictures: resolve(o.pictures), domain: o.domain, approveApps: o.approve });
   } catch (e) {
     console.error(`builds sync: ${e.message}`);
     return 1;
   }
   for (const [n, why] of p.skipped) console.error(`skipped ${n}: ${why}`);
   for (const [n, why] of p.refused) console.error(`REFUSED ${n}: ${why}`);
+  for (const n of p.needsApproval) console.log(`needs approval: ${n} is an app (guest list); list it with --approve-app ${n}`);
   if (p.errors.length) {
     console.error(`builds sync: the result would be invalid, nothing written:\n  ${p.errors.join("\n  ")}`);
     return 1;
