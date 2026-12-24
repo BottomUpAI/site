@@ -11,9 +11,7 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 const NOW = FIXTURE_NOW;
 const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
-/** A build with LOOK=chart (design/whole-site.md) adds the builds band, drawn by the build, after the timeline. */
-const CHART = process.env["LOOK"] === "chart";
-const BUILD_WORDS = CHART ? ["builds"] : [];
+const BUILD_WORDS = ["builds"];
 const WORDS = ["today", "days", "timeline", ...BUILD_WORDS, "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
 
@@ -39,7 +37,7 @@ async function open(page: Page): Promise<void> {
 
 /** Visible text in <main> outside Ruling 5's exceptions: cards, visually
  *  hidden text, templates, the grid's skip link, a turn's label and what it
- *  says, and the notebook title; and a band's word, if it is one of the six.
+ *  says, and the notebook title; the builds band's line, and a band's word, if it is one of the seven.
  *  The agents' side (the figure and the sentence, the flags' words, the incidents'
  *  lines and their one source-and-time line) says its words, as the design asks. */
 const strayText = (page: Page) =>
@@ -47,7 +45,7 @@ const strayText = (page: Page) =>
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .band[data-band=\"builds\"] .bp-name")) continue;
+      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .builds-line, .band[data-band=\"builds\"] .bp-name")) continue;
       if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }

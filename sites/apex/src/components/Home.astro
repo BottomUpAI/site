@@ -79,12 +79,19 @@ const builds = loadBuilds();
     </Band>
   )
 }
+{/* Builds sit above every live band, not below: the bands the script fills (council, systems, incidents) grow after the first paint, and a band under them is pushed out of the window (layout shift: Lighthouse home performance 0.90, CLS 0.19). Nothing of ours is under a live band. */}
 {
-  chartLook() && (
+  builds.length > 0 && (
     <Band word="builds" href="/builds/">
-      <ul class="bp-shelf bp-compact">
-        {builds.map((b) => <BuildPorthole build={b} compact eager={false} />)}
-      </ul>
+      {chartLook() ? (
+        <ul class="bp-shelf bp-compact">
+          {builds.map((b) => <BuildPorthole build={b} compact />)}
+        </ul>
+      ) : (
+        <p class="builds-line">
+          <span class="vh">Builds by Akmon, an agent: </span><span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
+        </p>
+      )}
     </Band>
   )
 }
@@ -98,13 +105,4 @@ const builds = loadBuilds();
 <Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
 <Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
 <LiveSlots ids={[]} text={["agents-asof"]} />
-{
-  !chartLook() && builds.length > 0 && (
-    <Band word="builds" href="/builds/">
-      <p class="builds-line">
-        <span class="vh">Builds by Akmon, an agent: </span><span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
-      </p>
-    </Band>
-  )
-}
 <LiveSlots ids={[]} templates />
