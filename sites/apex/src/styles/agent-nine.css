@@ -9,6 +9,12 @@
 .nine .stage-nine #ap-hero, .nine .stage-nine .hero { display: contents; }
 .nine .stage-cap { width: 100%; justify-self: stretch; margin: 0; }
 .nine .hero-art { min-width: 0; }
+/* below the wide layout the picture and its reading are one centred column of 22rem. #ap-hero and .hero are
+   display:contents, so the cap must be on .hero-art and .hero-read themselves (`.stage-nine > *` never reaches them,
+   and the art would shrink to the svg's default 300px). */
+@media (max-width: 47.99rem) {
+  .nine .stage-nine .hero-art, .nine .stage-nine .hero-read { width: 100%; max-width: 22rem; justify-self: center; }
+}
 .nine .hero-svg { outline: 1px solid var(--hair); outline-offset: 0; border-radius: 26px; }
 .nine .hero-read { margin: 0; }
 .nine .stage-note { margin: 0; font: 400 var(--step-0)/1.5 var(--font-body); color: var(--mute); }

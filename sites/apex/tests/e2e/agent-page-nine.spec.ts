@@ -133,6 +133,21 @@ for (const handle of liveNine()) {
       }
     });
 
+    test("below the wide layout the picture is a centred 22rem column, its reading under it, at every width", async ({ page }) => {
+      for (const width of [390, 600, 767]) {
+        await page.setViewportSize({ width, height: 900 });
+        await open(page, handle);
+        const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+        const [stage, art, read] = [await box(".stage-nine"), await box(".hero-art"), await box(".hero-read")];
+        const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+        const room = await page.locator(".stage-nine").evaluate((e) => { const c = getComputedStyle(e); return e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); });
+        expect(art.width, `${width}: the art fills its column`).toBeCloseTo(Math.min(22 * rem, room), 0);
+        expect(Math.abs(art.x + art.width / 2 - (stage.x + stage.width / 2)), `${width}: the art is centred`).toBeLessThan(2);
+        expect(Math.abs(read.x - art.x), `${width}: the reading lines up under the art`).toBeLessThan(2);
+        expect(read.width, `${width}: the reading is no wider than the art`).toBeLessThanOrEqual(art.width + 1);
+      }
+    });
+
     test("no accessibility violations, with the readings and without, light and dark", async ({ page }) => {
       for (const scheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme: scheme });
