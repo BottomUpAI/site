@@ -3,6 +3,7 @@
 import { describe, expect, test } from "vitest";
 import * as D from "../../src/agents/draw";
 import { AT, NOW, days } from "./fixtures";
+import { unitWord } from "../../src/agents/text";
 
 const KINDS = ["dial", "level", "tide", "strip", "tally", "lamp", "log"] as const;
 const at = AT;
@@ -147,6 +148,15 @@ describe("the log's count is said in the singular for one", () => {
     expect(unit({ unit: "entries" })).toBe("entry");
     expect(unit({ unit: "turns" })).toBe("turn");
     expect(unit({ unit: "people", one: "person" })).toBe("person");
+  });
+  test("a plural it cannot undo stays as written, never a made-up word; an explicit singular wins", () => {
+    const one = (many: string, single?: string) => unitWord(1, many, single);
+    for (const w of ["status", "fixes", "patches", "series", "species", "glass", "boxes", "wishes"]) expect(one(w), w).toBe(w);
+    expect(one("fixes", "fix")).toBe("fix");
+    expect(one("patches", "patch")).toBe("patch");
+    // the plain ones still come back singular
+    expect([one("entries"), one("turns"), one("lines"), one("nodes"), one("items"), one("alerts")]).toEqual(["entry", "turn", "line", "node", "item", "alert"]);
+    expect(unitWord(2, "fixes")).toBe("fixes");
   });
 });
 
