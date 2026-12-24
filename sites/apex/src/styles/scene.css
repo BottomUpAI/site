@@ -51,7 +51,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 .scene-note[hidden] { display: none; }
 
 /* the wake: a cutaway of the sea under the keel */
-.scene-wake { position: relative; z-index: 0; background: var(--sea-deep); }
+.scene-wake { position: relative; z-index: 2; background: var(--sea-deep); } /* above the sky: the keel's shadow hangs past the drawing and must not lie over the wake's tag */
 .scene-note { position: relative; z-index: 0; }
 .scene-wake[hidden] { display: none; }
 .wake-svg { display: block; height: 200px; width: 100%; touch-action: pan-y; cursor: crosshair; outline-offset: -3px; }
