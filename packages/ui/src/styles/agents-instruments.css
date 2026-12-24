@@ -84,7 +84,7 @@ details.ask th { color: var(--color-muted); }
 .plate { fill: var(--plate); stroke: var(--m-lo); stroke-width: 2; }
 .platetext { fill: var(--plate-ink); font: 700 24px var(--font-display); letter-spacing: .06em; }
 .svgtext { fill: var(--svg-ink); font: 600 22px var(--font-ui); } .svgtext.paper { fill: var(--color-muted); font: 500 14px var(--font-mono); } .svgtext.onplate { fill: var(--plate-ink); font-size: 24px; } .svgtext.onplate.sm { font-size: 20px; font-weight: 500; letter-spacing: .02em; }
-.miss-arc { opacity: .75; } .miss-wash { opacity: .5; }
+.miss-arc { opacity: .75; } .miss-wash { opacity: .75; }
 .raven { fill: var(--ring); } .raven-eye { fill: var(--lit); }
 .tick { stroke: var(--svg-ink); } .astragal, .bracket { stroke: var(--m-mid); }
 .needle { fill: var(--needle); stroke: var(--sky-top); stroke-width: 1.5; paint-order: stroke; } .pivot-dot { fill: var(--plate); }
