@@ -7,7 +7,7 @@ import { HERO_ORDER } from "@bottomuplabs/ui/agents/heroes";
 import { agentPaletteCss } from "@bottomuplabs/ui/agents/palette";
 import { AGENTS, agentOf } from "../../src/lib/agent-data.ts";
 import { EMBLEMS } from "../../src/lib/agent-emblems.ts";
-import { composeNine, emptyNine, isNine, NINE, type NineSpec, readAllNine, readOpenIncidents, readQuestionsHero, readToday } from "../../src/lib/agent-page-nine.ts";
+import { composeNine, emptyNine, isNine, NINE, NINE_READERS, type NineSpec, readAllNine, readOpenIncidents, readQuestionsHero, readToday } from "../../src/lib/agent-page-nine.ts";
 import type { Snaps } from "../../src/lib/agent-page-readings.ts";
 import { liveNine, LIVE_AGENTS, NINE_AGENTS } from "../../src/lib/agent-pages.mjs";
 
@@ -44,13 +44,16 @@ describe("the list of the nine", () => {
       expect(LIVE_AGENTS).toContain(h);
       const entry = readFileSync(here(`../../src/agent-pages/nine/${h}.astro`), "utf8");
       for (const sheet of [`agent-${h}.css`, "agents-hero-common.css", `agents-hero-${h}.css`]) expect(entry, `${h} ${sheet}`).toContain(sheet);
+      // and no other agent's palette or hero sheet: a page loads only its own
+      for (const o of NINE) if (o !== h) expect(entry, `${h} loads ${o}'s css`).not.toMatch(new RegExp(`agent(?:s-hero)?-${o}[.-]`));
       const file = readFileSync(here(`../../src/styles/agent-${h}.css`), "utf8");
       expect(file.replace(/^\/\*[\s\S]*?\*\/\n/, "").trim(), h).toBe(agentPaletteCss(h));
     }
     for (const h of NINE_AGENTS) if (!LIVE_AGENTS.includes(h)) expect(existsSync(here(`../../src/agent-pages/nine/${h}.astro`)), `${h} is not live: no entry`).toBe(false);
   });
   test("the page says nothing the data does not: no instrument of the nine reads a metric the readers lack", () => {
-    for (const h of NINE) for (const i of agentOf(h)!.instruments) expect(Object.keys(readAllNine(specOf(h), snaps(), NOW)), `${h}.${i.id}`).toContain(i.id);
+    // readAllNine writes every instrument's id (a missing reading when it has no reader), so ask the readers themselves
+    for (const h of NINE) for (const i of agentOf(h)!.instruments) expect(Object.hasOwn(NINE_READERS, i.metric), `${h}.${i.id}: ${i.metric}`).toBe(true);
     expect(AGENTS.length).toBeGreaterThan(9);
   });
 });
