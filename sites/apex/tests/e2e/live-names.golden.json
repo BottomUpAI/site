@@ -95,9 +95,14 @@
   "Dec 20 10:00: 2 at once"
  ],
  [
+  "agents-hours",
+  "img",
+  "Dec 20 09:00: 1 at once"
+ ],
+ [
   "council-today",
   null,
-  "\u25c6 THE LIBRARY"
+  "◆ THE LIBRARY"
  ],
  [
   "council-today",
@@ -107,7 +112,7 @@
  [
   "council-today",
   null,
-  "\u25c6 THE WORKSHOP"
+  "◆ THE WORKSHOP"
  ],
  [
   "council-today",
@@ -117,12 +122,12 @@
  [
   "council-today",
   null,
-  "\u25c6 THE NIGHT'S WATCH"
+  "◆ THE NIGHT'S WATCH"
  ],
  [
   "council-today",
   null,
-  "\u25c6 THE WORKSHOP"
+  "◆ THE WORKSHOP"
  ],
  [
   "lights",
@@ -161,12 +166,12 @@
  ],
  [
   "incidents",
-  null,
-  "incident 2026-12-19-flux-stuck: closed, postmortem"
+  "img",
+  "incident 2026-12-21-mirror-late: open"
  ],
  [
   "incidents",
-  "img",
-  "incident 2026-12-21-mirror-late: open"
+  null,
+  "incident 2026-12-19-flux-stuck: closed, postmortem"
  ]
 ]

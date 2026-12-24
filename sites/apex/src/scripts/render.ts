@@ -160,16 +160,17 @@ const drawn = new WeakMap<Document, Map<string, string>>();
 const SOURCES = ["council", "activity", "systems", "incidents"];
 
 /** Records that a feed was drawn at `at`, and says the one line for the agents'
- *  side (#agents-asof): the latest time of the feeds drawn and their names.
+ *  side (#agents-asof): the OLDEST time of the feeds drawn (the line must not say a fresher time than any band shows) and their names; it says
+ *  "older than 20 minutes" when that oldest one is.
  *  Said once; no band carries a stamp of its own. */
 function stamp(doc: Document, feed: string, at: string, now: Date): void {
   const all = drawn.get(doc) ?? new Map<string, string>();
   drawn.set(doc, all);
   all.set(feed, at);
-  const latest = [...all.values()].reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
+  const oldest = [...all.values()].reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));
   const slot = doc.getElementById("agents-asof");
   if (!slot) return;
-  slot.textContent = asOfLine(clock(latest, now, false), SOURCES.filter((f) => all.has(f)), isStale(latest, now));
+  slot.textContent = asOfLine(clock(oldest, now, false), SOURCES.filter((f) => all.has(f)), isStale(oldest, now));
   slot.hidden = false;
 }
 
@@ -365,6 +366,9 @@ export function hourReadings(s: Loose, now: Date): { at: string; n: number; repo
   });
 }
 
+/** The fewest hours the feed must list for home's strip of windows to be drawn. */
+export const MIN_HOURS = 2;
+
 /** Agents: the count and a light for each one working now, by role; a cell for
  *  each hour the snapshot lists, shaded by the most at once. `now` has its own
  *  time. While the Mac sleeps, its last reading goes stale, and so do the hours
@@ -428,7 +432,8 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   }
 
   const hours = hourReadings(s, now).map(({ n, name, text, faded, reported }) => ({ n, name, text, faded, unreported: !reported }));
-  row("agents-hours", hours.reverse());
+  // A strip of one or two windows says little and sits orphaned at the end of the lamps' row: it is drawn only from this many hours (a single window alone is no strip).
+  row("agents-hours", hours.length >= MIN_HOURS ? hours.reverse() : []);
 }
 
 /** A span with a class and text, set through textContent. */
@@ -543,8 +548,11 @@ export function renderIncidents(doc: Document, snap: unknown, now: Date): void {
   light.append(words(doc, "ln-sum", `${open} open · ${s.closed} closed in 90 days`));
   const nodes: Node[] = [light, lightCard];
   const marks: Element[] = [light];
-  for (const item of s.items as unknown[]) {
-    if (!isObj(item) || !isStr(item.id) || !isTime(item.opened) || !isOffice(item.by)) continue;
+  // Open first, then the newest: the line that needs a look is the top one.
+  const listed = (s.items as unknown[]).filter((item): item is Record<string, any> => isObj(item) && isStr(item.id) && isTime(item.opened) && isOffice(item.by));
+  const opened = (i: Record<string, any>) => Date.parse(i.opened as string);
+  listed.sort((a, b) => Number(isTime(a.closed)) - Number(isTime(b.closed)) || opened(b) - opened(a));
+  for (const item of listed) {
     const closed = isTime(item.closed) ? item.closed : undefined;
     const href = https(item.postmortem);
     const [el, card] = cell(doc, closed === undefined ? 4 : 1, href);

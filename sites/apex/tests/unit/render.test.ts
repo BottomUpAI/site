@@ -23,7 +23,12 @@ const GOOD = new URL("../../../../packages/ui/tests/live/fixtures/good/", import
 const NOW = new Date("2026-12-21T14:10:00Z");
 
 type Json = Record<string, any>;
-const fixture = (feed: string): Json => JSON.parse(readFileSync(new URL(`${feed}.json`, GOOD), "utf8"));
+const fixture = (feed: string): Json => {
+  const snap = JSON.parse(readFileSync(new URL(`${feed}.json`, GOOD), "utf8"));
+  // The strip of hours is drawn from two hours up (one window alone is no strip): the shared fixture lists one, so it has an earlier one here.
+  if (feed === "activity") snap.hours.unshift({ at: "2026-12-20T14:00:00Z", peak: 1 });
+  return snap;
+};
 
 async function home(): Promise<Document> {
   const { days, index } = loadDays(DAYS);
@@ -348,7 +353,7 @@ describe("activity", () => {
     expect(lights).toHaveLength(5);
     expect(lights.every((l) => l.hasAttribute("data-stale"))).toBe(true);
     expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · agent counter · Dec 21 08:49");
-    expect(faded(doc, "agents-hours")).toEqual([true]);
+    expect(faded(doc, "agents-hours")).toEqual([true, true]);
     snap.now.at = "2026-12-21T13:50:00Z";
     renderActivity(doc, snap, NOW);
     for (const id of ids) expect(faded(doc, id), id).not.toContain(true);
@@ -359,7 +364,7 @@ describe("activity", () => {
     const snap = fixture("activity");
     delete snap.now;
     renderActivity(doc, snap, NOW);
-    expect(faded(doc, "agents-hours")).toEqual([true]);
+    expect(faded(doc, "agents-hours")).toEqual([true, true]);
     // Without a report's time, no hour is known to be after it.
     expect(cardOf(doc, $(doc, "#agents-hours > .cell")[0]!)).toBe("2 at once · council agents · Dec 20 10:00");
   });
@@ -460,7 +465,7 @@ describe("activity", () => {
     const lights = $(doc, "#agents-now > .light");
     expect(lights.every((l) => l.hasAttribute("data-stale"))).toBe(true);
     expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · server not reporting · agent counter · Dec 21 08:49");
-    expect(faded(doc, "agents-hours")).toEqual([true]);
+    expect(faded(doc, "agents-hours")).toEqual([true, true]);
   });
 
   test("with missing, the hours after now.at are still not reported yet, and today's day is unsettled by now.at", async () => {
@@ -551,7 +556,15 @@ describe("activity", () => {
     const snap = fixture("activity");
     snap.hours.push({ at: "noon", peak: 1 }, { at: snap.at, peak: "4" }, null);
     renderActivity(doc, snap, NOW);
-    expect($(doc, "#agents-hours > .cell")).toHaveLength(1);
+    expect($(doc, "#agents-hours > .cell")).toHaveLength(2); // the fixture's two good hours
+  });
+
+  test("a single hour is no strip: it stays hidden, and two are drawn", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.hours = [snap.hours[1]];
+    renderActivity(doc, snap, NOW);
+    expect(doc.getElementById("agents-hours")!.hidden).toBe(true);
   });
 });
 
@@ -584,6 +597,17 @@ describe("the agents' side", () => {
     expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:30 ET · source: activity · older than 20 minutes");
   });
 
+  test("the one line gives the OLDEST feed's time and says older than 20 minutes when any drawn feed is", async () => {
+    const doc = await home();
+    renderActivity(doc, fixture("activity"), NOW); // 09:05
+    const inc = fixture("incidents");
+    inc.at = "2026-12-21T13:30:00Z"; // 08:30
+    renderIncidents(doc, inc, NOW);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:30 ET · source: activity, incidents · older than 20 minutes");
+    renderIncidents(doc, fixture("incidents"), NOW); // fresh again: the oldest is 09:05 and nothing is old
+    expect(doc.getElementById("agents-asof")!.textContent).not.toContain("older");
+  });
+
   test("a light is a flag: its name, its word and its time are text, and its name for a reader is unchanged", async () => {
     const doc = await home();
     renderSystems(doc, fixture("systems"), NOW);
@@ -597,9 +621,10 @@ describe("the agents' side", () => {
     const doc = await home();
     renderIncidents(doc, fixture("incidents"), NOW);
     const lines = $(doc, "#incidents > .cell").map((c) => [...c.querySelectorAll(":scope > span")].map((e) => e.textContent));
+    // Open first, then the newest.
     expect(lines).toEqual([
-      ["closed", "2026-12-19-flux-stuck", "the Goldentooth Works", "opened Dec 18 22:12, lasted 12 h 28 min"],
       ["open", "2026-12-21-mirror-late", "the Castellan", "opened 03:30, open for 5 h 40 min"],
+      ["closed", "2026-12-19-flux-stuck", "the Goldentooth Works", "opened Dec 18 22:12, lasted 12 h 28 min"],
     ]);
     expect(doc.querySelector("#incidents > .light")!.textContent).toBe("1 open · 1 closed in 90 days");
   });
@@ -611,7 +636,7 @@ describe("the agents' side", () => {
     inc.items[0].id = evil;
     renderIncidents(doc, inc, NOW);
     expect(doc.querySelector("#incidents img")).toBeNull();
-    expect(doc.querySelector("#incidents .ln-id")!.textContent).toBe(evil);
+    expect([...doc.querySelectorAll("#incidents .ln-id")].map((e) => e.textContent)).toContain(evil);
   });
 });
 
@@ -652,11 +677,11 @@ describe("incidents", () => {
     expect(light.getAttribute("data-state")).toBe("bad");
     expect(cardOf(doc, light)).toBe("incidents open: 1, closed in 90 days: 1 · incident log · 09:05");
     const cells = $(doc, "#incidents > .cell");
-    expect(cells.map((c) => c.tagName)).toEqual(["A", "SPAN"]);
-    expect(cells[0]!.getAttribute("href")).toBe(snap.items[0].postmortem);
+    expect(cells.map((c) => c.tagName)).toEqual(["SPAN", "A"]); // open first
+    expect(cells[1]!.getAttribute("href")).toBe(snap.items[0].postmortem);
     expect($(doc, "#incidents a")).toHaveLength(1);
-    expect(cardOf(doc, cells[0]!)).toBe("incident 2026-12-19-flux-stuck: closed · the Goldentooth Works · opened Dec 18 22:12, closed Dec 19 10:40");
-    expect(cardOf(doc, cells[1]!)).toBe("incident 2026-12-21-mirror-late: open · the Castellan · opened 03:30");
+    expect(cardOf(doc, cells[1]!)).toBe("incident 2026-12-19-flux-stuck: closed · the Goldentooth Works · opened Dec 18 22:12, closed Dec 19 10:40");
+    expect(cardOf(doc, cells[0]!)).toBe("incident 2026-12-21-mirror-late: open · the Castellan · opened 03:30");
   });
 
   test("a postmortem that isn't https is not a link", async () => {

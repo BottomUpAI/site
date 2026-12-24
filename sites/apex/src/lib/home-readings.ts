@@ -54,7 +54,7 @@ export function span(ms: number): string | undefined {
 }
 
 /** The one source-and-time line of the agents' side: "As of 15:20 ET · source:
- *  council, systems". `at` is the latest time of the feeds drawn, already
+ *  council, systems". `at` is the OLDEST time of the feeds drawn, already
  *  written in New York time. */
 export function asOfLine(at: string, sources: readonly string[], older: boolean): string {
   return `As of ${at} ET · source: ${sources.join(", ")}${older ? " · older than 20 minutes" : ""}`;
