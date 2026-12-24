@@ -444,7 +444,7 @@
       "name": "Hindcast",
       "office": null,
       "shared": false,
-      "voice": "I'd rather say 0.55 and be right about how often 0.55 comes true than say \"surely\".",
+      "voice": "I'd rather say 0.55 and be right about how often 0.55 comes true than say \"surely\" and be memorable.",
       "hero": {
         "kind": "object",
         "object": "hindcast",
