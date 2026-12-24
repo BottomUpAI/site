@@ -1,0 +1,31 @@
+/* The agents' pages: the display face, the instrument ink and the paper tone.
+   Loaded only by the pages that draw an agent (/council/, the agents' pages, the band on home),
+   never by Base, so a page that does not draw an agent downloads no Fraunces and no extra css.
+   Fraunces: Latin subset, weight axis only (about 36 KB), OFL-1.1, self-hosted like the other faces.
+   No green and no ok or bad token on anything an agent draws (design 08, R-62). */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
+  --step--2: 0.75rem;
+  /* One instrument ink, a deeper step of the agent slate (hue 218): 7.73:1 on --color-bg in light, 8.55:1 in dark. */
+  --color-instrument: #3d5071;
+  --color-instrument-soft: color-mix(in srgb, var(--color-instrument) 30%, var(--color-bg));
+  --color-instrument-faint: color-mix(in srgb, var(--color-instrument) 9%, var(--color-bg));
+  /* The paper under an agent's hero: the sheet the log is ruled on. Warm, never cold white. */
+  --color-paper: color-mix(in srgb, #f5f0e4 58%, var(--color-bg));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-instrument: #9db4d6;
+    --color-paper: color-mix(in srgb, #201e1a 58%, var(--color-bg));
+    --color-instrument-soft: color-mix(in srgb, var(--color-instrument) 46%, var(--color-bg));
+  }
+}
