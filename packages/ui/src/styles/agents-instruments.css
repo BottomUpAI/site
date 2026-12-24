@@ -17,7 +17,7 @@
 .inst .body { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) 0 var(--space-2); }
 .inst.col .body { display: block; align-items: stretch; }
 .inst svg { display: block; overflow: visible; }
-.inst[data-state="stale"] .marks { opacity: .6; }
+.inst[data-state="stale"] .marks { opacity: .7; }
 .reading { font: 400 .8125rem/1.45 var(--font-mono); letter-spacing: .02em; color: color-mix(in srgb, var(--color-fg) 80%, var(--color-bg)); margin: var(--space-1) 0 0; }
 .reading.extremes { margin-top: var(--space-2); }
 .figure { font: 600 2.6rem/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; color: var(--color-fg); display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
