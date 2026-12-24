@@ -10,14 +10,12 @@
 // textContent only. Times are New York times, whatever the reader's zone.
 // Staleness is the home page's: STALE_MINUTES, and a stale mark is faded
 // (never its text) with its time on the card.
-import { CHECKS, type Check, type Feed, HOME_ZONE, isStale, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
+import { type Feed, HOME_ZONE, isStale, OFFICES, todayIn } from "@bottomuplabs/ui/live/core";
 import {
   clock,
   daysBefore,
   fill,
-  hourReadings,
   https,
-  isCheck,
   isCount,
   isDate,
   isInt,
@@ -29,14 +27,14 @@ import {
   type Loose,
   monthDay,
   nextCardId,
-  readNow,
   stale,
-  tally,
 } from "./render.ts";
 import { settleRoving } from "./roving.ts";
-import { nowReadings } from "../lib/agent-readings.ts";
+import { nowReadings, todayReadings } from "../lib/agent-readings.ts";
+
+export { dayFraction, fiveMinutes, todaysTurns } from "../lib/agent-readings.ts";
 import { asOf as asOfLine } from "@bottomuplabs/ui/agents/parts";
-import { bigFigure, hall, onWatch } from "@bottomuplabs/ui/agents/council-parts";
+import { bigFigure, hall, lanes, onWatch, turnLog } from "@bottomuplabs/ui/agents/council-parts";
 import { defs } from "@bottomuplabs/ui/agents/draw";
 
 /** The feeds this page reads. */
@@ -54,36 +52,6 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const pct = (f: number) => `${(Math.round(f * 10000) / 100).toString()}%`;
 
 // --- Scale math -----------------------------------------------------------
-
-const ny = () =>
-  new Intl.DateTimeFormat("en-US", { timeZone: HOME_ZONE, hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" });
-let hms: Intl.DateTimeFormat | undefined;
-
-/** Where a time falls in its New York day, 0 (midnight) to just under 1, by
- *  the wall clock. A day with a daylight-saving change is 23 or 25 hours long,
- *  but its axis is still 0 to 24 on the wall: in the autumn hour that repeats,
- *  both readings of 01:30 land together. */
-export function dayFraction(at: Date): number {
-  hms ??= ny();
-  const p = Object.fromEntries(hms.formatToParts(at).map((x) => [x.type, Number(x.value)])) as Record<string, number>;
-  return ((p["hour"]! % 24) * 3600 + p["minute"]! * 60 + p["second"]!) / 86400;
-}
-
-/** The sub-lane each mark takes so no two in a row sit closer than `sep` (a
- *  share of the track): first fit, in order of position. Result is in input
- *  order. */
-export function packLanes(xs: number[], sep: number): number[] {
-  const order = xs.map((x, i) => [x, i] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const last: number[] = [];
-  const lanes = new Array<number>(xs.length).fill(0);
-  for (const [x, i] of order) {
-    let lane = last.findIndex((end) => x - end >= sep);
-    if (lane < 0) lane = last.length;
-    last[lane] = x;
-    lanes[i] = lane;
-  }
-  return lanes;
-}
 
 /** A position along a span, 0 to 1, clamped. */
 export const along = (t: number, from: number, to: number) => (to <= from ? 0 : Math.min(1, Math.max(0, (t - from) / (to - from))));
@@ -192,6 +160,8 @@ export function enhance(doc: Document, root: ParentNode): void {
       setVar(m, "--x", x);
       setVar(card, "--x", x);
     }
+    const r = m.getAttribute("data-r");
+    if (r !== null) setVar(m, "--r", r);
     m.removeAttribute("data-card");
     m.removeAttribute("data-name");
     m.after(card);
@@ -216,167 +186,14 @@ function drawNow(doc: Document, s: Loose | undefined, now: Date): string | undef
   return r.at;
 }
 
-// --- today: the lanes, the list and the checks ----------------------------
-
-/** `at` is the feed's own time, used only to put turns in order; `shown` is the
- *  time the page draws, in everything a reader sees: the mark's place, the
- *  card, the list and its `datetime`. */
-type Turn = { at: string; shown: string; by: string; summary: string; check: Check | undefined; x: number };
-
-/** A turn's time as the page draws it: floored to five minutes, as the
- *  council-thread spec rounds its starts: five-minute marks are all the page
- *  says about when. Floored, never nearest: a turn is
- *  never drawn in the future or past midnight, and every New York offset is a
- *  whole number of half hours, so five-minute steps of the instant are
- *  five-minute steps of the wall clock. */
-export function fiveMinutes(at: Date): Date {
-  const STEP = 5 * 60_000;
-  return new Date(Math.floor(at.getTime() / STEP) * STEP);
-}
-
-/** Today's turns (New York's day), earliest first, those the page can draw. */
-export function todaysTurns(s: Loose, now: Date): Turn[] {
-  const today = todayIn(HOME_ZONE, now);
-  const turns: Turn[] = [];
-  for (const item of list(s.today)) {
-    if (!isObj(item) || !isTime(item.at) || !isOffice(item.by) || !isStr(item.summary)) continue;
-    const t = new Date(item.at);
-    if (todayIn(HOME_ZONE, t) !== today) continue;
-    const shown = fiveMinutes(t);
-    turns.push({
-      at: item.at,
-      shown: shown.toISOString().replace(".000Z", "Z"),
-      by: item.by,
-      summary: item.summary,
-      check: isCheck(item.check) ? (item.check as Check) : undefined,
-      x: dayFraction(shown),
-    });
-  }
-  return turns.map((t, i) => [t, i] as const).sort((a, b) => Date.parse(a[0].at) - Date.parse(b[0].at) || a[1] - b[1]).map(([t]) => t);
-}
-
-const checkedTurns = (turns: Turn[]) => turns.some((t) => t.check !== undefined);
-
-/** Marks closer than this share of a lane's track share a sub-lane. */
-const SEP = 0.05;
-
-/** Sets each lane's sub-lanes from the width its track really has, so two marks
- *  in a lane are never closer than one mark's width in pixels: a share of the
- *  track that is right at 1280px would overlap on a phone. Needs the panel
- *  shown (a hidden track has no width, and keeps the first estimate). */
-export function layoutLanes(doc: Document): void {
-  for (const track of doc.querySelectorAll<HTMLElement>(".lane > .track")) {
-    const marks = [...track.querySelectorAll<HTMLElement>(":scope > .turn-mark")];
-    const width = track.clientWidth;
-    const mark = marks[0]?.offsetWidth || 0;
-    if (marks.length === 0 || width <= 0 || mark <= 0) continue;
-    // A mark's left edge is x * (track - mark); half a pixel of margin.
-    const sep = width > mark ? (mark + 0.5) / (width - mark) : 1;
-    const sub = packLanes(marks.map((m) => Number(m.style.getPropertyValue("--x"))), sep);
-    marks.forEach((m, i) => setVar(m, "--lane", String(sub[i])));
-    setVar(track, "--lanes", String(Math.max(...sub) + 1));
-  }
-}
-const TICKS = [0, 6, 12, 18, 24];
-
-function axis(doc: Document, ticks: [number, string][]): HTMLElement {
-  const a = el(doc, "div", "axis");
-  a.setAttribute("aria-hidden", "true");
-  const track = el(doc, "div", "track");
-  for (const [x, text] of ticks) {
-    const t = el(doc, "span", "tick", text);
-    setVar(t, "--x", String(x));
-    track.append(t);
-  }
-  a.append(el(doc, "span", "lane-label"), track);
-  return a;
-}
+// --- today: the watch bill and the log -------------------------------------------------------------------
 
 function drawToday(doc: Document, s: Loose | undefined, now: Date): string | undefined {
-  const turns = s ? todaysTurns(s, now) : [];
-  const old = s !== undefined && isStale(s.at as string, now);
-
-  // Lanes: one row per office that has a turn, one mark per turn.
-  const lanes: Node[] = [];
-  const offices = OFFICES.filter((o) => turns.some((t) => t.by === o));
-  if (offices.length > 0) {
-    lanes.push(axis(doc, TICKS.map((h) => [h / 24, `${h}h`])));
-    for (const office of offices) {
-      const mine = turns.filter((t) => t.by === office);
-      const sub = packLanes(mine.map((t) => t.x), SEP);
-      const track = el(doc, "div", "track");
-      setVar(track, "--lanes", String(Math.max(...sub) + 1));
-      for (const [i, t] of mine.entries()) {
-        const when = clock(t.shown, now, false);
-        const [m, c] = mark(doc, {
-          cls: "turn-mark",
-          name: `${office}, ${when}: ${t.summary}${t.check ? `, ${t.check}` : ""}`,
-          text: `${office} · ${when} · ${t.summary}${t.check ? ` · ${t.check}` : ""}${old ? ` · ${clock(s!.at as string, now)}` : ""}`,
-          x: t.x,
-        });
-        if (t.check) m.setAttribute("data-check", t.check);
-        setVar(m, "--lane", String(sub[i]));
-        stale([m], old);
-        track.append(m, c);
-      }
-      const lane = row(doc, "lane", el(doc, "span", "lane-label", office), track);
-      lanes.push(lane);
-    }
-  }
-  const grid = el(doc, "div", "lanes");
-  grid.setAttribute("data-grid", "");
-  grid.append(...lanes);
-  fill(doc, "c-lanes", lanes.length > 0 ? [grid] : []);
-
-  // The same turns as a plain ordered list.
-  const items = turns.map((t) => {
-    const li = el(doc, "li");
-    li.setAttribute("data-by", t.by);
-    const time = el(doc, "time", "t", clock(t.shown, now, false));
-    time.setAttribute("datetime", t.shown);
-    const said = el(doc, "span", "s", t.summary);
-    li.append(time, el(doc, "span", "by", t.by), said);
-    if (t.check) {
-      const c = el(doc, "span", "check-mark");
-      c.setAttribute("role", "img");
-      c.setAttribute("tabindex", "-1");
-      c.setAttribute("aria-label", t.check);
-      c.setAttribute("data-check", t.check);
-      said.append(c);
-    }
-    if (old) li.setAttribute("data-stale", "");
-    return li;
-  });
-  const ol = el(doc, "ol", "turns");
-  // The check marks in the list are one row: one Tab stop, arrows between them.
-  if (checkedTurns(turns)) {
-    ol.setAttribute("data-row", "");
-    ol.setAttribute("data-flat", "");
-  }
-  ol.append(...items);
-  fill(doc, "c-list", items.length > 0 ? [ol] : []);
-
-  // The checks tally, only if some turn has a check.
-  const checked = turns.filter((t) => t.check !== undefined);
-  const tallies: Node[] = [];
-  if (checked.length > 0) {
-    const nodes: HTMLElement[] = [];
-    for (const check of CHECKS) {
-      const n = checked.filter((t) => t.check === check).length;
-      const [m, c] = mark(doc, {
-        cls: "chip check",
-        name: `${check}: ${n}`,
-        text: `${check}: ${plural(n, "turn", "turns")} · ${source(s!, "office runner")} · ${clock(s!.at as string, now)}`,
-        body: [el(doc, "span", "sh"), el(doc, "span", "name", check), el(doc, "span", "n", String(n))],
-      });
-      m.querySelector(".sh")!.setAttribute("data-check", check);
-      stale([m], old);
-      nodes.push(m, c);
-    }
-    tallies.push(row(doc, "chips", ...nodes));
-  }
-  fill(doc, "c-checks", tallies);
-  return s && turns.length > 0 ? (s.at as string) : undefined;
+  const r = todayReadings(s, now);
+  put(doc, "c-lanes", r.lanes && lanes(r.lanes));
+  put(doc, "c-checks", r.checks && onWatch(r.checks, { lead: "checks" }));
+  put(doc, "c-list", r.turns && turnLog(r.turns));
+  return r.at;
 }
 
 // --- offices: office by day ------------------------------------------------
@@ -731,6 +548,5 @@ export function drawCouncilPage(doc: Document, snaps: Partial<Record<CouncilFeed
   } else fill(doc, "c-asof", []);
   const defsSlot = doc.getElementById("c-defs");
   if (defsSlot && defsSlot.childElementCount === 0) defsSlot.append(...parse(doc, defs("house")));
-  layoutLanes(doc);
   settleRoving(doc);
 }

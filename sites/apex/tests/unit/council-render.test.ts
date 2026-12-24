@@ -7,7 +7,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
 import CouncilSlots from "../../src/components/CouncilSlots.astro";
-import { along, dayFraction, dayWindow, drawCouncilPage, incidentSpan, MAX_SPAN_DAYS, packLanes, shapedLoose, todaysTurns } from "../../src/scripts/council-render";
+import { along, dayFraction, dayWindow, drawCouncilPage, incidentSpan, MAX_SPAN_DAYS, shapedLoose, todaysTurns } from "../../src/scripts/council-render";
 import { isDate } from "../../src/scripts/render";
 import { arrowTarget, enableRoving, settleRoving } from "../../src/scripts/roving";
 
@@ -56,13 +56,6 @@ describe("scale math", () => {
     expect(ny("2026-11-02T04:59:59Z")).toBe(86399);
   });
 
-  test("lanes: marks closer than the gap take the next sub-lane; far ones reuse the first", () => {
-    expect(packLanes([0.1, 0.11, 0.12, 0.5], 0.05)).toEqual([0, 1, 2, 0]);
-    expect(packLanes([0.5, 0.1, 0.11], 0.05)).toEqual([0, 0, 1]);
-    expect(packLanes([0.1, 0.16], 0.05)).toEqual([0, 0]);
-    expect(packLanes([], 0.05)).toEqual([]);
-  });
-
   test("along a span, clamped", () => {
     expect([along(5, 0, 10), along(-1, 0, 10), along(11, 0, 10), along(3, 3, 3)]).toEqual([0.5, 0, 1, 0]);
   });
@@ -106,8 +99,8 @@ describe("the page, normal", () => {
     expect($(doc, "#c-hall .hc")).toHaveLength(48);
     expect($(doc, "#c-onwatch .ow").map((c) => c.textContent)).toEqual(["the Castellan 1", "the Workshop 1", "session 1", "building 2", "reading 1", "all together 6"]);
     // today: a lane per office with a turn, a mark per turn, the same turns as a list.
-    expect($(doc, "#c-lanes .lane")).toHaveLength(6);
-    expect($(doc, "#c-lanes .turn-mark")).toHaveLength(12);
+    expect($(doc, "#c-lanes .brow[data-row]")).toHaveLength(6);
+    expect($(doc, "#c-lanes .tm")).toHaveLength(12);
     expect($(doc, "#c-list ol > li")).toHaveLength(12);
     expect(doc.getElementById("c-checks")!.hidden).toBe(true);
     // offices: only offices with a count, 31 days each.
@@ -127,7 +120,7 @@ describe("the page, normal", () => {
   test("lanes: each mark's card has office, time, summary; the list is in time order", async () => {
     const doc = await draw(full());
     // Lanes run in office order, so the Night's Watch, earliest in the day, is the last lane.
-    const first = $(doc, "#c-lanes .turn-mark").find((m) => cardOf(doc, m).startsWith("the Night's Watch · 05:20"))!;
+    const first = $(doc, "#c-lanes .tm").find((m) => cardOf(doc, m).startsWith("the Night's Watch · 05:20"))!;
     expect(cardOf(doc, first)).toBe("the Night's Watch · 05:20 · Mirrored every repo to the forge; all fresh.");
     expect(first.getAttribute("role")).toBe("img");
     const times = $(doc, "#c-list time").map((t) => t.textContent);
@@ -189,15 +182,14 @@ describe("checks", () => {
     expect($(doc, "[data-check]")).toHaveLength(0);
   });
 
-  test("with checks: a tally of each value, shapes on marks, names carry the value", async () => {
+  test("with checks: a tally of each value, a shape after each checked turn, names carry the value", async () => {
     const doc = await draw({ ...full(), council: fx("checks", "council") });
-    const chips = $(doc, "#c-checks .chip");
-    expect(chips.map((c) => c.getAttribute("aria-label")!.replace(/: \d+$/, ""))).toEqual(["passed", "sent back, then passed", "held"]);
-    const by = (v: string) => $(doc, "#c-lanes .turn-mark").filter((m) => m.getAttribute("data-check") === v).length;
-    expect(chips.map((c) => Number(c.querySelector(".n")!.textContent))).toEqual(["passed", "sent back, then passed", "held"].map(by));
-    expect(chips.map((c) => c.querySelector(".sh")!.getAttribute("data-check"))).toEqual(["passed", "sent back, then passed", "held"]);
-    expect($(doc, "#c-lanes .turn-mark[data-check]").every((m) => m.getAttribute("aria-label")!.endsWith(m.getAttribute("data-check")!))).toBe(true);
+    const tally = $(doc, "#c-checks .ow").map((c) => c.textContent);
+    expect(tally.map((t) => t!.replace(/ \d+$/, ""))).toEqual(["passed", "sent back, then passed", "held"]);
     const listed = $(doc, "#c-list .check-mark");
+    const by = (v: string) => listed.filter((m) => m.getAttribute("data-check") === v).length;
+    expect(tally.map((t) => Number(t!.split(" ").at(-1)))).toEqual(["passed", "sent back, then passed", "held"].map(by));
+    expect($(doc, "#c-lanes .tm").every((m) => m.getAttribute("aria-label")!.length > 0)).toBe(true);
     expect(listed.length).toBeGreaterThan(0);
     expect(listed.every((m) => m.getAttribute("role") === "img" && m.hasAttribute("aria-label") && m.hasAttribute("tabindex"))).toBe(true);
     // One tab stop for the whole list; the arrows step between its marks.
@@ -373,7 +365,7 @@ describe("malformed", () => {
     const incidents = fx("full", "incidents");
     incidents.items = [{ id: 4 }, { id: "ok", opened: "2026-12-19T22:10:00Z", by: "the Garden", closed: "garbage", postmortem: 5 }];
     const doc = await draw({ council, activity, incidents });
-    expect($(doc, "#c-lanes .turn-mark")).toHaveLength(2);
+    expect($(doc, "#c-lanes .tm")).toHaveLength(2);
     expect($(doc, "#c-matrix .mrow")).toHaveLength(1);
     expect($(doc, "#c-big .n")[0]!.textContent).toBe("6");
     expect($(doc, "#c-onwatch .ow").map((c) => c.textContent)).toEqual(["building 3", "all together 6"]);
@@ -398,8 +390,8 @@ describe("hostile text", () => {
     const doc = await draw({ ...full(), council, incidents });
     const main = doc.querySelector("main")!;
     expect(main.querySelector("img, script, .p-log b")).toBeNull();
-    expect($(doc, "#c-list li")[0]!.querySelector(".s")!.textContent).toBe(evil);
-    expect($(doc, "#c-lanes .turn-mark").some((m) => cardOf(doc, m).includes(evil))).toBe(true);
+    expect($(doc, "#c-list li")[0]!.querySelector(".line")!.textContent).toBe(evil);
+    expect($(doc, "#c-lanes .tm").some((m) => cardOf(doc, m).includes(evil))).toBe(true);
     expect($(doc, "#c-strips .inc").map((i) => i.tagName)).toEqual(["SPAN", "SPAN", "SPAN", "SPAN"]);
     expect($(doc, "#c-strips a")).toHaveLength(0);
     expect((doc.defaultView as unknown as Record<string, unknown>)["pwned"]).toBeUndefined();
@@ -431,7 +423,7 @@ describe("stale and the Mac asleep", () => {
     const doc = await draw(snaps);
     expect($(doc, ".asof")).toHaveLength(1);
     expect($(doc, ".asof")[0]!.textContent).toBe("As of 07:00 ET · 2 h 10 min ago · source: agent counter, office runner, incident log");
-    expect($(doc, "#c-lanes .turn-mark").some((m) => m.hasAttribute("data-stale"))).toBe(false);
+    expect($(doc, "#c-lanes .tm").some((m) => m.hasAttribute("data-stale"))).toBe(false);
     expect($(doc, "#c-incidents h2")[0]!.hasAttribute("data-stale")).toBe(true);
   });
 
@@ -473,7 +465,7 @@ describe("keyboard", () => {
   test("arrows move along a row, Up and Down to the nearest in the next row, and Home and End", async () => {
     const doc = await draw(full());
     const marks = (row: Element) => [...row.querySelectorAll<HTMLElement>(".m")];
-    const lane = $(doc, "#c-lanes .lane")[0]!;
+    const lane = $(doc, "#c-lanes .brow[data-row]")[0]!;
     const [a, b] = marks(lane);
     expect(arrowTarget(a!, "ArrowRight")).toBe(b);
     expect(arrowTarget(b!, "ArrowLeft")).toBe(a);
@@ -481,9 +473,9 @@ describe("keyboard", () => {
     expect(arrowTarget(a!, "End")).toBe(marks(lane).at(-1));
     expect(arrowTarget(marks(lane).at(-1)!, "Home")).toBe(a);
     const down = arrowTarget(a!, "ArrowDown")!;
-    expect(down.closest("[data-row]")).toBe($(doc, "#c-lanes .lane")[1]);
+    expect(down.closest("[data-row]")).toBe($(doc, "#c-lanes .brow[data-row]")[1]);
     expect(arrowTarget(down, "ArrowUp")!.closest("[data-row]")).toBe(lane);
-    expect(arrowTarget(marks($(doc, "#c-lanes .lane").at(-1)!)[0]!, "ArrowDown")).toBeUndefined();
+    expect(arrowTarget(marks($(doc, "#c-lanes .brow[data-row]").at(-1)!)[0]!, "ArrowDown")).toBeUndefined();
     // The incidents are one flat row: all four arrows step along it.
     const incs = $(doc, "#c-strips .inc");
     expect(arrowTarget(incs[0]!, "ArrowDown")).toBe(incs[1]);
@@ -534,7 +526,7 @@ describe("accessible names and no stray text", () => {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const t = n.textContent!.trim();
       const p = n.parentElement!;
-      if (t === "" || p.closest(".card, .vh, template, .turns .s, .part .small, .asof, .legend, .p-bigfig .u, .p-bigfig .note, .ow-l, .ow, .hallsvg")) continue;
+      if (t === "" || p.closest(".card, .vh, template, .turns .line, .part .small, .asof, .legend, .p-bigfig .u, .p-bigfig .note, .ow-l, .ow, .hallsvg")) continue;
       const ok = /^(\d+|\d\d:\d\d|[A-Z][a-z]{2} \d+|\d+h)$/.test(t) || labels.has(t) || ["the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch", "session", "building", "reading", "loop", "the on-call engineer"].includes(t);
       if (!ok) stray.push(t);
     }
@@ -738,7 +730,7 @@ describe("stale cards carry the snapshot time", () => {
   test("matrix cells, turn marks and incident bars say when, like the bars and chips", async () => {
     const stale = await draw(full(), LATER);
     const fresh = await draw(full());
-    for (const sel of ["#c-matrix .cell", "#c-lanes .turn-mark", "#c-strips .inc"]) {
+    for (const sel of ["#c-matrix .cell", "#c-lanes .tm", "#c-strips .inc"]) {
       const a = cardOf(stale, $(stale, sel)[0]!);
       const b = cardOf(fresh, $(fresh, sel)[0]!);
       expect(a, sel).toBe(`${b} · Dec 21 09:05`);

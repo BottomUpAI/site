@@ -68,7 +68,7 @@ const wrap = (kind: string, state: string, body: string) => {
 };
 /** the data attributes of a mark: its card, its name if it differs, and its place along its row */
 const markAttrs = (card: any, name: any, x?: number): string =>
-  ` data-card="${esc(card)}"${name && name !== card ? ` data-name="${esc(name)}"` : ""}${x === undefined ? "" : ` data-x="${num(Math.min(1, Math.max(0, x)))}"`}`;
+  ` data-card="${esc(card)}"${name && name !== card ? ` data-name="${esc(name)}"` : ""}${x === undefined ? "" : ` data-x="${Math.round(Math.min(1, Math.max(0, x)) * 10000) / 10000}"`}`;
 
 // ---- bigFigure -------------------------------------------------------------------------------------------------------
 /** reading: `n` (a count) with `unit` words ("agents working now"), or `words` alone ("none reported working"); `notes`: up to 4 short
@@ -155,4 +155,70 @@ export function hall(reading: any, opts?: any): string {
   return wrap("hall", state, `<div class="hall" role="group" aria-label="${esc(aria)}" data-row data-flat>${view("wide")}${view("phone")}</div>${cap}${legend}`);
 }
 
-export const COUNCIL_PARTS = { bigFigure, onWatch, hall };
+// ---- lanes -----------------------------------------------------------------------------------------------------------
+// The day's watch bill: a lane for each office that has a turn, a diamond for each turn at its time of day, now as a lamp-lit line.
+// reading: `lanes: [{ label, turns: [{ x: 0..1 (the share of the day), card, name? }] }]` (1 to 12 lanes, 1 to 100 turns each), `nowX`
+// (0..1, optional). Marks closer than a share of the track share a sub-row (they would sit on each other); the mark is an element
+// over the drawing, so it can be pointed at and reached by keyboard. A lane is one row of marks; the lanes are one grid (Up and Down).
+const LANE_SEP = 0.08;
+const packRows = (xs: number[]): number[] => {
+  const order = xs.map((x, i) => [x, i] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const last: number[] = [];
+  const rows = new Array<number>(xs.length).fill(0);
+  for (const [x, i] of order) {
+    let r = last.findIndex((end) => x - end >= LANE_SEP);
+    if (r < 0) r = last.length;
+    last[r] = x;
+    rows[i] = r;
+  }
+  return rows;
+};
+export function lanes(reading: any): string {
+  const r = q(reading);
+  const ls = Array.isArray(r.lanes) && r.lanes.length >= 1 && r.lanes.length <= 12 ? r.lanes : null;
+  const goodTurn = (t: any) => t && typeof t === "object" && isNum(t.x) && t.x >= 0 && t.x <= 1 && text(t.card, 400) && (t.name === undefined || text(t.name, 400));
+  const bad = r.state === "missing" || !ls || ls.some((l: any) => !l || typeof l !== "object" || !text(l.label, 60) || !Array.isArray(l.turns) || l.turns.length < 1 || l.turns.length > 100 || !l.turns.every(goodTurn)) || (r.nowX !== undefined && r.nowX !== null && !(isNum(r.nowX) && r.nowX >= 0 && r.nowX <= 1));
+  const state = stateOf(r, bad);
+  if (bad) return wrap("lanes", state, gap("not reported"));
+  const hasNow = isNum(r.nowX);
+  const axis = (["0h", "6h", "12h", "18h", "24h"] as const).map((t, k) => `<text x="${pc(k / 4)}" y="12" text-anchor="${k === 0 ? "start" : k === 4 ? "end" : "middle"}" class="hr">${t}</text>`).join("");
+  let rows = `<div class="brow baxis"><span class="bn" aria-hidden="true"></span><svg class="laneaxis" width="100%" height="16" aria-hidden="true" focusable="false">${axis}</svg></div>`;
+  for (const l of ls) {
+    const packed = packRows(l.turns.map((t: any) => t.x)), nrow = Math.max(...packed) + 1, H = 26 + (nrow - 1) * 16;
+    let g = "";
+    for (let k = 0; k <= 24; k++) g += `<line x1="${pc(k / 24)}" x2="${pc(k / 24)}" y1="${k % 6 === 0 ? 0 : H - 5}" y2="${H}" class="${k % 6 === 0 ? "gl" : "tk"}"/>`;
+    if (hasNow) g += `<line x1="${pc(r.nowX)}" x2="${pc(r.nowX)}" y1="0" y2="${H}" class="nowl" stroke-width="2"/>`;
+    const diamonds = l.turns.map((t: any, i: number) => `<svg x="${pc(t.x)}" y="${13 + packed[i]! * 16}" width="1" height="1" overflow="visible"><path d="M-6 0L0-7L6 0L0 7Z" class="lz" stroke-width="1.5"/></svg>`).join("");
+    const marks = l.turns.map((t: any, i: number) => `<span class="tm"${markAttrs(t.card, t.name, t.x)} data-r="${packed[i]}"></span>`).join("");
+    rows += `<div class="brow" data-row><span class="bn">${esc(l.label)}</span><span class="lanebox"><svg class="lane" width="100%" height="${H}" aria-hidden="true" focusable="false">${g}${diamonds}</svg>${marks}</span></div>`;
+  }
+  return wrap("lanes", state, `<div class="bill" data-grid>${rows}</div>`);
+}
+
+// ---- turnLog ---------------------------------------------------------------------------------------------------------
+// The day's turns as a ruled log: the time in the margin, the office, the agent's own words, a check's shape after them.
+// reading: `rows: [{ at (an instant), shown (the time as drawn, "09:05"), by (office), text, check? }]` in the order to draw, 0 to 200; `checks`
+// (optional): the counts of each check value as a line above. A check is one of the three; anything else is no shape. With no rows the log is
+// the `empty` words (a true zero).
+const CHECKS_SHAPE: Record<string, string> = {
+  passed: '<circle cx="6" cy="6" r="4.2" class="ck-fill"/>',
+  "sent back, then passed": '<circle cx="6" cy="6" r="4.2" class="ck-line"/><path d="M6 1.8A4.2 4.2 0 0 0 6 10.2Z" class="ck-fill"/>',
+  held: '<rect x="2.4" y="2" width="2.4" height="8" class="ck-fill"/><rect x="7.2" y="2" width="2.4" height="8" class="ck-fill"/>',
+};
+const isInstant = (s: any) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}T/.test(s) && Number.isFinite(Date.parse(s));
+export function turnLog(reading: any, opts?: any): string {
+  const r = q(reading), o = q(opts);
+  const rows = Array.isArray(r.rows) && r.rows.length <= 200 ? r.rows : null;
+  const bad = r.state === "missing" || !rows || rows.some((x: any) => !x || typeof x !== "object" || !isInstant(x.at) || !text(x.shown, 20) || !text(x.by, 60) || !text(x.text, 400));
+  const state = stateOf(r, bad);
+  if (bad) return wrap("turns", state, gap("not reported"));
+  if (rows.length === 0) return wrap("turns", state, `<p class="empty">${esc(text(o.empty, 120) ? o.empty : "No turns yet today.")}</p>`);
+  const checked = rows.some((x: any) => typeof x.check === "string" && Object.hasOwn(CHECKS_SHAPE, x.check));
+  const items = rows.map((x: any) => {
+    const ck = typeof x.check === "string" && Object.hasOwn(CHECKS_SHAPE, x.check) ? ` <span class="check-mark" data-check="${esc(x.check)}"${markAttrs(x.check, x.check)}><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${CHECKS_SHAPE[x.check]}</svg></span>` : "";
+    return `<li class="entry" data-by="${esc(x.by)}"${state === "stale" ? " data-stale" : ""}><time class="when" datetime="${esc(x.at)}">${esc(x.shown)}</time><span class="tsaid"><span class="by">${esc(x.by)}</span><span class="line">${esc(x.text)}${ck}</span></span></li>`;
+  }).join("");
+  return wrap("turns", state, `<ol class="logbook turns"${checked ? " data-row data-flat" : ""}>${items}</ol>`);
+}
+
+export const COUNCIL_PARTS = { bigFigure, onWatch, hall, lanes, turnLog };

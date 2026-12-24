@@ -12,6 +12,11 @@ const READ: Record<string, any[]> = {
   onWatch: [{ state: "ok", items: [{ label: "session", n: 1 }, { label: "building", n: 2 }], total: { label: "all together", n: 3 } }],
   hall: [{ state: "ok", lamp: true, windows: windows() }, { state: "stale", windows: windows(12) }, { state: "ok", windows: [win(2, "now")] }, { state: "ok", windows: windows(24).map((w, i) => (i === 3 ? { ...w, v: null, card: "not reported yet" } : w)) }],
 };
+const turn = (x: any, card = "the Workshop · 09:05 · built it") => ({ x, card });
+const lane = (label = "the Workshop", turns: any[] = [turn(0.4)]) => ({ label, turns });
+const row = (o: any = {}) => ({ at: "2026-12-21T14:05:00Z", shown: "09:05", by: "the Workshop", text: "Built it.", ...o });
+READ.lanes = [{ state: "ok", lanes: [lane(), lane("the Castellan", [turn(0.1), turn(0.11), turn(0.12), turn(0.9)])], nowX: 0.6 }, { state: "stale", lanes: [lane()] }];
+READ.turnLog = [{ state: "ok", rows: [row(), row({ check: "passed" }), row({ check: "held" }), row({ check: "sent back, then passed" }), row({ check: "approved" })] }, { state: "ok", rows: [] }];
 const names = Object.keys(COUNCIL_PARTS);
 /** an event-handler attribute on any tag, looked for in the tags with their quoted values taken out (a value is text) */
 const handlers = (html: string) => [...html.matchAll(/<[a-z][^>]*>/gi)].filter((m) => /\son\w+/i.test(m[0].replace(/"[^"]*"/g, '""')));
@@ -23,6 +28,11 @@ const hostile: any[] = [
   { state: "ok", windows: [] }, { state: "ok", windows: [win(null), win(null)] }, { state: "ok", windows: [win(-1), win(2)] }, { state: "ok", windows: [win(1.5), win(2)] }, { state: "ok", windows: [win("3"), win(2)] }, { state: "ok", windows: [win(NaN), win(2)] },
   { state: "ok", windows: windows(25) }, { state: "ok", windows: [win(1, ""), win(2)] }, { state: "ok", windows: [win(1, "x", ""), win(2)] }, { state: "ok", windows: [null, win(2)] }, { state: "ok", windows: [win(1, "x".repeat(40)), win(2)] }, { state: "ok", windows: "x" },
   { state: "ok", windows: [win(1), win(2)], get lamp(): boolean { throw new Error("boom"); } },
+  { state: "ok", lanes: [] }, { state: "ok", lanes: [lane("", [turn(0.5)])] }, { state: "ok", lanes: [lane("a", [])] }, { state: "ok", lanes: [lane("a", [turn(-0.1)])] }, { state: "ok", lanes: [lane("a", [turn(1.5)])] }, { state: "ok", lanes: [lane("a", [turn(NaN)])] },
+  { state: "ok", lanes: [lane("a", [turn("0.5")])] }, { state: "ok", lanes: [lane("a", [turn(0.5, "")])] }, { state: "ok", lanes: [null] }, { state: "ok", lanes: "x" }, { state: "ok", lanes: [lane()], nowX: 3 }, { state: "ok", lanes: [lane()], nowX: "0.5" },
+  { state: "ok", lanes: [lane("a", Array.from({ length: 500 }, () => turn(0.5)))] }, { state: "ok", lanes: Array(40).fill(lane()) },
+  { state: "ok", rows: [row({ at: "nope" })] }, { state: "ok", rows: [row({ shown: "" })] }, { state: "ok", rows: [row({ by: "" })] }, { state: "ok", rows: [row({ text: "" })] }, { state: "ok", rows: [null] }, { state: "ok", rows: "x" },
+  { state: "ok", rows: Array.from({ length: 500 }, () => row()) }, { state: "ok", rows: [row({ check: { toString() { throw new Error("no"); } } })] },
   JSON.parse('{"__proto__":{"n":9},"state":"ok","windows":[{"__proto__":{"v":3},"label":"x","card":"c"}]}'),
   { state: "ok", n: { toString() { throw new Error("no"); } }, unit: { toString() { throw new Error("no"); } } },
 ];
@@ -105,6 +115,56 @@ describe("hall", () => {
       expect(html).not.toMatch(/<script/);
       expect(handlers(html)).toEqual([]);
       for (const m of html.matchAll(/\b(?:id|clip-path|fill|filter)="(?:url\(#)?([^")]*)/g)) if (/ZQ/.test(m[1]!)) expect(m[1], "an id").toMatch(/^[A-Za-z0-9-]+$/);
+    }
+  });
+});
+
+describe("lanes", () => {
+  test("a lane for each office, a mark over each turn at its place, marks close together on rows of their own", () => {
+    const html = P.lanes!(READ.lanes![0]);
+    expect(html.match(/class="brow" data-row/g)).toHaveLength(2);
+    expect(html.match(/class="tm"/g)).toHaveLength(5);
+    expect(html).toContain('data-x="0.4"');
+    expect(html.match(/data-r="(\d)"/g)!.map((m) => m.slice(8, 9))).toEqual(["0", "0", "1", "2", "0"]);
+    expect(html).toContain("nowl");
+    expect(html).toContain("data-grid");
+  });
+  test("no now line unless asked; a stale reading wears the flag", () => {
+    expect(P.lanes!({ state: "ok", lanes: [lane()] })).not.toContain("nowl");
+    expect(P.lanes!(READ.lanes![1])).toContain('class="flag stale"');
+  });
+  test("hostile strings are escaped", () => {
+    for (const p of PAY) {
+      const html = P.lanes!({ state: "ok", lanes: [{ label: p, turns: [{ x: 0.5, card: p, name: p }] }] });
+      expect(html).not.toContain(p);
+      expect(handlers(html)).toEqual([]);
+    }
+  });
+});
+
+describe("turnLog", () => {
+  test("rows in the order given, the time in the margin, a shape after a checked turn, an unknown check no shape", () => {
+    const html = P.turnLog!(READ.turnLog![0]);
+    expect(html.match(/<li class="entry"/g)).toHaveLength(5);
+    expect(html.match(/class="check-mark"/g)).toHaveLength(3);
+    expect(html).toContain("data-row data-flat");
+    expect(html).toContain('datetime="2026-12-21T14:05:00Z">09:05<');
+    expect(html).not.toContain("approved");
+  });
+  test("no checks, no row of check marks; no turns is a true zero in words, not a hatched frame", () => {
+    expect(P.turnLog!({ state: "ok", rows: [row()] })).not.toContain("data-row");
+    const none = P.turnLog!({ state: "ok", rows: [] });
+    expect(none).toContain("No turns yet today.");
+    expect(none).not.toContain("not reported");
+  });
+  test("a stale log marks each entry", () => {
+    expect(P.turnLog!({ state: "stale", rows: [row()] })).toContain('data-by="the Workshop" data-stale');
+  });
+  test("hostile strings are escaped", () => {
+    for (const p of PAY) {
+      const html = P.turnLog!({ state: "ok", rows: [row({ by: p, text: p, shown: p.slice(0, 18) })] }, { empty: p });
+      expect(html).not.toContain(p);
+      expect(handlers(html)).toEqual([]);
     }
   });
 });

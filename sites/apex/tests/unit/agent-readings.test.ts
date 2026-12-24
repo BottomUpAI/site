@@ -67,3 +67,32 @@ describe("nowReadings", () => {
     expect(hourLabel("2026-12-21T21:00:00Z")).toBe("16h");
   });
 });
+
+describe("todayReadings", () => {
+  const council = () => fx("council");
+  test("lanes for the offices with a turn today, the turns in order, each at its New York time of day", async () => {
+    const { todayReadings } = await import("../../src/lib/agent-readings");
+    const c = council();
+    c.at = "2026-12-21T14:05:00Z";
+    c.today = [
+      { at: "2026-12-21T14:00:00Z", by: "the Workshop", summary: "b", check: "held" },
+      { at: "2026-12-21T10:07:00Z", by: "the Castellan", summary: "a" },
+      { at: "2026-12-21T09:00:00Z", by: "the Mayor", summary: "x" },
+      { at: "2026-12-20T09:00:00Z", by: "the Library", summary: "yesterday" },
+    ];
+    const r = todayReadings(shapedLoose("council", c), NOW) as any;
+    expect(r.lanes.lanes.map((l: any) => l.label)).toEqual(["the Castellan", "the Workshop"]);
+    expect(r.lanes.lanes[0].turns[0].x).toBeCloseTo((5 * 60 + 5) / 1440, 4); // 10:07Z is 05:07 ET, drawn at 05:05
+    expect(r.lanes.lanes[0].turns[0].card).toBe("the Castellan · 05:05 · a");
+    expect(r.turns.rows.map((x: any) => x.shown)).toEqual(["05:05", "09:00"]);
+    expect(r.checks).toEqual({ state: "ok", items: [{ label: "passed", n: 0 }, { label: "sent back, then passed", n: 0 }, { label: "held", n: 1 }] });
+    expect(r.lanes.nowX).toBeCloseTo(0.3819, 3);
+  });
+  test("nothing today, or no feed: nothing", async () => {
+    const { todayReadings } = await import("../../src/lib/agent-readings");
+    const c = council();
+    c.today = [];
+    expect(todayReadings(shapedLoose("council", c), NOW)).toEqual({});
+    expect(todayReadings(undefined, NOW)).toEqual({});
+  });
+});
