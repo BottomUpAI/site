@@ -38,7 +38,7 @@
     {
       "name": "the agents' pages (agents/<handle>/), measured on the three pages (Rook, Postern, Akmon) with the scripts they import counted (Dec 23): 76.4 KB of JS (77.4 at Dec 24, with the readers' UTC-day, clock-skew and now.missing checks), 44.3 KB of css, 197.2 KB of fonts, 10.3 to 14.3 KB of html (each page carries every agent's palette file, 1.5 KB each) and 328.2 to 332.2 KB in all. The JS is the page script (40.2 KB: the dials, tides, levels, the readers and the composer), the kit chunk it shares with the council page (20.4 KB, pinned in astro.config.mjs), the live helpers chunk (render.ts, 15.5 KB) and the cards script (2.1 KB); the page script is the same on every agent's page. The css is the site's base plus the agent sheets (tokens, instruments, parts and the page); fonts are the 161.6 KB every page loads plus Fraunces (36.4 KB, the Latin subset, weight axis only)",
       "match": "^agents/[a-z0-9-]+/index\\.html$",
-      "budgets": { "css": 48, "js": 78, "fonts": 200, "total": 334 }
+      "budgets": { "css": 48, "js": 79, "fonts": 200, "total": 336 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",
