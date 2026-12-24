@@ -120,9 +120,10 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
         return [id, getComputedStyle(el).display, el.getBoundingClientRect().height];
       }), SLOTS);
       expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
-      // A band with nothing to show hides with its word.
-      expect(await shownWords(page)).toEqual(["days", "timeline"]);
-      for (const word of LIVE_WORDS) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
+      // A band with nothing to show hides with its word; the council band, once every feed has had its turn, says "not reported" once.
+      expect(await shownWords(page)).toEqual(["days", "timeline", "council"]);
+      await expect(page.locator("#council-line")).toHaveText("not reported");
+      for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#line")).toBeVisible();
       await expect(page.locator(".day-grid")).toBeVisible();
       expect(errors).toEqual([]);
@@ -166,7 +167,7 @@ test("a stale mark is at full strength while it is hovered or focused", async ({
   // A stale flag on the hoist fades its flag, never its words.
   const flag = "#lights > .light[data-stale] >> nth=0";
   expect(await opacity(flag)).toBe("1");
-  expect(await page.locator(flag).evaluate((el) => getComputedStyle(el, "::before").opacity)).toBe("0.5");
+  expect(await page.locator(flag).evaluate((el) => getComputedStyle(el, "::before").opacity)).toBe("0.85");
 });
 
 test("no visible text appears outside cards and his line, before and after the script runs", async ({ browser, page }) => {
@@ -365,11 +366,13 @@ test("the council band's skip link goes past its cells, and hides with the band"
   expect(await page.evaluate(() => document.activeElement!.closest('[data-band="council"]') === null && document.activeElement !== document.body)).toBe(true);
 });
 
-test("with no feeds, the council band and its skip link stay hidden", async ({ page }) => {
+test("with no feeds, the council band says \"not reported\" once and its skip link stays hidden", async ({ page }) => {
   await page.route("**/live/v1/*.json", (route) => route.fulfill({ status: 404 }));
   await open(page);
-  await expect(page.locator('[data-band="council"]')).toBeHidden();
+  await expect(page.locator("#council-line")).toHaveText("not reported");
+  await expect(page.locator('[data-band="council"] .band-word')).toHaveCount(1);
   await expect(page.locator('[data-band="council"] .skip')).toBeHidden();
+  await expect(page.locator("#agents-now > *, #lights > *, #incidents > *")).toHaveCount(0);
 });
 
 // --- Tab stops: each live row is one stop, arrows inside it (R-5) ----------

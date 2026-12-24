@@ -592,6 +592,9 @@ export function settleAgents(doc: Document): void {
   if (!slot) return;
   slot.textContent = "not reported";
   slot.hidden = false;
+  // One line has nothing to skip past: the band's skip link would lead to nothing.
+  const skip = doc.querySelector<HTMLElement>('[data-band="council"] .skip');
+  if (skip) skip.hidden = true;
 }
 
 /** Each feed's renderer. */

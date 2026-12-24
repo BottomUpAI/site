@@ -617,10 +617,12 @@ describe("the agents' side", () => {
     expect(down.getElementById("council-line")!.textContent).toBe("not reported");
     expect(down.getElementById("agents-asof")!.hidden).toBe(true);
     expect(down.body.textContent!.match(/not reported/g)).toHaveLength(1);
+    expect((down.querySelector('[data-band="council"] .skip') as HTMLElement).hidden).toBe(true);
     const up = await home();
     renderActivity(up, fixture("activity"), NOW);
     settleAgents(up);
     expect(up.getElementById("council-line")!.hidden).toBe(true);
+    expect((up.querySelector('[data-band="council"] .skip') as HTMLElement).hidden).toBe(false);
   });
 
   test("the hours strip names its source in the line even when the figure's now is invalid", async () => {
