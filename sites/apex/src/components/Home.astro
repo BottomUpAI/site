@@ -20,6 +20,7 @@ import { chartLook } from "@bottomuplabs/ui/nav";
 import buildsCss from "../styles/builds-chart.css?url";
 import { loadBuilds } from "../lib/public-things.ts";
 import sceneCss from "../styles/scene.css?url";
+import agentsFontCss from "@bottomuplabs/ui/styles/agents.css?url";
 import Band from "./Band.astro";
 import BuildPorthole from "./BuildPorthole.astro";
 import HomeScene from "./HomeScene.astro";
@@ -48,6 +49,7 @@ const builds = loadBuilds();
 {
   chartLook() ? (
     <>
+      <link rel="stylesheet" href={agentsFontCss} />
       <link rel="stylesheet" href={sceneCss} />
       <HomeScene name={name} focus={focus ?? ""} />
       {Astro.slots.has("intro") && (
