@@ -84,7 +84,7 @@
 }
 
 :is(#agents-now, #agents-hours) :is(.cell, .light)[data-stale] {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 :is(#agents-now, #agents-hours) :is(.cell, .light):is(:hover, :focus-visible) {
@@ -139,8 +139,9 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
+/* The lamp-amber darkened: the token itself is under 3:1 on the light page (2.8:1), and a clipped flag can't carry an outline. */
 #lights .light[data-state="warn"]::before {
-  background: var(--color-state-warn);
+  background: color-mix(in srgb, var(--color-state-warn) 75%, #000);
   clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%);
 }
 
@@ -188,7 +189,7 @@
 }
 
 #lights .light[data-stale]::before {
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 /* A trend, small, in the flag's line. */
@@ -309,7 +310,7 @@
 
 :is(#incidents > .cell, #incidents > .light)[data-stale] :is(.ln-st, .ln-sum)::before,
 #incidents > .light[data-stale]::before {
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 #incidents > .cell[data-stale] {
