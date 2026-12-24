@@ -198,24 +198,26 @@ function gaugeDial(r: any, o: any) {
   const at = (fr: any, rr: any) => pol(cx, cy, rr, a0 + fr * sweep);
   const arcPath = (fr0: any, fr1: any, rr: any) => { const [x0, y0] = at(fr0, rr), [x1, y1] = at(fr1, rr); return `M${num(x0)} ${num(y0)}A${rr} ${rr} 0 ${(fr1 - fr0) * 270 > 180 ? 1 : 0} 1 ${num(x1)} ${num(y1)}`; };
   let ticks = '';
-  const n = of <= 12 ? of : 10;
-  for (let i = 0; i <= n; i++) { const [x1, y1] = at(i / n, R - 44), [x2, y2] = at(i / n, R - (i % (n > 6 ? 5 : 1) === 0 ? 82 : 68)); ticks += `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" class="tick" stroke-width="${i % 5 === 0 || i === n ? 5 : 3}" stroke-linecap="round"/>`; }
+  // a whole limit up to 12 gets a tick per build; a larger one gets ten even ticks (the face, not a count)
+  const n = of <= 12 ? of : 10, minor = n > 6 ? 5 : 1;
+  if (!missing) for (let i = 0; i <= n; i++) { const [x1, y1] = at(i / n, R - 44), [x2, y2] = at(i / n, R - (i % minor === 0 ? 82 : 68)); ticks += `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" class="tick" stroke-width="${i % 5 === 0 || i === n ? 5 : 3}" stroke-linecap="round"/>`; }
   const tip = at(f, R - 52), tail = at(f + 2 / 3, 40), perp = a0 + f * sweep + Math.PI / 2;
   const needle = missing ? '' : `<polygon points="${num(tip[0])},${num(tip[1])} ${num(cx + Math.cos(perp) * 10)},${num(cy + Math.sin(perp) * 10)} ${num(tail[0])},${num(tail[1])} ${num(cx - Math.cos(perp) * 10)},${num(cy - Math.sin(perp) * 10)}" class="needle"/>`;
   const band = missing ? '' : `<path d="${arcPath(0, Math.max(f, 0.004), R - 40)}" class="usedband" fill="none" stroke-width="12" stroke-linecap="butt"/>`;
-  const nums = missing || !hero ? '' : [...Array(n + 1).keys()].filter((i: any) => n <= 6 || i % 5 === 0 || i === n).map((i: any) => { const [px, py] = at(i / n, R - 4); return `<text x="${num(px)}" y="${num(py + 8)}" class="svgtext gauge-num" text-anchor="middle">${i * (of / n)}</text>`; }).join('');
+  // whole numbers only: every tick up to 6, then each fifth and the end (a limit to 12), and past 12 just 0 and the limit
+  const labelled = (i: number) => (of <= 12 ? of <= 6 || i % 5 === 0 || i === n : i === 0 || i === n);
+  const nums = missing || !hero ? '' : [...Array(n + 1).keys()].filter(labelled).map((i: any) => { const [px, py] = at(i / n, R - 4); return `<text x="${num(px)}" y="${num(py + 8)}" class="svgtext gauge-num" text-anchor="middle">${i === n ? of : Math.round(i * (of / n))}</text>`; }).join('');
   const panel = hero ? (() => { const id = nid('pn'); return `<clipPath id="${id}"><rect width="600" height="680" rx="26"/></clipPath><g clip-path="url(#${id})"><rect width="600" height="680" fill="url(#wall-${A})"/><rect width="600" height="680" fill="url(#grid-${A})" opacity=".9"/><rect width="600" height="680" fill="url(#shade-${A})"/><rect class="grain" width="600" height="680" filter="url(#grain-${A})"/></g><rect width="600" height="680" rx="26" class="slab-edge" fill="none" stroke-width="3"/>${[[18, 18, 1, 1], [582, 18, -1, 1], [18, 662, 1, -1], [582, 662, -1, -1]].map(([x, y, dx, dy]: any) => `<path d="M${x} ${y + dy * 54}V${y}H${x + dx * 54}" fill="none" class="bracket" stroke-width="9" stroke-linecap="round"/>${rivet(A, x + dx * 9, y + dy * 9, 5)}`).join('')}${plate(190, 588, 220, 50, 'BUILDS USED')}`; })() : '';
   const svg = `<svg class="marks dialsvg" viewBox="${hero ? '0 0 600 680' : '36 46 528 528'}" role="img" aria-label="${esc(o.aria)}">
   ${panel}<circle cx="${cx}" cy="${cy + 10}" r="262" class="cast" filter="url(#blur-${A})"/>
   <circle cx="${cx}" cy="${cy}" r="260" fill="url(#metal-${A})"/><circle cx="${cx}" cy="${cy}" r="260" class="bezel-edge" fill="none" stroke-width="3"/>
   <circle cx="${cx}" cy="${cy}" r="236" fill="url(#metal2-${A})"/>
   <circle cx="${cx}" cy="${cy}" r="226" fill="url(#sky-${A})" class="${missing ? 'glass-miss' : 'gaugeface'}"/>
-  ${band}${ticks}
+  ${missing ? `<circle cx="${cx}" cy="${cy}" r="226" fill="url(#hatch-${A})" class="hatched miss-wash"/>` : ''}${band}${ticks}
   ${missing ? '' : needle}
   ${nums}
   <circle cx="${cx}" cy="${cy}" r="20" fill="url(#rivet-${A})" class="pivot"/><circle cx="${cx}" cy="${cy}" r="7" class="pivot-dot"/>
   <ellipse cx="372" cy="128" rx="60" ry="18" transform="rotate(34 372 128)" fill="url(#gloss-${A})" class="glossfill"/>
-  ${rivet(A, 112, 112, 9)}${rivet(A, 488, 112, 9)}${rivet(A, 112, 508, 9)}${rivet(A, 488, 508, 9)}
 </svg>`;
   const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="of">of ${of}</span></div>`;
   return { svg, fig };
@@ -428,8 +430,10 @@ function cleanReading(kind: any, r: any, o: any) {
   switch (kind) {
     case 'dial': {
       const of = r.of == null ? o.scale : r.of; // a reading's own scale, if it gives one and it is bad, is a bad reading; only an absent one falls back to the page's
-      const okOf = Number.isInteger(of) && of >= 1 && of <= 100;
-      if (m || !Number.isInteger(r.value) || !fin(r.value) || r.value < 0 || r.value > DIAL_MAX || !okOf || (r.value > of && !o.pin)) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
+      // a gauge draws any whole limit as a fraction of its face (builds a day can run past 100); the other dials draw at most 100
+      const maxOf = (o.variant || DIAL_OF[o.agent]) === 'gauge' ? 100000 : 100;
+      const okOf = Number.isInteger(of) && of >= 1 && of <= maxOf;
+      if (m || !Number.isInteger(r.value) || !fin(r.value) || r.value < 0 || r.value > DIAL_MAX || !okOf || (r.value > of && !o.pin)) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= maxOf ? o.scale : 1 }; }
       if (!o.word) o.word = 'ready';
       return { ...base, value: r.value, of, change: r.change };
     }

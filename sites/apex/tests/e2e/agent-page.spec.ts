@@ -289,6 +289,12 @@ test.describe("akmon", () => {
     await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
     await expect(page.locator("#ap-hero .figure")).toContainText("7");
     await page.unrouteAll();
+    await serve(page, withCounts({ builds_today: { used: 140, limit: 250 } }));
+    await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero .figure .of")).toHaveText("of 250");
+    await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "ok");
+    await expect(page.locator("details.notlive")).not.toContainText("Builds used today");
+    await page.unrouteAll();
     await serve(page, withCounts({ builds_today: { used: 0, limit: 0 } }));
     await page.goto("/agents/akmon/", { waitUntil: "networkidle" });
     await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");

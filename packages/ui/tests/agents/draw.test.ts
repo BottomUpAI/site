@@ -216,3 +216,24 @@ describe("helpers", () => {
     for (const m of D.defs('"><script>').matchAll(/\bid="([^"]*)"/g)) expect(m[1]).toMatch(/^[A-Za-z0-9-]+$/);
   });
 });
+
+describe("akmon's gauge", () => {
+  const gauge = (r: any) => D.KINDS.dial(r, { hero: true, agent: "akmon", pin: true, unit: "builds", word: "used today", aria: "Builds", id: "g" }) as any;
+  const labels = (html: string) => [...html.matchAll(/class="svgtext gauge-num"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  test("a valid limit above 100 draws, with only 0 and the limit labelled, whole numbers", () => {
+    const g = gauge({ ...base, value: 140, of: 250 });
+    expect(g.body.object).toContain('class="needle"');
+    expect(labels(g.body.object)).toEqual(["0", "250"]);
+  });
+  test("labels are whole numbers whatever the limit", () => {
+    for (const of of [1, 2, 5, 7, 12, 13, 25, 99, 100, 1000]) for (const l of labels(gauge({ ...base, value: 1, of }).body.object)) expect(l).toMatch(/^\d+$/);
+  });
+  test("a limit that is not whole, or over 100000, is not reported: no needle, no ticks", () => {
+    for (const of of [2.5, 0, 100001]) {
+      const html = gauge({ ...base, value: 1, of }).body.object;
+      expect(html).not.toContain('class="needle"');
+      expect(html).not.toContain('class="tick"');
+      expect(html).toContain("miss-wash");
+    }
+  });
+});

@@ -177,13 +177,13 @@ export function readWaiting(snaps: Snaps, now: Date): Reading {
   return { state: "ok", at: x.at, source: x.source, value: v, of: WAITING_SCALES.find((k) => k > (v as number)) ?? 100 };
 }
 const utcDay = (t: string): string => new Date(Date.parse(t)).toISOString().slice(0, 10);
-/** activity.builds-today: `used` of `limit`, for the builder's UTC day only (a `counts.at` of another UTC day than now is not reported). Used above the limit is drawn as given (the needle pinned). A limit the dial cannot draw (over 100) is not reported. */
+/** activity.builds-today: `used` of `limit`, for the builder's UTC day only (a `counts.at` of another UTC day than now is not reported). Used above the limit is drawn as given (the needle pinned). A limit that is not a whole number from 1 to 100000 is not reported (the gauge draws any valid one as a fraction of its face). */
 export function readBuilds(snaps: Snaps, now: Date): Reading {
   const x = counts(snaps, now);
   const b = given(x, "builds");
   if (!x || !isObj(b) || !Object.keys(b).every((k) => k === "used" || k === "limit")) return missing("agent counter");
   const { used, limit } = b as Record<string, unknown>;
-  if (!isCount(used) || !isInt(limit) || (limit as number) < 1 || (limit as number) > 100) return missing("agent counter");
+  if (!isCount(used) || !isInt(limit) || (limit as number) < 1 || (limit as number) > 100000) return missing("agent counter");
   // the builder's day turns at 00:00 UTC; a block from yesterday (UTC) still in the window counts a day that is over
   if (utcDay(x.at) !== utcDay(now.toISOString())) return missing("agent counter");
   return { state: "ok", at: x.at, source: x.source, value: used, of: limit };

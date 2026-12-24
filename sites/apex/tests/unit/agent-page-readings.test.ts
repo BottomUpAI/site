@@ -216,6 +216,7 @@ describe("counts: absent, stale or malformed is never 0", () => {
   test("the waiting dial's scale is the page's round scale above the value: 10, 20, 50, 100, then pinned at 100", () => {
     for (const [v, of] of [[0, 10], [9, 10], [10, 20], [11, 20], [49, 50], [50, 100], [99, 100], [100, 100], [4000, 100]] as const) expect(readWaiting(withCounts({ at: COUNTS.at, waiting: v }), NOW), String(v)).toMatchObject({ value: v, of });
   });
+  test("a limit above 100 is a real limit", () => expect(readBuilds(withCounts({ at: COUNTS.at, builds: { used: 40, limit: 250 }, missing: ["waiting", "questions"] }), NOW)).toMatchObject({ state: "ok", value: 40, of: 250 }));
   test("used above the limit is drawn as given", () => expect(readBuilds(withCounts({ at: COUNTS.at, builds: { used: 7, limit: 5 }, missing: ["waiting", "questions"] }), NOW)).toMatchObject({ state: "ok", value: 7, of: 5 }));
   test("builds are the builder's UTC day: a block from before 00:00 UTC is not reported after it", () => {
     const s = withCounts({ at: "2026-12-24T23:50:00Z", waiting: 1, builds: { used: 5, limit: 5 }, questions: 0 });
@@ -279,7 +280,7 @@ describe("counts: absent, stale or malformed is never 0", () => {
   ])("a waiting count that is %s is not reported", (_n, v) => expect(readWaiting(withCounts({ ...COUNTS, waiting: v }), NOW).state).toBe("missing"));
   test.each([
     ["limit 0", { used: 0, limit: 0 }], ["limit a string", { used: 1, limit: "5" }], ["no limit", { used: 1 }], ["no used", { limit: 5 }], ["negative used", { used: -1, limit: 5 }],
-    ["fractional", { used: 1.5, limit: 5 }], ["a limit the dial cannot draw", { used: 1, limit: 101 }], ["an extra key", { used: 1, limit: 5, left: 4 }], ["a number", 3],
+    ["fractional", { used: 1.5, limit: 5 }], ["a limit over 100000", { used: 1, limit: 100001 }], ["an extra key", { used: 1, limit: 5, left: 4 }], ["a number", 3],
   ])("builds with %s is not reported", (_n, b) => {
     const r = readBuilds(withCounts({ ...COUNTS, builds: b }), NOW);
     expect(r.state).toBe("missing");
