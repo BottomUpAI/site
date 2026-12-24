@@ -34,7 +34,10 @@ async function open(page: Page, snaps = councilSnapshots(NOW), now = NOW): Promi
 const visiblePanels = (page: Page) => page.locator("section.panel:visible").evaluateAll((els) => els.map((e) => e.id));
 
 /** Visible text in <main> that is not a label, a number, a date, a card, or a
- *  turn's own words (the list's summaries). Any other sentence is stray. */
+ *  turn's own words (the list's summaries). Any other sentence is stray. The
+ *  list of the agents' pages (.council-list) is skipped here and held to its own
+ *  account by agentsList: its links are not readings, and it stays when no
+ *  feed answers; a panel's text never sits inside it. */
 const strayText = (page: Page) =>
   page.evaluate(() => {
     const words = new Set([
@@ -48,7 +51,7 @@ const strayText = (page: Page) =>
     for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
       const t = n.textContent!.trim();
       const p = n.parentElement!;
-      if (t === "" || p.closest(".card, .vh, template, #c-asof, .tline")) continue; // .tline: the agent's own words
+      if (t === "" || p.closest(".card, .vh, template, #c-asof, .tline, .council-list")) continue; // .tline: the agent's own words
       if (getComputedStyle(p).display === "none" || p.closest("[hidden]")) continue;
       if (/^(\d+|\d\d:\d\d|[A-Z][a-z]{2} \d+|\d+h)$/.test(t) || words.has(t)) continue;
       // The parts' own fixed words and the figures they print (a sentence about the data is a label with numbers in it, nothing else).
@@ -57,6 +60,31 @@ const strayText = (page: Page) =>
     }
     return stray;
   });
+
+/** The list of the agents' pages under the panels: it is always there, whatever
+ *  the feeds do, and it is links and nothing else: each item is one link to
+ *  /agents/<handle>/ (and may carry the office's name), outside every panel and
+ *  outside .council. A panel that should have hidden cannot hide in it. */
+async function agentsList(page: Page): Promise<string[]> {
+  const list = page.locator(".council-list .council-agents");
+  await expect(list).toBeVisible();
+  expect(await page.locator(".council .council-agents, .council-list section.panel, .council-list .m").count()).toBe(0);
+  const items = await list.locator("li").evaluateAll((lis) =>
+    lis.map((li) => ({
+      links: [...li.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.textContent] as const),
+      text: li.textContent!.replace(/\s+/g, " ").trim(),
+      other: [...li.children].filter((c) => c.tagName !== "A" && c.tagName !== "SPAN").length,
+    })),
+  );
+  expect(items.length).toBeGreaterThan(0);
+  for (const item of items) {
+    expect(item.links).toHaveLength(1);
+    expect(item.links[0]![0]).toMatch(/^\/agents\/[a-z0-9-]+\/$/);
+    expect(item.other).toBe(0);
+    expect(item.text.startsWith(item.links[0]![1]!)).toBe(true);
+  }
+  return items.map((i) => i.text);
+}
 
 test("fills every panel from the fixtures", async ({ page }) => {
   const errors = watchErrors(page);
@@ -110,7 +138,11 @@ test.describe("failures leave the page quiet", () => {
     await open(page, {});
     expect(await visiblePanels(page)).toEqual([]);
     await expect(page.locator(".council")).toBeHidden();
-    expect((await page.locator("main").innerText()).trim()).toBe("Council");
+    // The heading, then the agents' list and nothing else: take the list out and the page is "Council".
+    await agentsList(page);
+    await page.addStyleTag({ content: ".council-list { display: none !important }" });
+    const rest = (await page.locator("main").innerText()).trim();
+    expect(rest).toBe("Council");
     expect(await strayText(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -162,6 +194,7 @@ test.describe("failures leave the page quiet", () => {
       await page.waitForTimeout(name === "hung" ? 6_000 : 500);
       expect(await visiblePanels(page)).toEqual([]);
       await expect(page.locator(".council")).toBeHidden();
+      await agentsList(page);
       expect(await strayText(page)).toEqual([]);
       expect(errors).toEqual([]);
     });
