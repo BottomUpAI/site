@@ -77,11 +77,12 @@ html[data-look="chart"] #intro { margin-top: var(--space-4); }
 
 /* the bands' words: a brass rivet and a sounding line, like the room plates' hairline (phone and tablet, where the word sits above its band) */
 @media (max-width: 47.99rem) {
-  html[data-look="chart"] .band > .band-word { display: flex; align-items: center; gap: 0.6rem; color: var(--color-instrument); }
+  html[data-look="chart"] .band > .band-word { display: flex; width: fit-content; align-items: center; gap: 0.6rem; color: var(--color-instrument); }
+  html[data-look="chart"] .band > span.band-word { width: auto; }
   html[data-look="chart"] .band > .band-word::before {
     content: ""; flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #fff9, transparent 45%), var(--chart-brass);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--chart-brass) 35%, transparent);
   }
-  html[data-look="chart"] .band > .band-word::after { content: ""; flex: 1; max-width: 14rem; border-top: 1px solid var(--chart-hair); }
+  html[data-look="chart"] .band > span.band-word::after { content: ""; flex: 1; max-width: 14rem; border-top: 1px solid var(--chart-hair); }
 }
