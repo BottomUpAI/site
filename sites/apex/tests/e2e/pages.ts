@@ -26,5 +26,6 @@ export const PAGES: PageCase[] = [
   { name: "agent page (concordator)", path: "/agents/concordator/", status: 200, script: true },
   { name: "agent page (tickwright)", path: "/agents/tickwright/", status: 200, script: true },
   { name: "agent page (evenhand)", path: "/agents/evenhand/", status: 200, script: true },
+  { name: "agent page (hindcast)", path: "/agents/hindcast/", status: 200, script: true },
   { name: "404", path: "/definitely-missing/", status: 404 },
 ];

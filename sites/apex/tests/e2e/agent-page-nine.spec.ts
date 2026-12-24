@@ -228,3 +228,23 @@ if (liveNine().includes("evenhand")) {
     });
   });
 }
+
+// Hindcast: every reading is an ask today, so the page is the picture, its words and the fold: no blocks, no source line, nothing fetched.
+if (liveNine().includes("hindcast")) {
+  test("hindcast: a picture, its words and the fold only; the dusk is setting, never a reading", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", (r) => { if (r.url().includes("/live/v1/")) requests.push(r.url()); });
+    await open(page, "hindcast");
+    await expect(page.locator(".book, #ap-asof, .part")).toHaveCount(0);
+    await expect(page.locator(".hero")).toHaveAttribute("data-state", "missing");
+    await expect(page.locator("details.notlive li")).toHaveCount(5, { timeout: 1000 }).catch(() => undefined);
+    expect(await page.locator("details.notlive li").count()).toBe(5);
+    expect(requests).toEqual([]);
+    // the stage is the dark setting in both schemes; the words on it stay readable (axe checks the contrast)
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      const bg = await page.locator(".stage-nine").evaluate((e) => getComputedStyle(e).backgroundImage);
+      expect(bg).toContain("gradient");
+    }
+  });
+}

@@ -242,3 +242,30 @@ describe("evenhand's hero reading", () => {
     expect(c.asof).toBe('<p class="asof">No reading yet.</p>');
   });
 });
+
+describe("hindcast, the dark end of the family", () => {
+  const css = readFileSync(here("../../src/styles/agent-hindcast-page.css"), "utf8");
+  test("its dusk sheet has no green, no red and no ok or bad token, and nothing animated", () => {
+    expect(css).not.toMatch(/--color-state-(ok|bad)|--color-ok|--color-bad/);
+    const colours = [...css.matchAll(/#([0-9a-f]{6})\b/gi)].map((m) => m[1]!);
+    for (const hex of colours) {
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+      expect(g > r + 24 && g > b + 24, `#${hex} is green`).toBe(false);
+      expect(r > 120 && g < r * 0.55 && b < r * 0.55, `#${hex} is red`).toBe(false);
+    }
+    for (const m of css.matchAll(/rgba\((\d+), (\d+), (\d+)/g)) {
+      const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      expect(g > r + 24 && g > b + 24, m[0]).toBe(false);
+      expect(r > 120 && g < r * 0.55 && b < r * 0.55, m[0]).toBe(false);
+    }
+    expect(css).not.toMatch(/animation|transition|@keyframes/);
+  });
+  test("every ask is a fold line: the page is picture, words and the fold, with no blocks and no feed", () => {
+    const a = agentOf("hindcast")!;
+    expect(a.instruments).toEqual([]);
+    expect(a.notLive.length).toBe(5);
+    const spec = specOf("hindcast");
+    const c = composeNine(spec, emptyNine(spec), NOW);
+    expect(c.a + c.b + c.foot).toBe("");
+  });
+});
