@@ -141,3 +141,32 @@ Piece 6 adds `postern` and `akmon` to `LIVE_AGENTS` (the current list is in `src
 - **Akmon.** Hero: the gauge, builds used of the daily limit. Nothing else is real for it (its request lists one instrument), so the leaves are empty (the empty book is hidden) and the fold lists its asks. It has no words of its own on file: no voice, and its instrument's `why` is not shown as a quote.
 - **The fold.** A reading that is only waiting for the feed gets one plain line ("Not reported yet: this number is waiting for the live feed."), which the page's script takes away when the reading arrives and is drawn.
 
+
+## Heroes, as ported
+
+The nine first-days heroes (lintel, tickwright, detent, isobath, collator, hindcast, halfrung, concordator, evenhand) are pure functions in `packages/ui/src/agents/heroes/` (`common.ts`, one file per hero, `index.ts`). `hero("lintel", reading)` (or `lintel(reading)`) returns one escaped HTML string: the picture (an svg on the shared 600 by 680 plate), the figure and one plain word. It needs the page to have the agent's palette block (`agentPaletteCss(handle)`, scope `[data-agent]`; the hero root carries `data-agent` too) and the page loads only `agents-hero-common.css` and `agents-hero-<handle>.css`.
+
+What each hero does with a reading:
+
+- A reading is real only when `value` is a whole count from 0, `of` a whole number from 1 to 100, `value <= of`, any `at` present is a real timestamp, and the state is not `missing` or `stale`. Anything else (absent, stale, malformed, negative, fractional, huge, out of order) is drawn the same picture empty and hatched, with a dash for the figure and the words "not reported": never a digit, never a 0.
+- A true zero is drawn as 0 with nothing lit; a full count lights every unit; a count between never rounds to either end. A count above what a picture can hold (lintel 12, tickwright 12, detent 12, isobath 12, collator 14, hindcast 24, halfrung 10, concordator 30, evenhand 8) draws that many units in proportion; the figure still says the exact count.
+- The stylesheets are generated from what the heroes draw (`tests/agents/heroes-css.ts`; `WRITE_HERO_CSS=1 npx vitest run tests/agents/heroes-css.test.ts` rewrites them) and a test keeps them exact: a class every hero uses is in the common file, a class only some use is in that hero's file, nothing is unused. Colours only through palette variables (`hf-` fill, `hk-` stroke, `hs-` stop-colour); the only literals are `#000`, `#fff` and `#808080` (shadow, gloss, grain).
+
+Design changes made while porting (critics' open faults): the stepped arch and joints are gone from lintel (a beam, two jambs, a doorway); tickwright lost its 60 minor ticks, its four bolts and its heavy clamp bars (twelve ticks, one hand, one pipe below the middle with one hairline crack between two small bands, inside the ring so it covers no tick); detent lost its outer scale and hub bolt; isobath lost its survey grid ticks and is one path for each contour; hindcast has one lamp, one dashed road and no five futures, no ring vignette and no rivets, and its fifteen pegs are a board of three rows of five instead of one thin rail (the dusk, fog and lamp are the setting only; the weekly run is not in the hero and is a yes or no elsewhere); halfrung's glow is a soft bar, not a disc; evenhand has one coin on the right pan. Dark mode: lintel's wall is darker, its jambs lighter and its doorway neutral near-black (jamb against wall 3.3:1 where it was 1.1:1); isobath's sheet is a clear slate against a darker plate, its contours are `#5aa0b0` so amber reads apart from blue, and in light its held contour is `#a86f00` (3.6:1 on the paper, was 1.8:1). `tests/agents/heroes.test.ts` holds the floors.
+
+Weight (css only; a page loads common plus one hero; the agent's palette block is inlined separately, about 1.5 KB):
+
+| hero | own css raw | common + own raw | common + own gzip | markup, a real reading, raw / gzip | markup, not reported, raw / gzip |
+|---|---|---|---|---|---|
+| common | 1.7 KB | | 0.8 KB | | |
+| lintel | 0.8 KB | 2.4 KB | 0.9 KB | 6.2 / 1.4 KB | 4.0 / 1.1 KB |
+| tickwright | 0.8 KB | 2.5 KB | 0.9 KB | 7.1 / 1.6 KB | 3.7 / 1.1 KB |
+| detent | 0.8 KB | 2.4 KB | 0.9 KB | 10.8 / 2.5 KB | 3.8 / 1.1 KB |
+| isobath | 0.3 KB | 2.0 KB | 0.8 KB | 13.5 / 4.9 KB | 5.8 / 2.3 KB |
+| collator | 0.8 KB | 2.4 KB | 0.9 KB | 5.4 / 1.4 KB | 3.9 / 1.1 KB |
+| hindcast | 1.0 KB | 2.6 KB | 1.0 KB | 9.5 / 1.9 KB | 4.5 / 1.2 KB |
+| halfrung | 0.4 KB | 2.0 KB | 0.8 KB | 5.0 / 1.3 KB | 3.7 / 1.1 KB |
+| concordator | 0.5 KB | 2.1 KB | 0.9 KB | 8.9 / 1.6 KB | 3.7 / 1.1 KB |
+| evenhand | 0.6 KB | 2.2 KB | 0.9 KB | 5.7 / 1.5 KB | 3.5 / 1.1 KB |
+
+Not part of the library: the made-up sample counts exist only as fixtures in `tests/agents/heroes-fixtures.ts`; no hero carries a sample, and the mock's first-person "why" lines were not ported (a hero's own words come from the agent, never from us). Evenhand's reading is a count about the owner: it stays off every page until he says yes.
