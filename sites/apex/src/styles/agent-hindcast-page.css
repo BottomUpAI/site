@@ -1,0 +1,33 @@
+/* Hindcast's page, the dark end of the family: the setting is dusk, fog and one lamp (the lamp's glow is in the picture, inside its plate: a glow on the stage would bleed past the plate). Only the stage is dark (in light
+   mode too); the dread lives in this setting alone and never on a reading, and every reading here is "not reported"
+   or an ask. Plum and slate with one amber lamp; no green, no red, no ok or bad token. Static: nothing moves. Only the
+   hindcast entry file imports this sheet. */
+.nine[data-agent="hindcast"] .stage-nine {
+  --dusk-ink: #f1ecf7; --dusk-mute: #d3cce2;
+  position: relative; overflow: hidden; isolation: isolate; color: var(--dusk-ink);
+  border-color: #51476a; border-top-color: #c79a4a;
+  background:
+    linear-gradient(180deg, rgba(212, 206, 226, 0) 55%, rgba(212, 206, 226, .11) 82%, rgba(212, 206, 226, .06)),
+    linear-gradient(180deg, #2a283c, #38334e 60%, #453c55);
+}
+.nine[data-agent="hindcast"] .stage-cap { color: var(--dusk-mute); }
+.nine[data-agent="hindcast"] .hero-fig, .nine[data-agent="hindcast"] .hero[data-state] .hero-word { color: var(--dusk-ink); }
+.nine[data-agent="hindcast"] .hero-none { color: var(--dusk-mute); }
+.nine[data-agent="hindcast"] .hero-svg { outline-color: rgba(241, 236, 247, .28); }
+@media (prefers-color-scheme: dark) {
+  .nine[data-agent="hindcast"] .stage-nine {
+    border-color: #2f2a40; border-top-color: #b98b3f;
+    background:
+      linear-gradient(180deg, rgba(190, 186, 210, 0) 55%, rgba(190, 186, 210, .1) 82%, rgba(190, 186, 210, .05)),
+      linear-gradient(180deg, #121119, #1b1928 60%, #24202f);
+  }
+}
+@media (forced-colors: active) {
+  .nine[data-agent="hindcast"] .stage-nine { background: Canvas; color: CanvasText; border-color: CanvasText; forced-color-adjust: auto; }
+}
+/* print: the dusk is a ground, and a ground is not printed unless asked. Plain ink on white, with the picture (svg) as it is. */
+@media print {
+  .nine[data-agent="hindcast"] .stage-nine { background: none; color: #000; border-color: #000; }
+  .nine[data-agent="hindcast"] .stage-cap, .nine[data-agent="hindcast"] .hero-fig, .nine[data-agent="hindcast"] .hero[data-state] .hero-word, .nine[data-agent="hindcast"] .hero-none { color: #000; }
+  .nine[data-agent="hindcast"] .hero-svg { outline-color: #000; }
+}

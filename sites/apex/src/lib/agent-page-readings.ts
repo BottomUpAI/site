@@ -29,22 +29,22 @@ export const FUTURE_MS = 5 * 60_000;
 export const WINDOW_DAYS = 31;
 
 /** The feed's source name if it is one the contract allows, else the fallback. */
-const sourceOf = (s: unknown, fallback: string): string => (isStr(s) && SOURCE.test(s) ? s : fallback);
-const missing = (source: string, extra: Record<string, unknown> = {}): Reading => ({ state: "missing", at: null, source, ...extra });
+export const sourceOf = (s: unknown, fallback: string): string => (isStr(s) && SOURCE.test(s) ? s : fallback);
+export const missing = (source: string, extra: Record<string, unknown> = {}): Reading => ({ state: "missing", at: null, source, ...extra });
 /** ok or stale from the time; a time in the future is not a reading at all. */
-function stateAt(at: unknown, now: Date): State {
+export function stateAt(at: unknown, now: Date): State {
   if (!isTime(at)) return "missing";
   if (Date.parse(at) - now.getTime() > FUTURE_MS) return "missing";
   return isStale(at, now) ? "stale" : "ok";
 }
-const feedOf = (snaps: Snaps, feed: FeedName): Loose | undefined => {
+export const feedOf = (snaps: Snaps, feed: FeedName): Loose | undefined => {
   const s = snaps[feed] as unknown;
   return isObj(s) && s.version === 1 && s.feed === feed && isTime(s.at) ? (s as Loose) : undefined;
 };
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /** A light of the systems feed, if it is there and readable at all. */
-function light(snaps: Snaps, id: string, now: Date): { l: Record<string, unknown>; state: State; at: string; source: string } | undefined {
+export function light(snaps: Snaps, id: string, now: Date): { l: Record<string, unknown>; state: State; at: string; source: string } | undefined {
   const s = feedOf(snaps, "systems");
   const l = list(s?.lights).find((x) => isObj(x) && x.id === id);
   if (!isObj(l) || !isTime(l.at) || l.state === "unknown") return undefined;
@@ -147,6 +147,8 @@ export function readIncidents(snaps: Snaps, office: string | null, now: Date): R
 
 const COUNT_KEYS = ["at", "waiting", "builds", "questions", "missing"];
 const COUNT_NAMES = ["waiting", "builds", "questions"] as const;
+/** The gate's date-time (P9): a real UTC instant with seconds, ending in Z. `counts.at` without seconds is refused by the gate, so it is refused here too. */
+const GATE_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
 type CountName = (typeof COUNT_NAMES)[number];
 /** The publisher holds each count an hour (privacy), so the block is read for 90 minutes (metrics `fresh_minutes`): older is not reported, never faded. */
 export const COUNTS_FRESH_MINUTES = 90;
@@ -154,16 +156,18 @@ export const COUNTS_FRESH_MINUTES = 90;
 function counts(snaps: Snaps, now: Date): { c: Record<string, unknown>; named: ReadonlySet<CountName>; at: string; source: string } | undefined {
   const s = feedOf(snaps, "activity");
   const c = (s as Record<string, unknown> | undefined)?.counts;
-  if (!s || !isObj(c) || !Object.keys(c).every((k) => COUNT_KEYS.includes(k)) || !isTime(c.at)) return undefined;
+  if (!s || !isObj(c) || !Object.keys(c).every((k) => COUNT_KEYS.includes(k)) || !isTime(c.at) || !GATE_INSTANT.test(c.at as string)) return undefined;
   const age = now.getTime() - Date.parse(c.at as string);
   if (age < -FUTURE_MS || age > COUNTS_FRESH_MINUTES * 60_000) return undefined;
   const m = c.missing;
   if (m !== undefined) {
     if (!Array.isArray(m) || m.length < 1 || m.length > COUNT_NAMES.length || !m.every((n) => COUNT_NAMES.includes(n as CountName)) || new Set(m).size !== m.length) return undefined;
   }
+  // a count both given and named in `missing` is a contract break (the gate refuses the snapshot): no block at all
+  if (m !== undefined && (m as CountName[]).some((n) => Object.hasOwn(c, n))) return undefined;
   return { c: c as Record<string, unknown>, named: new Set((m ?? []) as CountName[]), at: c.at as string, source: sourceOf(s.source, "agent counter") };
 }
-/** One count's raw value: given and not named in `missing` (naming it as well as giving it is a contract break: not reported). */
+/** One count's raw value: given and not named in `missing` (a count both given and named makes the whole block unreadable: see counts()). */
 function given(x: ReturnType<typeof counts>, name: CountName): unknown {
   return x && !x.named.has(name) && Object.hasOwn(x.c, name) ? x.c[name] : undefined;
 }

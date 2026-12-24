@@ -1,0 +1,32 @@
+/* The nine other agents' pages (src/agent-pages/NinePage.astro), on top of agent-page.css: the hero object on its stage
+   (the picture on the left, the figure and the plain word beside it, stacked on a phone), and a book only when the agent
+   has blocks to show. Colours only from the agent's palette and the site's tokens; no green, no red. Nothing moves. */
+
+.nine .stage-nine { margin: 0 0 var(--space-4); padding: var(--space-4); background: linear-gradient(170deg, color-mix(in srgb, var(--plate-bg) 80%, var(--color-bg)), color-mix(in srgb, var(--plate-bg) 45%, var(--color-bg))); border: 1px solid var(--hair); border-top: 3px solid var(--m-mid); border-radius: 18px; box-shadow: 0 22px 30px -26px var(--plate-shadow); }
+.nine .stage-cap { margin: 0 0 var(--space-3); font: 400 .75rem/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--mute); }
+.nine .stage-nine { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); justify-items: center; }
+.nine .stage-nine > * { width: 100%; max-width: 22rem; text-align: left; }
+.nine .stage-nine #ap-hero, .nine .stage-nine .hero { display: contents; }
+.nine .stage-cap { width: 100%; justify-self: stretch; margin: 0; }
+.nine .hero-art { min-width: 0; }
+/* below the wide layout the picture and its reading are one centred column of 22rem. #ap-hero and .hero are
+   display:contents, so the cap must be on .hero-art and .hero-read themselves (`.stage-nine > *` never reaches them,
+   and the art would shrink to the svg's default 300px). */
+@media (max-width: 47.99rem) {
+  .nine .stage-nine .hero-art, .nine .stage-nine .hero-read { width: 100%; max-width: 22rem; justify-self: center; }
+}
+.nine .hero-svg { outline: 1px solid var(--hair); outline-offset: 0; border-radius: 26px; }
+.nine .hero-read { margin: 0; text-align: left; justify-self: stretch; }
+.nine .hero-read:empty { display: none; }
+/* the hero leads the page: on a wide screen the picture and its reading are one pair, centred in the card (no blank half) */
+@media (min-width: 48rem) {
+  .nine .stage-nine { grid-template-columns: minmax(0, 28rem) max-content; grid-template-rows: auto 1fr; justify-content: center; align-items: center; column-gap: var(--space-7, 3.5rem); justify-items: stretch; padding-block: var(--space-5); }
+  .nine .stage-nine > * { width: auto; max-width: none; }
+  .nine .stage-cap { grid-column: 1 / -1; }
+  .nine .hero-art { grid-column: 1; grid-row: 2; }
+  .nine .hero-read { grid-column: 2; grid-row: 2; align-self: center; max-width: 14rem; }
+}
+/* an agent with no live reading: the full picture with every unit unlit, and one plain word, once */
+.nine .hero[data-state="missing"] .hero-word { font-size: var(--step-1); color: var(--mute); }
+/* no blocks at all: no empty frame */
+.nine .book:not(:has(.leaf:not(:empty))) { display: none; }
