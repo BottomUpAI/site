@@ -18,8 +18,7 @@ interface Props {
 const { ids, text = [], templates = false } = Astro.props;
 ---
 
-{ids.map((id) => <div id={id} aria-live="off" data-row hidden />)}
-{text.map((id) => <p id={id} aria-live="off" hidden />)}
+{ids.map((id) => <div id={id} aria-live="off" data-row hidden />)}{text.map((id) => <p id={id} aria-live="off" hidden />)}
 {
   templates && (
     <>
