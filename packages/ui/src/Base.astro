@@ -1,5 +1,6 @@
 ---
-import { chartLook, chartNav, type NavItem } from "./nav";
+import { chartLook, chartNav, type NavItem, type Room } from "./nav";
+import RoomPlate from "./RoomPlate.astro";
 import SiteFooter from "./SiteFooter.astro";
 import chartCss from "./styles/chart.css?url";
 import SiteNav from "./SiteNav.astro";
@@ -23,9 +24,11 @@ interface Props {
   /** The site's home link and navigation items. */
   home: NavItem;
   nav: NavItem[];
+  /** The room this page is in: its door plate stands at the top of main (LOOK=chart only). Omit for a page that is none, as Home is. */
+  room?: Room;
 }
 
-const { title, description, path, preloadFonts = [], home, nav } = Astro.props;
+const { title, description, path, preloadFonts = [], home, nav, room } = Astro.props;
 const canonical = new URL(path, Astro.site);
 // The chart-room look (LOOK=chart): one frame and one six-item header on every host.
 const chart = chartLook();
@@ -53,6 +56,7 @@ const items = chart ? chartNav(nav, home.href === "/") : nav;
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteNav home={home} items={items} />
     <main id="main" class="page">
+      {chart && room && <RoomPlate room={room} />}
       <slot />
     </main>
     {chart && <SiteFooter apex={home.href === "/"} council={process.env["COUNCIL_PAGE"] === "1"} learning={nav.some((i) => i.label === "Learning")} />}

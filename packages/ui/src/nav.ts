@@ -14,6 +14,17 @@ export function currentState(href: string, pathname: string): "page" | "true" | 
 /** The chart-room look is a build switch, off unless LOOK=chart (docs/whole-site.md). */
 export const chartLook = (): boolean => process.env["LOOK"] === "chart";
 
+/** The six rooms of the site, as the masthead lists them; each has a door plate (RoomPlate.astro). */
+export type Room = "Blog" | "Wiki" | "Notebooks" | "Learning" | "Builds" | "About";
+
+/** The room an apex path belongs to, or undefined for a page that is none (home, council, timeline, an agent). */
+export function apexRoom(pathname: string): Room | undefined {
+  if (pathname.startsWith("/learning/")) return "Learning";
+  if (pathname.startsWith("/builds/")) return "Builds";
+  if (pathname.startsWith("/about/")) return "About";
+  return undefined;
+}
+
 const APEX = "https://bottomuplabs.ai";
 const ROOMS: { label: string; host: string; path: string }[] = [
   { label: "Blog", host: "https://blog.bottomuplabs.ai", path: "/" },
