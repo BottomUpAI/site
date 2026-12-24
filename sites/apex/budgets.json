@@ -36,6 +36,11 @@
       "budgets": { "css": 48, "js": 52, "fonts": 200, "total": 302 }
     },
     {
+      "name": "the agents' pages (agents/<handle>/): measured on Rook's at 54.4 KB of JS, 41.0 KB of css, 197.2 KB of fonts, 13.7 KB of html. JS is the drawing kit (draw.ts and parts.ts, about 36 KB) with the readers and the page script, 17.7 KB gzipped, and the cards script (2.1 KB); css is the site's base 10.8 KB plus the agent sheets (tokens, instruments, parts and the page, 31.3 KB); fonts are the 161.6 KB every page loads plus Fraunces (36.4 KB, the Latin subset, weight axis only). Each later agent's page raises JS only by its own hero art",
+      "match": "^agents/[a-z0-9-]+/index\\.html$",
+      "budgets": { "css": 44, "js": 60, "fonts": 200, "total": 320 }
+    },
+    {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",
       "match": "^timeline/index\\.html$",
       "budgets": { "html": 200, "js": 3, "total": 380 }

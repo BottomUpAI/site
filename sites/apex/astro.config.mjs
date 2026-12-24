@@ -5,6 +5,7 @@ import { siteConfig } from "@bottomuplabs/ui/config";
 import { remarkWikiLinks } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import { buildStampIntegration } from "./src/lib/build-stamp.mjs";
 import { contentDirs } from "./src/lib/content-dirs.mjs";
+import { AGENT_PAGE_FILE, agentPagesOn } from "./src/lib/agent-pages.mjs";
 import { COUNCIL_PAGE_FILE, councilPageOn } from "./src/lib/council-page.mjs";
 import { hasFeed } from "./src/lib/learning-feed.mjs";
 
@@ -62,7 +63,19 @@ const councilPage = {
     },
   },
 };
+// The agents' pages: src/agent-pages/pages/[handle].astro, outside src/pages,
+// added only when AGENT_PAGES=1 (src/lib/agent-pages.mjs). Its getStaticPaths
+// lists only LIVE_AGENTS, so any other handle is a 404.
+/** @type {import("astro").AstroIntegration} */
+const agentPages = {
+  name: "agent-pages",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (agentPagesOn()) injectRoute({ pattern: "/agents/[handle]", entrypoint: AGENT_PAGE_FILE });
+    },
+  },
+};
 // /build.json: the commit and time of this build, for the live-snapshot check.
-config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage];
+config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage, agentPages];
 
 export default defineConfig(config);

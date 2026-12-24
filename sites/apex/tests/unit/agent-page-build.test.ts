@@ -1,0 +1,71 @@
+// The page's switch and its build: off means no /agents/ at all; on builds only the live agents.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, test } from "vitest";
+import { agentPaletteCss } from "@bottomuplabs/ui/agents/palette";
+import { agentPagesOn, LIVE_AGENTS } from "../../src/lib/agent-pages.mjs";
+
+const site = fileURLToPath(new URL("../..", import.meta.url));
+const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
+const FIXTURES = {
+  LINES_DIR: fileURLToPath(new URL("../fixtures/lines", import.meta.url)),
+  TIMELINE_DIR: fileURLToPath(new URL("../fixtures/timeline", import.meta.url)),
+  HIS_TIMELINE_DIR: `${fileURLToPath(new URL("../fixtures/timeline", import.meta.url))}/his`,
+  DAYS_DIR: fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url)),
+  HOME_MONTH: "2026-12",
+  LEARNING_FEED: "",
+};
+
+test("only the exact value 1 turns the pages on", () => {
+  const was = process.env["AGENT_PAGES"];
+  try {
+    for (const [v, on] of [[undefined, false], ["", false], ["0", false], ["true", false], [" 1", false], ["11", false], ["1", true]] as const) {
+      if (v === undefined) delete process.env["AGENT_PAGES"];
+      else process.env["AGENT_PAGES"] = v;
+      expect(agentPagesOn(), JSON.stringify(v)).toBe(on);
+    }
+  } finally {
+    if (was === undefined) delete process.env["AGENT_PAGES"];
+    else process.env["AGENT_PAGES"] = was;
+  }
+});
+
+test("the package scripts that build the site turn the pages on, dev does not", () => {
+  const scripts = (JSON.parse(readFileSync(join(site, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
+  for (const name of ["build", "build:fixtures", "build:production"]) expect(scripts[name], name).toMatch(/(^|\s)AGENT_PAGES=1(\s|$)/);
+  expect(scripts["dev"]).not.toMatch(/AGENT_PAGES/);
+});
+
+test("Rook's palette file is exactly agentPaletteCss('rook')", () => {
+  const file = readFileSync(join(site, "src/styles/agent-rook.css"), "utf8");
+  expect(file.replace(/^\/\*[\s\S]*?\*\/\n/, "").trim()).toBe(agentPaletteCss("rook"));
+});
+
+describe("builds", { timeout: 300_000 }, () => {
+  const build = (env: Record<string, string>): string => {
+    const out = mkdtempSync(join(tmpdir(), "apex-agents-"));
+    const base: Record<string, string | undefined> = { ...process.env, ...FIXTURES };
+    delete base["AGENT_PAGES"];
+    const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...base, ...env } });
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    return out;
+  };
+  test("with the switch off there is no /agents/ at all", () => {
+    for (const env of [{}, { AGENT_PAGES: "" }, { AGENT_PAGES: "0" }]) expect(existsSync(join(build(env), "agents")), JSON.stringify(env)).toBe(false);
+  });
+  test("with it on, exactly the live agents have a page, built from the data", () => {
+    const out = build({ AGENT_PAGES: "1" });
+    for (const h of LIVE_AGENTS) {
+      const html = readFileSync(join(out, "agents", h, "index.html"), "utf8");
+      expect(html).toContain("<h1>Rook</h1>");
+      expect(html).toContain("A node that comes back on its own. Every reboot that needs a hand is a defect.");
+      expect(html).toContain("What is not live yet");
+      expect(html).toContain("No reading yet.");
+      expect(html.match(/What is not live yet/g)).toHaveLength(1);
+    }
+    for (const h of ["postern", "akmon", "hindcast", "house"]) expect(existsSync(join(out, "agents", h)), h).toBe(false);
+  });
+});

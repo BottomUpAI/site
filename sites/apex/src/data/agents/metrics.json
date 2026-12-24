@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "about": "The approved-metric catalogue. A request may draw a metric only if it is listed here with status 'approved'. Every approved entry cites the feed field that exists and the decision that approved the feed. 'held' entries are approved in kind but wait for a named yes. Entries are added by a pull request that the Master of Banners and the Master of Laws both sign; an agent never edits this file for itself. What the agent wants that is not here goes in its request's asks, never in instruments.",
+  "feeds": {
+    "council": "/live/v1/council.json (approved Dec 21; DECISIONS 'bottomuplabs.ai redesign')",
+    "systems": "/live/v1/systems.json (approved Dec 21 and Dec 22; DECISIONS 'Home dashboard feeds live')",
+    "incidents": "/live/v1/incidents.json (approved Dec 21)",
+    "activity": "/live/v1/activity.json (approved Dec 22; his yes: numbers, times and fixed role names only) Dec 23: three counts added, numbers only (DECISIONS 'The agents' pages go live in the nautical style'); see panels/CONTRACT-counts.md"
+  },
+  "metrics": [
+    {
+      "id": "council.turns-today",
+      "status": "approved",
+      "feed": "council",
+      "path": "today[]",
+      "scope": "office",
+      "scope_key": "by",
+      "shape": "events",
+      "unit": "turns",
+      "label": "today's turns",
+      "fits": [
+        "log"
+      ],
+      "fresh_minutes": 20,
+      "gap": "A feed that is late or absent is missing. An empty list in a fresh feed is a true 'no turns yet today', drawn as an empty log, not as missing.",
+      "note": "The turn's one-line summary passed the gate's text screen. Times are rounded to five minutes for display (R-2). The check field is not drawn while actions.CHECKS_PUBLIC is False."
+    },
+    {
+      "id": "council.turns-by-day",
+      "status": "approved",
+      "feed": "council",
+      "path": "days[].offices[<office>]",
+      "scope": "office",
+      "shape": "days",
+      "unit": "turns",
+      "label": "turns a day",
+      "fits": [
+        "tide",
+        "level",
+        "tally"
+      ],
+      "fresh_minutes": 20,
+      "window_days": 31,
+      "gap": "A date absent from days[] is missing, not 0. A date present whose office key is absent counts 0 (the writer lists only offices that had turns): that is a true zero only when the date row exists.",
+      "note": "A day older than the writer's first run is missing."
+    },
+    {
+      "id": "systems.cluster-nodes",
+      "status": "approved",
+      "feed": "systems",
+      "path": "lights[id=cluster-nodes]",
+      "scope": "global",
+      "shape": "scalar-of",
+      "unit": "nodes",
+      "label": "nodes ready",
+      "fits": [
+        "dial",
+        "level",
+        "strip",
+        "lamp"
+      ],
+      "fresh_minutes": 20,
+      "gap": "state 'unknown' or an absent light is missing. value 0 of N with state not unknown is a true reading.",
+      "note": "Spark: up to 288 five-minute samples (24 h)."
+    },
+    {
+      "id": "systems.cluster-alerts",
+      "status": "approved",
+      "feed": "systems",
+      "path": "lights[id=cluster-alerts]",
+      "scope": "global",
+      "shape": "scalar",
+      "unit": "alerts",
+      "label": "alerts firing",
+      "fits": [
+        "level",
+        "strip",
+        "lamp"
+      ],
+      "fresh_minutes": 20,
+      "gap": "state 'unknown' is missing. 0 with a fresh time is a true zero (nothing firing).",
+      "note": "Spark: up to 288 samples."
+    },
+    {
+      "id": "systems.cluster-flux",
+      "status": "approved",
+      "feed": "systems",
+      "path": "lights[id=cluster-flux]",
+      "scope": "global",
+      "shape": "state",
+      "unit": "state",
+      "label": "gitops",
+      "fits": [
+        "lamp"
+      ],
+      "fresh_minutes": 20,
+      "gap": "'unknown' is missing.",
+      "note": "synced, failing or unknown."
+    },
+    {
+      "id": "systems.site-up",
+      "status": "approved",
+      "feed": "systems",
+      "path": "lights[id=site]",
+      "scope": "global",
+      "shape": "state",
+      "unit": "state",
+      "label": "site answering",
+      "fits": [
+        "lamp"
+      ],
+      "fresh_minutes": 20,
+      "gap": "'unknown' is missing.",
+      "note": "up or down. The writer keeps no 24 h spark for it, so it is a lamp, not a strip."
+    },
+    {
+      "id": "systems.site-deploy",
+      "status": "approved",
+      "feed": "systems",
+      "path": "lights[id=site-deploy]",
+      "scope": "global",
+      "shape": "time",
+      "unit": "time",
+      "label": "last deploy",
+      "fits": [
+        "lamp"
+      ],
+      "fresh_minutes": 20,
+      "gap": "An absent value is missing. An old deploy is not stale in the feed's sense: its age is the reading.",
+      "note": "A deploy time says nothing about whether the deploy was good."
+    },
+    {
+      "id": "systems.forge-mirror",
+      "status": "approved",
+      "feed": "systems",
+      "path": "lights[id=forge-mirror]",
+      "scope": "global",
+      "shape": "state",
+      "unit": "state",
+      "label": "forge mirror",
+      "fits": [
+        "lamp"
+      ],
+      "fresh_minutes": 20,
+      "gap": "'unknown' is missing.",
+      "note": "ok or failed."
+    },
+    {
+      "id": "incidents.open",
+      "status": "approved",
+      "feed": "incidents",
+      "path": "items[] where closed is absent",
+      "scope": "office",
+      "scope_key": "by",
+      "shape": "scalar",
+      "unit": "incidents",
+      "label": "incidents open",
+      "fits": [
+        "level",
+        "tally",
+        "lamp"
+      ],
+      "fresh_minutes": 20,
+      "gap": "A late feed is missing. 0 is a true zero only when the feed's own open total is 0 or equals the open items listed for every office; the feed lists at most 20 items, so otherwise the count is a lower bound and is drawn partial.",
+      "note": "The feed lists at most 20 items; its own open and closed totals are global, so an office's count is counted from items[]."
+    },
+    {
+      "id": "incidents.recent",
+      "status": "approved",
+      "feed": "incidents",
+      "path": "items[]",
+      "scope": "office",
+      "scope_key": "by",
+      "shape": "spans",
+      "unit": "incidents",
+      "label": "incidents",
+      "fits": [
+        "log"
+      ],
+      "fresh_minutes": 20,
+      "gap": "A late feed is missing.",
+      "note": "Each item: opened, closed or open, a link to its postmortem on our own domains."
+    },
+    {
+      "id": "activity.working-now",
+      "status": "approved",
+      "feed": "activity",
+      "path": "now.roles[<office>] (or now.total)",
+      "scope": "office",
+      "shape": "scalar",
+      "unit": "agents",
+      "label": "working now",
+      "fits": [
+        "level",
+        "tally"
+      ],
+      "fresh_minutes": 20,
+      "gap": "A stale or absent now.at is missing (the Mac asleep keeps its last count and goes stale at its own time). In a fresh feed an office with no key is 0: the writer lists only roles that have agents working.",
+      "note": "Known limits: his own sessions are left out; the dispatcher's and the Greenseer's sessions on lefford are not counted yet. A role with no key is missing for that office, not 0."
+    },
+    {
+      "id": "activity.peak-by-hour",
+      "status": "approved",
+      "feed": "activity",
+      "path": "hours[]",
+      "scope": "global",
+      "shape": "series24",
+      "unit": "agents",
+      "label": "busiest each hour",
+      "fits": [
+        "strip"
+      ],
+      "fresh_minutes": 20,
+      "window_hours": 24,
+      "gap": "An hour absent from hours[] is missing. 'his own sessions are left out of hours'.",
+      "note": "Peak of agents working in that hour."
+    },
+    {
+      "id": "activity.runs-by-day",
+      "status": "approved",
+      "feed": "activity",
+      "path": "days[].roles[<office>]",
+      "scope": "office",
+      "shape": "days",
+      "unit": "sessions",
+      "label": "sessions a day",
+      "fits": [
+        "tide",
+        "level"
+      ],
+      "fresh_minutes": 20,
+      "window_days": 400,
+      "gap": "A day marked partial is drawn as partial (outlined, a lower bound), never as a plain count. A date not in days[] is missing. In a listed day an office with no key is 0.",
+      "note": "Counted from transcripts on the Mac and spans on lefford; days before the backfill are partial."
+    },
+    {
+      "id": "activity.queue",
+      "status": "approved",
+      "feed": "activity",
+      "path": "queue.offices[<office>] {open, held, finished}",
+      "scope": "office",
+      "shape": "counts",
+      "unit": "lines",
+      "label": "queue",
+      "fits": [
+        "tally"
+      ],
+      "fresh_minutes": 20,
+      "gap": "A late feed is missing. In a fresh feed an office with no key has no lines at all, which is 0 (the writer lists only offices that have lines).",
+      "note": "Counts of lines, nothing of their text. The Treasury's lines count under the Small Council."
+    },
+    {
+      "id": "activity.queue-flow",
+      "status": "held",
+      "held_until": "Y2",
+      "feed": "activity",
+      "path": "queue.days[]",
+      "scope": "global",
+      "shape": "days",
+      "unit": "lines",
+      "label": "lines filed and finished a day",
+      "fits": [
+        "tide"
+      ],
+      "fresh_minutes": 20,
+      "gap": "As activity.runs-by-day.",
+      "note": "A new kind of public data until Nathan answers Y2 (plans/live-insight.md, R-2). Not drawable until then."
+    },
+    {
+      "id": "activity.waiting-on-him",
+      "status": "approved",
+      "arrives": true,
+      "feed": "activity",
+      "path": "counts.waiting_on_him",
+      "scope": "global",
+      "shape": "scalar",
+      "unit": "items",
+      "label": "waiting on him",
+      "fits": [
+        "dial",
+        "level"
+      ],
+      "fresh_minutes": 20,
+      "gap": "An absent counts block, an absent field, a counts.at older than 20 minutes or a missing counts.at is missing, never 0. 0 is a true reading only when the field is present, the block is fresh and the value is 0.",
+      "note": "A number, never what the items are. 'arrives': the field is not in the feed yet, so the page draws 'not reported' until it is. No limit is sent, so the dial's scale is the page's choice."
+    },
+    {
+      "id": "activity.builds-today",
+      "status": "approved",
+      "arrives": true,
+      "feed": "activity",
+      "path": "counts.builds_today {used, limit}",
+      "scope": "global",
+      "shape": "scalar-of",
+      "unit": "builds",
+      "label": "builds used today",
+      "fits": [
+        "dial",
+        "level"
+      ],
+      "fresh_minutes": 20,
+      "gap": "An absent counts block, an absent field, a counts.at older than 20 minutes or a missing counts.at is missing, never 0. 0 is a true reading only when the field is present, the block is fresh and the value is 0. used and limit travel together: a block with only one of them is malformed and refused, not half-drawn.",
+      "note": "Builds the build bot has started today (New York day) against its daily limit. Numbers only, no request text. 'arrives': the field is not in the feed yet, so the page draws 'not reported' until it is. The page must not rely on used being at most limit."
+    },
+    {
+      "id": "activity.questions-week",
+      "status": "approved",
+      "arrives": true,
+      "feed": "activity",
+      "path": "counts.questions_week",
+      "scope": "global",
+      "shape": "scalar",
+      "unit": "questions",
+      "label": "questions this week",
+      "fits": [
+        "dial",
+        "level"
+      ],
+      "fresh_minutes": 20,
+      "gap": "An absent counts block, an absent field, a counts.at older than 20 minutes or a missing counts.at is missing, never 0. 0 is a true reading only when the field is present, the block is fresh and the value is 0.",
+      "note": "Questions that reached him this week, a number only, never the questions. 'arrives': the field is not in the feed yet. Which week (Monday to Sunday, New York) is the writer's rule, set out in CONTRACT-counts.md."
+    }
+  ]
+}

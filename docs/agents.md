@@ -28,6 +28,8 @@ Budgets are per page and measured by `packages/site-tools/check-budgets.mjs` (cs
 | | before | agent pages | why |
 |---|---|---|---|
 | fonts | 170 KB | unchanged for the sheets; **`/council/` is raised to 200 KB** (measured 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others). The other faces a page uses are about 114 KB, so an agent page loads about 150 KB. The mock's 66 KB file had four axes the pages do not use. |
+
+| fonts | 170 KB | **200 KB** for `agents/*` (measured on Rook's: 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others), on top of the 161.6 KB every page loads (measured in piece 5; the earlier estimate of 114 KB for the other faces was low). The mock's 66 KB file had four axes the pages do not use. |
 | css | 30 KB | raised per page, in each piece's own override in `sites/apex/budgets.json` | the shared agent styles are split by page (tokens, parts, one hero) and each override says what it holds. |
 | js | 0 KB | raised per page, in each piece's own override | a page that draws live readings needs its script. |
 
@@ -118,3 +120,13 @@ The council, systems and incidents bands of home, below his own bands (his line,
 | total | 250.5 KB | 255.8 KB | under the 350 KB home already has; no override is raised (its description in `budgets.json` says what was measured) |
 
 If home's agent words are to be set in Fraunces, the cost is 36.4 KB of fonts (an override of 200 KB for `index.html`).
+
+## The agent page template (piece 5), with Rook
+
+Route `/agents/<handle>/`, built from `sites/apex/src/data/agents/agents.json` (a byte copy of small-council's `panels/agents.json`, with `metrics.json`; `src/lib/agent-data.ts` says where the source of truth is and validates the copies, `tests/unit/agent-data.test.ts` fails when a changed copy no longer fits the page code).
+
+- **Switch and list.** `AGENT_PAGES=1` (set by `build`, `build:fixtures`, `build:production`, as `COUNCIL_PAGE`) injects the route; `LIVE_AGENTS` in `src/lib/agent-pages.mjs` is the one list of agents that have a page (today `['rook']`; adding an agent is one entry there, one plan in `PLANS` of `src/lib/agent-page-compose.ts` and one palette file `src/styles/agent-<handle>.css`). Any other handle is a 404.
+- **Static HTML**: masthead (emblem, name, office, the agent's own words verbatim), the hero and every block drawn with every reading missing ("not reported"), `No reading yet.`, and the foot fold "What is not live yet" from `notLive` (and `arrives`).
+- **In the browser**: `src/scripts/agent-page.ts` fetches the feeds the page's instruments read, draws all blocks at once with the same pure functions (`agent-page-compose.ts`), and says the one source-and-time line from the oldest reading drawn.
+- **Readers**: `src/lib/agent-page-readings.ts`, one per metric, with the gap rules of `metrics.json`. Worker D's `src/lib/agent-readings.ts` (branch `agent-council`) is the council page's own; merge the shared steps when both land (a light, the queue's office row, an office's day counts).
+- Rook's palette is a file (`agent-rook.css`), identical to `agentPaletteCss('rook')` (a test checks it), so the page has no inline style.
