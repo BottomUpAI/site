@@ -143,6 +143,14 @@ describe("the log's count is said in the singular for one", () => {
   });
 });
 
+describe("an incident's postmortem is words, not a link to nowhere", () => {
+  test("no <a> in a spans log", () => {
+    const html = D.log({ ...base, rows: [{ id: "a-b", opened: "2026-12-15T11:00:00Z", closed: "2026-12-15T16:30:00Z", postmortem: true }] }, { spans: true, unit: "incidents", now: NOW }).body as string;
+    expect(html).not.toMatch(/<a\b/);
+    expect(html).toContain("postmortem filed");
+  });
+});
+
 describe("helpers", () => {
   test("esc, safeId and the time helpers", () => {
     expect(D.esc(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
