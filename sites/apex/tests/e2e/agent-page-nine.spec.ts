@@ -122,14 +122,31 @@ for (const handle of liveNine()) {
       await page.emulateMedia({ forcedColors: "active" });
       await open(page, handle);
       for (const sel of ["h1", ".hero-svg", ".hero-word", ".mast-voice .said"]) if ((await page.locator(sel).count()) > 0) await expect(page.locator(sel).first()).toBeVisible();
+      // not reported still draws: the hero in its missing state, its word, and the label plate with its text standing off it
+      await expect(page.locator(".hero")).toHaveAttribute("data-state", "missing");
+      await expect(page.locator(".hero-word")).toHaveText("not reported");
+      const plate = await page.locator(".hero-svg .h-plate").evaluate((e) => { const c = getComputedStyle(e); return { fill: c.fill, stroke: c.stroke, w: (e as SVGGraphicsElement).getBBox().width }; });
+      expect(plate.w).toBeGreaterThan(0);
+      expect(plate.fill).not.toBe("none");
+      const ink = await page.locator(".hero-svg .h-platetext").evaluate((e) => ({ fill: getComputedStyle(e).fill, text: e.textContent ?? "" }));
+      expect(ink.text.trim().length).toBeGreaterThan(0);
+      expect(ink.fill, "the plate's words in the plate's own colour").not.toBe(plate.fill);
+      // evenhand's empty bank is hatched: the hatch pattern is there and its lines are stroked
+      if (handle === "evenhand") {
+        const hatch = await page.locator(".hero-svg pattern .h-hatch").evaluateAll((els) => els.map((e) => getComputedStyle(e).stroke));
+        expect(hatch.length).toBeGreaterThan(0);
+        for (const s of hatch) expect(s).not.toBe("none");
+      }
     });
 
     test("no sideways scroll on a phone, light or dark", async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      for (const scheme of ["light", "dark"] as const) {
-        await page.emulateMedia({ colorScheme: scheme });
-        await open(page, handle);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const scheme of ["light", "dark"] as const) {
+          await page.emulateMedia({ colorScheme: scheme });
+          await open(page, handle);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${width} ${scheme}`).toBe(true);
+        }
       }
     });
 
