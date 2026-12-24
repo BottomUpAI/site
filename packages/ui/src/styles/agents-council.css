@@ -34,6 +34,8 @@
 .hv.phone { display: block; max-width: 30rem; }
 .hv.wide { max-width: 44rem; }
 @media (min-width: 48rem) { .hv.phone { display: none; } .hv.wide { display: block; } }
+/* Each row is its own stacking context (the drop shadow), so the later row would paint over an earlier row's card: the row pointed at lifts. */
+.hrow:is(:hover, :focus-within) { z-index: 2; }
 .hrow { position: relative; margin: 0 0 var(--space-2); filter: drop-shadow(0 6px 8px var(--plate-shadow, transparent)); }
 .hallsvg { display: block; width: 100%; height: auto; overflow: visible; }
 .hcells { position: absolute; inset: 0; display: flex; padding-inline: 1.7%; }
