@@ -1,0 +1,116 @@
+// The drawing kit under hostile readings (ported from the ship mock's test.mjs): a missing reading never draws as zero,
+// whatever arrives, whatever the options; nothing prints undefined, null, NaN or Infinity; no style attribute, no script.
+import { describe, expect, test } from "vitest";
+import * as D from "../../src/agents/draw";
+import { AT, NOW, days } from "./fixtures";
+
+const KINDS = ["dial", "level", "tide", "strip", "tally", "lamp", "log"] as const;
+const at = AT;
+const base = { state: "ok", at, source: "s" };
+const hostile: any[] = [
+  { ...base },
+  { ...base, value: null, of: 9 }, { ...base, value: undefined }, { ...base, value: NaN },
+  { ...base, parts: [{ label: "a", n: null, cls: "open" }], open: null },
+  { ...base, days: [] },
+  { state: "missing", at: null, source: "s", value: 7, of: 9, days: [{ date: "2026-12-23", v: 5 }], samples: [3, 4], rows: [{ at, text: "x" }], open: 4, held: 1, finished: 2, word: "up", s: "ok" },
+  { ...base, value: 3 }, { ...base, value: 3, of: 0 }, { ...base, value: 3, of: 9.5 }, { ...base, value: 3, of: -4 }, { ...base, value: 3, of: 1e5 },
+  { ...base, value: Infinity, of: 9 }, { ...base, value: -2, of: 9 }, { ...base, value: 15, of: 9 }, { ...base, value: "3", of: 9 },
+  { ...base, value: 3, scale: 0, hi: NaN, lo: 1 }, { ...base, value: 3, hi: 5 },
+  { ...base, open: NaN, held: 1, finished: 2 }, { ...base, open: Infinity, held: 1, finished: 2 }, { ...base, open: "4", held: 1, finished: 2 },
+  { ...base, days: [{ date: "2026-12-23", v: NaN }] }, { ...base, samples: [NaN, 1] },
+  { ...base, days: Array.from({ length: 5000 }, () => ({ date: "2026-12-23", v: 1 })) }, { ...base, samples: Array(5000).fill(1) },
+  { state: "missing", at: null, source: "s" },
+];
+const flatten = (d: any) => [d.body, d.lead, d.readout].flatMap((b) => (typeof b === "string" ? [b] : b ? Object.values(b) : [])).join("");
+const figures = (html: string) => [...html.matchAll(/<div class="figure[^"]*"[^>]*>([^<]*)/g)].map((m) => m[1]!);
+
+describe("hostile readings through every draw kind", () => {
+  test("nothing throws, nothing prints a non-value, nothing runs, a missing figure has no digit", () => {
+    let n = 0;
+    for (const agent of ["house", "rook", "postern", "akmon"]) for (const hero of [false, true]) for (const variant of ["", "fan"]) for (const kind of KINDS) for (const r of hostile) {
+      const html = flatten(D.KINDS[kind](r, { agent, hero, variant, unit: "u", aria: "x", id: "t", word: "w", now: NOW }));
+      n++;
+      for (const bad of ["null", "undefined", "NaN", "Infinity", "[object"]) expect(html, `${kind} holds ${bad}`).not.toContain(bad);
+      expect(html).not.toMatch(/ style="/);
+      expect(html).not.toMatch(/<script|\son\w+="/);
+      if (/figure none|glass-miss|class="none"/.test(html)) {
+        for (const f of figures(html)) expect(f, `${kind}: a missing reading shows "${f}"`).not.toMatch(/\d/);
+        for (const m of html.matchAll(/<dd[^>]*>([^<]*)/g)) expect(m[1]).not.toMatch(/\d/);
+        for (const m of html.matchAll(/<text[^>]*>([^<]*)/g)) expect(m[1], `${kind}: numeral on a missing drawing`).not.toMatch(/\d/);
+      }
+    }
+    expect(n).toBe(4 * 2 * 2 * 7 * hostile.length);
+  });
+
+  test("a reading that cannot be drawn is drawn hatched, and says so", () => {
+    for (const r of [{ ...base }, { ...base, value: null, of: 9 }, { ...base, value: NaN }, { ...base, value: 3, of: 0 }, { ...base, value: 3, of: 9.5 }, { ...base, value: 3, of: -4 }, { ...base, value: 3, of: 1e5 }, { ...base, value: Infinity, of: 9 }, { ...base, value: -2, of: 9 }, { ...base, value: 15, of: 9 }, { ...base, value: "3", of: 9 }, { state: "missing", value: 3, of: 9 }]) {
+      const d = D.dial(r, { agent: "rook", scale: 9, hero: false });
+      expect(flatten(d), JSON.stringify(r).slice(0, 60)).toMatch(/not reported/);
+      expect(flatten(d)).toMatch(/class="figure none"/);
+    }
+    expect(D.tally({ state: "missing" }, {}).body).toMatch(/class="figure none"|class="none"/);
+    expect(flatten(D.lamp({ state: "ok" }, {}))).toMatch(/class="figure none"[^>]*>—/);
+  });
+
+  test("true zeros are drawn as zero, not as missing", () => {
+    for (const variant of ["", "fan"]) for (const hero of [false, true]) {
+      const z = flatten(D.dial({ ...base, value: 0, of: 9 }, { agent: "postern", hero, variant }));
+      expect(z).toMatch(/>0<span class="of">/);
+      expect(z).not.toContain("not reported");
+    }
+    expect(flatten(D.level({ ...base, value: 0, lo: 0, hi: 4 }, { unit: "u" }))).toMatch(/class="figure"[^>]*>0</);
+    expect(flatten(D.log({ ...base, rows: [] }, { unit: "turns" }))).toMatch(/>0<span class="unit">turns/);
+  });
+
+  test("bare calls with odd readings and odd options do not throw", () => {
+    const nullProto = Object.assign(Object.create(null), { state: "ok", value: 3, of: 9, days: [{ date: "2026-12-23", v: 1 }], samples: [1], rows: [], parts: [] });
+    const throwing = { get state(): string { throw new Error("boom"); } };
+    const thrower = { toString() { throw new Error("no"); } };
+    const odd: any[] = [undefined, null, {}, { state: "ok" }, nullProto, Object.create(null), throwing, [], "x", 7, () => 1, { state: "ok", days: "x", rows: 7, parts: {}, samples: "abc", word: 7, value: "3", of: "9" }, { state: "ok", days: [null], rows: [null], parts: [null], samples: [null] }, { state: "ok", days: [{ date: "x", v: 1 }], rows: [{ at: "nope", text: {} }], parts: [{ label: {}, n: 1 }], word: {}, s: {} }, { ...base, source: thrower, word: thrower }, JSON.parse('{"__proto__":{"polluted":1},"state":"ok"}')];
+    const opts: any[] = [undefined, null, {}, { hero: true }, Object.create(null), { agent: {}, id: {}, unit: {}, aria: {}, word: {}, window: "x", axis: "x", spans: 1, now: "x" }, { agent: "postern", variant: "fan", scale: NaN }, { unit: thrower, aria: thrower, agent: thrower }];
+    for (const kind of KINDS) for (const r of odd) for (const o of opts) {
+      const html = flatten(D.KINDS[kind](r, o));
+      for (const bad of ["null", "undefined", "NaN", "Infinity", "[object"]) expect(html, `${kind} ${bad}`).not.toContain(bad);
+    }
+    expect(({} as any).polluted).toBeUndefined();
+  });
+
+  test("the clock is a parameter: `now` decides the age, and nothing else does", () => {
+    const r = { state: "stale", at: "2026-12-23T18:00:00Z", source: "s" };
+    expect(D.readingLine(r, NOW)).toContain("2 h 20 min ago");
+    expect(D.readingLine(r, NOW + 3600000)).toContain("3 h 20 min ago");
+    const open = { ...base, rows: [{ id: "a-b", opened: "2026-12-01T19:00:00Z", closed: null }] };
+    const a = D.log(open, { spans: true, unit: "x", now: NOW }).body;
+    const b = D.log(open, { spans: true, unit: "x", now: NOW + 86400000 * 3 }).body;
+    expect(a).not.toBe(b);
+    expect(a).toContain("open 22 d");
+  });
+});
+
+describe("a day with no reading in a tide is a hatched cell, never a full-height bar", () => {
+  const withGap = { ...base, days: days({ n: 10, seed: 3, missing: [4] }), samples: [1] };
+  const html = D.tide(withGap, { agent: "rook", unit: "u", aria: "a", id: "t", window: 31 }).body as string;
+  test("the gap is a short hatched rect, with its words under the chart", () => {
+    expect(html).toMatch(/<rect class="hatched ne" fill="url\(#hatchT-rook\)"[^>]*height="13"/);
+    expect(html).not.toMatch(/stroke-dasharray="3 3"[^>]*y1="6" y2="97"/);
+    expect(D.tide(withGap, { agent: "rook", unit: "u", aria: "a", id: "t" }).readout).toContain("hatched: 1 not reported");
+    expect(D.defs("rook")).toContain('id="hatchT-rook"');
+  });
+});
+
+describe("helpers", () => {
+  test("esc, safeId and the time helpers", () => {
+    expect(D.esc(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
+    expect(D.esc({ toString() { throw new Error("x"); } })).toBe("");
+    expect(D.safeId('Rook"><x')).toBe("rookx");
+    expect(D.safeId(undefined)).toBe("house");
+    expect(D.fmtTime("2026-12-23T20:20:00Z")).toBe("15:20");
+    expect(D.fmtTime("nonsense")).toBe("");
+    expect(D.fmtDay("2026-12-23T17:00:00Z")).toBe("Dec 23");
+    expect(D.ago("2026-12-23T20:19:50Z", NOW)).toBe("just now");
+    expect(D.ago("2026-12-20T20:20:00Z", NOW)).toBe("3 d ago");
+  });
+  test("defs ids stay inside [a-z0-9-] whatever the agent is called", () => {
+    for (const m of D.defs('"><script>').matchAll(/\bid="([^"]*)"/g)) expect(m[1]).toMatch(/^[A-Za-z0-9-]+$/);
+  });
+});

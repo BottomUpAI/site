@@ -12,7 +12,7 @@ export const num = (n: number) => (Math.round(n * 100) / 100).toString();
 const nice = (v: number): number => { if (v <= 10) return Math.max(1, Math.ceil(v)); const p = 10 ** Math.floor(Math.log10(v)); for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (k * p >= v) return k * p;  return v; };
 const pol = (cx: number, cy: number, r: number, a: number): [number, number] => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
 /** an id or class word that may reach markup: lower-case letters, digits and hyphens only */
-export const safeId = (s: any) => String(s ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'house';
+export const safeId = (s: any): string => { try { return String(s ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'house'; } catch { return 'house'; } };
 let uid = 0;
 const nid = (p: any) => `${p}${++uid}`;
 export const AGENTS = ['house', 'rook', 'postern', 'akmon'];
@@ -42,6 +42,7 @@ ${g('enamel', [[0, 's-white', 0.55], [0.5, 's-white', 0], [1, 's-black', 0.3]])}
 ${g('ink', [[0, 's-inkhi'], [1, 's-inklo']])}
 <pattern id="stone-${a}" width="200" height="100" patternUnits="userSpaceOnUse"><rect width="200" height="100" class="st-mortar"/><rect x="3" y="3" width="88" height="44" rx="7" class="st-a"/><rect x="97" y="3" width="100" height="44" rx="7" class="st-b"/><rect x="53" y="53" width="88" height="44" rx="7" class="st-b"/><rect x="-47" y="53" width="94" height="44" rx="7" class="st-a"/><rect x="147" y="53" width="94" height="44" rx="7" class="st-a"/></pattern>
 <pattern id="grid-${a}" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" class="gridline"/></pattern>
+<pattern id="hatchT-${a}" width="1.2" height="100" patternUnits="userSpaceOnUse"><line class="hatch-line ne" x1="0" y1="0" x2="0" y2="100" stroke-width="1.4"/></pattern>
 <pattern id="hatch-${a}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6" stroke-width="1.6"/></pattern>
 <filter id="grain-${a}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.9 0.9 0.9 0 -0.9"/></filter>
 <filter id="blur-${a}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
@@ -296,7 +297,7 @@ const extremes = (days: any) => {
   const ok = days.filter((d: any) => d.v != null); if (!ok.length) return 'no days reported';
   const hi = ok.reduce((a: any, b: any) => (b.v > a.v ? b : a)), lo = ok.reduce((a: any, b: any) => (b.v < a.v ? b : a));
   const miss = days.length - ok.length, part = days.filter((d: any) => d.partial).length;
-  return `high ${hi.v} on ${fmtDay(hi.date + 'T17:00:00Z')} · low ${lo.v} on ${fmtDay(lo.date + 'T17:00:00Z')}${miss ? ` · dashed: ${miss} not reported` : ''}${part ? ' · hollow: partial day' : ''}`;
+  return `high ${hi.v} on ${fmtDay(hi.date + 'T17:00:00Z')} · low ${lo.v} on ${fmtDay(lo.date + 'T17:00:00Z')}${miss ? ` · hatched: ${miss} not reported` : ''}${part ? ' · hollow: partial day' : ''}`;
 };
 const tankStaff = (units: any) => { let out = ''; const n = Math.min(units, 12); for (let i = 0; i < n; i++) { const y = (1 - (i + 1) / n) * 100; out += `<rect x="0" y="${num(y)}%" width="100%" height="${num(100 / n)}%" class="${i % 2 === 0 ? 'paint-a' : 'paint-b'}"/>`; } return `<svg class="stafcol" width="12" height="100%" aria-hidden="true">${out}</svg>`; };
 
@@ -319,7 +320,7 @@ function tideImpl(r: any, o: any) {
     run = [];
   };
   days.forEach((d: any, i: any) => {
-    if (d.v == null) { flush(); miss += `<line class="hiline ne" stroke-dasharray="3 3" stroke-width="1.5" x1="${num(x(i))}" x2="${num(x(i))}" y1="6" y2="97"/>`; return; }
+    if (d.v == null) { flush(); miss += `<rect class="hatched ne" fill="url(#hatchT-${A})" x="${num(x(i) - 40 / n)}" y="84" width="${num(80 / n)}" height="13"/>`; return; }
     run.push([i, d.v]);
     if (d.partial) dots += `<path class="dot-ring ne" stroke-width="10" d="M${num(x(i))} ${num(y(d.v))}h0" stroke-linecap="round"/><path class="ne dot-hole" stroke-width="5" d="M${num(x(i))} ${num(y(d.v))}h0" stroke-linecap="round"/>`;
   });
@@ -448,7 +449,7 @@ function cleanReading(kind: any, r: any, o: any) {
   const gone = () => missingOf(r);
   switch (kind) {
     case 'dial': {
-      const of = Number.isInteger(r.of) ? r.of : o.scale;
+      const of = r.of == null ? o.scale : r.of; // a reading's own scale, if it gives one and it is bad, is a bad reading; only an absent one falls back to the page's
       const okOf = Number.isInteger(of) && of >= 1 && of <= 100;
       if (m || !fin(r.value) || !okOf || r.value > of) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
       if (!o.word) o.word = 'ready';

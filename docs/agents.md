@@ -32,3 +32,47 @@ Budgets are per page and measured by `packages/site-tools/check-budgets.mjs` (cs
 | js | 0 KB | raised per page, in each piece's own override | a page that draws live readings needs its script. |
 
 `agents.css` is imported only by the pages that draw an agent, never by `Base`, so no other page downloads Fraunces or the extra css (`tests/agents/palette.test.ts` checks that Base does not load it).
+
+## The drawing kit and the parts (piece 2)
+
+Code: `packages/ui/src/agents/draw.ts` (the instruments), `parts.ts` (the six parts and `asOf`), `text.ts` (escaping, Eastern time). Styles: `styles/agents-instruments.css` and `styles/agents-parts.css`. Tests: `packages/ui/tests/agents/{draw,parts,escape,colours}.test.ts` with fixtures in `fixtures.ts` (fixtures only, labelled, never imported by a page). No page uses any of this yet.
+
+Rules every function keeps:
+
+- **Pure.** A function takes a reading and options and returns a string. It never reads the clock: a page passes `now` (milliseconds) as an option, and `Date.now()` is only the default when it does not.
+- **Hostile input.** Anything can arrive: `null`, strings where numbers go, negative, fractional or huge numbers, out-of-order days, objects whose `toString` throws, getters that throw, `__proto__` keys, arrays of thousands. The input is copied to a plain object first (a getter that throws is a missing field); a reading that cannot be drawn is drawn **not reported**. Every string goes through `esc()`; ids and class words are `[A-Za-z0-9-]` only.
+- **Missing is never zero.** Missing is taken from the payload, not from the `state` flag alone: the flag `missing` can only make a reading more missing. A missing part is a hatched frame with the words "not reported" and no digit. A true `0` is printed as 0.
+- **A day or hour with no reading is a hatched cell, never a bar.** Almanac: a hatched tile, and the key says "not reported". Watch bill: a short hatched cell on the floor. Tide: a short hatched cell on the floor of that day (not a full-height line), and the line under the chart says "hatched: N not reported".
+- **A part carries no source-and-time stamp.** The page puts one line, once (below).
+- **Colour.** No green, no red, not `--color-state-ok` or `--color-state-bad`. ok is the instrument slate (`--color-instrument`), warn is lamp-amber (`--color-state-warn`), bad is plain ink with a different pennant shape and its word. `tests/agents/colours.test.ts` scans both stylesheets and all generated markup.
+
+### The draw kinds (`import * as D from "@bottomuplabs/ui/agents/draw"`)
+
+`D.defs(agent)` returns the hidden block of gradients and patterns for one agent's scope; a page prints it once per agent it draws. `D.KINDS[kind](reading, options)` (also `D.dial`, `level`, `tide`, `strip`, `tally`, `lamp`, `log`) returns `{ body, col, lead?, readout? }` (for a hero, `body` is `{ object, read }`); `D.frame({...})` wraps one in its plate. Options: `agent` (a palette handle), `hero`, `unit`, `aria`, `word`, `id`, `window` (days of a tide), `scale`, `variant`, `spans` (a log of incidents), `now`. Readings: `{ state: "ok" | "stale" | "missing", at, source, ... }` plus `value`/`of` (dial), `value`/`hi`/`lo`/`scale` (level), `days: [{ date, v, partial? }]` (tide), `samples` (strip), `parts` or `open`/`held`/`finished` (tally), `word`/`s` (lamp), `rows` (log). `D.readingLine(reading, now)` is the old per-instrument line, kept for the heroes; pages use `asOf` instead.
+
+### The parts (`import { PARTS, asOf } from "@bottomuplabs/ui/agents/parts"`)
+
+Each part is `part(reading, options) -> "<section class=\"part p-...\" data-state=\"ok|stale|missing\">…</section>"`. Common options: `title`, `eyebrow`, `unit`, `now`. `state` is `ok`, `stale` (one small flag, the drawing desaturated) or `missing`.
+
+| part | reading | what "missing" looks like |
+|---|---|---|
+| `log` | `rows`: turns `{ at, text }`, incidents `{ id, opened, closed, postmortem?, office? }` or dated lines `{ on, text, figure? }` (one kind per log). Option `empty`. | `rows` absent, over 200, or any row of none of those kinds: the whole log is "not reported" (one unreadable row means we cannot vouch for the book). An empty list is a true zero ("0 turns", the `empty` words). |
+| `almanac` | `days: [{ date: "YYYY-MM-DD", v: count, partial? }]` in ascending order, at most 400; weeks as rows, a tile a day, newest 10 weeks. | no days, a bad or repeated or out-of-order date, or no counted day: a hatched frame. A day inside the window with no count: a hatched tile. |
+| `watchBill` | `samples`: 2 to 60 counts, oldest first, `null` where not reported; optional `now: { value, state, at }`; `at` for hourly labels. Options `slot`, `unit`, `axis`, `names`, `legend`, `noPeak`. | any bad sample or none counted: a hatched frame. A `null` sample: a hatched cell. A stale `now` is drawn hollow. |
+| `hoist` | `flags: [{ label, word, s: "ok" \| "warn" \| "bad" \| "none", at, state? }]`, 1 to 12. The shape says the state: ok a pennant, warn a swallow-tail, bad a square flag with a bar, none a hollow ribbon. Option `compact`. | a flag with no word or a bad `s`: a furled hatched roll, "not reported". |
+| `manifest` | `open`/`held`/`finished` counts, or `parts: [{ label, n, cls }]`, 1 to 8. Options `line`, `lead`, `caption`. | any non-count: the dashes and "not reported", no total. |
+| `scale` | `value`, and `of` (a whole scale) or `scale`, with `lo`/`hi` (the range kept, drawn only when real and inside the scale). Options `window`, `word`, `count: false` for fractional values. | not a count, negative, over the scale: hatched. |
+
+`asOf({ at, sources, now?, stale? })` is the **one** source-and-time line of a page: `As of 15:20 ET · source: council, systems`. `at` is one instant or a list (the latest valid one is said). Anything unknown is said plainly ("Time not reported", "source not reported") and with nothing known the line says "No reading yet."; with `stale: true` and `now` the age is added.
+
+How a page composes them: print `D.defs(handle)` once, then the instruments and parts it needs inside one container carrying `data-agent="<handle>"` (the palette is scoped by it), then `asOf(...)` once under the sheet, then the "What is not live yet" fold. The page owns the layout; the parts are plain blocks that stack.
+
+### Weight, as ported
+
+| file | raw | gzip -9 |
+|---|---|---|
+| `agents.css` (piece 1: font, tokens) | 1.5 KB | 0.7 KB |
+| `agents-instruments.css` (hero, dial, level, tide, strip, tally, lamp, log, materials) | 13.4 KB | 3.7 KB |
+| `agents-parts.css` (log, almanac, watch bill, hoist, manifest, scale, `asOf`) | 15.9 KB | 3.9 KB |
+
+The mock's sheets were 37 KB (`ship-pages.css`) and 26 KB (`warm.css`) before gzip; they carried the mock's own masthead, nav bar, board, specimen sheets, the three-heroes picture and four rounds of overrides, none of which is ported. The watch bill's axis labels sit on a shared grid (`.at0`..`.at23`) instead of 45 per-count rules. Every class the instruments and parts print either has a rule or is a hook with none. A page that draws only parts loads `agents.css` and `agents-parts.css`; a page that draws only instruments loads `agents.css` and `agents-instruments.css`; the council page and an agent page load all three.
