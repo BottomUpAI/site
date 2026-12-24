@@ -218,8 +218,13 @@ describe("the standing colour rules", () => {
       for (const r of [undefined, ok(SAMPLE[h].value, SAMPLE[h].of), ok(0, 9), ok(9, 9)])
         for (const m of hero(h, r).matchAll(/class="([^"]*)"/g)) for (const c of m[1]!.split(/\s+/)) if (/^h[fks]?-/.test(c)) expect(text, `${h}: .${c}`).toContain(`.${c}{`);
     });
-    test(`${h}: a page that loads only its own css does not load another hero's`, () => {
-      for (const o of HERO_ORDER) if (o !== h) expect(css(`agents-hero-${h}.css`)).not.toContain(`hero-${o}`);
+    test(`${h}: its own css carries no rule for a class only another hero draws (a page loads only its own)`, () => {
+      const drawn = new Set<string>();
+      for (const r of [undefined, ok(SAMPLE[h].value, SAMPLE[h].of), ok(0, 9), ok(9, 9), ok(1, 1), ok(37, 100), ok(100, 100), ok(1, 12), ok(12, 12)])
+        for (const m of hero(h, r).matchAll(/class="([^"]*)"/g)) for (const c of m[1]!.split(/\s+/)) drawn.add(c);
+      const rules = [...css(`agents-hero-${h}.css`).matchAll(/\.(h[fks]?-[a-z0-9-]+)\{/g)].map((m) => m[1]!);
+      expect(rules.length, `${h}: its sheet has rules`).toBeGreaterThan(0);
+      for (const c of rules) expect(drawn.has(c), `${h}'s sheet styles .${c}, which ${h} never draws`).toBe(true);
     });
   }
 });
