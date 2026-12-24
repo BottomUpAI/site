@@ -3,8 +3,8 @@
 import { expect, test } from "vitest";
 import { PAGES } from "../e2e/pages";
 
-test("home and the council page are the pages with a script", () => {
-  expect(PAGES.filter((p) => p.script).map((p) => p.name)).toEqual(["home", "council"]);
+test("home, the council page and the agent page are the pages with a script", () => {
+  expect(PAGES.filter((p) => p.script).map((p) => p.name)).toEqual(["home", "council", "agent page (rook)", "agent page (postern)", "agent page (akmon)"]);
 });
 
 test("the council page has a visual baseline once the page is on: every page is checked", () => {

@@ -1,0 +1,20 @@
+/* The agents' tokens alone, no font: the instrument ink, the paper tone and the display face's name (the face itself
+   is declared in agents.css). Home loads only this, so it downloads no Fraunces (fonts budget; docs/agents.md). */
+:root {
+  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
+  --step--2: 0.75rem;
+  /* One instrument ink, a deeper step of the agent slate (hue 218): 7.73:1 on --color-bg in light, 8.55:1 in dark. */
+  --color-instrument: #3d5071;
+  --color-instrument-soft: color-mix(in srgb, var(--color-instrument) 30%, var(--color-bg));
+  --color-instrument-faint: color-mix(in srgb, var(--color-instrument) 9%, var(--color-bg));
+  /* The paper under an agent's hero: the sheet the log is ruled on. Warm, never cold white. */
+  --color-paper: color-mix(in srgb, #f5f0e4 58%, var(--color-bg));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-instrument: #9db4d6;
+    --color-paper: color-mix(in srgb, #201e1a 58%, var(--color-bg));
+    --color-instrument-soft: color-mix(in srgb, var(--color-instrument) 46%, var(--color-bg));
+  }
+}

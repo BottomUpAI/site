@@ -53,8 +53,8 @@ test("a time is floored to five minutes: never later, never over midnight", () =
 
 test("every time in the lanes' cards, the lanes' names and the list ends in a minute divisible by five", async () => {
   const doc = await draw();
-  const marks = [...doc.querySelectorAll<HTMLElement>("#c-lanes .turn-mark")];
-  const items = [...doc.querySelectorAll<HTMLElement>("#c-list li")];
+  const marks = [...doc.querySelectorAll<HTMLElement>("#c-lanes .tm")];
+  const items = [...doc.querySelectorAll<HTMLElement>("#c-list .tl-wide li")];
   expect(marks.length).toBeGreaterThan(8);
   expect(items.length).toBe(marks.length);
   const at = (text: string) => /\b(\d\d):(\d\d)\b/.exec(text);
@@ -81,10 +81,12 @@ test("a mark's place is that of its rounded time", async () => {
   const doc = await draw();
   const council = snaps()["council"]!;
   for (const t of todaysTurns(council, NOW)) expect(t.x).toBeCloseTo(dayFraction(fiveMinutes(new Date(t.at))), 10);
-  const xs = [...doc.querySelectorAll<HTMLElement>("#c-lanes .turn-mark")].map((m) => Number(m.style.getPropertyValue("--x")));
+  const xs = [...doc.querySelectorAll<HTMLElement>("#c-lanes .tm")].map((m) => Number(m.getAttribute("data-x")));
+  expect(xs.length).toBeGreaterThan(8);
+  // data-x is written to four places: within a fifth of a minute of a five-minute mark.
   for (const x of xs) {
     const minutes = x * 1440;
-    expect(Math.abs(minutes - Math.round(minutes / 5) * 5), String(x)).toBeLessThan(1e-6);
+    expect(Math.abs(minutes - Math.round(minutes / 5) * 5), String(x)).toBeLessThan(0.2);
   }
 });
 

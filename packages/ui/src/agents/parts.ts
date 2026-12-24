@@ -12,12 +12,13 @@
 //     The flag "missing" can only make a reading more missing, never less.
 //   * A true zero is printed: 0.   * No style attribute, no script, no motion.   * Every string goes through esc().
 //   * No part carries a source-and-time stamp: a page says that once, with asOf().   * `now` (ms) is an option, never read from a constant.
-import { esc, fmtDay, fmtTime, ago } from './text';
+import { esc, fmtDay, fmtTime, ago, unitWord } from './text';
 const ET = 'America/New_York';
 const isNum = (v: any) => typeof v === 'number' && Number.isFinite(v);
 const isCount = (v: any) => Number.isInteger(v) && v >= 0 && v <= 100000;
 const isAt = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) && Number.isFinite(Date.parse(s));
-const isDay = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`));
+// a real calendar day: Date.parse rolls '2026-02-31' over to March 3, so the day must come back as written
+const isDay = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s;
 const text = (s: any, max = 400) => typeof s === 'string' && s.trim().length > 0 && s.length <= max;
 /** A safe copy of whatever arrived: plain objects and arrays only, a getter that throws is a missing field, depth and length are bounded, `__proto__` is just a key. */
 function snap(v: any, depth = 0): any {
@@ -34,7 +35,7 @@ function snap(v: any, depth = 0): any {
 const q = (r: any): any => { const c = snap(r); return c && typeof c === 'object' && !Array.isArray(c) ? c : Object.create(null); };
 /** a string option or field as text: a real string, a finite number, or the fallback (never "[object Object]") */
 const wd = (v: any, d = ''): string => (typeof v === 'string' && v.trim() ? v : isNum(v) ? String(v) : d);
-const plural = (n: any, unit: any) => `${n} ${n === 1 ? wd(unit).replace(/s$/, '') : wd(unit)}`;
+const plural = (n: any, many: any, one?: any) => `${n} ${unitWord(n, wd(many), wd(one))}`;
 const dayOf = (d: any) => fmtDay(`${d}T17:00:00Z`);
 const etDate = (iso: any) => new Intl.DateTimeFormat('en-CA', { timeZone: ET }).format(new Date(iso));
 const etHour = (iso: any) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: ET, hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)));
@@ -64,7 +65,7 @@ const gap = (words: any) => `<div class="gapframe"><p class="none">${esc(words)}
 // these makes the whole reading missing (a log with a row we cannot read is not a log we can vouch for).
 const dayPart = (iso: any) => { const h = etHour(iso); return h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'; };
 export function log(reading: any, opts?: any): string {
-  const o = q(opts), r = q(reading), title = wd(o.title, 'Log'), unit = wd(o.unit, 'entries');
+  const o = q(opts), r = q(reading), title = wd(o.title, 'Log'), unit = wd(o.unit, 'entries'), one = wd(o.one);
   const rows = Array.isArray(r.rows) && r.rows.length <= 200 ? r.rows : null;
   const kindOf = (x: any) => {
     if (!x || typeof x !== 'object') return null;
@@ -98,11 +99,11 @@ export function log(reading: any, opts?: any): string {
     } else {
       const open = x.closed == null, t0 = Date.parse(x.opened);
       const how = open ? (nowMs >= t0 ? `open ${spanText(nowMs - t0)}` : 'open') : `closed after ${spanText(Date.parse(x.closed) - t0)}`;
-      items += `<li class="entry inc ${open ? 'open' : 'closed'}"><time class="when" datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><p class="line"><span class="lampdot ${open ? 'on' : 'off'}" aria-hidden="true"></span><span class="vh">${open ? 'open' : 'closed'}: </span>${esc(String(x.id).replaceAll('-', ' '))}</p><p class="small"><span class="s">${fmtTime(x.opened)} ET · ${how}</span>${text(x.office, 80) || x.postmortem ? `<span class="s">${[text(x.office, 80) ? esc(x.office) : '', x.postmortem ? 'postmortem filed' : ''].filter(Boolean).join(' · ')}</span>` : ''}</p></li>`;
+      items += `<li class="entry inc ${open ? 'open' : 'closed'}"><time class="when" datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><p class="line"><span class="lampdot ${open ? 'on' : 'off'}" aria-hidden="true"></span><span class="vh">${open ? 'open' : 'closed'}: </span>${esc(String(x.id))}</p><p class="small"><span class="s">${fmtTime(x.opened)} ET · ${how}</span>${text(x.office, 80) || x.postmortem ? `<span class="s">${[text(x.office, 80) ? esc(x.office) : '', x.postmortem ? 'postmortem filed' : ''].filter(Boolean).join(' · ')}</span>` : ''}</p></li>`;
     }
   }
   const n = list.length, nOpen = list.filter((x: any) => x.k === 'incident' && x.closed == null).length;
-  const sub = list.length === 1 && list[0].figure != null ? '' : `${plural(n, unit)}${nOpen ? `, ${nOpen} open` : list.some((x: any) => x.k === 'incident') ? ', none open' : ''}`;
+  const sub = list.length === 1 && list[0].figure != null ? '' : `${plural(n, unit, one)}${nOpen ? `, ${nOpen} open` : list.some((x: any) => x.k === 'incident') ? ', none open' : ''}`;
   const body = n ? `<ol class="logbook">${items}</ol>` : `<p class="empty">${esc(wd(o.empty, 'Nothing to report. The watch was quiet.'))}</p>`;
   return shell({ kind: 'log', title, eyebrow, state, sub, body });
 }
@@ -113,18 +114,21 @@ export function almanac(reading: any, opts?: any): string {
   const days = Array.isArray(r.days) && r.days.length && r.days.length <= 400 ? r.days : null;
   let bad = r.state === 'missing' || !days || days.some((d: any) => !d || typeof d !== 'object' || !isDay(d.date));
   if (!bad) for (let i = 1; i < days.length; i++) if (days[i].date <= days[i - 1].date) bad = true;
-  if (!bad && !days.some((d: any) => isCount(d.v))) bad = true;
+  const t = (d: any) => Date.parse(`${d}T12:00:00Z`);
+  // the page draws the last 70 days: a reading with no figure in them is not reported, whatever came before
+  const startMs = bad ? 0 : Math.max(t(days[0].date), t(days.at(-1).date) - 69 * 86400000);
+  if (!bad && !days.some((d: any) => t(d.date) >= startMs && isCount(d.v))) bad = true;
   const state = stateOf(r, bad);
   if (bad) {
     const wk = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
     return shell({ kind: 'almanac', title, eyebrow, state, body: gap('not reported') }).replace('<div class="gapframe">', `<div class="gapframe wide" data-w="${wk.length}">`);
   }
   const by = new Map<string, any>(days.map((d: any) => [d.date, d]));
-  const t = (d: any) => Date.parse(`${d}T12:00:00Z`);
   const last = days.at(-1).date, endMs = t(last);
-  const startMs = Math.max(t(days[0].date), endMs - 69 * 86400000);
   const vals = days.filter((d: any) => t(d.date) >= startMs && isCount(d.v)).map((d: any) => d.v);
   const max = Math.max(...vals, 1);
+  // Every day read is a true zero: no wall of 0 boxes, one plain sentence (the days with no reading stay hatched, and are counted)
+  const allZero = vals.length > 0 && vals.every((v: any) => v === 0);
   const today = isAt(r.at) && etDate(r.at) === last ? last : null;
   const iso = (ms: any) => new Date(ms).toISOString().slice(0, 10);
   const dow = (ms: any) => (new Date(ms).getUTCDay() + 6) % 7;
@@ -139,7 +143,7 @@ export function almanac(reading: any, opts?: any): string {
       const part = d.partial === true;
       nRead++; total += v; if (part) nPart++;
       const lv = v === 0 ? 'z' : v / max <= 0.25 ? 'l1' : v / max <= 0.5 ? 'l2' : v / max <= 0.75 ? 'l3' : 'l4';
-      row += `<td class="day ${lv}${part ? ' partial' : ''}${isToday ? ' today' : ''}${v >= 10000 ? ' w5' : v >= 1000 ? ' w4' : ''}"><span class="n">${v}</span>${part ? '<span class="vh"> partial day</span>' : ''}${isToday ? '<span class="vh"> today</span>' : ''}</td>`;
+      row += `<td class="day ${lv}${part ? ' partial' : ''}${isToday ? ' today' : ''}${v >= 10000 ? ' w5' : v >= 1000 ? ' w4' : ''}">${allZero ? '<span class="vh">0</span>' : `<span class="n">${v}</span>`}${part ? '<span class="vh"> partial day</span>' : ''}${isToday ? '<span class="vh"> today</span>' : ''}</td>`;
     }
     rowsHtml += `<tr>${row}</tr>`;
   }
@@ -153,8 +157,11 @@ export function almanac(reading: any, opts?: any): string {
   const spanDays = Math.round((endMs - startMs) / 86400000) + 1;
   // a tie is said as a tie: "most 19, on 4 days", never one date out of four
   const ext = (word: any, pick: any) => { const same = read.filter((d: any) => d.v === pick.v); return `${word} <b>${pick.v}</b>, ${same.length > 1 ? `on ${same.length} days` : `on ${dayOf(pick.date)}`}`; };
-  const covered = nRead === spanDays ? plural(spanDays, 'days') : `${nRead} of ${spanDays} days`;
-  const side = `<div class="alm-side"><p class="alm-total"><b>${total}</b> ${u} in ${covered}</p><p class="alm-ext">${ext('Most', hi)} · ${ext('fewest', lo)}</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`;
+  const covered = nRead === spanDays ? plural(spanDays, 'days', 'day') : `${nRead} of ${spanDays} days`;
+  if (allZero && !nGap) return shell({ kind: 'almanac', title, eyebrow, state, body: `<p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on ${spanDays === 1 ? 'this' : 'these'} ${plural(spanDays, 'days', 'day')}.</p>` });
+  const side = allZero
+    ? `<div class="alm-side"><p class="alm-none">${esc(wd(o.none, `No ${unit || 'activity'}`))} on the ${plural(nRead, 'days', 'day')} it reported.</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`
+    : `<div class="alm-side"><p class="alm-total"><b>${total}</b> ${u} in ${covered}</p><p class="alm-ext">${ext('Most', hi)} · ${ext('fewest', lo)}</p>${key ? `<p class="legend">${key}</p>` : ''}</div>`;
   const body = `<div class="alm"><table class="almanac"><caption class="vh">${esc(title)}: one figure a day${unit ? `, ${esc(unit)}` : ''}</caption><thead>${head}</thead><tbody>${rowsHtml}</tbody></table>${side}</div>`;
   return shell({ kind: 'almanac', title, eyebrow, state, body });
 }
@@ -242,15 +249,16 @@ export function manifest(reading: any, opts?: any): string {
   const labels = parts && parts.every((p: any) => p && text(p.label, 60)) ? parts : [{ label: 'open', cls: 'open' }, { label: 'held', cls: 'held' }, { label: 'finished', cls: 'finished' }];
   const cls = (p: any) => (['open', 'held', 'finished'].includes(p.cls) ? p.cls : 'open');
   const total = bad ? null : parts.reduce((a: any, p: any) => a + p.n, 0);
-  const line = (p: any, fig: any, extra = '') => `<div class="line${extra}"><dt>${extra ? '' : `<i class="mk ${cls(p)}" aria-hidden="true"></i>`}${esc(p.label)}</dt><dd${bad ? ' class="none"' : ''}>${fig}</dd></div>`;
-  const dl = labels.map((p: any) => line(p, bad ? '—' : p.n)).join('') + line({ label: 'total' }, bad ? '—' : total, ' total');
+  const line = (p: any, fig: any, extra = '') => `<div class="line${extra}"><dt>${extra ? '' : `<i class="mk ${cls(p)}" aria-hidden="true"></i>`}${esc(p.label)}</dt><dd>${fig}</dd></div>`;
+  const dl = bad ? '' : labels.map((p: any) => line(p, p.n)).join('') + line({ label: 'total' }, total, ' total');
   const held = !bad && parts.find((p: any) => p.cls === 'held');
   const sub = bad ? '' : total === 0 ? 'nothing in the queue' : (held ? `${held.n} of ${total} ${held.label}` : `${total} in all`) + (text(o.caption, 80) ? `, ${o.caption}` : '');
   if (o.line) { // the whole queue as one line, for a page that only needs to say it
     const one = bad ? gap('not reported') : `<p class="qline"><span class="ql">${esc(wd(o.lead, 'Queue'))}</span>${parts.map((p: any) => `<span><b>${p.n}</b> ${esc(p.label)}</span>`).join('')}</p>`;
     return shell({ kind: 'manifest', title, eyebrow, state, body: one });
   }
-  const body = `<dl class="ledger${bad ? ' hatch' : ''}">${dl}</dl>${bad ? '<p class="none">not reported</p>' : ''}`;
+  // a queue that was not read is one hatched cell with the word, once, inside its frame (never three hatched rows and a line below)
+  const body = bad ? gap('not reported') : `<dl class="ledger">${dl}</dl>`;
   return shell({ kind: 'manifest', title, eyebrow, state, sub, body });
 }
 

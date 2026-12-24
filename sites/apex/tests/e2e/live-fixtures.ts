@@ -35,7 +35,14 @@ export function shift(value: unknown, days: number): unknown {
 /** Each feed's fixture from `set`, as of `now`'s day in New York. */
 export function snapshots(now: Date, set: FixtureSet = "good"): Record<string, unknown> {
   const days = Math.round((Date.parse(todayIn(HOME_ZONE, now)) - Date.parse(FIXTURE_DAY)) / DAY);
-  return Object.fromEntries(FEEDS.map((feed) => [feed, shift(JSON.parse(readFileSync(new URL(`${feed}.json`, SETS[set]), "utf8")), days)]));
+  return Object.fromEntries(
+    FEEDS.map((feed) => {
+      const snap = JSON.parse(readFileSync(new URL(`${feed}.json`, SETS[set]), "utf8"));
+      // Home draws the strip of hours from two hours up (one window alone is no strip), and the good set lists one: it has an earlier one here.
+      if (feed === "activity" && set === "good") snap.hours.unshift({ at: "2026-12-20T14:00:00Z", peak: 1 });
+      return [feed, shift(snap, days)];
+    }),
+  );
 }
 
 /** Answers /live/v1/<feed>.json with the fixtures from `set` as of `now`. */

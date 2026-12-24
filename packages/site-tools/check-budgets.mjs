@@ -2,6 +2,10 @@
 // Per-page byte budgets: each page's HTML plus everything it references
 // (stylesheets, scripts, images, and the fonts those stylesheets reference).
 // Sizes are uncompressed bytes on disk, so the real transfer is smaller.
+// Scripts count with the chunks they load: a page's <script src> and <link rel="modulepreload"> files, and every file those import
+// statically (`import ... from "./x.js"`, `import "./x.js"`, `export ... from "./x.js"`), each file once, so a bundler that splits
+// shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import("./x.js")` with a literal path counts too (a page that
+// loads a chunk after it starts still pays for it); one whose path is computed cannot be followed, and is not counted.
 //
 //   node check-budgets.mjs <dir> [--config <file>]
 //
@@ -10,7 +14,7 @@
 //     "overrides": [{ "name": "…", "match": "<regex on the page path>", "budgets": { "html": 200 }, "warn": false }] }
 // Exits 1, printing a per-page table, if any page is over a budget.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, posix, relative } from "node:path";
 
 const KB = 1024;
 const MEASURES = ["html", "css", "js", "fonts", "images", "total"];
@@ -89,26 +93,74 @@ function* htmlFiles(root) {
   }
 }
 
-const size = (url) => {
+// A referenced file that isn't there is a failure, not 0 bytes: a budget
+// can't pass for a file it never measured.
+const missing = [];
+const size = (url, page) => {
   const file = join(dir, url.split(/[?#]/)[0]);
-  return existsSync(file) ? statSync(file).size : 0;
+  if (existsSync(file)) return statSync(file).size;
+  missing.push(`${page} references ${url}, which is not in ${dir}`);
+  return 0;
 };
 const local = (url) => url.startsWith("/") && !url.startsWith("//");
+// A font url as the browser resolves it against its stylesheet's path:
+// relative urls are relative to the stylesheet; other origins are not ours.
+const fontPath = (font, cssUrl) => {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(font) || font.startsWith("//")) return undefined;
+  return new URL(font, `http://site${cssUrl}`).pathname;
+};
 
-function measure(htmlPath) {
+/** The scripts and every file they import statically, as site-absolute urls, each once. */
+function importGraph(roots) {
+  const seen = new Set();
+  const todo = [...roots];
+  while (todo.length > 0) {
+    const url = todo.pop();
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const file = join(dir, url);
+    if (!existsSync(file) || !/\.m?js$/.test(url)) continue;
+    const code = readFileSync(file, "utf8");
+    // a static import or export may follow a statement end, a block, a space or a closing block comment (`*/import"./x.js"`)
+    const specs = [
+      ...[...code.matchAll(/(?:^|[;}\s/])(?:import|export)\s*(?:[\w*${},\s]*?\s*from\s*)?["']([^"']+)["']/g)].map((m) => m[1]),
+      ...[...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]),
+    ];
+    for (const spec of specs) {
+      if (!spec.startsWith("./") && !spec.startsWith("../") && !spec.startsWith("/")) continue;
+      const next = spec.startsWith("/") ? spec : posix.normalize(posix.join(posix.dirname(url), spec));
+      todo.push(next.split(/[?#]/)[0]);
+    }
+  }
+  return seen;
+}
+
+function measure(htmlPath, page) {
   const html = readFileSync(htmlPath, "utf8");
   const sizes = { html: Buffer.byteLength(html), css: 0, js: 0, fonts: 0, images: 0 };
   const fonts = new Set();
   for (const [, url] of html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) {
     if (!local(url)) continue;
-    sizes.css += size(url);
-    const css = readFileSync(join(dir, url), "utf8");
-    for (const [, font] of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) fonts.add(font);
+    const cssBytes = size(url, page);
+    sizes.css += cssBytes;
+    const cssFile = join(dir, url.split(/[?#]/)[0]);
+    if (!existsSync(cssFile)) continue;
+    const css = readFileSync(cssFile, "utf8");
+    for (const [, font] of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) {
+      const path = fontPath(font, url.split(/[?#]/)[0]);
+      if (path !== undefined) fonts.add(path);
+    }
   }
-  for (const font of fonts) sizes.fonts += size(font);
-  for (const [, url] of html.matchAll(/<script\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.js += size(url);
+  for (const font of fonts) sizes.fonts += size(font, page);
+  const scripts = new Set();
+  for (const [, url] of html.matchAll(/<script\b[^>]*src="([^"]+)"/g)) if (local(url)) scripts.add(url.split(/[?#]/)[0]);
+  for (const [, tag] of html.matchAll(/<link\b([^>]*)>/g)) {
+    const href = /\brel="modulepreload"/.test(tag) ? /\bhref="([^"]+)"/.exec(tag)?.[1] : undefined;
+    if (href && local(href)) scripts.add(href.split(/[?#]/)[0]);
+  }
+  for (const url of importGraph(scripts)) sizes.js += size(url, page);
   sizes.js += [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + (m[1]?.length ?? 0), 0);
-  for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.images += size(url);
+  for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.images += size(url, page);
   sizes.total = sizes.html + sizes.css + sizes.js + sizes.fonts + sizes.images;
   return sizes;
 }
@@ -117,8 +169,8 @@ let over = false;
 const rows = [];
 const warnings = [];
 for (const path of [...htmlFiles(dir)].sort()) {
-  const sizes = measure(path);
   const page = relative(dir, path).split("\\").join("/");
+  const sizes = measure(path, page);
   const override = overrideFor(page);
   const budgets = override?.budgets ?? BUDGETS;
   const failed = Object.keys(budgets).filter((k) => sizes[k] > budgets[k]);
@@ -138,4 +190,5 @@ const describe = (budgets) => MEASURES.map((k) => `${k} ${budgets[k] / KB}`).joi
 console.log(`budgets (KB): ${describe(BUDGETS)}`);
 for (const override of OVERRIDES) console.log(`${override.name} (KB${override.warn ? ", warn only" : ""}): ${describe(override.budgets)}`);
 for (const warning of warnings) console.log(warning);
-process.exit(over ? 1 : 0);
+for (const line of missing) console.log(`missing: ${line}`);
+process.exit(over || missing.length > 0 ? 1 : 0);

@@ -1,0 +1,79 @@
+---
+// /agents/<handle>/: an agent's page, built from the agents' data
+// (src/data/agents/agents.json) and drawn in the browser from the live feeds
+// after load, as /council/ is. The static HTML is the page's shell: the masthead,
+// the agent's own words verbatim, every reading "not reported" until the feeds
+// arrive, and the foot fold "What is not live yet". Only the agents in
+// LIVE_AGENTS (src/lib/agent-pages.mjs) have a page: any other handle is a 404.
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import * as D from "@bottomuplabs/ui/agents/draw";
+import Base from "../../layouts/Base.astro";
+import { compose, emptyReadings, notLiveFold, PLANS, type PageSpec } from "../../lib/agent-page-compose.ts";
+import { AGENTS, agentOf } from "../../lib/agent-data.ts";
+import { LIVE_AGENTS } from "../../lib/agent-pages.mjs";
+import "@bottomuplabs/ui/styles/agents.css";
+import "@bottomuplabs/ui/styles/agents-instruments.css";
+import "@bottomuplabs/ui/styles/agents-parts.css";
+import "../../styles/agent-page.css";
+import "../../styles/agent-rook.css";
+import "../../styles/agent-postern.css";
+import "../../styles/agent-akmon.css";
+
+export function getStaticPaths() {
+  return AGENTS.filter((a) => LIVE_AGENTS.includes(a.handle) && Object.hasOwn(PLANS, a.handle)).map((a) => ({ params: { handle: a.handle } }));
+}
+const { handle } = Astro.params;
+const agent = agentOf(String(handle))!;
+const spec: PageSpec = {
+  handle: agent.handle,
+  name: agent.name,
+  office: agent.office,
+  hasVoice: agent.voice !== null,
+  shared: agent.shared,
+  instruments: agent.instruments.map(({ id, metric, why }) => ({ id, metric, why })),
+};
+const c = compose(spec, emptyReadings(spec), new Date(0));
+const fold = notLiveFold(
+  agent.notLive.map(({ name, reason }) => ({ name, reason })),
+  agent.arrives.map((id) => ({ id, label: agent.instruments.find((i) => i.id === id)?.label ?? id })),
+);
+const EMBLEM = {
+  rook: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><path class="em-fill" d="M4 44V16h6v6h6v-6h6v6h6v-6h6v6h6v-6h6v28Z"/><path class="em-cut" d="M20 44V32a4 4 0 0 1 8 0v12Z"/></svg>',
+  postern: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><path class="em-fill" d="M6 44V6h36v38Z"/><path class="em-cut" d="M17 44V26a7 7 0 0 1 14 0v18Z"/><path class="em-lit" d="M21 44V27a3 3 0 0 1 6 0v17Z"/></svg>',
+  akmon: '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><rect class="em-fill" x="4" y="4" width="14" height="40" rx="7"/><path class="em-cut" d="M8 26Q11 23 14 26V40a3 3 0 0 1-6 0Z"/><path class="em-fill" d="M24 34l6-8 5 4 8-14v22H24Z"/></svg>',
+} as Record<string, string>;
+---
+
+<Base title={`${agent.name} · Bottom-Up Labs`} description={`${agent.name}, an agent of the council.`} path={`/agents/${agent.handle}/`}>
+  <div class="agentpage" id="agent-page" data-agent={agent.handle} data-spec={JSON.stringify(spec)}>
+    <Fragment set:html={D.defs(agent.handle)} />
+    <header class="masthead">
+      <span class="emblem" set:html={EMBLEM[agent.handle] ?? ""} />
+      <div class="mast-id">
+        <p class="crumb"><span>agents / {agent.handle}</span><span>{agent.office ?? ""}</span></p>
+        <h1>{agent.name}</h1>
+      </div>
+      {
+        agent.voice !== null && (
+          <div class="said-by mast-voice">
+            <span class="label">◆ {agent.name.toUpperCase()}</span>
+            <p class="said">{agent.voice}</p>
+          </div>
+        )
+      }
+    </header>
+    <section class="stage" id="ap-hero" aria-label={`${agent.name}: the main reading`} set:html={c.hero} />
+    <div class="book">
+      <section class="leaf" id="ap-a" set:html={c.a} />
+      <section class="leaf" id="ap-b" set:html={c.b} />
+      <section class="leaf foot" id="ap-foot" set:html={c.foot} />
+    </div>
+    <div id="ap-asof" set:html={c.asof} />
+    <Fragment set:html={fold} />
+  </div>
+  <Cards />
+  <script>
+    // Bundled as an external module (/_astro/*.js): the CSP allows no inline script.
+    import "../../scripts/agent-page.ts";
+  </script>
+</Base>

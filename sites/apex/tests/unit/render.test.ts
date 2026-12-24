@@ -12,7 +12,7 @@ import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Home from "../../src/components/Home.astro";
 import { latestLine } from "../../src/lib/lines";
 import { arrowTarget } from "../../src/scripts/roving";
-import { hideStaleLine, https, load, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday } from "../../src/scripts/render";
+import { hideStaleLine, https, load, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday, settleAgents } from "../../src/scripts/render";
 
 const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
@@ -23,7 +23,12 @@ const GOOD = new URL("../../../../packages/ui/tests/live/fixtures/good/", import
 const NOW = new Date("2026-12-21T14:10:00Z");
 
 type Json = Record<string, any>;
-const fixture = (feed: string): Json => JSON.parse(readFileSync(new URL(`${feed}.json`, GOOD), "utf8"));
+const fixture = (feed: string): Json => {
+  const snap = JSON.parse(readFileSync(new URL(`${feed}.json`, GOOD), "utf8"));
+  // The strip of hours is drawn from two hours up (one window alone is no strip): the shared fixture lists one, so it has an earlier one here.
+  if (feed === "activity") snap.hours.unshift({ at: "2026-12-20T14:00:00Z", peak: 1 });
+  return snap;
+};
 
 async function home(): Promise<Document> {
   const { days, index } = loadDays(DAYS);
@@ -121,7 +126,7 @@ describe("markup in snapshot text", () => {
     const doc = await home();
     const evil = "<img src=x onerror=alert(1)>";
     const council = fixture("council");
-    council.today[0].summary = evil;
+    council.today[4].summary = evil;
     const today = fixture("today");
     today.items[0].title = `${evil}</script>[[link]] &amp;`;
     today.notebook.title = evil;
@@ -177,11 +182,11 @@ describe("a turn's check mark", () => {
     const snap = fixture("council");
     renderCouncil(doc, snap, NOW);
     const turns = $(doc, "#council-today > .turn");
-    expect(turns).toHaveLength(5);
-    // The fixture: passed, none, none, sent back then passed, held.
-    expect(turns.map((t) => [...t.querySelectorAll(".check-mark")].map((b) => b.getAttribute("aria-label")))).toEqual([["passed"], [], [], ["sent back, then passed"], ["held"]]);
+    // Newest first, four of the fixture's five: held, sent back then passed, none, none.
+    expect(turns).toHaveLength(4);
+    expect(turns.map((t) => [...t.querySelectorAll(".check-mark")].map((b) => b.getAttribute("aria-label")))).toEqual([["held"], ["sent back, then passed"], [], []]);
     const marks = $(doc, "#council-today .check-mark");
-    expect(marks.map((b) => b.getAttribute("data-check"))).toEqual(VALUES);
+    expect(marks.map((b) => b.getAttribute("data-check"))).toEqual(["held", "sent back, then passed"]);
     for (const b of marks) {
       expect(b.getAttribute("role")).toBe("img");
       // Not the row's stop: the slot's first rail is.
@@ -190,7 +195,7 @@ describe("a turn's check mark", () => {
       expect(b.closest(".said")).not.toBeNull();
     }
     // The summary text is untouched.
-    expect(turns[0]!.querySelector(".said p")!.textContent).toBe("Checked the backups and closed one stale alert.");
+    expect(turns[0]!.querySelector(".said p")!.textContent).toBe("Fixed the HTTP client");
   });
 
   test("live path: no check, no mark; a value that isn't one of the three draws no mark but keeps the turn", async () => {
@@ -198,15 +203,15 @@ describe("a turn's check mark", () => {
     const snap = fixture("council");
     for (const turn of snap.today) delete turn.check;
     renderCouncil(doc, snap, NOW);
-    expect($(doc, "#council-today > .turn")).toHaveLength(5);
+    expect($(doc, "#council-today > .turn")).toHaveLength(4);
     expect($(doc, "#council-today .check-mark")).toHaveLength(0);
 
     for (const bad of ["approved", null, "Passed", 1, ["held"]]) {
       const doc2 = await home();
       const snap2 = fixture("council");
-      snap2.today[0].check = bad;
+      snap2.today[4].check = bad;
       renderCouncil(doc2, snap2, NOW);
-      expect($(doc2, "#council-today > .turn"), String(bad)).toHaveLength(5);
+      expect($(doc2, "#council-today > .turn"), String(bad)).toHaveLength(4);
       expect($(doc2, "#council-today > .turn:first-child .check-mark"), String(bad)).toHaveLength(0);
     }
   });
@@ -216,7 +221,7 @@ describe("a turn's check mark", () => {
     renderCouncil(doc, fixture("council"), new Date("2026-12-21T14:30:00Z"));
     const turns = $(doc, "#council-today > .turn");
     expect(turns.every((t) => t.hasAttribute("data-stale"))).toBe(true);
-    expect($(doc, "#council-today .check-mark")).toHaveLength(3);
+    expect($(doc, "#council-today .check-mark")).toHaveLength(2);
     renderCouncil(doc, fixture("council"), NOW);
     expect($(doc, "#council-today > .turn").some((t) => t.hasAttribute("data-stale"))).toBe(false);
   });
@@ -253,60 +258,47 @@ describe("council", () => {
   test("council turns are agent voice with the office's label; consecutive turns by one office set data-continues", async () => {
     const doc = await home();
     const snap = fixture("council");
-    // Two Workshop turns in a row.
-    snap.today.splice(2, 0, { at: "2026-12-21T12:50:00Z", by: "the Workshop", summary: "Opened the next PR." });
+    // Two Workshop turns in a row, the newest of them last in the feed.
+    snap.today.push({ at: "2026-12-21T14:02:00Z", by: "the Library", summary: "Opened the next PR." });
     renderCouncil(doc, snap, NOW);
     const turns = $(doc, "#council-today > .turn");
-    expect(turns.map((t) => t.getAttribute("data-voice"))).toEqual(Array(6).fill("agent"));
-    expect(turns.map((t) => t.getAttribute("data-by"))).toEqual(["the Castellan", "the Workshop", "the Workshop", "the Night's Watch", "the Workshop", "the Library"]);
-    expect(turns.map((t) => t.hasAttribute("data-continues"))).toEqual([false, false, true, false, false, false]);
-    expect(turns.map((t) => t.querySelector(".rail .label")!.textContent)).toEqual([
-      "◆ THE CASTELLAN",
-      "◆ THE WORKSHOP",
-      "◆ THE WORKSHOP",
-      "◆ THE NIGHT'S WATCH",
-      "◆ THE WORKSHOP",
-      "◆ THE LIBRARY",
-    ]);
+    // Newest first, the latest four of six.
+    expect(turns.map((t) => t.getAttribute("data-voice"))).toEqual(Array(4).fill("agent"));
+    expect(turns.map((t) => t.getAttribute("data-by"))).toEqual(["the Library", "the Library", "the Workshop", "the Night's Watch"]);
+    expect(turns.map((t) => t.hasAttribute("data-continues"))).toEqual([false, true, false, false]);
+    expect(turns.map((t) => t.querySelector(".rail .label")!.textContent)).toEqual(["◆ THE LIBRARY", "◆ THE LIBRARY", "◆ THE WORKSHOP", "◆ THE NIGHT'S WATCH"]);
     const first = turns[0]!;
-    expect(cardOf(doc, first.querySelector(".rail")!)).toBe("the Castellan · 04:10");
-    expect(first.querySelector(".said")!.textContent).toBe("Checked the backups and closed one stale alert.");
+    expect(cardOf(doc, first.querySelector(".rail")!)).toBe("the Library · 09:02");
+    expect(first.querySelector(".said")!.textContent).toBe("Opened the next PR.");
+  });
+
+  test("one sentence says how many offices took turns today, the last turn's time and how many were held: only from the feed", async () => {
+    const doc = await home();
+    renderCouncil(doc, fixture("council"), NOW);
+    const line = doc.getElementById("council-line")!;
+    expect(line.hidden).toBe(false);
+    expect(line.textContent).toBe("Four offices took turns today, last turn 09:01, one held for review.");
+    // No turns today, no sentence.
+    const empty = await home();
+    const snap = fixture("council");
+    snap.today = [];
+    renderCouncil(empty, snap, NOW);
+    expect(empty.getElementById("council-line")!.hidden).toBe(true);
+    expect(empty.getElementById("council-line")!.textContent).toBe("");
   });
 
   test("only today's actions are turns", async () => {
     const doc = await home();
     const snap = fixture("council");
     snap.today[0].at = "2026-12-21T04:00:00Z"; // 23:00 on Dec 20 in New York
+    snap.today[1].at = "2026-12-21T04:00:00Z";
     renderCouncil(doc, snap, NOW);
-    expect($(doc, "#council-today > .turn")).toHaveLength(4);
-  });
-
-  test("week row has 7 cells and month row 31, missing days are zero", async () => {
-    const doc = await home();
-    renderCouncil(doc, fixture("council"), NOW);
-    const week = $(doc, "#council-week > .cell");
-    const month = $(doc, "#council-month > .cell");
-    expect(week).toHaveLength(7);
-    expect(month).toHaveLength(31);
-    // Newest first, as the grid's weeks are.
-    expect(week.map((c) => c.getAttribute("aria-label"))).toEqual([
-      "Dec 21: 3 council actions",
-      "Dec 20: 0 council actions",
-      "Dec 19: 4 council actions",
-      "Dec 18: 0 council actions",
-      "Dec 17: 0 council actions",
-      "Dec 16: 0 council actions",
-      "Dec 15: 0 council actions",
-    ]);
-    expect(week.map((c) => c.getAttribute("data-level"))).toEqual(["3", "0", "4", "0", "0", "0", "0"]);
-    expect(cardOf(doc, week[2]!)).toBe("4 council actions (the Castellan 2, the Workshop 2) · office runner · Dec 19");
-    expect(month.at(-1)!.getAttribute("aria-label")).toBe("Nov 21: 0 council actions");
-    expect(month.filter((c) => c.getAttribute("data-level") !== "0")).toHaveLength(2);
+    expect($(doc, "#council-today > .turn")).toHaveLength(3);
   });
 });
 
 describe("activity", () => {
-  const ids = ["agents-now", "agents-hours", "agents-days", "queue"];
+  const ids = ["agents-now", "agents-hours"];
   const names = (els: Element[]) => els.map((el) => el.getAttribute("aria-label"));
   const levels = (els: Element[]) => els.map((el) => el.getAttribute("data-level"));
   const faded = (doc: Document, id: string) => $(doc, `#${id} > .light, #${id} > .cell`).map((el) => el.hasAttribute("data-stale"));
@@ -352,56 +344,29 @@ describe("activity", () => {
     expect(cardOf(doc, cells[0]!)).toBe("no agents working · agent counter · 09:04");
   });
 
-  test("now goes stale at its own time and takes the hours and the current day with it (the Mac is asleep)", async () => {
+  test("now goes stale at its own time and takes the hours with it (the Mac is asleep)", async () => {
     const doc = await home();
     const snap = fixture("activity");
     snap.now.at = "2026-12-21T13:49:59Z"; // 20 minutes and a second before NOW
-    snap.days = ["2026-12-19", "2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: { session: 2 } }));
     renderActivity(doc, snap, NOW);
     const lights = $(doc, "#agents-now > .light");
     expect(lights).toHaveLength(5);
     expect(lights.every((l) => l.hasAttribute("data-stale"))).toBe(true);
     expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · agent counter · Dec 21 08:49");
-    expect(faded(doc, "agents-hours")).toEqual([true]);
-    // Newest first: only the current day; the older ones are fixed.
-    expect(faded(doc, "agents-days")).toEqual([true, false, false]);
-    expect(faded(doc, "queue")).toEqual([false, false, false]);
+    expect(faded(doc, "agents-hours")).toEqual([true, true]);
     snap.now.at = "2026-12-21T13:50:00Z";
     renderActivity(doc, snap, NOW);
     for (const id of ids) expect(faded(doc, id), id).not.toContain(true);
   });
 
-  test("with no now, the hours and the current day are stale and the older days are not", async () => {
+  test("with no now, the hours are stale", async () => {
     const doc = await home();
     const snap = fixture("activity");
     delete snap.now;
-    snap.days.unshift({ date: "2026-12-20", runs: 2, peak: 1, roles: {} });
     renderActivity(doc, snap, NOW);
-    expect(faded(doc, "agents-hours")).toEqual([true]);
-    expect(faded(doc, "agents-days")).toEqual([true, false]);
+    expect(faded(doc, "agents-hours")).toEqual([true, true]);
     // Without a report's time, no hour is known to be after it.
     expect(cardOf(doc, $(doc, "#agents-hours > .cell")[0]!)).toBe("2 at once · council agents · Dec 20 10:00");
-  });
-
-  test("days are New York's: once the Mac reports after midnight there, the day just over is fixed", async () => {
-    const doc = await home();
-    const snap = fixture("activity");
-    snap.at = "2026-12-22T05:28:00Z";
-    snap.now.at = "2026-12-22T05:05:00Z"; // 00:05 on Dec 22 in New York, then silence
-    snap.days.push({ date: "2026-12-22", runs: 0, peak: 0, roles: {} });
-    renderActivity(doc, snap, new Date("2026-12-22T05:30:00Z"));
-    expect(faded(doc, "agents-days")).toEqual([true, false]);
-  });
-
-  test("a Mac asleep since 22:00: at 08:00 yesterday and the current day are stale, the day before is not", async () => {
-    const doc = await home();
-    const snap = fixture("activity");
-    snap.at = "2026-12-21T12:58:00Z";
-    snap.now.at = "2026-12-21T03:00:00Z"; // 22:00 on Dec 20 in New York, though Dec 21 in UTC
-    snap.days = ["2026-12-19", "2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: {} }));
-    renderActivity(doc, snap, new Date("2026-12-21T13:00:00Z"));
-    expect(names($(doc, "#agents-days > .cell"))).toEqual(["Dec 21: 2 agents", "Dec 20: 2 agents", "Dec 19: 2 agents"]);
-    expect(faded(doc, "agents-days")).toEqual([true, true, false]);
   });
 
   test("missing the laptop, with agents counted: the lights as usual, each saying the laptop is not reporting", async () => {
@@ -479,27 +444,6 @@ describe("activity", () => {
     expect($(doc, "#agents-now > .cell")[0]!.hasAttribute("data-unreported")).toBe(false);
   });
 
-  test("today's day cell is hatched when the feed marks it partial or now.missing is there; older days are not", async () => {
-    const doc = await home();
-    const snap = fixture("activity");
-    snap.days = ["2026-12-19", "2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: {} }));
-    const marks = () => $(doc, "#agents-days > .cell").map((c) => c.hasAttribute("data-unreported"));
-    renderActivity(doc, snap, NOW);
-    expect(marks()).toEqual([false, false, false]);
-    snap.now.missing = ["the laptop"];
-    renderActivity(doc, snap, NOW);
-    expect(marks()).toEqual([true, false, false]); // newest first
-    snap.now.missing = [];
-    renderActivity(doc, snap, NOW);
-    expect(marks()).toEqual([true, false, false]);
-    delete snap.now.missing;
-    // Most of the history is partial for good: an older day says so in words, unhatched.
-    snap.days[0].partial = true;
-    renderActivity(doc, snap, NOW);
-    expect(marks()).toEqual([false, false, false]);
-    expect(cardOf(doc, $(doc, "#agents-days > .cell")[2]!)).toContain("not fully counted");
-  });
-
   test("no now: no lights and no cell, hidden, never a zero (even with a stray missing)", async () => {
     const doc = await home();
     const snap = fixture("activity");
@@ -521,7 +465,7 @@ describe("activity", () => {
     const lights = $(doc, "#agents-now > .light");
     expect(lights.every((l) => l.hasAttribute("data-stale"))).toBe(true);
     expect(cardOf(doc, lights[0]!)).toBe("the Castellan: 1 working · server not reporting · agent counter · Dec 21 08:49");
-    expect(faded(doc, "agents-hours")).toEqual([true]);
+    expect(faded(doc, "agents-hours")).toEqual([true, true]);
   });
 
   test("with missing, the hours after now.at are still not reported yet, and today's day is unsettled by now.at", async () => {
@@ -535,10 +479,10 @@ describe("activity", () => {
       { at: "2026-12-21T11:00:00Z", peak: 4 },
       { at: "2026-12-21T13:00:00Z", peak: 8 },
     ];
-    snap.days = ["2026-12-20", "2026-12-21"].map((date) => ({ date, runs: 2, peak: 1, roles: {} }));
     renderActivity(doc, snap, NOW); // 70 minutes after now.at: stale
     expect(names($(doc, "#agents-hours > .cell"))).toEqual(["08:00: not reported yet", "06:00: 4 at once"]);
-    expect(faded(doc, "agents-days")).toEqual([true, false]);
+    // Not reported is hatched, never an empty window.
+    expect($(doc, "#agents-hours > .cell").map((c) => c.hasAttribute("data-unreported"))).toEqual([true, false]);
   });
 
   test("an hour that began after the last report says so, unlit, and claims no number", async () => {
@@ -562,16 +506,8 @@ describe("activity", () => {
     ]);
     // The unreported 8 doesn't dim the others.
     expect(levels(cells)).toEqual(["0", "0", "1", "4"]);
+    expect(cells.map((c) => c.hasAttribute("data-unreported"))).toEqual([true, true, false, false]);
     expect(faded(doc, "agents-hours")).toEqual([true, true, true, true]);
-  });
-
-  test("an old feed is stale throughout, and the queue at its own time", async () => {
-    const doc = await home();
-    const snap = fixture("activity");
-    snap.queue.at = "2026-12-21T15:55:00Z";
-    renderActivity(doc, snap, new Date("2026-12-21T16:05:00Z"));
-    for (const id of ["agents-now", "agents-hours", "agents-days"]) expect($(doc, `#${id} > .light, #${id} > .cell`).every((el) => el.hasAttribute("data-stale")), id).toBe(true);
-    expect($(doc, "#queue > [data-stale]")).toHaveLength(0);
   });
 
   test("hours: a cell each, newest first, shaded by the most at once, in New York time", async () => {
@@ -587,38 +523,8 @@ describe("activity", () => {
     expect(cardOf(doc, cells[23]!)).toBe("2 at once · council agents · Dec 20 10:00");
   });
 
-  test("days: a cell each, newest first, shaded by the most at once; a missing day isn't drawn as zero", async () => {
-    const doc = await home();
-    const snap = fixture("activity");
-    snap.days = [
-      { date: "2026-12-18", runs: 1, peak: 1, roles: { session: 1 }, partial: true },
-      { date: "2026-12-20", runs: 0, peak: 0, roles: {}, partial: false },
-      { date: "2026-12-21", runs: 58, peak: 9, roles: { building: 30, session: 6 } },
-    ];
-    renderActivity(doc, snap, NOW);
-    const cells = $(doc, "#agents-days > .cell");
-    expect(names(cells)).toEqual(["Dec 21: 58 agents", "Dec 20: 0 agents", "Dec 18: 1 agent"]);
-    expect(levels(cells)).toEqual(["4", "0", "1"]);
-    expect(cells.map((c) => cardOf(doc, c))).toEqual([
-      "58 agents, 9 at once (session 6, building 30) · Dec 21",
-      "0 agents, 0 at once · Dec 20",
-      "1 agent, 1 at once (session 1) · Dec 18 · not fully counted",
-    ]);
-  });
-
-  test("queue: open, held and finished, by office", async () => {
-    const doc = await home();
-    const snap = fixture("activity");
-    snap.queue.offices["the Workshop"] = { open: 5, held: 0, finished: 3 };
-    renderActivity(doc, snap, NOW);
-    const cells = $(doc, "#queue > .cell");
-    expect(names(cells)).toEqual(["open: 186", "held: 71", "finished: 6"]);
-    expect(levels(cells)).toEqual(["4", "2", "1"]);
-    expect(cells.map((c) => cardOf(doc, c))).toEqual(["open: 186 (the Castellan 61, the Workshop 5)", "held: 71 (the Castellan 24)", "finished: 6 (the Castellan 3, the Workshop 3)"]);
-  });
-
-  test("a missing or malformed now or queue leaves its slot hidden and draws the rest", async () => {
-    for (const [key, id] of [["now", "agents-now"], ["queue", "queue"]] as const) {
+  test("a missing or malformed now leaves its slot hidden and draws the rest", async () => {
+    for (const [key, id] of [["now", "agents-now"]] as const) {
       for (const bad of [undefined, null, 3, {}, { at: "soon", total: 1, open: 1, held: 1, finished: 1, roles: { loop: 1 }, offices: {} }]) {
         const doc = await home();
         const snap = fixture("activity");
@@ -636,12 +542,8 @@ describe("activity", () => {
     const snap = fixture("activity");
     const evil = "<img src=x onerror=alert(1)>";
     snap.now.roles = { [evil]: 2, constructor: 1, loop: 1, session: "2", reading: -1 };
-    snap.days[0].roles = { [evil]: 4, loop: 2 };
-    snap.queue.offices = { [evil]: { open: 1, held: 1, finished: 1 } };
     renderActivity(doc, snap, NOW);
     expect(names($(doc, "#agents-now > .light"))).toEqual(["loop: 1 working"]);
-    expect(cardOf(doc, $(doc, "#agents-days > .cell")[0]!)).toBe("58 agents, 9 at once (loop 2) · Dec 21 · not fully counted");
-    expect(cardOf(doc, $(doc, "#queue > .cell")[0]!)).toBe("open: 186");
     expect(doc.body.innerHTML).not.toContain("onerror");
 
     snap.now.roles = { [evil]: 5 };
@@ -649,14 +551,130 @@ describe("activity", () => {
     expect(doc.getElementById("agents-now")!.hidden).toBe(true);
   });
 
-  test("a malformed hour or day is skipped", async () => {
+  test("a malformed hour is skipped", async () => {
     const doc = await home();
     const snap = fixture("activity");
     snap.hours.push({ at: "noon", peak: 1 }, { at: snap.at, peak: "4" }, null);
-    snap.days.push({ date: "yesterday", runs: 1, peak: 1, roles: {} }, { date: "2026-12-20", runs: 1.5, peak: 1, roles: {} }, 7);
     renderActivity(doc, snap, NOW);
-    expect($(doc, "#agents-hours > .cell")).toHaveLength(1);
-    expect($(doc, "#agents-days > .cell")).toHaveLength(1);
+    expect($(doc, "#agents-hours > .cell")).toHaveLength(2); // the fixture's two good hours
+  });
+
+  test("a single hour is no strip: it stays hidden, and two are drawn", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.hours = [snap.hours[1]];
+    renderActivity(doc, snap, NOW);
+    expect(doc.getElementById("agents-hours")!.hidden).toBe(true);
+  });
+});
+
+describe("the agents' side", () => {
+  test("the figure is the count and its words, before the lights; the one line names the feeds drawn, once", async () => {
+    const doc = await home();
+    renderActivity(doc, fixture("activity"), NOW);
+    const fig = doc.querySelector("#agents-now > .figure")!;
+    expect(fig.textContent).toBe("5 agents working now");
+    expect(fig.nextElementSibling!.classList.contains("light")).toBe(true);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 09:04 ET · source: activity"); // the count's own time (now.at)
+    renderSystems(doc, fixture("systems"), NOW);
+    renderIncidents(doc, fixture("incidents"), NOW);
+    renderCouncil(doc, fixture("council"), NOW);
+    const line = doc.getElementById("agents-asof")!;
+    expect(line.hidden).toBe(false);
+    expect(line.textContent).toBe("As of 03:00 ET · source: council, activity, systems, incidents · older than 20 minutes"); // the oldest light drawn is the 03:00 forge mirror
+    // One line; no band carries a stamp of its own.
+    expect($(doc, "#council-line, #lights, #incidents, #agents-now, #agents-hours").some((el) => /As of|source:/.test(el.textContent ?? ""))).toBe(false);
+  });
+
+  test("a count the Mac stopped reporting is said with its time, not as now", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.at = "2026-12-21T13:49:59Z";
+    renderActivity(doc, snap, NOW);
+    expect(doc.querySelector("#agents-now > .figure")!.textContent).toBe("5 agents reported working at Dec 21 08:49");
+    snap.at = "2026-12-21T13:30:00Z";
+    renderActivity(doc, snap, NOW);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:49 ET · source: activity · older than 20 minutes");
+  });
+
+  test("the line uses the reading's own time: the count's now.at, and each light's own at, oldest drawn", async () => {
+    const doc = await home();
+    const act = fixture("activity");
+    act.now.at = "2026-12-21T13:50:00Z"; // 08:50, while the snapshot itself says 09:05
+    renderActivity(doc, act, NOW);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:50 ET · source: activity");
+    const sys = fixture("systems");
+    for (const l of sys.lights) l.at = "2026-12-21T14:00:00Z";
+    sys.lights[0].at = "2026-12-21T13:20:00Z"; // the oldest light: 08:20, older than 20 minutes
+    renderSystems(doc, sys, NOW);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:20 ET · source: activity, systems · older than 20 minutes");
+  });
+
+  test("with no agents' feed drawn the council band says not reported, once; with one drawn it says nothing of the kind", async () => {
+    const down = await home();
+    settleAgents(down);
+    expect(down.getElementById("council-line")!.hidden).toBe(false);
+    expect(down.getElementById("council-line")!.textContent).toBe("not reported");
+    expect(down.getElementById("agents-asof")!.hidden).toBe(true);
+    expect(down.body.textContent!.match(/not reported/g)).toHaveLength(1);
+    expect((down.querySelector('[data-band="council"] .skip') as HTMLElement).hidden).toBe(true);
+    const up = await home();
+    renderActivity(up, fixture("activity"), NOW);
+    settleAgents(up);
+    expect(up.getElementById("council-line")!.hidden).toBe(true);
+    expect((up.querySelector('[data-band="council"] .skip') as HTMLElement).hidden).toBe(false);
+  });
+
+  test("the hours strip names its source in the line even when the figure's now is invalid", async () => {
+    const doc = await home();
+    const act = fixture("activity");
+    act.now = { at: "not a time", total: "x", roles: {} };
+    renderActivity(doc, act, NOW);
+    expect($(doc, "#agents-hours .cell").length).toBeGreaterThanOrEqual(2);
+    expect(doc.querySelector("#agents-now > .figure")).toBeNull();
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 09:05 ET · source: activity");
+  });
+
+  test("the one line gives the OLDEST feed's time and says older than 20 minutes when any drawn feed is", async () => {
+    const doc = await home();
+    renderActivity(doc, fixture("activity"), NOW); // 09:05
+    const inc = fixture("incidents");
+    inc.at = "2026-12-21T13:30:00Z"; // 08:30
+    renderIncidents(doc, inc, NOW);
+    expect(doc.getElementById("agents-asof")!.textContent).toBe("As of 08:30 ET · source: activity, incidents · older than 20 minutes");
+    renderIncidents(doc, fixture("incidents"), NOW); // fresh again: the oldest is 09:05 and nothing is old
+    expect(doc.getElementById("agents-asof")!.textContent).not.toContain("older");
+  });
+
+  test("a light is a flag: its name, its word and its time are text, and its name for a reader is unchanged", async () => {
+    const doc = await home();
+    renderSystems(doc, fixture("systems"), NOW);
+    const first = doc.querySelector("#lights > .light")!;
+    expect([...first.querySelectorAll(":scope > span")].map((e) => e.textContent)).toEqual(["Goldentooth nodes ready", "7 of 8", "09:05"]);
+    expect(first.getAttribute("aria-label")).toBe("Goldentooth nodes ready: 7 of 8");
+    expect(first.getAttribute("data-state")).toBe("warn");
+  });
+
+  test("an incident is a log line: state, id, office, then when and how long", async () => {
+    const doc = await home();
+    renderIncidents(doc, fixture("incidents"), NOW);
+    const lines = $(doc, "#incidents > .cell").map((c) => [...c.querySelectorAll(":scope > span")].map((e) => e.textContent));
+    // Open first, then the newest.
+    expect(lines).toEqual([
+      ["open", "2026-12-21-mirror-late", "the Castellan", "opened 03:30, open for 5 h 40 min"],
+      ["closed", "2026-12-19-flux-stuck", "the Goldentooth Works", "opened Dec 18 22:12, lasted 12 h 28 min"],
+    ]);
+    expect(doc.querySelector("#incidents > .light")!.textContent).toBe("1 open · 1 closed in 90 days");
+  });
+
+  test("hostile text in an incident id or a summary is text, never markup", async () => {
+    const doc = await home();
+    const evil = "<img src=x onerror=alert(1)>";
+    const inc = fixture("incidents");
+    inc.items[0].id = evil;
+    renderIncidents(doc, inc, NOW);
+    expect(doc.querySelector("#incidents img")).toBeNull();
+    expect([...doc.querySelectorAll("#incidents .ln-id")].map((e) => e.textContent)).toContain(evil);
   });
 });
 
@@ -665,13 +683,13 @@ describe("systems", () => {
     const doc = await home();
     const snap = fixture("systems");
     renderSystems(doc, snap, NOW);
-    const svgs = $(doc, "#lights > svg.spark");
+    const svgs = $(doc, "#lights > .light > svg.spark");
     expect(svgs).toHaveLength(2);
     const points = svgs.map((s) => s.querySelector("polyline")!.getAttribute("points")!.split(" "));
     expect(points.map((p) => p.length)).toEqual([5, 4]);
     for (const p of points.flat()) expect(p).toMatch(/^\d+(\.\d)?,\d+(\.\d)?$/);
-    // The spark follows its light (after the light's card).
-    expect(svgs[0]!.previousElementSibling!.previousElementSibling!.getAttribute("aria-label")).toBe("Goldentooth nodes ready: 7 of 8");
+    // The spark is part of its light's flag.
+    expect(svgs[0]!.parentElement!.getAttribute("aria-label")).toBe("Goldentooth nodes ready: 7 of 8");
     expect(svgs[0]!.getAttribute("aria-hidden")).toBe("true");
   });
 
@@ -681,7 +699,7 @@ describe("systems", () => {
     snap.lights[0].spark = [1, "2", 3];
     snap.lights.push({ id: "elsewhere", value: 1, state: "ok", at: snap.at, source: "x" });
     renderSystems(doc, snap, NOW);
-    expect($(doc, "#lights > svg.spark")).toHaveLength(1);
+    expect($(doc, "#lights > .light > svg.spark")).toHaveLength(1);
     expect($(doc, "#lights > .light")).toHaveLength(6);
   });
 });
@@ -697,11 +715,11 @@ describe("incidents", () => {
     expect(light.getAttribute("data-state")).toBe("bad");
     expect(cardOf(doc, light)).toBe("incidents open: 1, closed in 90 days: 1 · incident log · 09:05");
     const cells = $(doc, "#incidents > .cell");
-    expect(cells.map((c) => c.tagName)).toEqual(["A", "SPAN"]);
-    expect(cells[0]!.getAttribute("href")).toBe(snap.items[0].postmortem);
+    expect(cells.map((c) => c.tagName)).toEqual(["SPAN", "A"]); // open first
+    expect(cells[1]!.getAttribute("href")).toBe(snap.items[0].postmortem);
     expect($(doc, "#incidents a")).toHaveLength(1);
-    expect(cardOf(doc, cells[0]!)).toBe("incident 2026-12-19-flux-stuck: closed · the Goldentooth Works · opened Dec 18 22:12, closed Dec 19 10:40");
-    expect(cardOf(doc, cells[1]!)).toBe("incident 2026-12-21-mirror-late: open · the Castellan · opened 03:30");
+    expect(cardOf(doc, cells[1]!)).toBe("incident 2026-12-19-flux-stuck: closed · the Goldentooth Works · opened Dec 18 22:12, closed Dec 19 10:40");
+    expect(cardOf(doc, cells[0]!)).toBe("incident 2026-12-21-mirror-late: open · the Castellan · opened 03:30");
   });
 
   test("a postmortem that isn't https is not a link", async () => {
@@ -775,7 +793,7 @@ describe("load", () => {
 });
 
 describe("tab stops: each filled slot is one row", () => {
-  const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "agents-days", "queue", "council-week", "council-month", "council-today", "lights", "incidents"];
+  const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
   const MARKS = ".cell, .dot, .light, .nb, .rail, .check-mark";
   const drawAll = (doc: Document) => {
     renderToday(doc, fixture("today"), NOW);
@@ -812,7 +830,7 @@ describe("tab stops: each filled slot is one row", () => {
     const doc = await home();
     renderCouncil(doc, fixture("council"), NOW);
     const order = $(doc, "#council-today .rail, #council-today .check-mark");
-    expect(order.map((m) => (m.classList.contains("rail") ? "rail" : "check"))).toEqual(["rail", "check", "rail", "rail", "rail", "check", "rail", "check"]);
+    expect(order.map((m) => (m.classList.contains("rail") ? "rail" : "check"))).toEqual(["rail", "check", "rail", "check", "rail", "rail"]);
     expect(stops(doc, "council-today")).toEqual([order[0]]);
     const walk: Element[] = [];
     for (let m: HTMLElement | undefined = order[0] as HTMLElement; m; m = arrowTarget(m, "ArrowRight")) walk.push(m);
@@ -831,21 +849,21 @@ describe("tab stops: each filled slot is one row", () => {
   test("a redraw keeps the reader's place: the stop and focus stay at the same index, clamped", async () => {
     const doc = await home();
     drawAll(doc);
-    const mark = (i: number) => $(doc, "#council-week > .cell")[i] as HTMLElement;
+    const mark = (i: number) => $(doc, "#agents-now > .light")[i] as HTMLElement;
     mark(0)!.setAttribute("tabindex", "-1");
     mark(4)!.setAttribute("tabindex", "0");
     mark(4)!.focus();
     for (let n = 0; n < 2; n++) {
-      renderCouncil(doc, fixture("council"), NOW);
-      expect($(doc, "#council-week > .cell").indexOf(doc.activeElement!)).toBe(4);
-      expect(stops(doc, "council-week")).toEqual([doc.activeElement]);
+      renderActivity(doc, fixture("activity"), NOW);
+      expect($(doc, "#agents-now > .light").indexOf(doc.activeElement!)).toBe(4);
+      expect(stops(doc, "agents-now")).toEqual([doc.activeElement]);
     }
     // The stop without focus is kept too.
     (doc.activeElement as HTMLElement).blur();
     mark(2)!.setAttribute("tabindex", "0");
     mark(4)!.setAttribute("tabindex", "-1");
-    renderCouncil(doc, fixture("council"), NOW);
-    expect(stops(doc, "council-week")).toEqual([mark(2)]);
+    renderActivity(doc, fixture("activity"), NOW);
+    expect(stops(doc, "agents-now")).toEqual([mark(2)]);
     expect(doc.activeElement).not.toBe(mark(2));
     // Fewer marks: the last.
     $(doc, "#dots > .dot")[7]!.setAttribute("tabindex", "0");
@@ -872,11 +890,11 @@ describe("tab stops: each filled slot is one row", () => {
   test("a redraw of another feed does not disturb a slot's stop", async () => {
     const doc = await home();
     drawAll(doc);
-    const week = $(doc, "#council-week > .cell");
+    const week = $(doc, "#agents-now > .light");
     week[0]!.setAttribute("tabindex", "-1");
     week[3]!.setAttribute("tabindex", "0");
     renderToday(doc, fixture("today"), NOW);
-    expect(stops(doc, "council-week")).toEqual([week[3]]);
+    expect(stops(doc, "agents-now")).toEqual([week[3]]);
   });
 
   test("a slot that has nothing stays hidden and has no stop; a late feed fills and settles its slots", async () => {
@@ -896,5 +914,93 @@ describe("tab stops: each filled slot is one row", () => {
       if (m.hasAttribute("aria-label")) expect(m.getAttribute("aria-label")!.trim(), m.className).not.toBe("");
       else expect(m.textContent!.trim(), m.className).not.toBe("");
     }
+  });
+});
+
+describe("a count the contract does not allow is never drawn", () => {
+  // The oracle is the contract (schema.json: every count is an integer from 0): a negative or huge number is not a reading.
+  const text = (doc: Document, id: string) => doc.getElementById(id)!.textContent ?? "";
+
+  test.each([-1, 100_001, 1.5])("incidents open %s: nothing is drawn, no lamp, no sum", async (open) => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.open = open;
+    renderIncidents(doc, snap, NOW);
+    expect(doc.getElementById("incidents")!.hidden).toBe(true);
+    expect(text(doc, "incidents")).not.toContain(`${open} open`);
+  });
+
+  test("incidents closed -1: nothing is drawn", async () => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.closed = -1;
+    renderIncidents(doc, snap, NOW);
+    expect(doc.getElementById("incidents")!.hidden).toBe(true);
+  });
+
+  test("now.total -2 with roles: no figure, no lights, no '-2'", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.total = -2;
+    renderActivity(doc, snap, NOW);
+    expect($(doc, "#agents-now > .light")).toHaveLength(0);
+    expect($(doc, "#agents-now .figure")).toHaveLength(0);
+    expect(text(doc, "agents-now")).not.toContain("-2");
+    expect(doc.getElementById("agents-asof")!.textContent).not.toContain("agents working");
+  });
+
+  test("an hour with peak -3 is not a window", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.hours.push({ at: "2026-12-20T16:00:00Z", peak: -3 });
+    renderActivity(doc, snap, NOW);
+    const cells = $(doc, "#agents-hours > .cell");
+    expect(cells).toHaveLength(2);
+    expect(cells.map((c) => c.getAttribute("aria-label")).join()).not.toContain("-3");
+  });
+
+  test.each([
+    [{ value: -1, of: 5 }, "a negative value"],
+    [{ value: 7, of: -5 }, "a negative whole"],
+    [{ value: 7, of: "8" }, "a whole that isn't a number"],
+    [{ value: 100_001 }, "a value past the contract's cap"],
+  ] as [Json, string][])("a light with %o (%s) is skipped", async (bad) => {
+    const doc = await home();
+    const snap = fixture("systems");
+    Object.assign(snap.lights[0], bad);
+    if (!("of" in bad)) delete snap.lights[0].of;
+    renderSystems(doc, snap, NOW);
+    const lights = $(doc, "#lights > .light");
+    expect(lights).toHaveLength(snap.lights.length - 1);
+    expect(lights.map((l) => l.getAttribute("aria-label"))).not.toContain(expect.stringContaining("Goldentooth nodes ready"));
+  });
+});
+
+describe("an incident whose closing time is garbled", () => {
+  test.each(["soon", 0, true, { at: "x" }, "2026-13-45T00:00:00Z"])("closed %o: unreadable, after the open one, no lamp, no duration", async (closed) => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.items[0].closed = closed; // the Dec 19 incident; the Dec 21 one is open
+    renderIncidents(doc, snap, NOW);
+    const cells = $(doc, "#incidents > .cell");
+    expect(cells.map((c) => c.querySelector(".ln-st")!.textContent)).toEqual(["open", "unreadable"]);
+    const bad = cells[1]!;
+    expect(bad.hasAttribute("data-unreadable")).toBe(true);
+    expect(bad.getAttribute("data-level")).not.toBe("4"); // the amber lamp is level 4 (home-agents.css)
+    expect(bad.querySelector(".ln-when")!.textContent).toBe("opened Dec 18 22:12, closing time unreadable");
+    expect(cardOf(doc, bad)).toBe("incident 2026-12-19-flux-stuck: unreadable · the Goldentooth Works · opened Dec 18 22:12, closing time unreadable");
+  });
+
+  test("closed null is open, as absent is", async () => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.items[1].closed = null;
+    renderIncidents(doc, snap, NOW);
+    expect($(doc, "#incidents > .cell .ln-st").map((c) => c.textContent)).toEqual(["open", "closed"]);
+  });
+
+  test("the stylesheet draws no lamp for an unreadable one", () => {
+    const css = readFileSync(new URL("../../../../packages/ui/src/styles/home-agents.css", import.meta.url), "utf8");
+    expect(css).toMatch(/#incidents > \.cell\[data-unreadable\] \.ln-st::before \{\s*content: none;/);
   });
 });

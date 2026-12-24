@@ -31,7 +31,7 @@ beforeAll(() => {
 
 test("the page has its h1 and every panel is an empty, hidden, labelled region", () => {
   expect(doc.querySelectorAll("h1")).toHaveLength(1);
-  expect(doc.querySelector("h1")!.className).toBe("vh");
+  expect(doc.querySelector("h1")!.className).toBe("council-title");
   expect(doc.querySelector("h1")!.textContent).toBe("Council");
   const panels = [...doc.querySelectorAll("main section.panel")];
   expect(panels.map((p) => p.id)).toEqual(["c-now", "c-today", "c-offices", "c-queue", "c-incidents"]);
@@ -52,7 +52,7 @@ test("the whole page is one agent turn, ◆, and nothing in it is prose", () => 
   expect(turns[0]!.querySelector(".label")!.textContent).toBe("◆ THE WORKSHOP");
   expect([...turns[0]!.querySelectorAll(".panel")]).toHaveLength(5);
   expect(doc.querySelector("main")!.querySelectorAll("p")).toHaveLength(0);
-  expect(doc.querySelector("main")!.textContent!.replace(/\s+/g, "")).toBe("Council◆THEWORKSHOPtheWorkshop·agentpagenowAgentsworkingnowtodayETCouncilturnstoday,NewYorktimeofficesCouncilactionsbyofficeanddayqueueThequeue,byofficeandbydayincidentsIncidents");
+  expect(doc.querySelector("main")!.textContent!.replace(/\s+/g, "")).toBe("Council◆THEWORKSHOPtheWorkshop·agentpagenowAgentsworkingnowtodayETCouncilturnstoday,NewYorktimeofficesCouncilactions,adayatatimequeueThequeue,byofficeandbydayincidentsIncidents");
 });
 
 test("no inline script: two external modules from this origin (the cards script and the page's own)", () => {

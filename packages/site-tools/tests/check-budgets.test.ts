@@ -104,3 +104,83 @@ test("a warn-only override reports a page over its budget without failing", () =
   const strict = run(site({ "budgets.json": CONFIG, "dist/index.html": KB, "dist/notebooks/a/index.html": KB.repeat(6) }));
   expect(strict.status).toBe(1);
 });
+
+test("a script counts with the chunks it imports (static import, side-effect import, export from, modulepreload), each once", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 5, fonts: 170, images: 100, total: 250 } });
+  const page = (extra = "") => `<script type="module" src="/_astro/a.js"></script>${extra}`;
+  const chunk = (n: number) => "y".repeat(n * 1024);
+  const base = {
+    "budgets.json": cfg,
+    "dist/_astro/a.js": `import{x}from"./b.js";import"./c.js";export*from"../_astro/d.js";${chunk(1)}`,
+    "dist/_astro/b.js": `import "./c.js";${chunk(1)}`,
+    "dist/_astro/c.js": chunk(1),
+    "dist/_astro/d.js": chunk(1),
+  };
+  // 4 KB of script in all (a, b, c, d; c once): under the 5 KB budget it passes ...
+  const ok = run(site({ ...base, "dist/index.html": page() }));
+  expect(ok.status, ok.out).toBe(0);
+  expect(ok.out).toMatch(/\b4\.[0-3]\b/);
+  // ... and an extra preloaded chunk the script does not import tips it over.
+  const over = run(site({ ...base, "dist/_astro/e.js": chunk(1), "dist/index.html": page('<link rel="modulepreload" href="/_astro/e.js">') }));
+  expect(over.status).toBe(1);
+  expect(over.out).toMatch(/js/);
+  // A dynamic import() with a literal path counts like a static one (9 KB of it tips the page over); a package name is not followed.
+  const dyn = run(site({ ...base, "dist/_astro/a.js": `import("./e.js");import "lodash";import"./b.js";import"./c.js";import"./d.js";${chunk(1)}`, "dist/_astro/e.js": chunk(9), "dist/index.html": page() }));
+  expect(dyn.status, dyn.out).toBe(1);
+  const dynSmall = run(site({ ...base, "dist/_astro/a.js": `const h=await import('./e.js');import "lodash";import"./b.js";import"./c.js";import"./d.js";${chunk(1)}`, "dist/_astro/e.js": chunk(0.5), "dist/index.html": page() }));
+  expect(dynSmall.status, dynSmall.out).toBe(0);
+  expect(dynSmall.out).toMatch(/\b4\.[5-9]\b/);
+  // A computed path cannot be followed and is not counted.
+  const computed = run(site({ ...base, "dist/_astro/a.js": `import("./"+n);import"./b.js";import"./c.js";import"./d.js";${chunk(1)}`, "dist/_astro/e.js": chunk(9), "dist/index.html": page() }));
+  expect(computed.status, computed.out).toBe(0);
+});
+
+test("an import right after a block comment is followed, and a cycle of imports is counted once and ends", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 5, fonts: 170, images: 100, total: 250 } });
+  const chunk = (n: number) => "y".repeat(n * 1024);
+  const files = {
+    "budgets.json": cfg,
+    "dist/index.html": '<script type="module" src="/_astro/a.js"></script>',
+    // a -> b -> c -> a (a cycle), and b is reached right after a block comment
+    "dist/_astro/a.js": `/* header */import"./b.js";${chunk(1)}`,
+    "dist/_astro/b.js": `/* x */import"./c.js";/**/export*from"./c.js";${chunk(1)}`,
+    "dist/_astro/c.js": `import"./a.js";${chunk(1)}`,
+  };
+  const r = run(site(files));
+  expect(r.status, r.out).toBe(0);
+  expect(r.out).toMatch(/\b3\.[0-2]\b/);
+  // the same chunks, each 2 KB: 6 KB of the three, over the 5 KB budget, so the comment-led import really was counted
+  const over = run(site({ ...files, "dist/_astro/b.js": `/* x */import"./c.js";${chunk(3)}` }));
+  expect(over.status).toBe(1);
+});
+
+test("a referenced file that isn't there fails, rather than counting as 0 bytes", () => {
+  for (const html of [
+    '<link rel="stylesheet" href="/gone.css">',
+    '<script src="/gone.js"></script>',
+    '<img src="/gone.png">',
+  ]) {
+    const r = run(site({ "budgets.json": CONFIG, "dist/index.html": html }));
+    expect(r.status, html).toBe(1);
+    expect(r.out).toContain("missing: index.html references /gone.");
+  }
+  const font = run(site({
+    "budgets.json": CONFIG,
+    "dist/index.html": '<link rel="stylesheet" href="/css/a.css">',
+    "dist/css/a.css": "@font-face { src: url(/fonts/gone.woff2) }",
+  }));
+  expect(font.status).toBe(1);
+  expect(font.out).toContain("missing: index.html references /fonts/gone.woff2");
+});
+
+test("a relative font url is measured against its stylesheet, so its budget can fail", () => {
+  const files = {
+    "budgets.json": CONFIG,
+    "dist/index.html": '<link rel="stylesheet" href="/css/a.css">',
+    "dist/css/a.css": "@font-face { src: url('../fonts/big.woff2') }",
+  };
+  expect(run(site({ ...files, "dist/fonts/big.woff2": KB })).status).toBe(0);
+  const r = run(site({ ...files, "dist/fonts/big.woff2": KB.repeat(171) }));
+  expect(r.status, r.out).toBe(1);
+  expect(r.out).toMatch(/index\.html.*fonts/s);
+});

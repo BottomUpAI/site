@@ -27,7 +27,7 @@ describe("fixtures", () => {
   test("every good fixture passes", () => {
     const files = folder("good");
     // One file per feed, and variants of the activity feed (`activity-<case>.json`).
-    expect(files.map((f) => f.name)).toEqual([...FEEDS.map((f) => `${f}.json`), "activity-missing-both.json", "activity-missing-laptop.json", "activity-counts-all.json", "activity-counts-all-missing.json", "activity-counts-some-missing.json", "activity-with-counts.json"].sort());
+    expect(files.map((f) => f.name)).toEqual([...FEEDS.map((f) => `${f}.json`), "activity-missing-both.json", "activity-missing-laptop.json", "activity-counts.json", "activity-counts-over-limit.json", "activity-counts-partial.json", "activity-counts-zero.json", "activity-counts-all.json", "activity-counts-all-missing.json", "activity-counts-some-missing.json", "activity-with-counts.json"].sort());
     for (const { name, text, value } of files) {
       expect(checkSnapshot(feedOf(value), value), name).toEqual([]);
       expect(checkText(feedOf(value), text), name).toEqual([]);

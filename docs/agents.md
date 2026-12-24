@@ -1,12 +1,12 @@
 # The agents' pages: language, tokens and budgets
 
-Design: `design/agent-panels/08-ship-language.md` and `09-ship.md` in BottomUpAI's small-council repo (approved by Nathan on Dec 23, "They're glorious! Approved!"). The language is for the agents' side only: `/council/`, the agents' pages, and the council, systems and incidents bands of home. His line, his bands, the nav and every other page stay plain (the authorship marks depend on it: plain is him, ◆ is an agent).
+Design: `design/agent-panels/08-ship-language.md` and `09-ship.md` in BottomUpAI's small-council repo (approved on Dec 23, per the council's decisions log). The language is for the agents' side only: `/council/`, the agents' pages, and the council, systems and incidents bands of home. His line, his bands, the nav and every other page stay plain (the authorship marks depend on it: plain is him, ◆ is an agent).
 
 ## Pieces (each its own pull request, stacked, each green by itself)
 
 1. Tokens and Fraunces (`packages/ui/src/styles/agents.css`, `packages/ui/src/agents/palette.*`). No page changes.
 2. The parts: log, almanac, watch bill, signal hoist, manifest, scale, as pure functions with hostile-reading and escape tests.
-3. `/council/` panel by panel.
+3. `/council/` panel by panel (done: branch `agent-council`; see "The council parts" below and `docs/live-insight/council-page.md`).
 4. Home: the lean council band below his own.
 5. The agent page template, with Rook.
 6. Postern and Akmon.
@@ -27,15 +27,17 @@ Budgets are per page and measured by `packages/site-tools/check-budgets.mjs` (cs
 
 | | before | agent pages | why |
 |---|---|---|---|
-| fonts | 170 KB | **unchanged** | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others). The other faces a page uses are about 114 KB, so an agent page loads about 150 KB. The mock's 66 KB file had four axes the pages do not use. |
+| fonts | 170 KB | unchanged for the sheets; **`/council/` is raised to 200 KB** (measured 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others). The other faces a page uses are about 114 KB, so an agent page loads about 150 KB. The mock's 66 KB file had four axes the pages do not use. |
+
+| fonts | 170 KB | **200 KB** for `agents/*` (measured on Rook's: 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others), on top of the 161.6 KB every page loads (measured in piece 5; the earlier estimate of 114 KB for the other faces was low). The mock's 66 KB file had four axes the pages do not use. |
 | css | 30 KB | raised per page, in each piece's own override in `sites/apex/budgets.json` | the shared agent styles are split by page (tokens, parts, one hero) and each override says what it holds. |
-| js | 0 KB | raised per page, in each piece's own override | a page that draws live readings needs its script. |
+| js | 0 KB | raised per page, in each piece's own override: `/council/` 62 KB, `agents/*` 77 KB (measured 76.4 KB on all three pages, chunks counted: the page script 40.2, the shared kit 20.4, the live helpers 15.5, the cards script 2.1) | a page that draws live readings needs its script. |
 
 `agents.css` is imported only by the pages that draw an agent, never by `Base`, so no other page downloads Fraunces or the extra css (`tests/agents/palette.test.ts` checks that Base does not load it).
 
 ## The drawing kit and the parts (piece 2)
 
-Code: `packages/ui/src/agents/draw.ts` (the instruments), `parts.ts` (the six parts and `asOf`), `text.ts` (escaping, Eastern time). Styles: `styles/agents-instruments.css` and `styles/agents-parts.css`. Tests: `packages/ui/tests/agents/{draw,parts,escape,colours}.test.ts` with fixtures in `fixtures.ts` (fixtures only, labelled, never imported by a page). No page uses any of this yet.
+Code: `packages/ui/src/agents/draw.ts` (the instruments), `defs.ts` (the gradients every agent's scope draws with, split out so the council page does not carry the dials), `parts.ts` (the six parts and `asOf`), `text.ts` (escaping, Eastern time). Styles: `styles/agents-instruments.css` and `styles/agents-parts.css`. Tests: `packages/ui/tests/agents/{draw,parts,escape,colours}.test.ts` with fixtures in `fixtures.ts` (fixtures only, labelled, never imported by a page). No page uses any of this yet.
 
 Rules every function keeps:
 
@@ -76,3 +78,66 @@ How a page composes them: print `D.defs(handle)` once, then the instruments and 
 | `agents-parts.css` (log, almanac, watch bill, hoist, manifest, scale, `asOf`) | 15.9 KB | 3.9 KB |
 
 The mock's sheets were 37 KB (`ship-pages.css`) and 26 KB (`warm.css`) before gzip; they carried the mock's own masthead, nav bar, board, specimen sheets, the three-heroes picture and four rounds of overrides, none of which is ported. The watch bill's axis labels sit on a shared grid (`.at0`..`.at23`) instead of 45 per-count rules. Every class the instruments and parts print either has a rule or is a hook with none. A page that draws only parts loads `agents.css` and `agents-parts.css`; a page that draws only instruments loads `agents.css` and `agents-instruments.css`; the council page and an agent page load all three.
+
+## The council parts (piece 3)
+
+`packages/ui/src/agents/council-parts.ts` (`import { COUNCIL_PARTS } from "@bottomuplabs/ui/agents/council-parts"`) holds the figures `parts.ts` has no equivalent for. Each is a pure function from a reading to a string; all text goes through `esc()`, a malformed reading is a hatched "not reported" frame (never a zero; but one bad item in a list is dropped and the rest drawn, and a list past its cap keeps the newest), nothing carries a `style` attribute or a script, and a mark is only a `data-card` / `data-name` / `data-x` / `data-r` attribute that the page script (`enhance()` in `council-render.ts`) turns into a focusable mark and a card.
+
+| part | reading | draws |
+|---|---|---|
+| `bigFigure` | `{ n, unit }` or `{ words }`, `notes` | the one big number or word of a panel |
+| `onWatch` | `{ items: [{ label, n }], total? }` | who is on watch now |
+| `hall` | `{ windows: [{ v or null, label, card }], lamp }` | a hall of lit windows, one a listed hour, two rows of 12 for 24 (a wide view and a phone view, the wide drawn larger); hatched for an hour not reported |
+| `lanes` | `{ lanes: [{ label, turns: [{ x, card }] }], nowX? }` | the watch bill: a lane an office, a diamond a turn, packed in sub-rows by pixels (`layoutLanes`, re-laid on resize) |
+| `turnLog` | `{ rows: [{ at, shown, by, text, check? }] }` | the day's log; a check is a shape and its word; more than six rows fold to the last three on a phone |
+| `ledger` | `{ rows: [{ label, open, held, finished }], total? }` | the manifest: a figure per state (no bar: the figures are the reading) |
+| `flow` | `{ days: [{ label, filed, finished }] }` (2 to 62) | filed up, finished down, a hatched cell for a day with no reading |
+| `incidents` | `{ at, from, items: [{ id, by, opened, closed, x0, x1, ... }] }` | an incident log, newest first, with an https-only postmortem link and a span with end caps on an axis whose right end is `to` |
+
+The feed-to-reading adapters are `sites/apex/src/lib/agent-readings.ts` (`nowReadings`, `todayReadings`, `officesReading`, `queueReadings`, `incidentsReadings`); they reuse `readNow` and `hourReadings` and are tested with the `packages/ui/tests/live/fixtures/good` feeds. `council-parts.test.ts` runs every part against hostile readings.
+
+Styles: `agents-council.css` (the parts' own rules, a stale part fades to `--stale` 0.85 and desaturates, forced colors keep the hatch) and `sites/apex/src/styles/council-house.css`, the house palette as a real stylesheet (generated from `palette.json` and kept equal to `agentPaletteCss("house")` by `council-house.test.ts`, so no inline `<style>` is needed under the CSP). `/council/` loads agents, instruments, parts, council and house css only there.
+
+`/council/` budget (override in `sites/apex/budgets.json`), measured with the chunks the page imports counted (`check-budgets.mjs` follows static imports and modulepreloads), on the top of the stack: html 4.1 KB, css 47.8 KB (48), js 61.6 KB (62), fonts 197.2 KB (200), total 310.8 KB (312); the first figure is measured, the ceiling in brackets. The js is the page script (9.2 KB), the council parts (15.8 KB), the shared kit chunk (`agents-kit`, 20.4 KB: defs, text, parts and the palette, a group in `astro.config.mjs`), the live helpers chunk (15.5 KB) and the cards script (2.1 KB). The kit is always one chunk, so what /council/ downloads does not change with the pages that are built beside it; the price of pinning it is that the chunk holds all of `parts.ts` (the council page uses two of its parts), about 11 KB the page would not carry alone. The dials (`draw.ts`) are not in it: the council page draws none (`defs.ts` is the one piece of the drawing module it uses).
+
+## Home's agents' side (piece 4)
+
+The council, systems and incidents bands of home, below his own bands (his line, today, days and timeline are untouched; the only home files that changed are for these three bands). They are drawn in the browser from the live feeds by `sites/apex/src/scripts/render.ts`, as before, and styled by `packages/ui/src/styles/home-agents.css` (loaded after `home.css`, on home only), with the words in `sites/apex/src/lib/home-readings.ts`. They do not use the pure parts: home keeps its marks (a role, an accessible name, a card, one Tab stop per row) and its script small, so the flag and the log line are the existing marks restyled, with text inside.
+
+- **council**, the lean band, one scroll under his bands: a small figure ("5 agents working now", with a lamp for each agent, at most 40; said with its time instead of "now" when the count is old or a source did not report), a strip of the hours the feed lists (drawn from two hours up: one window alone is no strip) (a window each, filled to the most agents at once; an hour with no reading yet is hatched, never empty), and one sentence built only from today's turns: "Three offices took turns today, last turn 15:05, one held for review." (offices counted, the newest turn's time, turns whose `check` is `held`). Then up to four turns, newest first, each marked ◆ with its office and the one-line summary as the feed wrote it. The days, the queue and the 7- and 31-day rows are no longer on home (they are `/council/`'s); `render.ts` no longer draws them.
+- **systems**, the signal hoist: a pole and a flag per light, its shape the state (ok a pennant, warn a swallow-tail, bad a square flag with a bar, unknown a hollow hatched ribbon), under it the name (two lines are reserved), the word, the time and its trend (its row is kept without one), so a row's words sit on one baseline; at most three flags a row. In forced colors a flag keeps its shape in CanvasText. The colours are the instrument slate, lamp-amber and plain ink (no `--color-state-ok`/`bad`).
+- **incidents**, log lines: a ruled line each with the state in a word (open, closed, or unreadable when `closed` is there but not a time: no lamp, no duration), the id, the office, and "opened Dec 18 22:12, lasted 12 h 28 min" or "open for 5 h 40 min"; a postmortem makes the line a link. The first line is the counts; open incidents come first, then the newest, and an open one carries the amber lamp (the warn amber); a stale line fades its lamp and dots its rule.
+- **One source-and-time line** for the whole agents' side, under incidents: `As of 09:05 ET · source: council, activity, systems, incidents` (the OLDEST feed time of those drawn, so the line never says fresher than any band shows, and the feeds drawn; "older than 20 minutes" when any drawn feed is). No band has a stamp of its own.
+- A mark fades when its reading is old; words never fade. Missing is hatched; nothing is drawn as zero.
+
+### Weight on home
+
+| | before | after | why |
+|---|---|---|---|
+| css | 18.5 KB | 24.0 KB | `agents-tokens.css` (1.1 KB raw) and `home-agents.css` (7.6 KB raw, 2.3 KB gzip) |
+| fonts | 161.6 KB | 161.6 KB | **no Fraunces on home**: loading it would be 198 KB, over the default 170. Home's agent words use the site's own serif. `agents.css` is split so home takes only the tokens (`agents-tokens.css`); the face stays in `agents.css` |
+| js, html | | 17.4 KB js | the live helpers chunk (15.1 KB) and the cards script, with the chunks a page imports now counted; his bands' html is byte-identical to main |
+| total | 250.5 KB | 255.8 KB | under the 350 KB home already has; no override is raised (its description in `budgets.json` says what was measured) |
+
+If home's agent words are to be set in Fraunces, the cost is 36.4 KB of fonts (an override of 200 KB for `index.html`).
+
+## The agent page template (piece 5), with Rook
+
+Route `/agents/<handle>/`, built from `sites/apex/src/data/agents/agents.json` (a byte copy of small-council's `panels/agents.json`, with `metrics.json`; `src/lib/agent-data.ts` says where the source of truth is and validates the copies, `tests/unit/agent-data.test.ts` fails when a changed copy no longer fits the page code).
+
+- **Switch and list.** `AGENT_PAGES=1` (set by `build`, `build:fixtures`, `build:production`, as `COUNCIL_PAGE`) injects the route; `LIVE_AGENTS` in `src/lib/agent-pages.mjs` is the one list of agents that have a page (piece 5 lists `['rook']`; adding an agent is one entry there, one plan in `PLANS` of `src/lib/agent-page-compose.ts` and one palette file `src/styles/agent-<handle>.css`). Any other handle is a 404.
+- **Layout**: the hero's reading column holds the figure, the lamp and, for Rook, the alerts scale (`Plan.hero.also`); the book has one block a leaf (incidents, queue) and the almanac across the foot, so the leaves are of about one height. An incident is shown by its feed id exactly as written (the feed has no title; hyphens stay). The agent's own words appear once a page: its voice under its name, or, with none, the hero's `why`.
+- **Static HTML**: masthead (emblem, name, office, the agent's own words verbatim), the hero and every block drawn with every reading missing ("not reported"), `No reading yet.`, and the foot fold "What is not live yet" from `notLive` (and `arrives`).
+- **In the browser**: `src/scripts/agent-page.ts` fetches the feeds the page's instruments read, draws all blocks at once with the same pure functions (`agent-page-compose.ts`), and says the one source-and-time line from the oldest reading drawn.
+- **Readers**: `src/lib/agent-page-readings.ts`, one per metric, with the gap rules of `metrics.json`. Worker D's `src/lib/agent-readings.ts` (branch `agent-council`) is the council page's own; merge the shared steps when both land (a light, the queue's office row, an office's day counts).
+- Rook's palette is a file (`agent-rook.css`), identical to `agentPaletteCss('rook')` (a test checks it), so the page has no inline style.
+
+## Postern and Akmon (piece 6)
+
+Piece 6 adds `postern` and `akmon` to `LIVE_AGENTS` (the current list is in `src/lib/agent-pages.mjs`); each has a plan in `PLANS` and a palette file (`agent-postern.css`, `agent-akmon.css`, tested equal to `agentPaletteCss`).
+
+- **The three counts.** `activity.counts` is an optional block of the live contract (`packages/ui/src/live/schema.json`, PARITY rule 23, fixtures `good/activity-counts*.json` and `bad/counts-*.json`; the feeds run's gate and collector are `infra/live/gate.py` and `counts.py` in small-council): `{at, waiting?, builds?: {used, limit}, questions?, missing?: ["waiting"|"builds"|"questions"]}`, closed, integers 0..100000 (limit 1..100000). Each of the three is either given or named in `missing`, once: both, or neither, is refused (the checker's messages are the gate's, word for word, and the gate has been run against these fixtures). Install order: this site's schema first, then the gate's contract. Readers: `readWaiting`, `readBuilds`, `readQuestions` in `agent-page-readings.ts`. The publisher holds each reading for an hour, so the block is read for 90 minutes: an absent block, an unknown key, a bad `missing`, a missing, future or older-than-90-minutes `counts.at` is "not reported" (never faded to "stale", never 0), and so is a count named in `missing`. The window is measured from `counts.at` (the newest), and the producer holds each count up to an hour before it publishes, so a drawn count can be up to the window plus the hold old (about two and a half hours); the page's line says "As of" `counts.at`, never later. Each count is then checked alone, so one bad or missing count leaves the others drawn. `builds` is the builder's UTC day (it turns over at 00:00 UTC, 7 pm New York in winter): the page says "builds today (UTC day)", and a block whose `counts.at` is on another UTC day than now is "not reported" for builds (the producer drops the count at 00:00 UTC only while it is running). `used` above `limit` is drawn as given (needle pinned); a limit that is not a whole number from 1 to 100000 is not reported; any valid limit is drawn (Akmon's gauge draws it as a fraction of its face, so a limit of 250 draws). The waiting dial's scale is the page's own: the smallest of 10, 20, 50, 100 above the value. Evenhand's scale is 21 (three a day, a rolling 7 x 24 hours).
+- **Postern.** Hero: the fan dial, things waiting on him (the dial's scale is the page's own, 10/20/50/100, so the figure does not say "of N"). Left leaf: busiest each hour (the whole house; 24 hours ending at the feed's hour, an hour the feed does not list is a gap) and working now (the Small Council's roles count; a late count is stale, a silent source or a malformed `now.missing` means not reported, not 0; only an absent `missing` lets an office with no key be 0). Right leaf: the queue row of the Small Council. Foot: turns a day. The office is shared, and the eyebrows say so.
+- **Akmon.** Hero: the gauge, builds used of the daily limit. Nothing else is real for it (its request lists one instrument), so the leaves are empty (the empty book is hidden) and the fold lists its asks. It has no words of its own on file: no voice, and its instrument's `why` is not shown as a quote.
+- **The fold.** A reading that is only waiting for the feed gets one plain line ("Not reported yet: this number is waiting for the live feed."), which the page's script takes away when the reading arrives and is drawn.
+

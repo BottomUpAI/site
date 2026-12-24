@@ -18,6 +18,8 @@ const hostile: any[] = [
   { ...base, days: [] }, { ...base, days: [{ date: "2026-12-23", v: NaN }] }, { ...base, days: [{ date: "2026-12-23", v: -1 }] }, { ...base, days: [{ date: "x", v: 1 }] },
   { ...base, days: [{ date: "2026-12-23", v: 1.5 }, { date: "2026-12-22", v: 2 }] }, { ...base, days: [{ date: "2026-12-22", v: 1 }, { date: "2026-12-22", v: 2 }] }, { ...base, days: [null] }, { ...base, days: [{ date: "2026-02-31", v: 1 }] },
   { ...base, days: [{ date: "2026-12-22", v: null }, { date: "2026-12-23", v: undefined }] }, { ...base, days: [{ date: "2026-12-22", v: 1e9 }] },
+  // a figure only before the 70 days the almanac draws
+  { ...base, days: Array.from({ length: 100 }, (_, i) => ({ date: new Date(Date.UTC(2026, 8, 1) + i * 86400000).toISOString().slice(0, 10), v: i === 0 ? 3 : null })) },
   { ...base, samples: [NaN, 1] }, { ...base, samples: [null, null] }, { ...base, samples: [1] }, { ...base, samples: [1, -1, 2] }, { ...base, samples: [1, 2.5, 3] }, { ...base, samples: Array(100).fill(1) }, { ...base, samples: "abc" },
   { ...base, rows: [{ at: "nope", text: "x" }] }, { ...base, rows: [{ at: AT, text: "" }] }, { ...base, rows: [{ id: "x", opened: AT, closed: "2020-01-01T00:00:00Z" }] }, { ...base, rows: [null] }, { ...base, rows: "x" }, { ...base, rows: [{ on: "2026-13-01", text: "x" }] },
   { ...base, flags: [] }, { ...base, flags: [null] }, { ...base, flags: "x" }, { ...base, flags: [{ label: "a", word: "", s: "ok", at: AT }] }, { ...base, flags: [{ label: "a", word: "up", s: "fine", at: AT }] },
@@ -96,6 +98,12 @@ describe("ranges, holes, ties and true zeros", () => {
     const skip = PARTS.almanac({ ...base, days: [{ date: "2026-12-20", v: 4 }, { date: "2026-12-23", v: 5 }] });
     expect((skip.match(/class="day gap"/g) || []).length).toBe(2);
   });
+  test("a day that is not on the calendar is not a day: 2026-02-31 does not roll over to Mar 3", () => {
+    const html = PARTS.almanac({ ...base, days: [{ date: "2026-02-28", v: 1 }, { date: "2026-02-31", v: 9 }] });
+    expect(html).toContain('data-state="missing"');
+    expect(html).not.toContain("Mar 3");
+    expect(PARTS.log({ ...base, rows: [{ on: "2026-02-31", text: "x" }] })).toContain('data-state="missing"');
+  });
   test("a tie is said as a tie, and a window with holes says how many days it read", () => {
     const tie = PARTS.almanac({ ...base, days: [{ date: "2026-12-21", v: 9 }, { date: "2026-12-22", v: 9 }, { date: "2026-12-23", v: 3 }] }, { unit: "turns" });
     expect(tie).toMatch(/Most <b>9<\/b>, on 2 days/);
@@ -103,9 +111,39 @@ describe("ranges, holes, ties and true zeros", () => {
     expect(tie).toMatch(/in 3 days/);
     expect(PARTS.almanac({ ...base, days: [{ date: "2026-12-21", v: 9 }, { date: "2026-12-22", v: null }, { date: "2026-12-23", v: 3 }] }, { unit: "turns" })).toMatch(/in 2 of 3 days/);
   });
+  test("a queue not reported is one hatched cell with the word, once, inside its frame: no rows, no line below", () => {
+    const html = PARTS.manifest({ state: "missing", at: null, source: "x" }, {});
+    expect(html.match(/not reported/g)).toHaveLength(1);
+    expect(html).toMatch(/<div class="gapframe"><p class="none">not reported<\/p><\/div>/);
+    expect(html).not.toMatch(/<dl|<dd/);
+    expect(html.indexOf("not reported")).toBeLessThan(html.lastIndexOf("</div>"));
+  });
+  test("an almanac of nothing but zeros is one plain sentence, not a wall of 0 boxes; days with no reading stay hatched", () => {
+    const days = [{ date: "2026-12-21", v: 0 }, { date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 0 }];
+    const all = PARTS.almanac({ ...base, days }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(all).toContain("The Small Council filed no turns on these 3 days.");
+    expect(all).not.toMatch(/<table|<span class="n">/);
+    const some = PARTS.almanac({ ...base, days: [{ date: "2026-12-21", v: 0 }, { date: "2026-12-22", v: null }, { date: "2026-12-23", v: 0 }] }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(some).toContain("The Small Council filed no turns on the 2 days it reported.");
+    expect(some).toMatch(/class="day gap/); // the day with no reading is still its hatched tile
+    expect(some).not.toMatch(/<span class="n">0<\/span>/);
+    expect(some).not.toMatch(/Most|fewest/);
+    // one day is one day, on both paths
+    const one = PARTS.almanac({ ...base, days: [{ date: "2026-12-23", v: 0 }] }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(one).toContain("The Small Council filed no turns on this 1 day.");
+    expect(one).not.toMatch(/1 days/);
+    const oneRead = PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: null }] }, { unit: "turns", none: "The Small Council filed no turns" });
+    expect(oneRead).toContain("The Small Council filed no turns on the 1 day it reported.");
+    expect(oneRead).not.toMatch(/1 days/);
+    const oneDay = PARTS.almanac({ ...base, days: [{ date: "2026-12-23", v: 4 }] }, { unit: "turns" });
+    expect(oneDay).toMatch(/<b>4<\/b> turns in 1 day</);
+    expect(oneDay).not.toMatch(/1 days/);
+    // one day above zero and it is an almanac again
+    expect(PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 2 }] })).toMatch(/<span class="n">2<\/span>/);
+  });
   test("true zeros draw 0", () => {
     const zeros: [string, RegExp][] = [
-      [PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 0 }] }), /<span class="n">0<\/span>/],
+      [PARTS.almanac({ ...base, days: [{ date: "2026-12-22", v: 0 }, { date: "2026-12-23", v: 0 }] }), /<span class="n">0<\/span>|filed no|No \w+ on these 2 days/],
       [PARTS.manifest({ ...base, open: 0, held: 0, finished: 0 }), /<dd>0<\/dd>/],
       [PARTS.scale({ ...base, value: 0, lo: 0, hi: 4 }), /<b class="figure">0<\/b>/],
       [PARTS.watchBill({ ...base, samples: Array(24).fill(0), now: { value: 0, state: "ok", at: AT } }), /now: <b>0<\/b>/],
@@ -155,12 +193,29 @@ describe("the watch bill's axis sits at the bars it names", () => {
   });
 });
 
+describe("one of a thing is said in the singular", () => {
+  test("1 entry, 1 turn, 1 glass; 2 entries; an explicit singular wins", () => {
+    const one = { ...base, rows: [{ at: AT, text: "x" }] }, two = { ...base, rows: [{ at: AT, text: "x" }, { at: AT, text: "y" }] };
+    const sub = (html: string) => html.match(/<p class="sub">([^<]*)/)?.[1];
+    expect(sub(PARTS.log(one))).toBe("1 entry");
+    expect(sub(PARTS.log(two))).toBe("2 entries");
+    expect(sub(PARTS.log(one, { unit: "turns" }))).toBe("1 turn");
+    expect(sub(PARTS.log(one, { unit: "glass" }))).toBe("1 glass");
+    expect(sub(PARTS.log(one, { unit: "people", one: "person" }))).toBe("1 person");
+  });
+});
+
 describe("how long an incident lasted", () => {
   test("one way to say it", () => {
     expect([spanText(30 * 3600000 + 0), spanText(5.5 * 3600000), spanText(30 * 60000), spanText(-5)]).toEqual(["1 d 6 h", "5 h 30 min", "30 min", "0 min"]);
     const html = PARTS.log({ ...base, rows: [{ id: "a-b", opened: "2026-12-22T14:10:00Z", closed: null }, { id: "c-d", opened: "2026-12-15T11:00:00Z", closed: "2026-12-15T16:30:00Z" }] }, { now: NOW });
     expect(html).toContain("open 1 d 6 h");
     expect(html).toContain("closed after 5 h 30 min");
+  });
+  test("an incident's id is shown as written: hyphens are not stripped into words", () => {
+    const html = PARTS.log({ ...base, rows: [{ id: "2026-12-19-flux-stuck", opened: "2026-12-22T14:10:00Z", closed: null }] }, { now: NOW });
+    expect(html).toContain("2026-12-19-flux-stuck");
+    expect(html).not.toContain("2026 12 19");
   });
 });
 

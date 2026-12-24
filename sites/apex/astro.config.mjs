@@ -5,6 +5,7 @@ import { siteConfig } from "@bottomuplabs/ui/config";
 import { remarkWikiLinks } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import { buildStampIntegration } from "./src/lib/build-stamp.mjs";
 import { contentDirs } from "./src/lib/content-dirs.mjs";
+import { AGENT_PAGE_FILE, agentPagesOn } from "./src/lib/agent-pages.mjs";
 import { COUNCIL_PAGE_FILE, councilPageOn } from "./src/lib/council-page.mjs";
 import { hasFeed } from "./src/lib/learning-feed.mjs";
 
@@ -20,7 +21,16 @@ const config = siteConfig({
 });
 // Scripts are never inlined: the production CSP (script-src 'self') blocks an
 // inline script, so the heartbeat's replay must load from a file.
-config.vite = { ...config.vite, build: { ...config.vite?.build, assetsInlineLimit: 0 } };
+// The part of the drawing kit the council page and the agents' pages share (defs, text, parts and the palette) is always one chunk, whichever
+// pages are built: left to the bundler it is bundled into /council/'s own script when that is the only page that uses it, and split into a
+// shared chunk as soon as an agent's page uses it too, which changed what /council/ downloads with a build switch. Pinned, /council/'s bytes
+// do not depend on it (check-budgets counts the chunk a page imports, so the budget sees it either way). The dials (draw.ts) are left out:
+// the council page draws none, so it does not carry them.
+const KIT = /packages\/ui\/src\/agents\/(?:defs|text|parts|palette)\.ts$|packages\/ui\/src\/agents\/palette\.json$/;
+config.vite = {
+  ...config.vite,
+  build: { ...config.vite?.build, assetsInlineLimit: 0, rolldownOptions: { output: { codeSplitting: { groups: [{ name: "agents-kit", test: KIT }] } } } },
+};
 
 // The learning window's pages live in src/learning/pages, outside src/pages,
 // and are added only when the build has a feed (src/lib/learning-feed.mjs):
@@ -54,7 +64,19 @@ const councilPage = {
     },
   },
 };
+// The agents' pages: src/agent-pages/pages/[handle].astro, outside src/pages,
+// added only when AGENT_PAGES=1 (src/lib/agent-pages.mjs). Its getStaticPaths
+// lists only LIVE_AGENTS, so any other handle is a 404.
+/** @type {import("astro").AstroIntegration} */
+const agentPages = {
+  name: "agent-pages",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      if (agentPagesOn()) injectRoute({ pattern: "/agents/[handle]", entrypoint: AGENT_PAGE_FILE });
+    },
+  },
+};
 // /build.json: the commit and time of this build, for the live-snapshot check.
-config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage];
+config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage, agentPages];
 
 export default defineConfig(config);

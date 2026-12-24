@@ -95,234 +95,19 @@
   "Dec 20 10:00: 2 at once"
  ],
  [
-  "agents-days",
+  "agents-hours",
   "img",
-  "Dec 21: 58 agents"
- ],
- [
-  "queue",
-  "img",
-  "open: 186"
- ],
- [
-  "queue",
-  "img",
-  "held: 71"
- ],
- [
-  "queue",
-  "img",
-  "finished: 6"
- ],
- [
-  "council-week",
-  "img",
-  "Dec 21: 3 council actions"
- ],
- [
-  "council-week",
-  "img",
-  "Dec 20: 0 council actions"
- ],
- [
-  "council-week",
-  "img",
-  "Dec 19: 4 council actions"
- ],
- [
-  "council-week",
-  "img",
-  "Dec 18: 0 council actions"
- ],
- [
-  "council-week",
-  "img",
-  "Dec 17: 0 council actions"
- ],
- [
-  "council-week",
-  "img",
-  "Dec 16: 0 council actions"
- ],
- [
-  "council-week",
-  "img",
-  "Dec 15: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 21: 3 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 20: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 19: 4 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 18: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 17: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 16: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 15: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 14: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 13: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 12: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 11: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 10: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 9: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 8: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 7: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 6: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 5: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 4: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 3: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 2: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Dec 1: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 30: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 29: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 28: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 27: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 26: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 25: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 24: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 23: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 22: 0 council actions"
- ],
- [
-  "council-month",
-  "img",
-  "Nov 21: 0 council actions"
+  "Dec 20 09:00: 1 at once"
  ],
  [
   "council-today",
   null,
-  "◆ THE CASTELLAN"
+  "◆ THE LIBRARY"
  ],
  [
   "council-today",
   "img",
-  "passed"
- ],
- [
-  "council-today",
-  null,
-  "◆ THE WORKSHOP"
- ],
- [
-  "council-today",
-  null,
-  "◆ THE NIGHT'S WATCH"
+  "held"
  ],
  [
   "council-today",
@@ -337,12 +122,12 @@
  [
   "council-today",
   null,
-  "◆ THE LIBRARY"
+  "◆ THE NIGHT'S WATCH"
  ],
  [
   "council-today",
-  "img",
-  "held"
+  null,
+  "◆ THE WORKSHOP"
  ],
  [
   "lights",
@@ -381,12 +166,12 @@
  ],
  [
   "incidents",
-  null,
-  "incident 2026-12-19-flux-stuck: closed, postmortem"
+  "img",
+  "incident 2026-12-21-mirror-late: open"
  ],
  [
   "incidents",
-  "img",
-  "incident 2026-12-21-mirror-late: open"
+  null,
+  "incident 2026-12-19-flux-stuck: closed, postmortem"
  ]
 ]

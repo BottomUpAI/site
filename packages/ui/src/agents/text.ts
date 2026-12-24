@@ -18,14 +18,27 @@ export const esc = (s: unknown): string => {
 const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: ET, hour: "2-digit", minute: "2-digit", hour12: false });
 const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: ET, month: "short", day: "numeric" });
 const isValid = (d: Date) => Number.isFinite(d.getTime());
-/** "15:20" in Eastern time. An unparseable value gives "". */
+// only a string is an instant: new Date(null) is the epoch, which would print as 19:00 on Dec 31
+const dateOf = (iso: unknown) => new Date(typeof iso === "string" ? iso : NaN);
+// words whose singular is not `many` less its s: status, glass, series; fixes, patches, boxes, wishes, buzzes
+const NO_GUESS = /(?:us|ss|is|(?:x|z|ch|sh|s)es|series|species)$/i;
+/** The word for a count of `n`: `many` unless n is 1, then `one` if it is given, else `many` made singular
+ *  (entries → entry, turns → turn, lines → line). A word it cannot undo safely (status, glass, series, fixes,
+ *  patches) stays as written: pass `one` for those. */
+export const unitWord = (n: unknown, many: string, one?: string): string => {
+  if (n !== 1) return many;
+  if (one) return one;
+  if (NO_GUESS.test(many)) return many;
+  return /[^aeiou]ies$/i.test(many) ? many.replace(/ies$/i, "y") : /s$/i.test(many) ? many.slice(0, -1) : many;
+};
+/** "15:20" in Eastern time. Anything but a parseable string gives "". */
 export const fmtTime = (iso: unknown): string => {
-  const d = new Date(iso as string);
+  const d = dateOf(iso);
   return isValid(d) ? timeFmt.format(d) : "";
 };
-/** "Dec 23" in Eastern time. An unparseable value gives "". */
+/** "Dec 23" in Eastern time. Anything but a parseable string gives "". */
 export const fmtDay = (iso: unknown): string => {
-  const d = new Date(iso as string);
+  const d = dateOf(iso);
   return isValid(d) ? dayFmt.format(d) : "";
 };
 /** How long before `now` (ms) the instant `iso` was: "just now", "12 min ago", "3 h 5 min ago", "4 d ago". */

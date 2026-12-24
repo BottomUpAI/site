@@ -17,7 +17,7 @@
 .inst .body { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) 0 var(--space-2); }
 .inst.col .body { display: block; align-items: stretch; }
 .inst svg { display: block; overflow: visible; }
-.inst[data-state="stale"] .marks { opacity: .6; }
+.inst[data-state="stale"] .marks { opacity: .7; }
 .reading { font: 400 .8125rem/1.45 var(--font-mono); letter-spacing: .02em; color: color-mix(in srgb, var(--color-fg) 80%, var(--color-bg)); margin: var(--space-1) 0 0; }
 .reading.extremes { margin-top: var(--space-2); }
 .figure { font: 600 2.6rem/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; color: var(--color-fg); display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
@@ -39,6 +39,7 @@ details.ask th { color: var(--color-muted); }
 
 /* ---- the hero: the object on its stage, the figure and the one sentence beside it ---- */
 .inst.hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--space-5); align-items: center; padding: var(--space-4); border-radius: 26px; border-top: 4px solid var(--m-mid); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -60px 80px -70px var(--plate-edge), 0 30px 50px -28px var(--plate-shadow); }
+@media (prefers-color-scheme: dark) { .inst.hero { box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -60px 80px -70px rgba(0,0,0,.45), 0 30px 50px -28px var(--plate-shadow); } }
 .stage-object { min-width: 0; }
 .stage-object > svg { width: 100%; height: auto; max-height: 620px; filter: drop-shadow(0 16px 18px var(--plate-shadow)); }
 .stage-read { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
@@ -64,7 +65,7 @@ details.ask th { color: var(--color-muted); }
 .s-lit { stop-color: var(--lit); } .s-litedge { stop-color: var(--lit-edge); } .s-halo { stop-color: var(--halo); }
 .s-black { stop-color: #000; } .s-white { stop-color: #fff; }
 .st-mortar { fill: var(--w-lo); } .st-a { fill: var(--w-mid); } .st-b { fill: var(--w-hi); }
-.slab-edge { stroke: var(--w-lo); } .grain { fill: #808080; opacity: .16; }
+.slab-edge { stroke: var(--w-lo); } @media (prefers-color-scheme: dark) { .slab-edge { stroke: var(--m-hi); stroke-width: 4.5; } } .grain { fill: #808080; opacity: .16; }
 .cast { fill: #000; opacity: var(--shadow-o); }
 .rivet { stroke: var(--m-lo); stroke-width: 1; }
 .bezel-edge { stroke: #fff; stroke-opacity: .38; }
@@ -82,7 +83,8 @@ details.ask th { color: var(--color-muted); }
 .nlabel { font: 700 21px var(--font-ui); } .nlabel.on-a { fill: var(--paint-b); } .nlabel.on-b { fill: var(--paint-a); }
 .plate { fill: var(--plate); stroke: var(--m-lo); stroke-width: 2; }
 .platetext { fill: var(--plate-ink); font: 700 24px var(--font-display); letter-spacing: .06em; }
-.svgtext { fill: var(--svg-ink); font: 600 22px var(--font-ui); } .svgtext.paper { fill: var(--color-muted); font: 500 14px var(--font-mono); } .svgtext.onplate { fill: var(--plate-ink); font-size: 24px; }
+.svgtext { fill: var(--svg-ink); font: 600 22px var(--font-ui); } .svgtext.paper { fill: var(--color-muted); font: 500 14px var(--font-mono); } .svgtext.onplate { fill: var(--plate-ink); font-size: 24px; } .svgtext.onplate.sm { font-size: 20px; font-weight: 500; letter-spacing: .02em; }
+.miss-arc { opacity: .75; } .miss-wash { opacity: .75; }
 .raven { fill: var(--ring); } .raven-eye { fill: var(--lit); }
 .tick { stroke: var(--svg-ink); } .astragal, .bracket { stroke: var(--m-mid); }
 .needle { fill: var(--needle); stroke: var(--sky-top); stroke-width: 1.5; paint-order: stroke; } .pivot-dot { fill: var(--plate); }

@@ -3,8 +3,10 @@
 // markup, text in HTML wherever it is a figure, nothing animated, and a missing reading is never
 // drawn as zero. What is new is material: gradients, grain and depth, all from the palette's
 // variables, so every instrument takes its agent's skin and its day or night from CSS alone.
-import { esc, fmtTime, fmtDay, ago } from "./text";
+import { esc, fmtTime, fmtDay, ago, unitWord } from "./text";
 export { esc, fmtTime, fmtDay, ago };
+import { defs, safeId } from "./defs";
+export { defs, safeId };
 // Everything here is deliberately loosely typed at the edge: a reading is whatever a feed gave us, and `guard()` is the gate.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -12,43 +14,10 @@ export const num = (n: number) => (Math.round(n * 100) / 100).toString();
 const nice = (v: number): number => { if (v <= 10) return Math.max(1, Math.ceil(v)); const p = 10 ** Math.floor(Math.log10(v)); for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (k * p >= v) return k * p;  return v; };
 const pol = (cx: number, cy: number, r: number, a: number): [number, number] => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
 /** an id or class word that may reach markup: lower-case letters, digits and hyphens only */
-export const safeId = (s: any): string => { try { return String(s ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'house'; } catch { return 'house'; } };
 let uid = 0;
 const nid = (p: any) => `${p}${++uid}`;
 export const AGENTS = ['house', 'rook', 'postern', 'akmon'];
 
-// ---- the shared parts ------------------------------------------------------------------------
-// One hidden block of gradients, patterns and filters for each agent's scope. Stops take their
-// colour from CSS classes, so the same drawing is iron in Rook's scope, oak in Postern's and brass in Akmon's.
-export function defs(a: any) {
-  a = safeId(a);
-  const g = (id: string, stops: any[], attrs = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}-${a}" ${attrs}>${stops.map(([o, c, op]: any) => `<stop offset="${o}" class="${c}"${op != null ? ` stop-opacity="${op}"` : ''}/>`).join('')}</linearGradient>`;
-  const r = (id: string, stops: any[], attrs = 'cx="0.5" cy="0.5" r="0.5"') => `<radialGradient id="${id}-${a}" ${attrs}>${stops.map(([o, c, op]: any) => `<stop offset="${o}" class="${c}"${op != null ? ` stop-opacity="${op}"` : ''}/>`).join('')}</radialGradient>`;
-  return `<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
-${g('metal', [[0, 's-mhi'], [0.42, 's-mmid'], [0.62, 's-mmid'], [1, 's-mlo']])}
-${g('metal2', [[0, 's-mlo'], [0.5, 's-mmid'], [1, 's-mhi']])}
-${g('door', [[0, 's-dlo'], [0.5, 's-dmid'], [1, 's-dhi']], 'x1="0" y1="0" x2="1" y2="0"')}
-${r('rivet', [[0, 's-mhi'], [1, 's-mlo']], 'cx="0.35" cy="0.3" r="0.75"')}
-${g('wall', [[0, 's-whi'], [1, 's-wlo']], 'x1="0" y1="0" x2="0.4" y2="1"')}
-${g('sky', [[0, 's-skyt'], [1, 's-skyb']])}
-${g('water', [[0, 's-h2ohi'], [0.35, 's-h2omid'], [1, 's-h2olo']])}
-${g('waterT', [[0, 's-h2ohi'], [0.4, 's-h2omid'], [1, 's-h2olo']], 'gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"')}
-${r('lit', [[0, 's-lit'], [0.7, 's-lit'], [1, 's-litedge']], 'cx="0.5" cy="0.6" r="0.7"')}
-${r('halo', [[0, 's-halo', 1], [1, 's-halo', 0]])}
-${r('shade', [[0.55, 's-black', 0], [1, 's-black', 0.55]])}
-${g('gloss', [[0, 's-white', 1], [1, 's-white', 0]], 'x1="0.2" y1="0" x2="0.8" y2="1"')}
-${g('track', [[0, 's-black', 0.45], [0.3, 's-black', 0.12], [1, 's-white', 0.18]])}
-${g('enamel', [[0, 's-white', 0.55], [0.5, 's-white', 0], [1, 's-black', 0.3]])}
-${g('ink', [[0, 's-inkhi'], [1, 's-inklo']])}
-<pattern id="stone-${a}" width="200" height="100" patternUnits="userSpaceOnUse"><rect width="200" height="100" class="st-mortar"/><rect x="3" y="3" width="88" height="44" rx="7" class="st-a"/><rect x="97" y="3" width="100" height="44" rx="7" class="st-b"/><rect x="53" y="53" width="88" height="44" rx="7" class="st-b"/><rect x="-47" y="53" width="94" height="44" rx="7" class="st-a"/><rect x="147" y="53" width="94" height="44" rx="7" class="st-a"/></pattern>
-<pattern id="grid-${a}" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" class="gridline"/></pattern>
-<pattern id="hatchT-${a}" width="1.2" height="100" patternUnits="userSpaceOnUse"><line class="hatch-line ne" x1="0" y1="0" x2="0" y2="100" stroke-width="1.4"/></pattern>
-<pattern id="hatch-${a}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6" stroke-width="1.6"/></pattern>
-<filter id="grain-${a}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.9 0.9 0.9 0 -0.9"/></filter>
-<filter id="blur-${a}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
-<filter id="blur2-${a}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
-</defs></svg>`;
-}
 
 /** A stone slab with its crenellations if asked, grain, a lit top edge and a dark foot. Returns the shape path and the layers. */
 function slab(a: string, w: number, h: number, { crenel = false }: { crenel?: boolean } = {}) {
@@ -82,6 +51,9 @@ function staff(units: any, x: any, w: any, yZero: any, yTop: any, missing: any) 
 const staffLabels = (units: any, x: any, w: any, yZero: any, yTop: any) => { if (units > 12) return ''; const n = Math.min(units, 12), h = (yZero - yTop) / n; let out = ''; for (let i = 0; i < n; i++) out += `<text x="${x + w / 2}" y="${num(yZero - (i + 0.5) * h + 6.5)}" text-anchor="middle" class="nlabel ${i % 2 === 0 ? 'on-a' : 'on-b'}">${i + 1}</text>`; return out; };
 const plate = (x: any, y: any, w: any, h: any, text: any) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" class="plate"/><text x="${num(x + w / 2)}" y="${num(y + h / 2 + 8)}" text-anchor="middle" class="platetext">${text}</text>`;
 
+/** The one word of a hero dial that has no reading, on a plate inside the instrument's own frame (its centre cx, cy; w wide). Only a hero has it. */
+const notReported = (o: any, cx: number, cy: number, w: number) => `<rect x="${num(cx - w / 2)}" y="${num(cy - 21)}" width="${w}" height="42" rx="5" class="plate"/><text x="${num(cx)}" y="${num(cy + 7)}" text-anchor="middle" class="svgtext onplate sm">${esc(o.word || 'not reported')}</text>`;
+
 // ---- frame ----------------------------------------------------------------------------------
 
 const okAt = (s: any) => typeof s === 'string' && Number.isFinite(Date.parse(s));
@@ -100,7 +72,7 @@ export function details({ voiceLabel, why, rows, headers }: any) {
 }
 /** One instrument: a plate with a label and flag, the drawn object, its reading line (also the one control), and for a hero the plain sentence. */
 export function frame({ name, state, body, reading, details: det, hero = false, col = false, kind, tag = '', sentence = '', byline = '', aside = '' }: any) {
-  const flag = state === 'stale' ? '<span class="flag stale">stale</span>' : state === 'missing' ? '<span class="flag missing">not reported</span>' : '';
+  const flag = state === 'stale' ? '<span class="flag stale">stale</span>' : state === 'missing' && !hero ? '<span class="flag missing">not reported</span>' : '';
   const head = `<header><span class="name">${esc(name)}</span>${tag ? `<span class="flag tag">${esc(tag)}</span>` : byline ? `${flag}<span class="by">◆ ${esc(byline)}</span>` : flag}</header>`;
   const foot = det ? det.replace('<summary>Why and data</summary>', `<summary><span class="reading">${reading}</span><span class="vh"> · why and data</span></summary>`) : `<p class="reading">${reading}</p>`;
   if (hero) return `<figure class="inst hero${body.wide ? ' wide' : ''}" data-kind="${esc(kind)}" data-state="${esc(state)}">
@@ -125,7 +97,7 @@ function ringDial(r: any, o: any) {
   const f = missing ? 0 : Math.min(1, r.value / of), lit = missing ? 0 : (r.value > 0 ? Math.max(1, Math.round(f * n)) : 0);
   const cx = 300, cy = 340, big = hero || o.big;
   const S = hero ? slab(A, 600, 640, { crenel: A === 'rook' }) : { layers: '' };
-  const yFloor = 500, yTop = 180, yw = yFloor - f * (yFloor - yTop);
+  const yFloor = 500, yTop = 212, yw = yFloor - f * (yFloor - yTop);
   let wins = '', rivets = '';
   const rw = n > 14 ? 8 : n > 10 ? 12 : 17, rh = n > 14 ? 40 : 56, wy = 340 - 230;
   for (let i = 0; i < n; i++) {
@@ -160,7 +132,8 @@ function ringDial(r: any, o: any) {
   </g>
   <path d="M142 288A168 168 0 0 1 270 172" class="gloss" fill="none" stroke-width="16" stroke-linecap="round"/><ellipse cx="190" cy="236" rx="38" ry="14" transform="rotate(-42 190 236)" fill="url(#gloss-${A})" class="glossfill"/>
   <circle cx="${cx}" cy="${cy}" r="190" class="glass-line" fill="none" stroke-width="2"/>
-  ${missing || !big ? '' : staffLabels(of, 222, 20, yFloor, yTop)}${missing ? '' : `<path d="M204 ${num(yw - 10)}L218 ${num(yw)}L204 ${num(yw + 10)}Z" class="pointer"/>`}
+  ${!big ? '' : staffLabels(of, 222, 20, yFloor, yTop)}${missing ? '' : `<path d="M204 ${num(yw - 10)}L218 ${num(yw)}L204 ${num(yw + 10)}Z" class="pointer"/>`}
+  ${missing && hero ? notReported(o, cx, cy, 200) : ''}
   ${hero && A === 'rook' ? rook() : ''}
 </svg>`;
   const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="of">of ${of}</span></div>`;
@@ -207,13 +180,14 @@ function fanDial(r: any, o: any) {
   <g clip-path="url(#${clip})">${stars}<path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}Z" fill="url(#shade-${A})"/>
     ${hero ? `<line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy}" class="astragal" stroke-width="5"/>` : ''}
     ${ticks}
-    ${missing || !hero ? '' : [0, of].map((i: any) => { const t2 = Math.PI - (i / of) * Math.PI, rr = R - 44, tx = cx + Math.cos(t2) * rr, ty = cy - 12, pw = String(i).length * 15 + 22; return `<rect x="${num(tx - pw / 2)}" y="${num(ty - 25)}" width="${pw}" height="36" rx="8" class="plate"/><text x="${num(tx)}" y="${num(ty)}" class="svgtext onplate" text-anchor="middle">${i}</text>`; }).join('')}
+    ${!hero ? '' : [0, of].map((i: any) => { const t2 = Math.PI - (i / of) * Math.PI, rr = R - 44, tx = cx + Math.cos(t2) * rr, ty = cy - 12, pw = String(i).length * 15 + 22; return `<rect x="${num(tx - pw / 2)}" y="${num(ty - 25)}" width="${pw}" height="36" rx="8" class="plate"/><text x="${num(tx)}" y="${num(ty)}" class="svgtext onplate" text-anchor="middle">${i}</text>`; }).join('')}
     <path d="M${cx - 130} ${cy - 40}A150 150 0 0 1 ${cx - 40} ${cy - 130}" class="gloss" fill="none" stroke-width="10" stroke-linecap="round"/>
   </g>
   <path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}" class="${missing ? 'glass-miss' : 'glass-line'}" fill="none" stroke-width="${missing ? 3 : 2}"/>
+  ${missing ? `<path d="${arc(R - 46)}" fill="none" stroke="url(#hatch-${A})" stroke-width="10" class="hatched miss-arc"/>${hero ? notReported(o, cx, cy - 78, 200) : ''}` : ''}
   ${needle}
   <circle cx="${cx}" cy="${cy}" r="${missing ? 16 : 18}" fill="url(#rivet-${A})" class="pivot"/><circle cx="${cx}" cy="${cy}" r="6" class="pivot-dot"/>
-  ${hero ? door + key : ''}
+  ${hero ? door + key : ''}${missing && hero ? `<rect x="${cx - 120}" y="${cy + 14}" width="240" height="${600 - cy - 14}" fill="url(#hatch-${A})" class="hatched miss-wash"/>` : ''}
 </svg>`;
   const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="of">of ${of}</span></div>`;
   return { svg, fig };
@@ -228,12 +202,15 @@ function gaugeDial(r: any, o: any) {
   const at = (fr: any, rr: any) => pol(cx, cy, rr, a0 + fr * sweep);
   const arcPath = (fr0: any, fr1: any, rr: any) => { const [x0, y0] = at(fr0, rr), [x1, y1] = at(fr1, rr); return `M${num(x0)} ${num(y0)}A${rr} ${rr} 0 ${(fr1 - fr0) * 270 > 180 ? 1 : 0} 1 ${num(x1)} ${num(y1)}`; };
   let ticks = '';
-  const n = of <= 12 ? of : 10;
-  for (let i = 0; i <= n; i++) { const [x1, y1] = at(i / n, R - 44), [x2, y2] = at(i / n, R - (i % (n > 6 ? 5 : 1) === 0 ? 82 : 68)); ticks += `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" class="tick" stroke-width="${i % 5 === 0 || i === n ? 5 : 3}" stroke-linecap="round"/>`; }
+  // a whole limit up to 12 gets a tick per build; a larger one gets ten even ticks (the face, not a count)
+  const n = of <= 12 ? of : 10, minor = n > 6 ? 5 : 1;
+  for (let i = 0; i <= n; i++) { const [x1, y1] = at(i / n, R - 44), [x2, y2] = at(i / n, R - (i % minor === 0 ? 82 : 68)); ticks += `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" class="tick" stroke-width="${i % 5 === 0 || i === n ? 5 : 3}" stroke-linecap="round"/>`; }
   const tip = at(f, R - 52), tail = at(f + 2 / 3, 40), perp = a0 + f * sweep + Math.PI / 2;
   const needle = missing ? '' : `<polygon points="${num(tip[0])},${num(tip[1])} ${num(cx + Math.cos(perp) * 10)},${num(cy + Math.sin(perp) * 10)} ${num(tail[0])},${num(tail[1])} ${num(cx - Math.cos(perp) * 10)},${num(cy - Math.sin(perp) * 10)}" class="needle"/>`;
-  const band = missing ? '' : `<path d="${arcPath(0, Math.max(f, 0.004), R - 40)}" class="usedband" fill="none" stroke-width="12" stroke-linecap="butt"/>`;
-  const nums = missing || !hero ? '' : [...Array(n + 1).keys()].filter((i: any) => n <= 6 || i % 5 === 0 || i === n).map((i: any) => { const [px, py] = at(i / n, R - 4); return `<text x="${num(px)}" y="${num(py + 8)}" class="svgtext gauge-num" text-anchor="middle">${i * (of / n)}</text>`; }).join('');
+  const band = missing ? `<path d="${arcPath(0, 1, R - 40)}" fill="none" stroke="url(#hatch-${A})" stroke-width="12" class="hatched miss-arc"/>` : `<path d="${arcPath(0, Math.max(f, 0.004), R - 40)}" class="usedband" fill="none" stroke-width="12" stroke-linecap="butt"/>`;
+  // whole numbers only: every tick up to 6, then each fifth and the end (a limit to 12), and past 12 just 0 and the limit
+  const labelled = (i: number) => (of <= 12 ? of <= 6 || i % 5 === 0 || i === n : i === 0 || i === n);
+  const nums = !hero ? '' : [...Array(n + 1).keys()].filter(labelled).map((i: any) => { const [px, py] = at(i / n, R - 4); return `<text x="${num(px)}" y="${num(py + 8)}" class="svgtext gauge-num" text-anchor="middle">${i === n ? of : Math.round(i * (of / n))}</text>`; }).join('');
   const panel = hero ? (() => { const id = nid('pn'); return `<clipPath id="${id}"><rect width="600" height="680" rx="26"/></clipPath><g clip-path="url(#${id})"><rect width="600" height="680" fill="url(#wall-${A})"/><rect width="600" height="680" fill="url(#grid-${A})" opacity=".9"/><rect width="600" height="680" fill="url(#shade-${A})"/><rect class="grain" width="600" height="680" filter="url(#grain-${A})"/></g><rect width="600" height="680" rx="26" class="slab-edge" fill="none" stroke-width="3"/>${[[18, 18, 1, 1], [582, 18, -1, 1], [18, 662, 1, -1], [582, 662, -1, -1]].map(([x, y, dx, dy]: any) => `<path d="M${x} ${y + dy * 54}V${y}H${x + dx * 54}" fill="none" class="bracket" stroke-width="9" stroke-linecap="round"/>${rivet(A, x + dx * 9, y + dy * 9, 5)}`).join('')}${plate(190, 588, 220, 50, 'BUILDS USED')}`; })() : '';
   const svg = `<svg class="marks dialsvg" viewBox="${hero ? '0 0 600 680' : '36 46 528 528'}" role="img" aria-label="${esc(o.aria)}">
   ${panel}<circle cx="${cx}" cy="${cy + 10}" r="262" class="cast" filter="url(#blur-${A})"/>
@@ -244,8 +221,8 @@ function gaugeDial(r: any, o: any) {
   ${missing ? '' : needle}
   ${nums}
   <circle cx="${cx}" cy="${cy}" r="20" fill="url(#rivet-${A})" class="pivot"/><circle cx="${cx}" cy="${cy}" r="7" class="pivot-dot"/>
+  ${missing && hero ? notReported(o, cx, cy + 118, 170) : ''}
   <ellipse cx="372" cy="128" rx="60" ry="18" transform="rotate(34 372 128)" fill="url(#gloss-${A})" class="glossfill"/>
-  ${rivet(A, 112, 112, 9)}${rivet(A, 488, 112, 9)}${rivet(A, 112, 508, 9)}${rivet(A, 488, 508, 9)}
 </svg>`;
   const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="of">of ${of}</span></div>`;
   return { svg, fig };
@@ -257,7 +234,10 @@ function dialImpl(r: any, o: any) {
   if (r.of == null && o.scale) r.of = o.scale;
   const v = o.variant || DIAL_OF[o.agent] || 'ring';
   const d = v === 'fan' ? fanDial(r, o) : v === 'gauge' ? gaugeDial(r, o) : ringDial(r, { ...o, big: hero });
-  if (hero) return { body: { object: d.svg, read: `${d.fig}<div class="word">${esc(o.word)}</div>` }, col: false };
+  // `noOf`: the scale is the page's own choice, not a limit, so the figure does not say "of N" (the dial's end plates still show the scale)
+  if (o.noOf) d.fig = d.fig.replace(/<span class="of">of \d+<\/span>/, '');
+  // a hero with no reading says "not reported" once, on a plate inside the instrument (its frame), with no flag, no dash and no second word beside it
+  if (hero) return { body: { object: d.svg, read: r.state === 'missing' ? '' : `${d.fig}<div class="word">${esc(o.word)}</div>` }, col: false };
   return { body: `${d.svg.replace('class="marks dialsvg"', 'class="marks dialsvg small"')}<div class="read">${d.fig}<div class="word">${esc(o.word)}</div></div>`, col: false };
 }
 
@@ -280,11 +260,11 @@ function levelImpl(r: any, o: any) {
     <clipPath id="${clip}"><rect x="${tx}" y="${top - 4}" width="${tw}" height="${bot - top + 12}" rx="${tw / 2}"/></clipPath><g clip-path="url(#${clip})">${water}<rect x="${tx}" y="${top - 4}" width="${tw}" height="${bot - top + 12}" fill="url(#shade-${A})" class="soft-shade"/></g>
     <rect x="${tx + tw - 12}" y="${top + 6}" width="5" height="${bot - top - 8}" rx="2.5" class="glint"/>`;
   const caps = `<rect x="${tx - 8}" y="${top - 12}" width="${tw + 16}" height="14" rx="5" fill="url(#metal-${A})"/><rect x="${tx - 8}" y="${bot + 4}" width="${tw + 16}" height="14" rx="5" fill="url(#metal-${A})"/>`;
-  const nums = missing ? '' : [0, scale].map((v: any) => `<text x="${tx + tw + 22}" y="${v === 0 ? bot + 3 : top + 8}" class="svgtext paper">${v}</text>`).join('');
+  const nums = missing ? '' : [0, scale].map((v: any) => `<text x="${tx + tw + 22}" y="${v === 0 ? bot + 3 : top + 8}" class="svgtext paper">${num(v)}</text>`).join('');
   const pointer = missing ? '' : `<path d="M${tx - 11} ${num(Math.min(bot - 3, yOf(r.value)) - 7)}L${tx - 1} ${num(Math.min(bot - 3, yOf(r.value)))}L${tx - 11} ${num(Math.min(bot - 3, yOf(r.value)) + 7)}Z" class="pointer"/>`;
   const svg = `<svg class="marks levelsvg" viewBox="0 0 ${W + 40} ${H + 8}" width="${(W + 40) * (o.hero ? 1.1 : 0.9)}" role="img" aria-label="${esc(o.aria)}">${tube}${caps}<g>${staff(units, tx - 28, 14, bot, top, missing)}</g>${pointer}${nums}</svg>`;
-  const range = r.hi != null && !missing ? `<div class="reading">highest ${r.hi}, lowest ${r.lo} in ${esc(o.windowText || '31 days')}</div>` : '';
-  const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="unit">${esc(o.unit)}</span></div>`;
+  const range = r.hi != null && !missing ? `<div class="reading">highest ${num(r.hi)}, lowest ${num(r.lo)} in ${esc(o.windowText || '31 days')}</div>` : '';
+  const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${num(r.value)}<span class="unit">${esc(o.unit)}</span></div>`;
   const read = `<div class="read">${fig}<div class="word">${esc(o.word || '')}</div>${range}</div>`;
   if (o.hero) return { body: { object: svg, read }, col: false };
   return { body: `${svg}${read}`, col: false };
@@ -301,10 +281,11 @@ const extremes = (days: any) => {
 };
 const tankStaff = (units: any) => { let out = ''; const n = Math.min(units, 12); for (let i = 0; i < n; i++) { const y = (1 - (i + 1) / n) * 100; out += `<rect x="0" y="${num(y)}%" width="100%" height="${num(100 / n)}%" class="${i % 2 === 0 ? 'paint-a' : 'paint-b'}"/>`; } return `<svg class="stafcol" width="12" height="100%" aria-hidden="true">${out}</svg>`; };
 
+const NOT_REPORTED = '<p class="reading none">not reported</p>';
 const ROSE = `<svg class="rose" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="rose-l" fill="none" stroke-width="1.5"/><circle cx="40" cy="40" r="26" class="rose-l" fill="none" stroke-width="1"/><path d="M40 4L46 34L76 40L46 46L40 76L34 46L4 40L34 34Z" class="rose-f"/><path d="M40 14L43 37L66 40L43 43L40 66L37 43L14 40L37 37Z" class="rose-g"/></svg>`;
 function tideImpl(r: any, o: any) {
   const A = o.agent;
-  if (r.state === 'missing') return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true"><span>—</span><span>0</span></div><div class="tank"><div class="glass">${tankStaff(4)}<svg class="marks tidesvg" width="100%" role="img" aria-label="${esc(o.aria)}" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="url(#sky-${A})"/><rect x="0.5" y="0.5" width="99" height="99" class="glass-miss ne" fill="none" stroke-width="2"/></svg></div></div></div></div>`, col: true, lead: `<div class="figure none" aria-hidden="true">—</div>`, readout: '' };
+  if (r.state === 'missing') return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true"><span>—</span><span>—</span></div><div class="tank"><div class="glass">${tankStaff(4)}<svg class="marks tidesvg" width="100%" role="img" aria-label="${esc(o.aria)}" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="url(#sky-${A})"/><rect x="0.5" y="0.5" width="99" height="99" class="glass-miss ne" fill="none" stroke-width="2"/></svg></div></div></div></div>`, col: true, lead: `<div class="figure none" aria-hidden="true">—</div>`, readout: NOT_REPORTED };
   const days = r.days.slice(-o.window), n = days.length;
   const vals = days.map((d: any) => d.v).filter((v: any) => v != null);
   const max: number = nice(Math.max(...vals, 1) * 1.05);
@@ -336,14 +317,14 @@ function tideImpl(r: any, o: any) {
   const lv = lastD && lastD.v != null ? lastD.v : null;
   const lead = `<div class="figure${lv == null ? ' none' : ''}" aria-hidden="true">${lv == null ? '—' : lv}<span class="unit">${esc(o.unit)} ${lv == null ? '' : 'today'}</span></div>`;
   return { body: `<div class="tidewrap" tabindex="0" data-tide="1" data-days="${esc(days.map((d: any) => `${fmtDay(d.date + 'T17:00:00Z')}|${d.v ?? ''}`).join(';'))}" data-unit="${esc(o.unit)}" aria-describedby="${esc(o.id)}-out">
-      <div class="plot"><div class="yaxis" aria-hidden="true">${r.samples ? `<span>${max}</span><span>0</span>` : '<span>—</span><span>—</span>'}</div><div class="tank"><div class="glass">${tankStaff(Math.min(max, 6))}${svg}${o.hero && A === 'akmon' ? ROSE : ''}</div></div></div><div class="under">${weekTicks(n)}${ticks}</div></div>`, col: true, lead, readout: `<p class="reading extremes">${extremes(days)}</p><output class="readout reading" id="${esc(o.id)}-out" aria-live="polite">${lv == null ? 'today: not reported' : `${fmtDay(lastD.date + 'T17:00:00Z')}: ${lv} ${esc(o.unit)}`}</output>` };
+      <div class="plot"><div class="yaxis" aria-hidden="true"><span>${max}</span><span>0</span></div><div class="tank"><div class="glass">${tankStaff(Math.min(max, 6))}${svg}${o.hero && A === 'akmon' ? ROSE : ''}</div></div></div><div class="under">${weekTicks(n)}${ticks}</div></div>`, col: true, lead, readout: `<p class="reading extremes">${extremes(days)}</p><output class="readout reading" id="${esc(o.id)}-out" aria-live="polite">${lv == null ? 'today: not reported' : `${fmtDay(lastD.date + 'T17:00:00Z')}: ${lv} ${esc(o.unit)}`}</output>` };
 }
 
 // ---- strip: columns in a rack ----------------------------------------------------------------
 
 function stripImpl(r: any, o: any) {
   const A = o.agent, H = o.hero ? 150 : 130, s = r.samples || Array(24).fill(null), n = s.length;
-  const vals = s.filter((v: any) => v != null), max = nice(Math.max(...vals, 1));
+  const vals = s.filter((v: any) => v != null), max = nice(Math.max(...vals, 1)), missing = !vals.length;
   let bars = '';
   s.forEach((v: any, i: any) => {
     const x = (i / n) * 100, w = 100 / n;
@@ -353,7 +334,7 @@ function stripImpl(r: any, o: any) {
   });
   const svg = `<svg class="marks stripsvg" width="100%" height="${H}" role="img" aria-label="${esc(o.aria)}"><rect width="100%" height="${H}" rx="6" class="track-bg"/><rect width="100%" height="${H}" rx="6" fill="url(#track-${A})"/><line class="floor" x1="1%" x2="99%" y1="${H - 1}" y2="${H - 1}" stroke-width="2"/>${bars}</svg>`;
   const ticks = `<div class="ticks" aria-hidden="true">${(Array.isArray(o.axis) ? o.axis : [o.t0 ?? '', o.t1 ?? '', o.t2 ?? '', o.t3 ?? '', 'now']).map((t: any) => `<span>${esc(t)}</span>`).join('')}</div>`;
-  return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true"><span>${max}</span><span>0</span></div>${svg}</div><div class="under">${ticks}</div></div>`, col: true, lead: o.lead || '', readout: '' };
+  return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true">${missing ? '<span>—</span><span>—</span>' : `<span>${max}</span><span>0</span>`}</div>${svg}</div><div class="under">${ticks}</div></div>`, col: true, lead: esc(str(o.lead)), readout: missing ? NOT_REPORTED : '' };
 }
 
 // ---- tally: enamel segments in a groove --------------------------------------------------------
@@ -400,14 +381,14 @@ function lampImpl(r: any, o: any) {
 function logImpl(r: any, o: any) {
   const A = o.agent, rows = r.rows;
   if (r.state === 'missing') return { body: `<div class="tidewrap"><div class="figure none" aria-hidden="true">—</div></div>`, col: true };
-  const head = `<div class="figure count" aria-hidden="true">${rows.length}<span class="unit">${rows.length === 1 ? esc(o.unit).replace(/s$/, '') : esc(o.unit)}</span></div>`;
+  const head = `<div class="figure count" aria-hidden="true">${rows.length}<span class="unit">${esc(unitWord(rows.length, o.unit, o.one))}</span></div>`;
   let items;
   if (o.spans) {
     items = rows.map((x: any) => {
       const t0 = Date.parse(x.opened), t1 = x.closed ? Date.parse(x.closed) : o.now, win = 31 * 86400000, start = o.now - win;
       const a = Math.max(0, (t0 - start) / win) * 100, b = Math.min(100, ((t1 - start) / win) * 100);
       const dur = Math.round((t1 - t0) / 3600000), d = dur >= 48 ? `${Math.round(dur / 24)} d` : `${Math.max(1, dur)} h`;
-      return `<li><time datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><div>${esc(x.id.replaceAll('-', ' '))} · ${x.closed ? `closed after ${d}` : `open ${d}`}${x.postmortem ? ' · <a href="#">postmortem</a>' : ''}<svg class="span marks" width="100%" height="14" aria-hidden="true"><rect y="3" width="100%" height="8" rx="4" class="groove"/><rect y="3" width="100%" height="8" rx="4" fill="url(#track-${A})"/><rect fill="url(#ink-${A})" class="seg-open" x="${num(a)}%" y="3" width="${num(Math.max(2.4, b - a))}%" height="8" rx="4"/>${x.closed ? '' : `<rect class="cap" x="${num(b - 1.1)}%" y="0" width="1.1%" height="14" rx="2"/>`}</svg></div></li>`;
+      return `<li><time datetime="${esc(x.opened)}">${fmtDay(x.opened)}</time><div>${esc(x.id)} · ${x.closed ? `closed after ${d}` : `open ${d}`}${x.postmortem ? ' · postmortem filed' : ''}<svg class="span marks" width="100%" height="14" aria-hidden="true"><rect y="3" width="100%" height="8" rx="4" class="groove"/><rect y="3" width="100%" height="8" rx="4" fill="url(#track-${A})"/><rect fill="url(#ink-${A})" class="seg-open" x="${num(a)}%" y="3" width="${num(Math.max(2.4, b - a))}%" height="8" rx="4"/>${x.closed ? '' : `<rect class="cap" x="${num(b - 1.1)}%" y="0" width="1.1%" height="14" rx="2"/>`}</svg></div></li>`;
     }).join('');
   } else items = rows.map((x: any) => `<li><time datetime="${esc(x.at)}">${fmtTime(x.at)}</time><span>${esc(x.text)}</span></li>`).join('');
   const axis = o.spans ? `<div class="ticks logaxis" aria-hidden="true"><span>${fmtDay(new Date(o.now - 31 * 86400000).toISOString())}</span><span>${fmtDay(new Date(o.now - 21 * 86400000).toISOString())}</span><span>${fmtDay(new Date(o.now - 10 * 86400000).toISOString())}</span><span>now</span></div>` : '';
@@ -426,8 +407,12 @@ const plain = (x: any) => {
   return out;
 };
 const fin = (v: any) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const LEVEL_MAX = 1e6;
+// a dial counts whole things: past 100000 (the readers' isCount ceiling too) is not a reading, pinned or not
+const DIAL_MAX = 100000;
 const str = (v: any, d = ''): string => (typeof v === 'string' ? v : v == null || typeof v === 'object' || typeof v === 'function' ? d : String(v));
-const isDayStr = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`));
+// a real calendar day: Date.parse rolls '2026-02-31' over to March 3, so the day must come back as written
+const isDayStr = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s;
 const objs = (a: any) => Array.isArray(a) && a.every((x: any) => x && typeof x === 'object' && !Array.isArray(x));
 const STATES = ['ok', 'warn', 'bad', 'none', 'unknown'];
 const CLASSES = ['open', 'held', 'finished'];
@@ -436,8 +421,8 @@ function cleanOptions(o: any) {
   o = plain(o);
   o.now = Number.isFinite(o.now) ? o.now : Date.now();
   o.agent = safeId(o.agent); o.id = safeId(o.id === undefined ? 'x' : o.id);
-  o.unit = str(o.unit); o.aria = str(o.aria); o.word = str(o.word);
-  o.hero = o.hero === true; o.window = Number.isInteger(o.window) && o.window >= 1 && o.window <= 400 ? o.window : 31;
+  o.unit = str(o.unit); o.one = str(o.one); o.aria = str(o.aria); o.word = str(o.word);
+  o.hero = o.hero === true; o.pin = o.pin === true; o.noOf = o.noOf === true; o.window = Number.isInteger(o.window) && o.window >= 1 && o.window <= 400 ? o.window : 31;
   if (o.windowText !== undefined) o.windowText = str(o.windowText) || undefined;
   return o;
 }
@@ -450,24 +435,28 @@ function cleanReading(kind: any, r: any, o: any) {
   switch (kind) {
     case 'dial': {
       const of = r.of == null ? o.scale : r.of; // a reading's own scale, if it gives one and it is bad, is a bad reading; only an absent one falls back to the page's
-      const okOf = Number.isInteger(of) && of >= 1 && of <= 100;
-      if (m || !fin(r.value) || !okOf || r.value > of) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
+      // a gauge draws any whole limit as a fraction of its face (builds a day can run past 100); the other dials draw at most 100
+      const maxOf = (o.variant || DIAL_OF[o.agent]) === 'gauge' ? 100000 : 100;
+      const okOf = Number.isInteger(of) && of >= 1 && of <= maxOf;
+      if (m || !Number.isInteger(r.value) || !fin(r.value) || r.value < 0 || r.value > DIAL_MAX || !okOf || (r.value > of && !o.pin)) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= maxOf ? o.scale : 1 }; }
       if (!o.word) o.word = 'ready';
       return { ...base, value: r.value, of, change: r.change };
     }
     case 'level': {
-      const scaleOk = r.scale == null || (Number.isFinite(r.scale) && r.scale > 0);
-      if (m || !fin(r.value) || !scaleOk) return { ...gone(), value: null, hi: null };
+      // a level is read on its glass: over the glass's scale, or past any sane top (1e6), is not a reading
+      const scaleOk = r.scale == null || (Number.isFinite(r.scale) && r.scale > 0 && r.scale <= LEVEL_MAX);
+      if (m || !fin(r.value) || !scaleOk || r.value > (r.scale ?? LEVEL_MAX)) return { ...gone(), value: null, hi: null };
       const out: Record<string, any> = { ...base, value: r.value };
       if (r.scale != null) out.scale = r.scale;
-      const top = out.scale ?? Infinity;
+      const top = out.scale ?? LEVEL_MAX;
       if (fin(r.hi) && fin(r.lo) && r.lo <= r.hi && r.hi <= top) { out.hi = r.hi; out.lo = r.lo; }
       return out;
     }
     case 'tide': {
       const days = Array.isArray(r.days) && r.days.length && r.days.length <= 400 && objs(r.days) && r.days.every((d: any) => isDayStr(d.date) && (d.v == null || fin(d.v))) ? r.days : null;
-      if (m || !days) return gone();
-      return { ...base, days: days.map((d: any) => ({ date: d.date, v: d.v ?? null, partial: d.partial === true })), samples: Array.isArray(r.samples) ? r.samples : undefined };
+      // no figure in the drawn window is the missing drawing, as strip has it: no axis digits over an empty tank
+      if (m || !days || !days.slice(-o.window).some((d: any) => d.v != null)) return gone();
+      return { ...base, days: days.map((d: any) => ({ date: d.date, v: d.v ?? null, partial: d.partial === true })) };
     }
     case 'strip': {
       const s = Array.isArray(r.samples) && r.samples.length >= 1 && r.samples.length <= 200 && r.samples.every((v: any) => v == null || fin(v)) ? r.samples : null;

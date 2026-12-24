@@ -15,5 +15,8 @@ export const PAGES: PageCase[] = [
   { name: "about", path: "/about/", status: 200 },
   { name: "timeline", path: "/timeline/", status: 200 },
   { name: "council", path: "/council/", status: 200, script: true },
+  { name: "agent page (rook)", path: "/agents/rook/", status: 200, script: true },
+  { name: "agent page (postern)", path: "/agents/postern/", status: 200, script: true },
+  { name: "agent page (akmon)", path: "/agents/akmon/", status: 200, script: true },
   { name: "404", path: "/definitely-missing/", status: 404 },
 ];

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import * as D from "../../src/agents/draw";
+import { COUNCIL_PARTS } from "../../src/agents/council-parts";
 import { PARTS, asOf } from "../../src/agents/parts";
 import { KIT, NOW } from "./fixtures";
 
@@ -90,7 +91,7 @@ export function badColours(text: string): { colour: string; why: string }[] {
 }
 
 const css = (n: string) => readFileSync(fileURLToPath(new URL(`../../src/styles/${n}`, import.meta.url)), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const SHEETS = ["agents.css", "agents-instruments.css", "agents-parts.css"];
+const SHEETS = ["agents.css", "agents-tokens.css", "agents-instruments.css", "agents-parts.css", "agents-council.css", "home-agents.css"];
 
 describe("the colour gate sees every way a colour is written", () => {
   test("it flags green and the miss colour in every spelling", () => {
@@ -136,5 +137,30 @@ describe("the generated markup", () => {
     expect(all.length).toBeGreaterThan(50000);
     expect(badColours(all)).toEqual([]);
     expect(all).not.toMatch(/color-state-(ok|bad)/);
+  });
+});
+
+describe("the council page's parts", () => {
+  const win = (v: number | null, i: number) => ({ v, label: `${i}h`, card: `${v} at once` });
+  const three = { open: 4, held: 2, finished: 1 };
+  const inc = { id: "2026-12-19-flux-stuck", by: "the Workshop", opened: "2026-12-19T22:10:00Z", x0: 0.4, x1: 0.5 };
+  const READ: Record<string, any[]> = {
+    bigFigure: [{ state: "ok", n: 6, unit: "agents working now", notes: ["laptop not reporting"] }, { state: "stale", words: "none reported working" }],
+    onWatch: [{ state: "ok", items: [{ label: "session", n: 1 }], total: { label: "all together", n: 1 } }],
+    hall: [{ state: "ok", lamp: true, windows: Array.from({ length: 24 }, (_, i) => win(i === 3 ? null : i % 5, i)) }, { state: "stale", windows: [win(1, 1), win(0, 2)] }],
+    lanes: [{ state: "ok", nowX: 0.4, lanes: [{ label: "the Castellan", turns: [{ x: 0.1, card: "c" }, { x: 0.11, card: "d" }] }] }, { state: "stale", lanes: [{ label: "a", turns: [{ x: 0.5, card: "c" }] }] }],
+    turnLog: [{ state: "ok", rows: ["passed", "held", "sent back, then passed", undefined].map((check, i) => ({ at: "2026-12-21T14:05:00Z", shown: `09:0${i}`, by: "the Workshop", text: "Built it.", ...(check ? { check } : {}) })) }, { state: "stale", rows: [] }],
+    ledger: [{ state: "ok", rows: [{ label: "the Garden", ...three }], total: three }, { state: "stale", rows: [], total: three }],
+    flow: [{ state: "ok", days: [{ label: "Nov 21", filed: 4, finished: 2 }, { label: "Nov 22", filed: null, finished: null }, { label: "Nov 23", filed: 0, finished: 0 }] }, { state: "stale", days: [{ label: "a", filed: 1, finished: 1 }, { label: "b", filed: 2, finished: 0 }] }],
+    incidents: [{ state: "ok", at: "2026-12-21T14:05:00Z", to: "2026-12-30T00:00:00Z", from: "Nov 21", items: [{ ...inc, closed: null, x1: 1 }, { ...inc, id: "b", closed: "2026-12-19T23:00:00Z" }, { ...inc, id: "c", bad: "garbled" }, { ...inc, id: "d", early: true, x0: 0, x1: 0, closed: "2026-11-01T00:00:00Z", href: "https://x.example/p" }] }, { state: "stale", at: "2026-12-21T14:05:00Z", from: "x", items: [] }],
+  };
+  test("every council part, fresh and stale, carries no colour in a forbidden band, and no ok or bad token", () => {
+    const outs: string[] = [];
+    for (const [name, list] of Object.entries(READ)) for (const r of list) for (const agent of ["house", "rook"]) outs.push((COUNCIL_PARTS as any)[name](r, { agent, lead: "log", empty: "None." }));
+    const all = outs.join("\n");
+    expect(Object.keys(READ).sort()).toEqual(Object.keys(COUNCIL_PARTS).sort()); // a new part must be added here
+    expect(all.length).toBeGreaterThan(20000);
+    expect(badColours(all)).toEqual([]);
+    expect(all).not.toMatch(/color-state-(ok|bad)|color-voice-me/);
   });
 });
