@@ -371,3 +371,19 @@
     background: Canvas;
   }
 }
+
+/* ---- builds: the names of Akmon's finished builds, under a word that leads to /builds/ ---- */
+.builds-line {
+  margin: 0;
+  max-width: 38rem;
+  font-family: var(--font-display);
+  line-height: 1.4;
+}
+
+.builds-line .mark {
+  color: var(--color-voice-agent-text);
+}
+
+.band[data-band="builds"] {
+  margin-top: var(--space-5);
+}

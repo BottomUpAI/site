@@ -12,8 +12,12 @@ import "@bottomuplabs/ui/styles/agents-instruments.css";
 import "@bottomuplabs/ui/styles/agents-parts.css";
 import "@bottomuplabs/ui/styles/agents-council.css";
 import Base from "../../layouts/Base.astro";
+import { AGENTS } from "../../lib/agent-data.ts";
+import { agentPagesOn, LIVE_AGENTS } from "../../lib/agent-pages.mjs";
 import "../../styles/council-house.css";
 import "../../styles/council.css";
+// The agents' pages, each one link: names and offices as the agents' data has them (no text of ours).
+const agents = agentPagesOn() ? AGENTS.filter((a) => LIVE_AGENTS.includes(a.handle)) : [];
 ---
 
 <Base title="Council · Bottom-Up Labs" description="Council." path="/council/">
@@ -21,6 +25,24 @@ import "../../styles/council.css";
   <div class="council" data-agent="house">
     <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council"><CouncilSlots /></Turn>
   </div>
+  {
+    agents.length > 0 && (
+      <div class="council-list" data-agent="house">
+        <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council-agents" continues>
+          <nav class="council-agents" aria-label="The agents">
+            <ul>
+              {agents.map((a) => (
+                <li>
+                  <a href={`/agents/${a.handle}/`}>{a.name}</a>
+                  {a.office && <span>{a.office}</span>}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </Turn>
+      </div>
+    )
+  }
   <Cards />
   <script>
     // Bundled as an external module (/_astro/*.js): the CSP allows no inline script.

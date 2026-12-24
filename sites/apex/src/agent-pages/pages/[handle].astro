@@ -11,6 +11,7 @@ import Base from "../../layouts/Base.astro";
 import { compose, emptyReadings, notLiveFold, PLANS, type PageSpec } from "../../lib/agent-page-compose.ts";
 import { AGENTS, agentOf } from "../../lib/agent-data.ts";
 import { LIVE_AGENTS } from "../../lib/agent-pages.mjs";
+import { councilPageOn } from "../../lib/council-page.mjs";
 import "@bottomuplabs/ui/styles/agents.css";
 import "@bottomuplabs/ui/styles/agents-instruments.css";
 import "@bottomuplabs/ui/styles/agents-parts.css";
@@ -50,7 +51,7 @@ const EMBLEM = {
     <header class="masthead">
       <span class="emblem" set:html={EMBLEM[agent.handle] ?? ""} />
       <div class="mast-id">
-        <p class="crumb"><span>agents / {agent.handle}</span><span>{agent.office ?? ""}</span></p>
+        <p class="crumb"><span>{councilPageOn() ? <a href="/council/">agents</a> : "agents"} / {agent.handle}</span><span>{agent.office ?? ""}</span></p>
         <h1>{agent.name}</h1>
       </div>
       {

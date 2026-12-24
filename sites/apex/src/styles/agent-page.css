@@ -96,3 +96,7 @@ body:has(main.page > .agentpage) .site-nav > nav { max-width: 64rem; }
   .agentpage .stage-object > svg { filter: none; }
   .nine .stage-nine { box-shadow: none; }
 }
+
+/* "agents" in the crumb leads to /council/, which lists every agent */
+.agentpage .crumb a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.agentpage .crumb a:hover, .agentpage .crumb a:focus-visible { color: var(--color-fg); }
