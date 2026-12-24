@@ -1,0 +1,42 @@
+// Small text helpers shared by the drawing kit and the parts: escaping, Eastern time and "ago".
+// Nothing here reads the clock on its own: a page passes `now` (milliseconds), so a drawing is a
+// pure function of its inputs and a test can fix the hour.
+const ET = "America/New_York";
+
+const ENT: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+/** Escape any value for HTML text or a quoted attribute. A value whose toString throws becomes "". */
+export const esc = (s: unknown): string => {
+  let t: string;
+  try {
+    t = String(s);
+  } catch {
+    return "";
+  }
+  return t.replace(/[&<>"']/g, (c) => ENT[c] ?? c);
+};
+
+const timeFmt = new Intl.DateTimeFormat("en-GB", { timeZone: ET, hour: "2-digit", minute: "2-digit", hour12: false });
+const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: ET, month: "short", day: "numeric" });
+const isValid = (d: Date) => Number.isFinite(d.getTime());
+/** "15:20" in Eastern time. An unparseable value gives "". */
+export const fmtTime = (iso: unknown): string => {
+  const d = new Date(iso as string);
+  return isValid(d) ? timeFmt.format(d) : "";
+};
+/** "Dec 23" in Eastern time. An unparseable value gives "". */
+export const fmtDay = (iso: unknown): string => {
+  const d = new Date(iso as string);
+  return isValid(d) ? dayFmt.format(d) : "";
+};
+/** How long before `now` (ms) the instant `iso` was: "just now", "12 min ago", "3 h 5 min ago", "4 d ago". */
+export const ago = (iso: unknown, now: number): string => {
+  const t = Date.parse(iso as string);
+  if (!Number.isFinite(t) || !Number.isFinite(now)) return "";
+  const m = Math.round((now - t) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  if (h < 48) return r && h < 6 ? `${h} h ${r} min ago` : `${h} h ago`;
+  return `${Math.round(h / 24)} d ago`;
+};

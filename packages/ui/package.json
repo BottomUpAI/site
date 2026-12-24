@@ -31,6 +31,7 @@
     "./nav": "./src/nav.ts",
     "./rehype-write-markers": "./src/rehype-write-markers.ts",
     "./shiki": "./src/shiki.ts",
+    "./agents/draw": "./src/agents/draw.ts",
     "./agents/palette": "./src/agents/palette.ts",
     "./styles/agents.css": "./src/styles/agents.css",
     "./styles/cards.css": "./src/styles/cards.css",
