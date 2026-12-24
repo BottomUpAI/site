@@ -238,8 +238,6 @@ const SEPARATION: [HeroHandle, string, string, number, string][] = [
   ["tickwright", "unlit-edge", "sky-bot", 3, "an unlit tick on the face"],
   ["detent", "lit", "f-lo", 3, "a lit window from an empty one"],
   ["detent", "lit-edge", "f-hi", 3, "a lit window's edge"],
-  ["isobath", "e-edge", "sky-top", 3, "a contour on the sheet"],
-  ["isobath", "lit-edge", "sky-top", 3, "a held contour on the sheet"],
   ["collator", "carve", "sky-top", 4.5, "a checked line on the glass"],
   ["hindcast", "lit", "unlit", 3, "a lit peg from an unlit one"],
   ["hindcast", "lit-edge", "ring", 3, "a lit peg on the board"],
@@ -266,6 +264,54 @@ describe("what must be told apart", () => {
     const v = PALETTE.agents.isobath!.dark;
     expect(contrast(v["sky-top"]!, v["w-mid"]!)).toBeGreaterThanOrEqual(1.8);
   });
+});
+
+// Isobath's contours are nested loops on a sheet (the paper gradient, sky-top to sky-bot), over an island (the outermost
+// loop filled e-hi). Each contour's line sits between what lies outside it and what lies inside it, and both are what
+// the drawing stacks there: the sheet, the island, and every fill of the contours that enclose that side. This reads
+// the layers from the markup (fill, its opacity, the stroke and its opacity) and composites them in sRGB as a browser
+// does, so a change to the drawing or the palette that sinks a line into what it sits on fails here.
+describe("isobath: every contour stands off what it sits on", () => {
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const hex = (c: number[]) => `#${c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("")}`;
+  const over = (top: string, a: number, under: string) => hex(rgb(top).map((x, i) => x * a + rgb(under)[i]! * (1 - a)));
+  type Layer = { fill: string | null; fillA: number; stroke: string | null; strokeA: number };
+  const attr = (tag: string, n: string) => tag.match(new RegExp(`\\s${n}="([^"]*)"`))?.[1];
+  const layer = (tag: string): Layer => {
+    const cls = (attr(tag, "class") ?? "").split(/\s+/);
+    const op = Number(attr(tag, "opacity") ?? 1);
+    const fill = attr(tag, "fill") === "none" ? null : (cls.find((c) => c.startsWith("hf-"))?.slice(3) ?? null);
+    const stroke = cls.find((c) => c.startsWith("hk-"))?.slice(3) ?? null;
+    return { fill, fillA: op * Number(attr(tag, "fill-opacity") ?? 1), stroke, strokeA: op * Number(attr(tag, "stroke-opacity") ?? 1) };
+  };
+  const layers = (html: string) => {
+    const group = html.match(/<g clip-path="url\(#[^)]*\)"><path[\s\S]*?<\/g>/)?.[0] ?? "";
+    const paths = [...group.matchAll(/<path\b[^>]*>/g)].map((m) => layer(m[0]));
+    return { island: paths[0]!, contours: paths.slice(1) };
+  };
+  const readings = [undefined, ok(0, 12), ok(12, 12), ok(6, 12), ok(1, 12), ok(3, 9), ok(9, 9), ok(0, 1), ok(1, 1)];
+  for (const s of ["light", "dark"] as const)
+    test(`${s}: each contour, held or not, is at least 3:1 against both sides of its line`, () => {
+      const v = PALETTE.agents.isobath![s];
+      for (const r of readings) {
+        const { island, contours } = layers(hero("isobath", r));
+        expect(island.fill, "the island").toBe("e-hi");
+        expect(contours.length, "contours").toBeGreaterThan(0);
+        for (const sheet of [v["sky-top"]!, v["sky-bot"]!]) {
+          let outside = sheet;
+          let inside = over(v["e-hi"]!, island.fillA, sheet);
+          contours.forEach((c, k) => {
+            if (c.fill) inside = over(v[c.fill]!, c.fillA, inside);
+            expect(c.stroke, `contour ${k}`).not.toBeNull();
+            for (const side of [outside, inside]) {
+              const line = over(v[c.stroke!]!, c.strokeA, side);
+              expect(contrast(line, side), `${s} ${JSON.stringify(r)} contour ${k} (${c.stroke}) on ${side}`).toBeGreaterThanOrEqual(3);
+            }
+            outside = inside;
+          });
+        }
+      }
+    });
 });
 
 describe("the sample counts are only fixtures", () => {

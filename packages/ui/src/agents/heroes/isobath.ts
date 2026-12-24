@@ -26,11 +26,12 @@ function draw(K: Kit, r: Reading) {
     memo.set(k, s + "Z");
     return s + "Z";
   };
+  // the lines alone, on the one island: a tint stacked inside each contour sank the inner lines into it (1.1:1 dark, 1.9:1 light)
   let lines = "";
   for (let k = 0; k < n; k++) {
     lines += k < held
-      ? `<path d="${loop(k)}" class="hf-e-mid hk-lit-edge" fill-opacity=".1" stroke-width="5.5" stroke-linejoin="round"/>`
-      : `<path d="${loop(k)}" class="hf-e-mid hk-e-edge" fill-opacity=".16" stroke-width="3.2" stroke-opacity=".85"/>`;
+      ? `<path d="${loop(k)}" fill="none" class="hk-lit-edge" stroke-width="5.5" stroke-linejoin="round"/>`
+      : `<path d="${loop(k)}" fill="none" class="hk-e-edge" stroke-width="3.2" stroke-opacity=".85"/>`;
   }
   const paper = K.lin([[0, "sky-top"], [1, "sky-bot"]], 'x1="0.1" y1="0" x2="0.5" y2="1"');
   const sheet = K.clip(`<rect x="${sx0}" y="${sy0}" width="${sx1 - sx0}" height="${sy1 - sy0}" rx="6"/>`);
