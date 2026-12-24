@@ -20,6 +20,7 @@ const hostile: any[] = [
   { ...base, days: [{ date: "2026-12-23", v: NaN }] }, { ...base, samples: [NaN, 1] },
   { ...base, days: Array.from({ length: 5000 }, () => ({ date: "2026-12-23", v: 1 })) }, { ...base, samples: Array(5000).fill(1) },
   { state: "missing", at: null, source: "s" },
+  { ...base, value: 0.1 + 0.2, of: 9 }, { ...base, value: 50, scale: 10 }, { ...base, value: 1e300 }, { ...base, value: 3, scale: 1e300 },
 ];
 const flatten = (d: any) => [d.body, d.lead, d.readout].flatMap((b) => (typeof b === "string" ? [b] : b ? Object.values(b) : [])).join("");
 const figures = (html: string) => [...html.matchAll(/<div class="figure[^"]*"[^>]*>([^<]*)/g)].map((m) => m[1]!);
@@ -50,6 +51,23 @@ describe("hostile readings through every draw kind", () => {
     }
     expect(D.tally({ state: "missing" }, {}).body).toMatch(/class="figure none"|class="none"/);
     expect(flatten(D.lamp({ state: "ok" }, {}))).toMatch(/class="figure none"[^>]*>—/);
+  });
+
+  test("a dial counts whole units, and a level stays on its glass: anything else is not reported", () => {
+    for (const hero of [false, true]) for (const variant of ["", "fan", "gauge"]) {
+      const d = flatten(D.dial({ ...base, value: 0.1 + 0.2, of: 9 }, { agent: "rook", hero, variant }));
+      expect(d).not.toContain("0.3");
+      expect(d).toContain("not reported");
+    }
+    for (const r of [{ ...base, value: 50, scale: 10 }, { ...base, value: 1e300 }, { ...base, value: 3, scale: 1e300 }]) {
+      const l = flatten(D.level(r, { unit: "u" }));
+      expect(l, JSON.stringify(r)).toMatch(/class="figure none"/);
+      expect(l).not.toMatch(/>50<|e\+/);
+    }
+    const good = flatten(D.level({ ...base, value: 0.1 + 0.2, scale: 10, lo: 0.1 + 0.2, hi: 0.1 + 0.2 }, { unit: "u" }));
+    expect(good).toMatch(/class="figure"[^>]*>0\.3</);
+    expect(good).toContain("highest 0.3, lowest 0.3");
+    expect(good).not.toContain("0.30000000000000004");
   });
 
   test("true zeros are drawn as zero, not as missing", () => {

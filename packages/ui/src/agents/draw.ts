@@ -280,11 +280,11 @@ function levelImpl(r: any, o: any) {
     <clipPath id="${clip}"><rect x="${tx}" y="${top - 4}" width="${tw}" height="${bot - top + 12}" rx="${tw / 2}"/></clipPath><g clip-path="url(#${clip})">${water}<rect x="${tx}" y="${top - 4}" width="${tw}" height="${bot - top + 12}" fill="url(#shade-${A})" class="soft-shade"/></g>
     <rect x="${tx + tw - 12}" y="${top + 6}" width="5" height="${bot - top - 8}" rx="2.5" class="glint"/>`;
   const caps = `<rect x="${tx - 8}" y="${top - 12}" width="${tw + 16}" height="14" rx="5" fill="url(#metal-${A})"/><rect x="${tx - 8}" y="${bot + 4}" width="${tw + 16}" height="14" rx="5" fill="url(#metal-${A})"/>`;
-  const nums = missing ? '' : [0, scale].map((v: any) => `<text x="${tx + tw + 22}" y="${v === 0 ? bot + 3 : top + 8}" class="svgtext paper">${v}</text>`).join('');
+  const nums = missing ? '' : [0, scale].map((v: any) => `<text x="${tx + tw + 22}" y="${v === 0 ? bot + 3 : top + 8}" class="svgtext paper">${num(v)}</text>`).join('');
   const pointer = missing ? '' : `<path d="M${tx - 11} ${num(Math.min(bot - 3, yOf(r.value)) - 7)}L${tx - 1} ${num(Math.min(bot - 3, yOf(r.value)))}L${tx - 11} ${num(Math.min(bot - 3, yOf(r.value)) + 7)}Z" class="pointer"/>`;
   const svg = `<svg class="marks levelsvg" viewBox="0 0 ${W + 40} ${H + 8}" width="${(W + 40) * (o.hero ? 1.1 : 0.9)}" role="img" aria-label="${esc(o.aria)}">${tube}${caps}<g>${staff(units, tx - 28, 14, bot, top, missing)}</g>${pointer}${nums}</svg>`;
-  const range = r.hi != null && !missing ? `<div class="reading">highest ${r.hi}, lowest ${r.lo} in ${esc(o.windowText || '31 days')}</div>` : '';
-  const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${r.value}<span class="unit">${esc(o.unit)}</span></div>`;
+  const range = r.hi != null && !missing ? `<div class="reading">highest ${num(r.hi)}, lowest ${num(r.lo)} in ${esc(o.windowText || '31 days')}</div>` : '';
+  const fig = missing ? `<div class="figure none" aria-hidden="true">—</div>` : `<div class="figure" aria-hidden="true">${num(r.value)}<span class="unit">${esc(o.unit)}</span></div>`;
   const read = `<div class="read">${fig}<div class="word">${esc(o.word || '')}</div>${range}</div>`;
   if (o.hero) return { body: { object: svg, read }, col: false };
   return { body: `${svg}${read}`, col: false };
@@ -426,6 +426,7 @@ const plain = (x: any) => {
   return out;
 };
 const fin = (v: any) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const LEVEL_MAX = 1e6;
 const str = (v: any, d = ''): string => (typeof v === 'string' ? v : v == null || typeof v === 'object' || typeof v === 'function' ? d : String(v));
 const isDayStr = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`));
 const objs = (a: any) => Array.isArray(a) && a.every((x: any) => x && typeof x === 'object' && !Array.isArray(x));
@@ -451,16 +452,17 @@ function cleanReading(kind: any, r: any, o: any) {
     case 'dial': {
       const of = r.of == null ? o.scale : r.of; // a reading's own scale, if it gives one and it is bad, is a bad reading; only an absent one falls back to the page's
       const okOf = Number.isInteger(of) && of >= 1 && of <= 100;
-      if (m || !fin(r.value) || !okOf || r.value > of) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
+      if (m || !Number.isInteger(r.value) || !fin(r.value) || !okOf || r.value > of) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
       if (!o.word) o.word = 'ready';
       return { ...base, value: r.value, of, change: r.change };
     }
     case 'level': {
-      const scaleOk = r.scale == null || (Number.isFinite(r.scale) && r.scale > 0);
-      if (m || !fin(r.value) || !scaleOk) return { ...gone(), value: null, hi: null };
+      // a level is read on its glass: over the glass's scale, or past any sane top (1e6), is not a reading
+      const scaleOk = r.scale == null || (Number.isFinite(r.scale) && r.scale > 0 && r.scale <= LEVEL_MAX);
+      if (m || !fin(r.value) || !scaleOk || r.value > (r.scale ?? LEVEL_MAX)) return { ...gone(), value: null, hi: null };
       const out: Record<string, any> = { ...base, value: r.value };
       if (r.scale != null) out.scale = r.scale;
-      const top = out.scale ?? Infinity;
+      const top = out.scale ?? LEVEL_MAX;
       if (fin(r.hi) && fin(r.lo) && r.lo <= r.hi && r.hi <= top) { out.hi = r.hi; out.lo = r.lo; }
       return out;
     }
