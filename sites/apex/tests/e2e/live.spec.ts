@@ -47,7 +47,7 @@ const strayText = (page: Page) =>
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .band[data-band=\"builds\"] .b-name")) continue;
+      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .band[data-band=\"builds\"] .bp-name")) continue;
       if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }

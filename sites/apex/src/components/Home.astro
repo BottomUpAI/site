@@ -21,6 +21,7 @@ import buildsCss from "../styles/builds-chart.css?url";
 import { loadBuilds } from "../lib/public-things.ts";
 import sceneCss from "../styles/scene.css?url";
 import Band from "./Band.astro";
+import BuildPorthole from "./BuildPorthole.astro";
 import HomeScene from "./HomeScene.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
@@ -79,17 +80,8 @@ const builds = loadBuilds();
 {
   chartLook() && (
     <Band word="builds" href="/builds/">
-      <ul class="b-shelf b-compact">
-        {builds.map((b) => (
-          <li class="b-specimen" data-access={b.app === true ? "invitation" : "open"}>
-            <a class="b-plate" href={b.url}>
-              <span class="b-body">
-                <span class="b-name">{b.name}</span>
-                <span class="b-access"><span class="b-lamp" aria-hidden="true"></span><span class="vh">{b.app === true ? "invitation only" : "open to anyone"}</span></span>
-              </span>
-            </a>
-          </li>
-        ))}
+      <ul class="bp-shelf bp-compact">
+        {builds.map((b) => <BuildPorthole build={b} compact eager={false} />)}
       </ul>
     </Band>
   )
