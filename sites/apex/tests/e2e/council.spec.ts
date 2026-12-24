@@ -41,16 +41,18 @@ const strayText = (page: Page) =>
       "Council", "now", "today", "ET", "offices", "queue", "incidents", "total", "open", "held", "finished", "filed", "closed", "agents", "agent",
       "passed", "sent back, then passed", "session", "building", "reading", "loop", "the on-call engineer",
       "the Small Council", "the Castellan", "the Workshop", "the Citadel", "the Goldentooth Works", "the Garden", "the Library", "the Treasury", "the Night's Watch",
-      "◆ THE WORKSHOP", "stale", "agents working now",
+      "◆ THE WORKSHOP", "stale", "agents working now", "on now", "all together", "log", "closed in 90 days", "Actions a day", "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su", "actions in 31 days", "Most", "filed, up", "finished, down", "postmortem", "not reported", "checks",
     ]);
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
       const t = n.textContent!.trim();
       const p = n.parentElement!;
-      if (t === "" || p.closest(".card, .vh, template, .ph, .almanac, .alm-side, .qkey, .inc, .earlier, .tlog, .legend, .manifest, .mrow, .dates, .onwatch, .hall, .bill, .big, .note, .nowl, .small, .asof, #c-asof")) continue;
+      if (t === "" || p.closest(".card, .vh, template, #c-asof, .tline")) continue; // .tline: the agent's own words
       if (getComputedStyle(p).display === "none" || p.closest("[hidden]")) continue;
       if (/^(\d+|\d\d:\d\d|[A-Z][a-z]{2} \d+|\d+h)$/.test(t) || words.has(t)) continue;
+      // The parts' own fixed words and the figures they print (a sentence about the data is a label with numbers in it, nothing else).
+      if (/^(Window height: most agents at once that hour\.[A-Za-z:. ,]*|\d+ earlier turns, \d\d:\d\d to \d\d:\d\d|, on [A-Z][a-z]{2} \d+ · fewest|, on \d+ days?|(opened )?[A-Z][a-z]{2} \d+ \d\d:\d\d( to [A-Z][a-z]{2} \d+ \d\d:\d\d)? · (open for|closed after) [\dhdmin ]+|\d{4}-\d\d-\d\d-[a-z0-9-]+)$/.test(t)) continue;
       stray.push(t);
     }
     return stray;
@@ -313,6 +315,21 @@ test("forced colors: the hatch and the shapes are still there", async ({ page })
   expect(errors).toEqual([]);
 });
 
+test("forced colors: an hour with no reading is not drawn like an hour of zero", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const snaps = councilSnapshots(NOW);
+  const act = snaps["activity"] as { hours: { at: string }[] };
+  act.hours.push({ at: "2026-12-21T15:00:00Z", peak: 1 }); // an hour that begins after the count's own time: not reported yet
+  await open(page, snaps);
+  const look = (sel: string) => page.locator(sel).first().evaluate((e) => ({ fill: getComputedStyle(e).fill, stroke: getComputedStyle(e).stroke, dash: getComputedStyle(e).strokeDasharray }));
+  const gap = await look("#c-hall .hv.wide path.win-gap");
+  expect(gap.fill).toContain("url(");
+  expect(gap.stroke).not.toBe("none");
+  const zero = await look("#c-hall .hv.wide .win-floor");
+  expect(zero.fill).not.toContain("url(#hatch");
+  expect(await page.locator("#c-hall .hv.wide .win-gap").count()).toBeGreaterThan(0);
+});
+
 test("the Tokyo reader sees New York's day: marks either side of New York's midnight", async ({ page }) => {
   // It is 22:30 on Dec 21 in New York and 12:30 on Dec 22 in Tokyo.
   const snaps = councilSnapshots(NOW);
@@ -390,12 +407,67 @@ test("turn marks never overlap within a lane, at any of four widths and after a 
   expect(await overlaps()).toEqual([]);
 });
 
+test("two turns of one office two hours apart are never closer than a mark's width, at 320, 390 and 1280, and after a resize", async ({ page }) => {
+  const snaps = councilSnapshots(NOW);
+  (snaps["council"] as { today: unknown[] }).today = [
+    { at: "2026-12-21T10:00:00Z", by: "the Castellan", summary: "First." },
+    { at: "2026-12-21T12:00:00Z", by: "the Castellan", summary: "Second." },
+    { at: "2026-12-21T12:05:00Z", by: "the Castellan", summary: "Third." },
+  ];
+  const gaps = () =>
+    page.evaluate(() => {
+      const marks = [...document.querySelectorAll("#c-lanes .brow")[1]!.querySelectorAll<HTMLElement>(".tm")].map((m) => ({ b: m.getBoundingClientRect(), r: m.style.getPropertyValue("--r") }));
+      const w = marks[0]!.b.width;
+      const bad: string[] = [];
+      for (const [i, a] of marks.entries()) for (const b of marks.slice(i + 1)) if (a.r === b.r && Math.abs(a.b.left - b.b.left) < w - 0.5) bad.push(`${a.b.left}/${b.b.left} in row ${a.r}`);
+      return { bad, w, rows: new Set(marks.map((m) => m.r)).size };
+    });
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, snaps);
+    const g = await gaps();
+    expect(g.bad, `${width}px`).toEqual([]);
+    expect(g.w).toBeGreaterThan(8);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, snaps);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.waitForTimeout(300);
+  expect((await gaps()).bad).toEqual([]);
+  // The third turn is five minutes after the second: at any width they share no row.
+  expect((await gaps()).rows).toBeGreaterThan(1);
+});
+
+test("the page has a visible title in the display face, and one h1", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toBeVisible();
+  expect(await page.locator("h1").evaluate((h) => getComputedStyle(h).fontFamily)).toContain("Fraunces");
+});
+
+test("the hall is two rows of twelve at 1280 and at 390", async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    await expect(page.locator("#c-hall .hv:visible .hrow")).toHaveCount(2);
+  }
+});
+
+test("the kicker is not stranded in a gutter: it sits at the content's left edge, at 1280", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  const [label, panel] = await Promise.all([page.locator(".turn > .rail .label").boundingBox(), page.locator("#c-now").boundingBox()]);
+  expect(label!.x).toBeGreaterThanOrEqual(panel!.x - 24);
+  expect(label!.x).toBeLessThan(panel!.x + 24);
+});
+
 test("the header's brand and the page's content share a left edge, at 1280 and 1440", async ({ page }) => {
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await open(page);
-    const [brand, panel] = await Promise.all([page.locator(".site-nav a.home").boundingBox(), page.locator(".council .panel:visible").first().boundingBox()]);
-    expect(Math.abs(brand!.x - panel!.x), `${width}: brand ${brand!.x}, content ${panel!.x}`).toBeLessThanOrEqual(2);
+    const [brand, panel] = await Promise.all([page.locator(".site-nav a.home").boundingBox(), page.locator(".council .turn").boundingBox()]);
+    // The turn's rail (its line and label) is the content's left edge; the panels sit one rail's width in, as on a phone.
+    expect(Math.abs(brand!.x - panel!.x), `${width}: brand ${brand!.x}, turn ${panel!.x}`).toBeLessThanOrEqual(2);
     const [nav, main] = await Promise.all([page.locator(".site-nav > nav").boundingBox(), page.locator("main.page").boundingBox()]);
     expect(Math.abs(nav!.x - main!.x)).toBeLessThanOrEqual(2);
     expect(Math.abs(nav!.width - main!.width)).toBeLessThanOrEqual(2);

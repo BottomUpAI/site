@@ -9,7 +9,7 @@
 // Staleness is the home page's: STALE_MINUTES. A stale part says so and fades (never its text). The page says its source and
 // time once, under the sheet.
 import { almanac, asOf as asOfLine } from "@bottomuplabs/ui/agents/parts";
-import { bigFigure, flow, hall, incidents, lanes, ledger, onWatch, turnLog } from "@bottomuplabs/ui/agents/council-parts";
+import { bigFigure, flow, hall, incidents, LANE_STEP, lanes, ledger, MARK, onWatch, packRows, turnLog } from "@bottomuplabs/ui/agents/council-parts";
 import { defs } from "@bottomuplabs/ui/agents/draw";
 import { type Feed, isStale } from "@bottomuplabs/ui/live/core";
 import { fill, isObj, isTime, type Loose, nextCardId } from "./render.ts";
@@ -128,6 +128,27 @@ function drawIncidents(doc: Document, s: Loose | undefined, now: Date): string |
   return r.at;
 }
 
+// --- the watch bill, packed by pixels ----------------------------------------------------------------------
+
+/** Packs each lane's marks into sub-rows by their real pixel distance (never closer than a mark's width), then sets the lane's height, each
+ *  diamond's place and each mark's row. Run after drawing and on every resize. A lane whose box has no width yet (not laid out) keeps the
+ *  part's own packing. */
+export function layoutLanes(doc: Document): void {
+  for (const box of doc.querySelectorAll<HTMLElement>(".lanebox")) {
+    const width = box.clientWidth;
+    const marks = [...box.querySelectorAll<HTMLElement>(":scope > .tm")];
+    const lane = box.querySelector(".lane");
+    if (width <= 0 || marks.length === 0 || !lane) continue;
+    const rows = packRows(marks.map((m) => Number(m.style.getPropertyValue("--x")) * width), MARK + 1);
+    const diamonds = [...lane.querySelectorAll(":scope > .dz")];
+    marks.forEach((m, i) => {
+      m.style.setProperty("--r", String(rows[i]));
+      diamonds[i]?.setAttribute("y", String(13 + rows[i]! * LANE_STEP));
+    });
+    lane.setAttribute("height", String(26 + (Math.max(...rows) || 0) * LANE_STEP));
+  }
+}
+
 // --- the page ---------------------------------------------------------------
 
 /** Draws the page from the snapshots it was given (any may be undefined),
@@ -157,5 +178,6 @@ export function drawCouncilPage(doc: Document, snaps: Partial<Record<CouncilFeed
   } else fill(doc, "c-asof", []);
   const defsSlot = doc.getElementById("c-defs");
   if (defsSlot && defsSlot.childElementCount === 0) defsSlot.append(...parse(doc, defs("house")));
+  layoutLanes(doc);
   settleRoving(doc);
 }

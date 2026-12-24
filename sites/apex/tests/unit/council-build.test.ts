@@ -31,7 +31,7 @@ beforeAll(() => {
 
 test("the page has its h1 and every panel is an empty, hidden, labelled region", () => {
   expect(doc.querySelectorAll("h1")).toHaveLength(1);
-  expect(doc.querySelector("h1")!.className).toBe("vh");
+  expect(doc.querySelector("h1")!.className).toBe("council-title");
   expect(doc.querySelector("h1")!.textContent).toBe("Council");
   const panels = [...doc.querySelectorAll("main section.panel")];
   expect(panels.map((p) => p.id)).toEqual(["c-now", "c-today", "c-offices", "c-queue", "c-incidents"]);

@@ -1,7 +1,7 @@
 // The council page's parts under hostile readings and hostile strings: missing is never zero, a true zero is printed, a null is a hatched
 // cell, nothing runs, no style attribute, every id is [A-Za-z0-9-] only, and no raw copy of a payload reaches the markup.
 import { describe, expect, test } from "vitest";
-import { COUNCIL_PARTS } from "../../src/agents/council-parts";
+import { COUNCIL_PARTS, packRows } from "../../src/agents/council-parts";
 
 const P: Record<string, (r: any, o?: any) => string> = COUNCIL_PARTS;
 const PAY = ["<script>alert(1)</script>", '"><svg onload=x>', "&amp;", "'", '"onfocus="x', "</title><b>"].map((p) => `ZQ${p}ZQ`);
@@ -97,7 +97,7 @@ describe("hall", () => {
   test("a window for each hour, in two drawings, each with a cell that carries its card", () => {
     const html = P.hall!({ state: "ok", lamp: true, windows: windows() }, { agent: "house" });
     expect(html.match(/class="hc"/g)).toHaveLength(48);
-    expect(html.match(/<svg class="hallsvg wide/g)).toHaveLength(1);
+    expect(html.match(/<svg class="hallsvg wide/g)).toHaveLength(2); // two rows of twelve on a wide screen too
     expect(html.match(/<svg class="hallsvg phone/g)).toHaveLength(2); // two rows of twelve
     expect(html).toContain('data-card="3 at once · 1h"');
     expect(html).toContain('data-x="0"');
@@ -118,8 +118,19 @@ describe("hall", () => {
     expect(html.match(/class="fig fig-wide"/g)).toHaveLength(2);
     expect(html).toContain("not reported");
   });
-  test("every window needs a label and a card, and a count that is a count; one bad one is not reported", () => {
-    for (const w of [win(1.5), win(-1), win("2"), win(1, ""), win(1, "x", "")]) expect(P.hall!({ state: "ok", windows: [w, win(2)] })).toContain('data-state="missing"');
+  test("a window whose count is not a count is a hatched window; one without a label or a card is left out; the rest are still drawn", () => {
+    for (const w of [win(1.5), win(-1), win("2")]) {
+      const html = P.hall!({ state: "ok", windows: [w, win(2)] });
+      expect(html).toContain('data-state="ok"');
+      expect(html).toContain("win-gap");
+    }
+    for (const w of [win(1, ""), win(1, "x", "")]) {
+      const html = P.hall!({ state: "ok", windows: [w, win(2)] });
+      expect(html).toContain('data-state="ok"');
+      expect(html.match(/class="hc"/g)).toHaveLength(2); // one window, in each of the two drawings
+    }
+    expect(P.hall!({ state: "ok", windows: [win(1, "")] })).toContain('data-state="missing"');
+    expect(P.hall!({ state: "ok", windows: [win(1.5), win(null)] })).toContain('data-state="missing"'); // nothing reported at all
   });
   test("hostile strings are escaped everywhere they go", () => {
     for (const p of PAY) {
@@ -190,9 +201,7 @@ describe("ledger", () => {
     expect(html).toMatch(/the Garden<\/span>.*class="f f-open">.*<span class="n">3<\/span>.*class="f f-held">.*<span class="n">0<\/span>/);
     expect(html).toContain('<span class="vh">total </span>88');
     expect(html).toContain("mrow total");
-    // a zero count draws no segment (the Garden has only an open one)
-    const garden = html.split('<li class="mrow">').find((x) => x.includes("the Garden"))!;
-    expect(garden.match(/<svg class="mbar"[^>]*>(.*?)<\/svg>/)![1]!.match(/<rect /g)).toHaveLength(1);
+    expect(html).not.toContain("mbar"); // no bar under a row: the figures say it all
   });
   test("one count that is not a count and nothing is drawn as a number", () => {
     const html = P.ledger!({ state: "ok", rows: [{ label: "a", open: 1, held: -2, finished: 0 }] });
@@ -270,5 +279,75 @@ describe("turnLog on a long day", () => {
     expect(html).toContain('class="tl-wide"');
     expect(html).toContain("7 earlier turns, 00:00 to 06:00");
     expect(html.match(/<li class="tentry"/g)).toHaveLength(10 + 10);
+  });
+});
+
+describe("one bad item drops only itself, a long list keeps the newest", () => {
+  const ok = (html: string) => expect(html).toContain('data-state="ok"');
+  test("turn log: an empty or overlong summary, or a bad time, drops that row only; 201 rows keep the latest 200", () => {
+    const html = P.turnLog!({ state: "ok", rows: [row({ text: "" }), row({ text: "x".repeat(401) }), row({ at: "nope" }), row({ text: "Kept." })] });
+    ok(html);
+    expect(html.match(/<li class="tentry"/g)).toHaveLength(1);
+    const many = P.turnLog!({ state: "ok", rows: Array.from({ length: 201 }, (_, i) => row({ text: `turn ${i}` })) });
+    ok(many);
+    expect(many).not.toContain("turn 0<");
+    expect(many).toContain("turn 200<");
+    expect(P.turnLog!({ state: "ok", rows: [row({ text: "" })] })).toContain('data-state="missing"'); // all unreadable is not "no turns"
+  });
+  test("lanes: a bad card, a bad lane or a bad nowX drops only itself; 101 turns keep the latest 100; 13 lanes the first 12", () => {
+    const html = P.lanes!({ state: "ok", lanes: [lane("a", [turn(0.2, "x".repeat(401)), turn(0.3)]), lane("", [turn(0.1)]), lane("b", [turn(0.5)])], nowX: 3 });
+    ok(html);
+    expect(html.match(/class="tm"/g)).toHaveLength(2);
+    expect(html).not.toContain("nowl");
+    const long = P.lanes!({ state: "ok", lanes: [lane("a", Array.from({ length: 101 }, (_, i) => turn(i / 101, `card ${i}`)))] });
+    expect(long.match(/class="tm"/g)).toHaveLength(100);
+    expect(long).not.toContain('data-card="card 0"');
+    expect(long).toContain('data-card="card 100"');
+    expect(P.lanes!({ state: "ok", lanes: Array.from({ length: 13 }, (_, i) => lane(`l${i}`)) }).match(/class="bn"/g)).toHaveLength(13) // 12 lanes and the axis row;
+  });
+  test("incidents: an id that is empty or over 120, or a bad item, drops only that incident; 101 keep the newest 100", () => {
+    const at = "2026-12-21T14:05:00Z";
+    const html = P.incidents!({ state: "ok", at, from: "Nov 21", items: [inc({ id: "" }), inc({ id: "x".repeat(121) }), inc({ id: "fine" })] });
+    ok(html);
+    expect(html.match(/<li class="inc /g)).toHaveLength(1);
+    const items = Array.from({ length: 101 }, (_, i) => inc({ id: `i${i}`, opened: new Date(Date.parse("2026-01-01T00:00:00Z") + i * 3_600_000).toISOString() }));
+    const many = P.incidents!({ state: "ok", at, from: "Nov 21", items });
+    expect(many.match(/<li class="inc /g)).toHaveLength(100);
+    expect(many).not.toContain(">i0<");
+    expect(many).toContain(">i100<");
+  });
+  test("incidents: the axis's right end names the day of `to`, not of the snapshot", () => {
+    const html = P.incidents!({ state: "ok", at: "2026-12-21T14:05:00Z", to: "2026-12-30T09:00:00Z", from: "Nov 21", items: [inc()] });
+    expect(html).toContain("<span>Dec 30</span>");
+    expect(html).not.toContain("<span>Dec 21</span>");
+  });
+  test("closed incidents are spans with caps, never a square", () => {
+    const html = P.incidents!({ state: "ok", at: "2026-12-21T14:05:00Z", from: "Nov 21", items: [inc({ closed: "2026-12-19T22:20:00Z", x0: 0.5, x1: 0.5 })] });
+    expect(html).toContain('class="inc-span"');
+    expect(html).toContain('class="inc-cap"');
+    expect(html).not.toMatch(/<rect [^>]*mk-solid/);
+  });
+  test("counts, one bad does not drop the others", () => {
+    expect(P.onWatch!({ state: "ok", items: [{ label: "open", n: 1 }, { label: "closed", n: -1 }] })).toMatch(/open <b>1<\/b>/);
+    expect(P.onWatch!({ state: "ok", items: [{ label: "closed", n: 100001 }] })).toContain('data-state="missing"');
+  });
+  test("ledger, flow and hall: a bad row, day or window drops or hatches itself only; the long ones keep the latest", () => {
+    const l = P.ledger!({ state: "ok", rows: [{ label: "a", open: -1, held: 0, finished: 0 }, { label: "b", ...three() }], total: { open: NaN, held: 0, finished: 0 } });
+    ok(l);
+    expect(l.match(/<li class="mrow/g)).toHaveLength(1);
+    const f = P.flow!({ state: "ok", days: [fday("a", -1, 1), fday("b"), fday("c")] });
+    ok(f);
+    expect(f.match(/class="fc"/g)).toHaveLength(3);
+    expect(P.flow!({ state: "ok", days: Array.from({ length: 70 }, (_, i) => fday(`d${i}`)) }).match(/class="fc"/g)).toHaveLength(62);
+    expect(P.hall!({ state: "ok", windows: windows(30) }).match(/class="hc"/g)).toHaveLength(48);
+  });
+});
+
+describe("lanes packed by pixels", () => {
+  test("packRows keeps marks a pitch apart, in the first row that fits, and never stacks what has room", () => {
+    const rows = packRows([0, 3, 15, 20, 100, 200], 13);
+    expect(rows).toEqual([0, 1, 0, 1, 0, 0]);
+    expect(packRows([0, 14, 28], 13)).toEqual([0, 0, 0]);
+    expect(packRows([5, 5, 5], 13)).toEqual([0, 1, 2]);
   });
 });

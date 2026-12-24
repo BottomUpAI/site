@@ -129,3 +129,60 @@ describe("officesReading", () => {
     expect(officesReading(shapedLoose("council", fx("council")), new Date("2026-12-21T20:00:00Z")).reading!["state"]).toBe("stale");
   });
 });
+
+describe("one bad item is left out, never the whole reading", () => {
+  const AT = "2026-12-21T14:05:00Z";
+  test("a blank turn summary drops that turn; a long one is clipped to 300 characters", async () => {
+    const { todayReadings } = await import("../../src/lib/agent-readings");
+    const c = fx("council");
+    c.at = AT;
+    c.today = [
+      { at: "2026-12-21T10:00:00Z", by: "the Castellan", summary: "   " },
+      { at: "2026-12-21T10:05:00Z", by: "the Castellan", summary: "" },
+      { at: "2026-12-21T10:10:00Z", by: "the Castellan", summary: "w".repeat(900) },
+      { at: "2026-12-21T10:15:00Z", by: "the Workshop", summary: "fine" },
+    ];
+    const r = todayReadings(shapedLoose("council", c), NOW) as any;
+    expect(r.turns.rows).toHaveLength(2);
+    expect(r.turns.rows[0].text).toHaveLength(300);
+    expect(r.turns.rows[0].text.endsWith("…")).toBe(true);
+    expect(r.lanes.lanes[0].turns[0].card.length).toBeLessThanOrEqual(400);
+  });
+  test("more than 400 days of almanac keep the newest 400", async () => {
+    const { officesReading } = await import("../../src/lib/agent-readings");
+    const c = fx("council");
+    c.at = AT;
+    c.days = Array.from({ length: 450 }, (_, i) => ({ date: new Date(Date.parse("2026-12-21T12:00:00Z") - i * 86_400_000).toISOString().slice(0, 10), count: i + 1, offices: {} }));
+    const days = (officesReading(shapedLoose("council", c), NOW).reading as any).days;
+    expect(days).toHaveLength(400);
+    expect(days.at(-1).date).toBe("2026-12-21");
+  });
+  const feed = (over: Record<string, unknown>) => shapedLoose("incidents", { ...fx("incidents"), at: AT, ...over });
+  test("incidents: a bad id drops that incident; 101 keep the newest 100; counts above 100000 or bad are left out one by one", async () => {
+    const { incidentsReadings } = await import("../../src/lib/agent-readings");
+    const base = Date.parse("2026-06-01T00:00:00Z");
+    const mk = (id: string, i: number) => ({ id, by: "the Workshop", opened: new Date(base + i * 3_600_000).toISOString() });
+    const items = [mk("", 0), mk("x".repeat(121), 1), ...Array.from({ length: 101 }, (_, i) => mk(`i${i}`, i + 2))];
+    const r = incidentsReadings(feed({ items, open: 100_001, closed: 4 }), NOW) as any;
+    expect(r.log.items).toHaveLength(100);
+    expect(r.log.items.some((i: any) => i.id === "i0")).toBe(false);
+    expect(r.log.items.some((i: any) => i.id === "i100")).toBe(true);
+    expect(r.counts.items).toEqual([{ label: "closed in 90 days", n: 4 }]);
+  });
+  test("incidents: the axis names its real end, the latest of the snapshot and the incident times", async () => {
+    const { incidentsReadings } = await import("../../src/lib/agent-readings");
+    const r = incidentsReadings(feed({ items: [{ id: "later", by: "the Workshop", opened: "2026-12-30T09:00:00Z", closed: "2026-12-30T10:00:00Z" }] }), NOW) as any;
+    expect(r.log.to).toBe("2026-12-30T10:00:00.000Z");
+  });
+  test("incidents: an empty fresh feed is a log of none with its counts; stale or a nonzero count is not", async () => {
+    const { incidentsReadings } = await import("../../src/lib/agent-readings");
+    const none = incidentsReadings(feed({ items: [], open: 0, closed: 0 }), NOW) as any;
+    expect(none.log.items).toEqual([]);
+    expect(none.counts.items).toEqual([{ label: "open", n: 0 }, { label: "closed in 90 days", n: 0 }]);
+    expect(incidentsReadings(feed({ items: [], open: 0, closed: 0 }), new Date("2026-12-21T20:00:00Z"))).toEqual({ at: AT });
+    const counted = incidentsReadings(feed({ items: [], open: 2, closed: 0 }), NOW) as any;
+    expect(counted.log).toBeUndefined();
+    expect(counted.counts.items[0].n).toBe(2);
+    expect(incidentsReadings(feed({ items: "x", open: 0, closed: 0 }), NOW)).toEqual({ counts: { state: "ok", items: [{ label: "open", n: 0 }, { label: "closed in 90 days", n: 0 }] }, at: AT });
+  });
+});

@@ -32,6 +32,7 @@
 .hall { display: block; }
 .hv { display: none; }
 .hv.phone { display: block; max-width: 30rem; }
+.hv.wide { max-width: 44rem; }
 @media (min-width: 48rem) { .hv.phone { display: none; } .hv.wide { display: block; } }
 .hrow { position: relative; margin: 0 0 var(--space-2); filter: drop-shadow(0 6px 8px var(--plate-shadow, transparent)); }
 .hallsvg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -64,7 +65,7 @@
 .lane .nowl { stroke: var(--lamp); }
 .lane .lz { fill: var(--color-instrument); stroke: var(--color-bg); }
 .laneaxis .hr { fill: var(--mute); font: 400 12px var(--font-mono); }
-.tm { position: absolute; left: calc(var(--x, 0) * 100%); top: calc(13px + var(--r, 0) * 16px); width: 16px; height: 16px; transform: translate(-50%, -50%); cursor: help; }
+.tm { position: absolute; left: calc(var(--x, 0) * 100%); top: calc(13px + var(--r, 0) * 14px); width: 12px; height: 14px; transform: translate(-50%, -50%); cursor: help; }
 .tm:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; }
 .part[data-state="stale"] .lane { filter: saturate(.3); opacity: var(--stale); }
 .p-lanes { border-bottom: 0; margin-bottom: var(--space-3); }
@@ -74,7 +75,7 @@
 .tentry { display: grid; align-items: baseline; grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: var(--space-3); padding: 9px 0 8px; border-bottom: 1px solid var(--hair); }
 .tentry:last-child { border-bottom: 0; }
 .tlog .tsaid { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
-@media (min-width: 40rem) { .tlog .tsaid { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; } .tlog .when { padding-top: 0; } }
+@media (min-width: 40rem) { .tlog { max-width: 46rem; } .tlog .tsaid { display: grid; grid-template-columns: 9rem minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; } .tlog .when { padding-top: 0; } }
 .tlog .tby { font: 400 .75rem/1.3 var(--font-ui); color: var(--mute); }
 .tlog .tline { font: 400 1rem/1.45 var(--font-body); color: var(--ink); overflow-wrap: anywhere; }
 .tlog .when { grid-row: 1; padding-top: 0; font: 400 .8125rem/1.7 var(--font-mono); color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -97,12 +98,11 @@
 .mk-solid { fill: var(--color-instrument); } .mk-hollow { fill: var(--color-bg); stroke: var(--color-instrument); stroke-width: 1.5; }
 .mk-line { stroke: var(--color-instrument); stroke-width: 1; } .mk-zero { stroke: var(--color-instrument); stroke-width: 1.5; fill: none; }
 .mk-axis { stroke: var(--line); stroke-dasharray: 3 3; fill: none; stroke-width: 1; }
-.manifest { margin: 0; padding: 0; list-style: none; }
-.mrow { display: grid; grid-template-columns: auto minmax(.5rem, 1fr) repeat(3, 3.4rem) 3.1rem; column-gap: .15rem; align-items: baseline; padding: .4rem 0 .15rem; font: 400 .9375rem/1.3 var(--font-ui); }
+.manifest { max-width: 46rem; margin: 0; padding: 0; list-style: none; }
+.mrow { display: grid; grid-template-columns: auto minmax(.5rem, 1fr) repeat(3, 3.4rem) 3.1rem; column-gap: .15rem; align-items: baseline; padding: .4rem 0; font: 400 .9375rem/1.3 var(--font-ui); }
 .mn { color: var(--ink); } .ml { align-self: end; margin: 0 .25rem .3em; border-bottom: 2px dotted var(--line); }
 .mrow .f { display: inline-flex; justify-content: flex-end; align-items: baseline; gap: .3rem; font-variant-numeric: tabular-nums; } .mrow .f .mk { align-self: center; }
 .mrow .tt { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.mbar { grid-column: 1 / -1; display: block; margin-top: .3rem; }
 .mrow.total { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .6rem; font-size: 1rem; }
 .mrow.total .mn { font: 600 1rem/1.3 var(--font-display); }
 @media (max-width: 30rem) { .mrow { grid-template-columns: auto minmax(.25rem, 1fr) repeat(3, 2.9rem) 2.6rem; font-size: .875rem; } .mrow .f { gap: .2rem; } }
@@ -115,7 +115,7 @@
 .fc:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .p-flow .dates { display: flex; justify-content: space-between; max-width: 44rem; margin: .25rem 0 0; font: 400 .75rem/1.2 var(--font-mono); color: var(--mute); }
 .part[data-state="stale"] :is(.manifest, .flowsvg) { filter: saturate(.3); opacity: var(--stale); }
-.flowsvg .mk-hollow, .mbar .mk-hollow, .flowsvg .mk-line, .mbar .mk-line { vector-effect: non-scaling-stroke; }
+.flowsvg .mk-hollow, .flowsvg .mk-line { vector-effect: non-scaling-stroke; }
 
 /* ---- the incident log: a lamp, the word, the id, when, a bar from opened to closed ---- */
 .incs { margin: 0; padding: 0; list-style: none; }
@@ -134,6 +134,7 @@
 .pm { margin: 0 0 .35rem; font: 400 .875rem/1.4 var(--font-ui); }
 .ibar { display: block; }
 .ibar .mk-axis { stroke: var(--hair); stroke-dasharray: none; }
+.ibar .inc-span { stroke: var(--color-instrument); stroke-width: 4; } .ibar .inc-cap { stroke: var(--color-instrument); stroke-width: 1.5; }
 .arrowtip { fill: none; stroke: var(--color-instrument); stroke-width: 1.6; }
 .inc.is-unreadable .nm { text-decoration: line-through dotted; }
 .p-incidents { border-bottom: 0; }
@@ -146,6 +147,7 @@
   .win-frame, .win-now, .sill, .mullion { stroke: CanvasText; }
   .win-gap, .mk-line { stroke: CanvasText; }
   .mk-solid, .lane .lz, .lamp-on { fill: CanvasText; }
+  .ibar .inc-span, .ibar .inc-cap { stroke: CanvasText; }
   .mk-hollow { fill: Canvas; stroke: CanvasText; }
   .nowl, .nowbar { stroke: Highlight; fill: Highlight; }
   .fig, .hr { fill: CanvasText; }

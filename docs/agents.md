@@ -79,18 +79,18 @@ The mock's sheets were 37 KB (`ship-pages.css`) and 26 KB (`warm.css`) before gz
 
 ## The council parts (piece 3)
 
-`packages/ui/src/agents/council-parts.ts` (`import { COUNCIL_PARTS } from "@bottomuplabs/ui/agents/council-parts"`) holds the figures `parts.ts` has no equivalent for. Each is a pure function from a reading to a string; all text goes through `esc()`, a malformed reading is a hatched "not reported" frame (never a zero), nothing carries a `style` attribute or a script, and a mark is only a `data-card` / `data-name` / `data-x` / `data-r` attribute that the page script (`enhance()` in `council-render.ts`) turns into a focusable mark and a card.
+`packages/ui/src/agents/council-parts.ts` (`import { COUNCIL_PARTS } from "@bottomuplabs/ui/agents/council-parts"`) holds the figures `parts.ts` has no equivalent for. Each is a pure function from a reading to a string; all text goes through `esc()`, a malformed reading is a hatched "not reported" frame (never a zero; but one bad item in a list is dropped and the rest drawn, and a list past its cap keeps the newest), nothing carries a `style` attribute or a script, and a mark is only a `data-card` / `data-name` / `data-x` / `data-r` attribute that the page script (`enhance()` in `council-render.ts`) turns into a focusable mark and a card.
 
 | part | reading | draws |
 |---|---|---|
 | `bigFigure` | `{ n, unit }` or `{ words }`, `notes` | the one big number or word of a panel |
 | `onWatch` | `{ items: [{ label, n }], total? }` | who is on watch now |
-| `hall` | `{ windows: [{ v or null, label, card }], lamp }` | a hall of lit windows, one a listed hour; a wide view and a two-row phone view; hatched for an hour not reported |
-| `lanes` | `{ lanes: [{ label, turns: [{ x, card }] }], nowX? }` | the watch bill: a lane an office, a diamond a turn, packed in sub-rows |
+| `hall` | `{ windows: [{ v or null, label, card }], lamp }` | a hall of lit windows, one a listed hour, two rows of 12 for 24 (a wide view and a phone view, the wide drawn larger); hatched for an hour not reported |
+| `lanes` | `{ lanes: [{ label, turns: [{ x, card }] }], nowX? }` | the watch bill: a lane an office, a diamond a turn, packed in sub-rows by pixels (`layoutLanes`, re-laid on resize) |
 | `turnLog` | `{ rows: [{ at, shown, by, text, check? }] }` | the day's log; a check is a shape and its word; more than six rows fold to the last three on a phone |
-| `ledger` | `{ rows: [{ label, open, held, finished }], total? }` | the manifest: a figure per state and a bar |
+| `ledger` | `{ rows: [{ label, open, held, finished }], total? }` | the manifest: a figure per state (no bar: the figures are the reading) |
 | `flow` | `{ days: [{ label, filed, finished }] }` (2 to 62) | filed up, finished down, a hatched cell for a day with no reading |
-| `incidents` | `{ at, from, items: [{ id, by, opened, closed, x0, x1, ... }] }` | an incident log, newest first, with an https-only postmortem link and a bar |
+| `incidents` | `{ at, from, items: [{ id, by, opened, closed, x0, x1, ... }] }` | an incident log, newest first, with an https-only postmortem link and a span with end caps on an axis whose right end is `to` |
 
 The feed-to-reading adapters are `sites/apex/src/lib/agent-readings.ts` (`nowReadings`, `todayReadings`, `officesReading`, `queueReadings`, `incidentsReadings`); they reuse `readNow` and `hourReadings` and are tested with the `packages/ui/tests/live/fixtures/good` feeds. `council-parts.test.ts` runs every part against hostile readings.
 

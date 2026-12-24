@@ -317,6 +317,7 @@ describe("missing", () => {
   test("never zero as data: no incidents, no turns, all-zero days, no hours all hide", async () => {
     const incidents = fx("full", "incidents");
     incidents.items = [];
+    incidents.open = 1; // the feed itself counts one: "none on record" would contradict it, so only its counts show
     const council = fx("full", "council");
     council.today = [];
     for (const d of council.days) {
@@ -328,7 +329,22 @@ describe("missing", () => {
     delete activity.now;
     delete activity.queue;
     const doc = await draw({ council, activity, incidents });
-    expect(shown(doc)).toEqual([]);
+    expect(shown(doc)).toEqual(["c-incidents"]);
+    expect($(doc, "#c-strips .inc")).toHaveLength(0);
+    expect($(doc, "#c-counts .ow").map((c) => c.textContent)).toEqual(["open 1", "closed in 90 days 3"]);
+  });
+
+  test("a fresh feed with no incident and no count above zero says so plainly, with its own counts; a stale one hides", async () => {
+    const incidents = fx("full", "incidents");
+    incidents.items = [];
+    incidents.open = 0;
+    incidents.closed = 0;
+    const doc = await draw({ ...full(), incidents });
+    expect($(doc, "#c-strips .empty").map((e) => e.textContent)).toEqual(["No incidents on record."]);
+    expect($(doc, "#c-counts .ow").map((c) => c.textContent)).toEqual(["open 0", "closed in 90 days 0"]);
+    const old = await draw({ ...full(), incidents }, LATER);
+    expect(old.getElementById("c-strips")!.hidden).toBe(true);
+    expect(old.getElementById("c-counts")!.hidden).toBe(true);
   });
 
   test("a council feed from another day has no turns today", async () => {
@@ -600,7 +616,7 @@ describe("incidents, by the feed's own numbers and times", () => {
     const [recent, old] = $(doc, "#c-strips .inc");
     expect(old!.querySelector(".early")!.textContent).toContain("off this axis");
     expect(recent!.querySelector(".early")).toBeNull();
-    const bar = (i: Element) => i.querySelector<SVGRectElement>(".ibar rect")!.getAttribute("x");
+    const bar = (i: Element) => i.querySelector(".ibar .inc-span")!.getAttribute("x1");
     expect(bar(old!)).toBe("0%");
     expect(parseFloat(bar(recent!)!)).toBeCloseTo((390 / 400) * 100, 0);
   });
@@ -645,10 +661,10 @@ describe("unreadable counts, dates and keys", () => {
     expect($(doc, "#c-bars .mrow").length).toBeGreaterThan(0);
   });
 
-  test("a zero count is printed as 0 and draws no segment", async () => {
+  test("a zero count is printed as 0, and no row has a bar under it", async () => {
     const doc = await draw(withQueue({ offices: { "the Garden": { open: 1, held: 0, finished: 0 } } }));
     expect($(doc, "#c-bars .mrow:not(.total) .f .n").map((n) => n.textContent)).toEqual(["1", "0", "0"]);
-    expect($(doc, "#c-bars .mrow:not(.total) .mbar rect")).toHaveLength(1);
+    expect($(doc, "#c-bars .mbar")).toHaveLength(0);
   });
 
   test("a bad flow count makes that day a not-reported cell, and the scale ignores it", async () => {
