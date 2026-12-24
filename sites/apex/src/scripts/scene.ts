@@ -209,6 +209,11 @@ export function renderWake(doc: Document, snap: unknown, now: Date, council?: un
 
 /** Everything the feeds draw into the scene, once they are in (a feed that did not arrive is undefined and draws nothing). */
 export function paintFeeds(doc: Document, snaps: Partial<Record<string, unknown>>, now: Date): void {
+  // The cutaway's room is kept from the first paint (so nothing below moves when the wake is drawn); it is given up only if the activity feed did not arrive.
+  if (shaped("activity", snaps["activity"]) === undefined) {
+    const wake = $(doc, "scene-wake");
+    if (wake) wake.hidden = true;
+  }
   renderHands(doc, snaps["activity"], now);
   renderLanterns(doc, snaps["council"], now);
   renderWeather(doc, snaps["incidents"], now);

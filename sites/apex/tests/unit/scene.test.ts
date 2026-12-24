@@ -28,10 +28,15 @@ describe("the markup", () => {
     expect(doc.querySelector("h1")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Nathan Douglas");
     expect(doc.querySelector(".scene-focus")!.textContent).toBe("A focus, as he wrote it");
   });
-  test("the drawing is hidden from a screen reader; the wake and the plaque wait for their script", async () => {
+  test("the drawing is hidden from a screen reader; the plaque waits for its script; the wake keeps its room", async () => {
     const doc = await scene();
     expect(doc.querySelector("svg.scene-art")!.getAttribute("aria-hidden")).toBe("true");
     expect((doc.getElementById("scene-plaque") as HTMLElement).hidden).toBe(true);
+    expect((doc.getElementById("scene-wake") as HTMLElement).hidden).toBe(false);
+  });
+  test("no activity feed: the wake gives up its room", async () => {
+    const doc = await scene();
+    paintFeeds(doc, {}, NOW);
     expect((doc.getElementById("scene-wake") as HTMLElement).hidden).toBe(true);
   });
 });
