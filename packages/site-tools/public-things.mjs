@@ -1,0 +1,97 @@
+// The list of public things: `content/public-things.json`, read and checked here.
+//
+// One file lists everything of ours that is public and meant to be found: the
+// pages of bottomuplabs.ai, its other sites, each agent's page, Akmon's
+// finished builds, our other public sites and our public code. Two things read
+// it: the /builds/ page (the entries of kind "build") and the link check
+// (check-public-things.mjs), which fails when an entry cannot be reached from
+// home by links, or an address is dead.
+//
+// Entries of kind "build" with `"source": "builds"` belong to the sync tool
+// (tools/builds/sync.mjs): it adds a finished build's entry, refreshes it, and
+// removes it when the build is gone. Everything else is edited by hand.
+//
+// Plain JavaScript so a Node script and Astro can both import it.
+import { readFileSync } from "node:fs";
+
+export const KINDS = ["page", "site", "agent", "build", "code"];
+export const BY = ["nathan", "agent"];
+/** The longest a held entry may stay held, in days from `since`. */
+export const MAX_HELD_DAYS = 14;
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** @typedef {{ reason: string, since: string, until: string }} Held
+ *  @typedef {{ id: string, kind: string, name: string, url: string, by: "nathan"|"agent", line?: string, picture?: string, app?: boolean, built?: string, source?: "builds", held?: Held }} Thing */
+
+const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+const isStr = (v) => typeof v === "string" && v.trim() !== "";
+
+/** The problems with a parsed file, one sentence each; an empty list means it is sound. */
+export function problems(data) {
+  const out = [];
+  if (!isObj(data) || data.version !== 1 || !Array.isArray(data.things)) return ["the file must be {\"version\": 1, \"things\": [...]}"];
+  const ids = new Set();
+  const urls = new Set();
+  data.things.forEach((t, i) => {
+    const at = isObj(t) && isStr(t.id) ? `entry "${t.id}"` : `entry ${i}`;
+    if (!isObj(t)) return void out.push(`${at}: not an object`);
+    const known = ["id", "kind", "name", "url", "by", "line", "picture", "app", "built", "source", "held"];
+    for (const key of Object.keys(t)) if (!known.includes(key)) out.push(`${at}: unknown field "${key}"`);
+    if (!isStr(t.id) || !ID.test(t.id)) out.push(`${at}: id must be lowercase words joined by hyphens`);
+    else if (ids.has(t.id)) out.push(`${at}: id used twice`);
+    else ids.add(t.id);
+    if (!KINDS.includes(t.kind)) out.push(`${at}: kind must be one of ${KINDS.join(", ")}`);
+    if (!isStr(t.name)) out.push(`${at}: name is missing`);
+    if (!BY.includes(t.by)) out.push(`${at}: by must be "nathan" or "agent"`);
+    let url;
+    try {
+      url = new URL(String(t.url));
+    } catch {
+      out.push(`${at}: url is not an address`);
+    }
+    if (url) {
+      if (url.protocol !== "https:") out.push(`${at}: url must be https`);
+      if (url.hash || url.search || url.username || url.password) out.push(`${at}: url has a fragment, query or login: list the page itself`);
+      if (url.href !== t.url) out.push(`${at}: url must be written as ${url.href}`);
+      if (urls.has(url.href)) out.push(`${at}: url listed twice`);
+      urls.add(url.href);
+    }
+    if (t.line !== undefined && (!isStr(t.line) || t.line.length > 200 || /[\r\n]/.test(t.line))) out.push(`${at}: line must be one line of at most 200 characters`);
+    if (t.kind === "build") {
+      if (!isStr(t.line)) out.push(`${at}: a build needs its one line`);
+      if (!isStr(t.picture) || !/^\/builds\/[a-z0-9-]+\.jpg$/.test(t.picture)) out.push(`${at}: a build's picture must be /builds/<name>.jpg`);
+      if (t.by !== "agent") out.push(`${at}: a build is agent work (by "agent")`);
+      if (!DATE.test(String(t.built ?? ""))) out.push(`${at}: a build needs "built": YYYY-MM-DD`);
+    } else {
+      for (const k of ["picture", "app", "built"]) if (t[k] !== undefined) out.push(`${at}: "${k}" is for builds`);
+    }
+    if (t.source !== undefined && (t.source !== "builds" || t.kind !== "build")) out.push(`${at}: source is only "builds", on a build`);
+    if (t.app !== undefined && typeof t.app !== "boolean") out.push(`${at}: app must be true or false`);
+    if (t.held !== undefined) {
+      const h = t.held;
+      if (!isObj(h) || !isStr(h.reason) || !DATE.test(String(h.since)) || !DATE.test(String(h.until))) out.push(`${at}: held needs reason, since and until (YYYY-MM-DD)`);
+      else {
+        const days = (Date.parse(h.until) - Date.parse(h.since)) / 86_400_000;
+        if (!(days >= 0 && days <= MAX_HELD_DAYS)) out.push(`${at}: held may last at most ${MAX_HELD_DAYS} days from since`);
+      }
+    }
+  });
+  return out;
+}
+
+/** Reads and checks the file; throws, listing every problem, if it is not sound. @returns {Thing[]} */
+export function loadPublicThings(path) {
+  let data;
+  try {
+    data = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new Error(`${path}: ${error instanceof Error ? error.message : error}`);
+  }
+  const found = problems(data);
+  if (found.length > 0) throw new Error(`${path}:\n  ${found.join("\n  ")}`);
+  return data.things;
+}
+
+/** The entries of kind "build", in the order the file has them. */
+export const builds = (things) => things.filter((t) => t.kind === "build");

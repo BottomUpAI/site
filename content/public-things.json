@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "things": [
+    {
+      "id": "home",
+      "kind": "page",
+      "name": "Home",
+      "url": "https://bottomuplabs.ai/",
+      "by": "nathan"
+    },
+    {
+      "id": "about",
+      "kind": "page",
+      "name": "About",
+      "url": "https://bottomuplabs.ai/about/",
+      "by": "nathan"
+    },
+    {
+      "id": "timeline",
+      "kind": "page",
+      "name": "Timeline",
+      "url": "https://bottomuplabs.ai/timeline/",
+      "by": "nathan"
+    },
+    {
+      "id": "learning",
+      "kind": "page",
+      "name": "Learning",
+      "url": "https://bottomuplabs.ai/learning/",
+      "by": "nathan"
+    },
+    {
+      "id": "council",
+      "kind": "page",
+      "name": "Council",
+      "url": "https://bottomuplabs.ai/council/",
+      "by": "agent"
+    },
+    {
+      "id": "builds",
+      "kind": "page",
+      "name": "Builds",
+      "url": "https://bottomuplabs.ai/builds/",
+      "by": "agent"
+    },
+    {
+      "id": "blog",
+      "kind": "site",
+      "name": "Blog",
+      "url": "https://blog.bottomuplabs.ai/",
+      "by": "nathan"
+    },
+    {
+      "id": "wiki",
+      "kind": "site",
+      "name": "Wiki",
+      "url": "https://wiki.bottomuplabs.ai/",
+      "by": "nathan"
+    },
+    {
+      "id": "notebooks",
+      "kind": "site",
+      "name": "Notebooks",
+      "url": "https://notebooks.bottomuplabs.ai/",
+      "by": "nathan"
+    },
+    {
+      "id": "resume",
+      "kind": "page",
+      "name": "Résumé (PDF)",
+      "url": "https://resume.bottomuplabs.ai/resume.pdf",
+      "by": "nathan"
+    },
+    {
+      "id": "agent-rook",
+      "kind": "agent",
+      "name": "Rook",
+      "url": "https://bottomuplabs.ai/agents/rook/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-postern",
+      "kind": "agent",
+      "name": "Postern",
+      "url": "https://bottomuplabs.ai/agents/postern/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-akmon",
+      "kind": "agent",
+      "name": "Akmon",
+      "url": "https://bottomuplabs.ai/agents/akmon/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-lintel",
+      "kind": "agent",
+      "name": "Lintel",
+      "url": "https://bottomuplabs.ai/agents/lintel/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-isobath",
+      "kind": "agent",
+      "name": "Isobath",
+      "url": "https://bottomuplabs.ai/agents/isobath/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-detent",
+      "kind": "agent",
+      "name": "Detent",
+      "url": "https://bottomuplabs.ai/agents/detent/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-collator",
+      "kind": "agent",
+      "name": "Collator",
+      "url": "https://bottomuplabs.ai/agents/collator/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-halfrung",
+      "kind": "agent",
+      "name": "Halfrung",
+      "url": "https://bottomuplabs.ai/agents/halfrung/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-concordator",
+      "kind": "agent",
+      "name": "Concordator",
+      "url": "https://bottomuplabs.ai/agents/concordator/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-tickwright",
+      "kind": "agent",
+      "name": "Tickwright",
+      "url": "https://bottomuplabs.ai/agents/tickwright/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-evenhand",
+      "kind": "agent",
+      "name": "Evenhand",
+      "url": "https://bottomuplabs.ai/agents/evenhand/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-hindcast",
+      "kind": "agent",
+      "name": "Hindcast",
+      "url": "https://bottomuplabs.ai/agents/hindcast/",
+      "by": "agent"
+    },
+    {
+      "id": "goldentooth-clog",
+      "kind": "site",
+      "name": "Goldentooth: the changelog (CLOG)",
+      "url": "https://clog.goldentooth.net/",
+      "by": "agent",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "hornvale-book",
+      "kind": "site",
+      "name": "Hornvale: the book",
+      "url": "https://hornvale.github.io/book/",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "hornvale-orrery",
+      "kind": "site",
+      "name": "Hornvale: the orrery",
+      "url": "https://hornvale.github.io/orrery/",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "bottomuplab",
+      "kind": "site",
+      "name": "BottomUpLab: agent-based models in the browser",
+      "url": "https://ndouglas.github.io/BottomUpLab/",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "combinator-playground",
+      "kind": "site",
+      "name": "A combinator calculus playground, in Lean",
+      "url": "https://ndouglas.github.io/CombinatorCalculusPlayground/",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "saltshore",
+      "kind": "site",
+      "name": "Saltshore",
+      "url": "https://bitterbridge.github.io/saltshore/",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "p5js-sketches",
+      "kind": "site",
+      "name": "p5.js sketches",
+      "url": "https://bitterbridge.github.io/p5js-sketches/",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "code-ndouglas",
+      "kind": "code",
+      "name": "Public code: ndouglas",
+      "url": "https://github.com/ndouglas",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "code-bottomupai",
+      "kind": "code",
+      "name": "Public code: BottomUpAI",
+      "url": "https://github.com/BottomUpAI",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "code-goldentooth",
+      "kind": "code",
+      "name": "Public code: goldentooth",
+      "url": "https://github.com/goldentooth",
+      "by": "agent",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "code-hornvale",
+      "kind": "code",
+      "name": "Public code: hornvale",
+      "url": "https://github.com/hornvale",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "code-bitterbridge",
+      "kind": "code",
+      "name": "Public code: bitterbridge",
+      "url": "https://github.com/bitterbridge",
+      "by": "nathan",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    },
+    {
+      "id": "code-downdelving",
+      "kind": "code",
+      "name": "Public code: downdelving",
+      "url": "https://github.com/downdelving",
+      "by": "agent",
+      "held": {
+        "reason": "Nothing on bottomuplabs.ai links to it, and the home page, About and the wiki are his words: he adds the link, or says where it goes.",
+        "since": "2026-12-24",
+        "until": "2027-01-07"
+      }
+    }
+  ]
+}
