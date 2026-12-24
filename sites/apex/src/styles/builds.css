@@ -31,7 +31,7 @@
 @media (forced-colors: active) { .b-plate { border-color: CanvasText; } .b-e-bed { fill: Canvas; } }
 
 /* home's band: the same plates without their sentence (home has no captions), side by side */
-.b-shelf.compact { padding-left: 0; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-2); }
+.b-shelf.b-compact { padding-left: 0; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 14rem)); gap: var(--space-2); }
 .b-compact .b-plate { align-items: center; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-2); padding: var(--space-2); border-radius: 14px; }
 .b-compact .b-emblem { width: 4rem; }
 .b-compact .b-name { font-size: var(--step-1); }
