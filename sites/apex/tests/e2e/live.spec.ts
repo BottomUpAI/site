@@ -502,7 +502,8 @@ test.describe("each filled slot is one Tab stop", () => {
     const href = (await link.getAttribute("href"))!;
     expect(href).toMatch(/^https:/);
     await page.locator("#incidents > .light").focus();
-    // The light, then the closed incident with a postmortem.
+    // The light, then the open incident (first, no link), then the closed one with a postmortem.
+    await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
     await expect(link).toBeFocused();
     await page.route(`${href}**`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!DOCTYPE html><title>postmortem</title>" }));
@@ -517,7 +518,7 @@ test.describe("each filled slot is one Tab stop", () => {
     const read = () =>
       page.evaluate((ids) => ids.flatMap((id) => [...document.querySelectorAll(`#${id} :is(.cell, .dot, .light, .nb, .rail, .check-mark)`)].map((m) => [id, m.getAttribute("role"), m.getAttribute("aria-label") ?? m.textContent])), SLOTS);
     const golden = JSON.parse(readFileSync(new URL("./live-names.golden.json", import.meta.url), "utf8"));
-    expect(golden).toHaveLength(34);
+    expect(golden).toHaveLength(35);
     expect(await read()).toEqual(golden);
     // Moving about changes nothing.
     await page.locator("#lights > .light").first().focus();
