@@ -224,14 +224,14 @@ describe("akmon", () => {
     expect(c.asof).toContain("As of ");
   });
   test("used above the limit is drawn as given, a limit of 0 is not reported", () => {
-    const over = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds_today: { used: 7, limit: 5 } }), NOW), NOW);
+    const over = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds: { used: 7, limit: 5 }, missing: ["waiting", "questions"] }), NOW), NOW);
     expect(over.hero).toMatch(/>7<span class="of">of 5</);
-    const zero = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds_today: { used: 0, limit: 0 } }), NOW), NOW);
+    const zero = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds: { used: 0, limit: 0 }, missing: ["waiting", "questions"] }), NOW), NOW);
     expect(zero.hero).toContain('data-state="missing"');
     expect(zero.hero).not.toMatch(/class="figure"[^>]*>0/);
   });
   test("a true 0 used is drawn as 0", () => {
-    const c = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds_today: { used: 0, limit: 5 } }), NOW), NOW);
+    const c = compose(akmon, readAll(akmon, countsSnaps({ at: COUNTS.at, builds: { used: 0, limit: 5 }, missing: ["waiting", "questions"] }), NOW), NOW);
     expect(c.hero).toMatch(/class="figure"[^>]*>0<span class="of">of 5</);
   });
 });
