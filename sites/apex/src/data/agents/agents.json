@@ -111,7 +111,7 @@
           "metric": "activity.waiting-on-him",
           "label": "waiting on him",
           "state": "arrives",
-          "why": "If this climbs, I am handing him too much paperwork. I want it on a dial that rests near zero."
+          "why": "If this climbs, I am handing him too much paperwork. It rests near zero when I am doing the job, and it falls when he answers."
         },
         {
           "id": "turns",
@@ -697,11 +697,11 @@
       "instruments": [
         {
           "id": "questions",
-          "kind": "level",
-          "metric": "activity.questions-week",
+          "kind": "dial",
+          "metric": "activity.questions-this-week",
           "label": "questions this week",
           "state": "arrives",
-          "why": "I count the questions that reach the person it works for, keep the scale level, and cut steps nobody needs."
+          "why": "The budget is at most three questions a day. This is how many reached him in the last seven days, so a week of twenty-one is the most the scale should ever hold."
         }
       ],
       "real": [],

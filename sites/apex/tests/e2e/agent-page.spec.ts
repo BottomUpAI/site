@@ -160,10 +160,15 @@ const withCounts = (counts: unknown | undefined): Snaps => {
   const s = rookSnaps();
   const activity = structuredClone(s["activity"]) as Record<string, any>;
   activity["now"].roles["the Small Council"] = 2;
-  if (counts !== undefined) activity["counts"] = { at: activity["at"], ...(counts as object) };
+  if (counts !== undefined) {
+    // every count is given or named in `missing`, once (the contract's rule 23)
+    const given = counts as Record<string, unknown>;
+    const missing = ["waiting", "builds", "questions"].filter((n) => !(n in given));
+    activity["counts"] = { at: activity["at"], ...given, ...(missing.length ? { missing } : {}) };
+  }
   return { ...s, activity };
 };
-const FIXTURE_COUNTS = { waiting_on_him: 2, builds_today: { used: 3, limit: 5 }, questions_week: 1 };
+const FIXTURE_COUNTS = { waiting: 2, builds: { used: 3, limit: 5 }, questions: 1 };
 
 test.describe("postern", () => {
   test("without counts: the dial is not reported, the rest is drawn, the fold says the number is waiting", async ({ page }) => {
@@ -198,7 +203,7 @@ test.describe("postern", () => {
     await page.clock.setFixedTime(NOW);
     const old = withCounts(FIXTURE_COUNTS);
     (old["activity"] as any).counts.at = "2026-12-01T00:00:00Z";
-    for (const s of [old, withCounts({ waiting_on_him: -1 }), withCounts({ waiting_on_him: "<img src=x onerror=alert(1)>" }), withCounts({ waiting_on_him: 1.5 })]) {
+    for (const s of [old, withCounts({ waiting: -1 }), withCounts({ waiting: "<img src=x onerror=alert(1)>" }), withCounts({ waiting: 1.5 })]) {
       await page.unrouteAll();
       await serve(page, s);
       await page.goto("/agents/postern/", { waitUntil: "networkidle" });

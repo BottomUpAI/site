@@ -5,7 +5,7 @@
     "council": "/live/v1/council.json (approved Dec 21; DECISIONS 'bottomuplabs.ai redesign')",
     "systems": "/live/v1/systems.json (approved Dec 21 and Dec 22; DECISIONS 'Home dashboard feeds live')",
     "incidents": "/live/v1/incidents.json (approved Dec 21)",
-    "activity": "/live/v1/activity.json (approved Dec 22: numbers, times and fixed role names only) Dec 23: three counts added, numbers only (DECISIONS 'The agents' pages go live in the nautical style'); see panels/CONTRACT-counts.md"
+    "activity": "/live/v1/activity.json (approved Dec 22: numbers, times and fixed role names only)"
   },
   "metrics": [
     {
@@ -267,12 +267,12 @@
       "note": "A new kind of public data, held for a named approval (plans/live-insight.md, R-2). Not drawable until then."
     },
     {
-      "id": "activity.waiting-on-him",
       "status": "approved",
-      "arrives": true,
       "feed": "activity",
-      "path": "counts.waiting_on_him",
       "scope": "global",
+      "fresh_minutes": 90,
+      "id": "activity.waiting-on-him",
+      "path": "counts.waiting",
       "shape": "scalar",
       "unit": "items",
       "label": "waiting on him",
@@ -280,17 +280,17 @@
         "dial",
         "level"
       ],
-      "fresh_minutes": 20,
-      "gap": "An absent counts block, an absent field, a counts.at older than 20 minutes or a missing counts.at is missing, never 0. 0 is a true reading only when the field is present, the block is fresh and the value is 0.",
-      "note": "A number, never what the items are. 'arrives': the field is not in the feed yet, so the page draws 'not reported' until it is. No limit is sent, so the dial's scale is the page's choice."
+      "gap": "A name in counts.missing, an absent counts or a stale feed is missing, never 0. A 0 is read: nothing waits. The block is held an hour (privacy), so it is read as missing when counts.at is older than 90 minutes.",
+      "note": "Open GitHub issues and pull requests labelled needs-nathan; his answer closes the issue, so it falls. Numbers only, never what the items are or who asked (DECISIONS Dec 23, his yes). Needs a token that can read issues: until then missing.",
+      "arrives": true
     },
     {
-      "id": "activity.builds-today",
       "status": "approved",
-      "arrives": true,
       "feed": "activity",
-      "path": "counts.builds_today {used, limit}",
       "scope": "global",
+      "fresh_minutes": 90,
+      "id": "activity.builds-today",
+      "path": "counts.builds {used, limit}",
       "shape": "scalar-of",
       "unit": "builds",
       "label": "builds used today",
@@ -298,17 +298,17 @@
         "dial",
         "level"
       ],
-      "fresh_minutes": 20,
-      "gap": "An absent counts block, an absent field, a counts.at older than 20 minutes or a missing counts.at is missing, never 0. 0 is a true reading only when the field is present, the block is fresh and the value is 0. used and limit travel together: a block with only one of them is malformed and refused, not half-drawn.",
-      "note": "Builds the build bot has started today (New York day) against its daily limit. Numbers only, no request text. 'arrives': the field is not in the feed yet, so the page draws 'not reported' until it is. The page must not rely on used being at most limit."
+      "gap": "A name in counts.missing (no builder file, an old one, or a day that has turned) is missing, never 0 used. 0 of 5 is a read. The block is held an hour (privacy), so it is read as missing when counts.at is older than 90 minutes.",
+      "note": "The build bot's own count against its daily limit; a revision counts, a rollback does not. The bot's day turns over at 00:00 UTC (7 pm New York in winter), not at New York midnight: the label must say so. Numbers only (DECISIONS Dec 23, his yes).",
+      "arrives": true
     },
     {
-      "id": "activity.questions-week",
       "status": "approved",
-      "arrives": true,
       "feed": "activity",
-      "path": "counts.questions_week",
       "scope": "global",
+      "fresh_minutes": 90,
+      "id": "activity.questions-this-week",
+      "path": "counts.questions",
       "shape": "scalar",
       "unit": "questions",
       "label": "questions this week",
@@ -316,9 +316,9 @@
         "dial",
         "level"
       ],
-      "fresh_minutes": 20,
-      "gap": "An absent counts block, an absent field, a counts.at older than 20 minutes or a missing counts.at is missing, never 0. 0 is a true reading only when the field is present, the block is fresh and the value is 0.",
-      "note": "Questions that reached him this week, a number only, never the questions. 'arrives': the field is not in the feed yet. Which week (Monday to Sunday, New York) is the writer's rule, set out in CONTRACT-counts.md."
+      "gap": "As activity.waiting-on-him: absent or named in counts.missing is missing, never 0. A 0 is read: none reached him. The block is held an hour (privacy), so it is read as missing when counts.at is older than 90 minutes.",
+      "note": "needs-nathan issues (not pull requests) opened in the last 7 x 24 hours, open or closed; it does not fall when he answers. The council's own budget is three a day, so 21 is the ceiling a week; a drawing's scale must reach it (DECISIONS Dec 23, his yes).",
+      "arrives": true
     }
   ]
 }

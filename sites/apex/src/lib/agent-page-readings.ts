@@ -144,37 +144,50 @@ export function readIncidents(snaps: Snaps, office: string | null, now: Date): R
 
 // ---- the activity feed's own fields: the three counts, working now, the hours ----
 
-const COUNT_KEYS = ["at", "waiting_on_him", "builds_today", "questions_week"];
-/** The `counts` block of the activity feed (CONTRACT-counts.md), only when it is whole and fresh: an absent, malformed (an unknown key, not an object), future or stale `counts.at` is no block at all, never a zero, and never faded ("not reported", as the contract says). Each field is then checked on its own, so one bad field leaves the others drawn. */
-function counts(snaps: Snaps, now: Date): { c: Record<string, unknown>; at: string; source: string } | undefined {
+const COUNT_KEYS = ["at", "waiting", "builds", "questions", "missing"];
+const COUNT_NAMES = ["waiting", "builds", "questions"] as const;
+type CountName = (typeof COUNT_NAMES)[number];
+/** The publisher holds each count an hour (privacy), so the block is read for 90 minutes (metrics `fresh_minutes`): older is not reported, never faded. */
+export const COUNTS_FRESH_MINUTES = 90;
+/** The `counts` block of the activity feed (live contract, PARITY rule 23), only when it is whole and fresh: an absent, malformed (an unknown key, not an object, a `missing` that is not a list of the three names, once each), future or older-than-90-minutes `counts.at` is no block at all, never a zero, and never faded ("not reported"). Each count is then read on its own, so one bad or named-missing count leaves the others drawn. */
+function counts(snaps: Snaps, now: Date): { c: Record<string, unknown>; named: ReadonlySet<CountName>; at: string; source: string } | undefined {
   const s = feedOf(snaps, "activity");
   const c = (s as Record<string, unknown> | undefined)?.counts;
   if (!s || !isObj(c) || !Object.keys(c).every((k) => COUNT_KEYS.includes(k)) || !isTime(c.at)) return undefined;
-  if (stateAt(c.at, now) !== "ok") return undefined;
-  return { c: c as Record<string, unknown>, at: c.at as string, source: sourceOf(s.source, "agent counter") };
+  const age = now.getTime() - Date.parse(c.at as string);
+  if (age < -FUTURE_MS || age > COUNTS_FRESH_MINUTES * 60_000) return undefined;
+  const m = c.missing;
+  if (m !== undefined) {
+    if (!Array.isArray(m) || m.length < 1 || m.length > COUNT_NAMES.length || !m.every((n) => COUNT_NAMES.includes(n as CountName)) || new Set(m).size !== m.length) return undefined;
+  }
+  return { c: c as Record<string, unknown>, named: new Set((m ?? []) as CountName[]), at: c.at as string, source: sourceOf(s.source, "agent counter") };
+}
+/** One count's raw value: given and not named in `missing` (naming it as well as giving it is a contract break: not reported). */
+function given(x: ReturnType<typeof counts>, name: CountName): unknown {
+  return x && !x.named.has(name) && Object.hasOwn(x.c, name) ? x.c[name] : undefined;
 }
 /** The dial scales a page may choose for a count with no limit (the dial draws at most 100). */
 export const WAITING_SCALES = [10, 20, 50, 100] as const;
 /** activity.waiting-on-him: a number; the scale is the page's choice (the smallest of 10, 20, 50, 100 that holds it, else 100 with the needle pinned). 0 is a true reading only in a fresh block. */
 export function readWaiting(snaps: Snaps, now: Date): Reading {
   const x = counts(snaps, now);
-  const v = x?.c.waiting_on_him;
+  const v = given(x, "waiting");
   if (!x || !isCount(v)) return missing("agent counter");
-  return { state: "ok", at: x.at, source: x.source, value: v, of: WAITING_SCALES.find((k) => k >= (v as number)) ?? 100 };
+  return { state: "ok", at: x.at, source: x.source, value: v, of: WAITING_SCALES.find((k) => k > (v as number)) ?? 100 };
 }
 /** activity.builds-today: `used` of `limit`. Used above the limit is drawn as given (the needle pinned). A limit the dial cannot draw (over 100) is not reported. */
 export function readBuilds(snaps: Snaps, now: Date): Reading {
   const x = counts(snaps, now);
-  const b = x?.c.builds_today;
+  const b = given(x, "builds");
   if (!x || !isObj(b) || !Object.keys(b).every((k) => k === "used" || k === "limit")) return missing("agent counter");
   const { used, limit } = b as Record<string, unknown>;
   if (!isCount(used) || !isInt(limit) || (limit as number) < 1 || (limit as number) > 100) return missing("agent counter");
   return { state: "ok", at: x.at, source: x.source, value: used, of: limit };
 }
-/** activity.questions-week: a number only. */
+/** activity.questions-this-week: a number only (a rolling 7 x 24 hours; the council's budget is three a day, so 21 is the ceiling a drawing's scale must reach). */
 export function readQuestions(snaps: Snaps, now: Date): Reading {
   const x = counts(snaps, now);
-  const v = x?.c.questions_week;
+  const v = given(x, "questions");
   if (!x || !isCount(v)) return missing("agent counter");
   return { state: "ok", at: x.at, source: x.source, value: v };
 }
@@ -223,7 +236,7 @@ export const READERS: Record<string, (snaps: Snaps, office: string | null, now: 
   "incidents.recent": (s, o, n) => readIncidents(s, o, n),
   "activity.waiting-on-him": (s, _o, n) => readWaiting(s, n),
   "activity.builds-today": (s, _o, n) => readBuilds(s, n),
-  "activity.questions-week": (s, _o, n) => readQuestions(s, n),
+  "activity.questions-this-week": (s, _o, n) => readQuestions(s, n),
   "activity.working-now": (s, o, n) => readWorking(s, o, n),
   "activity.peak-by-hour": (s, _o, n) => readCrowd(s, n),
 };
@@ -237,7 +250,7 @@ export const FEED_OF: Record<string, FeedName> = {
   "incidents.recent": "incidents",
   "activity.waiting-on-him": "activity",
   "activity.builds-today": "activity",
-  "activity.questions-week": "activity",
+  "activity.questions-this-week": "activity",
   "activity.working-now": "activity",
   "activity.peak-by-hour": "activity",
 };

@@ -186,7 +186,8 @@ describe("incidents", () => {
 });
 
 // ---- the three counts, working now and the hours (fixtures only; the counts block is the contract's example) ----
-const COUNTS = { at: "2026-12-21T14:05:00Z", waiting_on_him: 2, builds_today: { used: 3, limit: 5 }, questions_week: 1 };
+const COUNTS = { at: "2026-12-21T14:05:00Z", waiting: 2, builds: { used: 3, limit: 5 }, questions: 1 };
+const ALL = ["waiting", "builds", "questions"];
 const withCounts = (counts: unknown): Snaps => {
   const s = snaps();
   (s.activity as any).counts = counts;
@@ -204,28 +205,51 @@ describe("counts: absent, stale or malformed is never 0", () => {
     expect(readQuestions(s, NOW)).toMatchObject({ state: "ok", value: 1 });
   });
   test("true zeros are readings, in a fresh block only", () => {
-    const s = withCounts({ at: COUNTS.at, waiting_on_him: 0, builds_today: { used: 0, limit: 5 }, questions_week: 0 });
+    const s = withCounts({ at: COUNTS.at, waiting: 0, builds: { used: 0, limit: 5 }, questions: 0 });
     expect(readWaiting(s, NOW)).toMatchObject({ state: "ok", value: 0 });
     expect(readBuilds(s, NOW)).toMatchObject({ state: "ok", value: 0, of: 5 });
     expect(readQuestions(s, NOW)).toMatchObject({ state: "ok", value: 0 });
-    expect(readWaiting(s, new Date("2026-12-21T14:26:00Z")).state).toBe("missing");
+    expect(readWaiting(s, new Date("2026-12-21T15:36:00Z")).state).toBe("missing");
+    expect(readWaiting(s, new Date("2026-12-21T15:35:00Z")).state).toBe("ok");
   });
-  test("the waiting dial's scale is the page's: 10, 20, 50, 100, then pinned at 100", () => {
-    for (const [v, of] of [[10, 10], [11, 20], [21, 50], [51, 100], [100, 100], [4000, 100]] as const) expect(readWaiting(withCounts({ at: COUNTS.at, waiting_on_him: v }), NOW), String(v)).toMatchObject({ value: v, of });
+  test("the waiting dial's scale is the page's round scale above the value: 10, 20, 50, 100, then pinned at 100", () => {
+    for (const [v, of] of [[0, 10], [9, 10], [10, 20], [11, 20], [49, 50], [50, 100], [99, 100], [100, 100], [4000, 100]] as const) expect(readWaiting(withCounts({ at: COUNTS.at, waiting: v }), NOW), String(v)).toMatchObject({ value: v, of });
   });
-  test("used above the limit is drawn as given", () => expect(readBuilds(withCounts({ at: COUNTS.at, builds_today: { used: 7, limit: 5 } }), NOW)).toMatchObject({ state: "ok", value: 7, of: 5 }));
+  test("used above the limit is drawn as given", () => expect(readBuilds(withCounts({ at: COUNTS.at, builds: { used: 7, limit: 5 }, missing: ["waiting", "questions"] }), NOW)).toMatchObject({ state: "ok", value: 7, of: 5 }));
   test("one field missing leaves the others drawn", () => {
-    const s = withCounts({ at: COUNTS.at, questions_week: 3 });
+    const s = withCounts({ at: COUNTS.at, questions: 3, missing: ["waiting", "builds"] });
     expect(readWaiting(s, NOW).state).toBe("missing");
     expect(readBuilds(s, NOW).state).toBe("missing");
     expect(readQuestions(s, NOW)).toMatchObject({ state: "ok", value: 3 });
+  });
+  test("a count named in missing is not reported, even a count that is also given (a contract break)", () => {
+    const s = withCounts({ at: COUNTS.at, waiting: 2, builds: COUNTS.builds, questions: 1, missing: ["waiting"] });
+    expect(readWaiting(s, NOW).state).toBe("missing");
+    expect(readWaiting(s, NOW)).not.toHaveProperty("value");
+    expect(readBuilds(s, NOW).state).toBe("ok");
+    const all = withCounts({ at: COUNTS.at, missing: ALL });
+    for (const read of [readWaiting, readBuilds, readQuestions]) expect(read(all, NOW).state).toBe("missing");
+  });
+  test("a count that is neither given nor named is not reported (never 0)", () => {
+    const s = withCounts({ at: COUNTS.at, waiting: 2 });
+    expect(readWaiting(s, NOW)).toMatchObject({ state: "ok", value: 2 });
+    expect(readQuestions(s, NOW).state).toBe("missing");
+  });
+  test("a time 91 seconds ahead is not a reading", () => {
+    expect(readWaiting(withCounts({ ...COUNTS, at: "2026-12-21T14:11:30Z" }), NOW).state).toBe("missing");
   });
   test.each([
     ["no time", { ...COUNTS, at: undefined }],
     ["a bad time", { ...COUNTS, at: "yesterday" }],
     ["a time from the future", { ...COUNTS, at: "2026-12-21T15:00:00Z" }],
-    ["21 minutes old", { ...COUNTS, at: "2026-12-21T13:49:00Z" }],
+    ["91 minutes old (held an hour by design, read for 90)", { ...COUNTS, at: "2026-12-21T12:39:00Z" }],
     ["an unknown key", { ...COUNTS, extra: 1 }],
+    ["the old names", { at: COUNTS.at, waiting_on_him: 2, builds_today: { used: 3, limit: 5 }, questions_week: 1 }],
+    ["a missing that is not an array", { ...COUNTS, missing: "waiting" }],
+    ["an empty missing", { ...COUNTS, missing: [] }],
+    ["a missing with a duplicate", { at: COUNTS.at, questions: 1, builds: COUNTS.builds, missing: ["waiting", "waiting"] }],
+    ["a missing with an unknown name", { ...COUNTS, missing: ["money"] }],
+    ["a missing that is null", { ...COUNTS, missing: null }],
     ["null", null],
     ["an array", [COUNTS]],
     ["a string", "counts"],
@@ -234,17 +258,17 @@ describe("counts: absent, stale or malformed is never 0", () => {
   });
   test.each([
     ["a string", "2"], ["negative", -1], ["fractional", 1.5], ["huge", 1e12], ["over 100000", 100001], ["null", null], ["a boolean", true], ["an object", {}], ["NaN as null", Number.NaN],
-  ])("a waiting count that is %s is not reported", (_n, v) => expect(readWaiting(withCounts({ ...COUNTS, waiting_on_him: v }), NOW).state).toBe("missing"));
+  ])("a waiting count that is %s is not reported", (_n, v) => expect(readWaiting(withCounts({ ...COUNTS, waiting: v }), NOW).state).toBe("missing"));
   test.each([
     ["limit 0", { used: 0, limit: 0 }], ["limit a string", { used: 1, limit: "5" }], ["no limit", { used: 1 }], ["no used", { limit: 5 }], ["negative used", { used: -1, limit: 5 }],
     ["fractional", { used: 1.5, limit: 5 }], ["a limit the dial cannot draw", { used: 1, limit: 101 }], ["an extra key", { used: 1, limit: 5, left: 4 }], ["a number", 3],
   ])("builds with %s is not reported", (_n, b) => {
-    const r = readBuilds(withCounts({ ...COUNTS, builds_today: b }), NOW);
+    const r = readBuilds(withCounts({ ...COUNTS, builds: b }), NOW);
     expect(r.state).toBe("missing");
     expect(r).not.toHaveProperty("value");
   });
   test("a poisoned prototype key is nothing", () => {
-    const s = withCounts(JSON.parse('{"at":"2026-12-21T14:05:00Z","__proto__":{"waiting_on_him":5}}'));
+    const s = withCounts(JSON.parse('{"at":"2026-12-21T14:05:00Z","__proto__":{"waiting":5}}'));
     expect(readWaiting(s, NOW).state).toBe("missing");
   });
 });

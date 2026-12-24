@@ -145,7 +145,7 @@ const countsSnaps = (counts?: unknown): Snaps => {
   (s.activity as any).now.roles["the Small Council"] = 2;
   return s;
 };
-const COUNTS = { at: "2026-12-21T14:05:00Z", waiting_on_him: 2, builds_today: { used: 3, limit: 5 }, questions_week: 1 };
+const COUNTS = { at: "2026-12-21T14:05:00Z", waiting: 2, builds: { used: 3, limit: 5 }, questions: 1 };
 
 describe("postern", () => {
   test("the shell: every block not reported, Postern's own words, no stamp", () => {
@@ -183,12 +183,12 @@ describe("postern", () => {
     expect(c.a).toContain("The whole house");
   });
   test("a stale count block is not shown as stale: it is not reported", () => {
-    const later = new Date("2026-12-21T14:40:00Z");
+    const later = new Date("2026-12-21T15:40:00Z");
     expect(compose(postern, readAll(postern, countsSnaps(COUNTS), later), later).hero).toContain('data-state="missing"');
   });
   test("hostile counts and hours never draw", () => {
     const H = "<img src=x onerror=alert(1)>";
-    const s = countsSnaps({ ...COUNTS, waiting_on_him: H });
+    const s = countsSnaps({ ...COUNTS, waiting: H });
     (s.activity as any).hours.forEach((h: any) => (h.peak = H));
     (s.activity as any).now.roles["the Small Council"] = H;
     const c = compose(postern, readAll(postern, s, NOW), NOW);
