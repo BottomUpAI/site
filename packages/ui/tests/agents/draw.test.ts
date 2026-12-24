@@ -142,6 +142,19 @@ describe("a strip or tide with nothing to draw has no numbers on its axis, and s
   });
 });
 
+describe("a pinned dial still reads only a whole count up to 100000", () => {
+  const fig = (value: any) => flatten(D.dial({ ...base, value, of: 10 }, { agent: "postern", pin: true, id: "d" }));
+  test("over its scale is drawn pinned and printed; huge, fractional or negative is not reported", () => {
+    expect(fig(14)).toMatch(/class="figure"[^>]*>14</);
+    expect(fig(100000)).toMatch(/class="figure"[^>]*>100000</);
+    for (const v of [1e15, 100001, 2.5, 10.5, -3]) {
+      const html = fig(v);
+      expect(html, String(v)).toContain("not reported");
+      expect(html, String(v)).not.toMatch(/class="figure[^"]*"[^>]*>-?\d/); // no figure printed, only the dash
+    }
+  });
+});
+
 describe("the log's count is said in the singular for one", () => {
   test("1 entry, not 1 entrie", () => {
     const unit = (o: any) => (D.log({ ...base, rows: [{ at, text: "x" }] }, o).body as string).match(/<span class="unit">([^<]*)/)?.[1];

@@ -401,6 +401,8 @@ const plain = (x: any) => {
 };
 const fin = (v: any) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const LEVEL_MAX = 1e6;
+// a dial counts whole things: past 100000 (the readers' isCount ceiling too) is not a reading, pinned or not
+const DIAL_MAX = 100000;
 const str = (v: any, d = ''): string => (typeof v === 'string' ? v : v == null || typeof v === 'object' || typeof v === 'function' ? d : String(v));
 // a real calendar day: Date.parse rolls '2026-02-31' over to March 3, so the day must come back as written
 const isDayStr = (s: any) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(`${s}T12:00:00Z`)) && new Date(`${s}T12:00:00Z`).toISOString().slice(0, 10) === s;
@@ -427,7 +429,7 @@ function cleanReading(kind: any, r: any, o: any) {
     case 'dial': {
       const of = r.of == null ? o.scale : r.of; // a reading's own scale, if it gives one and it is bad, is a bad reading; only an absent one falls back to the page's
       const okOf = Number.isInteger(of) && of >= 1 && of <= 100;
-      if (m || !Number.isInteger(r.value) || !fin(r.value) || !okOf || (r.value > of && !o.pin)) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
+      if (m || !Number.isInteger(r.value) || !fin(r.value) || r.value < 0 || r.value > DIAL_MAX || !okOf || (r.value > of && !o.pin)) { o.word = 'not reported'; return { ...gone(), of: okOf ? of : Number.isInteger(o.scale) && o.scale >= 1 && o.scale <= 100 ? o.scale : 1 }; }
       if (!o.word) o.word = 'ready';
       return { ...base, value: r.value, of, change: r.change };
     }
