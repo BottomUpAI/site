@@ -175,6 +175,10 @@ export function drawCouncilPage(doc: Document, snaps: Partial<Record<CouncilFeed
   if (oldest !== undefined && shownAny) {
     const sources = feeds.flatMap(([f, name]) => (f ? [name] : []));
     put(doc, "c-asof", asOfLine({ at: [oldest], sources, now: now.getTime(), stale: isStale(oldest, now) }));
+  } else if (!shownAny) {
+    // Nothing drawn at all (every feed down or unreadable): the page keeps its title and says so plainly, once.
+    const p = el(doc, "p", "asof", "No readings yet.");
+    fill(doc, "c-asof", [p]);
   } else fill(doc, "c-asof", []);
   const defsSlot = doc.getElementById("c-defs");
   if (defsSlot && defsSlot.childElementCount === 0) defsSlot.append(...parse(doc, defs("house")));

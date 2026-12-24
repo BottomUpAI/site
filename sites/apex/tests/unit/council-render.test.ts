@@ -204,7 +204,10 @@ describe("missing", () => {
   test("no feed at all: every panel, slot and the freshness mark hides, and nothing is drawn", async () => {
     const doc = await draw({});
     expect(shown(doc)).toEqual([]);
-    expect($(doc, "[data-slot]").every((s) => s.hidden && s.children.length === 0)).toBe(true);
+    // the one thing said: nothing has been reported (the page keeps its title)
+    expect($(doc, "[data-slot]").filter((s) => !s.hidden).map((s) => s.id)).toEqual(["c-asof"]);
+    expect(doc.getElementById("c-asof")!.textContent).toBe("No readings yet.");
+    expect($(doc, "[data-slot]").filter((s) => s.id !== "c-asof").every((s) => s.hidden && s.children.length === 0)).toBe(true);
     expect($(doc, ".m, .card")).toHaveLength(0);
     expect($(doc, "h2").every((h) => !h.hasAttribute("tabindex"))).toBe(true);
   });
