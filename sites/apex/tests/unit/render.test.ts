@@ -914,3 +914,62 @@ describe("tab stops: each filled slot is one row", () => {
     }
   });
 });
+
+describe("a count the contract does not allow is never drawn", () => {
+  // The oracle is the contract (schema.json: every count is an integer from 0): a negative or huge number is not a reading.
+  const text = (doc: Document, id: string) => doc.getElementById(id)!.textContent ?? "";
+
+  test.each([-1, 100_001, 1.5])("incidents open %s: nothing is drawn, no lamp, no sum", async (open) => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.open = open;
+    renderIncidents(doc, snap, NOW);
+    expect(doc.getElementById("incidents")!.hidden).toBe(true);
+    expect(text(doc, "incidents")).not.toContain(`${open} open`);
+  });
+
+  test("incidents closed -1: nothing is drawn", async () => {
+    const doc = await home();
+    const snap = fixture("incidents");
+    snap.closed = -1;
+    renderIncidents(doc, snap, NOW);
+    expect(doc.getElementById("incidents")!.hidden).toBe(true);
+  });
+
+  test("now.total -2 with roles: no figure, no lights, no '-2'", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.now.total = -2;
+    renderActivity(doc, snap, NOW);
+    expect($(doc, "#agents-now > .light")).toHaveLength(0);
+    expect($(doc, "#agents-now .figure")).toHaveLength(0);
+    expect(text(doc, "agents-now")).not.toContain("-2");
+    expect(doc.getElementById("agents-asof")!.textContent).not.toContain("agents working");
+  });
+
+  test("an hour with peak -3 is not a window", async () => {
+    const doc = await home();
+    const snap = fixture("activity");
+    snap.hours.push({ at: "2026-12-20T16:00:00Z", peak: -3 });
+    renderActivity(doc, snap, NOW);
+    const cells = $(doc, "#agents-hours > .cell");
+    expect(cells).toHaveLength(2);
+    expect(cells.map((c) => c.getAttribute("aria-label")).join()).not.toContain("-3");
+  });
+
+  test.each([
+    [{ value: -1, of: 5 }, "a negative value"],
+    [{ value: 7, of: -5 }, "a negative whole"],
+    [{ value: 7, of: "8" }, "a whole that isn't a number"],
+    [{ value: 100_001 }, "a value past the contract's cap"],
+  ] as [Json, string][])("a light with %o (%s) is skipped", async (bad) => {
+    const doc = await home();
+    const snap = fixture("systems");
+    Object.assign(snap.lights[0], bad);
+    if (!("of" in bad)) delete snap.lights[0].of;
+    renderSystems(doc, snap, NOW);
+    const lights = $(doc, "#lights > .light");
+    expect(lights).toHaveLength(snap.lights.length - 1);
+    expect(lights.map((l) => l.getAttribute("aria-label"))).not.toContain(expect.stringContaining("Goldentooth nodes ready"));
+  });
+});

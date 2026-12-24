@@ -45,7 +45,7 @@ const NEEDS: Record<Feed, (s: Loose) => boolean> = {
   today: (s) => isStr(s.date) && Array.isArray(s.items),
   council: (s) => Array.isArray(s.today) && Array.isArray(s.days),
   systems: (s) => Array.isArray(s.lights),
-  incidents: (s) => isInt(s.open) && isInt(s.closed) && Array.isArray(s.items),
+  incidents: (s) => isCount(s.open) && isCount(s.closed) && Array.isArray(s.items),
   activity: (s) => Array.isArray(s.hours) && Array.isArray(s.days),
 };
 
@@ -344,7 +344,7 @@ export function missingNotes(missing: unknown): string[] {
  *  known, "not all reporting"), and whether it is old or missing (`silent`: the
  *  hours and the current day rest on it, so they go stale with it). */
 export function readNow(s: Loose, now: Date): { at: string | undefined; total: unknown; roles: unknown; notes: string[]; partial: boolean; silent: boolean } {
-  const at = isObj(s.now) && isTime(s.now.at) && isInt(s.now.total) ? s.now.at : undefined;
+  const at = isObj(s.now) && isTime(s.now.at) && isCount(s.now.total) ? s.now.at : undefined;
   const { total, roles } = isObj(s.now) ? s.now : { total: undefined, roles: undefined };
   const partial = at !== undefined && isObj(s.now) && Object.hasOwn(s.now, "missing");
   const known = partial && isObj(s.now) ? missingNotes(s.now.missing) : [];
@@ -358,7 +358,7 @@ export function readNow(s: Loose, now: Date): { at: string | undefined; total: u
 export function hourReadings(s: Loose, now: Date): { at: string; n: number; reported: boolean; name: string; text: string; faded: boolean }[] {
   const { at, silent } = readNow(s, now);
   return (Array.isArray(s.hours) ? (s.hours as unknown[]) : []).flatMap((h) => {
-    if (!isObj(h) || !isTime(h.at) || !isInt(h.peak)) return [];
+    if (!isObj(h) || !isTime(h.at) || !isCount(h.peak)) return [];
     const when = clock(h.at, now, false);
     const reported = at === undefined || Date.parse(h.at) <= Date.parse(at);
     const what = reported ? `${h.peak} at once` : "not reported yet";
@@ -417,7 +417,7 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   else fill(doc, "agents-now", lights);
   // The one small figure: the count and its words, before the lights. Only a count the feed gave.
   const now_ = doc.getElementById("agents-now");
-  if (now_ && !now_.hidden && at !== undefined && isInt(total)) {
+  if (now_ && !now_.hidden && at !== undefined && isCount(total)) {
     const f = figure(total, { clock: clock(at, now), partial, silent });
     const p = doc.createElement("p");
     p.className = "figure";
@@ -435,7 +435,7 @@ export function renderActivity(doc: Document, snap: unknown, now: Date): void {
   // A strip of one or two windows says little and sits orphaned at the end of the lamps' row: it is drawn only from this many hours (a single window alone is no strip).
   row("agents-hours", hours.length >= MIN_HOURS ? hours.reverse() : []);
   // The strip names its source too, even when the figure could not be drawn (`now` invalid): then by the snapshot's own time.
-  if (hours.length >= MIN_HOURS && (at === undefined || !now_ || now_.hidden || !isInt(total))) stamp(doc, "activity", at ?? (s.at as string), now);
+  if (hours.length >= MIN_HOURS && (at === undefined || !now_ || now_.hidden || !isCount(total))) stamp(doc, "activity", at ?? (s.at as string), now);
 }
 
 /** A span with a class and text, set through textContent. */
@@ -463,10 +463,11 @@ const SVG = "http://www.w3.org/2000/svg";
 const W = 48;
 const H = 24;
 
-/** A light's value as its card says it, or undefined if it isn't one. */
+/** A light's value as its card says it, or undefined if it isn't one. A number is a count (0 to 100000); an `of` that is
+ *  there but is not a count makes the light unreadable, never a bare number that hides its whole. */
 function valueText(light: Item, now: Date): string | undefined {
   const v = light.value;
-  if (isInt(v)) return isInt(light.of) ? `${v} of ${light.of}` : String(v);
+  if (isCount(v)) return light.of === undefined ? String(v) : isCount(light.of) ? `${v} of ${light.of}` : undefined;
   if (isTime(v)) return clock(v, now, false);
   return isStr(v) && VALUES.includes(v) ? v : undefined;
 }
