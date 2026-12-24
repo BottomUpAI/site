@@ -4,7 +4,7 @@
 // undefined (the panel then hides, or the part draws "not reported"): nothing is ever turned into a zero.
 // No clock is read here: `now` is a parameter.
 import { CHECKS, type Check, HOME_ZONE, isStale, OFFICES, ROLES, todayIn } from "@bottomuplabs/ui/live/core";
-import { clock, daysBefore, https, isInt, hourReadings, isCheck, isCount, isDate, isObj, isOffice, isStr, isTime, type Loose, monthDay, readNow, tally } from "../scripts/render.ts";
+import { clock, daysBefore, https, hourReadings, isCheck, isCount, isDate, isObj, isOffice, isStr, isTime, type Loose, monthDay, readNow, tally } from "../scripts/render.ts";
 
 export type Reading = Record<string, unknown>;
 

@@ -318,7 +318,7 @@ test("forced colors: the hatch and the shapes are still there", async ({ page })
 test("forced colors: an hour with no reading is not drawn like an hour of zero", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   const snaps = councilSnapshots(NOW);
-  const act = snaps["activity"] as { hours: { at: string }[] };
+  const act = snaps["activity"] as { hours: { at: string; peak: number }[] };
   act.hours.push({ at: "2026-12-21T15:00:00Z", peak: 1 }); // an hour that begins after the count's own time: not reported yet
   await open(page, snaps);
   const look = (sel: string) => page.locator(sel).first().evaluate((e) => ({ fill: getComputedStyle(e).fill, stroke: getComputedStyle(e).stroke, dash: getComputedStyle(e).strokeDasharray }));
