@@ -170,6 +170,29 @@ const withCounts = (counts: unknown | undefined): Snaps => {
 };
 const FIXTURE_COUNTS = { waiting: 2, builds: { used: 3, limit: 5 }, questions: 1 };
 
+// the largest values the contract allows (fixture values): six digits must not push a 320 px phone sideways
+const withHuge = (): Snaps => {
+  const s = withCounts({ waiting: 100000, builds: { used: 100000, limit: 100000 }, questions: 100000 });
+  const q = (s["activity"] as Record<string, any>)["queue"];
+  for (const office of ["the Goldentooth Works", "the Small Council"]) q.offices[office] = { open: 100000, held: 100000, finished: 100000 };
+  return s;
+};
+const HUGE_PAGES = ["/agents/rook/", "/agents/postern/"];
+test("a 320 px phone with six-digit readings has no sideways scroll, light and dark", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const path of HUGE_PAGES) {
+      await page.unrouteAll();
+      await page.clock.setFixedTime(NOW);
+      await serve(page, withHuge());
+      await page.goto(path, { waitUntil: "networkidle" });
+      if (path === "/agents/postern/") await expect(page.locator("#ap-hero .figure")).toContainText("100000");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} ${scheme}`).toBeLessThanOrEqual(320);
+    }
+  }
+});
+
 test.describe("postern", () => {
   test("without counts: the dial is not reported, the rest is drawn, the fold says the number is waiting", async ({ page }) => {
     const errors = watchErrors(page);

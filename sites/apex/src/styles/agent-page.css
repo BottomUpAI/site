@@ -92,3 +92,5 @@ body:has(main.page > .agentpage) .site-nav > nav { max-width: 64rem; }
 
 /* a flag is a word or two; if one ever grows (a long source name), it wraps rather than push the page sideways */
 .agentpage .flag { white-space: normal; overflow-wrap: anywhere; }
+/* a hero figure of six digits (a count may be up to 100000) breaks on a 320 px phone rather than push the page sideways; a figure that fits never breaks */
+.agentpage .hero .figure { overflow-wrap: anywhere; }
