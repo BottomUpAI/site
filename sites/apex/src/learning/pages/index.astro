@@ -26,6 +26,7 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
   {
     L && t ? (
       <>
+        <div class="lw-plate">
         <section class="lw-figures lw" aria-label="Figures">
           <div><b>{fmt(t.settled)}</b><span>settled, of {fmt(t.cards_reviewed)} cards</span></div>
           <div><b>{fmt(t.missed_then_settled)}</b><span>missed, then settled</span></div>
@@ -44,12 +45,15 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
           Overdue: more than {L.feed.rules.settled_days} days past its review. From Anki's review history through {shortDay(L.feed.through ?? "", true)}.
         </p>
 
+        </div>
+
         <a class="hb-door lw" href="/learning/heartbeat/">
           <Raster L={L} cards={L.cardsOf((c) => !c.suspended && c.first !== undefined).sort((a, b) => (a.first ?? "").localeCompare(b.first ?? ""))} label="Every card" small />
           <span><b>Heartbeat</b> Every review, card by card, and a replay of the record</span>
         </a>
 
         <h2>Subjects</h2>
+        <div class="lw-plate lw-subjects">
         <table class="lw-table lw subjects">
           <thead>
             <tr>
@@ -72,6 +76,7 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
             ))}
           </tbody>
         </table>
+        </div>
       </>
     ) : (
       <p class="lw">No learning feed in this build.</p>
