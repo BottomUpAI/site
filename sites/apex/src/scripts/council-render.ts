@@ -158,22 +158,25 @@ export function drawCouncilPage(doc: Document, snaps: Partial<Record<CouncilFeed
   const activity = shapedLoose("activity", snaps.activity);
   const incFeed = shapedLoose("incidents", snaps.incidents);
 
-  drawNow(doc, activity, now);
-  drawToday(doc, council, now);
-  drawOffices(doc, council, now);
-  drawQueue(doc, activity, now);
-  drawIncidents(doc, incFeed, now);
+  // Each panel's own reading time (now.at, queue.at, the snapshot's), its source, and the slots it fills.
+  const drawn: [string | undefined, string, string[]][] = [
+    [drawNow(doc, activity, now), "agent counter", ["c-big", "c-hall", "c-onwatch"]],
+    [drawToday(doc, council, now), "office runner", ["c-lanes", "c-checks", "c-list"]],
+    [drawOffices(doc, council, now), "office runner", ["c-almanac"]],
+    [drawQueue(doc, activity, now), "agent counter", ["c-bars", "c-flow"]],
+    [drawIncidents(doc, incFeed, now), "incident log", ["c-counts", "c-strips"]],
+  ];
   for (const panel of doc.querySelectorAll<HTMLElement>("section.panel")) {
     panel.hidden = panel.querySelector("[data-slot]:not([hidden])") === null;
   }
 
-  // The one source-and-time line of the page: the oldest feed's time, once, under the sheet.
-  const feeds: [Loose | undefined, string][] = [[activity, "agent counter"], [council, "office runner"], [incFeed, "incident log"]];
-  const times = feeds.flatMap(([f]) => (f && isTime(f.at) ? [f.at] : []));
-  const oldest = [...times].sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  // The one source-and-time line of the page, once, under the sheet: the oldest time among the readings that actually drew (so it is
+  // never fresher than any mark it speaks for), and only the sources of those.
+  const shown = drawn.filter(([at, , slots]) => at !== undefined && isTime(at) && slots.some((id) => doc.getElementById(id)?.hidden === false));
+  const oldest = shown.map(([at]) => at!).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   const shownAny = [...doc.querySelectorAll("section.panel")].some((p) => !p.hasAttribute("hidden"));
   if (oldest !== undefined && shownAny) {
-    const sources = feeds.flatMap(([f, name]) => (f ? [name] : []));
+    const sources = ["agent counter", "office runner", "incident log"].filter((name) => shown.some(([, source]) => source === name));
     put(doc, "c-asof", asOfLine({ at: [oldest], sources, now: now.getTime(), stale: isStale(oldest, now) }));
   } else if (!shownAny) {
     // Nothing drawn at all (every feed down or unreadable): the page keeps its title and says so plainly, once.

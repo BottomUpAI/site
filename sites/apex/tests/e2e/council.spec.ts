@@ -72,7 +72,7 @@ test("fills every panel from the fixtures", async ({ page }) => {
   await expect(page.locator("#c-strips .inc")).toHaveCount(4);
   // One source-and-time line for the whole page, not one a panel.
   await expect(page.locator(".asof")).toHaveCount(1);
-  await expect(page.locator("#c-asof")).toContainText("As of 09:05 ET");
+  await expect(page.locator("#c-asof")).toContainText("As of 09:04 ET"); // the count (now.at 09:04:10) is the oldest reading drawn
   expect(await strayText(page)).toEqual([]);
   expect(errors).toEqual([]);
 });

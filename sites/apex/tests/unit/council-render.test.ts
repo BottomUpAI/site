@@ -419,7 +419,7 @@ describe("stale and the Mac asleep", () => {
     const marks = $(doc, ".m");
     expect(marks.every((m) => m.hasAttribute("data-stale"))).toBe(true);
     expect($(doc, "#c-now .part").every((p) => p.getAttribute("data-state") === "stale")).toBe(true);
-    expect($(doc, "#c-asof .asof")[0]!.textContent).toMatch(/^As of 09:05 ET · 2 h 30 min ago · source: /);
+    expect($(doc, "#c-asof .asof")[0]!.textContent).toMatch(/^As of 09:04 ET · 2 h 31 min ago · source: /); // the count (now.at, 09:04:10) is the oldest reading drawn
     expect(cardOf(doc, $(doc, "#c-hall .hc")[0]!)).toMatch(/at once/);
     expect($(doc, "#c-list .tl-wide li").every((l) => l.hasAttribute("data-stale"))).toBe(true);
     // The text is the same as when fresh.
@@ -440,6 +440,35 @@ describe("stale and the Mac asleep", () => {
     expect($(doc, "#c-lanes .tm").some((m) => m.hasAttribute("data-stale"))).toBe(false);
     expect($(doc, "#c-incidents .part")[0]!.getAttribute("data-state")).toBe("stale");
     expect($(doc, "#c-today .part").every((p) => p.getAttribute("data-state") === "ok")).toBe(true);
+  });
+
+  // The scenario: every snapshot written at 15:20 ET, but the count inside it (now.at) is from 15:02. The line speaks for the count too,
+  // so it must say 15:02, and once 15:02 is past the 20-minute window, that it is old.
+  const lateSnaps = () => {
+    const snaps = full();
+    for (const f of Object.values(snaps)) f.at = "2026-12-21T20:20:00Z";
+    snaps.activity!.queue.at = "2026-12-21T20:20:00Z";
+    snaps.activity!.now.at = "2026-12-21T20:02:00Z";
+    return snaps;
+  };
+  test("the line takes the oldest time among the readings drawn, the count's own (now.at), not its snapshot's", async () => {
+    const doc = await draw(lateSnaps(), new Date("2026-12-21T20:21:00Z"));
+    expect(doc.getElementById("c-big")!.hidden).toBe(false);
+    expect($(doc, ".asof")[0]!.textContent).toBe("As of 15:02 ET · source: agent counter, office runner, incident log");
+  });
+
+  test("and says the count is old once it is, though every snapshot is fresh", async () => {
+    const doc = await draw(lateSnaps(), new Date("2026-12-21T20:25:00Z"));
+    expect($(doc, ".asof")[0]!.textContent).toBe("As of 15:02 ET · 23 min ago · source: agent counter, office runner, incident log");
+  });
+
+  test("a feed whose panels drew nothing is neither named nor timed on the line", async () => {
+    const snaps = full();
+    // An incidents snapshot with nothing readable in it: its panel stays hidden.
+    snaps.incidents = { version: 1, feed: "incidents", at: "2026-12-21T12:00:00Z", items: [{}] };
+    const doc = await draw(snaps);
+    expect(shown(doc)).not.toContain("c-incidents");
+    expect($(doc, ".asof")[0]!.textContent).toBe("As of 09:04 ET · source: agent counter, office runner");
   });
 
   test("Mac asleep: now is stale, its hours stop at it, hours after are not reported, days are present", async () => {
