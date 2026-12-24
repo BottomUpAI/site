@@ -54,7 +54,7 @@ test("no comment in the site's stylesheets swallows a rule (an unclosed comment 
   }
   // the crumb's own rules are live, not commented out
   const page = readFileSync(join(dir, "agent-page.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const sel of [".agentpage .crumb {", ".agentpage .crumb span:first-child {", ".agentpage .crumb span + span {"]) expect(page, sel).toContain(sel);
+  for (const sel of [".agentpage .crumb {", ".agentpage .crumb span {"]) expect(page, sel).toContain(sel);
 });
 
 describe("builds", { timeout: 300_000 }, () => {
