@@ -334,6 +334,26 @@ describe("working now", () => {
     (s.activity as any).now.missing = ["the laptop"];
     expect(readWorking(s, OFFICE, NOW).state).toBe("missing");
   });
+  test.each([
+    ["a string", "the laptop"], ["null", null], ["an object", {}], ["an empty list", []], ["an unknown source", ["the attic"]], ["a duplicate", ["the laptop", "the laptop"]], ["a number", 1],
+  ])("a now.missing that is %s is a broken block: not reported, never 0", (_n, m) => {
+    const s = snaps();
+    delete (s.activity as any).now.roles[OFFICE];
+    (s.activity as any).now.missing = m;
+    expect(readWorking(s, OFFICE, NOW).state).toBe("missing");
+    expect(readWorking(s, OFFICE, NOW)).not.toHaveProperty("value");
+    (s.activity as any).now.roles[OFFICE] = 2;
+    expect(readWorking(s, OFFICE, NOW).state).toBe("missing");
+  });
+  test("a well-formed now.missing still lets a given count be drawn; only an absent key allows the 0", () => {
+    const s = snaps();
+    (s.activity as any).now.roles[OFFICE] = 2;
+    (s.activity as any).now.missing = ["the server"];
+    expect(readWorking(s, OFFICE, NOW)).toMatchObject({ state: "ok", value: 2 });
+    delete (s.activity as any).now.roles[OFFICE];
+    delete (s.activity as any).now.missing;
+    expect(readWorking(s, OFFICE, NOW)).toMatchObject({ state: "ok", value: 0 });
+  });
   test("a late now is stale, never missing and never 0; no now is not reported", () => {
     const s = snaps();
     (s.activity as any).now.roles[OFFICE] = 2;

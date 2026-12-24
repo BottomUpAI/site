@@ -196,6 +196,8 @@ export function readQuestions(snaps: Snaps, now: Date): Reading {
   return { state: "ok", at: x.at, source: x.source, value: v };
 }
 
+/** The sources `now.missing` may name (schema.json activity.now.missing). */
+const NOW_SOURCES: readonly unknown[] = ["the laptop", "the server"];
 /** activity.working-now for `office`: `now.roles[office]`. A late `now.at` is stale (the Mac asleep keeps its last count: drawn faded, saying so). An office with no key is a true 0 only when every source reported; with `now.missing` it is not reported. */
 export function readWorking(snaps: Snaps, office: string | null, now: Date): Reading {
   const s = feedOf(snaps, "activity");
@@ -205,7 +207,12 @@ export function readWorking(snaps: Snaps, office: string | null, now: Date): Rea
   if (state === "missing") return missing("agent counter");
   const source = sourceOf(s?.source, "agent counter");
   const roles = n.roles as Record<string, unknown>;
-  if (!Object.hasOwn(roles, office)) return Array.isArray(n.missing) && n.missing.length > 0 ? missing(source) : { state, at: n.at as string, source, value: 0 };
+  // `missing` absent (the old contract) is every source reported; present, it is a silent source if it is well
+  // formed, and a broken block if not: either way an office with no key is not reported, and a broken one is never read
+  const silent = Object.hasOwn(n, "missing");
+  const m = n.missing;
+  if (silent && !(Array.isArray(m) && m.length >= 1 && m.length <= NOW_SOURCES.length && m.every((x) => NOW_SOURCES.includes(x)) && new Set(m).size === m.length)) return missing(source);
+  if (!Object.hasOwn(roles, office)) return silent ? missing(source) : { state, at: n.at as string, source, value: 0 };
   return isCount(roles[office]) ? { state, at: n.at as string, source, value: roles[office] } : missing(source);
 }
 
