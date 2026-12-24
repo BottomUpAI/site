@@ -210,7 +210,7 @@ if (liveNine().includes("evenhand")) {
       await expect(page.locator(".hero-fig")).toHaveText(/^3/);
       await expect(page.locator(".hero-of")).toHaveCount(0);
       await expect(page.locator(".hero-svg")).toHaveAttribute("aria-label", "3 reached him this week.");
-      await expect(page.locator("details.notlive")).toHaveCount(0); // the one line it had is gone, and the fold with it
+      await expect(page.locator(".notlive")).toHaveCount(0); // the one line it had is gone, and the fold with it
       await expect(page.locator(".hero-word")).toContainText("reached him");
       await expect(page.locator("#ap-asof .asof")).toHaveCount(1);
       expect(errors).toEqual([]);
@@ -238,8 +238,8 @@ if (liveNine().includes("hindcast")) {
     await open(page, "hindcast");
     await expect(page.locator(".book, #ap-asof, .part")).toHaveCount(0);
     await expect(page.locator(".hero")).toHaveAttribute("data-state", "missing");
-    await expect(page.locator("details.notlive li")).toHaveCount(5, { timeout: 1000 }).catch(() => undefined);
-    expect(await page.locator("details.notlive li").count()).toBe(5);
+    await expect(page.locator(".notlive li")).toHaveCount(5, { timeout: 1000 }).catch(() => undefined);
+    expect(await page.locator(".notlive li").count()).toBe(5);
     expect(requests).toEqual([]);
     // the stage is the dark setting in both schemes, a ground of gradients axe does not measure: the caption and the
     // word on it reach 4.5:1 at every point of the ground the browser computed (tests/unit/hindcast-dusk.test.ts runs
