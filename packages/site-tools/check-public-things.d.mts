@@ -10,7 +10,7 @@ export function reach(
 export function checkOffline(
   things: Thing[],
   sites: Map<string, string>,
-  options?: { start?: string; today?: string },
+  options?: { start?: string; today?: string; expired?: "fail" | "warn" },
 ): { failures: string[]; notes: string[]; reached: number; held: number; paths: string[] };
 type Outcome = { id: string; url: string; outcome: string };
 export function checkLive(
@@ -21,3 +21,5 @@ export function checkLive(
     concurrency?: number;
   },
 ): Promise<{ dead: Outcome[]; heldDead: Outcome[]; alive: number }>;
+
+export function holdProblems(thing: Thing, today: string, options?: { expired?: boolean }): string[];
