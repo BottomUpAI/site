@@ -104,3 +104,27 @@ test("a warn-only override reports a page over its budget without failing", () =
   const strict = run(site({ "budgets.json": CONFIG, "dist/index.html": KB, "dist/notebooks/a/index.html": KB.repeat(6) }));
   expect(strict.status).toBe(1);
 });
+
+test("a script counts with the chunks it imports (static import, side-effect import, export from, modulepreload), each once", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 5, fonts: 170, images: 100, total: 250 } });
+  const page = (extra = "") => `<script type="module" src="/_astro/a.js"></script>${extra}`;
+  const chunk = (n: number) => "y".repeat(n * 1024);
+  const base = {
+    "budgets.json": cfg,
+    "dist/_astro/a.js": `import{x}from"./b.js";import"./c.js";export*from"../_astro/d.js";${chunk(1)}`,
+    "dist/_astro/b.js": `import "./c.js";${chunk(1)}`,
+    "dist/_astro/c.js": chunk(1),
+    "dist/_astro/d.js": chunk(1),
+  };
+  // 4 KB of script in all (a, b, c, d; c once): under the 5 KB budget it passes ...
+  const ok = run(site({ ...base, "dist/index.html": page() }));
+  expect(ok.status, ok.out).toBe(0);
+  expect(ok.out).toMatch(/\b4\.[0-3]\b/);
+  // ... and an extra preloaded chunk the script does not import tips it over.
+  const over = run(site({ ...base, "dist/_astro/e.js": chunk(1), "dist/index.html": page('<link rel="modulepreload" href="/_astro/e.js">') }));
+  expect(over.status).toBe(1);
+  expect(over.out).toMatch(/js/);
+  // A dynamic import() is on demand, not counted; neither is an import of a package name.
+  const dyn = run(site({ ...base, "dist/_astro/a.js": `import("./e.js");import "lodash";import"./b.js";import"./c.js";import"./d.js";${chunk(1)}`, "dist/_astro/e.js": chunk(9), "dist/index.html": page() }));
+  expect(dyn.status, dyn.out).toBe(0);
+});

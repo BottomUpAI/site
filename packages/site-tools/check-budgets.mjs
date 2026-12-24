@@ -2,6 +2,9 @@
 // Per-page byte budgets: each page's HTML plus everything it references
 // (stylesheets, scripts, images, and the fonts those stylesheets reference).
 // Sizes are uncompressed bytes on disk, so the real transfer is smaller.
+// Scripts count with the chunks they load: a page's <script src> and <link rel="modulepreload"> files, and every file those import
+// statically (`import ... from "./x.js"`, `import "./x.js"`, `export ... from "./x.js"`), each file once, so a bundler that splits
+// shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import()` loads on demand and is not counted.
 //
 //   node check-budgets.mjs <dir> [--config <file>]
 //
@@ -10,7 +13,7 @@
 //     "overrides": [{ "name": "…", "match": "<regex on the page path>", "budgets": { "html": 200 }, "warn": false }] }
 // Exits 1, printing a per-page table, if any page is over a budget.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, posix, relative } from "node:path";
 
 const KB = 1024;
 const MEASURES = ["html", "css", "js", "fonts", "images", "total"];
@@ -95,6 +98,27 @@ const size = (url) => {
 };
 const local = (url) => url.startsWith("/") && !url.startsWith("//");
 
+/** The scripts and every file they import statically, as site-absolute urls, each once. */
+function importGraph(roots) {
+  const seen = new Set();
+  const todo = [...roots];
+  while (todo.length > 0) {
+    const url = todo.pop();
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const file = join(dir, url);
+    if (!existsSync(file) || !/\.m?js$/.test(url)) continue;
+    const code = readFileSync(file, "utf8");
+    const specs = [...code.matchAll(/(?:^|[;}\s])(?:import|export)\s*(?:[\w*${},\s]*?\s*from\s*)?["']([^"']+)["']/g)].map((m) => m[1]);
+    for (const spec of specs) {
+      if (!spec.startsWith("./") && !spec.startsWith("../") && !spec.startsWith("/")) continue;
+      const next = spec.startsWith("/") ? spec : posix.normalize(posix.join(posix.dirname(url), spec));
+      todo.push(next.split(/[?#]/)[0]);
+    }
+  }
+  return seen;
+}
+
 function measure(htmlPath) {
   const html = readFileSync(htmlPath, "utf8");
   const sizes = { html: Buffer.byteLength(html), css: 0, js: 0, fonts: 0, images: 0 };
@@ -106,7 +130,13 @@ function measure(htmlPath) {
     for (const [, font] of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) fonts.add(font);
   }
   for (const font of fonts) sizes.fonts += size(font);
-  for (const [, url] of html.matchAll(/<script\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.js += size(url);
+  const scripts = new Set();
+  for (const [, url] of html.matchAll(/<script\b[^>]*src="([^"]+)"/g)) if (local(url)) scripts.add(url.split(/[?#]/)[0]);
+  for (const [, tag] of html.matchAll(/<link\b([^>]*)>/g)) {
+    const href = /\brel="modulepreload"/.test(tag) ? /\bhref="([^"]+)"/.exec(tag)?.[1] : undefined;
+    if (href && local(href)) scripts.add(href.split(/[?#]/)[0]);
+  }
+  for (const url of importGraph(scripts)) sizes.js += size(url);
   sizes.js += [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + (m[1]?.length ?? 0), 0);
   for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.images += size(url);
   sizes.total = sizes.html + sizes.css + sizes.js + sizes.fonts + sizes.images;

@@ -26,14 +26,14 @@
       }
     },
     {
-      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; total is 241.7 KB measured plus that room; 16 KB of JS for the live script, the roving tab stops it shares with the council page (scripts/roving.ts: about 2 KB minified) and the cards script (about 2.1 KB)",
+      "name": "the front page, the dashboard: the grid of days (a linked, labeled square for every day on record), the timeline's rows and the live slots: 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; total is 241.7 KB measured plus that room; 17 KB of JS (16.1 KB measured with the chunks the page imports counted): the live script and the live helpers chunk it shares with the council page (roving tab stops included) and the cards script (about 2.1 KB)",
       "match": "^index\\.html$",
-      "budgets": { "html": 120, "js": 16, "total": 350 }
+      "budgets": { "html": 120, "js": 17, "total": 350 }
     },
     {
-      "name": "the council page in the ship language, measured at 4.1 KB of html, 46.8 KB of css, 34.2 KB of js, 197.2 KB of fonts and 282.3 KB in all (Dec 23): the panels are drawn in the browser, so the html is small; the css is the shared agent sheets (agents, instruments, parts, council) plus the house palette and the page's own rules; the js is the page's script, the shared readings and parts that draw eight kinds of figure, the live helpers, the roving tab stops and the cards script; the fonts are 36 KB over the 170 KB default because the page sets its headings in Fraunces",
+      "name": "the council page in the ship language, measured with the scripts it imports counted (Dec 23): 4.1 KB of html, 47.4 KB of css, 49.0 KB of js, 197.2 KB of fonts and 297.7 KB in all. The panels are drawn in the browser, so the html is small; the css is the shared agent sheets (agents, instruments, parts, council) plus the house palette and the page's own rules; the js is the page's script (9.2 KB), the drawing kit chunk the build always makes of the agents' parts and palette (24.6 KB, pinned in astro.config.mjs so it is the same whichever pages are built), the live helpers chunk it shares with home (14.2 KB) and the cards script (2.1 KB); the fonts are 27 KB over the 170 KB default because the page sets its headings in Fraunces",
       "match": "^council/index\\.html$",
-      "budgets": { "css": 48, "js": 35, "fonts": 200, "total": 285 }
+      "budgets": { "css": 48, "js": 50, "fonts": 200, "total": 300 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",

@@ -20,7 +20,15 @@ const config = siteConfig({
 });
 // Scripts are never inlined: the production CSP (script-src 'self') blocks an
 // inline script, so the heartbeat's replay must load from a file.
-config.vite = { ...config.vite, build: { ...config.vite?.build, assetsInlineLimit: 0 } };
+// The drawing kit (draw, text, parts, council-parts and the palette) is always one chunk, whichever pages are built: left to the bundler
+// it is bundled into /council/'s own script when that is the only page that uses it, and split into a shared chunk as soon as an agent's
+// page uses it too, which changed what /council/ downloads with a build switch. Pinned, /council/'s bytes do not depend on it
+// (check-budgets counts the chunk a page imports, so the budget sees it either way).
+const KIT = /packages\/ui\/src\/agents\/(?:draw|text|parts|council-parts|palette)\.ts$|packages\/ui\/src\/agents\/palette\.json$/;
+config.vite = {
+  ...config.vite,
+  build: { ...config.vite?.build, assetsInlineLimit: 0, rolldownOptions: { output: { codeSplitting: { groups: [{ name: "agents-kit", test: KIT }] } } } },
+};
 
 // The learning window's pages live in src/learning/pages, outside src/pages,
 // and are added only when the build has a feed (src/lib/learning-feed.mjs):
