@@ -301,10 +301,11 @@ const extremes = (days: any) => {
 };
 const tankStaff = (units: any) => { let out = ''; const n = Math.min(units, 12); for (let i = 0; i < n; i++) { const y = (1 - (i + 1) / n) * 100; out += `<rect x="0" y="${num(y)}%" width="100%" height="${num(100 / n)}%" class="${i % 2 === 0 ? 'paint-a' : 'paint-b'}"/>`; } return `<svg class="stafcol" width="12" height="100%" aria-hidden="true">${out}</svg>`; };
 
+const NOT_REPORTED = '<p class="reading none">not reported</p>';
 const ROSE = `<svg class="rose" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="rose-l" fill="none" stroke-width="1.5"/><circle cx="40" cy="40" r="26" class="rose-l" fill="none" stroke-width="1"/><path d="M40 4L46 34L76 40L46 46L40 76L34 46L4 40L34 34Z" class="rose-f"/><path d="M40 14L43 37L66 40L43 43L40 66L37 43L14 40L37 37Z" class="rose-g"/></svg>`;
 function tideImpl(r: any, o: any) {
   const A = o.agent;
-  if (r.state === 'missing') return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true"><span>—</span><span>0</span></div><div class="tank"><div class="glass">${tankStaff(4)}<svg class="marks tidesvg" width="100%" role="img" aria-label="${esc(o.aria)}" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="url(#sky-${A})"/><rect x="0.5" y="0.5" width="99" height="99" class="glass-miss ne" fill="none" stroke-width="2"/></svg></div></div></div></div>`, col: true, lead: `<div class="figure none" aria-hidden="true">—</div>`, readout: '' };
+  if (r.state === 'missing') return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true"><span>—</span><span>—</span></div><div class="tank"><div class="glass">${tankStaff(4)}<svg class="marks tidesvg" width="100%" role="img" aria-label="${esc(o.aria)}" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="url(#sky-${A})"/><rect x="0.5" y="0.5" width="99" height="99" class="glass-miss ne" fill="none" stroke-width="2"/></svg></div></div></div></div>`, col: true, lead: `<div class="figure none" aria-hidden="true">—</div>`, readout: NOT_REPORTED };
   const days = r.days.slice(-o.window), n = days.length;
   const vals = days.map((d: any) => d.v).filter((v: any) => v != null);
   const max: number = nice(Math.max(...vals, 1) * 1.05);
@@ -336,14 +337,14 @@ function tideImpl(r: any, o: any) {
   const lv = lastD && lastD.v != null ? lastD.v : null;
   const lead = `<div class="figure${lv == null ? ' none' : ''}" aria-hidden="true">${lv == null ? '—' : lv}<span class="unit">${esc(o.unit)} ${lv == null ? '' : 'today'}</span></div>`;
   return { body: `<div class="tidewrap" tabindex="0" data-tide="1" data-days="${esc(days.map((d: any) => `${fmtDay(d.date + 'T17:00:00Z')}|${d.v ?? ''}`).join(';'))}" data-unit="${esc(o.unit)}" aria-describedby="${esc(o.id)}-out">
-      <div class="plot"><div class="yaxis" aria-hidden="true">${r.samples ? `<span>${max}</span><span>0</span>` : '<span>—</span><span>—</span>'}</div><div class="tank"><div class="glass">${tankStaff(Math.min(max, 6))}${svg}${o.hero && A === 'akmon' ? ROSE : ''}</div></div></div><div class="under">${weekTicks(n)}${ticks}</div></div>`, col: true, lead, readout: `<p class="reading extremes">${extremes(days)}</p><output class="readout reading" id="${esc(o.id)}-out" aria-live="polite">${lv == null ? 'today: not reported' : `${fmtDay(lastD.date + 'T17:00:00Z')}: ${lv} ${esc(o.unit)}`}</output>` };
+      <div class="plot"><div class="yaxis" aria-hidden="true"><span>${max}</span><span>0</span></div><div class="tank"><div class="glass">${tankStaff(Math.min(max, 6))}${svg}${o.hero && A === 'akmon' ? ROSE : ''}</div></div></div><div class="under">${weekTicks(n)}${ticks}</div></div>`, col: true, lead, readout: `<p class="reading extremes">${extremes(days)}</p><output class="readout reading" id="${esc(o.id)}-out" aria-live="polite">${lv == null ? 'today: not reported' : `${fmtDay(lastD.date + 'T17:00:00Z')}: ${lv} ${esc(o.unit)}`}</output>` };
 }
 
 // ---- strip: columns in a rack ----------------------------------------------------------------
 
 function stripImpl(r: any, o: any) {
   const A = o.agent, H = o.hero ? 150 : 130, s = r.samples || Array(24).fill(null), n = s.length;
-  const vals = s.filter((v: any) => v != null), max = nice(Math.max(...vals, 1));
+  const vals = s.filter((v: any) => v != null), max = nice(Math.max(...vals, 1)), missing = !vals.length;
   let bars = '';
   s.forEach((v: any, i: any) => {
     const x = (i / n) * 100, w = 100 / n;
@@ -353,7 +354,7 @@ function stripImpl(r: any, o: any) {
   });
   const svg = `<svg class="marks stripsvg" width="100%" height="${H}" role="img" aria-label="${esc(o.aria)}"><rect width="100%" height="${H}" rx="6" class="track-bg"/><rect width="100%" height="${H}" rx="6" fill="url(#track-${A})"/><line class="floor" x1="1%" x2="99%" y1="${H - 1}" y2="${H - 1}" stroke-width="2"/>${bars}</svg>`;
   const ticks = `<div class="ticks" aria-hidden="true">${(Array.isArray(o.axis) ? o.axis : [o.t0 ?? '', o.t1 ?? '', o.t2 ?? '', o.t3 ?? '', 'now']).map((t: any) => `<span>${esc(t)}</span>`).join('')}</div>`;
-  return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true"><span>${max}</span><span>0</span></div>${svg}</div><div class="under">${ticks}</div></div>`, col: true, lead: o.lead || '', readout: '' };
+  return { body: `<div class="tidewrap"><div class="plot"><div class="yaxis" aria-hidden="true">${missing ? '<span>—</span><span>—</span>' : `<span>${max}</span><span>0</span>`}</div>${svg}</div><div class="under">${ticks}</div></div>`, col: true, lead: o.lead || '', readout: missing ? NOT_REPORTED : '' };
 }
 
 // ---- tally: enamel segments in a groove --------------------------------------------------------
@@ -469,7 +470,7 @@ function cleanReading(kind: any, r: any, o: any) {
     case 'tide': {
       const days = Array.isArray(r.days) && r.days.length && r.days.length <= 400 && objs(r.days) && r.days.every((d: any) => isDayStr(d.date) && (d.v == null || fin(d.v))) ? r.days : null;
       if (m || !days) return gone();
-      return { ...base, days: days.map((d: any) => ({ date: d.date, v: d.v ?? null, partial: d.partial === true })), samples: Array.isArray(r.samples) ? r.samples : undefined };
+      return { ...base, days: days.map((d: any) => ({ date: d.date, v: d.v ?? null, partial: d.partial === true })) };
     }
     case 'strip': {
       const s = Array.isArray(r.samples) && r.samples.length >= 1 && r.samples.length <= 200 && r.samples.every((v: any) => v == null || fin(v)) ? r.samples : null;

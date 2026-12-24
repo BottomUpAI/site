@@ -34,7 +34,8 @@ describe("hostile readings through every draw kind", () => {
       for (const bad of ["null", "undefined", "NaN", "Infinity", "[object"]) expect(html, `${kind} holds ${bad}`).not.toContain(bad);
       expect(html).not.toMatch(/ style="/);
       expect(html).not.toMatch(/<script|\son\w+="/);
-      if (/figure none|glass-miss|class="none"/.test(html)) {
+      if (/figure none|glass-miss|class="none"|class="reading none"/.test(html)) {
+        for (const m of html.matchAll(/<div class="yaxis"[^>]*>(.*?)<\/div>/g)) expect(m[1], `${kind}: numeral on a missing axis`).not.toMatch(/\d/);
         for (const f of figures(html)) expect(f, `${kind}: a missing reading shows "${f}"`).not.toMatch(/\d/);
         for (const m of html.matchAll(/<dd[^>]*>([^<]*)/g)) expect(m[1]).not.toMatch(/\d/);
         for (const m of html.matchAll(/<text[^>]*>([^<]*)/g)) expect(m[1], `${kind}: numeral on a missing drawing`).not.toMatch(/\d/);
@@ -113,6 +114,23 @@ describe("a day with no reading in a tide is a hatched cell, never a full-height
     expect(html).not.toMatch(/stroke-dasharray="3 3"[^>]*y1="6" y2="97"/);
     expect(D.tide(withGap, { agent: "rook", unit: "u", aria: "a", id: "t" }).readout).toContain("hatched: 1 not reported");
     expect(D.defs("rook")).toContain('id="hatchT-rook"');
+  });
+});
+
+describe("a strip or tide with nothing to draw has no numbers on its axis, and says so", () => {
+  const yaxis = (html: string) => html.match(/<div class="yaxis"[^>]*>(.*?)<\/div>/)![1]!;
+  test("missing, and every sample not reported", () => {
+    for (const [kind, r] of [["strip", { state: "missing" }], ["strip", { ...base, samples: [null, null, null] }], ["strip", { ...base, samples: "x" }], ["tide", { state: "missing" }], ["tide", { ...base, days: [] }]] as const) {
+      const html = flatten(D.KINDS[kind](r, { agent: "rook", unit: "u", aria: "a", id: "t", now: NOW }));
+      expect(yaxis(html), `${kind} ${JSON.stringify(r)}`).not.toMatch(/\d/);
+      expect(html, `${kind} ${JSON.stringify(r)}`).toContain("not reported");
+    }
+  });
+  test("a good tide's axis says its top and its floor", () => {
+    const html = D.tide({ ...base, days: days({ n: 10, seed: 3 }) }, { agent: "rook", unit: "u", aria: "a", id: "t" }).body as string;
+    expect(yaxis(html)).toMatch(/^<span>\d+<\/span><span>0<\/span>$/);
+    const strip = D.strip({ ...base, samples: [1, 5, null] }, { agent: "rook" }).body as string;
+    expect(yaxis(strip)).toBe("<span>5</span><span>0</span>");
   });
 });
 
