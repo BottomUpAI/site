@@ -40,6 +40,9 @@ export interface HeroSpec {
   draw: (K: Kit, r: Reading) => Drawn;
   /** what a real reading says to a screen reader and in the figure, when it is not "N of M" (the feed sends no M) */
   said?: (value: number) => string;
+  /** a hero whose picture cannot hold a count past `over`: a valid count above it is drawn as a full picture and said as "more than N" (never "not reported": the reading is real) */
+  over?: number;
+  saidOver?: (over: number) => string;
 }
 
 const isCount = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 100000;
@@ -153,13 +156,16 @@ export { plural };
 
 /** render one hero: the picture, the figure and the plain word. With no real reading: the full picture with every unit unlit, and "not reported" said once (no figure, no dash). */
 export function renderHero(spec: HeroSpec, reading: unknown): string {
-  const r = guard(reading);
-  const said = !r.missing && r.value !== null && spec.said ? spec.said(r.value) : undefined;
+  // a real count past what the picture can hold (a whole count to 100000, fresh, with a good time): the picture is full and says "more than N"
+  const q: Record<string, unknown> = reading && typeof reading === "object" && !Array.isArray(reading) ? (reading as Record<string, unknown>) : {};
+  const more = spec.over !== undefined && spec.said !== undefined && q.state === "ok" && isCount(q.value) && q.value > spec.over && isCount(q.of) && q.of >= q.value && goodAt(q.at);
+  const r = more ? guard({ ...q, value: spec.over, of: spec.over }) : guard(reading);
+  const said = !r.missing && r.value !== null && spec.said ? (more && spec.saidOver ? spec.saidOver(spec.over!) : spec.said(r.value)) : undefined;
   const aria = r.missing ? `${spec.caption}: not reported.` : said ? `${said}.` : `${spec.caption}: ${r.value} of ${r.of}.`;
   const K = kit();
   const o = spec.draw(K, r);
   const svg = plate(K, { body: o.body, missing: r.missing, label: spec.label, aria: esc(aria) });
-  const fig = r.missing ? "" : said ? `<p class="hero-fig" aria-hidden="true">${r.value}</p>` : `<p class="hero-fig" aria-hidden="true">${r.value}<span class="hero-of">of ${r.of}</span></p>`;
+  const fig = r.missing ? "" : said ? `<p class="hero-fig" aria-hidden="true">${r.value}${more ? "+" : ""}</p>` : `<p class="hero-fig" aria-hidden="true">${r.value}<span class="hero-of">of ${r.of}</span></p>`;
   const word = r.missing ? "not reported" : o.word;
   return `<div class="hero hero-${spec.handle}" data-agent="${spec.handle}" data-state="${r.missing ? "missing" : "ok"}"><div class="hero-art">${svg}</div><div class="hero-read">${fig}<p class="hero-word">${esc(word)}</p></div></div>`;
 }

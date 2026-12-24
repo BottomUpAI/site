@@ -84,8 +84,18 @@ describe("evenhand: the picture and the count agree", () => {
     for (const v of [0, 1, 21]) expect(readBody(ev(v))).not.toMatch(/yes|approv|needs/i);
     expect(readBody(ev(0))).toContain("none reached him");
   });
-  test("past 100 is not reported (the hero's of reaches 100 only)", () => {
-    expect(hero("evenhand", ok(101, 101))).toContain('data-state="missing"');
+  test("past 100 is a real count the picture cannot hold: a full bank, said as more than 100 (never not reported); past 100000, or with a bad time, it is not reported", () => {
+    for (const v of [101, 5000, 100000]) {
+      const html = hero("evenhand", ok(v, v));
+      expect(html).toContain('data-state="ok"');
+      expect(pips(html)).toEqual({ lit: 100, all: 100 });
+      expect(aria(html)).toBe("More than 100 reached him this week.");
+      expect(html).toContain('<p class="hero-fig" aria-hidden="true">100+</p>');
+      expect(html).not.toContain("not reported");
+    }
+    expect(hero("evenhand", ok(100001, 100001))).toContain('data-state="missing"');
+    expect(hero("evenhand", { ...ok(101, 101), state: "stale" })).toContain('data-state="missing"');
+    expect(hero("evenhand", { ...ok(101, 101), at: "nope" })).toContain('data-state="missing"');
     expect(hero("evenhand", ok(0, 21))).toContain('data-state="ok"');
   });
   test("a missing bank has 21 hatched pips, none lit", () => {

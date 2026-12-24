@@ -48,5 +48,5 @@ function draw(K: Kit, r: Reading) {
 export const evenhand: HeroSpec = {
   handle: "evenhand", name: "Evenhand", office: "the Hand", caption: "Questions that reached him this week", label: "QUESTIONS",
   means: "A balance with its beam level, and beside it a bank of 21 pips, three to a row, a week's worth. A lit pip is a question that reached him this week.",
-  cap: 100, dflt: 21, said: (n) => `${n} reached him this week`, draw,
+  cap: 100, dflt: 21, said: (n) => `${n} reached him this week`, over: 100, saidOver: (n) => `More than ${n} reached him this week`, draw,
 };
