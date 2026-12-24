@@ -18,9 +18,9 @@
 import rulesJson from "./rules.json" with { type: "json" };
 import schemaJson from "./schema.json" with { type: "json" };
 
-import { FEEDS, type Feed, type LightId, type Missing, type Office, type Role } from "./core.ts";
+import { COUNT_NAMES, FEEDS, type CountName, type Feed, type LightId, type Missing, type Office, type Role } from "./core.ts";
 
-export { FEEDS, type Feed, OFFICES, type Office, ROLES, type Role, LIGHT_IDS, type LightId, MISSING, type Missing, STALE_MINUTES, HOME_ZONE, isStale, todayIn } from "./core.ts";
+export { FEEDS, type Feed, OFFICES, type Office, ROLES, type Role, LIGHT_IDS, type LightId, MISSING, type Missing, COUNT_NAMES, type CountName, STALE_MINUTES, HOME_ZONE, isStale, todayIn } from "./core.ts";
 
 /** A short plain label for where a reading came from ("Prometheus", "day file"). */
 export type Source = string;
@@ -75,6 +75,7 @@ export type Activity = {
   now?: { at: string; total: number; roles: Partial<Record<Role, number>>; missing?: Missing[] };
   hours: { at: string; peak: number }[];
   days: { date: string; runs: number; peak: number; roles: Partial<Record<Role, number>>; partial?: boolean }[];
+  counts?: { at: string; waiting?: number; builds?: { used: number; limit: number }; questions?: number; missing?: CountName[] };
   queue?: { at: string; offices: Partial<Record<Office, QueueCounts>>; days?: { date: string; filed: number; finished: number }[] } & QueueCounts;
 };
 export type Snapshot = { today: Today; council: Council; systems: Systems; incidents: Incidents; activity: Activity };
@@ -297,8 +298,24 @@ export function checkSnapshot(feed: Feed, value: unknown, extra?: Extra): string
   if (!schema) return ["(top): unknown feed"];
   const ctx: Context = { extra: (extra?.words ?? []).map(wordRegex), now: (extra?.now ?? new Date()).getTime() };
   const out = problemsOf(schema, value, "", ctx);
+  if (feed === "activity") countProblems(value, out);
   screen(schema, value, "", ctx, out);
   return out;
+}
+
+/** P23: each of the three counts is in exactly one place, given as a value or
+ *  named in `missing`. Names are the schema's own, so they are safe to print;
+ *  no value is repeated. */
+function countProblems(value: unknown, out: string[]): void {
+  const counts = isObject(value) && own(value, "counts") ? value["counts"] : undefined;
+  if (!isObject(counts)) return;
+  const listed = own(counts, "missing") && Array.isArray(counts["missing"]) ? counts["missing"] : [];
+  for (const name of COUNT_NAMES) {
+    const given = own(counts, name);
+    const named = listed.includes(name);
+    if (given && named) out.push(`counts.${name}: both given and named in missing`);
+    else if (!given && !named) out.push(`counts.${name}: neither given nor named in missing`);
+  }
 }
 
 /** P3: every number in a snapshot is an integer, so a number written with a
