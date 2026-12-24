@@ -5,7 +5,7 @@
     "council": "/live/v1/council.json (approved Dec 21; DECISIONS 'bottomuplabs.ai redesign')",
     "systems": "/live/v1/systems.json (approved Dec 21 and Dec 22; DECISIONS 'Home dashboard feeds live')",
     "incidents": "/live/v1/incidents.json (approved Dec 21)",
-    "activity": "/live/v1/activity.json (approved Dec 22; his yes: numbers, times and fixed role names only) Dec 23: three counts added, numbers only (DECISIONS 'The agents' pages go live in the nautical style'); see panels/CONTRACT-counts.md"
+    "activity": "/live/v1/activity.json (approved Dec 22: numbers, times and fixed role names only) Dec 23: three counts added, numbers only (DECISIONS 'The agents' pages go live in the nautical style'); see panels/CONTRACT-counts.md"
   },
   "metrics": [
     {
@@ -196,7 +196,7 @@
       ],
       "fresh_minutes": 20,
       "gap": "A stale or absent now.at is missing (the Mac asleep keeps its last count and goes stale at its own time). In a fresh feed an office with no key is 0: the writer lists only roles that have agents working.",
-      "note": "Known limits: his own sessions are left out; the dispatcher's and the Greenseer's sessions on lefford are not counted yet. A role with no key is missing for that office, not 0."
+      "note": "Known limits: the owner's own sessions are left out; the dispatcher's and the Greenseer's sessions on the second machine are not counted yet. A role with no key is missing for that office, not 0."
     },
     {
       "id": "activity.peak-by-hour",
@@ -212,7 +212,7 @@
       ],
       "fresh_minutes": 20,
       "window_hours": 24,
-      "gap": "An hour absent from hours[] is missing. 'his own sessions are left out of hours'.",
+      "gap": "An hour absent from hours[] is missing. 'the owner's own sessions are left out of hours'.",
       "note": "Peak of agents working in that hour."
     },
     {
@@ -231,7 +231,7 @@
       "fresh_minutes": 20,
       "window_days": 400,
       "gap": "A day marked partial is drawn as partial (outlined, a lower bound), never as a plain count. A date not in days[] is missing. In a listed day an office with no key is 0.",
-      "note": "Counted from transcripts on the Mac and spans on lefford; days before the backfill are partial."
+      "note": "Counted from transcripts on the Mac and spans on the second machine; days before the backfill are partial."
     },
     {
       "id": "activity.queue",
@@ -252,7 +252,7 @@
     {
       "id": "activity.queue-flow",
       "status": "held",
-      "held_until": "Y2",
+      "held_until": "a named approval",
       "feed": "activity",
       "path": "queue.days[]",
       "scope": "global",
@@ -264,7 +264,7 @@
       ],
       "fresh_minutes": 20,
       "gap": "As activity.runs-by-day.",
-      "note": "A new kind of public data until Nathan answers Y2 (plans/live-insight.md, R-2). Not drawable until then."
+      "note": "A new kind of public data, held for a named approval (plans/live-insight.md, R-2). Not drawable until then."
     },
     {
       "id": "activity.waiting-on-him",
