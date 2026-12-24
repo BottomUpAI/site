@@ -23,15 +23,15 @@ Design: `design/agent-panels/08-ship-language.md` and `09-ship.md` in BottomUpAI
 
 ## Weight and the budget raise
 
-Budgets are per page and measured by `packages/site-tools/check-budgets.mjs` (css, fonts and script that the page's own `<link>` and `<script>` reference).
+Budgets are per page. The ceilings are in `sites/apex/budgets.json` (a default and overrides matched by path, each override's `name` saying what was measured and when) and are measured on a build by `npm run verify` (`packages/site-tools/check-budgets.mjs`: html, and the css, fonts and script the page's own `<link>` and `<script>` reference, with the chunks it imports counted). The numbers live there only, so this page does not repeat them. Why each agents' override exists:
 
-| | before | agent pages | why |
-|---|---|---|---|
-| fonts | 170 KB | unchanged for the sheets; **`/council/` is raised to 200 KB** (measured 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others). The other faces a page uses are about 114 KB, so an agent page loads about 150 KB. The mock's 66 KB file had four axes the pages do not use. |
+| override (`match`) | why it is raised |
+|---|---|
+| `council/index.html` | the council page sets its headings in Fraunces (fonts over the default), loads the shared agent sheets and the house palette (css), and draws its panels in the browser with the council parts, the shared kit and the live helpers (js). |
+| `agents/(rook\|postern\|akmon)/index.html` | the dial pages draw their dials, tides and levels in the browser from live readings (js: the page script, the shared kit, the live helpers, the cards script), load the agent sheets (css) and Fraunces (fonts). |
+| `agents/(<the nine>)/index.html` | the nine hero pages load the agent sheets, the palette and their hero's two sheets (css), Fraunces (fonts) and the kit, the readers and the live helpers (js); their pictures are drawn at build time, so no dials. |
 
-| fonts | 170 KB | **200 KB** for `agents/*` (measured on Rook's: 197.2 KB) | Fraunces is the Latin subset with the weight axis only: 36.4 KB (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others), on top of the 161.6 KB every page loads (measured in piece 5; the earlier estimate of 114 KB for the other faces was low). The mock's 66 KB file had four axes the pages do not use. |
-| css | 30 KB | raised per page, in each piece's own override in `sites/apex/budgets.json` | the shared agent styles are split by page (tokens, parts, one hero) and each override says what it holds. |
-| js | 0 KB | raised per page, in each piece's own override: `/council/` 62 KB, `agents/*` 77 KB (measured 76.4 KB on all three pages, chunks counted: the page script 40.2, the shared kit 20.4, the live helpers 15.5, the cards script 2.1) | a page that draws live readings needs its script. |
+Home is not raised for the agents' side (its override is its own grid's). Fraunces is the Latin subset with the weight axis only (`fraunces-latin-wght-normal.woff2` of `@fontsource-variable/fraunces` 5.3.2, OFL-1.1, self-hosted like the others); the mock's file had four axes the pages do not use.
 
 `agents.css` is imported only by the pages that draw an agent, never by `Base`, so no other page downloads Fraunces or the extra css (`tests/agents/palette.test.ts` checks that Base does not load it).
 
@@ -98,7 +98,7 @@ The feed-to-reading adapters are `sites/apex/src/lib/agent-readings.ts` (`nowRea
 
 Styles: `agents-council.css` (the parts' own rules, a stale part fades to `--stale` 0.85 and desaturates, forced colors keep the hatch) and `sites/apex/src/styles/council-house.css`, the house palette as a real stylesheet (generated from `palette.json` and kept equal to `agentPaletteCss("house")` by `council-house.test.ts`, so no inline `<style>` is needed under the CSP). `/council/` loads agents, instruments, parts, council and house css only there.
 
-`/council/` budget (override in `sites/apex/budgets.json`), measured with the chunks the page imports counted (`check-budgets.mjs` follows static imports and modulepreloads), on the top of the stack: html 4.1 KB, css 47.8 KB (48), js 61.6 KB (62), fonts 197.2 KB (200), total 310.8 KB (312); the first figure is measured, the ceiling in brackets. The js is the page script (9.2 KB), the council parts (15.8 KB), the shared kit chunk (`agents-kit`, 20.4 KB: defs, text, parts and the palette, a group in `astro.config.mjs`), the live helpers chunk (15.5 KB) and the cards script (2.1 KB). The kit is always one chunk, so what /council/ downloads does not change with the pages that are built beside it; the price of pinning it is that the chunk holds all of `parts.ts` (the council page uses two of its parts), about 11 KB the page would not carry alone. The dials (`draw.ts`) are not in it: the council page draws none (`defs.ts` is the one piece of the drawing module it uses).
+`/council/` budget: an override in `sites/apex/budgets.json`, measured by `npm run verify` with the chunks the page imports counted (`check-budgets.mjs` follows static imports and modulepreloads); the figures and ceilings are in the override's own words there. The js is the page script, the council parts, the shared kit chunk (`agents-kit`: defs, text, parts and the palette, a group in `astro.config.mjs`), the live helpers chunk and the cards script. The kit is always one chunk, so what /council/ downloads does not change with the pages that are built beside it; the price of pinning it is that the chunk holds all of `parts.ts` (the council page uses two of its parts), which the page would not carry alone. The dials (`draw.ts`) are not in it: the council page draws none (`defs.ts` is the one piece of the drawing module it uses).
 
 ## Home's agents' side (piece 4)
 
