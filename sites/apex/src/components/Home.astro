@@ -16,6 +16,7 @@ import "@bottomuplabs/ui/styles/home.css";
 import "@bottomuplabs/ui/styles/agents-tokens.css";
 import "@bottomuplabs/ui/styles/home-agents.css";
 import { councilPageOn } from "../lib/council-page.mjs";
+import { loadBuilds } from "../lib/public-things.ts";
 import Band from "./Band.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
@@ -32,6 +33,8 @@ interface Props {
 }
 
 const { name, line, days, index, entries, month } = Astro.props;
+// Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
+const builds = loadBuilds();
 ---
 
 <h1 id="name" class="vh">{name}</h1>
@@ -62,4 +65,13 @@ const { name, line, days, index, entries, month } = Astro.props;
 <Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
 <Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
 <LiveSlots ids={[]} text={["agents-asof"]} />
+{
+  builds.length > 0 && (
+    <Band word="builds" href="/builds/">
+      <p class="builds-line">
+        <span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
+      </p>
+    </Band>
+  )
+}
 <LiveSlots ids={[]} templates />

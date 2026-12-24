@@ -10,6 +10,7 @@ import Base from "../layouts/Base.astro";
 import { AGENTS, agentOf } from "../lib/agent-data.ts";
 import { EMBLEMS } from "../lib/agent-emblems.ts";
 import { notLiveFold } from "../lib/agent-page-compose.ts";
+import { councilPageOn } from "../lib/council-page.mjs";
 import { composeNine, emptyNine, isNine, type NineSpec } from "../lib/agent-page-nine.ts";
 import "@bottomuplabs/ui/styles/agents.css";
 import "@bottomuplabs/ui/styles/agents-instruments.css";
@@ -53,7 +54,7 @@ const live = agent.instruments.length > 0;
     <header class="masthead">
       <span class="emblem" set:html={EMBLEMS[agent.handle] ?? ""} />
       <div class="mast-id">
-        <p class="crumb"><span>agents / {agent.handle}</span><span>{agent.office ? `${agent.office}${sharedWith(agent.handle, agent.office) ? `, shared with ${sharedWith(agent.handle, agent.office)}` : agent.shared ? ", shared" : ""}` : ""}</span></p>
+        <p class="crumb"><span>{councilPageOn() ? <a href="/council/">agents</a> : "agents"} / {agent.handle}</span><span>{agent.office ? `${agent.office}${sharedWith(agent.handle, agent.office) ? `, shared with ${sharedWith(agent.handle, agent.office)}` : agent.shared ? ", shared" : ""}` : ""}</span></p>
         <h1>{agent.name}</h1>
       </div>
       {

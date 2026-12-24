@@ -1,0 +1,35 @@
+---
+// /builds/: what Akmon has built that is meant to be seen. A plain list, one
+// entry per build, from the list of public things (content/public-things.json,
+// whose build entries tools/builds/sync.mjs keeps): its name, one line, a
+// picture, the link. All of it is the build's own and machine-made, so the
+// whole page is one ◆ turn by Akmon; the page adds no words of its own.
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import Base from "../../layouts/Base.astro";
+import { loadBuilds } from "../../lib/public-things.ts";
+import "../../styles/builds.css";
+
+const items = loadBuilds();
+---
+
+<Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/">
+  <h1 class="builds-title">Builds</h1>
+  {
+    items.length > 0 && (
+      <Turn voice="agent" by="Akmon" card="Akmon · builds" idPrefix="builds">
+        <ul class="builds">
+          {items.map((b) => (
+            <li>
+              <a href={b.url}>
+                <img src={b.picture} width="320" height="168" alt="" loading="lazy" decoding="async" />
+                <span class="name">{b.name}</span>
+              </a>
+              <span class="line">{b.line}</span>
+              {b.app === true && <span class="note">Sign in with Bluesky, by invitation.</span>}
+            </li>
+          ))}
+        </ul>
+      </Turn>
+    )
+  }
+</Base>
