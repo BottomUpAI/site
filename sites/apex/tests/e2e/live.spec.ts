@@ -240,7 +240,6 @@ for (const width of [320, 390, 1280]) {
 
 // A council turn's check mark: three shapes, a card on focus that stays in
 // the column, and shapes that survive forced colors.
-const CHECK_VALUES = ["passed", "sent back, then passed", "held"];
 const LONG = "Fixed the HTTP client and then wrote quite a long sentence so that each mark lands near the right edge of a phone screen";
 
 /** Serves the good fixtures with every turn's summary made long. */
