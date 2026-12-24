@@ -5,7 +5,7 @@ import { siteConfig } from "@bottomuplabs/ui/config";
 import { remarkWikiLinks } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import { buildStampIntegration } from "./src/lib/build-stamp.mjs";
 import { contentDirs } from "./src/lib/content-dirs.mjs";
-import { AGENT_PAGE_FILE, agentPagesOn } from "./src/lib/agent-pages.mjs";
+import { AGENT_PAGE_FILE, agentPagesOn, liveNine, NINE_PAGE_DIR } from "./src/lib/agent-pages.mjs";
 import { COUNCIL_PAGE_FILE, councilPageOn } from "./src/lib/council-page.mjs";
 import { hasFeed } from "./src/lib/learning-feed.mjs";
 
@@ -72,7 +72,10 @@ const agentPages = {
   name: "agent-pages",
   hooks: {
     "astro:config:setup": ({ injectRoute }) => {
-      if (agentPagesOn()) injectRoute({ pattern: "/agents/[handle]", entrypoint: AGENT_PAGE_FILE });
+      if (!agentPagesOn()) return;
+      injectRoute({ pattern: "/agents/[handle]", entrypoint: AGENT_PAGE_FILE });
+      // the nine whose page is NinePage: one route and entry file each (a static route wins over [handle])
+      for (const h of liveNine()) injectRoute({ pattern: `/agents/${h}`, entrypoint: `${NINE_PAGE_DIR}/${h}.astro` });
     },
   },
 };

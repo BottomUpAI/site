@@ -29,22 +29,22 @@ export const FUTURE_MS = 5 * 60_000;
 export const WINDOW_DAYS = 31;
 
 /** The feed's source name if it is one the contract allows, else the fallback. */
-const sourceOf = (s: unknown, fallback: string): string => (isStr(s) && SOURCE.test(s) ? s : fallback);
-const missing = (source: string, extra: Record<string, unknown> = {}): Reading => ({ state: "missing", at: null, source, ...extra });
+export const sourceOf = (s: unknown, fallback: string): string => (isStr(s) && SOURCE.test(s) ? s : fallback);
+export const missing = (source: string, extra: Record<string, unknown> = {}): Reading => ({ state: "missing", at: null, source, ...extra });
 /** ok or stale from the time; a time in the future is not a reading at all. */
-function stateAt(at: unknown, now: Date): State {
+export function stateAt(at: unknown, now: Date): State {
   if (!isTime(at)) return "missing";
   if (Date.parse(at) - now.getTime() > FUTURE_MS) return "missing";
   return isStale(at, now) ? "stale" : "ok";
 }
-const feedOf = (snaps: Snaps, feed: FeedName): Loose | undefined => {
+export const feedOf = (snaps: Snaps, feed: FeedName): Loose | undefined => {
   const s = snaps[feed] as unknown;
   return isObj(s) && s.version === 1 && s.feed === feed && isTime(s.at) ? (s as Loose) : undefined;
 };
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /** A light of the systems feed, if it is there and readable at all. */
-function light(snaps: Snaps, id: string, now: Date): { l: Record<string, unknown>; state: State; at: string; source: string } | undefined {
+export function light(snaps: Snaps, id: string, now: Date): { l: Record<string, unknown>; state: State; at: string; source: string } | undefined {
   const s = feedOf(snaps, "systems");
   const l = list(s?.lights).find((x) => isObj(x) && x.id === id);
   if (!isObj(l) || !isTime(l.at) || l.state === "unknown") return undefined;

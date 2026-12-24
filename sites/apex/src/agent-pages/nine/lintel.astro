@@ -1,0 +1,9 @@
+---
+// /agents/lintel/: the page is NinePage; this file adds this agent's own palette and hero stylesheets (so no other page loads them).
+import NinePage from "../NinePage.astro";
+import "../../styles/agent-lintel.css";
+import "@bottomuplabs/ui/styles/agents-hero-common.css";
+import "@bottomuplabs/ui/styles/agents-hero-lintel.css";
+---
+
+<NinePage handle="lintel" />

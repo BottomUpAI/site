@@ -6,6 +6,7 @@ import { describe, expect, test } from "vitest";
 import { HANDLES } from "@bottomuplabs/ui/agents/palette";
 import { AGENTS, agentOf, JARGON, METRICS, parseAgents } from "../../src/lib/agent-data.ts";
 import { PLANS } from "../../src/lib/agent-page-compose.ts";
+import { isNine } from "../../src/lib/agent-page-nine.ts";
 import { READERS } from "../../src/lib/agent-page-readings.ts";
 import { LIVE_AGENTS } from "../../src/lib/agent-pages.mjs";
 
@@ -24,11 +25,12 @@ describe("the copied data validates against what the page code expects", () => {
     for (const a of AGENTS) for (const n of a.notLive) expect(`${n.name} ${n.reason}`).not.toMatch(JARGON);
   });
   test("every live agent has a palette, a plan, a reader for each metric it draws, and its data", () => {
-    expect(LIVE_AGENTS).toEqual(["rook", "postern", "akmon"]);
+    expect(LIVE_AGENTS).toContain("rook");
     for (const h of LIVE_AGENTS) {
       const a = agentOf(h)!;
       expect(a, h).toBeDefined();
       expect(HANDLES).toContain(h);
+      if (isNine(h)) continue; // the nine are NinePage's: tests/unit/agent-page-nine.test.ts
       expect(PLANS[h], h).toBeDefined();
       const plan = PLANS[h]!;
       const ids = a.instruments.map((i) => i.id);

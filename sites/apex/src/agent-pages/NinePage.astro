@@ -1,0 +1,89 @@
+---
+// One of the nine other agents' pages (/agents/<handle>/): its own hero object, its own words verbatim, only the
+// blocks it can truly show (drawn in the browser from the live feeds, as /council/ is), and the one fold "What is not
+// live yet". The page's entry file (src/agent-pages/nine/<handle>.astro) imports this agent's palette and hero css, so
+// no page downloads another's. The static HTML is the shell: every reading "not reported" until the feeds arrive.
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import * as D from "@bottomuplabs/ui/agents/draw";
+import { hero, type HeroHandle } from "@bottomuplabs/ui/agents/heroes";
+import Base from "../layouts/Base.astro";
+import { agentOf } from "../lib/agent-data.ts";
+import { EMBLEMS } from "../lib/agent-emblems.ts";
+import { notLiveFold } from "../lib/agent-page-compose.ts";
+import { composeNine, emptyNine, isNine, type NineSpec } from "../lib/agent-page-nine.ts";
+import "@bottomuplabs/ui/styles/agents.css";
+import "@bottomuplabs/ui/styles/agents-instruments.css";
+import "@bottomuplabs/ui/styles/agents-parts.css";
+import "../styles/agent-page.css";
+import "../styles/agent-nine.css";
+
+interface Props {
+  handle: string;
+}
+const { handle } = Astro.props;
+const agent = agentOf(handle);
+if (!agent || !isNine(handle)) throw new Error(`no page for ${handle}`);
+const spec: NineSpec = {
+  handle: agent.handle,
+  name: agent.name,
+  office: agent.office,
+  instruments: agent.instruments.map(({ id, metric, why }) => ({ id, metric, why })),
+  caption: agent.hero.caption ?? "",
+  heroInstrument: agent.hero.instrument,
+};
+const c = composeNine(spec, emptyNine(spec), new Date(0));
+const heroHtml = hero(agent.handle as HeroHandle, undefined);
+const fold = notLiveFold(
+  agent.notLive.map(({ name, reason }) => ({ name, reason })),
+  agent.arrives.map((id) => agent.instruments.find((i) => i.id === id)?.label ?? id),
+);
+const live = agent.instruments.length > 0;
+---
+
+<Base title={`${agent.name} · Bottom-Up Labs`} description={`${agent.name}, an agent of the council.`} path={`/agents/${agent.handle}/`}>
+  <div class="agentpage nine" id="agent-page" data-agent={agent.handle} data-spec={JSON.stringify(spec)}>
+    <Fragment set:html={D.defs(agent.handle)} />
+    <header class="masthead">
+      <span class="emblem" set:html={EMBLEMS[agent.handle] ?? ""} />
+      <div class="mast-id">
+        <p class="crumb">agents / {agent.handle}{agent.office ? ` · ${agent.office}` : ""}</p>
+        <h1>{agent.name}</h1>
+      </div>
+      {
+        agent.voice !== null && (
+          <div class="said-by mast-voice">
+            <span class="label">◆ {agent.name.toUpperCase()}</span>
+            <p class="said">{agent.voice}</p>
+          </div>
+        )
+      }
+    </header>
+    <section class="stage stage-nine" aria-labelledby="ap-cap">
+      <h2 class="stage-cap" id="ap-cap">{spec.caption}</h2>
+      <div id="ap-hero" set:html={heroHtml} />
+      {
+        !spec.heroInstrument && (
+          <p class="stage-note">
+            {agent.name}'s picture is drawn empty: nothing reports its count yet. What it will count is listed at the foot of the page.
+          </p>
+        )
+      }
+    </section>
+    {
+      live && (
+        <div class="book">
+          <section class="leaf" id="ap-a" set:html={c.a} />
+          <section class="leaf" id="ap-b" set:html={c.b} />
+          <section class="leaf foot" id="ap-foot" set:html={c.foot} />
+        </div>
+      )
+    }
+    {(live || spec.heroInstrument) && <div id="ap-asof" set:html={c.asof} />}
+    <Fragment set:html={fold} />
+  </div>
+  <Cards />
+  <script>
+    // Bundled as an external module (/_astro/*.js): the CSP allows no inline script. With no feed to read it does nothing.
+    import "../scripts/agent-page-nine.ts";
+  </script>
+</Base>

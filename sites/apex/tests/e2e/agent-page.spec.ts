@@ -120,8 +120,8 @@ test("hostile feed values never draw", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("only Rook, Postern and Akmon have a page yet: the others are a 404", async ({ page }) => {
-  for (const handle of ["hindcast", "evenhand", "nobody"]) {
+test("an agent that is not live has no page: a 404", async ({ page }) => {
+  for (const handle of ["house", "nobody", "ROOK"]) {
     const res = await page.goto(`/agents/${handle}/`);
     expect(res?.status()).toBe(404);
   }

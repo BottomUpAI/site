@@ -173,3 +173,16 @@ Weight (css only; a page loads common plus one hero; the agent's palette block i
 | evenhand | 0.6 KB | 2.2 KB | 0.9 KB | 5.7 / 1.5 KB | 3.5 / 1.1 KB |
 
 Not part of the library: the made-up sample counts exist only as fixtures in `tests/agents/heroes-fixtures.ts`; no hero carries a sample, and the mock's first-person "why" lines were not ported (a hero's own words come from the agent, never from us). Evenhand's reading is a count about the owner: it stays off every page until he says yes.
+
+## The other nine agents' pages (pieces 7 and 8)
+
+Routes `/agents/<handle>/` for lintel, isobath, detent, collator, halfrung, concordator, tickwright, evenhand and hindcast, one branch each. They are not Rook's template: `src/agent-pages/NinePage.astro` is one shared page, and each agent has its own entry file `src/agent-pages/nine/<handle>.astro` (its palette file and its hero stylesheet, so no page downloads another's) and its own injected route (`liveNine()` in `src/lib/agent-pages.mjs`, a static route that wins over `[handle]`). `LIVE_AGENTS` still decides who is live; adding an agent is one entry there, one entry file, one palette file (`src/styles/agent-<handle>.css`, equal to `agentPaletteCss(handle)`, tested), one `pages.ts` case.
+
+What a page shows, "each only with what it can truly show":
+
+- The masthead (emblem, name, office, the agent's own words verbatim, marked ◆; none when the data has none) and the hero object of `packages/ui` (`hero(handle, reading)`), under its caption.
+- Only the blocks whose metric has a live source: `activity.queue` (manifest, the agent's office row), `council.turns-by-day` (almanac), `council.turns-today` (log of the office's turns of the New York day, as written), `systems.forge-mirror`, `systems.site-up`, `systems.site-deploy` (one "Lamps" hoist; the deploy is a time with no verdict, a ribbon), `incidents.open` (a log of the office's open incidents; an empty list is a true 0 only when the feed's own open total vouches for it). Readers: `src/lib/agent-page-nine.ts` (plus the shared steps exported from `agent-page-readings.ts`).
+- Instruments with no source are not drawn at all. The hero of an agent with no reading is drawn "not reported" (the hatched square), with one plain sentence ours, and the one fold "What is not live yet" lists each ask with the data's plain reason.
+- Instrument `why` lines of the nine are the builder's words, not the agent's, so they are never drawn as its voice. Only `voice` is.
+- Evenhand's hero reads `activity.counts.questions_week` (the contract's `counts` block, `panels/CONTRACT-counts.md`) defensively: absent, stale, malformed or out of range is "not reported", never 0. The picture's scale is 8 or the count (to 100); "of N" is not printed.
+- The script (`src/scripts/agent-page-nine.ts`) fetches only the feeds the page's instruments read, and does nothing for an agent with none.

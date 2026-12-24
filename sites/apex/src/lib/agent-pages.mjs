@@ -11,7 +11,13 @@
 // can import it too.
 
 /** The handles that have a page. The one place to add an agent. */
-export const LIVE_AGENTS = ["rook", "postern", "akmon"];
+export const LIVE_AGENTS = ["rook", "postern", "akmon", "lintel"];
+
+/** The nine agents whose page is NinePage (the hero object kind), in the order they are added. Each has its own entry file in NINE_PAGE_DIR (its own palette and hero css, so no page downloads another's) and a route of its own, so it needs LIVE_AGENTS too. */
+export const NINE_AGENTS = ["lintel", "isobath", "detent", "collator", "halfrung", "concordator", "tickwright", "evenhand", "hindcast"];
+export const NINE_PAGE_DIR = "./src/agent-pages/nine";
+/** the live ones of the nine */
+export const liveNine = () => NINE_AGENTS.filter((h) => LIVE_AGENTS.includes(h));
 
 /** The page's file, outside src/pages (Astro builds every file under it). */
 export const AGENT_PAGE_FILE = "./src/agent-pages/pages/[handle].astro";
