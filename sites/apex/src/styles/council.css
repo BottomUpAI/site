@@ -62,7 +62,7 @@ body:has(main.page > .council) .site-nav > nav {
   --voice-text: var(--color-voice-agent-text);
 }
 
-/* No data at all: the page is its heading and nothing else. */
+/* No data at all: the panels hide; the page is its heading and the list of the agents. */
 .council:not(:has(.panel:not([hidden]))) {
   display: none;
 }
@@ -170,7 +170,7 @@ body:has(main.page > .council) .site-nav > nav {
   }
 }
 
-/* The agents, one link each, under the panels: a quiet list that reads without the script. */
+/* The agents, one link each, above the panels: a quiet list that reads without the script. */
 .council-agents ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2) var(--space-4); }
 .council-agents li { display: flex; flex-direction: column; padding: 2px 0; }
 .council-agents a { color: var(--color-fg); text-underline-offset: 3px; font-family: var(--font-ui); min-height: 24px; display: inline-flex; align-items: center; width: fit-content; }
