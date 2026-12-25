@@ -11,7 +11,10 @@ test("rings: an arc for every entry, hidden from assistive technology, the grid 
   expect(dots).toBeGreaterThan(0);
   // an entry across New Year has two arcs, so there are at least as many arcs as dots
   expect(await page.locator(".rg .rg-arc").count()).toBeGreaterThanOrEqual(dots);
-  expect(await page.locator(".rg-year").count()).toBeGreaterThan(0);
+  // the only words showing are the years (the date and title appear on focus)
+  const shown = await page.locator(".rg text").evaluateAll((all) => all.filter((t) => !t.closest(".rg-say")).map((t) => t.textContent));
+  expect(shown.length).toBeGreaterThan(0);
+  for (const t of shown) expect(t).toMatch(/^\d{4}$/);
 });
 
 test("rings: touch or pointer focus on an arc reads its date and title; the layout holds", async ({ page }) => {

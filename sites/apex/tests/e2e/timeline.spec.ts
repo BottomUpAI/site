@@ -83,7 +83,8 @@ test("every card is the agent's; only his words in the ✎ card use the me voice
 test("nothing shows as text until a dot is hovered or focused", async ({ page }) => {
   await page.goto("/timeline/", { waitUntil: "networkidle" });
   // innerText counts the visually hidden heading; it takes a single pixel.
-  const text = await page.locator("main").evaluate((main) => (main as HTMLElement).innerText.trim());
+  // (with LOOK=chart the growth rings sit above the grid; their only visible words are the years, held in rings.spec.ts)
+  const text = await page.locator("main").evaluate((main) => [...main.children].filter((c) => !c.classList.contains("rg")).map((c) => (c as HTMLElement).innerText).join("").trim());
   expect(text).toBe("Timeline");
   const box = await page.locator("main h1").boundingBox();
   expect(box!.width * box!.height).toBeLessThanOrEqual(1);
