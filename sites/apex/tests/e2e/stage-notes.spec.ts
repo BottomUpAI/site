@@ -152,7 +152,7 @@ for (const width of [390, 1440]) {
     expect(zs.sign).toBeGreaterThan(Math.max(...zs.hung));
     expect(zs.wire).toBe("absolute");
     expect(crossings).toBeGreaterThan(20); // the test really saw wires cross boards
-    expect(seenPairs.size).toBeGreaterThanOrEqual(5);
+    expect(seenPairs.size).toBeGreaterThanOrEqual(4); // five before the middle cloud moved clear of the sign's lead (stage-sign): fewer of the wires meet other boards
   });
 }
 
