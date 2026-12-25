@@ -345,11 +345,16 @@ jobs:
 
   # Deploys only from main, and only once every check above has passed (or,
   # for the two that a content-only change skips, been skipped).
+  # Off since Dec 25, 2026: lefford builds and publishes main (small-council,
+  # infra/deploys/RUNBOOK-site.md). Two deployers must never both run. To go
+  # back: stop lefford's, then set the repository variable DEPLOY_FROM_GITHUB
+  # to "yes" and re-run CI on main.
   deploy:
     name: "Deploy"
     needs: [static, browser, lighthouse]
     if: >-
       ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.DEPLOY_FROM_GITHUB == 'yes'
       && needs.static.result == 'success'
       && (needs.browser.result == 'success' || needs.browser.result == 'skipped')
       && (needs.lighthouse.result == 'success' || needs.lighthouse.result == 'skipped') }}
