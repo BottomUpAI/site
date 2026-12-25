@@ -17,6 +17,7 @@
     "build:production": "npm run build:production --workspaces --if-present",
     "verify": "npm run verify --workspaces --if-present",
     "test:e2e": "npm run test:e2e --workspaces --if-present",
+    "test:words": "playwright test -c tests/words/playwright.config.ts",
     "test:tools": "node --test tests/ tools/vscode-said/test/ tools/builds/test/"
   }
 }

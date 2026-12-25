@@ -214,6 +214,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the wiki reads its revision dates from the history
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -261,6 +263,21 @@ jobs:
         env:
           HOME: /root
 
+      # The real pages, not the fixtures: fixtures hid "MathAcadem/y". The notebooks site is built from its fixtures here (the real notebooks are not in this repo).
+      - name: Build the apex, blog and wiki with their real content
+        # In this container git refuses a checkout another user owns, and the
+        # wiki then has no revision dates; checkout's own trust ends with its step.
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          npm run build:production --workspace sites/apex --workspace sites/blog --workspace sites/wiki
+        working-directory: .
+
+      - name: No title breaks inside a word (every site, 320 to 430 px)
+        run: npm run test:words
+        working-directory: .
+        env:
+          HOME: /root
+
       - name: Upload test results
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -275,6 +292,8 @@ jobs:
             sites/blog/playwright-report/
             sites/wiki/test-results/
             sites/wiki/playwright-report/
+            test-results/
+            playwright-report/
 
   lighthouse:
     name: "Lighthouse"

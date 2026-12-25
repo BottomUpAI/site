@@ -1,0 +1,7 @@
+# Ship-4
+
+**Words test.** `tests/words/` (`npm run test:words`): one Playwright test for apex, blog, wiki and notebooks. For every built page at 320, 360, 390 and 430 px it finds each word of a heading, card, plate, spine, stat figure or caption that the browser broke across lines although it would fit at 12 px. It reads the real content (production builds). It caught MathAcademy/Mathematics on the wiki and "3,384" on Learning (fixed). Run on the whole real build: apex 754 pages, blog 281, wiki 4, notebooks 37 (fixture notebooks in CI): no break left.
+
+**Wiki: three sketches** (`wiki-1..3.png`). 1 the card drawer (cards standing in a tray, title on a tab, a card under it per revision, a stop and rod at the end); 2 core samples (strata per page); 3 plain index with number discs. Kept 1: a drawer looks like a drawer with three cards in it, and the empty tray is the point, so it does not look sparse; the other two have nothing to hold the eye at three pages. A page shows its ruler on an index card with the rod hole.
+
+**Tickwright: three sketches** (`tw-1..3.png`). 1 the day tape (288 ticks, one per five minutes, in twelve rows of two hours); 2 a ratchet wheel; 3 pairs of circles (diagnosis and its skeptic). Kept 1: it is drawn from the schedule alone, needs no reading, lies about nothing (no tick is lit) and will light when a count of turns is published. 2 is decoration; 3 implies a pairing count nobody publishes.
