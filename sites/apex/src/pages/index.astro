@@ -15,7 +15,7 @@ import { latestLine } from "../lib/lines.ts";
 
 const home = await getEntry("home", "home");
 if (!home) throw new Error("src/content/pages/home.md is missing");
-const { name, description, focus } = home.data;
+const { description } = home.data;
 const { Content } = chartLook() ? await render(home) : { Content: undefined };
 // The line of days, from the blog's day records: it leads to the blog's days page.
 const { days, index } = loadDays(daysDir());
@@ -26,7 +26,7 @@ if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`HOME_MONTH must be 
 ---
 
 <Base title="Bottom-Up Labs" description={description} path="/">
-  <Home name={name} focus={focus} line={latestLine()} days={days} index={index} entries={loadEntries()} month={month}>
+  <Home name="Bottom-Up Labs" line={latestLine()} days={days} index={index} entries={loadEntries()} month={month}>
     {Content && <Content slot="intro" />}
   </Home>
   <script>

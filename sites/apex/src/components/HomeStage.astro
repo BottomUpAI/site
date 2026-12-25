@@ -12,11 +12,10 @@ import { CLOUDS, COAST, EYES, FAR_SHIPS, LAMPS, PARTS, PORT, ROWS, SKIES } from 
 import { moonShadow } from "../lib/stage.ts";
 
 interface Props {
-  /** His name and his focus, from home.md as he wrote them. */
+  /** The site's name, the one line on the title board (Nathan, Dec 25: no name and slogan). */
   name: string;
-  focus: string;
 }
-const { name, focus } = Astro.props;
+const { name } = Astro.props;
 
 const ART = import.meta.glob("../stage/art/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const url = (n: string, t: "s" | "l") => {
@@ -85,7 +84,6 @@ const tiles = [0, 1, 2, 3, 4, 5, 6];
     <div class="frame" aria-hidden="true"><div class="tiles v">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("valance", "s")} srcset={`${url("valance", "s")} ${widths.get("../stage/art/valance-s.webp")}w, ${url("valance", "l")} ${widths.get("../stage/art/valance-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1505" height="200" />)}</div><i class="curtain l"></i><i class="curtain r"></i><div class="tiles f">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("footlights", "s")} srcset={`${url("footlights", "s")} ${widths.get("../stage/art/footlights-s.webp")}w, ${url("footlights", "l")} ${widths.get("../stage/art/footlights-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1515" height="145" />)}</div></div>
     <div class="title">
       <h1 id="name">{name}</h1>
-      <p class="scene-focus">{focus}</p>
     </div>
     <svg width="0" height="0" aria-hidden="true" focusable="false"><symbol id="sc-lamp" viewBox="-11 -9 22 26"><circle cx="0" cy="5" r="9" fill="#ffc86a" opacity=".3" /><path d="M0-8v8" stroke="#2b1d12" stroke-width=".8" /><rect x="-2.6" y="0" width="5.2" height="8" rx="1" fill="#ffc86a" stroke="#3a2819" stroke-width=".8" /></symbol></svg>
     <button class="pause" id="pause" type="button" hidden aria-pressed="false" aria-label="Pause the stage"><i></i></button>

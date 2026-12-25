@@ -18,7 +18,6 @@ export const linkSchema = z.object({
 
 export const homeSchema = z.object({
   name: z.string().min(1),
-  focus: z.string().min(1),
   description: z.string().min(1),
   links: z.array(linkSchema),
 });

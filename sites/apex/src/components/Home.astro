@@ -34,8 +34,6 @@ import TimelineRows from "./TimelineRows.astro";
 
 interface Props {
   name: string;
-  /** His focus, from home.md, as he wrote it (shown only in the chart room's scene). */
-  focus?: string;
   line: { date: string; text: string } | undefined;
   days: Day[];
   index: DayIndex | undefined;
@@ -44,7 +42,7 @@ interface Props {
   month: string;
 }
 
-const { name, focus, line, days, index, entries, month } = Astro.props;
+const { name, line, days, index, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
 // Only a build with LOOK=chart carries the stage and its pictures: __CHART__ is false elsewhere, so the import is dropped from the bundle.
@@ -60,7 +58,7 @@ const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : unde
       <link rel="stylesheet" href={stageCss} />
       <link rel="stylesheet" href="/stage-boards.css" />
       <noscript><link rel="stylesheet" href={nojsCss} /></noscript>
-      {HomeStage && <HomeStage name={name} focus={focus ?? ""} />}
+      {HomeStage && <HomeStage name={name} />}
       {Astro.slots.has("intro") && (
         <div id="intro">
           <slot name="intro" />

@@ -282,15 +282,23 @@ test("the plaques and the wake read like a harbour board: the words come from th
   await expect(page.locator("#moon-name")).toHaveClass(/vh/);
 });
 
-test("without script: his name and focus stand on the stage, and the empty plaques and the wake are not shown", async ({ browser }) => {
+test("without script: the site's name stands on the stage, and the empty plaques and the wake are not shown", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto("/");
   await expect(page.locator("h1#name")).toBeVisible();
-  await expect(page.locator(".scene-focus")).toBeVisible();
+  await expect(page.locator("h1#name")).toHaveText("Bottom-Up Labs");
   await expect(page.locator("#plaques")).toBeHidden();
   await expect(page.locator("#scene-wake")).toBeHidden();
   await ctx.close();
+});
+
+test("on a wide screen the builds band's word and its maker's label do not print over each other", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const word = (await page.locator('.band[data-band="builds"] > .band-word').boundingBox())!;
+  const label = (await page.locator('.band[data-band="builds"] .rail .label').first().boundingBox())!;
+  expect(label.y).toBeGreaterThanOrEqual(word.y + word.height);
 });
 
 // The glow of the lamps and the sun take no clicks: the menu's links stay clickable under the stage's frame.

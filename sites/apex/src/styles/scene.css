@@ -52,3 +52,8 @@ html[data-look="chart"] .band[data-band="days"], html[data-look="chart"] .band[d
 }
 html[data-look="chart"] .band[data-band="timeline"] .yr .dot { opacity: calc(0.55 + 0.45 * var(--fade, 1)); }
 html[data-look="chart"] .band[data-band="timeline"] .yr .dot:is(:hover, :focus) { opacity: 1; }
+
+/* Wide screens put a turn's label in the margin, where the band's own word already stands: the maker's label takes the line under it. */
+@media (min-width: 56rem) {
+  html[data-look="chart"] .band[data-band="builds"] .turn > .rail .label { top: 1.6rem; }
+}

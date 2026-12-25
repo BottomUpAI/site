@@ -12,7 +12,6 @@ function frontmatter(path: string): unknown {
 
 const validHome = {
   name: "Nathan Douglas",
-  focus: "[[WRITE: focus]]",
   description: "[[WRITE: description]]",
   links: [{ label: "GitHub", href: "https://github.com/ndouglas" }],
 };
