@@ -77,6 +77,9 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       </div>
       {FAR_SHIPS.map((_f, i) => <div class={`far-ship wide f${i}`} data-depth="0" set:html={pic("ship", 12)} />)}
       <Fragment set:html={ROWS.map(row).join("")} />
+      {/* the light by depth: a batten over each row and what is behind it (the sky's over the sun and the clouds); alpha gradients the clock colours, lib/depth-light.ts */}
+      <i class="bt k"></i><i class="bt s"></i>
+      {ROWS.map((_r, i) => <i class={`bt b${i}`}></i>)}
       <div class="p" id="b-ship" data-depth="2">
         <Fragment set:html={pic("ship", 34, "pi")} />
         <Fragment set:html={ports} />
@@ -84,9 +87,6 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       <Fragment set:html={kids.map(part).join("")} />
       <div class="p eyes" id="b-eyes" data-depth="3"><Fragment set:html={pic(EYES.art, EYES.w, "pi", true)} /></div>
     </div>
-    <div class="warm" aria-hidden="true"></div>
-    <div class="warm m" aria-hidden="true"></div>
-    <div class="gel" id="gel" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true">{[-2, -1, 0, 1, 2].flatMap(() => LAMPS.map(() => <i></i>))}</div>
     <div class="frame" aria-hidden="true"><i class="wing l"></i><i class="wing r"></i><i class="tab l"></i><i class="tab r"></i><div class="tiles v">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("valance", "s")} srcset={`${url("valance", "s")} ${widths.get("../stage/art/valance-s.webp")}w, ${url("valance", "l")} ${widths.get("../stage/art/valance-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1505" height="200" />)}</div><div class="tiles f">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("footlights", "s")} srcset={`${url("footlights", "s")} ${widths.get("../stage/art/footlights-s.webp")}w, ${url("footlights", "l")} ${widths.get("../stage/art/footlights-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1515" height="145" />)}</div></div>
     <div class="title">

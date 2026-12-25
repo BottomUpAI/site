@@ -1,5 +1,6 @@
 // The stage's positions as a stylesheet (served as /stage-boards.css): the page is checked to carry no style attribute, so where every
 // board stands is written here, from the same tables the mover uses (lib/stage.ts). Units: calc(var(--su) * n).
+import { lightVars } from "./depth-light.ts";
 import { BODY_W, CLOUDS, COAST, cloudShare, EYES, FAR_SHIPS, FAR_SHIP_Y, GULL_PIN, GULL_Y, LAMPS, PARTS, PLANES, PORT, RING, ROWS, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, HANG, type Anchor, SET_H, TAB, TILE_PITCH } from "./stage.ts";
 
 type Man = Record<string, { w: number; h: number; bottom?: string }>;
@@ -9,7 +10,8 @@ const X = (x: number, ax: Anchor = "c") => (ax === "l" ? U(x) : ax === "c" ? `ca
 
 export function stageCss(man: Man, urls: { tab: string; ply: string; cream: string }): string {
   const h = (art: string, w: number) => (w * man[art]!.h) / man[art]!.w;
-  const out: string[] = [`.scene{--tab:url(${urls.tab});--ply:url(${urls.ply});--cream:url(${urls.cream})}`];
+  // (the light's first values are the afternoon's; the clock writes the hour's, scripts/stage.ts)
+  const out: string[] = [`.scene{--tab:url(${urls.tab});--ply:url(${urls.ply});--cream:url(${urls.cream});${Object.entries(lightVars(20, false)).map(([k, v]) => `${k}:${v}`).join(";")}}`];
   for (const p of [...PARTS, EYES]) {
     const ph = h(p.art, p.w);
     out.push(`#b-${p.id}{left:${X(p.at[0], p.ax)};bottom:${U(p.at[1])};z-index:${p.z}}#b-${p.id}>.pi{width:${U(p.w)};left:${U(-p.pin[0] * p.w)};top:${U(-p.pin[1] * ph)}}`);
@@ -27,6 +29,17 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   // on a wide opening each row's boards are slid by its own amount, so the mirror seams of the rows do not line up
   out.push(`@container (min-width: 641px){${ROWS.map((r) => `#r-${r.id} .strip{left:${U(-r.off)}}`).join("")}}`);
   out.push(`.fill{height:100%}`);
+  // the battens: each lights its own row: a band from a few u over the row's crest down to a little under the next row's crest, fading out at both ends (so no edge shows across the sky, and the row in front is lit by its own batten and not by the one behind)
+  out.push(`.bt.k{z-index:1;inset:0;background:var(--l-dome)}`);
+  out.push(`.bt.s{z-index:9;inset:0;background:linear-gradient(to top,var(--l-sky) ${U(52)},transparent ${U(112)})}`);
+  ROWS.forEach((r, i) => {
+    const lo = i < ROWS.length - 1 ? Math.max(0, ROWS[i + 1]!.top - 7) : 0;
+    const base = `var(--l${i})`;
+    out.push(`.bt.b${i}{z-index:${r.z + 1};bottom:${U(lo)};height:${U(r.top + 1 - lo)};background:linear-gradient(to top,${lo ? `transparent 0,${base} ${U(6)}` : `${base} 0`},${base} ${U(Math.max(6, r.top - 6.5 - lo))},var(--c${i}) ${U(r.top - 1 - lo)},transparent ${U(r.top + 1 - lo)})}`);
+  });
+  out.push(`.bt{left:0;right:0;pointer-events:none}`);
+  const sh2 = h(ship.art, ship.w);
+  out.push(`#b-ship::before{content:"";position:absolute;left:${U(-ship.pin[0] * ship.w - 5)};top:${U(-ship.pin[1] * sh2 - 4)};width:${U(ship.w + 10)};height:${U(sh2 + 8)};background:radial-gradient(closest-side,var(--halo),transparent)}`);
   out.push(`#coast{z-index:${COAST.z};left:${U(COAST.x)};bottom:${U(COAST.y)};width:${U(COAST.w)}${COAST.mirror ? ";transform:scaleX(-1)" : ""}}`);
   FAR_SHIPS.forEach((f, i) => out.push(`.far-ship.f${i}{z-index:10;left:calc(${f.x * 100}% - var(--su) * ${f.w / 2});bottom:${U(FAR_SHIP_Y)};width:${U(f.w)}${f.flip ? ";transform:scaleX(-1)" : ""}}`));
   // the hung boards: each in its own plane (a fixed order), with its wire and ring as its own children at the same depth
