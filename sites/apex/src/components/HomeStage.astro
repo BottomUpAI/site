@@ -77,9 +77,8 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       </div>
       {FAR_SHIPS.map((_f, i) => <div class={`far-ship wide f${i}`} data-depth="0" set:html={pic("ship", 12)} />)}
       <Fragment set:html={ROWS.map(row).join("")} />
-      {/* the light by depth: a batten over each row and what is behind it (the sky's over the sun and the clouds); alpha gradients the clock colours, lib/depth-light.ts */}
+      {/* the light by depth (lib/depth-light.ts): the night over the sky, and the sky's glow over the sun and the clouds; each wave row carries its own batten (its ::after, /stage-boards.css) */}
       <i class="bt k"></i><i class="bt s"></i>
-      {ROWS.map((_r, i) => <i class={`bt b${i}`}></i>)}
       <div class="p" id="b-ship" data-depth="2">
         <Fragment set:html={pic("ship", 34, "pi")} />
         <Fragment set:html={ports} />

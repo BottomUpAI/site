@@ -22,8 +22,8 @@ const lay = (c: RGB, a: number): RGBA => [c[0], c[1], c[2], Math.max(0, Math.min
 /** The mean colour of each row's painted board (tools/art-means.mts): what the tints are laid over. */
 const ART: RGB[] = [[151, 137, 117], [126, 111, 93], [166, 139, 107], [170, 152, 126], [106, 96, 82], [162, 137, 102], [180, 147, 110], [156, 128, 97], [129, 112, 90]];
 /** The least step in lightness (OKLab L) between the means of a row and the one behind it (more where the painted boards are alike), and the range they keep to. */
-export const STEP = [0, 0.045, 0.03, 0.075, 0.075, 0.045, 0.06, 0.03, 0.03];
-const L_MIN = 0.07, L_TOP = 0.95;
+export const STEP = [0, 0.045, 0.03, 0.075, 0.075, 0.045, 0.12, 0.03, 0.03];
+const L_MIN = 0.05, L_TOP = 0.95;
 const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 /** A colour (sRGB 0..255) in OKLab. */
 export function oklab(c: ArrayLike<number>): [number, number, number] {
@@ -107,7 +107,7 @@ export function lightAt(alt: number, morning: boolean): Light {
   // Where two neighbouring rows would come out too near in lightness, the nearer is nudged (a plain layer of light or dark), the far rows lifted and the near ones sunk: always a step, never a swap (min and max are continuous)
   const seen = tints.map((t, i) => over([...ART[i]!, 1], t).slice(0, 3) as RGB);
   const L = seen.map(lightness);
-  const L_MAX = L_TOP - 0.35 * night; // the moon's far sea is lighter than the near rows, not white
+  const L_MAX = L_TOP - 0.28 * night; // the moon's far sea is lighter than the near rows, not white
   const st = STEP.map((x) => x * (1 + 0.15 * night)); // a dark picture needs a slightly bigger step in L to show as much
   // two ways to make the steps: lift the far rows (haze) or sink the near ones; each is monotone with the steps, so is their mean: half of the work is done by each
   const up = L.slice(), down = L.slice();

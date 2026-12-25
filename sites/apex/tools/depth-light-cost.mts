@@ -1,9 +1,9 @@
-// usage: node tools/depth-light-cost.mts <baseURL> [seconds=10] [hhmm=16:40]
+// usage: node tools/depth-light-cost.mts <baseURL> [seconds=10] [hhmm=16:40] [extra css]
 // Frame cost of the animating stage under a 4x CPU slowdown (CDP): in-page rAF deltas over `seconds`, and the browser's own busy-time counters.
 // Headless without a GPU paints in software, so this is a rough proxy for a tablet, good for comparing two builds, not for absolute numbers.
 import { chromium } from "@playwright/test";
 import { serveLive } from "../tests/e2e/live-fixtures.ts";
-const [base, secs = "10", hhmm = "16:40"] = process.argv.slice(2);
+const [base, secs = "10", hhmm = "16:40", extra = ""] = process.argv.slice(2); // extra: CSS to add (to find what costs)
 const [hh, mm] = hhmm.split(":").map(Number) as [number, number];
 const b = await chromium.launch();
 for (const [w, h] of [[1180, 820], [390, 844]] as const) {
@@ -13,6 +13,8 @@ for (const [w, h] of [[1180, 820], [390, 844]] as const) {
   await page.clock.setFixedTime(now);
   await serveLive(page, now);
   await page.goto(base + "/", { waitUntil: "networkidle" });
+  if (extra.startsWith("vars:")) await page.evaluate((n) => { for (let i = 0; i < n; i++) document.getElementById("scene")!.style.setProperty(`--zz${i}`, `rgb(${i} 10 20 / 0.5)`); }, Number(extra.slice(5)));
+  else if (extra) await page.addStyleTag({ content: extra });
   await page.waitForTimeout(1500);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });

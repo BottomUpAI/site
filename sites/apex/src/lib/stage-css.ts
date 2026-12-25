@@ -29,13 +29,13 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   // on a wide opening each row's boards are slid by its own amount, so the mirror seams of the rows do not line up
   out.push(`@container (min-width: 641px){${ROWS.map((r) => `#r-${r.id} .strip{left:${U(-r.off)}}`).join("")}}`);
   out.push(`.fill{height:100%}`);
-  // the battens: each lights its own row: a band from a few u over the row's crest down to a little under the next row's crest, fading out at both ends (so no edge shows across the sky, and the row in front is lit by its own batten and not by the one behind)
+  // the battens: each wave row carries its own, as its ::after (so it is drawn with the row, in the same layer, and moves with it: no more layers to paint over the moving sea). It lights its row: a band from a little over the row's crest down to a little under the next row's crest, fading out at both ends (so no edge shows across the sky, and the row in front is lit by its own batten and not by the one behind)
   out.push(`.bt.k{z-index:1;inset:0;background:var(--l-dome)}`);
   out.push(`.bt.s{z-index:9;inset:0;background:linear-gradient(to top,var(--l-sky) ${U(52)},transparent ${U(112)})}`);
   ROWS.forEach((r, i) => {
     const lo = i < ROWS.length - 1 ? Math.max(0, ROWS[i + 1]!.top - 7) : 0;
     const base = `var(--l${i})`;
-    out.push(`.bt.b${i}{z-index:${r.z + 1};bottom:${U(lo)};height:${U(r.top + 1 - lo)};background:linear-gradient(to top,${lo ? `transparent 0,${base} ${U(6)}` : `${base} 0`},${base} ${U(Math.max(6, r.top - 6.5 - lo))},var(--c${i}) ${U(r.top - 1 - lo)},transparent ${U(r.top + 1 - lo)})}`);
+    out.push(`#r-${r.id}::after{content:"";position:absolute;left:${U(-20)};right:${U(-20)};top:${U(-1)};height:${U(r.top + 1 - lo)};pointer-events:none;background:linear-gradient(to top,${lo ? `transparent 0,${base} ${U(6)}` : `${base} 0`},${base} ${U(Math.max(6, r.top - 6.5 - lo))},var(--c${i}) ${U(r.top - 1 - lo)},transparent ${U(r.top + 1 - lo)})}`);
   });
   out.push(`.bt{left:0;right:0;pointer-events:none}`);
   const sh2 = h(ship.art, ship.w);
