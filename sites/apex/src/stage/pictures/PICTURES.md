@@ -342,3 +342,7 @@ Prompts, in full (before the STYLE paragraph):
 
 ### Rejected in round 2
 Nothing was repainted: every first take passed the light/dark check (no halos, no text-like marks). Declined as too tall for the brief and cropped in code instead: `chop-b` and `chop-c` (the model painted them 1.7x taller than asked), `swell-far-a/b` and foam-low (crop removes the painted footlight blobs).
+
+## Boards painted and then not used
+
+The entries above for head-lidded, head-look, the three-arm set, arm-curl-l, arm-sweep, the rails, wheel, sailor-a/b/stand, wave1/2/4, coast-night, border and lids were painted in earlier rounds. Their prompts stay here; their files were removed from `art/` because the stage does not use them (the kraken keeps one face, and the sailor is one board, `sailor-held`).

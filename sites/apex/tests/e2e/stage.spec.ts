@@ -6,7 +6,7 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 // network, and the plaques' words. The sea moves only by script, so time is the page's clock (page.clock), not the wall's.
 test.skip(process.env["LOOK"] !== "chart", "the stage is the chart look's");
 
-const BEAST = /(head-open|head-lidded|head-look|grip-|coil-|sailor-held|eyes-pair|arm-curl|arm3-|churn-head)[^/]*\.webp/;
+const BEAST = /(head-open|grip-|coil-|sailor-held|eyes-pair|arm-curl|arm3-|churn-head)[^/]*\.webp/;
 
 /** Opens home with the page's clock installed at the fixtures' hour (it moves only when the test moves it). */
 async function open(page: Page, o: { incident?: "none" | "open" | "stale" | "missing"; width?: number; height?: number } = {}): Promise<void> {
@@ -215,7 +215,7 @@ test("with no incident none of his pictures is ever requested", async ({ page })
   page.on("request", (r) => { if (/\.webp(\?|$)/.test(r.url())) asked.push(new URL(r.url()).pathname); });
   await open(page, { width: 390, height: 844 });
   await run(page, 6000);
-  expect(asked.filter((u) => /head-open|head-lidded|head-look|grip-|coil-|sailor-held|eyes-pair/.test(u))).toEqual([]);
+  expect(asked.filter((u) => /head-open|grip-|coil-|sailor-held|eyes-pair/.test(u))).toEqual([]);
 });
 
 test("the first screen on a phone at 3x weighs under 500 KB of pictures", async ({ browser }) => {
