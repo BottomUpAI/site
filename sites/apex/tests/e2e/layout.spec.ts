@@ -56,3 +56,33 @@ for (const width of [320, 1280]) {
     expect(lines.every((n) => n === 1), JSON.stringify(lines)).toBe(true);
   });
 }
+
+// The masthead's plank seams fall in the gaps between the rooms, never through a word, at every width the row of rooms stands in
+// (critique A4: a seam painted every 7.5rem from the page's edge cut through LEARNING at 820).
+test.describe("masthead seams", () => {
+  for (const width of [700, 820, 1180, 1440]) {
+    test(`seams sit between the rooms' words at ${width}px`, async ({ page }) => {
+      test.skip(process.env["LOOK"] !== "chart", "the seams are the chart look's");
+      await page.setViewportSize({ width, height: 600 });
+      await page.goto("/research/");
+      const r = await page.evaluate(() => {
+        const nav = document.querySelector<HTMLElement>(".site-nav")!;
+        const links = [...nav.querySelectorAll<HTMLElement>("ul a")];
+        const seams = links.slice(1).map((a) => {
+          const li = a.parentElement!;
+          const s = getComputedStyle(li, "::before");
+          return { x: li.getBoundingClientRect().left + parseFloat(s.left), w: parseFloat(s.width), shown: s.content !== "none" };
+        });
+        const words = links.map((a) => { const g = document.createRange(); g.selectNodeContents(a); const b = g.getBoundingClientRect(); return { l: b.left, r: b.right }; });
+        return { image: getComputedStyle(nav).backgroundImage, seams, words };
+      });
+      expect(r.image).toBe("none");
+      r.seams.forEach((s, i) => {
+        expect(s.shown).toBe(true);
+        for (const w of r.words) expect(s.x + s.w <= w.l || s.x >= w.r, `seam ${i + 1} crosses a room's name`).toBe(true);
+        expect(s.x).toBeGreaterThanOrEqual(r.words[i]!.r);
+        expect(s.x + s.w).toBeLessThanOrEqual(r.words[i + 1]!.l);
+      });
+    });
+  }
+});
