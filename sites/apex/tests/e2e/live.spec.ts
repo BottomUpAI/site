@@ -619,8 +619,8 @@ test("the council word is a link to /council/ with the ring on focus, and the sa
   expect(ring[0]).toBe("solid");
   expect(ring[1]).toBe("2px");
   // The header keeps its five items (Blog, Wiki, Notebooks, About, plus Learning where the window is built), and none is Council.
-  // With LOOK=chart it has six: Builds joins, in the same order (design/whole-site.md); the words are set in capitals by CSS.
+  // With LOOK=chart it has seven: Builds and Research join, in the same order (design/whole-site.md); the words are set in capitals by CSS.
   const items = (await page.locator(".site-nav ul a")[process.env["LOOK"] === "chart" ? "allTextContents" : "allInnerTexts"]()).map((t) => t.trim());
-  expect(items).toEqual(process.env["LOOK"] === "chart" ? ["Blog", "Wiki", "Notebooks", "Learning", "Builds", "About"] : ["Blog", "Wiki", "Notebooks", "Learning", "About"]);
+  expect(items).toEqual(process.env["LOOK"] === "chart" ? ["Blog", "Wiki", "Notebooks", "Learning", "Builds", "Research", "About"] : ["Blog", "Wiki", "Notebooks", "Learning", "About"]);
   expect(errors).toEqual([]);
 });

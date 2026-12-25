@@ -316,7 +316,7 @@ for (const width of [320, 390, 1280]) {
 }
 
 test("the page's heading and nav do not wrap at 320 or 390", async ({ page }) => {
-  for (const width of [320, 390]) {
+  for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
     const second = process.env["LOOK"] === "chart";
@@ -327,8 +327,20 @@ test("the page's heading and nav do not wrap at 320 or 390", async ({ page }) =>
         if (el.getClientRects().length > 1) out.push(`${el.className || el.textContent} wraps`);
       }
       const tops = new Set([...document.querySelectorAll<HTMLElement>(".site-nav li a")].map((a) => Math.round(a.getBoundingClientRect().top)));
-      // The chart-room header has six rooms (design/whole-site.md): on a phone the six door plates stand three and three, two rows under the name (round two).
+      // The chart-room header has seven rooms (design/whole-site.md): on a phone the door plates stand four and three, two rows under the name, each at least 44 px high.
       if (tops.size > (second ? 2 : 1)) out.push("nav links on more than one row");
+      if (second) {
+        // Four and three, every plate pressable (44 px) and every word whole.
+        const links = [...document.querySelectorAll<HTMLElement>(".site-nav ul a")];
+        const rows = [...tops].sort((a, b) => a - b).map((t) => links.filter((a) => Math.round(a.getBoundingClientRect().top) === t).length);
+        if (links.length === 7 && rows.join() !== "4,3") out.push(`rows are ${rows.join(" and ")}, not 4 and 3`);
+        for (const a of links) {
+          const r = document.createRange();
+          r.selectNodeContents(a);
+          if (a.getBoundingClientRect().height < 44) out.push(`${a.textContent} is under 44 px high`);
+          if (r.getClientRects().length > 1) out.push(`${a.textContent} breaks`);
+        }
+      }
       return out;
     }, second);
     expect(wraps, `${width}px`).toEqual([]);
