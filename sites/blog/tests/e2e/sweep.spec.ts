@@ -4,4 +4,4 @@ import { PAGES } from "./pages";
 
 sweepSpec(PAGES, async (page, path) => {
   await page.goto(path, { waitUntil: "load" });
-});
+}, ["post-voices", "day-full", "days"]);

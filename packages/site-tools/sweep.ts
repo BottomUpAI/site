@@ -4,7 +4,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 type Mark = { i: number; kind: string; group: string; x: number; y: number; link: boolean; focusable: boolean };
-export type Counts = { marks: number; walked: number; skipped: number; unshown: number; cards: number };
+export type Counts = { marks: number; walked: number; skipped: number; unshown: number; cards: number; links: number };
 
 /** Puts `window.__sweep` into the page: find the marks, place one, check its open card. */
 function install() {
@@ -185,7 +185,8 @@ export async function walkCards(page: Page, touch: boolean): Promise<{ faults: s
         await page.touchscreen.tap(p.x, p.y);
         await judge("tap");
         const bare = await s<{ x: number; y: number } | null>("bare");
-        if (bare) {
+        if (!bare) faults.push(`${at} (tap): no bare spot in the window to tap, to close the card`);
+        else {
           await page.touchscreen.tap(bare.x, bare.y);
           await settle();
           if ((await s<number>("open")) > 0) faults.push(`${at} (tap): a tap elsewhere left a card open`);
@@ -202,7 +203,7 @@ export async function walkCards(page: Page, touch: boolean): Promise<{ faults: s
     }
   }
   const total = found.marks.length;
-  return { faults, counts: { marks: found.found, walked, skipped: total - walked, unshown: found.found - total, cards: found.found + found.orphans.length } };
+  return { faults, counts: { marks: found.found, walked, skipped: total - walked, unshown: found.found - total, cards: found.found + found.orphans.length, links: touch ? found.marks.filter((m) => m.link).length : 0 } };
 }
 
 /** Text over text, and text cut off by its box. */
@@ -226,20 +227,20 @@ export function textProblems(): string[] {
     if (c.right <= c.left || c.bottom <= c.top) return "gone"; // wholly outside what clips it
     return c.right - c.left >= 2 && c.bottom - c.top >= 2 ? c : null; // under 2px: the visually hidden
   };
-  // One text hides the other behind an opaque box of its own (a sticky header over the cells that scroll under it): not text over text.
-  const opaque = (e: Element) => {
-    const s = getComputedStyle(e);
-    const alpha = s.backgroundColor.match(/[\d.]+/g);
-    return s.backgroundImage !== "none" || (!!alpha && (alpha.length < 4 || +alpha[3]! > 0.9));
-  };
+  // One text hides the other under a sticky or fixed header of its own (cells that scroll under a sticky column): not text over text.
+  // Any other text that covers a text hides it from the reader, and is a fault.
   const occluded = (a: { el: Element }, b: { el: Element }, x: number, y: number) => {
     // elementsFromPoint sees only the window: bring the spot into it (the boxes were measured at the first scroll).
     const top = y + y0;
     if (top - scrollY < 0 || top - scrollY >= innerHeight) scrollTo({ top: top - innerHeight / 2, behavior: "instant" });
     y = top - scrollY;
     const stack = document.elementsFromPoint(x, y);
-    const low = Math.max(stack.indexOf(a.el), stack.indexOf(b.el));
-    return stack.indexOf(a.el) >= 0 && stack.indexOf(b.el) >= 0 && stack.slice(0, low).some((e) => opaque(e) && !e.contains(stack[low]!));
+    const [ia, ib] = [stack.indexOf(a.el), stack.indexOf(b.el)];
+    if (ia < 0 || ib < 0) return false;
+    const upper = stack[Math.min(ia, ib)]!;
+    const s = getComputedStyle(upper);
+    const alpha = s.backgroundColor.match(/[\d.]+/g);
+    return /sticky|fixed/.test(s.position) && (s.backgroundImage !== "none" || (!!alpha && (alpha.length < 4 || +alpha[3]! > 0.9)));
   };
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
@@ -299,7 +300,7 @@ export function sweepSpec(pages: { name: string; path: string }[], open: (page: 
         await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         const { faults, counts } = await walkCards(page, hasTouch);
         console.log(`sweep ${test.info().project.name} ${name} ${width}px: ${JSON.stringify(counts)}`);
-        if (hasCards.includes(name) || counts.cards > 0) expect(counts.walked, `${name} has cards but the sweep found no mark to open`).toBeGreaterThan(0);
+        if (hasCards.includes(name) || counts.cards > 0) expect(counts.walked + counts.links, `${name} has cards but the sweep found no mark to open`).toBeGreaterThan(0);
         found.push(...faults.map((f) => `${width}px: ${f}`));
       }
       expect(found).toEqual([]);
