@@ -1,0 +1,97 @@
+---
+// The climb: all the MathAcademy XP of the record added up, day by day, as one line from the first record to the last
+// (lib/climb.ts). A long run with no record is a hatched band, never a zero line dropped. Each post is a flag on the line
+// and a link to the post; the best day is a mark on it and a link to its page; on a day's or a post's page a pin stands
+// on that day. Drawn from the day records and the posts the page already has: no new kind of data. Only in a build with
+// LOOK=chart. No script, nothing moves; a flag's name shows under a pointer or the keyboard's focus.
+import { chartLook } from "@bottomuplabs/ui/nav";
+import { type Day, dayPath, shortDate } from "@bottomuplabs/ui/days";
+import { BOARD, climb } from "../lib/climb.ts";
+import climbCss from "../styles/climb.css?url";
+
+interface Props {
+  days: Day[];
+  posts: { date: string; title: string; url: string }[];
+  /** The day (YYYY-MM-DD) to pin. */
+  date?: string;
+  /** A slim fixed-height rail that stays at the top while the page is read (a post). */
+  rail?: boolean;
+}
+const { days, posts, date, rail = false } = Astro.props;
+const c = chartLook() ? climb(days, posts, date) : undefined;
+const n = (v: number) => v.toLocaleString("en-US");
+const side = (x: number) => (x > 200 ? "end" : "start");
+const grid = c === undefined ? [] : [5000, 10000].filter((v) => v < c.total);
+const gridY = (v: number) => BOARD.base - (v / (c?.total ?? 1)) * (BOARD.base - BOARD.top);
+---
+
+{
+  c !== undefined && (
+    <>
+      <link rel="stylesheet" href={climbCss} />
+      <figure class:list={["climb", { rail }]}>
+        <figcaption>
+          {n(c.total)} XP · {c.records} days
+          {c.pin !== undefined && (
+            <span class="cl-so-far">
+              · {shortDate(c.pin.date)}: {n(c.pin.so_far)} of {n(c.total)}
+            </span>
+          )}
+        </figcaption>
+        <svg viewBox={`0 0 ${BOARD.w} ${BOARD.h}`} preserveAspectRatio={rail ? "none" : undefined} focusable="false">
+          <defs>
+            <pattern id="cl-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <path d="M0 0v5" class="cl-hatch" />
+            </pattern>
+          </defs>
+          {grid.map((v) => (
+            <>
+              <path class="cl-grid" d={`M${BOARD.left} ${gridY(v)}H${BOARD.right}`} />
+              <text class="cl-t" x={BOARD.left} y={gridY(v) - 3}>{n(v)}</text>
+            </>
+          ))}
+          {c.gaps.map((g) => (
+            <rect class="cl-gap" x={g.x} y={BOARD.top - 6} width={g.w} height={BOARD.base - BOARD.top + 6} fill="url(#cl-hatch)" />
+          ))}
+          {c.longest !== undefined && (
+            <text class="cl-t" x={c.longest.x + 2} y={BOARD.top - 10}>{c.longest.days} days</text>
+          )}
+          <path class="cl-base" d={`M${BOARD.left} ${BOARD.base}H${BOARD.right}`} />
+          {c.years.map((y) => (
+            <>
+              <path class="cl-base" d={`M${y.x} ${BOARD.base}v5`} />
+              <text class="cl-t" x={y.x + 3} y={BOARD.base + 13}>{y.year}</text>
+            </>
+          ))}
+          <text class="cl-t" x={BOARD.left} y={BOARD.base + 25}>{shortDate(c.first)}</text>
+          <text class="cl-t" x={BOARD.right} y={BOARD.base + 25} text-anchor="end">{shortDate(c.last)}</text>
+          <path class="cl-line" d={c.path} />
+          {c.best !== undefined && (
+            <a href={dayPath(c.best.date)} class="cl-best">
+              <title>{`${shortDate(c.best.date)}: ${c.best.xp} XP, the most in a day`}</title>
+              <circle cx={c.best.x} cy={c.best.y} r="3" />
+              <rect class="cl-hit" x={c.best.x - 12} y={c.best.y - 12} width="24" height="24" />
+            </a>
+          )}
+          {c.flags.map((fl) => (
+            <a href={fl.url} class:list={["cl-flag", { here: fl.date === date }]}>
+              <title>{`${fl.n}: ${shortDate(fl.date)}: ${fl.title}`}</title>
+              <path class="cl-pole" d={`M${fl.x} ${fl.y}v-${30 + fl.lift}`} />
+              <path class="cl-pen" d={`M${fl.x} ${fl.y - 32 - fl.lift}h12v10h-12z`} />
+              <text class="cl-n" x={fl.x + 6} y={fl.y - 23.500 - fl.lift} text-anchor="middle">{fl.n}</text>
+              <rect class="cl-hit" x={fl.x - 12} y={fl.y - 36 - fl.lift} width="28" height={38 + fl.lift} />
+              <text class="cl-tip" x={fl.x + (side(fl.x) === "end" ? -4 : 12)} y={fl.y - 36 - fl.lift} text-anchor={side(fl.x)}>{fl.title}</text>
+            </a>
+          ))}
+          {c.pin !== undefined && (
+            <g class="cl-pin">
+              <path d={`M${c.pin.x} ${c.pin.y}V${BOARD.base}`} />
+              <circle cx={c.pin.x} cy={c.pin.y} r="4.5" />
+              <text class="cl-t" x={c.pin.x + (side(c.pin.x) === "end" ? -8 : 8)} y={c.pin.y + 18} text-anchor={side(c.pin.x)}>{n(c.pin.so_far)}</text>
+            </g>
+          )}
+        </svg>
+      </figure>
+    </>
+  )
+}

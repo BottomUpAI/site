@@ -29,6 +29,8 @@ const config = siteConfig({
 const KIT = /packages\/ui\/src\/agents\/(?:defs|text|parts|palette)\.ts$|packages\/ui\/src\/agents\/palette\.json$/;
 config.vite = {
   ...config.vite,
+  // True only in a chart-room build (LOOK=chart): the bundler drops what is behind it otherwise (home's scene chunk), so a build without the switch ships the same script as before.
+  define: { ...config.vite?.define, __CHART__: JSON.stringify(process.env["LOOK"] === "chart") },
   build: { ...config.vite?.build, assetsInlineLimit: 0, rolldownOptions: { output: { codeSplitting: { groups: [{ name: "agents-kit", test: KIT }] } } } },
 };
 

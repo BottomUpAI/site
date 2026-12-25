@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Shelf from "../components/Shelf.astro";
 import NotebookList from "../components/NotebookList.astro";
 import { allNotebooks } from "../lib/content.ts";
 import { recentlyCompleted, subjects } from "../lib/listing.ts";
@@ -11,6 +12,7 @@ const bySubject = subjects(notebooks);
 
 <Base description="Jupyter notebooks by Nathan Douglas, by subject." path="/">
   <h1>Notebooks</h1>
+  <Shelf notebooks={bySubject.flatMap((s) => s.notebooks)} />
   {
     recent.length > 0 && (
       <section aria-labelledby="recent">

@@ -1,0 +1,38 @@
+/* The climb (components/Climb.astro), linked only in a build with LOOK=chart. */
+.climb{margin:var(--space-5) 0 0;max-width:var(--measure)}
+.climb figcaption{font:500 .75rem/1.2 var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted);margin-bottom:var(--space-2);font-variant-numeric:tabular-nums}
+.climb svg{display:block;width:100%;height:auto;background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:14px}
+.climb .cl-t,.climb .cl-tip{font:400 10px var(--font-mono);fill:var(--color-muted);font-variant-numeric:tabular-nums}
+.climb .cl-tip{display:none;fill:var(--color-fg);paint-order:stroke;stroke:var(--plate-bg);stroke-width:4px}
+.climb .cl-line{fill:none;stroke:var(--color-instrument);stroke-width:1.8;stroke-linejoin:round}
+.climb .cl-grid{stroke:var(--chart-hair);stroke-width:.6;stroke-dasharray:2 3}
+.climb .cl-base{stroke:var(--chart-hair);stroke-width:1;fill:none}
+.climb .cl-hatch{stroke:var(--color-instrument-soft);stroke-width:1}
+.climb .cl-gap{opacity:.7}
+.climb a{cursor:pointer}
+.climb .cl-hit{fill:transparent}
+.climb .cl-pole{stroke:var(--chart-brass);stroke-width:1.5}
+.climb .cl-pen{fill:var(--chart-brass)}
+.climb .cl-best circle{fill:var(--plate-bg);stroke:var(--color-instrument);stroke-width:1.8}
+.climb a:is(:hover,:focus-visible) .cl-tip,.climb a.here .cl-tip{display:block}
+.climb .cl-n{font:600 9px var(--font-mono);fill:var(--plate-bg)}
+.climb a.here .cl-pen{stroke:var(--color-fg);stroke-width:1.5}
+.climb a:is(:hover,:focus-visible) .cl-pole{stroke-width:2.5}
+.climb a:is(:hover,:focus-visible) circle{fill:var(--color-link)}
+.climb a:focus-visible{outline:2px solid var(--color-link);outline-offset:2px}
+.climb .cl-pin path{stroke:var(--color-fg);stroke-width:1;stroke-dasharray:3 2}
+.climb .cl-pin circle{fill:var(--color-fg);stroke:var(--plate-bg);stroke-width:2}
+.climb .cl-pin text{fill:var(--color-fg);font-weight:600}
+@media print{.climb{display:none}}
+/* the list of posts reads against the flags: the same numbers, newest first */
+html[data-look=chart] ul.posts{counter-reset:p}
+html[data-look=chart] ul.posts li{counter-increment:p;position:relative;padding-left:2.2rem}
+html[data-look=chart] ul.posts li::before{content:counter(p);position:absolute;left:0;top:.15rem;width:1.5rem;height:1.2rem;background:var(--chart-brass);color:var(--plate-bg);font:600 .75rem/1.2rem var(--font-mono);text-align:center;border-radius:2px}
+html[data-look=chart] header .glyph{display:none}
+.daytide .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the rail on a post: a slim strip of the same line, fixed in height, kept at the top; no text, so nothing is stretched */
+.climb.rail{position:sticky;top:0;z-index:2;margin:0 0 var(--space-4)}
+.climb.rail figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.climb.rail svg{height:3.5rem;border-radius:0 0 10px 10px}
+.climb.rail :is(.cl-t,.cl-tip,.cl-n,.cl-pen,circle,.cl-grid){display:none}
+.climb.rail :is(.cl-line,.cl-pole,.cl-pin path){vector-effect:non-scaling-stroke}

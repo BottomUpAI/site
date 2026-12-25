@@ -134,6 +134,7 @@ for (const t of TARGETS) {
       test.skip(t.tall === true, "a chart-tall mark leaves no room above it in a window this short; the page scrolls");
       const mark = page.locator(`${t.mark}:visible`).first();
       const card = await cardOf(page, mark);
+      // Centred, not at the top: a page long enough to scroll its mark to the very top (the chart room's foot adds length) leaves no room above it to test.
       await mark.evaluate((el) => el.scrollIntoView({ block: "center" }));
       const m0 = (await mark.boundingBox())!;
       await page.setViewportSize({ width: 1280, height: Math.max(240, Math.ceil(m0.y + m0.height + 12)) });

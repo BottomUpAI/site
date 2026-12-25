@@ -319,17 +319,49 @@ test("the page's heading and nav do not wrap at 320 or 390", async ({ page }) =>
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
-    const wraps = await page.evaluate(() => {
+    const second = process.env["LOOK"] === "chart";
+    const wraps = await page.evaluate((second) => {
       const out: string[] = [];
       for (const el of document.querySelectorAll<HTMLElement>("main h1, .council .word, .council .rail .label")) {
         if (!el.checkVisibility()) continue;
         if (el.getClientRects().length > 1) out.push(`${el.className || el.textContent} wraps`);
       }
       const tops = new Set([...document.querySelectorAll<HTMLElement>(".site-nav li a")].map((a) => Math.round(a.getBoundingClientRect().top)));
-      if (tops.size > 1) out.push("nav links on more than one row");
+      // The chart-room header has six rooms (design/whole-site.md): on a phone the six door plates stand three and three, two rows under the name (round two).
+      if (tops.size > (second ? 2 : 1)) out.push("nav links on more than one row");
+      return out;
+    }, second);
+    expect(wraps, `${width}px`).toEqual([]);
+  }
+});
+
+// The deck plan's names stay whole (Concordator broke in the middle at 390), and the bow's rounded corner leaves the last room's words alone.
+test("the deck plan keeps every name whole and clear of the rounded corner, at 320, 390, 481 and 900", async ({ page }) => {
+  test.skip(process.env["LOOK"] !== "chart", "the deck plan is the chart look's");
+  for (const width of [320, 390, 481, 900]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const bad = await page.evaluate(() => {
+      const out: string[] = [];
+      const ul = document.querySelector<HTMLElement>(".council-agents ul")!;
+      const box = ul.getBoundingClientRect();
+      const radius = parseFloat(getComputedStyle(ul).borderBottomRightRadius);
+      for (const li of ul.querySelectorAll<HTMLElement>("li")) {
+        for (const el of li.querySelectorAll<HTMLElement>("a, span")) {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          if (el.tagName === "A" && r.getClientRects().length > 1) out.push(`${el.textContent} breaks`);
+          // the words' lower right corner must be inside the rounded corner's arc
+          for (const q of r.getClientRects()) {
+            const dx = q.right - (box.right - radius), dy = q.bottom - (box.bottom - radius);
+            if (dx > 0 && dy > 0 && Math.hypot(dx, dy) > radius - 3) out.push(`${el.textContent} is cut by the corner`);
+          }
+        }
+        if (li.scrollWidth > li.clientWidth + 1) out.push(`${li.textContent?.trim()} overflows`);
+      }
       return out;
     });
-    expect(wraps, `${width}px`).toEqual([]);
+    expect(bad, `${width}px`).toEqual([]);
   }
 });
 

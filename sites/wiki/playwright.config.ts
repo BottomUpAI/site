@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The specs read the look from here: the builds they test are LOOK=chart (package.json). `LOOK= npx playwright test` tests an off build.
+process.env["LOOK"] ??= "chart";
+
 const PORT = Number(process.env["PORT"] ?? 4321);
 
 export default defineConfig({

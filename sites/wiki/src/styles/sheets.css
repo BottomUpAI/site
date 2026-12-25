@@ -1,0 +1,17 @@
+/* The drawer (components/Sheets.astro), linked only in a build with LOOK=chart. */
+.sheets{list-style:none;margin:var(--space-5) 0 0;padding:0 var(--space-3) var(--space-3) 0;max-width:var(--measure);display:grid;grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:var(--space-4) var(--space-4)}
+html{--sheet-under:color-mix(in srgb,var(--plate-bg) 86%,var(--color-fg))}
+.sheets li{background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:6px;box-shadow:var(--stack)}
+.sheets a{display:flex;flex-direction:column;gap:2px;padding:var(--space-2) var(--space-3);min-height:7.5rem;color:var(--color-fg);text-decoration:none}
+.sheets a:is(:hover,:focus-visible) .sh-title{text-decoration:underline}
+.sheets a:focus-visible{outline:2px solid var(--color-link);outline-offset:3px}
+.sh-title{font:600 var(--step-0)/1.25 var(--font-body)}
+.sheets time,.sh-n,.ruler text{font:400 .6875rem/1.4 var(--font-mono);color:var(--color-muted);font-variant-numeric:tabular-nums}
+.sheets svg{display:block;width:100%;height:auto;margin-top:auto}
+.sh-rule{stroke:var(--chart-hair);stroke-width:1;fill:none}
+.sheets circle,.sh-this{fill:var(--chart-brass);stroke:var(--plate-bg);stroke-width:1}
+.sh-other{fill:var(--color-instrument-soft)}
+.ruler{margin:var(--space-3) 0 0;max-width:var(--measure)}
+.ruler svg{display:block;width:100%;height:auto}
+.ruler text{fill:var(--color-muted);stroke:none}
+@media print{.sheets,.ruler{display:none}}

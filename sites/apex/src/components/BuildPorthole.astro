@@ -1,0 +1,37 @@
+---
+// One build as a porthole in the ship's hold: its real screenshot seen through a brass ring (drawn in CSS,
+// styles/builds-chart.css), and, unless `compact`, a paper tag hung under it with the name, the access lamp,
+// the build's own line, the day it was built and the host. Everything shown is a field of the public-things
+// entry (or, for the host, its url); the only words of the page's own are the lamp's two (open to anyone, invitation only), read from the entry's `app` flag. The sentence is the build's, so the caller sets this inside
+// an Akmon turn. Renders an <li>: put it in <ul class="bp-shelf"> (or <ul class="bp-shelf bp-compact"> for the band).
+// `eager` is for the first picture on a page; the others load lazily.
+interface Build { name: string; url: string; line?: string; picture?: string; app?: boolean; built?: string }
+interface Props { build: Build; compact?: boolean; eager?: boolean }
+const { build, compact = false, eager = false } = Astro.props;
+const invite = build.app === true;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = (iso: string | undefined): string | undefined => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
+  const mon = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  return m && mon ? `${Number(m[3])} ${mon} ${m[1]}` : undefined;
+};
+const built = day(build.built);
+let host: string | undefined;
+try { host = new URL(build.url).host; } catch { host = undefined; }
+---
+
+<li class:list={["bp", compact && "bp-compact"]} data-access={invite ? "invitation" : "open"}>
+  <a class="bp-port" href={build.url} aria-hidden="true" tabindex="-1">
+    <span class="bp-ring"><span class="bp-glass">
+      {build.picture !== undefined && <img src={build.picture} width="640" height="336" alt="" loading={eager ? "eager" : "lazy"} decoding="async" />}
+    </span></span>
+  </a>
+  <span class="bp-tag">
+    <a class="bp-name" href={build.url}>{build.name}</a>
+    <span class="bp-access"><span class="bp-lamp" aria-hidden="true"></span><span>{invite ? "Invitation only" : "Open to anyone"}</span></span>
+    {!compact && build.line !== undefined && <span class="bp-line">{build.line}</span>}
+    {!compact && invite && <span class="bp-note">Sign in with Bluesky, by invitation.</span>}
+    {!compact && built !== undefined && <span class="bp-log">Built <time datetime={build.built}>{built}</time></span>}
+    {!compact && host !== undefined && <span class="bp-host">{host}</span>}
+  </span>
+</li>

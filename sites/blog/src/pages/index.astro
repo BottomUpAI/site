@@ -1,13 +1,16 @@
 ---
 import Text from "@bottomuplabs/ui/Text.astro";
 import Base from "../layouts/Base.astro";
-import { publishedPosts } from "../lib/content.ts";
+import Climb from "../components/Climb.astro";
+import { flagsOf } from "../lib/climb.ts";
+import { publishedDays, publishedPosts } from "../lib/content.ts";
 
 const posts = await publishedPosts();
 ---
 
 <Base title="Blog · Bottom-Up Labs" description="Blog · Bottom-Up Labs" path="/">
   <h1>Blog</h1>
+  <Climb days={publishedDays().days} posts={flagsOf(posts)} />
   {
     posts.length > 0 && (
       <ul class="posts">

@@ -1,0 +1,22 @@
+{
+  "default": {
+    "html": 40,
+    "css": 32,
+    "js": 0,
+    "fonts": 170,
+    "images": 100,
+    "total": 260
+  },
+  "overrides": [
+    {
+      "name": "notebook pages",
+      "match": "^[^/]+/[^/]+/index\\.html$",
+      "warn": true,
+      "budgets": {
+        "html": 200,
+        "images": 400,
+        "total": 750
+      }
+    }
+  ]
+}

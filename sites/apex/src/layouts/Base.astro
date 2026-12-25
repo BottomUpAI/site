@@ -1,14 +1,17 @@
 ---
 // The apex site's pages: the shared layout with this site's navigation.
 import SharedBase from "@bottomuplabs/ui/Base.astro";
-import type { NavItem } from "@bottomuplabs/ui/nav";
+import type { NavItem, Room } from "@bottomuplabs/ui/nav";
 import { hasFeed } from "../lib/learning-feed.mjs";
+import { apexRoom, chartLook } from "@bottomuplabs/ui/nav";
 
 interface Props {
   title: string;
   description: string;
   path: string;
   preloadFonts?: string[];
+  /** The door plate: by default the room the path belongs to (learning, builds, about); false for none. */
+  room?: Room | false;
 }
 
 // "Research" and "Work" join once those pages have something on them (spec §4).
@@ -18,9 +21,13 @@ const NAV: NavItem[] = [
   { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
   // Only in a build that has the learning window (src/lib/learning-feed.mjs).
   ...(hasFeed() ? [{ label: "Learning", href: "/learning/" }] : []),
+  // The Builds room is in the header only in a chart-room build; /builds/ itself exists in every build (the list of public things).
+  ...(chartLook() ? [{ label: "Builds", href: "/builds/" }] : []),
   { label: "About", href: "/about/" },
 ];
+const { room, ...rest } = Astro.props;
+const plate = room === undefined ? apexRoom(Astro.url.pathname) : room || undefined;
 const HOME: NavItem = { label: "Bottom-Up Labs", href: "/" };
 ---
 
-<SharedBase {...Astro.props} home={HOME} nav={NAV}><slot /></SharedBase>
+<SharedBase {...rest} home={HOME} nav={NAV} {...(plate ? { room: plate } : {})}><slot /></SharedBase>

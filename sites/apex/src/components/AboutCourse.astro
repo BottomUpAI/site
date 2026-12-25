@@ -1,0 +1,61 @@
+---
+// About's picture (LOOK=chart only): the course. Every entry of the timeline is a dot on one line from 2019 to the autumn of 2026
+// (its real date; a date known only to the year sits mid-year); where the five entries tagged ai-safety begin the line turns onto a
+// new bearing, and that stretch is drawn at a larger scale (a break marks the change) so each of the five is a flag at its own date.
+// A flag is a link to that entry in the list below. Static SVG, no script, no words but years, dates and the entries' own titles.
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { isoDate } from "@bottomuplabs/ui/timeline/schema";
+
+interface Props {
+  /** every entry of the timeline */
+  all: Shown[];
+  /** the ones About lists (the ai-safety ones), oldest first or not */
+  marks: Shown[];
+}
+const { all, marks } = Astro.props;
+const when = (e: Shown) => {
+  const d = e.date;
+  return d.year + ((d.month ?? 6.5) - 1) / 12 + ((d.day ?? 15) / 31) / 12;
+};
+const day = (e: Shown) => Date.UTC(e.date.year, (e.date.month ?? 1) - 1, e.date.day ?? 1) / 86400000;
+const ms = [...marks].sort((a, b) => day(a) - day(b));
+const W = 420, H = 230, BASE = 190, LEFT = 14, BREAK = 130, ZOOM0 = 160, ZOOM1 = 396;
+const first = ms[0], last = ms.at(-1);
+const turnAt = first ? when(first) : 2027;
+const y0 = 2019;
+const xOld = (t: number) => LEFT + (Math.min(t, turnAt - 0.01) - y0) / (turnAt - y0) * (BREAK - LEFT);
+const span = first && last ? Math.max(1, day(last) - day(first)) : 1;
+const xNew = (e: Shown) => ZOOM0 + ((day(e) - day(first!)) / span) * (ZOOM1 - ZOOM0);
+const yNew = (x: number) => 150 - ((x - ZOOM0) / (ZOOM1 - ZOOM0)) * 118;
+const isMark = new Set(ms.map((e) => e.id));
+const years = Array.from({ length: Math.floor(turnAt) - y0 + 1 }, (_, i) => y0 + i);
+const mmdd = (e: Shown) => isoDate(e.date).slice(5);
+---
+
+{
+  first && (
+    <figure class="course">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="group" aria-label={`${y0} to ${last!.date.year}`}>
+        <g aria-hidden="true">
+          <path class="c-line" d={`M${LEFT} ${BASE} H${BREAK} M${ZOOM0 - 26} ${BASE} Q${ZOOM0 - 10} ${BASE} ${ZOOM0} ${yNew(ZOOM0)} L${ZOOM1 + 12} ${yNew(ZOOM1) - 8}`} />
+          <path class="c-break" d={`M${BREAK + 8} ${BASE - 9} l8 18 M${BREAK + 16} ${BASE - 9} l8 18`} />
+          {all.filter((e) => !isMark.has(e.id)).map((e) => <circle class="c-dot" cx={xOld(when(e)).toFixed(1)} cy={BASE} r="2.4" />)}
+          {years.filter((y) => (y - y0) % 3 === 0).map((y) => <><path class="c-tick" d={`M${xOld(y).toFixed(1)} ${BASE + 6} v6`} /><text class="c-year" x={xOld(y).toFixed(1)} y={BASE + 26} text-anchor="middle">{y}</text></>)}
+        </g>
+        <g aria-hidden="true">{ms.map((e, i) => <text class="c-date" x={xNew(e).toFixed(1)} y={BASE - 2 - (i % 2) * 13} text-anchor="middle">{mmdd(e)}</text>)}</g>
+        {ms.map((e) => {
+          const x = xNew(e);
+          const y = yNew(x);
+          return (
+            <a href={`#e-${e.id}`} aria-label={`${isoDate(e.date)}: ${e.title}`}>
+              <title>{`${isoDate(e.date)}: ${e.title}`}</title>
+              <circle class="c-hit" cx={x.toFixed(1)} cy={y.toFixed(1)} r="16" />
+              <path class="c-stem" d={`M${x.toFixed(1)} ${y.toFixed(1)} v${BASE - 30 - y}`} aria-hidden="true" />
+              <circle class="c-flag" cx={x.toFixed(1)} cy={y.toFixed(1)} r="8" />
+            </a>
+          );
+        })}
+      </svg>
+    </figure>
+  )
+}

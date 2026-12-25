@@ -1,0 +1,29 @@
+/* The timeline's growth rings (components/TimelineRings.astro; LOOK=chart). Nothing moves; the plate under the rings keeps its room. */
+.rg { margin: var(--space-4) auto var(--space-5); max-width: 30rem; }
+.rg svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rg .rg-arc, .rg .rg-arc:focus, .rg .rg-arc:focus-visible { cursor: pointer; outline: none; }
+.rg-arc path { fill: none; stroke: var(--color-fg); stroke-opacity: var(--age, 1); stroke-width: var(--lw, 4px); stroke-linecap: butt; vector-effect: none; }
+.rg-link path { stroke: var(--chart-brass, #b88d33); }
+.rg-approx path { stroke-dasharray: 2 2.2; }
+.rg-arc:is(:hover, :focus) path { stroke-opacity: 1; stroke: var(--color-link); stroke-width: calc(var(--lw, 4px) * 1.5); }
+.rg:has(.rg-arc:is(:hover, :focus)) .rg-arc:not(:is(:hover, :focus)) { opacity: 0.35; }
+.rg-edge { fill: none; stroke: var(--color-muted); stroke-opacity: 0.22; stroke-width: 0.6; }
+.rg-spoke { stroke: var(--color-muted); stroke-opacity: 0.25; stroke-width: 0.6; stroke-dasharray: 1 3; }
+.rg-year { font: 500 8px var(--font-mono); fill: var(--color-muted); paint-order: stroke; stroke: var(--color-bg); stroke-width: 3px; stroke-linejoin: round; letter-spacing: 0.06em; }
+.rg-say { display: none; }
+.rg-arc:is(:hover, :focus) .rg-say { display: block; }
+.rg-say text { font: 500 11px var(--font-mono); fill: var(--color-muted); letter-spacing: 0.04em; }
+.rg-say .rg-t { fill: var(--color-fg); font-weight: 600; font-size: 12px; letter-spacing: 0; }
+@media (forced-colors: active) { .rg-arc path { stroke: CanvasText; } .rg-link path { stroke: LinkText; } }
+@media print { .rg { display: none; } }
+
+/* One object: the rings and the grid below are the same entries on one plate. The grid's rows take their year (the ring's label)
+   at the left and a header of month letters sits over its columns; a year's ring and its row read together. */
+.rg-plate { width: fit-content; max-width: 100%; margin: var(--space-4) auto var(--space-5); padding-inline: var(--space-2); }
+.rg-plate .rg { margin: 0 auto var(--space-3); }
+.rg-plate .tl-grid { margin: 0; }
+.rg-plate .yr { grid-template-columns: 2rem repeat(13, minmax(0, 1.5rem)); }
+.rg-plate .yr::before { content: attr(aria-label); align-self: center; font: 500 0.625rem/1 var(--font-mono); letter-spacing: 0.04em; color: var(--color-muted); }
+.rg-months { display: grid; grid-template-columns: 2rem repeat(13, minmax(0, 1.5rem)); gap: 1px; margin-bottom: 2px; }
+.rg-months i { font: 500 0.625rem/1 var(--font-mono); font-style: normal; text-align: center; color: var(--color-muted); }
+.rg-plate .yr > .lead { margin-right: 0; }

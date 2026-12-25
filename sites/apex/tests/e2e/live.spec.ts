@@ -11,7 +11,8 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 const NOW = FIXTURE_NOW;
 const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
-const WORDS = ["today", "days", "timeline", "builds", "council", "systems", "incidents"];
+const BUILD_WORDS = ["builds"];
+const WORDS = ["today", "days", "timeline", ...BUILD_WORDS, "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
 
 test.use({ timezoneId: "Asia/Tokyo" });
@@ -41,10 +42,11 @@ async function open(page: Page): Promise<void> {
  *  lines and their one source-and-time line) says its words, as the design asks. */
 const strayText = (page: Page) =>
   page.evaluate((words) => {
+    // #scene (the chart room): his name and focus as he wrote them, the plaque (the clock) and the wake's one legend (feed numbers); its words are held to that in tests/unit/scene.test.ts. The builds band's lamp words say who may open a build. .ship-roll is a shut fold of the agents' names (ship-3c).
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .builds-line")) continue; // .builds-line: the names of Akmon's builds, from the list of public things (a static band, not a slot)
+      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .builds-line, #scene, .ship-roll, .band[data-band=\"builds\"] .bp-name, .band[data-band=\"builds\"] .bp-access")) continue;
       if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }
@@ -121,7 +123,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       }), SLOTS);
       expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
       // A band with nothing to show hides with its word; the council band, once every feed has had its turn, says "not reported" once.
-      expect(await shownWords(page)).toEqual(["days", "timeline", "builds", "council"]);
+      expect(await shownWords(page)).toEqual(["days", "timeline", ...BUILD_WORDS, "council"]);
       await expect(page.locator("#council-line")).toHaveText("not reported");
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#line")).toBeVisible();
@@ -176,7 +178,7 @@ test("no visible text appears outside cards and his line, before and after the s
   await still.goto("/");
   await expect(still.locator("#line")).toBeVisible();
   expect(await strayText(still)).toEqual([]);
-  expect(await shownWords(still)).toEqual(["days", "timeline", "builds"]);
+  expect(await shownWords(still)).toEqual(["days", "timeline", ...BUILD_WORDS]);
   await before.close();
 
   await serveLive(page, NOW);
@@ -613,7 +615,8 @@ test("the council word is a link to /council/ with the ring on focus, and the sa
   expect(ring[0]).toBe("solid");
   expect(ring[1]).toBe("2px");
   // The header keeps its five items (Blog, Wiki, Notebooks, About, plus Learning where the window is built), and none is Council.
-  const items = (await page.locator(".site-nav ul a").allInnerTexts()).map((t) => t.trim());
-  expect(items).toEqual(["Blog", "Wiki", "Notebooks", "Learning", "About"]);
+  // With LOOK=chart it has six: Builds joins, in the same order (design/whole-site.md); the words are set in capitals by CSS.
+  const items = (await page.locator(".site-nav ul a")[process.env["LOOK"] === "chart" ? "allTextContents" : "allInnerTexts"]()).map((t) => t.trim());
+  expect(items).toEqual(process.env["LOOK"] === "chart" ? ["Blog", "Wiki", "Notebooks", "Learning", "Builds", "About"] : ["Blog", "Wiki", "Notebooks", "Learning", "About"]);
   expect(errors).toEqual([]);
 });

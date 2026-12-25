@@ -1,0 +1,66 @@
+---
+// The shelf: notebooks as books on a plank, side by side. Each book is as tall as its cells (lib/shelf.ts), as thick as its
+// sections, coloured by its subject, with its own title lettered up its spine (hidden when the book is too thin to hold it).
+// A book links to its notebook; one or two lean; with `numbered` (a subject's page) each carries its place in the series and
+// the next one to do is lit; on a notebook the book is drawn out and the next one lit. Under a pointer or the keyboard's focus
+// a book reads its title, subject, date and cells in a line reserved for it. Only in a build with LOOK=chart. No script.
+import { chartLook } from "@bottomuplabs/ui/nav";
+import { STATUS_LABEL, type Notebook } from "../lib/listing.ts";
+import { litOf, sectionsOf, stepOf, thicknessOf } from "../lib/shelf.ts";
+import shelfCss from "../styles/shelf.css?url";
+
+interface Props {
+  notebooks: Notebook[];
+  /** The notebook's id the page is about. */
+  current?: string;
+  /** Number the books in order and light the next to do. */
+  numbered?: boolean;
+  /** Light this one (a notebook's next). */
+  lit?: string | undefined;
+}
+const { notebooks, current, numbered = false, lit } = Astro.props;
+const on = chartLook() && notebooks.length > 0;
+const subjects = [...new Set(notebooks.map((n) => n.subject))];
+const hue = (n: Notebook) => subjects.indexOf(n.subject) % 7;
+const glow = lit ?? (numbered ? litOf(notebooks) : undefined);
+const tip = (n: Notebook) =>
+  [n.title, n.subjectTitle, n.completed !== undefined ? `Completed ${n.completed}` : STATUS_LABEL[n.status], `${n.cells.length} cells`].join(" · ");
+---
+
+{
+  on && (
+    <>
+      <link rel="stylesheet" href={shelfCss} />
+      <figure class="shelf">
+        <ul>
+          {notebooks.map((n, at) => (
+            <li
+              class:list={[
+                `s${hue(n)}`,
+                `h${stepOf(n.cells.length)}`,
+                `w${thicknessOf(sectionsOf(n.cells))}`,
+                { out: n.id === current, lit: n.id === glow, apart: at > 0 && notebooks[at - 1]!.subject !== n.subject, lean: !numbered && current === undefined && (at === 4 || at === 11), done: n.status === "complete" },
+              ]}
+            >
+              <a href={`/${n.id}/`} aria-current={n.id === current ? "page" : undefined}>
+                <span class="bk-t">{n.title}</span>
+                {numbered && <i>{at + 1}</i>}
+                <span class="sr">{tip(n).slice(n.title.length)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="tips" aria-hidden="true">
+          {notebooks.map((n) => <span class:list={{ out: n.id === current }}>{tip(n)}</span>)}
+        </div>
+        {subjects.length > 1 && (
+        <figcaption>
+          {subjects.map((id) => (
+            <span class={`s${subjects.indexOf(id) % 7}`}>{notebooks.find((n) => n.subject === id)!.subjectTitle}</span>
+          ))}
+        </figcaption>
+        )}
+      </figure>
+    </>
+  )
+}

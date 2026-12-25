@@ -16,14 +16,25 @@ import "@bottomuplabs/ui/styles/home.css";
 import "@bottomuplabs/ui/styles/agents-tokens.css";
 import "@bottomuplabs/ui/styles/home-agents.css";
 import { councilPageOn } from "../lib/council-page.mjs";
+import { chartLook } from "@bottomuplabs/ui/nav";
+import buildsCss from "../styles/builds-chart.css?url";
 import { loadBuilds } from "../lib/public-things.ts";
+import sceneCss from "../styles/scene.css?url";
+import ShipRoll from "./ShipRoll.astro";
+import { agentPagesOn } from "../lib/agent-pages.mjs";
+import agentsFontCss from "@bottomuplabs/ui/styles/agents.css?url";
 import Band from "./Band.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import BuildPorthole from "./BuildPorthole.astro";
+import HomeScene from "./HomeScene.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
 import TimelineRows from "./TimelineRows.astro";
 
 interface Props {
   name: string;
+  /** His focus, from home.md, as he wrote it (shown only in the chart room's scene). */
+  focus?: string;
   line: { date: string; text: string } | undefined;
   days: Day[];
   index: DayIndex | undefined;
@@ -32,12 +43,29 @@ interface Props {
   month: string;
 }
 
-const { name, line, days, index, entries, month } = Astro.props;
+const { name, focus, line, days, index, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
 ---
 
-<h1 id="name" class="vh">{name}</h1>
+{chartLook() && <link rel="stylesheet" href={buildsCss} />}
+{
+  chartLook() ? (
+    <>
+      <link rel="stylesheet" href={agentsFontCss} />
+      <link rel="stylesheet" href={sceneCss} />
+      <HomeScene name={name} focus={focus ?? ""} />
+      {Astro.slots.has("intro") && (
+        <div id="intro">
+          <slot name="intro" />
+        </div>
+      )}
+      {agentPagesOn() && <ShipRoll />}
+    </>
+  ) : (
+    <h1 id="name" class="vh">{name}</h1>
+  )
+}
 <Line line={line} />
 <Cards />
 <Band word="today" live><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
@@ -59,9 +87,18 @@ const builds = loadBuilds();
 {
   builds.length > 0 && (
     <Band word="builds" href="/builds/">
-      <p class="builds-line">
-        <span class="vh">Builds by Akmon, an agent: </span><span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
-      </p>
+      {chartLook() ? (
+        <Turn voice="agent" by="Akmon" card="Akmon · builds" idPrefix="home-builds">
+          <span class="vh">Builds by Akmon, an agent: </span>
+          <ul class="bp-shelf bp-compact">
+            {builds.map((b) => <BuildPorthole build={b} compact />)}
+          </ul>
+        </Turn>
+      ) : (
+        <p class="builds-line">
+          <span class="vh">Builds by Akmon, an agent: </span><span class="mark" aria-hidden="true">◆</span> {builds.map((b) => b.name).join(" · ")}
+        </p>
+      )}
     </Band>
   )
 }

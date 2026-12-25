@@ -1,0 +1,47 @@
+/* /council/ (LOOK=chart only, under html[data-look="chart"]): see ship-deck.css. */
+
+/* ---- /council/: the list of agents is the ship's general arrangement (the same links; src/scripts/council-deck.ts lights it) ---- */
+html[data-look="chart"] .council-agents ul {
+  --d-edge: color-mix(in srgb, var(--color-fg) 55%, var(--color-bg));
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; container-type: inline-size;
+  border: 3px solid var(--d-edge); border-radius: 4px 4px 4.5rem 4px; overflow: clip;
+  background: color-mix(in srgb, var(--plate-bg) 70%, var(--color-bg));
+}
+html[data-look="chart"] .council-agents li { position: relative; padding: .5rem .5rem .8rem; min-width: 0; border-left: 1px dashed color-mix(in srgb, var(--d-edge) 40%, transparent); background: var(--plate-bg); }
+html[data-look="chart"] .council-agents li[data-first] { border-left: 3px solid var(--d-edge); }
+html[data-look="chart"] .council-agents li[data-deck="lower"] { grid-column: span 2; border-top: 3px solid var(--d-edge); }
+html[data-look="chart"] .council-agents li:first-child { border-left: 0; }
+html[data-look="chart"] .council-agents a { color: var(--color-fg); overflow-wrap: anywhere; font-size: min(1rem, calc((12.5cqw - 1rem) / 6.4)); } /* eight to a row: the name shrinks before it breaks (Concordator is 11 letters) */
+html[data-look="chart"] .council-agents span { overflow-wrap: anywhere; }
+/* the lamp, the ring, the queue and the flag: shapes as well as colour; fills never change a size */
+html[data-look="chart"] .council-agents li[data-lit] { background: var(--lit, #fdebb8); }
+html[data-look="chart"] .council-agents li[data-lit] a, html[data-look="chart"] .council-agents li[data-lit] span { color: var(--plate-ink, #1d1b18); }
+html[data-look="chart"] .council-agents li[data-now] { box-shadow: inset 0 0 0 3px var(--lit-edge, #f2c768); }
+html[data-look="chart"] .council-agents li::after { content: ""; position: absolute; left: .5rem; bottom: .3rem; height: 4px; width: calc((100% - 1rem) * var(--open, 0)); background: var(--m-mid, #6d7b90); }
+html[data-look="chart"] .council-agents li[data-incident]::before { content: ""; position: absolute; right: 0; top: 0; border: .6rem solid transparent; border-top-color: #b3361b; border-right-color: #b3361b; }
+@media (max-width: 56rem) {
+  html[data-look="chart"] .council-agents a { font-size: min(1rem, calc((25cqw - 1rem) / 6.4)); }
+  html[data-look="chart"] .council-agents ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html[data-look="chart"] .council-agents li[data-deck="lower"] { grid-column: span 1; }
+  html[data-look="chart"] .council-agents li:nth-child(4n + 1) { border-left: 0; }
+  html[data-look="chart"] .council-agents li:nth-child(n + 5) { border-top: 1px dashed var(--d-edge); }
+  html[data-look="chart"] .council-agents li[data-deck="lower"]:nth-child(9) { border-top: 3px solid var(--d-edge); }
+  html[data-look="chart"] .council-agents li[data-deck="lower"]:nth-child(n + 10) { border-top: 3px solid var(--d-edge); }
+}
+/* Under 34rem two to a row (a name such as Concordator does not fit a quarter of 390 px without breaking in the middle), the stern at the top. The bow's rounded corner takes the last room's right edge: its text keeps clear of it. */
+html[data-look="chart"] .council-agents li:last-child { padding-right: 1.8rem; }
+@media (max-width: 34rem) {
+  html[data-look="chart"] .council-agents ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-look="chart"] .council-agents li { padding-inline: .5rem; }
+  html[data-look="chart"] .council-agents li:nth-child(odd) { border-left: 0; }
+  html[data-look="chart"] .council-agents li:nth-child(even) { border-left: 1px dashed color-mix(in srgb, var(--d-edge) 40%, transparent); }
+  html[data-look="chart"] .council-agents li:nth-child(n + 3) { border-top: 1px dashed var(--d-edge); }
+  html[data-look="chart"] .council-agents li[data-deck="lower"]:nth-child(n + 9) { border-top: 3px solid var(--d-edge); }
+  html[data-look="chart"] .council-agents li[data-deck="lower"]:nth-child(n + 11) { border-top: 1px dashed var(--d-edge); }
+  html[data-look="chart"] .council-agents span { font-size: .65rem; }
+}
+
+
+/* the STALE chips: a quiet word, not a dashed box in every panel (the words and the faded marks still say it) */
+html[data-look="chart"] .council .part .flag.stale { border: 0; padding: 0; font-size: .6875rem; line-height: 1rem; color: var(--color-muted); opacity: .85; }
+html[data-look="chart"] .council .part .flags { margin: 0; }

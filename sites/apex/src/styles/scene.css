@@ -1,0 +1,126 @@
+/* Home's scene (HomeScene.astro; LOOK=chart only): the small council as a ship under way, in the real hour of New York.
+   The page around it follows the reader's light or dark; the scene is its own weather: src/scripts/scene.ts sets the custom
+   properties below from the clock. These defaults are the afternoon the page is drawn in before the script runs, so the
+   first paint is a day sky and nothing shifts (only colours change). Motion is slow, CSS only, and off under reduced motion. */
+.scene {
+  --sky-top: #a5c8dc; --sky-mid: #d4e4e6; --sky-low: #eef0e2; --sea-top: #4f8a90; --sea-deep: #14465a;
+  --scene-ink: #0f1d29; --stars: 0; --night: 0; --glow: 1; --swell: 0.3;
+  position: relative;
+  /* out of the page's padding, to the edges of the screen */
+  margin: calc(-1 * var(--space-6)) calc(50% - 50vw) var(--space-5);
+  width: 100vw;
+  max-width: 100vw;
+  background: var(--sea-deep);
+  border-bottom: 3px solid var(--chart-brass);
+  overflow-x: clip;
+}
+.scene-sky {
+  position: relative; z-index: 1;
+  background: linear-gradient(to bottom, var(--sky-top) 0, var(--sky-mid) 55%, var(--sky-low) 87.3%, var(--sea-top) 87.3%, var(--sea-top) 100%);
+}
+.scene-frame { position: relative; max-width: 46rem; margin-inline: auto; }
+/* the scene is as wide as the window (100vw); a classic scrollbar makes 100vw wider than the page, so the page clips what is past it, never scrolls sideways */
+html[data-look="chart"] body { overflow-x: clip; }
+/* the sun's and the moon's glow reach over the header: they must not take its clicks */
+#sc-sun-g, #sc-moon-g { pointer-events: none; }
+.scene-art { display: block; width: 100%; height: auto; overflow: visible; }
+.sc-stars { opacity: var(--stars); }
+.sc-birds { opacity: calc(1 - var(--night)); }
+.sc-clouds { opacity: calc(1 - var(--night) * 0.7); fill: color-mix(in srgb, #fff calc((1 - var(--night)) * 100%), var(--sky-mid)); }
+.sc-sea-fill { fill: var(--sea-top); }
+.sc-ship-art { filter: brightness(calc(0.45 + 0.55 * (1 - var(--night)))); }
+.sc-nm { font: 700 7.2px var(--font-mono); letter-spacing: 0.34em; fill: #e2bd62; }
+.sc-sun-g[hidden], #sc-sun-g[hidden], #sc-moon-g[hidden], #sc-squall[hidden] { display: none; }
+#sc-sun-g { opacity: var(--glow); }
+
+.scene-title { position: absolute; inset: 0 0 auto 0; padding: var(--space-3) var(--space-3) 0; color: var(--scene-ink); pointer-events: none; }
+.scene-title > * { pointer-events: auto; }
+.scene-eyebrow { margin: 0; font: 600 0.65rem/1.2 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+.scene-title h1 { margin: 0.4rem 0 0.55rem; font: 600 clamp(2.4rem, 11vw, 3.4rem)/0.98 var(--font-display); letter-spacing: -0.01em; }
+.scene-title h1 em { display: block; font-weight: 400; font-style: italic; padding-left: 0.1em; }
+.scene-focus { margin: 0; max-width: 19rem; font: 600 0.7rem/1.5 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+/* the watch's plaque: a brass plate screwed to the sky */
+.scene-plaque {
+  position: absolute; right: var(--space-2); top: var(--space-3); margin: 0; max-width: 10.8rem; text-align: right;
+  display: grid; gap: 0.1rem; padding: 0.35rem 0.6rem 0.4rem;
+  font: 500 0.625rem/1.35 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #2b1d0a;
+  background: linear-gradient(#ecd28a, #b88d33); border: 1px solid #6b4b12; border-radius: 3px;
+  box-shadow: inset 0 1px 0 #fff6, 0 3px 8px #0006;
+}
+.scene-plaque[hidden] { display: none; }
+@media (max-width: 24rem) { .scene-plaque { max-width: 8.6rem; padding-inline: 0.45rem; letter-spacing: 0.04em; } }
+.scene-plaque b { font-size: 0.7rem; }
+.scene-note { margin: 0; padding: 0 var(--space-3) var(--space-3); min-height: 2.4em; max-width: 46rem; margin-inline: auto; background: var(--sea-deep); color: #b9c9cf; font: 400 0.625rem/1.5 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.scene-note[hidden] { display: none; }
+
+/* the wake: a cutaway of the sea under the keel */
+.scene-wake { position: relative; z-index: 2; background: var(--sea-deep); } /* above the sky: the keel's shadow hangs past the drawing and must not lie over the wake's tag */
+.scene-note { position: relative; z-index: 0; }
+.scene-wake[hidden] { display: none; }
+.wake-svg { display: block; height: 200px; width: 100%; touch-action: pan-y; cursor: crosshair; outline-offset: -3px; }
+.wake-svg:focus-visible { outline: 3px solid #ffc86a; }
+.wake-svg:not([role]) { cursor: default; }
+.wk-hour { font: 500 9px var(--font-mono); fill: #f6ecd2; letter-spacing: 0.08em; }
+.wk-more { font: 700 10px var(--font-mono); fill: #f6ecd2; }
+.wk-col.on > rect:first-child { stroke: #ffc86a; stroke-width: 1.5; }
+.wake-read { margin: 0; padding: var(--space-2) var(--space-3) var(--space-3); max-width: 46rem; margin-inline: auto; min-height: 5.6em; color: #e9dcc0; font: 400 0.6875rem/1.55 var(--font-mono); letter-spacing: 0.03em; }
+
+/* a slow movement */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-ship-art, #sc-hands, #sc-lanterns { transform-box: view-box; transform-origin: 230px 300px; animation: sc-bob 7s ease-in-out infinite; }
+  .sc-clouds { animation: sc-drift 120s linear infinite alternate; }
+  .sc-waves { animation: sc-roll 9s ease-in-out infinite alternate; }
+  .sc-rain { animation: sc-rain 1.4s linear infinite; }
+  @keyframes sc-bob { 50% { transform: translateY(calc(-1px - 2.5px * var(--swell))) rotate(calc(-0.2deg - 0.5deg * var(--swell))); } }
+  @keyframes sc-drift { to { transform: translateX(24px); } }
+  @keyframes sc-roll { to { transform: translateX(-8px); } }
+  @keyframes sc-rain { to { transform: translate(-4px, 12px); opacity: 0.2; } }
+}
+@media (forced-colors: active) { .scene-plaque { border-color: CanvasText; } }
+
+/* below the scene: his words, on paper */
+html[data-look="chart"] #intro { margin-top: var(--space-4); }
+
+/* the bands' words: a brass rivet and a sounding line, like the room plates' hairline (phone and tablet, where the word sits above its band) */
+@media (max-width: 47.99rem) {
+  html[data-look="chart"] .band > .band-word { display: flex; width: fit-content; align-items: center; gap: 0.6rem; color: var(--color-instrument); }
+  html[data-look="chart"] .band > span.band-word { width: auto; }
+  html[data-look="chart"] .band > .band-word::before {
+    content: ""; flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff9, transparent 45%), var(--chart-brass);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--chart-brass) 35%, transparent);
+  }
+  html[data-look="chart"] .band > span.band-word::after { content: ""; flex: 1; max-width: 14rem; border-top: 1px solid var(--chart-hair); }
+}
+
+/* the wake in a brass-bound viewing window, with a paper tag on its frame: the one object of the page's second half-screen */
+.scene-wake { padding: var(--space-3) var(--space-3) 0; }
+.wake-window {
+  position: relative; max-width: 46rem; margin-inline: auto; border-radius: 1.1rem; padding: 0.6rem; margin-top: 0.6rem;
+  background:
+    radial-gradient(circle at 0.55rem 0.55rem, #fff8 0 0.12rem, #5a3f10 0.16rem 0.3rem, transparent 0.34rem) 0 0 / 100% 100% no-repeat,
+    linear-gradient(135deg, #e7c875, #9a7228 45%, #d9b560 70%, #7a5818);
+  box-shadow: 0 0.6rem 1.4rem -0.6rem #000c, inset 0 1px 0 #fff7;
+}
+.wake-window .wake-svg { border-radius: 0.55rem; box-shadow: inset 0 0 0 1px #0008, inset 0 0.5rem 1rem -0.4rem #000a; }
+.wake-glass { position: absolute; inset: 0.6rem; border-radius: 0.55rem; pointer-events: none; background: linear-gradient(115deg, #fff3 0, #fff0 22%, #fff0 70%, #fff2 100%); }
+.wake-tag {
+  position: absolute; z-index: 2; left: 1.1rem; top: -0.55rem; margin: 0; padding: 0.3rem 0.7rem 0.3rem 1.1rem; transform: rotate(-1.4deg); transform-origin: left top;
+  background: #f3ead2; color: #2a1d12; font: 500 0.625rem/1.3 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+  clip-path: polygon(0.5rem 0, 100% 0, 100% 100%, 0.5rem 100%, 0 50%); filter: drop-shadow(0 2px 2px #0006);
+}
+.wake-tag b { font-weight: 700; color: #7b3a14; margin-right: 0.35rem; }
+.wk-hour { font: 600 10.5px var(--font-mono); fill: #fff6df; }
+.scene-plaque { transform: rotate(-1.2deg); }
+
+/* The lower half: the days and the timeline read as a field with an edge. An empty day is a visible tile of the plate's own paper
+   (it was nearly the plate's colour, so only the days with a record showed and the field looked scattered), and the oldest weeks fade
+   to a floor, not to nothing. Only data is drawn: a day with no record is still just a box. */
+html[data-look="chart"] .band[data-band="days"], html[data-look="chart"] .band[data-band="timeline"] {
+  --day-empty: color-mix(in srgb, var(--color-fg) 9%, var(--plate-bg));
+}
+html[data-look="chart"] .band[data-band="days"] .wk .day-sq { opacity: calc(0.5 + 0.5 * var(--fade, 1)); }
+html[data-look="chart"] .band[data-band="timeline"] .yr .dot { opacity: calc(0.55 + 0.45 * var(--fade, 1)); }
+html[data-look="chart"] .band[data-band="days"] .wk .day-sq:is(a:hover, a:focus-visible), html[data-look="chart"] .band[data-band="timeline"] .yr .dot:is(:hover, :focus) { opacity: 1; }
+html[data-look="chart"] .band[data-band="days"] .weeks { gap: 3px 3px; }
+html[data-look="chart"] .band[data-band="days"] .wk { gap: 3px; }

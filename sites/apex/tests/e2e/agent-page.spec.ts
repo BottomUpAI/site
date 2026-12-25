@@ -374,3 +374,19 @@ test.describe("akmon", () => {
     }
   });
 });
+
+// "Concordator" broke before its last letter on a phone; the longest names must stay on one line.
+test("a long name stays whole at the head of its own page, at 320, 360 and 390", async ({ page }) => {
+  for (const handle of ["concordator", "tickwright", "evenhand"]) {
+    await page.goto(`/agents/${handle}/`);
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      const lines = await page.evaluate(() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(".agentpage h1")!);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      });
+      expect(lines, `${handle} at ${width}px`).toBe(1);
+    }
+  }
+});

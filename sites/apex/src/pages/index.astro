@@ -3,10 +3,11 @@
 // hidden heading) and the description (the meta description) are used; his
 // file is left as he wrote it. The script fills the live slots from the
 // snapshots (src/scripts/live.ts).
-import { getEntry } from "astro:content";
+import { getEntry, render } from "astro:content";
 import { HOME_ZONE, todayIn } from "@bottomuplabs/ui/live/check";
 import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
+import { chartLook } from "@bottomuplabs/ui/nav";
 import Home from "../components/Home.astro";
 import Base from "../layouts/Base.astro";
 import { daysDir } from "../lib/days-dir.ts";
@@ -14,7 +15,8 @@ import { latestLine } from "../lib/lines.ts";
 
 const home = await getEntry("home", "home");
 if (!home) throw new Error("src/content/pages/home.md is missing");
-const { name, description } = home.data;
+const { name, description, focus } = home.data;
+const { Content } = chartLook() ? await render(home) : { Content: undefined };
 // The grid of days, from the blog's day records: each square leads to the blog.
 const { days, index } = loadDays(daysDir());
 // This month in his time zone; HOME_MONTH fixes it for fixture builds, so
@@ -24,7 +26,9 @@ if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`HOME_MONTH must be 
 ---
 
 <Base title="Bottom-Up Labs" description={description} path="/">
-  <Home name={name} line={latestLine()} days={days} index={index} entries={loadEntries()} month={month} />
+  <Home name={name} focus={focus} line={latestLine()} days={days} index={index} entries={loadEntries()} month={month}>
+    {Content && <Content slot="intro" />}
+  </Home>
   <script>
     // Bundled as an external module (/_astro/*.js): the CSP allows no inline script.
     import "../scripts/live.ts";

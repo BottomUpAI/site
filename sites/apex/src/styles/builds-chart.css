@@ -1,0 +1,125 @@
+/* The builds shelf (/builds/) and home's band: each build is a porthole in the ship's hold. Its real screenshot is seen
+   through a brass ring drawn here (bezel gradient, eight rivets, a glass highlight; no image for the bezel), and a paper tag
+   hangs under it (the whale fall's tags) with the name, the access lamp, the build's line, the day built and the host.
+   The lamp is a shape and words together: a ring for "open to anyone", a ring with a bar for "invitation only".
+   No green, no red. The portholes bob slowly; reduced motion stops it. */
+.bp-shelf {
+  --bp-brass-hi: #e3c883; --bp-brass: #b08d4a; --bp-brass-lo: #6f5226;
+  --bp-ink: #2b2418; --bp-ink-soft: #5a4e36; --bp-paper: #f2e9d3; --bp-paper-edge: #d9ccab;
+  list-style: none; margin: 0; padding: 0;
+}
+.bp { list-style: none; position: relative; margin: 0; display: flex; flex-direction: column; min-width: 0; }
+
+/* ---- the porthole ---- */
+.bp-port { display: block; text-decoration: none; position: relative; z-index: 1; width: min(21rem, 94%); }
+.bp-ring {
+  display: block; position: relative; aspect-ratio: 640 / 336; border-radius: 1.3rem; padding: 3.6% 2.2%;
+  background:
+    conic-gradient(from 210deg, var(--bp-brass-hi), var(--bp-brass) 18%, var(--bp-brass-lo) 42%, var(--bp-brass) 62%, var(--bp-brass-hi) 78%, var(--bp-brass-lo) 94%, var(--bp-brass-hi));
+  box-shadow: inset 0 0 0 2px rgba(255, 244, 205, 0.35), inset 0 -6px 10px rgba(60, 40, 10, 0.45), 0 16px 26px -12px rgba(0, 0, 0, 0.7);
+}
+/* the rivets: six, at the corners and the middle of the long sides */
+.bp-ring::after {
+  content: ""; position: absolute; inset: 0; border-radius: 1.3rem; pointer-events: none;
+  --r: radial-gradient(circle at center, #f5e3ac 0 12%, #8a6a30 38%, #4b3716 62%, transparent 68%);
+  background:
+    var(--r) 50% 1.6% / 3.4% 6.5% no-repeat, var(--r) 50% 98.4% / 3.4% 6.5% no-repeat,
+    var(--r) 2% 4% / 3.4% 6.5% no-repeat, var(--r) 98% 4% / 3.4% 6.5% no-repeat,
+    var(--r) 2% 96% / 3.4% 6.5% no-repeat, var(--r) 98% 96% / 3.4% 6.5% no-repeat;
+}
+.bp-glass { display: block; position: relative; width: 100%; height: 100%; border-radius: 0.8rem; overflow: hidden; background: #10202b; box-shadow: 0 0 0 3px rgba(40, 28, 8, 0.7), 0 0 0 4px rgba(255, 240, 200, 0.25); }
+.bp-glass img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the glass: a vignette of deep water, the window's crescent of light, a faint second edge */
+.bp-glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: 0.8rem; pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 24% at 32% 17%, rgba(255, 255, 255, 0.5), transparent 70%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0 24%, transparent 25%),
+    radial-gradient(circle at 50% 50%, transparent 56%, rgba(6, 18, 28, 0.55) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- the tag ---- */
+.bp-tag {
+  position: relative; z-index: 2; overflow: clip; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0;
+  margin-top: -0.5rem; padding: 0.9rem 1rem 0.8rem 2.1rem;
+  color: var(--bp-ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 35%), var(--bp-paper);
+  clip-path: polygon(1.2rem 0, 100% 0, 100% 100%, 1.2rem 100%, 0 calc(100% - 1.2rem), 0 1.2rem);
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
+  transform-origin: 1.4rem 0.2rem;
+}
+.bp-tag::before { /* the eyelet, with its twine going up behind the ring */
+  content: ""; position: absolute; left: 0.8rem; top: 0.8rem; width: 0.65rem; height: 0.65rem; border-radius: 50%;
+  background: #1c1710; box-shadow: 0 0 0 2px #cdbf9b, 0 1px 0 2px rgba(255, 255, 255, 0.4);
+}
+.bp-name { font: 600 var(--step-1)/1.15 var(--font-display); letter-spacing: -0.005em; color: var(--bp-ink); text-decoration: none; overflow-wrap: anywhere; text-wrap: balance; }
+.bp-name:visited { color: var(--bp-ink); }
+.bp-name:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.bp-name::after { content: ""; position: absolute; inset: 0; } /* the whole tag is the link; the porthole is a second, hidden link to the same place */
+.bp-name:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.bp-name:focus-visible::after { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 6px; }
+.bp-access { display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 0.5rem; font: 500 0.75rem/1.3 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--bp-ink); }
+.bp-lamp { flex: none; position: relative; width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid var(--bp-ink); background: transparent; }
+[data-access="invitation"] .bp-lamp::after { content: ""; position: absolute; inset: 50% -2px auto; border-top: 2px solid var(--bp-ink); transform: translateY(-1px); }
+.bp-line { font: 400 var(--step-0)/1.45 var(--font-body); text-wrap: pretty; }
+.bp-note { font: 400 0.75rem/1.35 var(--font-mono); letter-spacing: 0.03em; color: var(--bp-ink-soft); }
+.bp-log, .bp-host { font: 400 0.75rem/1.4 var(--font-mono); letter-spacing: 0.03em; color: var(--bp-ink-soft); }
+.bp-log { margin-top: 0.15rem; padding-top: 0.35rem; border-top: 1px dashed var(--bp-paper-edge); font-variant-numeric: tabular-nums; }
+.bp-log::before { content: "\2693\FE0E\00a0"; } /* an anchor, as a log's margin mark */
+.bp-host { overflow-wrap: anywhere; }
+
+/* ---- the hold: a dark floor, planks, a lantern's pool of light; a slight tilt of the tags, portholes off the line ---- */
+.bp-shelf:not(.bp-compact) {
+  display: grid; gap: var(--space-5) var(--space-4); padding: var(--space-5) var(--space-3) var(--space-5);
+  border-radius: 18px; border-top: 3px solid var(--chart-brass, #b08d4a);
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(214, 170, 90, 0.16), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 3.4rem, rgba(0, 0, 0, 0.35) 3.4rem calc(3.4rem + 2px)),
+    linear-gradient(180deg, #232a35, #151a22);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 14px 28px -18px var(--plate-shadow, rgba(0, 0, 0, 0.5));
+}
+.bp-shelf:not(.bp-compact) .bp:nth-child(odd) .bp-port { align-self: flex-start; }
+.bp-shelf:not(.bp-compact) .bp:nth-child(even) .bp-port { align-self: flex-end; }
+.bp-shelf:not(.bp-compact) .bp:nth-child(odd) .bp-tag { transform: rotate(-1.1deg); }
+.bp-shelf:not(.bp-compact) .bp:nth-child(even) .bp-tag { transform: rotate(0.9deg); }
+.bp-shelf:not(.bp-compact) .bp:nth-child(3n) .bp-port { align-self: center; }
+.bp-shelf:not(.bp-compact) .bp:nth-child(3n) .bp-tag { transform: rotate(-0.4deg); }
+@media (min-width: 42rem) {
+  .bp-shelf:not(.bp-compact) { grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); align-items: start; padding-inline: var(--space-4); }
+  .bp-shelf:not(.bp-compact) .bp-port { width: min(20rem, 96%); }
+  .bp-shelf:not(.bp-compact) .bp:nth-child(even) { margin-top: var(--space-5); }
+  .bp-shelf:not(.bp-compact) .bp:nth-child(3n) { margin-top: var(--space-2); }
+}
+
+/* ---- the slow bob (not under reduced motion) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .bp-ring { animation: bp-bob 7s ease-in-out infinite; }
+  .bp:nth-child(2) .bp-ring { animation-duration: 8.5s; animation-delay: -2.5s; }
+  .bp:nth-child(3) .bp-ring { animation-duration: 6.5s; animation-delay: -4.5s; }
+  .bp:nth-child(n+4) .bp-ring { animation-delay: -1.2s; }
+  @keyframes bp-bob { 0%, 100% { transform: translateY(0) rotate(-0.5deg); } 50% { transform: translateY(5px) rotate(0.5deg); } }
+}
+.bp:hover .bp-ring { filter: brightness(1.08); }
+
+/* ---- home's band: the same porthole small, no sentence; name and lamp on the page itself ---- */
+.bp-shelf.bp-compact { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); align-items: flex-start; }
+.bp-compact { --bp-ink: var(--color-fg); --bp-ink-soft: var(--color-muted); }
+.bp-compact.bp, .bp-shelf.bp-compact .bp { width: 8.5rem; align-items: center; text-align: center; }
+.bp-compact .bp-port { width: 7.5rem; }
+.bp-compact .bp-ring { border-radius: 0.8rem; } .bp-compact .bp-glass { border-radius: 0.5rem; }
+.bp-compact .bp-tag { margin: 0.5rem 0 0; padding: 0; align-items: center; gap: 0.25rem; background: none; clip-path: none; filter: none; transform: none; color: var(--color-fg); }
+.bp-compact .bp-tag::before { display: none; }
+.bp-compact .bp-name { font-size: var(--step-0); color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-instrument-soft, currentColor); text-underline-offset: 3px; }
+.bp-compact .bp-lamp, .bp-compact .bp-lamp::after { border-color: var(--color-instrument, currentColor); }
+.bp-compact .bp-access { font-size: 0.6875rem; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); }
+.bp-compact .bp-ring { animation-duration: 8s; }
+
+@media (forced-colors: active) {
+  .bp-ring, .bp-glass { background: Canvas; border: 2px solid CanvasText; }
+  .bp-tag { background: Canvas; color: CanvasText; border: 1px solid CanvasText; clip-path: none; }
+  .bp-name, .bp-name:visited, .bp-access, .bp-log, .bp-host, .bp-note { color: CanvasText; }
+  .bp-lamp, .bp-lamp::after { border-color: CanvasText; }
+}
+@media print { .bp-ring { animation: none; } .bp-shelf:not(.bp-compact) { background: none; box-shadow: none; } }
+html[data-look="chart"] .builds-title { margin-left: 0; }

@@ -3,6 +3,10 @@ import { getEntry, render } from "astro:content";
 import Timeline from "../../components/Timeline.astro";
 import Base from "../../layouts/Base.astro";
 import { aboutSource } from "../../lib/about-source";
+import AboutCourse from "../../components/AboutCourse.astro";
+import { chartLook } from "@bottomuplabs/ui/nav";
+import courseCss from "../../styles/about-course.css?url";
+import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 
 const about = await getEntry("about", "about");
@@ -15,6 +19,8 @@ const { timeline } = await aboutSource(Astro.site);
 <Base title="About · Bottom-Up Labs" description={description} path="/about/">
   <Cards />
   <h1>About</h1>
+  {chartLook() && <link rel="stylesheet" href={courseCss} />}
+  {chartLook() && <AboutCourse all={loadEntries()} marks={timeline} />}
   <div class="prose"><Content /></div>
   <Timeline entries={timeline} />
   <p class="resume"><a href={resume}>Résumé (PDF)</a> · <a href="/about.md">Markdown</a> · <a href="/about.txt">Plain text</a> · <a href="/timeline/">Timeline</a></p>
