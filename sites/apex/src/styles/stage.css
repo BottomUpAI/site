@@ -14,6 +14,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .stage > *, .set > * { position: absolute; }
 .set { left: 50%; top: 0; bottom: 0; width: calc(var(--su) * 100); margin-left: calc(var(--su) * -50); pointer-events: none; }
 .set img:not(.pi):not(.rw) { width: 100%; }
+/* a picture that is not asked for yet is not on the stage: a blank stand-in stretched to a board's size is what Lighthouse calls a low-resolution picture */
+.stage img[data-srcset] { display: none; }
 .set img { display: block; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
 .skies { inset: 0; }
 .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
