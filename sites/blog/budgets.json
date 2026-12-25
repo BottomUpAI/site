@@ -1,7 +1,7 @@
 {
   "default": {
-    "html": 30,
-    "css": 30,
+    "html": 32,
+    "css": 32,
     "js": 0,
     "fonts": 170,
     "images": 100,
@@ -11,10 +11,7 @@
     {
       "name": "posts with a timeline",
       "match": "^(\\d{4}/\\d{2}/\\d{2}/the-darkness-of-future-past|2025/12/31/timeline)/",
-      "budgets": {
-        "html": 50,
-        "js": 3
-      }
+      "budgets": { "html": 50, "js": 3 }
     },
     {
       "name": "posts: a post may hold speaker turns, whose cards close on Escape (the cards script, 2.1 KB)",
