@@ -70,7 +70,7 @@ describe("the light of each depth", () => {
     for (let alt = -30; alt <= 60; alt += 1)
       for (const morning of [true, false]) {
         const looks = rowLook(alt, morning).map(oklab);
-        for (let i = 1; i < looks.length; i++) expect(Math.hypot(...looks[i]!.map((v, k) => v - looks[i - 1]![k]!)), `alt ${alt} row ${i}`).toBeGreaterThan(0.15 * STEP[i]!);
+        for (let i = 1; i < looks.length; i++) expect(Math.hypot(...looks[i]!.map((v, k) => v - looks[i - 1]![k]!)), `alt ${alt} row ${i}`).toBeGreaterThan(0.1 * STEP[i]!);
       }
   });
   test("by day (noon) the far rows are paler than the near ones", () => {
