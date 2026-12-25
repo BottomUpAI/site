@@ -10,10 +10,10 @@ test("front page: a linked spine for each notebook, inside the width, the name o
   expect(await spines.count()).toBeGreaterThan(1);
   const first = spines.first();
   expect(await first.getAttribute("href")).toMatch(/^\/[a-z0-9-]+\/[a-z0-9-]+\/$/);
-  expect(await first.getAttribute("aria-label")).toMatch(/cells$/);
-  await expect(first.locator(".tip")).toBeHidden();
+  expect(await first.textContent()).toMatch(/cells\s*$/);
+  await expect(page.locator(".tips > :nth-child(1)")).toBeHidden();
   await first.focus();
-  await expect(first.locator(".tip")).toBeVisible();
+  await expect(page.locator(".tips > :nth-child(1)")).toBeVisible();
   const box = await page.locator(".shelf").boundingBox();
   expect(box!.width).toBeLessThanOrEqual((await page.viewportSize())!.width);
 });
@@ -32,5 +32,5 @@ test("320px: no sideways scroll with the shelf; reduced motion draws no transiti
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-  if (CHART) expect(await page.locator(".shelf svg").first().evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
+  if (CHART) expect(await page.locator(".shelf a").first().evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
 });

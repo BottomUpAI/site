@@ -1,78 +1,36 @@
 ---
-// The drawer: the wiki's pages as sheets, one drawn under the top sheet for each time the page was revised in place,
-// each with a ruler of dates (the whole wiki's, first revision to last) and a bead on it for each revision.
-// mode "drawer" is the front page's row of sheets (links); mode "ruler" is the strip a page shows of its own beads
-// against the others' faint ones. Only in a build with LOOK=chart. No script, nothing moves. Drawn from the revision
-// dates the page already has; no new kind of data. Words: the page's own title, dates, and the count.
-import Text from "@bottomuplabs/ui/Text.astro";
+// A page's revisions as one labelled rule (LOOK=chart): a vertical rule with a bead for each day it was revised in place and
+// the date written beside it, with the count where there were several that day; many days show the first and the last.
+// Only in a build with LOOK=chart. No script. The real revision dates; no new kind of data.
 import { chartLook } from "@bottomuplabs/ui/nav";
 import type { Page } from "../lib/content.ts";
-import { axisOf, beadsOf } from "../lib/sheets.ts";
+import { shown } from "../lib/revisions.ts";
 import sheetsCss from "../styles/sheets.css?url";
 
 interface Props {
-  pages: Page[];
-  /** "ruler": this page's beads, with the others' faint. */
-  current?: Page;
+  page: Page;
 }
-const { pages, current } = Astro.props;
-const on = chartLook();
-const axis = on ? axisOf(pages) : undefined;
-const byRevised = [...pages].sort((a, b) => b.revised.localeCompare(a.revised) || a.title.localeCompare(b.title));
-const W = 180;
-const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
+const { page } = Astro.props;
+const on = chartLook() && page.revisions.length > 0;
+const { days, cut } = shown(page.revisions);
+const total = page.revisions.length;
 ---
 
 {
-  on && axis !== undefined && current === undefined && (
+  on && (
     <>
       <link rel="stylesheet" href={sheetsCss} />
-      <figure class="sheets">
-        <ul>
-          {byRevised.map((page) => {
-            const beads = beadsOf(page.revisions, axis, W, 10, 0, 10);
-            const h = 18 + Math.max(0, ...beads.map((b) => -b.y)) + 8;
-            return (
-              <li>
-                <a href={page.url}>
-                  <span class="sh-title"><Text value={page.title} /></span>
-                  <span class="sh-n">{rev(page.revisions.length)}</span>
-                </a>
-                <svg viewBox={`0 0 ${W} ${h}`} aria-hidden="true" focusable="false">
-                  <path class="sh-rule" d={`M0 ${h - 8}H${W}`} />
-                  {beads.map((b) => (
-                    <circle cx={b.x} cy={h - 18 + b.y} r="4.500" />
-                  ))}
-                </svg>
-              </li>
-            );
-          })}
-        </ul>
-        <figcaption><time datetime={axis.from}>{axis.from}</time><time datetime={axis.to}>{axis.to}</time></figcaption>
-      </figure>
-    </>
-  )
-}
-{
-  on && axis !== undefined && current !== undefined && (
-    <>
-      <link rel="stylesheet" href={sheetsCss} />
-      <figure class="ruler">
-        <svg viewBox="0 0 360 110" role="img" aria-label={`${rev(current.revisions.length)}: ${current.revisions.join(", ")}`}>
-          <path class="sh-rule" d="M8 76H352" />
-          {pages
-            .filter((p) => p.slug !== current.slug)
-            .flatMap((p) => beadsOf(p.revisions, axis, 360, 16, 66, 10))
-            .map((b) => (
-              <circle class="sh-other" cx={b.x} cy={b.y} r="4" />
-            ))}
-          {beadsOf(current.revisions, axis, 360, 16, 66, 10).map((b) => (
-            <circle class="sh-this" cx={b.x} cy={b.y} r="5.500" />
-          ))}
-          <text x="8" y="100" text-anchor="start">{axis.from}</text>
-          <text x="352" y="100" text-anchor="end">{axis.to}</text>
-        </svg>
-      </figure>
+      <ol class="revs" aria-label={`${total} ${total === 1 ? "revision" : "revisions"}`}>
+        {days.map((d, i) => (
+          <>
+            {cut && i === 1 && <li class="cut">{total} revisions</li>}
+            <li>
+              <time datetime={d.date}>{d.date}</time>
+              {d.n > 1 && <span> ×{d.n}</span>}
+            </li>
+          </>
+        ))}
+      </ol>
     </>
   )
 }

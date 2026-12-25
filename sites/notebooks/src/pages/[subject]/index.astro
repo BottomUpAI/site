@@ -19,7 +19,7 @@ const { subject } = Astro.props;
 <Base title={subject.title} description={subject.description ?? `Notebooks: ${subject.title}.`} path={`/${subject.id}/`}>
   <h1>{subject.title}</h1>
   {subject.description !== undefined && <p class="description">{subject.description}</p>}
-  <Shelf notebooks={subject.notebooks} />
+  <Shelf notebooks={subject.notebooks} numbered />
   <NotebookList notebooks={subject.notebooks} />
 </Base>
 
