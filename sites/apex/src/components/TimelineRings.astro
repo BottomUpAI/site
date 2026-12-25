@@ -1,0 +1,58 @@
+---
+// The timeline's picture (LOOK=chart): growth rings, a ring a year, an arc for each entry, from where it starts to where it ends
+// (src/lib/rings.ts). Server-drawn, no script. It repeats what the grid below says, so it is hidden from assistive technology;
+// the arcs take touch and pointer focus (tabindex -1) and say their date and title in the plate under the rings while hovered
+// or focused. An arc with a link of its own is a link. Older rings are fainter, as the grid's rows are.
+import type { Shown } from "@bottomuplabs/ui/timeline/load";
+import { layout } from "../lib/rings";
+import "../styles/rings.css";
+
+interface Props { entries: Shown[] }
+const { entries } = Astro.props;
+const { arcs, rings, radius, lane } = layout(entries);
+const C = radius + 14; // centre; the drawing is 2C wide
+const H = 2 * C + 40;
+const pt = (r: number, f: number) => {
+  const t = f * 2 * Math.PI - Math.PI / 2;
+  return `${(C + r * Math.cos(t)).toFixed(1)} ${(C + r * Math.sin(t)).toFixed(1)}`;
+};
+const ringOf = new Map(rings.map((g, i) => [g.year, { g, i }]));
+const lh = lane ?? 0;
+const d = (a: (typeof arcs)[number]) => {
+  const { g } = ringOf.get(a.year)!;
+  const r = g.r0 + (a.lane + 0.5) * lh;
+  const from = a.from + 0.004, to = Math.min(a.to, 0.9985) - 0.004;
+  const big = (to - from) * 2 * Math.PI > Math.PI ? 1 : 0;
+  return `M${pt(r, from)}A${r.toFixed(1)} ${r.toFixed(1)} 0 ${big} 1 ${pt(r, to)}`;
+};
+const wrap = (s: string, n = 44) => {
+  const out: string[] = [];
+  for (const w of s.split(" ")) out.length && (out[out.length - 1] + " " + w).length <= n ? (out[out.length - 1] += " " + w) : out.push(w);
+  return out.slice(0, 2);
+};
+---
+
+{
+  arcs.length > 0 && (
+    <figure class="rg" aria-hidden="true">
+      <svg viewBox={`0 0 ${2 * C} ${H}`} width={2 * C} height={H} focusable="false" style={`--lw:${(lh * 0.78).toFixed(1)}px`}>
+        {[0, 0.25, 0.5, 0.75].map((f) => <path class="rg-spoke" d={`M${pt(6, f)}L${pt(radius + 6, f)}`} />)}
+        {rings.map((g, i) => <circle class="rg-edge" cx={C} cy={C} r={g.r1 + 1.5} style={`--age:${rings.length < 2 ? 1 : (0.3 + (0.7 * i) / (rings.length - 1)).toFixed(2)}`} />)}
+        {arcs.map((a) => {
+          const body = <path d={d(a)} />;
+          const i = ringOf.get(a.year)!.i;
+          const age = rings.length < 2 ? 1 : (0.3 + (0.7 * i) / (rings.length - 1)).toFixed(2);
+          const cls = ["rg-arc", a.href ? "rg-link" : "", a.approx ? "rg-approx" : ""].join(" ").trim();
+          const say = (
+            <g class="rg-say">
+              <text x={C} y={2 * C + 12} text-anchor="middle">{a.date}</text>
+              {wrap(a.title).map((t, k) => <text x={C} y={2 * C + 26 + k * 13} text-anchor="middle" class="rg-t">{t}</text>)}
+            </g>
+          );
+          return a.href ? <a class={cls} href={a.href} tabindex="-1" style={`--age:${age}`}>{body}{say}</a> : <g class={cls} tabindex="-1" style={`--age:${age}`}>{body}{say}</g>;
+        })}
+        {rings.map((g) => <text class="rg-year" x={C} y={C - g.r1 - 1.5} text-anchor="middle">{g.year}</text>)}
+      </svg>
+    </figure>
+  )
+}

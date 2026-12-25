@@ -3,6 +3,8 @@
 // cards say the rest (TimelineGrid.astro). The heading is for screen readers.
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Cards from "@bottomuplabs/ui/Cards.astro";
+import TimelineRings from "../../components/TimelineRings.astro";
+import { chartLook } from "@bottomuplabs/ui/nav";
 import TimelineGrid from "../../components/TimelineGrid.astro";
 import Base from "../../layouts/Base.astro";
 
@@ -12,5 +14,6 @@ const entries = loadEntries();
 <Base title="Timeline · Bottom-Up Labs" description="Timeline." path="/timeline/">
   <Cards />
   <h1 class="vh">Timeline</h1>
+  {chartLook() && <TimelineRings entries={entries} />}
   <TimelineGrid entries={entries} />
 </Base>
