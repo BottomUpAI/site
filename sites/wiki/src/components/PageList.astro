@@ -2,10 +2,7 @@
 // A list of pages: each with its title, when it was last revised, and its
 // description if it has one.
 import Text from "@bottomuplabs/ui/Text.astro";
-import { chartLook } from "@bottomuplabs/ui/nav";
 import type { Page } from "../lib/content.ts";
-import { shown } from "../lib/revisions.ts";
-import sheetsCss from "../styles/sheets.css?url";
 
 interface Props {
   pages: Page[];
@@ -14,10 +11,8 @@ interface Props {
 }
 
 const { pages, name } = Astro.props;
-const chart = chartLook();
 ---
 
-{chart && <link rel="stylesheet" href={sheetsCss} />}
 <ul class:list={["pages", name]}>
   {
     pages.map((page) => (
@@ -26,14 +21,6 @@ const chart = chartLook();
           <Text value={page.title} />
         </a>
         <time datetime={page.revised}>{page.revised}</time>
-        {chart && (
-          <p class="notches">
-            <span class="cuts" aria-hidden="true">{page.revisions.map(() => <b />)}</span>
-            {shown(page.revisions).days.map((d) => (
-              <span>{d.date}{d.n > 1 ? ` ×${d.n}` : ""}</span>
-            ))}
-          </p>
-        )}
         {page.description !== undefined && (
           <p>
             <Text value={page.description} />

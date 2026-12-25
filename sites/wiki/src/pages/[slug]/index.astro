@@ -32,7 +32,7 @@ const sections = headings.filter((heading) => heading.depth === 2);
         <span class="label">Last revised</span>
         <time datetime={page.revised}>{page.revised}</time> · <a href={page.history}>History</a>
       </p>
-      <Sheets page={page} />
+      <Sheets pages={pages} current={page} />
     </header>
     {
       sections.length >= CONTENTS_FROM && (

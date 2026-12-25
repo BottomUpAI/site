@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Sheets from "../components/Sheets.astro";
 import PageList from "../components/PageList.astro";
 import { publishedPages, recentlyRevised } from "../lib/content.ts";
 
@@ -9,6 +10,7 @@ const recent = recentlyRevised(pages);
 
 <Base title="Wiki · Bottom-Up Labs" description="Wiki · Bottom-Up Labs" path="/">
   <h1>Wiki</h1>
+  <Sheets pages={pages} />
   {
     recent.length > 0 && (
       <section class="recent" aria-labelledby="recently-revised">
