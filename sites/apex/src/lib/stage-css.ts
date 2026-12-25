@@ -1,6 +1,6 @@
 // The stage's positions as a stylesheet (served as /stage-boards.css): the page is checked to carry no style attribute, so where every
 // board stands is written here, from the same tables the mover uses (lib/stage.ts). Units: calc(var(--su) * n).
-import { BODY_W, CLOUDS, COAST, cloudShare, EYES, FAR_SHIPS, FAR_SHIP_Y, GULL_PIN, GULL_Y, LAMPS, PARTS, PLANES, PORT, RING, ROWS, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, HANG, type Anchor, SET_H, TAB, TILE_PITCH } from "./stage.ts";
+import { BODY_W, CLOUDS, COAST, cloudShare, EYES, FAR_SHIPS, FAR_SHIP_Y, GULL_PIN, GULL_Y, LAMPS, PARTS, PLANES, PORT, RING, ROWS, SIGN, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, HANG, type Anchor, SET_H, TAB, TILE_PITCH } from "./stage.ts";
 
 type Man = Record<string, { w: number; h: number; bottom?: string }>;
 const U = (n: number) => `calc(var(--su) * ${+n.toFixed(3)})`;
@@ -39,6 +39,10 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   // the curtains stand at the set's edge (the window's, on a window narrower than the set); outside them the house is dark
   const edge = `calc(50% - var(--op) / 2 + var(--su) * ${TAB.left})`;
   out.push(`.tab{width:${U(TAB.w)};height:${U(TAB.h)};top:${U(TAB.top)}}.tab.l{left:${edge}}.tab.r{right:${edge}}.wing{width:calc(50% - var(--op) / 2)}`);
+  // the sign hangs from the stage's top edge (behind the valance): the box is the whole hang, wires and picture, so it swings about the wires' tops
+  const sh2 = (SIGN.w * man[SIGN.art]!.h) / man[SIGN.art]!.w;
+  out.push(`.sign{z-index:${SIGN.z};left:50%;top:0;width:${U(SIGN.w)};margin-left:${U(-SIGN.w / 2)};height:${U(SIGN.top + sh2)}}.sign>img{top:${U(SIGN.top)}}`);
+  SIGN.ring.forEach((r, i) => out.push(`.sign .wire.${i ? "r" : "l"}{left:calc(${+(r[0] * 100).toFixed(2)}% - 0.5px);height:${U(SIGN.top + r[1] * sh2)}}`));
   [-2, -1, 0, 1, 2].forEach((k, j) => LAMPS.forEach((x, i) => out.push(`.glow i:nth-child(${j * LAMPS.length + i + 1}){left:${U(x + k * TILE_PITCH)}}`)));
   [-3, -2, -1, 0, 1, 2, 3].forEach((k, i) => out.push(`.tiles img:nth-child(${i + 1}){left:${U(k * TILE_PITCH)}}`));
   return out.join("\n") + "\n";

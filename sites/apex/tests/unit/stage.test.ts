@@ -1,7 +1,7 @@
 // The stage's rules (src/lib/stage.ts): pure functions, no DOM. The look is held by the browser tests (tests/e2e/stage.spec.ts).
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
-import { approach, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, TILE_PITCH, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
+import { approach, SIGN, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, TILE_PITCH, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
 import { gelAt, skyAt } from "../../src/lib/sky.ts";
 import { stageCss } from "../../src/lib/stage-css.ts";
 
@@ -225,11 +225,13 @@ describe("the hour", () => {
       expect(worst.night).toBeLessThan(0.03);
     }
   });
-  test("the gels lie under the title board and the plaques, so their text keeps its own contrast at every light", () => {
+  test("the gels lie under the sign and the plaques, so their text keeps its own contrast at every light", () => {
     const css = readFileSync(new URL("../../src/styles/stage.css", import.meta.url), "utf8");
     const z = (sel: string) => Number(new RegExp(`${sel.replace(/[.]/g, "\\.")} \\{[^}]*z-index: (\\d+)`).exec(css)?.[1]);
-    expect(z(".title")).toBeGreaterThan(z(".warm"));
-    expect(z(".title")).toBeGreaterThan(z(".gel"));
+    expect(SIGN.z).toBeGreaterThan(z(".warm"));
+    expect(SIGN.z).toBeGreaterThan(z(".gel"));
+    expect(SIGN.z).toBeGreaterThan(z(".glow"));
+    expect(SIGN.z).toBeLessThan(z(".frame")); // its wires start under the valance
     expect(z(".warm")).toBeGreaterThan(0);
     const val = (name: string) => new RegExp(`${name}: (#[0-9a-f]{6})`).exec(css)![1]!; // the title board's own ink and card, whatever the light
     const lum = (hex: string) => {
@@ -286,7 +288,7 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
     expect(TILE_PITCH).toBeLessThan(100);
   });
   test("the clouds spread: at 100 u they stand where they stood, and wider they keep their size and are not on top of one another", () => {
-    const old = [2, 64, 38];
+    const old = [2, 64, 50]; // the middle one moved off the sign's lead (stage-sign)
     CLOUDS.slice(0, 3).forEach((c, i) => expect(cloudShare(c) * (100 - c.w)).toBeCloseTo(old[i]!));
     for (const W of widths.filter((w) => w >= 156)) { // the extra two are drawn from 1000 px (the sheet's container query)
       const box = CLOUDS.map((c) => ({ c, x0: cloudShare(c) * (W - c.w), y: c.y }));

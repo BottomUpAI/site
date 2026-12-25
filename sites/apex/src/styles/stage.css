@@ -69,7 +69,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 [data-depth="2"] { --k: 0.34; }
 [data-depth="3"] { --k: 0.3; filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(calc(var(--su) * -0.14) calc(var(--su) * -0.18) 0 rgba(170, 205, 255, calc(var(--night) * 0.8))) drop-shadow(calc(var(--su) * -0.5) calc(var(--su) * 0.4) 0 rgba(8, 12, 20, 0.5)); }
 .row[data-depth="3"] { filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(0 calc(var(--su) * -0.28) 0 rgba(190, 220, 255, calc(var(--night) * 0.9))); }
-/* the warm light of a low sun: gold, then rose, then violet (colour and strength from the clock, lib/sky.ts gelAt), over the sky, the sea, the town and the ship; the title board and the frame stand above it */
+/* the warm light of a low sun: gold, then rose, then violet (colour and strength from the clock, lib/sky.ts gelAt), over the sky, the sea, the town and the ship; the sign and the frame stand above it */
 .warm { z-index: 90; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.7)), rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 1.1)) 60%, rgb(var(--warm-rgb, 255 200 110) / var(--warm-a, 0))); }
 .warm.m { z-index: 91; background: rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.5)); mix-blend-mode: multiply; }
 .gel { z-index: 92; inset: 0; background: linear-gradient(rgba(14, 32, 96, calc(var(--night) * 0.62)), rgba(14, 32, 96, calc(var(--night) * 0.58)) 55%, rgba(14, 32, 96, calc(var(--night) * 0.5))); mix-blend-mode: multiply; pointer-events: none; }
@@ -102,13 +102,6 @@ html[data-look="chart"] body { overflow-x: clip; }
 /* the tab curtains: hung from behind the valance, gathered to a tieback at the wall about two thirds down, the foot on the boards by the footlights; at the set's edge on a wide window */
 .tab { position: absolute; background: var(--tab) no-repeat 0 0 / 100% 100%; }
 .tab.r { transform: scaleX(-1); }
-.title {
-  position: absolute; z-index: 100; left: 50%; top: calc(var(--su) * 11); width: calc(var(--su) * 76); transform: translateX(-50%); text-align: center; color: var(--ink);
-  background: var(--cream-c) var(--cream) 0 0 / 128px; border: 3px solid var(--ink); padding: 0.4rem 0.55rem 0.5rem; box-shadow: 0 0 0 2px var(--brass), 4px 5px 0 rgba(8, 12, 20, 0.6);
-}
-.title::before, .title::after { content: ""; position: absolute; bottom: 100%; width: 2px; height: calc(var(--su) * 6); background: var(--ink); left: 14%; }
-.title::after { left: auto; right: 14%; }
-.title h1 { margin: 0; font: 800 max(1.25rem, calc(var(--su) * 6.2)) / 1.05 var(--font-display); letter-spacing: 0.005em; }
 .pause { z-index: 101; right: max(0.5rem, calc(50% - var(--op) / 2 + var(--su) * 22)); bottom: calc(var(--su) * 10.5); width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .pause[hidden] { display: none; }
 .pause i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle at 35% 30%, #f5e2a8, var(--brass)); box-shadow: 0 0 0 1px #5a4310, 2px 2px 0 rgba(8, 12, 20, 0.6); position: relative; }
@@ -131,3 +124,12 @@ html[data-look="chart"] body { overflow-x: clip; }
 html[data-look="chart"] #intro { margin-top: var(--space-4); }
 #moon { filter: drop-shadow(0 0 calc(var(--su) * 1.6) rgba(190, 215, 255, calc(0.25 + var(--night) * 0.5))) brightness(1.15); }
 #sun { filter: drop-shadow(0 0 calc(var(--su) * 2) rgba(255, 220, 140, 0.55)); }
+
+/* the sign (SIGN in lib/stage.ts; where it stands is /stage-boards.css): a painted board on two wires from behind the valance, above the gels so its letters keep their colours at every hour, below the frame
+   so the wires come out from under the valance. It swings by script (transform only, none when still). No filter, no blend: nothing may change its colours. With no picture the real h1 shows, as a cream board. */
+.sign { position: absolute; transform-origin: 50% 0; pointer-events: none; }
+.sign > img { position: absolute; left: 0; width: 100%; height: auto; max-width: none; display: block; user-select: none; -webkit-user-drag: none; }
+.sign .wire { position: absolute; top: 0; width: 1px; background: color-mix(in srgb, var(--ink) 80%, transparent); }
+.sign.nopic > img, .sign.nopic .wire { display: none; }
+.sign.nopic { height: auto; }
+.sign.nopic h1 { position: static; height: auto; margin: calc(var(--su) * 14) auto 0; clip-path: none; overflow: visible; white-space: normal; width: calc(var(--su) * 56); text-align: center; color: var(--ink); background: var(--cream-c) var(--cream) 0 0 / 128px; border: 3px solid var(--ink); padding: 0.4rem 0.55rem 0.5rem; box-shadow: 0 0 0 2px var(--brass), 4px 5px 0 rgba(8, 12, 20, 0.6); font: 800 max(1.25rem, calc(var(--su) * 6.2)) / 1.05 var(--font-display); }

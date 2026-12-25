@@ -7,7 +7,7 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 //  2 every hung board has the same ring and its wire ends in it;
 //  3 the town's cut side is out of sight at every width;
 //  5 a wire is at its own board's depth: wherever it crosses another board it is in front exactly when its own board is;
-//  6 tab curtains: behind the valance, a foot on the boards, clear of the title, the pause button and the town's side.
+//  6 tab curtains: behind the valance, a foot on the boards, clear of the sign, the pause button and the town's side.
 // (The sun's height and the light by the minute are unit tests: tests/unit/stage.test.ts.)
 test.skip(process.env["LOOK"] !== "chart", "the stage is the chart look's");
 test.setTimeout(300_000);
@@ -147,12 +147,12 @@ for (const width of [390, 820, 1180, 1440]) {
         expect(f.wireFront, `${f.wire}'s wire over ${f.board} at t=${t}`).toBe(expected);
       }
     }
-    // the title board's two rods are its own (the board's ::before and ::after): the board stands in front of every hung plane, so they do too
-    const zs = await page.evaluate(() => ({ title: Number(getComputedStyle(document.querySelector(".title")!).zIndex), hung: ["sun", "moon", "cloud0", "cloud1", "cloud2", "gull"].map((id) => Number(getComputedStyle(document.getElementById(id)!).zIndex)), rod: getComputedStyle(document.querySelector(".title")!, "::before").position }));
-    expect(zs.title).toBeGreaterThan(Math.max(...zs.hung));
-    expect(zs.rod).toBe("absolute");
+    // the sign's two wires are its own (children of the sign): the sign stands in front of every hung plane, so they do too
+    const zs = await page.evaluate(() => ({ sign: Number(getComputedStyle(document.querySelector(".sign")!).zIndex), hung: ["sun", "moon", "cloud0", "cloud1", "cloud2", "gull"].map((id) => Number(getComputedStyle(document.getElementById(id)!).zIndex)), wire: getComputedStyle(document.querySelector(".sign .wire")!).position }));
+    expect(zs.sign).toBeGreaterThan(Math.max(...zs.hung));
+    expect(zs.wire).toBe("absolute");
     expect(crossings).toBeGreaterThan(20); // the test really saw wires cross boards
-    expect(seenPairs.size).toBeGreaterThanOrEqual(5);
+    expect(seenPairs.size).toBeGreaterThanOrEqual(4); // five before the middle cloud moved clear of the sign's lead (stage-sign): fewer of the wires meet other boards
   });
 }
 
@@ -189,7 +189,7 @@ test("note 3: the lit windows stand on the mirrored town's own houses (they are 
 });
 
 for (const width of WIDTHS) {
-  test(`note 6: tab curtains at ${width}: behind the valance, a foot on the boards, at the opening's edges, clear of the pause button`, async ({ page }) => {
+  test(`note 6: tab curtains at ${width}: behind the valance, a foot on the boards, at the opening's edges, clear of the sign and the pause button`, async ({ page }) => {
     await open(page, width);
     const g = await page.evaluate(() => {
       const rc = (e: Element) => e.getBoundingClientRect();
@@ -197,14 +197,14 @@ for (const width of WIDTHS) {
       const sr = rc(stage);
       const L = stage.querySelector(".tab.l")!, R = stage.querySelector(".tab.r")!;
       const val = stage.querySelector(".tiles.v")!, foot = stage.querySelector(".tiles.f")!;
-      const title = rc(stage.querySelector(".title")!), pause = rc(document.getElementById("pause")!);
+      const title = rc(stage.querySelector(".sign > img")!), pause = rc(document.getElementById("pause")!);
       const set = rc(stage.querySelector(".set")!);
       const behind = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
       return {
         L: rc(L).toJSON(), R: rc(R).toJSON(), stage: sr.toJSON(), title: title.toJSON(), pause: pause.toJSON(), set: set.toJSON(),
         behindValance: behind(L, val) && behind(R, val), behindFoot: behind(L, foot) && behind(R, foot),
         zL: getComputedStyle(L).zIndex, mirroredR: new DOMMatrix(getComputedStyle(R).transform).a < 0,
-        titleZ: getComputedStyle(stage.querySelector(".title")!).zIndex, frameZ: getComputedStyle(stage.querySelector(".frame")!).zIndex, valBottom: rc(val.querySelector("img")!).bottom, footTop: rc(foot.querySelector("img")!).top,
+        titleZ: getComputedStyle(stage.querySelector(".sign")!).zIndex, frameZ: getComputedStyle(stage.querySelector(".frame")!).zIndex, valBottom: rc(val.querySelector("img")!).bottom, footTop: rc(foot.querySelector("img")!).top,
         su: Math.min(sr.width / 100, 6.4),
       };
     });
@@ -218,7 +218,10 @@ for (const width of WIDTHS) {
       expect(c.bottom).toBeGreaterThanOrEqual(g.footTop + 2 * su);
       expect(c.bottom).toBeLessThanOrEqual(g.stage.bottom - 2 * su); // rests on the planks, not on the floor of the window
     }
-    // the pause button stands clear of the cloth (the sign's clearance is stage-sign's test)
+    // beside the sign: the curtains' boxes stand clear of the picture's (the sign hangs under the frame, z below it, so it must not reach under the cloth); clear of the pause button
+    expect(g.L.right).toBeLessThanOrEqual(g.title.left);
+    expect(g.R.left).toBeGreaterThanOrEqual(g.title.right);
+    expect(Number(g.titleZ)).toBeLessThan(Number(g.frameZ));
     expect(g.pause.left >= g.R.right - 0.5 || g.pause.right <= g.R.left + 0.5 || g.pause.bottom <= g.R.top).toBe(true);
     // they stand at the opening's edges, and the opening is the window's width up to 1600 px
     expect(Math.abs(g.L.left - (g.set.left - 0.5 * su))).toBeLessThan(1);
