@@ -38,6 +38,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .strip .rw { position: absolute; top: 0; clip-path: inset(0 0.7% 0 0.7%); }
 .fill { position: absolute; left: calc(var(--su) * -137.5); width: calc(var(--su) * 375); bottom: 0; }
 .p { width: 0; height: 0; will-change: transform; }
+/* nothing is moving: boards are drawn once, at rest, so a held stage is the same picture every time */
+.stage.still .p, .stage.still .row { will-change: auto; }
 .p > img.pi { position: absolute; }
 #b-ship .port { position: absolute; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #5a4a2a, #2a2216 70%); box-shadow: 0 0 0 calc(var(--su) * 0.25) #8a6d32, inset 0 0 calc(var(--su) * 0.3) #000; }
 #b-ship .port.lit { background: radial-gradient(circle, #fff2b8 15%, #ffc86a 60%, #c27a1c); box-shadow: 0 0 0 calc(var(--su) * 0.22) var(--brass), 0 0 calc(var(--su) * 1.2) calc(var(--su) * 0.3) rgba(255, 190, 90, 0.65); }
