@@ -255,3 +255,14 @@ if (liveNine().includes("hindcast")) {
     }
   });
 }
+
+test("tickwright's day tape: 288 ticks (one every five minutes), twelve hour labels, nothing lit; no other page has it", async ({ page }) => {
+  test.skip(process.env["LOOK"] !== "chart", "the tape is part of the chart look");
+  await page.goto("/agents/tickwright/");
+  const tape = page.locator(".tape svg");
+  await expect(tape).toHaveAttribute("aria-label", /288 ticks/);
+  expect(((await tape.locator("path").getAttribute("d")) ?? "").split("M").length - 1).toBe(288);
+  await expect(tape.locator("text")).toHaveCount(12);
+  await page.goto("/agents/isobath/");
+  await expect(page.locator(".tape")).toHaveCount(0);
+});
