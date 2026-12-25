@@ -14,7 +14,7 @@
 .climb .cl-pole{stroke:var(--chart-brass);stroke-width:1.5}
 .climb .cl-pen{fill:var(--chart-brass)}
 .climb .cl-best circle{fill:var(--plate-bg);stroke:var(--color-instrument);stroke-width:1.8}
-.climb a:is(:hover,:focus-visible) .cl-tip,.climb a.here .cl-tip{display:block}
+.climb:not(.rail) a:is(:hover,:focus-visible) .cl-tip,.climb:not(.rail) a.here .cl-tip{display:block}
 .climb .cl-n{font:600 9px var(--font-mono);fill:var(--plate-bg)}
 .climb a.here .cl-pen{stroke:var(--color-fg);stroke-width:1.5}
 .climb a:is(:hover,:focus-visible) .cl-pole{stroke-width:2.5}
