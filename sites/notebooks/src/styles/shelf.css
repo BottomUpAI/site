@@ -1,0 +1,21 @@
+/* The shelf (components/Shelf.astro), linked only in a build with LOOK=chart. */
+.shelf{position:relative;margin:var(--space-5) 0 0;max-width:var(--measure);padding:0 var(--space-3) 3.4rem;background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:14px}
+.shelf ul{list-style:none;margin:0;padding:var(--space-4) 0 0;display:flex;align-items:flex-end;gap:2px;border-bottom:5px solid var(--chart-brass);min-height:4.5rem}
+.shelf li{flex:1 1 0;max-width:22px;min-width:5px;margin:0}
+.shelf li.apart{margin-left:9px}
+.shelf li+li{margin-top:0}
+.shelf a{display:block;text-decoration:none;line-height:0}
+.shelf svg{display:block;width:100%;box-sizing:border-box;border:1px solid var(--chart-hair);border-bottom:0;border-top:3px solid var(--chart-brass);border-radius:2px 2px 0 0}
+.shelf li:not(.done) svg{border-top-style:dashed}
+.shelf .sp-code{fill:var(--color-instrument)}
+.shelf .sp-md,.shelf .sp-img{fill:none;stroke-width:1}
+.shelf .sp-md{stroke:var(--plate-bg)}
+.shelf .sp-img{stroke:var(--chart-brass)}
+.shelf li.out svg{transform:translateY(-10px);box-shadow:0 0 0 2px var(--color-fg)}
+.shelf a:is(:hover,:focus-visible) svg{transform:translateY(-6px);box-shadow:0 0 0 2px var(--color-link)}
+.shelf a:focus-visible{outline:none}
+.shelf .tip{display:none;position:absolute;left:var(--space-3);right:var(--space-3);bottom:.6rem;font:400 .75rem/1.3 var(--font-mono);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.shelf a:is(:hover,:focus-visible) .tip,.shelf li.out .tip{display:block}
+.shelf ul:has(a:is(:hover,:focus-visible)) li.out a:not(:hover,:focus-visible) .tip{display:none}
+@media (prefers-reduced-motion:no-preference){.shelf svg{transition:transform .12s}}
+@media print{.shelf{display:none}}

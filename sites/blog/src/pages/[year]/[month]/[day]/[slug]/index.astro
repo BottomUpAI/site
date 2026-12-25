@@ -1,12 +1,14 @@
 ---
 import { render } from "astro:content";
 import Text from "@bottomuplabs/ui/Text.astro";
+import Climb from "../../../../../components/Climb.astro";
 import DayTide from "../../../../../components/DayTide.astro";
 import DayRecord from "../../../../../components/DayRecord.astro";
 import Timeline from "../../../../../components/Timeline.astro";
 import Base from "../../../../../layouts/Base.astro";
 import { type Day, dayPath } from "@bottomuplabs/ui/days";
 import { type Post, publishedDays, publishedPosts } from "../../../../../lib/content.ts";
+import { flagsOf } from "../../../../../lib/climb.ts";
 import { splitEmbeds } from "../../../../../lib/embeds.ts";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 
@@ -30,6 +32,7 @@ interface Props {
 
 const { post, record, newer, older } = Astro.props;
 const { Content } = await render(post.entry);
+const allPosts = await publishedPosts();
 // A post with an embed marker (see src/lib/embeds.ts) is its HTML in pieces
 // with the embeds between them; any other post renders as it always has.
 const html = post.entry.rendered?.html ?? "";
@@ -58,6 +61,7 @@ const embedded = parts.some((part) => !("html" in part));
         </>
       )
     }
+    <Climb days={publishedDays().days} posts={flagsOf(allPosts)} date={post.date} />
   </article>
   {
     (newer !== undefined || older !== undefined) && (

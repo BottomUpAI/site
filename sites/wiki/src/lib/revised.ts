@@ -26,6 +26,13 @@ export type Revisions = (file: string) => string | undefined;
  * A shallow clone would give wrong dates: see isShallow.
  */
 export function gitRevisions(dir: string): Revisions {
+  const all = gitRevisionList(dir);
+  return (file) => all(file)?.[0];
+}
+
+/** Every revising date of a file, newest first (the marked commits left out), or undefined where git cannot say.
+ *  The same rules as `gitRevisions`, which is its first. */
+export function gitRevisionList(dir: string): (file: string) => string[] | undefined {
   return (file) => {
     // Every commit on the branch that changed the file, newest first: its
     // date, its parents, its subject and its body.
@@ -36,14 +43,15 @@ export function gitRevisions(dir: string): Revisions {
       maxBuffer: 256 * 1024 * 1024,
     });
     if (log.status !== 0) return undefined;
+    const dates: string[] = [];
     for (const record of log.stdout.split("\x01")) {
       const [date, parents, subject, body] = record.split("\0");
       if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       const merge = (parents ?? "").trim().includes(" ");
       const marked = (subject ?? "").includes(NO_REVISION) || (merge && (body ?? "").includes(NO_REVISION));
-      if (!marked) return date;
+      if (!marked) dates.push(date);
     }
-    return undefined;
+    return dates;
   };
 }
 

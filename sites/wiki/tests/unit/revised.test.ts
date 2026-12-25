@@ -3,7 +3,7 @@ import { mkdtempSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { gitRevisions, historyUrl, isCheckout, isShallow } from "../../src/lib/revised.ts";
+import { gitRevisionList, gitRevisions, historyUrl, isCheckout, isShallow } from "../../src/lib/revised.ts";
 
 /** A scratch repository; commits are made at a stated time, with a stated offset. */
 function repo() {
@@ -170,4 +170,16 @@ describe("isShallow", () => {
 
 test("historyUrl is the file's commits on GitHub", () => {
   expect(historyUrl("anki.md")).toBe("https://github.com/BottomUpAI/site/commits/main/sites/wiki/src/content/pages/anki.md");
+});
+
+describe("gitRevisionList", () => {
+  test("every revising date, newest first, the marked ones left out; the first is gitRevisions'", () => {
+    const { root, commit } = repo();
+    commit({ "a.md": "1" }, "2026-01-02T12:00:00+00:00");
+    commit({ "a.md": "2" }, "2026-02-03T12:00:00+00:00");
+    commit({ "a.md": "3" }, "2026-02-04T12:00:00+00:00", "Reformat [no-revision]");
+    commit({ "a.md": "4" }, "2026-02-03T18:00:00+00:00");
+    expect(gitRevisionList(root)("a.md")).toEqual(["2026-02-03", "2026-02-03", "2026-01-02"]);
+    expect(gitRevisions(root)("a.md")).toBe("2026-02-03");
+  });
 });

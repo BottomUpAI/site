@@ -1,0 +1,45 @@
+---
+// The shelf: the notebooks of a room (or of one subject) standing side by side, each a spine made of its own cells in
+// order (lib/shelf.ts), as tall as its cell count; a brass cap on a complete one; subjects stand apart. A spine links to its
+// notebook; the one the page is about is drawn out. Under a pointer or the keyboard's focus a spine reads its notebook's
+// title, subject, date and cells, in a line reserved for it so nothing moves. Only in a build with LOOK=chart. No script.
+import { chartLook } from "@bottomuplabs/ui/nav";
+import { STATUS_LABEL, type Notebook } from "../lib/listing.ts";
+import { heightOf, spineOf } from "../lib/shelf.ts";
+import shelfCss from "../styles/shelf.css?url";
+
+interface Props {
+  notebooks: Notebook[];
+  /** The notebook's id the page is about. */
+  current?: string;
+}
+const { notebooks, current } = Astro.props;
+const on = chartLook() && notebooks.length > 0;
+const items = on ? notebooks.map((n) => ({ n, s: spineOf(n.cells), h: heightOf(n.cells.length) })) : [];
+const tip = (n: Notebook, cells: number) =>
+  [n.title, n.subjectTitle, n.completed !== undefined ? `Completed ${n.completed}` : STATUS_LABEL[n.status], `${cells} cells`].join(" · ");
+---
+
+{
+  on && (
+    <>
+      <link rel="stylesheet" href={shelfCss} />
+      <figure class="shelf">
+        <ul>
+          {items.map(({ n, s, h }, at) => (
+            <li class:list={{ out: n.id === current, apart: at > 0 && items[at - 1]!.n.subject !== n.subject, done: n.status === "complete" }}>
+              <a href={`/${n.id}/`} aria-label={tip(n, s.cells)} aria-current={n.id === current ? "page" : undefined}>
+                <svg viewBox={`0 0 1 ${s.cells}`} preserveAspectRatio="none" height={h} aria-hidden="true" focusable="false">
+                  <rect width="1" height={s.cells} class="sp-code" />
+                  <path class="sp-md" d={s.md} />
+                  <path class="sp-img" d={s.img} />
+                </svg>
+                <span class="tip" aria-hidden="true">{tip(n, s.cells)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </figure>
+    </>
+  )
+}
