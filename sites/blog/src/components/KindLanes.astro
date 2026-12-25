@@ -1,0 +1,36 @@
+---
+// The weeks as one lane per kind of work, oldest at the left, this week at the right: a bar is a week, deeper when more of its days
+// held that kind (1, 2 to 3, 4 to 5, 6 to 7). A week with none is empty, never a mark. Month starts are ticked (a letter; the year in
+// January). Counts from the day records; the figure's text says what it is, the days' own pages say the rest. No script.
+import { type Month, lanes as lanesOf } from "../lib/days-page.ts";
+interface Props { months: Month[] }
+const { months } = Astro.props;
+const { weeks, lanes, ticks } = lanesOf(months);
+const W = 5, H = 10;
+const depth = (n: number) => (n >= 6 ? 1 : n >= 4 ? 0.78 : n >= 2 ? 0.55 : 0.35);
+---
+
+<figure class="lanes" role="img" aria-label={`Kinds of work by week, ${weeks} weeks, oldest first: ${lanes.map((l) => `${l.label} in ${l.counts.filter((n) => n > 0).length}`).join(", ")}`}>
+  <figcaption>By week</figcaption>
+  {lanes.map((l) => (
+    <div class="lane" aria-hidden="true">
+      <span>{l.label}</span>
+      <svg viewBox={`0 0 ${weeks * W} ${H}`} preserveAspectRatio="none" focusable="false">
+        {l.counts.map((n, at) => n > 0 && <rect x={at * W} y="0" width={W - 1} height={H} fill={`var(--day-${l.letter})`} opacity={depth(n)} />)}
+      </svg>
+    </div>
+  ))}
+  <svg class="ticks" viewBox={`0 0 ${weeks * W} 12`} aria-hidden="true" focusable="false">
+    {ticks.map((t) => <text x={t.at * W} y="10">{t.text}</text>)}
+  </svg>
+</figure>
+
+<style>
+  .lanes { margin: 0; max-width: var(--measure); font-family: var(--font-ui); }
+  figcaption { margin-bottom: var(--space-2); font-size: var(--step--1); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); }
+  .lane span { display: block; font-size: 0.6875rem; line-height: 1.3; color: var(--color-muted); }
+  .lane { margin-bottom: var(--space-1); }
+  svg { display: block; width: 100%; height: 0.625rem; }
+  .ticks { height: 0.75rem; margin-top: var(--space-1); }
+  .ticks text { font: 8px var(--font-ui); fill: var(--color-muted); }
+</style>

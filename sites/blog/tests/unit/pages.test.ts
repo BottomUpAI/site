@@ -64,7 +64,7 @@ beforeAll(() => {
 
 describe("the fixture site", () => {
   test("has exactly these files: no draft, no archive pages", () => {
-    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", VOICES, TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "favicon.svg", "index.html", "sitemap.xml"].sort());
+    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", VOICES, TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "days/index.html", "favicon.svg", "index.html", "sitemap.xml"].sort());
   });
 
   test("the index lists the published posts newest first, each with its date", () => {
@@ -150,14 +150,41 @@ describe("the fixture site", () => {
     expect(links(nav(FULL))).toEqual([
       ["/2026/01/05/", "Jan 5, 2026"],
       ["/2025/12/20/", "Dec 20, 2025"],
+      ["/days/", "Days"],
     ]);
-    expect(text(nav(MATH))).toBe("Later Jan 2, 2026");
-    expect(text(nav(TWO))).toBe("Earlier Jan 2, 2026");
+    expect(text(nav(MATH))).toBe("Later Jan 2, 2026 All Days");
+    expect(text(nav(TWO))).toBe("Earlier Jan 2, 2026 All Days");
   });
 
-  test("the front page has no grid of days: the posts are the page", () => {
-    expect(main("index.html")).not.toContain("day-grid");
-    expect(main("index.html")).toContain('class="posts');
+  test("the front page: the posts are the page, with the line of days in the heading's row and no grid or chart", () => {
+    const html = main("index.html");
+    expect(html).toContain('class="posts');
+    expect(html).not.toMatch(/day-grid|day-sq|climb/);
+    // One link, to the days page, in the same row as the heading and before the posts.
+    const line = /<section\b[^>]*class="day-line[\s\S]*?<\/section>/.exec(html)![0];
+    expect(links(line).map((l) => l[0])).toEqual(["/days/"]);
+    expect(line).toMatch(/aria-label="Days, Dec 20, 2025 to Jan 5, 2026"/);
+    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf("day-line"));
+    expect(html.indexOf("day-line")).toBeLessThan(html.indexOf('class="posts'));
+  });
+
+  test("the days page: a key, the weeks by kind, the months with their counts, each month a calendar whose days open as the grid's did", () => {
+    const html = main("days/index.html");
+    expect(page("days/index.html")).toContain("<title>Days · Bottom-Up Labs</title>");
+    expect(text(/<h1[^>]*>[\s\S]*?<\/h1>/.exec(html)![0])).toBe("Days");
+    expect(text(/<p class="span[^>]*>[\s\S]*?<\/p>/.exec(html)![0])).toBe("3 days with a record · Dec 20, 2025 to Jan 5, 2026");
+    // The key names every kind of work and the post mark.
+    const key = /<section\b[^>]*class="key[\s\S]*?<\/section>/.exec(html)![0];
+    for (const name of ["MathAcademy", "Notebooks", "Cards", "System design", "Questions", "Reading", "Rowing", "A post", "No record"]) expect(text(key)).toContain(name);
+    // The month table links each month that has days, newest first.
+    const table = /<table\b[\s\S]*?<\/table>/.exec(html)![0];
+    expect(links(table)).toEqual([["#m2026-01", "Jan 2026"], ["#m2025-12", "Dec 2025"]]);
+    // Calendars: a day with one post goes to the post, any other day with a record to its page; a day without is no link.
+    const cal = html.slice(html.indexOf('id="m2026-01"'));
+    expect(links(cal).map((l) => l[0]).filter((href) => href!.startsWith("/"))).toEqual(["/2026/01/02/with-day-data/", "/2026/01/05/", "/2025/12/20/"]);
+    expect(html).toContain('aria-label="Jan 5, 2026: ');
+    // (The climb is drawn only in the chart look; the Playwright run, in that look, checks it here.)
+    expect(page("days/index.html")).not.toMatch(/<script/);
   });
 
   test("a post without day data has no such block", () => {
@@ -206,9 +233,10 @@ describe("the fixture site", () => {
     expect(days[1].mathacademy.tasks[1].name).toBe("<b>bold</b> & <script>alert(1)</script>");
   });
 
-  test("the sitemap lists the index, the published posts and the day pages", () => {
+  test("the sitemap lists the index, the days page, the published posts and the day pages", () => {
     expect([...page("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual([
       "https://blog.bottomuplabs.ai/",
+      "https://blog.bottomuplabs.ai/days/",
       "https://blog.bottomuplabs.ai/2026/01/03/plain/",
       "https://blog.bottomuplabs.ai/2026/01/02/with-day-data/",
       "https://blog.bottomuplabs.ai/2026/01/01/long/",
