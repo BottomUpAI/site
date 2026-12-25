@@ -14,6 +14,15 @@ const entries = loadEntries();
 <Base title="Timeline · Bottom-Up Labs" description="Timeline." path="/timeline/">
   <Cards />
   <h1 class="vh">Timeline</h1>
-  {chartLook() && <TimelineRings entries={entries} />}
-  <TimelineGrid entries={entries} />
+  {
+    chartLook() ? (
+      <div class="lw-plate rg-plate">
+        <TimelineRings entries={entries} />
+        <div class="rg-months" aria-hidden="true"><i></i><i></i>{[..."JFMAMJJASOND"].map((m) => <i>{m}</i>)}</div>
+        <TimelineGrid entries={entries} />
+      </div>
+    ) : (
+      <TimelineGrid entries={entries} />
+    )
+  }
 </Base>

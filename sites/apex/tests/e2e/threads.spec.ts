@@ -43,3 +43,23 @@ test("the threads hold no motion", async ({ page }) => {
   await page.goto("/learning/");
   expect(await page.locator(".th path").first().evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
 });
+
+test("each subject with enough cards has its median line, named at its end, and the labels do not touch", async ({ page }) => {
+  test.skip(!CHART, "chart look only");
+  await page.goto("/learning/", { waitUntil: "networkidle" });
+  const names = page.locator(".th text.th-name");
+  const n = await names.count();
+  expect(await page.locator(".th path.th-med").count()).toBe(n);
+  const ys = (await names.evaluateAll((all) => all.map((t) => t.getBoundingClientRect().top))).sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBeGreaterThan(6);
+});
+
+test("the notebooks table on a subject page fits 320 in any look", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/learning/", { waitUntil: "networkidle" });
+  const links = await page.locator(".subjects td:first-child a").evaluateAll((a) => a.map((e) => e.getAttribute("href")!));
+  for (const href of links) {
+    await page.goto(href, { waitUntil: "networkidle" });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), href).toBe(true);
+  }
+});

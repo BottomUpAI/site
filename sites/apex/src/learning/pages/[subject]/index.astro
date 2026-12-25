@@ -58,7 +58,7 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
     rows.length > 0 && (
       <>
         <h2>Notebooks</h2>
-        <table class="lw-table lw">
+        <table class="lw-table lw nbs">
           <thead>
             <tr>
               <th>Notebook</th>
@@ -117,5 +117,13 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
 
   .source {
     margin-bottom: var(--space-4);
+  }
+
+  /* A phone: the dates and the exercise count go (they are on the notebook's own page), so a title keeps its line and the table fits 320. */
+  @media (max-width: 36rem) {
+    .nbs th:nth-child(2), .nbs td:nth-child(2) { display: none; }
+    .nbs th:nth-child(4):not(:last-child), .nbs td:nth-child(4):not(:last-child) { display: none; }
+    .nbs .status { white-space: normal; }
+    .nbs .barcell { width: 7rem; }
   }
 </style>

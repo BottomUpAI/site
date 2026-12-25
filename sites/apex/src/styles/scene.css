@@ -109,3 +109,15 @@ html[data-look="chart"] #intro { margin-top: var(--space-4); }
 .wake-tag b { font-weight: 700; color: #7b3a14; margin-right: 0.35rem; }
 .wk-hour { font: 600 10.5px var(--font-mono); fill: #fff6df; }
 .scene-plaque { transform: rotate(-1.2deg); }
+
+/* The lower half: the days and the timeline read as a field with an edge. An empty day is a visible tile of the plate's own paper
+   (it was nearly the plate's colour, so only the days with a record showed and the field looked scattered), and the oldest weeks fade
+   to a floor, not to nothing. Only data is drawn: a day with no record is still just a box. */
+html[data-look="chart"] .band[data-band="days"], html[data-look="chart"] .band[data-band="timeline"] {
+  --day-empty: color-mix(in srgb, var(--color-fg) 9%, var(--plate-bg));
+}
+html[data-look="chart"] .band[data-band="days"] .wk .day-sq { opacity: calc(0.5 + 0.5 * var(--fade, 1)); }
+html[data-look="chart"] .band[data-band="timeline"] .yr .dot { opacity: calc(0.55 + 0.45 * var(--fade, 1)); }
+html[data-look="chart"] .band[data-band="days"] .wk .day-sq:is(a:hover, a:focus-visible), html[data-look="chart"] .band[data-band="timeline"] .yr .dot:is(:hover, :focus) { opacity: 1; }
+html[data-look="chart"] .band[data-band="days"] .weeks { gap: 3px 3px; }
+html[data-look="chart"] .band[data-band="days"] .wk { gap: 3px; }

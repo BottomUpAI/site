@@ -3,10 +3,10 @@
 .th svg { display: block; width: 100%; max-width: 34rem; height: auto; overflow: visible; }
 .th svg text { font-family: var(--font-mono); font-size: 11px; fill: var(--color-muted); }
 .th path { fill: none; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.th-settled { stroke: var(--g-settled); stroke-opacity: 0.38; }
-.th-rebuilt { stroke: var(--g-rebuilt); stroke-opacity: 0.5; }
-.th-learning { stroke: var(--g-learning); stroke-opacity: 0.9; }
-.th-missed { stroke: var(--g-missed); stroke-opacity: 0.7; }
+.th-settled { stroke: var(--g-settled); stroke-opacity: 0.2; }
+.th-rebuilt { stroke: var(--g-rebuilt); stroke-opacity: 0.22; }
+.th-learning { stroke: var(--g-learning); stroke-opacity: 0.6; }
+.th-missed { stroke: var(--g-missed); stroke-opacity: 0.5; }
 .th-grid { stroke: var(--color-muted); stroke-opacity: 0.35; stroke-width: 1; }
 .th-rule { stroke: var(--chart-brass, #b88d33); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .th-sub { cursor: pointer; outline: none; }
@@ -17,3 +17,9 @@
 .th-cap span::before { content: ""; display: inline-block; width: 1.4rem; margin-right: 0.4rem; vertical-align: middle; border-top: 2px solid var(--swatch); }
 .th-cap .k-settled { --swatch: var(--g-settled); } .th-cap .k-rebuilt { --swatch: var(--g-rebuilt); } .th-cap .k-learning { --swatch: var(--g-learning); } .th-cap .k-missed { --swatch: var(--g-missed); }
 @media (forced-colors: active) { .th-settled, .th-rebuilt, .th-learning, .th-missed { stroke: CanvasText; } .th-rule { stroke: Highlight; } }
+/* the median card of each subject: one bold line, named at its end; the thicket is its background */
+.th path.th-med { stroke: var(--color-fg); stroke-width: 2.4; stroke-opacity: 0.9; }
+.th svg text.th-name { font-size: 11px; fill: var(--color-fg); font-weight: 600; letter-spacing: 0.02em; }
+.th-sub:is(:hover, :focus-visible) path:not(.th-med) { stroke-opacity: 0.8; }
+.th-sub:is(:hover, :focus-visible) path.th-med { stroke-width: 3.2; }
+@media (forced-colors: active) { .th path.th-med { stroke: CanvasText; } }

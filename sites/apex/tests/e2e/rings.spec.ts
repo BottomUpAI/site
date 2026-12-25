@@ -40,3 +40,13 @@ test("rings: no sideways scroll at 320 and none of it prints", async ({ page }) 
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".rg")).toBeHidden();
 });
+
+test("rings: one plate holds the rings, the month letters and the grid, whose rows carry their years", async ({ page }) => {
+  test.skip(!CHART, "chart look only");
+  await page.goto("/timeline/", { waitUntil: "networkidle" });
+  const plate = page.locator(".rg-plate");
+  await expect(plate.locator(".rg")).toHaveCount(1);
+  await expect(plate.locator(".tl-grid")).toHaveCount(1);
+  await expect(plate.locator(".rg-months i")).toHaveCount(14);
+  expect(await plate.locator(".yr").first().evaluate((e) => getComputedStyle(e, "::before").content)).toMatch(/^"\d{4}"$/);
+});

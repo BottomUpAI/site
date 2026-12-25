@@ -16,3 +16,14 @@
 .rg-say .rg-t { fill: var(--color-fg); font-weight: 600; font-size: 12px; letter-spacing: 0; }
 @media (forced-colors: active) { .rg-arc path { stroke: CanvasText; } .rg-link path { stroke: LinkText; } }
 @media print { .rg { display: none; } }
+
+/* One object: the rings and the grid below are the same entries on one plate. The grid's rows take their year (the ring's label)
+   at the left and a header of month letters sits over its columns; a year's ring and its row read together. */
+.rg-plate { width: fit-content; max-width: 100%; margin: var(--space-4) auto var(--space-5); padding-inline: var(--space-2); }
+.rg-plate .rg { margin: 0 auto var(--space-3); }
+.rg-plate .tl-grid { margin: 0; }
+.rg-plate .yr { grid-template-columns: 2rem repeat(13, minmax(0, 1.5rem)); }
+.rg-plate .yr::before { content: attr(aria-label); align-self: center; font: 500 0.625rem/1 var(--font-mono); letter-spacing: 0.04em; color: var(--color-muted); }
+.rg-months { display: grid; grid-template-columns: 2rem repeat(13, minmax(0, 1.5rem)); gap: 1px; margin-bottom: 2px; }
+.rg-months i { font: 500 0.625rem/1 var(--font-mono); font-style: normal; text-align: center; color: var(--color-muted); }
+.rg-plate .yr > .lead { margin-right: 0; }
