@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Stream, clip, derive, loadLearning, parse, shortDay, stateCounts } from "../../src/lib/learning";
+import { type Stream, clip, codeSpans, derive, loadLearning, parse, shortDay, stateCounts } from "../../src/lib/learning";
 
 const fixture = "tests/fixtures/learning/feed.json";
 
@@ -105,4 +105,15 @@ test("labels", () => {
   expect(shortDay("2026-12-07")).toBe("Dec 7");
   expect(shortDay("2026-12-07", true)).toBe("Dec 7, 2026");
   expect(clip("x".repeat(80)).length).toBe(70);
+});
+
+test("a card's inline code is cut out of its text without the backticks", () => {
+  expect(codeSpans("Write `make_one_0(xs)`, the `xs` one.")).toEqual([
+    { code: false, text: "Write " },
+    { code: true, text: "make_one_0(xs)" },
+    { code: false, text: ", the " },
+    { code: true, text: "xs" },
+    { code: false, text: " one." },
+  ]);
+  expect(codeSpans("a lone ` stays")).toEqual([{ code: false, text: "a lone ` stays" }]);
 });

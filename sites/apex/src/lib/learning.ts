@@ -308,3 +308,11 @@ export const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** A page title the validator accepts: at most 70 characters. */
 export const clip = (title: string) => (title.length > 70 ? `${title.slice(0, 69).trimEnd()}…` : title);
+
+/** A card's Markdown text cut at its inline code (`x`): the code spans lose their backticks. A lone backtick stays text. */
+export function codeSpans(text: string): { code: boolean; text: string }[] {
+  return text
+    .split(/`([^`\n]+)`/)
+    .map((t, i) => ({ code: i % 2 === 1, text: t }))
+    .filter((s) => s.text !== "");
+}
