@@ -264,9 +264,11 @@ jobs:
       # The real pages, not the fixtures: fixtures hid "MathAcadem/y". The notebooks site is built from its fixtures here (the real notebooks are not in this repo).
       - name: Build the apex, blog and wiki with their real content
         run: npm run build:production --workspace sites/apex --workspace sites/blog --workspace sites/wiki
+        working-directory: .
 
       - name: No title breaks inside a word (every site, 320 to 430 px)
         run: npm run test:words
+        working-directory: .
         env:
           HOME: /root
 

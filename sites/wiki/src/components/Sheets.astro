@@ -32,6 +32,7 @@ const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
           <li style={`--stack:${stackShadow(page.revisions.length)}`}>
             <a href={page.url}>
               <span class="sh-title"><Text value={page.title} /></span>
+              <span class="sh-card">
               <time datetime={page.revised}>{page.revised}</time>
               <svg viewBox={`0 0 ${W} 44`} aria-hidden="true" focusable="false">
                 <path class="sh-rule" d={`M6 38H${W - 6}`} />
@@ -40,6 +41,7 @@ const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
                 ))}
               </svg>
               <span class="sh-n">{rev(page.revisions.length)}</span>
+              </span>
             </a>
           </li>
         ))}

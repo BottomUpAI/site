@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // One shared browser test for all four sites (words.spec.ts). It serves each site's built ./dist, so build the real
-// sites first (production build of apex, blog, wiki; the notebooks site with its real notebooks), then
+// sites first (production build of apex, blog, wiki; the notebooks site with real notebooks when NOTEBOOKS_DIR names them, else its fixtures), then
 // `npm run test:words` from the repo root. The fixtures are not enough: they hid "MathAcadem/y".
 const sites = [
   { name: "apex", port: 4331 },

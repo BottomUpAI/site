@@ -2,15 +2,16 @@
    each with its title on a tab (the tab is as wide as the title, so a word never breaks) and a card under it for every revision.
    The tray has a stop and a brass rod at its end, so three cards look like a young drawer, not an empty page. */
 html{--sheet-under:color-mix(in srgb,var(--plate-bg) 86%,var(--color-fg));--tray:color-mix(in srgb,var(--plate-bg) 72%,var(--chart-brass))}
-.sheets{list-style:none;margin:var(--space-5) 0 0;padding:var(--space-5) var(--space-4) var(--space-4) var(--space-3);max-width:var(--measure);display:flex;flex-direction:column;gap:var(--space-5);background:var(--tray);border:2px solid var(--plate-edge);border-radius:10px;box-shadow:inset 0 10px 18px #0003;position:relative}
+.sheets{list-style:none;margin:var(--space-5) 0 0;padding:var(--space-5) var(--space-4) var(--space-4) var(--space-3);max-width:var(--measure);display:flex;flex-direction:column;gap:var(--space-4);background:var(--tray);border:2px solid var(--plate-edge);border-radius:10px;box-shadow:inset 0 10px 18px #0003;position:relative}
 .sheets:after{content:"";display:block;height:1.5rem;margin:var(--space-2) calc(-1 * var(--space-4)) 0 calc(-1 * var(--space-3));border-top:3px double var(--chart-brass);opacity:.8}
-.sheets li{background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:0 6px 6px 6px;box-shadow:var(--stack);position:relative;--tab:var(--space-3)}
+.sheets li{--tab:var(--space-3)}
 .sheets li:nth-child(3n+2){--tab:2rem}
 .sheets li:nth-child(3n){--tab:3.25rem}
-.sheets a{position:relative;display:flex;flex-direction:column;gap:2px;padding:var(--space-3);min-height:4.5rem;color:var(--color-fg);text-decoration:none}
+.sheets a{display:flex;flex-direction:column;color:var(--color-fg);text-decoration:none}
+.sh-card{display:flex;flex-direction:column;gap:2px;padding:var(--space-3);min-height:4.5rem;background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:0 6px 6px 6px;box-shadow:var(--stack)}
 .sheets a:is(:hover,:focus-visible) .sh-title{text-decoration:underline}
 .sheets a:focus-visible{outline:2px solid var(--color-link);outline-offset:3px}
-.sh-title{position:absolute;bottom:100%;left:var(--tab);margin-bottom:0;width:max-content;max-width:calc(100% - var(--tab) - .5rem);padding:var(--space-1) var(--space-3);background:var(--plate-bg);border:1px solid var(--plate-edge);border-bottom:0;border-radius:8px 8px 0 0;box-shadow:0 -1px 0 var(--chart-brass);font:600 var(--step-0)/1.25 var(--font-body)}
+.sh-title{align-self:flex-start;position:relative;z-index:1;margin:0 0 -3px var(--tab);max-width:calc(100% - var(--tab) - .5rem);padding:var(--space-1) var(--space-3);background:var(--plate-bg);border:1px solid var(--plate-edge);border-bottom:0;border-radius:8px 8px 0 0;box-shadow:0 -1px 0 var(--chart-brass);font:600 var(--step-0)/1.25 var(--font-body)}
 .sheets time,.sh-n,.ruler text{font:400 .6875rem/1.4 var(--font-mono);color:var(--color-muted);font-variant-numeric:tabular-nums}
 .sheets svg{display:block;width:min(100%,11rem);height:auto;margin:auto 0 0 auto}
 .sh-rule{stroke:var(--chart-hair);stroke-width:1;fill:none}

@@ -34,6 +34,9 @@ function brokenWords(minPx: number): string[] {
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const el = node.parentElement;
     if (el === null || !el.closest(TITLE) || el.closest("script,style,noscript,pre,code,svg,[hidden]")) continue;
+    // Inside a closed <details> (a data table behind "Table") nothing is on screen.
+    const closed = el.closest("details:not([open])");
+    if (closed !== null && !el.closest("summary")) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === "hidden" || cs.display === "none" || el.getClientRects().length === 0) continue;
     const text = node.textContent ?? "";
