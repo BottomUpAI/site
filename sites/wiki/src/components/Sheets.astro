@@ -52,7 +52,7 @@ const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
     <>
       <link rel="stylesheet" href={sheetsCss} />
       <figure class="ruler">
-        <svg viewBox="0 0 360 58" role="img" aria-label={`${rev(current.revisions.length)}: ${current.revisions.join(", ")}`}>
+        <svg viewBox="0 0 360 66" role="img" aria-label={`${rev(current.revisions.length)}: ${current.revisions.join(", ")}`}>
           <path class="sh-rule" d="M8 50H352" />
           {pages
             .filter((p) => p.slug !== current.slug)
@@ -63,8 +63,8 @@ const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
           {beadsOf(current.revisions, axis, 360, 12, 46, 7).map((b) => (
             <circle class="sh-this" cx={b.x} cy={b.y} r="3.4" />
           ))}
-          <text x="8" y="57" text-anchor="start">{axis.from}</text>
-          <text x="352" y="57" text-anchor="end">{axis.to}</text>
+          <text x="8" y="64" text-anchor="start">{axis.from}</text>
+          <text x="352" y="64" text-anchor="end">{axis.to}</text>
         </svg>
       </figure>
     </>
