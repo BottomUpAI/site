@@ -44,7 +44,7 @@ jobs:
       - run: npm run ${{ inputs.site == 'notebooks' && 'build' || 'build:fixtures' }}
 
       - name: Re-render visual baselines
-        run: npx playwright test tests/e2e/visual.spec.ts --update-snapshots
+        run: npx playwright test tests/e2e/visual.spec.ts tests/e2e/tablet.spec.ts --update-snapshots
         env:
           HOME: /root
 

@@ -28,6 +28,7 @@ const { months } = Astro.props;
 
 <style>
   .months { width: 100%; max-width: var(--measure); border-collapse: collapse; table-layout: fixed; font-family: var(--font-ui); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { padding-left: 0; }
   th, td { padding: 0.35rem 0.25rem; text-align: right; border-bottom: 1px solid var(--chart-hair, color-mix(in srgb, var(--color-muted) 30%, transparent)); font-weight: 400; }
   thead th { font-size: 0.6875rem; color: var(--color-muted); vertical-align: bottom; }
   th, td { overflow-wrap: anywhere; }

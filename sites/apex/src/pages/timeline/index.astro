@@ -1,6 +1,6 @@
 ---
 // The whole public timeline, unlabeled: a grid of dots, one per entry, whose
-// cards say the rest (TimelineGrid.astro). The heading is for screen readers.
+// cards say the rest (TimelineGrid.astro). The heading is the page's title, shown as on every page.
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import TimelineRings from "../../components/TimelineRings.astro";
@@ -13,7 +13,7 @@ const entries = loadEntries();
 
 <Base title="Timeline · Bottom-Up Labs" description="Timeline." path="/timeline/">
   <Cards />
-  <h1 class="vh">Timeline</h1>
+  <h1>Timeline</h1>
   {
     chartLook() ? (
       <div class="lw-plate rg-plate">

@@ -149,10 +149,10 @@ const size = (count: number) => `n${Math.min(count, 4)}`;
      each of the hundreds of elements here, a third of the page's HTML. */
   .tl {
     /* Wider than the prose on a wide screen, so the summary's sixteen
-       half-years fit; the page's width on a narrow one. */
-    --tl-width: min(100vw - 2 * var(--space-4), 46rem);
+       half-years fit (it starts on the page's left line and runs on to the right); the page's width on a narrow one. */
+    --tl-width: min(100vw - var(--page-pad) - var(--page-pad-end), 46rem);
     width: var(--tl-width);
-    margin: var(--space-5) calc((100% - var(--tl-width)) / 2);
+    margin: var(--space-5) 0;
     padding: var(--space-4) 0 var(--space-3);
     border-block: 1px solid var(--color-rule);
     /* Opaque where it reaches over the authorship gutter, hiding the rail. */

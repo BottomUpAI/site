@@ -36,9 +36,13 @@ const UNDER = ".cell, .dot, .light, .nb, .said-inline, .m, .word";
 export const GAP = 4;
 
 /** Where a card's left edge goes: under the mark's left edge, kept inside its
- *  box (the card's offset parent). Pure, so it can be tested without layout. */
-export function leftUnder(markLeft: number, cardWidth: number, boxWidth: number): number {
-  return Math.max(0, Math.min(markLeft, boxWidth - cardWidth));
+ *  box (the card's offset parent) and, when given where the box is (`boxLeft`)
+ *  and how wide the window is (`view`), inside the window: a row inset from the
+ *  window's edge can be narrower than its card. Pure, so it can be tested
+ *  without layout. */
+export function leftUnder(markLeft: number, cardWidth: number, boxWidth: number, boxLeft = 0, view = Infinity): number {
+  const inBox = Math.max(0, Math.min(markLeft, boxWidth - cardWidth));
+  return Math.max(-boxLeft, Math.min(inBox, view - boxLeft - cardWidth));
 }
 
 /** Whether a card of `height` goes above the mark's line (`top` to `bottom`, in
@@ -71,7 +75,7 @@ function place(mark: HTMLElement, at?: { x: number; y: number }): void {
   // The page's own CSS may centre a card on a mark by --x (the council page); placed here, it is already right.
   card.style.transform = "none";
   card.style.top = `${(above ? line.top - GAP - height : line.bottom + GAP) - edge.top - box.clientTop}px`;
-  card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth)}px`;
+  card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth, edge.left + box.clientLeft, mark.ownerDocument.documentElement.clientWidth)}px`;
 }
 
 /** Marks whose card is a pseudo-element, flush under the mark: a council
@@ -144,7 +148,17 @@ export function enableCards(doc: Document): () => void {
     under = markOf(e, MARK);
     if (root.hasAttribute(CLOSED) && under !== closedOn) open();
   };
+  /** A tap away from the marks closes the open card. Safari on a phone or tablet does neither thing that closes it elsewhere: a tap on
+   *  bare paper leaves the last mark both hovered and focused. A tap on the card itself leaves it open. */
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse" || markOf(e, `${MARK}, .card`)) return;
+    root.setAttribute(CLOSED, "");
+    under = closedOn = null; // so that the next tap on any mark, the same one too, opens its card
+    const focused = doc.activeElement as HTMLElement | null;
+    if (focused?.matches(MARK)) focused.blur();
+  };
   doc.addEventListener("keydown", onKey);
+  doc.addEventListener("pointerdown", onDown);
   doc.addEventListener("pointerover", onOver);
   const onFocus = (e: Event) => {
     open();
@@ -153,6 +167,7 @@ export function enableCards(doc: Document): () => void {
   doc.addEventListener("focusin", onFocus);
   const off = () => {
     doc.removeEventListener("keydown", onKey);
+    doc.removeEventListener("pointerdown", onDown);
     doc.removeEventListener("pointerover", onOver);
     doc.removeEventListener("focusin", onFocus);
     root.removeAttribute(CLOSED);

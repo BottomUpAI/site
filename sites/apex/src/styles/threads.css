@@ -1,6 +1,6 @@
 /* Threads (components/learning/Threads.astro; LOOK=chart): a card is a line, coloured by its state now. Nothing moves. */
 .th { margin: 0 0 var(--space-3); }
-.th svg { display: block; width: 100%; max-width: 34rem; height: auto; overflow: visible; }
+.th svg { display: block; width: 100%; max-width: 100%; height: auto; overflow: visible; }
 .th svg text { font-family: var(--font-mono); font-size: 11px; fill: var(--color-muted); }
 .th path { fill: none; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .th-settled { stroke: var(--g-settled); stroke-opacity: 0.2; }

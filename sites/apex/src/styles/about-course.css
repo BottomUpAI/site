@@ -19,5 +19,7 @@ html[data-look="chart"] .timeline li:target { outline: 2px solid #f2c768; outlin
 /* the list and the course are one object: each entry the course flags carries the same flag, and the one a tap came from is lit */
 html[data-look="chart"] .timeline li[id^="e-"] { position: relative; scroll-margin-top: 5rem; }
 html[data-look="chart"] .timeline li[id^="e-"]::before { content: ""; position: absolute; left: -.35rem; top: .5rem; width: .7rem; height: .7rem; border-radius: 50%; background: #f2c768; border: 1.5px solid var(--color-fg); }
+/* from 56rem the rail stands in the margin and the date is flush with the list: the flag stands on the rail, clear of the date */
+@media (min-width: 56rem) { html[data-look="chart"] .timeline li[id^="e-"]::before { left: -1.45rem; } }
 html[data-look="chart"] .timeline li:target { background: color-mix(in srgb, #f2c768 22%, transparent); }
 @media (prefers-reduced-motion: no-preference) { html[data-look="chart"]:has(.course) { scroll-behavior: smooth; } }

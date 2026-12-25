@@ -12,3 +12,11 @@ A build switch, off unless `LOOK` is exactly `chart`. With it off nothing change
 Tests: `LOOK=chart npm run build:fixtures && LOOK=chart npx playwright test` runs the same suites; the tests that name the bands, the header's items and the second header row at 320 px read `LOOK`. Visual baselines are not regenerated: they are rendered in CI's container, and with the switch off they are unchanged.
 
 To turn it on after his yes: set `LOOK=chart` in `build` and `build:production` of all four sites, regenerate the baselines in CI, and merge the links from run `link-graph` into `builds.json` and `nav.ts`. Design, rulings and pictures: `design/whole-site.md` in small-council.
+
+## One column (Dec 25, the iPad pass)
+
+The header, the page and the footer stand on one column, set once in `packages/ui/src/styles/tokens.css`: `--page-pad` (the margin before the left line), `--page-pad-end`, `--page-content` and `--page-outer`. From 56rem the left margin is 9.5rem, which is where the names that hang left of a turn's text (and home's band words) wrap; below that it is 1.5rem and they sit above their text. A block directly in `main` is a reading block and ends `--measure` from the left line; the few wide ones (home's stage, the council's parts, an agent's page) are named in `base.css` and end on the right line. `--measure` is in rem, so a title ends where the text does.
+
+`packages/site-tools/columns.mjs` is the test of it (`tests/e2e/columns.spec.ts` on each site): every page template at 744, 820, 1024, 1180 and 1366 px must have its blocks on the two lines, no sideways overflow, no near misses (edges of unrelated blocks 1.5 to 12 px apart), and equal gaps in rows of like items. What is let off is one short list in that file, each with its reason. Run a site's tests with `PORT=<your own>`: the config reuses whatever answers on 4321, which may be another build's.
+
+The tablet pictures (`tests/e2e/tablet.spec.ts`, light only, 820x1180 and 1180x820) are rendered with the other baselines (`Update Visual Baselines`).

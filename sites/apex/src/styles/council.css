@@ -7,19 +7,6 @@
    or pattern as well as by weight: no meaning rests on color alone.
    Staleness fades a mark (never text) and dashes a chip's outline. */
 
-/* The page is wider than prose, for the charts. */
-main.page:has(> .council) {
-  max-width: 64rem;
-}
-
-/* The header's container is as wide, so the brand and the page's content share
-   a left edge (direction L-1; the shared header is 62ch and would sit over the
-   middle of a 64rem page). Both are border-box, so the same max-width puts both
-   edges in the same place. */
-body:has(main.page > .council) .site-nav > nav {
-  max-width: 64rem;
-}
-
 /* The turn's rail and its label stay with the content, as on a phone: the label above the panels and the line down the left edge
    (the approved picture), not hung in a gutter where a long name ("THE WORKSHOP") runs out to the window's edge, far from what it
    labels. The page is then as wide as its content, and the nav above it. */
@@ -27,6 +14,7 @@ body:has(main.page > .council) .site-nav > nav {
   :is(.council, .council-list) .turn:has(> .rail) {
     display: block;
     margin-left: 0;
+    max-width: none;
     padding-left: var(--space-3);
   }
   :is(.council, .council-list) .turn > .rail {
@@ -41,8 +29,11 @@ body:has(main.page > .council) .site-nav > nav {
   :is(.council, .council-list) .turn > .rail .label {
     position: static;
     margin-bottom: var(--space-1);
+    max-width: none; /* on the line, not in the margin: a name and its ring stay on one line */
   }
-  :is(.council, .council-list) .turn > .card {
+  /* A turn that continues has its label on the line too, so its card hangs under the label as any turn's does (authorship.css puts it at the turn's top, for the gutter). */
+  :is(.council, .council-list) .turn > .card,
+  :is(.council, .council-list) .turn[data-continues] > .card {
     top: 1.25rem;
     left: var(--space-3);
   }
@@ -145,6 +136,11 @@ body:has(main.page > .council) .site-nav > nav {
 /* The marks sit over a drawing; the row they are in is the box the card hangs from. */
 :is(.hcells, .lanebox, .fcells) {
   z-index: 1;
+}
+
+/* Each row is its own layer, so a later row paints over an earlier row's card: the row pointed at lifts. */
+:is(.hcells, .lanebox, .fcells):is(:hover, :focus-within) {
+  z-index: 2;
 }
 
 .check-mark.m {
