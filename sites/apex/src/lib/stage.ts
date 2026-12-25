@@ -31,9 +31,7 @@ export type Part = {
 export type Row = { id: string; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
 export const ROWS: Row[] = [
   { id: "far-a", art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
-  { id: "calm", art: "calm-strip", z: 14, top: 45.5, depth: 0, cam: [0.6, 0.35, 1.9, 0.08] }, // the harbor's flat water: the town stands behind it
-  { id: "surf", art: "surf-line", z: 16, top: 47.4, depth: 1, cam: [0.9, 0.6, 0.7, 0.12] }, // a line of surf on the stones
-  { id: "swell", art: "swell-ship", z: 20, top: 42, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
+  { id: "swell", art: "swell-ship", z: 20, top: 46, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
   { id: "chop-c", art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
   { id: "ship-swell", art: "swell-far-b", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
   { id: "far-b", art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
@@ -64,12 +62,22 @@ export const PARTS: Part[] = [
 export const EYES: Part = { id: "eyes", art: "eyes-pair", z: 37, w: 25, pin: [0.5, 0.95], at: [72, 28], late: true, depth: B };
 
 // The rest of the set, in u.
-export const COAST = { art: "coast-day", x: 2, y: 43.4, w: 62, z: 12 };
+// The harbor town is a board cut straight on one side. Mirrored it runs off the left of the set, behind the curtain (the lighthouse points out to
+// open sea, the kraken's side is left clear and the sun goes down over water); unmirrored it runs off the right. Its cut side stands 0.3 u inside
+// the set's edge, under the tab curtain on that side, whose cloth there is 4 u wide or more at every height the town stands at.
+export const TOWN_LEFT = true;
+export const COAST = { art: "coast-day", w: 62, y: 42.5, z: 12, mirror: TOWN_LEFT, x: TOWN_LEFT ? 0.3 : 100 - 0.3 - 62 };
+/** Hung boards: `pin` is the point of the board's own top edge the ring is fixed to (fractions of its picture, x right, y down). */
 export const CLOUDS = [
-  { art: "cloud1", w: 28, x: 2, y: 80 },
-  { art: "cloud2", w: 32, x: 64, y: 76 },
-  { art: "cloud3", w: 24, x: 38, y: 88 },
-];
+  { art: "cloud1", w: 28, x: 2, y: 80, pin: [0.42, 0.01] },
+  { art: "cloud2", w: 32, x: 64, y: 76, pin: [0.45, 0.02] },
+  { art: "cloud3", w: 24, x: 38, y: 88, pin: [0.52, 0.01] },
+] as const;
+/** The hung boards' planes, back to front, one each and for good: a board's wire and ring are its own children, so they stand at its depth wherever it goes. */
+export const PLANES = { sun: 2, moon: 3, cloud0: 4, cloud1: 5, cloud2: 6, gull: 7 } as const;
+/** One ring for every hung piece (the sun's own, cut from its art): its width in u, how deep it sinks into the board's edge (fraction of its height), and where its hole is (fractions of the ring picture). */
+export const RING = { w: 1.9, sink: 0.25, hole: [0.5, 0.5] as [number, number] };
+export const GULL_PIN = [0.45, 0.285] as const;
 export const FAR_SHIPS = [{ x: -34, w: 13, flip: false }, { x: 119, w: 11, flip: true }];
 export const FAR_SHIP_Y = 47.4;
 export const BODY_W = { sun: 14, moon: 12, gull: 7 };
@@ -85,15 +93,22 @@ export const PORT = { x0: 0.13, x1: 0.73, y: 0.75, d: 0.045, n: 12 };
 // ---- the hour ----
 
 export const SKIES = ["sky-day", "sky-dusk", "sky-night"] as const;
-/** Which backdrop hangs in front: by the sun's altitude, so the dusk and the dawn share one. */
-export function skyBoard(alt: number): (typeof SKIES)[number] {
-  return alt > 6 ? "sky-day" : alt > -9 ? "sky-dusk" : "sky-night";
+/** The height of the horizon on the stage: the crest line of the farthest swell (a body at 0 degrees is half behind it). */
+export const HORIZON_Y = 52;
+/** Where the sun or the moon hangs, as a function of its true altitude in degrees: x in u from the sky's own box (390 wide), y the height of its centre above the floor.
+ *  Honest and gentle: monotone in altitude; the last 8 degrees lift it clear of the water (at 9 degrees it stands 4 u above the sea), the rest climbs
+ *  with the square-root-ish curve of the real day (Dec noon 26 deg, June noon 73 deg: 66 u to 72 u, under the title board's bottom edge); below the horizon it
+ *  drops faster than it rose, so it is out of sight behind the swell by -5. */
+export function bodyY(alt: number): number {
+  if (alt <= 0) return HORIZON_Y + 1.6 * Math.max(alt, -12);
+  return HORIZON_Y + 8 * smooth(alt / 8) + 12 * (Math.min(alt, 73) / 73) ** 0.6;
 }
-/** The place of the sun or the moon from the sky's own numbers (a 390 x 300 box, horizon at 262): x in u, y above the floor. */
-export function bodyAt(b: { x: number; y: number }): { x: number; y: number } {
-  const x = Math.max(6, Math.min(94, (b.x / 390) * 100));
-  const y = 47 + ((262 - b.y) / 220) * 28;
-  return { x, y: Math.max(36, Math.min(77, y)) };
+export function bodyAt(b: { x: number; alt: number }): { x: number; y: number } {
+  return { x: Math.max(6, Math.min(94, (b.x / 390) * 100)), y: bodyY(b.alt) };
+}
+/** How much of the painted dusk and night backdrops stands over the day's (0..1 each), by the sun's altitude: a long fade, never a swap. */
+export function skyMix(alt: number): { dusk: number; night: number } {
+  return { dusk: smooth((6 - alt) / 6), night: smooth((-5 - alt) / 9) };
 }
 /** The dark part of the moon's disc, as an SVG path in a box of radius r: the lit part of the opposite phase. */
 export function moonShadow(lit: number, waxing: boolean, r: number): string {
@@ -200,3 +215,10 @@ export function flash(t: number, open: boolean): number {
   const c = t % 31;
   return c < 0.12 ? 1 : c > 0.35 && c < 0.45 ? 0.6 : 0;
 }
+
+/** The pin of the sun and of the moon: the point on its rim the ring is fixed to (fractions of the picture). */
+export const HANG = { sun: [0.5, 0], moon: [0.5, 0.02] } as const;
+/** Where each disc's centre is in its picture, as fractions of the picture's WIDTH (x, y down): the ring and the brass cap are above it. */
+export const DISC = { sun: [0.5, 0.522], moon: [0.5, 0.5275] } as const;
+/** The tab curtains (the `tab` board, mirrored for the right): u. The cloth hangs from behind the valance and its foot rests on the boards. */
+export const TAB = { w: 14, h: 106, top: 2, left: -0.5 };

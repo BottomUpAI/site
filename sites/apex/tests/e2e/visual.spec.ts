@@ -31,11 +31,11 @@ for (const colorScheme of ["light", "dark"] as const) {
           await page.goto(path, { waitUntil: "networkidle" });
           await page.evaluate(() => document.fonts.ready);
           if (path === "/") {
-            // the stage is at rest and every picture on it is in (the sky board is raised once its picture has decoded)
+            // the stage is at rest and every picture on it is in (a sky board fades in once its picture has decoded)
             await expect(page.locator("#stage")).toHaveClass(/\bstill\b/, { timeout: 20_000 });
             await page.waitForFunction(() => {
-              const sky = document.querySelectorAll<HTMLImageElement>("img.sky:not(.up)");
-              return sky.length === 1 && sky[0]!.naturalWidth > 1 && [...document.images].every((i) => i.complete);
+              const sky = [...document.querySelectorAll<HTMLImageElement>("img.sky")].filter((i) => Number(getComputedStyle(i).opacity) > 0);
+              return sky.length >= 1 && sky.every((i) => i.naturalWidth > 1) && [...document.images].every((i) => i.complete);
             });
             // decoded, and two frames drawn, so no board is caught between rasters
             await page.evaluate(async () => {

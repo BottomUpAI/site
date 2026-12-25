@@ -19,13 +19,16 @@ html[data-look="chart"] body { overflow-x: clip; }
 .set img { display: block; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
 .skies { inset: 0; }
 .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.stage.ready .sky { transition: transform 6s ease-in-out; }
-.sky.up { transform: translateY(-102%); }
+/* the three backdrops stand one over another: the dusk and the night come over the day's as the sun goes down, a fade a few degrees long and never a swap */
+#sky-dusk { opacity: var(--sky-dusk, 0); }
+#sky-night { opacity: var(--sky-night, 0); }
+.stage.ready .sky { transition: opacity 6s linear; }
 .flash { inset: 0; background: #dfe8ff; opacity: 0; pointer-events: none; z-index: 1; }
-.wires { inset: 0; z-index: 4; }
-.wires i { position: absolute; left: 0; top: 0; width: 1px; margin-left: -0.5px; background: color-mix(in srgb, var(--ink) 80%, transparent); transform-origin: 0 0; }
-.hang { z-index: 5; }
-.hang > div:first-child, .hang > img { width: 100%; }
+/* a hung board hangs by its own wire and ring (children of the board: the same plane, the same motion); each board's plane is in /stage-boards.css */
+.rig { position: absolute; width: 0; height: 0; }
+.rig .wire { position: absolute; left: -0.5px; width: 1px; background: color-mix(in srgb, var(--ink) 80%, transparent); }
+.rig .ring { position: absolute; max-width: none; height: auto; }
+.hang > div, .hang > img { width: 100%; }
 #sun, #moon { left: 0; top: 0; }
 .stage.ready #sun, .stage.ready #moon { transition: transform 58s linear; }
 .stage.still #sun, .stage.still #moon, .stage.still .sky { transition: none; }
@@ -51,6 +54,9 @@ html[data-look="chart"] body { overflow-x: clip; }
 [data-depth="2"] { --k: 0.34; }
 [data-depth="3"] { --k: 0.3; filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(calc(var(--su) * -0.14) calc(var(--su) * -0.18) 0 rgba(170, 205, 255, calc(var(--night) * 0.8))) drop-shadow(calc(var(--su) * -0.5) calc(var(--su) * 0.4) 0 rgba(8, 12, 20, 0.5)); }
 .row[data-depth="3"] { filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(0 calc(var(--su) * -0.28) 0 rgba(190, 220, 255, calc(var(--night) * 0.9))); }
+/* the warm light of a low sun: gold, then rose, then violet (colour and strength from the clock, lib/sky.ts gelAt), over the sky, the sea, the town and the ship; the title board and the frame stand above it */
+.warm { z-index: 91; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.7)), rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 1.1)) 60%, rgb(var(--warm-rgb, 255 200 110) / var(--warm-a, 0))); }
+.warm::after { content: ""; position: absolute; inset: 0; background: rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.35)); mix-blend-mode: multiply; }
 .gel { z-index: 92; inset: 0; background: linear-gradient(rgba(14, 32, 96, calc(var(--night) * 0.62)), rgba(14, 32, 96, calc(var(--night) * 0.58)) 55%, rgba(14, 32, 96, calc(var(--night) * 0.5))); mix-blend-mode: multiply; pointer-events: none; }
 /* the night is blue as well as dark: a gel that takes the colour of the sea and the sky and leaves their light */
 .stage::after { content: ""; position: absolute; inset: 0; z-index: 93; background: rgb(34, 62, 150); opacity: calc(var(--night) * 0.36); mix-blend-mode: color; pointer-events: none; }
@@ -68,15 +74,19 @@ html[data-look="chart"] body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .glow i { animation: none; } }
 .frame { inset: 0; pointer-events: none; z-index: 96; }
 .frame > i { position: absolute; display: block; }
+/* on a window wider than the set the house is dark outside the curtains: the town's cut side and the curtains' wall side have a wall to stand against, and the set is the lit part */
+.wing { top: 0; bottom: 0; left: 0; width: max(0px, calc(50% - var(--su) * 50.5)); background: linear-gradient(to right, rgba(7, 10, 20, 0.9), rgba(7, 10, 20, 0.8)); }
+.wing.r { left: auto; right: 0; transform: scaleX(-1); }
 .tiles { position: absolute; left: 50%; width: 0; }
 .tiles img {  position: absolute; display: block; width: calc(var(--su) * 100); height: auto; margin-left: calc(var(--su) * -50); clip-path: inset(0 0.6% 0 0.6%); }
 .tiles .flipx { transform: scaleX(-1); }
 .tiles.v { top: 0; filter: drop-shadow(0 calc(var(--su) * 0.6) 0 rgba(8, 12, 20, 0.45)); }
 .tiles.f { bottom: 0; }
 .tiles.f img { bottom: 0; }
-.curtain { top: calc(var(--su) * 6); width: calc(var(--su) * 21); height: calc(var(--su) * 32.5); background: var(--curtain) no-repeat 0 0 / 100% 100%; }
-.curtain.l { left: calc(var(--su) * -6); }
-.curtain.r { right: calc(var(--su) * -6); transform: scaleX(-1); }
+/* the tab curtains: hung from behind the valance, gathered to a tieback at the wall about two thirds down, the foot on the boards by the footlights; at the set's edge on a wide window */
+.tab { position: absolute; background: var(--tab) no-repeat 0 0 / 100% 100%; }
+.tab.l { left: max(calc(var(--su) * -0.5), calc(50% - var(--su) * 50.5)); }
+.tab.r { right: max(calc(var(--su) * -0.5), calc(50% - var(--su) * 50.5)); transform: scaleX(-1); }
 .title {
   position: absolute; z-index: 100; left: 50%; top: calc(var(--su) * 11); width: calc(var(--su) * 76); transform: translateX(-50%); text-align: center; color: var(--ink);
   background: var(--cream-c) var(--cream) 0 0 / 128px; border: 3px solid var(--ink); padding: 0.4rem 0.55rem 0.5rem; box-shadow: 0 0 0 2px var(--brass), 4px 5px 0 rgba(8, 12, 20, 0.6);
@@ -84,7 +94,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 .title::before, .title::after { content: ""; position: absolute; bottom: 100%; width: 2px; height: calc(var(--su) * 6); background: var(--ink); left: 14%; }
 .title::after { left: auto; right: 14%; }
 .title h1 { margin: 0; font: 800 max(1.25rem, calc(var(--su) * 6.2)) / 1.05 var(--font-display); letter-spacing: 0.005em; }
-.pause { z-index: 101; right: max(0.5rem, calc(50% - var(--su) * 50 + var(--su) * 1.5)); bottom: calc(var(--su) * 10.5); width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.pause { z-index: 101; right: max(0.5rem, calc(50% - var(--su) * 50 + var(--su) * 15)); bottom: calc(var(--su) * 10.5); width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .pause[hidden] { display: none; }
 .pause i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle at 35% 30%, #f5e2a8, var(--brass)); box-shadow: 0 0 0 1px #5a4310, 2px 2px 0 rgba(8, 12, 20, 0.6); position: relative; }
 .pause i::before, .pause i::after { content: ""; position: absolute; top: 5px; bottom: 5px; width: 3px; background: var(--ink); left: 6px; }

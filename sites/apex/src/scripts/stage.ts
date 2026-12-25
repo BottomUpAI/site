@@ -1,7 +1,7 @@
 // What moves home's stage (HomeStage.astro; LOOK=chart): transforms only, one loop, and only while the stage is on screen and
 // allowed to move. The poses are lib/stage.ts's; the readings (the clock's sky, the feeds' count of agents and incidents) come from
 // scene.ts. Nothing is invented here: the kraken rises for an open incident the feed reported fresh, and for nothing else.
-import { moonShadow, SET_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, skyBoard, STILL_P, type Pose } from "../lib/stage.ts";
+import { DISC, moonShadow, SET_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
 import type { Sky } from "../lib/sky.ts";
 
 const KEY = "stage-paused";
@@ -34,36 +34,13 @@ export function startStage(win: Window): Stage | undefined {
   const clouds = [0, 1, 2].map((i) => el(`cloud${i}`)!);
   const gull = el("gull")!, flashEl = el("flash")!, sun = el("sun")!, moon = el("moon")!;
 
-  // the wires: thin lines from the top of the stage down to each hung board (drawn under every board, so none crosses a face)
-  const wires = el("wires")!;
-  const wire = () => {
-    const w = doc().createElement("i");
-    wires.append(w);
-    return w;
-  };
-  const doc = () => stage.ownerDocument;
-  const hung = [sun, moon, ...clouds, gull].map((b) => ({ b, w: wire(), dx: 0, dy: 0, l: 0, wd: 0, tp: 0 }));
-  // measured once a resize, not read back every frame (a read after a write forces the browser to lay the page out again)
-  const gauge = (h: (typeof hung)[number]) => {
-    h.l = h.b.offsetLeft;
-    h.wd = h.b.offsetWidth;
-    h.tp = h.b.offsetTop;
-  };
-  const place = (h: (typeof hung)[number]) => {
-    const r = h.b;
-    const cx = h.l + h.dx + h.wd / 2;
-    h.w.style.transform = `translate(${cx.toFixed(1)}px,0)`;
-    h.w.style.height = `${Math.max(0, h.tp + h.dy).toFixed(1)}px`;
-    h.w.hidden = r.hidden;
-  };
+  // a hung board's wire and ring are its own children (HomeStage.astro): they move with it and stand in its plane, so the board is all that moves here
+  const hung = [sun, moon, ...clouds, gull].map((b) => ({ b }));
   const tr = (e: HTMLElement, p: Pose, flip = false) => {
     e.style.transform = `translate3d(${(p[0] * S.su).toFixed(1)}px,${(-p[1] * S.su).toFixed(1)}px,0) rotate(${p[2].toFixed(2)}deg)${flip ? " scaleX(-1)" : ""}`;
   };
   const move = (h: (typeof hung)[number], dx: number, dy: number) => {
-    h.dx = dx;
-    h.dy = dy;
     h.b.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0)`;
-    place(h);
   };
 
   // pictures of the beast come after the first screen (the page's `load`), and only when an incident asks for him
@@ -157,10 +134,8 @@ export function startStage(win: Window): Stage | undefined {
     pose();
   });
   const measure = () => {
-    S.su = Math.min(stage.clientWidth / 100, 6);
-    hung.forEach(gauge);
+    S.su = Math.min(stage.clientWidth / 100, 6.4);
     pose();
-    hung.forEach(place);
     if (lastSky) setSky(lastSky);
   };
   new IntersectionObserver((e) => {
@@ -187,35 +162,29 @@ export function startStage(win: Window): Stage | undefined {
   const setSky = (sky: Sky) => {
     lastSky = sky;
     for (const [k, v] of Object.entries(sky.vars)) root.style.setProperty(k, v);
-    const active = skyBoard(sky.alt);
-    // The backdrop that is wanted comes down on its lines once its picture is in; the others are raised out of sight (and, if never needed, never fetched).
-    const board = el(active) as HTMLImageElement | null;
-    const raise = () => {
-      stage.dataset["sky"] = active.slice(4);
-      for (const k of ["sky-day", "sky-dusk", "sky-night"]) el(k)?.classList.toggle("up", k !== active);
-    };
-    if (board?.dataset["srcset"]) {
-      board.srcset = board.dataset["srcset"];
-      delete board.dataset["srcset"];
-      void board.decode().catch(() => undefined).then(() => {
-        void board.offsetWidth; // it has just been put on the stage: let it stand a frame where it hangs, so it comes down on its lines and does not pop
-        raise();
-      });
-    } else raise();
-    const body = (e: HTMLElement, b: { x: number; y: number }, visible: boolean, h: number) => {
-      const p = bodyAt(b);
-      const y = visible ? p.y : 38;
+    // The dusk and the night come over the day's backdrop as the sun goes down: each stands at its share (a fade of a few degrees), and is fetched only when its share is above nothing.
+    const mix = skyMix(sky.alt);
+    for (const [k, v] of [["sky-dusk", mix.dusk], ["sky-night", mix.night]] as const) {
+      const board = el(k) as HTMLImageElement | null;
+      const set = () => root.style.setProperty(`--${k}`, v.toFixed(3));
+      if (v > 0 && board?.dataset["srcset"]) {
+        board.srcset = board.dataset["srcset"];
+        delete board.dataset["srcset"];
+        void board.decode().catch(() => undefined).then(() => {
+          void board.offsetWidth; // let it stand a frame at nothing, so it comes in as a fade and does not pop
+          set();
+        });
+      } else set();
+    }
+    // the sun and the moon hang at the height of their true altitude (bodyAt); a body below the horizon waits behind the sea
+    const body = (e: HTMLElement, b: { x: number; alt: number }, visible: boolean, disc: [number, number]) => {
+      const p = bodyAt({ x: b.x, alt: visible ? b.alt : -12 });
       const w = e.offsetWidth;
-      e.style.transform = `translate3d(${((p.x - 0) * S.su - w / 2).toFixed(1)}px,${((SET_H - y) * S.su - h * w / 2).toFixed(1)}px,0)`;
-      const h2 = hung.find((x) => x.b === e)!;
-      h2.dx = 0;
-      h2.dy = 0;
-      h2.w.style.transform = `translate(${(p.x * S.su).toFixed(1)}px,0)`;
-      h2.w.style.height = `${((SET_H - y) * S.su - (h * w) / 2 + 2).toFixed(1)}px`;
+      e.style.transform = `translate3d(${(p.x * S.su - w * disc[0]).toFixed(1)}px,${((SET_H - p.y) * S.su - w * disc[1]).toFixed(1)}px,0)`;
     };
-    body(sun, sky.sun, sky.sun.visible, 1.08);
+    body(sun, sky.sun, sky.sun.visible, DISC.sun);
     moon.hidden = false;
-    body(moon, sky.moon, sky.moon.visible, 1.08);
+    body(moon, sky.moon, sky.moon.visible, DISC.moon);
     $("moon-dark")?.setAttribute("d", moonShadow(sky.moon.lit, sky.moon.waxing, 11));
   };
   measure();
