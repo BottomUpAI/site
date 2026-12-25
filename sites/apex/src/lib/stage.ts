@@ -16,10 +16,8 @@ export type Part = {
   /** Width in u. */
   w: number;
   pin: [number, number];
-  /** A root stands at [x from the left, y above the floor]; a child is carried by its parent and hangs at `join` (a fraction of the parent's picture). */
-  at?: [number, number];
-  join?: [number, number];
-  kids?: Part[];
+  /** Where the pin stands: x from the left, y above the floor. */
+  at: [number, number];
   /** Loaded after the first screen. */
   late?: boolean;
   /** Mirrored (a board painted facing the other way). */
@@ -47,26 +45,42 @@ export const ROWS: Row[] = [
 
 const B = 3; // `depth` of the beast's boards
 export const PARTS: Part[] = [
-  { id: "ship", art: "ship", z: 40, w: 34, pin: [0.5, 0.86], at: [31, 33.3], depth: 2 },
+  { id: "ship", art: "ship", z: 40, w: 34, pin: [0.5, 0.86], at: [31, 32.8], depth: 2 },
   // the ship's own water: a wake streaming behind her and a wave thrown up at her bow (both ride with her, behind her swell)
-  { id: "wake", art: "wake", z: 43, w: 26, pin: [0.97, 0.8], at: [18, 32.4], flip: true, depth: 2 },
-  { id: "bow", art: "bow-wave", z: 43, w: 14, pin: [0.2, 0.95], at: [46, 32.6], flip: true, depth: 2 },
+  { id: "wake", art: "wake", z: 43, w: 26, pin: [0.97, 0.8], at: [18, 30.9], flip: true, depth: 2 },
+  { id: "bow", art: "bow-wave", z: 43, w: 14, pin: [0.2, 0.95], at: [46, 30.9], flip: true, depth: 2 },
   // the beast, small: arms from behind, the head, the arms across the ship, the coil that holds the sailor; each comes up through its own churned ring
   { id: "curl-r", art: "arm-curl-r", z: 36, w: 13, pin: [0.5, 0.97], at: [92, 25], late: true, depth: B },
-  { id: "grip-back", art: "grip-back", z: 39, w: 28, pin: [0.1, 0.95], at: [40, 31], late: true, depth: B },
+  { id: "grip-back", art: "grip-back", z: 39, w: 28, pin: [0.1, 0.95], at: [42, 31], late: true, depth: B },
   { id: "grip-front", art: "grip-front", z: 46, w: 30, pin: [0.97, 0.15], at: [60, 33], late: true, depth: B },
   { id: "head", art: "head-open", z: 48, w: 30, pin: [0.5, 0.95], at: [72, 25], late: true, depth: B },
   { id: "coil-back", art: "coil-back", z: 41, w: 16, pin: [0.5, 0.98], at: [13, 30], late: true, depth: B },
   { id: "sailor", art: "sailor-held", z: 42, w: 6.5, pin: [0.5, 0.6], at: [13, 35], late: true, depth: B },
   { id: "coil-front", art: "coil-front", z: 43, w: 14, pin: [0.5, 0.5], at: [13, 33.5], late: true, depth: B },
-  { id: "churn-head", art: "churn-head", z: 63, w: 44, pin: [0.5, 0.78], at: [72, 23], late: true, depth: B },
+  { id: "churn-head", art: "churn-head", z: 63, w: 44, pin: [0.5, 0.78], at: [72, 22], late: true, depth: B },
   { id: "churn-grip", art: "churn-arm", z: 63, w: 20, pin: [0.5, 0.6], at: [57, 26], late: true, depth: B },
   { id: "churn-curl", art: "churn-arm", z: 63, w: 16, pin: [0.5, 0.6], at: [92, 25], depth: B },
 ];
 export const EYES: Part = { id: "eyes", art: "eyes-pair", z: 37, w: 25, pin: [0.5, 0.95], at: [72, 28], late: true, depth: B };
 
+// The rest of the set, in u.
+export const COAST = { art: "coast-day", x: 2, y: 43.4, w: 62, z: 12 };
+export const CLOUDS = [
+  { art: "cloud1", w: 28, x: 2, y: 80 },
+  { art: "cloud2", w: 32, x: 64, y: 76 },
+  { art: "cloud3", w: 24, x: 38, y: 88 },
+];
+export const FAR_SHIPS = [{ x: -34, w: 13, flip: false }, { x: 119, w: 11, flip: true }];
+export const FAR_SHIP_Y = 47.4;
+export const BODY_W = { sun: 14, moon: 12, gull: 7 };
+export const GULL_Y = 72;
+export const LAMPS = [7.2, 20.4, 34.7, 49.5, 62.2, 78.6, 92.8];
+/** Wave rows are three boards side by side (the outer two mirrored): the pitch is a hair under the board's width, so the sawn rims meet. */
+export const ROW_W = 125, ROW_PITCH = 123.2, ROW_LEFT = -12.5;
+export const TILE_PITCH = 98.8; // the valance and the footlights repeat across a wide stage
+
 /** The ship's own ports: twelve in a row on the hull band, as fractions of the ship's picture (one lit for each agent at work). */
-export const PORT = { x0: 0.13, x1: 0.73, y: 0.78, d: 0.045, n: 12 };
+export const PORT = { x0: 0.13, x1: 0.73, y: 0.75, d: 0.045, n: 12 };
 
 // ---- the hour ----
 
@@ -137,8 +151,8 @@ export function beastPoses(P: number, t: number, still: boolean, sg = 0): { part
   const parts: Record<string, Pose> = {
     "curl-r": [0, -22 * (1 - Math.max(ar, hd)), 10 * (1 - ar) + wob(t * w, 1.1, 0, 2.5 * ar)],
     head: [-2 * lk, -30 * (1 - hd) - 1 * lk, wob(t * w, 0.9, 0, 1.2 * hd) + 4 * lk],
-    "grip-back": [-20 * (1 - gp), -4 * (1 - gp), -12 * (1 - gp)],
-    "grip-front": [26 * (1 - gp), 0, 28 * (1 - gp) + 14 * gp + wob(t * w, 7, 0, 0.5 * seg(gp, 0.9, 1))],
+    "grip-back": [-3 * (1 - gp), -14 * (1 - gp), -10 * (1 - gp)],
+    "grip-front": [6 * (1 - gp), -12 * (1 - gp), 22 * (1 - gp) + 14 * gp + wob(t * w, 7, 0, 0.5 * seg(gp, 0.9, 1))],
     "coil-back": [0, -22 * (1 - sl), 0],
     sailor: [0, -22 * (1 - sl), wob(t * w, 1.3, 0, 2.5 * sl)],
     "coil-front": [0, -22 * (1 - sl), wob(t * w, 1.1, 0, 2 * sl)],
@@ -148,7 +162,7 @@ export function beastPoses(P: number, t: number, still: boolean, sg = 0): { part
     "churn-curl": [0, -12 * (1 - Math.max(ar, sg)), 0],
       };
   const shown: Record<string, boolean> = { "curl-r": ar > 0 || hd > 0, head: hd > 0, "grip-back": gp > 0, "grip-front": gp > 0, "coil-back": sl > 0, sailor: sl > 0, "coil-front": sl > 0, "churn-head": hd > 0 || P > 0, "churn-grip": ar > 0, "churn-curl": ar > 0 || sg > 0, wake: true, bow: true };
-  const ship: Pose = [2 * gp, -1 * gp, 4 * gp + wob(t * w, 6, 0, 0.4 * seg(gp, 0.9, 1))];
+  const ship: Pose = [2 * gp, -1 * gp, 2.2 * gp + wob(t * w, 6, 0, 0.3 * seg(gp, 0.9, 1))];
   // the lids rise as he wakes (at the head's middle) and stay up
   return { parts, shown, ship, lids: seg(P, 0.42, 0.56), churn: s("churn") };
 }
@@ -163,8 +177,8 @@ export function rowPose(r: Row, t: number, still: boolean): Pose {
 /** The ship's slow roll; `m` is more of it while the beast has hold of her. */
 export function shipRoll(t: number, m: number, still: boolean): Pose {
   if (still) return [0, 0, 0];
-  const k = 1 + 1.6 * m;
-  return [0.4 * Math.sin(t * 0.5 + 2), 0.35 * Math.sin(t * 1.4 + 1), k * 1.5 * Math.sin(t * 0.9)];
+  const k = 1 + 0.7 * m;
+  return [0.4 * Math.sin(t * 0.5 + 2), 0.3 * Math.sin(t * 1.4 + 1), k * 1.2 * Math.sin(t * 0.9)];
 }
 /** A cloud drawn along its wire: ping-pong between two ends, slow. */
 export function cloudX(i: number, t: number, still: boolean): number {

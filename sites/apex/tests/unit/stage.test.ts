@@ -38,7 +38,7 @@ describe("the beast", () => {
   });
   test("under the sea nothing of him is shown, and every board moves only as a rigid board does (slide and tilt: a pose is three numbers)", () => {
     const down = beastPoses(0, 3, false);
-    expect(Object.values(down.shown).some(Boolean)).toBe(false);
+    expect(Object.entries(down.shown).filter(([id]) => id !== "wake" && id !== "bow" && id !== "churn-curl").some(([, on]) => on)).toBe(false); // her own wake and bow are the ship's; the ripple is the idle sign
     for (const P of [0, 0.2, 0.5, 0.7, 0.9, 1]) for (const p of Object.values(beastPoses(P, 1.7, false).parts)) expect(p.every(Number.isFinite) && p.length === 3).toBe(true);
   });
   test("the sailor is one board, carried by the arm: it moves with the coil and has no pose of its own to swap", () => {
@@ -72,7 +72,7 @@ describe("the set", () => {
     expect(new Set(ROWS.map((r) => r.art)).size).toBe(ROWS.length);
   });
   test("small behind, large in front: the rows come down the stage as they come forward", () => {
-    const sorted = [...ROWS].sort((a, b) => a.z - b.z);
+    const sorted = ROWS.filter((r) => r.id !== "surf").sort((a, b) => a.z - b.z); // the line of surf lies on the stones, above the calm water it stands in
     for (let i = 1; i < sorted.length; i++) expect(sorted[i]!.top).toBeLessThanOrEqual(sorted[i - 1]!.top);
   });
   test("a still stage has still rows; a moving one stays within a few u", () => {

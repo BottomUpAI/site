@@ -57,6 +57,7 @@ const builds = loadBuilds();
       <link rel="stylesheet" href={agentsFontCss} />
       <link rel="stylesheet" href={sceneCss} />
       <link rel="stylesheet" href={stageCss} />
+      <link rel="stylesheet" href="/stage-boards.css" />
       <noscript><link rel="stylesheet" href={nojsCss} /></noscript>
       <HomeStage name={name} focus={focus ?? ""} />
       {Astro.slots.has("intro") && (

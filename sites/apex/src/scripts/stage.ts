@@ -15,15 +15,17 @@ export type Stage = {
 };
 
 export function startStage(win: Window): Stage | undefined {
-  const stage = $("stage");
-  const pauseBtn = $("pause");
-  if (!stage || !pauseBtn) return undefined;
+  const found = $("stage");
+  const pause = $("pause");
+  if (!found || !pause) return undefined;
+  const stage: HTMLElement = found;
+  const pauseBtn: HTMLElement = pause;
   const reducedMq = win.matchMedia("(prefers-reduced-motion: reduce)");
   let paused = false;
   try {
     paused = win.localStorage.getItem(KEY) === "1";
   } catch {}
-  const S = { t: 0, last: 0, raf: 0, visible: true, open: false, beast: beastStart(), P: 0, eyes: 0, su: 4, loaded: false, wasStill: false };
+  const S = { t: 0, last: 0, raf: 0, visible: true, hold: false, open: false, beast: beastStart(), P: 0, eyes: 0, su: 4, loaded: false, wasStill: false };
   const still = () => reducedMq.matches || paused;
   const el = (id: string) => $(id);
   const rows = ROWS.map((r) => ({ r, e: el(`r-${r.id}`)! }));
@@ -34,13 +36,13 @@ export function startStage(win: Window): Stage | undefined {
 
   // the wires: thin lines from the top of the stage down to each hung board (drawn under every board, so none crosses a face)
   const wires = el("wires")!;
-  const wire = (b: HTMLElement) => {
+  const wire = () => {
     const w = doc().createElement("i");
     wires.append(w);
     return w;
   };
   const doc = () => stage.ownerDocument;
-  const hung = [sun, moon, ...clouds, gull].map((b) => ({ b, w: wire(b), dx: 0, dy: 0 }));
+  const hung = [sun, moon, ...clouds, gull].map((b) => ({ b, w: wire(), dx: 0, dy: 0 }));
   const place = (h: (typeof hung)[number]) => {
     const r = h.b;
     const cx = r.offsetLeft + h.dx + r.offsetWidth / 2;
@@ -86,7 +88,7 @@ export function startStage(win: Window): Stage | undefined {
     }
     eyes.style.visibility = S.eyes > 0.01 ? "visible" : "hidden";
     tr(eyes, [0, -9 * (1 - S.eyes), 0]);
-    clouds.forEach((c, i) => move(hung[2 + i]!, cloudX(i, t, quiet) * S.su, 0));
+    clouds.forEach((_c, i) => move(hung[2 + i]!, cloudX(i, t, quiet) * S.su, 0));
     const g = quiet ? null : gullAt(t);
     gull.hidden = !g;
     if (g) move(hung[5]!, g.x * S.su, 2 * g.flap * S.su);
@@ -95,7 +97,7 @@ export function startStage(win: Window): Stage | undefined {
     stage.dataset["p"] = S.P.toFixed(2);
   }
 
-  const running = () => S.visible && !document.hidden && !still();
+  const running = () => S.visible && !document.hidden && !still() && !S.hold;
   function frame(now: number): void {
     S.raf = 0;
     const dt = Math.min(0.05, (now - S.last) / 1000 || 0.016);
@@ -132,6 +134,18 @@ export function startStage(win: Window): Stage | undefined {
     }
   };
 
+  // The tests' hand: `stage:pose` stops the loop and puts the set at a given P and time, so every pose can be looked at.
+  stage.addEventListener("stage:pose", (e) => {
+    const d = (e as CustomEvent<{ p: number; t: number; eyes?: number }>).detail;
+    S.hold = true;
+    win.cancelAnimationFrame(S.raf);
+    S.raf = 0;
+    S.t = d.t;
+    S.P = d.p;
+    S.eyes = d.eyes ?? 0;
+    void loadBeast().then(pose);
+    pose();
+  });
   const measure = () => {
     S.su = Math.min(stage.clientWidth / 100, 6);
     pose();
@@ -161,8 +175,17 @@ export function startStage(win: Window): Stage | undefined {
     lastSky = sky;
     for (const [k, v] of Object.entries(sky.vars)) root.style.setProperty(k, v);
     const active = skyBoard(sky.alt);
-    stage.dataset["sky"] = active.slice(4);
-    for (const k of ["sky-day", "sky-dusk", "sky-night"]) el(k)?.classList.toggle("up", k !== active);
+    // The backdrop that is wanted comes down on its lines once its picture is in; the others are raised out of sight (and, if never needed, never fetched).
+    const board = el(active) as HTMLImageElement | null;
+    const raise = () => {
+      stage.dataset["sky"] = active.slice(4);
+      for (const k of ["sky-day", "sky-dusk", "sky-night"]) el(k)?.classList.toggle("up", k !== active);
+    };
+    if (board?.dataset["srcset"]) {
+      board.srcset = board.dataset["srcset"];
+      delete board.dataset["srcset"];
+      void board.decode().catch(() => undefined).then(raise);
+    } else raise();
     const body = (e: HTMLElement, b: { x: number; y: number }, visible: boolean, h: number) => {
       const p = bodyAt(b);
       const y = visible ? p.y : 38;
