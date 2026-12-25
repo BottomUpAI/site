@@ -1,6 +1,6 @@
 // The drawer's geometry (lib/sheets.ts).
 import { describe, expect, test } from "vitest";
-import { axisOf, beadsOf, stackShadow } from "../../src/lib/sheets.ts";
+import { axisOf, beadsOf } from "../../src/lib/sheets.ts";
 
 const pages = [{ revisions: ["2026-12-06", "2026-12-09", "2026-12-09"] }, { revisions: ["2026-12-14"] }];
 
@@ -22,9 +22,4 @@ describe("sheets", () => {
     expect(beadsOf(["2026-12-06"], axis, 100, 10, 30, 6)[0]!.x).toBe(50);
   });
 
-  test("the stack shows a strip under the top sheet for each earlier revision, at most six", () => {
-    expect(stackShadow(1)).toBe("none");
-    expect(stackShadow(3).split(",")).toHaveLength(2);
-    expect(stackShadow(40).split(",")).toHaveLength(6);
-  });
 });

@@ -7,7 +7,7 @@
 import Text from "@bottomuplabs/ui/Text.astro";
 import { chartLook } from "@bottomuplabs/ui/nav";
 import type { Page } from "../lib/content.ts";
-import { axisOf, beadsOf, stackShadow } from "../lib/sheets.ts";
+import { axisOf, beadsOf } from "../lib/sheets.ts";
 import sheetsCss from "../styles/sheets.css?url";
 
 interface Props {
@@ -19,7 +19,7 @@ const { pages, current } = Astro.props;
 const on = chartLook();
 const axis = on ? axisOf(pages) : undefined;
 const byRevised = [...pages].sort((a, b) => b.revised.localeCompare(a.revised) || a.title.localeCompare(b.title));
-const W = 120;
+const W = 180;
 const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
 ---
 
@@ -27,23 +27,29 @@ const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
   on && axis !== undefined && current === undefined && (
     <>
       <link rel="stylesheet" href={sheetsCss} />
-      <ul class="sheets">
-        {byRevised.map((page) => (
-          <li style={`--stack:${stackShadow(page.revisions.length)}`}>
-            <a href={page.url}>
-              <span class="sh-title"><Text value={page.title} /></span>
-              <time datetime={page.revised}>{page.revised}</time>
-              <svg viewBox={`0 0 ${W} 44`} aria-hidden="true" focusable="false">
-                <path class="sh-rule" d={`M6 38H${W - 6}`} />
-                {beadsOf(page.revisions, axis, W, 8, 34, 6).map((b) => (
-                  <circle cx={b.x} cy={b.y} r="2.6" />
-                ))}
-              </svg>
-              <span class="sh-n">{rev(page.revisions.length)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <figure class="sheets">
+        <ul>
+          {byRevised.map((page) => {
+            const beads = beadsOf(page.revisions, axis, W, 10, 0, 10);
+            const h = 18 + Math.max(0, ...beads.map((b) => -b.y)) + 8;
+            return (
+              <li>
+                <a href={page.url}>
+                  <span class="sh-title"><Text value={page.title} /></span>
+                  <span class="sh-n">{rev(page.revisions.length)}</span>
+                </a>
+                <svg viewBox={`0 0 ${W} ${h}`} aria-hidden="true" focusable="false">
+                  <path class="sh-rule" d={`M0 ${h - 8}H${W}`} />
+                  {beads.map((b) => (
+                    <circle cx={b.x} cy={h - 18 + b.y} r="4.500" />
+                  ))}
+                </svg>
+              </li>
+            );
+          })}
+        </ul>
+        <figcaption><time datetime={axis.from}>{axis.from}</time><time datetime={axis.to}>{axis.to}</time></figcaption>
+      </figure>
     </>
   )
 }
@@ -52,19 +58,19 @@ const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
     <>
       <link rel="stylesheet" href={sheetsCss} />
       <figure class="ruler">
-        <svg viewBox="0 0 360 58" role="img" aria-label={`${rev(current.revisions.length)}: ${current.revisions.join(", ")}`}>
-          <path class="sh-rule" d="M8 50H352" />
+        <svg viewBox="0 0 360 110" role="img" aria-label={`${rev(current.revisions.length)}: ${current.revisions.join(", ")}`}>
+          <path class="sh-rule" d="M8 76H352" />
           {pages
             .filter((p) => p.slug !== current.slug)
-            .flatMap((p) => beadsOf(p.revisions, axis, 360, 12, 46, 7))
+            .flatMap((p) => beadsOf(p.revisions, axis, 360, 16, 66, 10))
             .map((b) => (
-              <circle class="sh-other" cx={b.x} cy={b.y} r="2.6" />
+              <circle class="sh-other" cx={b.x} cy={b.y} r="4" />
             ))}
-          {beadsOf(current.revisions, axis, 360, 12, 46, 7).map((b) => (
-            <circle class="sh-this" cx={b.x} cy={b.y} r="3.4" />
+          {beadsOf(current.revisions, axis, 360, 16, 66, 10).map((b) => (
+            <circle class="sh-this" cx={b.x} cy={b.y} r="5.500" />
           ))}
-          <text x="8" y="57" text-anchor="start">{axis.from}</text>
-          <text x="352" y="57" text-anchor="end">{axis.to}</text>
+          <text x="8" y="100" text-anchor="start">{axis.from}</text>
+          <text x="352" y="100" text-anchor="end">{axis.to}</text>
         </svg>
       </figure>
     </>

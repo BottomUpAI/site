@@ -72,11 +72,12 @@ const gridY = (v: number) => BOARD.base - (v / (c?.total ?? 1)) * (BOARD.base - 
             </a>
           )}
           {c.flags.map((fl) => (
-            <a href={fl.url} class="cl-flag">
+            <a href={fl.url} class:list={["cl-flag", { here: fl.date === date }]}>
               <title>{`${shortDate(fl.date)}: ${fl.title}`}</title>
               <path class="cl-pole" d={`M${fl.x} ${fl.y}v-${30 + fl.lift}`} />
-              <path class="cl-pen" d={`M${fl.x} ${fl.y - 30 - fl.lift}l9 4-9 4z`} />
-              <rect class="cl-hit" x={fl.x - 12} y={fl.y - 34 - fl.lift} width="26" height={36 + fl.lift} />
+              <path class="cl-pen" d={`M${fl.x} ${fl.y - 32 - fl.lift}h12v10h-12z`} />
+              <text class="cl-n" x={fl.x + 6} y={fl.y - 23.500 - fl.lift} text-anchor="middle">{fl.n}</text>
+              <rect class="cl-hit" x={fl.x - 12} y={fl.y - 36 - fl.lift} width="28" height={38 + fl.lift} />
               <text class="cl-tip" x={fl.x + (side(fl.x) === "end" ? -4 : 12)} y={fl.y - 36 - fl.lift} text-anchor={side(fl.x)}>{fl.title}</text>
             </a>
           ))}

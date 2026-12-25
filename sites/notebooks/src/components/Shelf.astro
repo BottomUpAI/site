@@ -16,6 +16,8 @@ interface Props {
 const { notebooks, current } = Astro.props;
 const on = chartLook() && notebooks.length > 0;
 const items = on ? notebooks.map((n) => ({ n, s: spineOf(n.cells), h: heightOf(n.cells.length) })) : [];
+const subjects = [...new Set(notebooks.map((n) => n.subject))];
+const hue = (n: Notebook) => subjects.indexOf(n.subject) % 7;
 const tip = (n: Notebook, cells: number) =>
   [n.title, n.subjectTitle, n.completed !== undefined ? `Completed ${n.completed}` : STATUS_LABEL[n.status], `${cells} cells`].join(" · ");
 ---
@@ -27,7 +29,7 @@ const tip = (n: Notebook, cells: number) =>
       <figure class="shelf">
         <ul>
           {items.map(({ n, s, h }, at) => (
-            <li class:list={{ out: n.id === current, apart: at > 0 && items[at - 1]!.n.subject !== n.subject, done: n.status === "complete" }}>
+            <li class:list={[`s${hue(n)}`, { out: n.id === current, apart: at > 0 && items[at - 1]!.n.subject !== n.subject, done: n.status === "complete" }]}>
               <a href={`/${n.id}/`} aria-label={tip(n, s.cells)} aria-current={n.id === current ? "page" : undefined}>
                 <svg viewBox={`0 0 1 ${s.cells}`} preserveAspectRatio="none" height={h} aria-hidden="true" focusable="false">
                   <rect width="1" height={s.cells} class="sp-code" />
@@ -39,6 +41,11 @@ const tip = (n: Notebook, cells: number) =>
             </li>
           ))}
         </ul>
+        <figcaption>
+          {subjects.map((id) => (
+            <span class={`s${subjects.indexOf(id) % 7}`}>{notebooks.find((n) => n.subject === id)!.subjectTitle}</span>
+          ))}
+        </figcaption>
       </figure>
     </>
   )

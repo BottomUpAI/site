@@ -14,7 +14,9 @@
 .climb .cl-pole{stroke:var(--chart-brass);stroke-width:1.5}
 .climb .cl-pen{fill:var(--chart-brass)}
 .climb .cl-best circle{fill:var(--plate-bg);stroke:var(--color-instrument);stroke-width:1.8}
-.climb a:is(:hover,:focus-visible) .cl-tip{display:block}
+.climb a:is(:hover,:focus-visible) .cl-tip,.climb a.here .cl-tip{display:block}
+.climb .cl-n{font:600 9px var(--font-mono);fill:var(--plate-bg)}
+.climb a.here .cl-pen{stroke:var(--color-fg);stroke-width:1.5}
 .climb a:is(:hover,:focus-visible) .cl-pole{stroke-width:2.5}
 .climb a:is(:hover,:focus-visible) circle{fill:var(--color-link)}
 .climb a:focus-visible{outline:2px solid var(--color-link);outline-offset:2px}
@@ -22,3 +24,9 @@
 .climb .cl-pin circle{fill:var(--color-fg);stroke:var(--plate-bg);stroke-width:2}
 .climb .cl-pin text{fill:var(--color-fg);font-weight:600}
 @media print{.climb{display:none}}
+/* the list of posts reads against the flags: the same numbers, newest first */
+html[data-look=chart] ul.posts{counter-reset:p}
+html[data-look=chart] ul.posts li{counter-increment:p;position:relative;padding-left:2.2rem}
+html[data-look=chart] ul.posts li::before{content:counter(p);position:absolute;left:0;top:.15rem;width:1.5rem;height:1.2rem;background:var(--chart-brass);color:var(--plate-bg);font:600 .75rem/1.2rem var(--font-mono);text-align:center;border-radius:2px}
+html[data-look=chart] header .glyph{display:none}
+.daytide .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

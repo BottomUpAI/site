@@ -62,9 +62,9 @@ const title = longDate(record.date);
         </section>
       )
     }
+    <Climb days={publishedDays().days} posts={flagsOf(allPosts)} date={record.date} />
     <DayRecord day={record} />
     <DayTide date={record.date} days={publishedDays().days} />
-    <Climb days={publishedDays().days} posts={flagsOf(allPosts)} date={record.date} />
   </article>
   {
     (later !== undefined || earlier !== undefined) && (

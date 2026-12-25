@@ -36,8 +36,8 @@ const on = chartLook();
         {cells.map((c) => (
           <li class:list={{ now: c.now, none: c.rec === undefined }}>
             {c.rec !== undefined && !c.now ? (
-              <a href={dayPath(c.date)} aria-label={`${shortDate(c.date)}: ${c.n} of ${KINDS} kinds of work. ${summary(c.rec)}`} style={`--h:${c.h}`}>
-                <em>{c.rec === undefined ? "" : c.n}</em><i></i><b>{c.date.slice(8)}</b>
+              <a href={dayPath(c.date)} style={`--h:${c.h}`}>
+                <span class="sr">{`${shortDate(c.date)}: ${c.n} of ${KINDS} kinds of work. ${summary(c.rec)}. `}</span><em>{c.rec === undefined ? "" : c.n}</em><i></i><b>{c.date.slice(8)}</b>
               </a>
             ) : (
               <span aria-current={c.now ? "date" : undefined} aria-label={c.now ? `${shortDate(c.date)}, this day: ${c.n} of ${KINDS} kinds of work` : `${shortDate(c.date)}: no record`} role="img" style={`--h:${c.h}`}>

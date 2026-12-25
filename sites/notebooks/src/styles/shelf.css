@@ -1,19 +1,24 @@
 /* The shelf (components/Shelf.astro), linked only in a build with LOOK=chart. */
-.shelf{position:relative;margin:var(--space-5) 0 0;max-width:var(--measure);padding:0 var(--space-3) 3.4rem;background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:14px}
-.shelf ul{list-style:none;margin:0;padding:var(--space-4) 0 0;display:flex;align-items:flex-end;gap:2px;border-bottom:5px solid var(--chart-brass);min-height:4.5rem}
-.shelf li{flex:1 1 0;max-width:22px;min-width:5px;margin:0}
-.shelf li.apart{margin-left:9px}
+html{--s0:#3d5071;--s1:#8a4b3c;--s2:#5b4a7a;--s3:#2f6f7a;--s4:#a0527a;--s5:#6b5b4b;--s6:#4a4f5c}
+@media (prefers-color-scheme:dark){html{--s0:#9db4d6;--s1:#d19a8b;--s2:#b9a6d6;--s3:#7fc4cf;--s4:#e0a0c4;--s5:#c2ac96;--s6:#a3a9b8}}
+.s0{--sc:var(--s0)}.s1{--sc:var(--s1)}.s2{--sc:var(--s2)}.s3{--sc:var(--s3)}.s4{--sc:var(--s4)}.s5{--sc:var(--s5)}.s6{--sc:var(--s6)}
+.shelf{position:relative;margin:var(--space-5) 0 0;padding:0 var(--space-3) 3.4rem;background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:14px}
+.shelf ul{list-style:none;margin:0;padding:var(--space-5) 0 0;display:flex;align-items:flex-end;gap:3px;border-bottom:6px solid var(--chart-brass);min-height:9rem}
+.shelf li{flex:1 1 0;max-width:48px;min-width:6px;margin:0}
+.shelf li.apart{margin-left:14px}
 .shelf li+li{margin-top:0}
 .shelf a{display:block;text-decoration:none;line-height:0}
-.shelf svg{display:block;width:100%;box-sizing:border-box;border:1px solid var(--chart-hair);border-bottom:0;border-top:3px solid var(--chart-brass);border-radius:2px 2px 0 0}
+.shelf svg{display:block;width:100%;box-sizing:border-box;border:1px solid var(--chart-hair);border-bottom:0;border-top:4px solid var(--chart-brass);border-radius:3px 3px 0 0}
 .shelf li:not(.done) svg{border-top-style:dashed}
-.shelf .sp-code{fill:var(--color-instrument)}
+.shelf .sp-code{fill:var(--sc)}
 .shelf .sp-md,.shelf .sp-img{fill:none;stroke-width:1}
 .shelf .sp-md{stroke:var(--plate-bg)}
 .shelf .sp-img{stroke:var(--chart-brass)}
-.shelf li.out svg{transform:translateY(-10px);box-shadow:0 0 0 2px var(--color-fg)}
-.shelf a:is(:hover,:focus-visible) svg{transform:translateY(-6px);box-shadow:0 0 0 2px var(--color-link)}
-.shelf a:focus-visible{outline:none}
+.shelf li.out svg{transform:translateY(-12px);box-shadow:0 0 0 2px var(--color-fg)}
+.shelf a:is(:hover,:focus-visible) svg{transform:translateY(-8px);box-shadow:0 0 0 2px var(--color-link)}
+.shelf a:focus-visible{outline:2px solid var(--color-link);outline-offset:3px}
+.shelf figcaption{display:flex;flex-wrap:wrap;gap:2px var(--space-3);padding-top:var(--space-2);font:400 .6875rem/1.4 var(--font-mono);color:var(--color-muted)}
+.shelf figcaption span::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.4em;background:var(--sc);border-radius:2px}
 .shelf .tip{display:none;position:absolute;left:var(--space-3);right:var(--space-3);bottom:.6rem;font:400 .75rem/1.3 var(--font-mono);color:var(--color-fg);font-variant-numeric:tabular-nums}
 .shelf a:is(:hover,:focus-visible) .tip,.shelf li.out .tip{display:block}
 .shelf ul:has(a:is(:hover,:focus-visible)) li.out a:not(:hover,:focus-visible) .tip{display:none}
