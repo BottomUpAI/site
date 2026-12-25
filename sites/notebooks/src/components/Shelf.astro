@@ -16,7 +16,7 @@ interface Props {
   /** Number the books in order and light the next to do. */
   numbered?: boolean;
   /** Light this one (a notebook's next). */
-  lit?: string;
+  lit?: string | undefined;
 }
 const { notebooks, current, numbered = false, lit } = Astro.props;
 const on = chartLook() && notebooks.length > 0;

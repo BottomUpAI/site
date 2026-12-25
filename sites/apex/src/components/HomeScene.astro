@@ -9,6 +9,8 @@ interface Props {
   focus: string;
 }
 const { name, focus } = Astro.props;
+// `hidden` is not among the SVG attributes the types know; the script shows these (scene.ts).
+const HIDDEN: Record<string, unknown> = { hidden: true };
 const [first, ...rest] = name.split(" ");
 ---
 
@@ -27,8 +29,8 @@ const [first, ...rest] = name.split(" ");
       <g class="sc-clouds"><ellipse cx="300" cy="86" rx="70" ry="7" opacity=".45"/><ellipse cx="338" cy="96" rx="48" ry="5" opacity=".4"/><ellipse cx="86" cy="150" rx="60" ry="6" opacity=".5"/><ellipse cx="190" cy="124" rx="34" ry="4" opacity=".4"/><ellipse cx="40" cy="236" rx="60" ry="4" opacity=".5"/><ellipse cx="330" cy="230" rx="52" ry="4" opacity=".45"/></g>
       <g class="sc-birds" stroke="#34424f" fill="none" stroke-width="1.1" stroke-linecap="round"><path d="M108,100 q5,-5 10,0 q5,-5 10,0"/><path d="M140,114 q4,-4 8,0 q4,-4 8,0"/></g>
       <g id="sc-sun-g"><circle r="150" fill="url(#sc-sun)" /><circle r="15" fill="#fffdf0" /></g>
-      <g id="sc-moon-g" hidden><circle r="46" fill="url(#sc-moon-glow)" /><circle r="11" fill="#16222e" /><path id="sc-moon-lit" fill="#f1ead6" d="" /></g>
-      <g class="sc-squall" id="sc-squall" hidden>
+      <g id="sc-moon-g" {...HIDDEN}><circle r="46" fill="url(#sc-moon-glow)" /><circle r="11" fill="#16222e" /><path id="sc-moon-lit" fill="#f1ead6" d="" /></g>
+      <g class="sc-squall" id="sc-squall" {...HIDDEN}>
         <ellipse cx="70" cy="150" rx="86" ry="22" fill="#2c3744" opacity=".85" /><ellipse cx="120" cy="136" rx="60" ry="18" fill="#3a4755" opacity=".8" /><ellipse cx="46" cy="130" rx="44" ry="14" fill="#34404d" opacity=".8" />
         <path class="sc-rain" d="M26 168l-4 30M44 170l-4 34M62 168l-4 32M80 172l-4 28M98 168l-4 34M116 170l-4 30M134 166l-4 28" stroke="#cfd8df" stroke-width=".9" stroke-linecap="round" opacity=".55" />
       </g>

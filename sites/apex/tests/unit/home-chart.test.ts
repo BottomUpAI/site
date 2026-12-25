@@ -15,7 +15,7 @@ const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url))
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 const PUBLIC_THINGS = fileURLToPath(new URL("../fixtures/public-things.json", import.meta.url));
 
-let before: { look?: string; things?: string };
+let before: { look?: string | undefined; things?: string | undefined };
 beforeAll(() => {
   before = { look: process.env["LOOK"], things: process.env["PUBLIC_THINGS"] };
   process.env["LOOK"] = "chart";

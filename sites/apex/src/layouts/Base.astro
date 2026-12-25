@@ -30,4 +30,4 @@ const plate = room === undefined ? apexRoom(Astro.url.pathname) : room || undefi
 const HOME: NavItem = { label: "Bottom-Up Labs", href: "/" };
 ---
 
-<SharedBase {...rest} home={HOME} nav={NAV} room={plate}><slot /></SharedBase>
+<SharedBase {...rest} home={HOME} nav={NAV} {...(plate ? { room: plate } : {})}><slot /></SharedBase>

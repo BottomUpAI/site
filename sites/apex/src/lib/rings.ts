@@ -23,7 +23,7 @@ export function layout(entries: Shown[], opts = { hub: 10, gap: 9, max: 180, lan
     const [a, b] = span(e);
     for (let y = Math.floor(a); y < b; y++) {
       const list = segs.get(y) ?? [];
-      list.push({ id: e.id, title: e.title, date: formatDate(e.date, e.end), href: e.href, year: y, from: Math.max(a, y) - y, to: Math.min(b, y + 1) - y, approx: !!(e.date.approx || e.end?.approx) });
+      list.push({ id: e.id, title: e.title, date: formatDate(e.date, e.end), ...(e.href ? { href: e.href } : {}), year: y, from: Math.max(a, y) - y, to: Math.min(b, y + 1) - y, approx: !!(e.date.approx || e.end?.approx) });
       segs.set(y, list);
     }
   }

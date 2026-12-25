@@ -30,7 +30,7 @@ export function stations(): Station[] {
 }
 
 /** The neighbours of a station: the next one aft and the next one fore (none past the ends). */
-export function neighbours(handle: string): { aft?: Station; fore?: Station; here?: Station; all: Station[] } {
+export function neighbours(handle: string): { aft?: Station | undefined; fore?: Station | undefined; here?: Station | undefined; all: Station[] } {
   const all = stations();
   const i = all.findIndex((s) => s.handle === handle);
   return { all, here: all[i], aft: i > 0 ? all[i - 1] : undefined, fore: i >= 0 ? all[i + 1] : undefined };
