@@ -31,12 +31,12 @@ export function lightness(c: ArrayLike<number>): number {
   return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
 }
 const WHITE: RGB = [255, 244, 224], BLACK: RGB = [2, 6, 22];
-/** A layer of light (its own colour lightened) or of black that brings `c` over to lightness `L`: the smallest nudge, alpha under 0.5. */
+/** A layer of white (or of black) that brings `c` over to lightness `L`: the smallest nudge, alpha under 0.35. */
 function nudge(c: RGB, L: number): RGBA {
   const l0 = lightness(c);
   if (Math.abs(l0 - L) < 1e-3) return [0, 0, 0, 0];
-  const k = L > l0 ? mix3(c, WHITE, 0.4) : BLACK; // lighter in its own hue
-  let lo = 0, hi = 0.5;
+  const k = L > l0 ? WHITE : BLACK;
+  let lo = 0, hi = 0.35;
   for (let i = 0; i < 18; i++) {
     const m = (lo + hi) / 2;
     const q = over([c[0], c[1], c[2], 1], lay(k, m));
