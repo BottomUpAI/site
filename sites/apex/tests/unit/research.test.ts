@@ -48,6 +48,7 @@ describe("the studies' files", () => {
       if (c.kind === "intervals") {
         for (const r of c.rows) {
           expect(facts.includes(`${r.k}/${r.n}`) || facts.includes(`[ ${r.k}, ${r.n},`), `${r.label}: ${r.k}/${r.n}`).toBe(true);
+          if (c.interval === "stated") continue;
           const [lo, hi] = wilson(r.k, r.n);
           expect(Math.abs(lo - r.lo), `${r.label} low`).toBeLessThan(0.0015);
           expect(Math.abs(hi - r.hi), `${r.label} high`).toBeLessThan(0.0015);
@@ -82,6 +83,12 @@ describe("worked examples", () => {
     expect(roundHalfEven(12.5)).toBe(12);
     expect(Math.floor((200 * 1 + 8) / (2 * 8))).toBe(13);
   });
+  test("studies 1 and 2: the page's example says what the code does", () => {
+    const [one, two] = [studies[0]!.s, studies[1]!.s];
+    expect(one.try.show).toContain("round(100 * part / whole)");
+    expect(one.try.steps.join(" ")).toContain("round(12.5) is 12");
+    expect(two.try.show).toContain("age > 18");
+  });
   test("study 2: age 18 shows the change", () => {
     expect(18 > 18).toBe(false);
     expect(18 >= 18).toBe(true);
@@ -109,10 +116,11 @@ const sources = process.env["RESEARCH_SOURCES"];
 describe.skipIf(!sources)("against the write-ups (RESEARCH_SOURCES)", () => {
   const folders = sources ? readdirSync(sources).filter((d) => d.endsWith("-question")).sort() : [];
   const text = (folder: string) =>
-    norm(["WRITEUP.md", "BREAKER.md", "results.md", "results.json", "LOG.md", "CHOICE.md"].map((f) => join(sources!, folder, f)).filter(existsSync).map((p) => readFileSync(p, "utf8")).join(" ")
+    norm(["WRITEUP.md", "BREAKER.md", "results.md", "results.json", "LOG.md", "CHOICE.md", "PLAN.md"].map((f) => join(sources!, folder, f)).filter(existsSync).map((p) => readFileSync(p, "utf8")).join(" ")
       + (existsSync(join(sources!, "board/LEDGER.md")) ? readFileSync(join(sources!, "board/LEDGER.md"), "utf8") : ""));
   test.each(studies)("$f: every fact is in its write-up", ({ s }) => {
-    const corpus = text(folders[s.n - 1]!);
-    expect(s.facts.filter((f) => !corpus.includes(norm(f)))).toEqual([]);
+    // The study's own folder is the one that holds most of its facts, so a new study needs no mapping.
+    const missing = folders.map((f) => s.facts.filter((fact) => !text(f).includes(norm(fact))));
+    expect(missing.map((m) => m.length).sort((a, b) => a - b)[0] === 0 ? [] : missing.sort((a, b) => a.length - b.length)[0]).toEqual([]);
   });
 });

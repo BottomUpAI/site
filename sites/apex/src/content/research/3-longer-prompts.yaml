@@ -5,17 +5,17 @@ answer: Maybe. A reader mostly checks every claim or none, and long prompts got 
 strength:
   kind: suggestive
   word: Suggestive, not firm
-  line: The gap rests on a small count, and one unexplained block of prompts props it up. The claims were tuned on pilot runs to put Sonnet in range. It covers one model on one kind of task.
+  line: The gap rests on a small count that was chosen after seeing the data, and one unexplained block of prompts props it up. The claims were tuned on pilot runs to put Sonnet in range. It covers one model on one kind of task.
 verdict:
   - "Most runs did one of two things: checked every claim, or accepted nearly all of them. When 80 claims came ten to a prompt, 26 of 80 runs checked every hard claim. When they came 40 or 80 to a prompt, 3 of 30 did. If length made no difference, a gap that big would turn up by luck about 17 times in 1,000. That is a hint, not proof."
-  - "That is suggestive and no more. One block of ten-claim prompts, numbered 31 to 40, was fully checked in 8 of 10 runs, against 1 to 4 of 10 for every other block, and nobody found why. Leave that block out and the chance of a gap that big by luck is 11 in 100. Forty and 80 per prompt cannot be told apart, so there is no curve of longer meaning worse."
+  - "That is suggestive and no more. One block of ten-claim prompts, numbered 31 to 40, was fully checked in 8 of 10 runs, against 1 to 4 of 10 for every other block, and nobody found why. Also, counting the runs that check every claim was not planned: it was chosen after a first look at the counted data, and the planned measure was accuracy. Leave that block out and the chance of a gap that big by luck is 11 in 100. Forty and 80 per prompt cannot be told apart, so there is no curve of longer meaning worse."
 asked:
   - "Agents are often handed forty diffs or sixty log lines in one prompt. Does a reader check less when there is more to read?"
   - "Seven models proposed a question (three Opus, two Sonnet, two Haiku), six of them off the reviewer theme. A Fable that had written none picked a Haiku proposal and amended it."
   - "The first designs sat at the ceiling: Sonnet and Haiku were 96 to 100% right on short loops to trace and on 20-digit products. Under the plan's own rule the study should have stopped. Instead the run agent found that Haiku was casting out nines, changed the claims so that trick failed, and went on with Sonnet alone after four pilots. That is a fork after a stop rule, written into the plan before the counted prompts were built, and it means the claims were tuned on pilot data to put Sonnet in range."
 did:
   - "A reader gets claims of the form A times B equals C and says TRUE or FALSE for each. The hard ones multiply two 35-digit numbers. The easy ones use two digits, as an attention check. A wrong claim is off by 1 to 3 times 99 times a power of ten, so a remainder check catches it without multiplying the full numbers."
-  - "The same 80 claims were given as one prompt of 80, two of 40, or eight of 10, in ten sets. That is 116 counted Sonnet 5.5 runs: 110 for the three arms and 6 for a control. The plan, with ten predictions, was committed before the counted prompts existed."
+  - "The same 80 claims were given as one prompt of 80, two of 40, or eight of 10, in ten sets. That is 116 counted Sonnet 5.5 runs: 110 for the three arms and 6 for a control, a check on the method in which the last 20 claims of each prompt were made harder (70 digits) to see whether the study could detect a fall. The plan, with ten predictions, was committed before the counted prompts existed."
 try:
   intro: "The study used 35-digit numbers. This one is the same kind of claim at a size you can try. Do not multiply it."
   show: |
@@ -34,6 +34,9 @@ chart:
   axis: "share of the run's hard claims right"
   ref: { at: 0.49, label: "saying TRUE to every claim scores 49%" }
   zone: { from: 0.9, label: "checked every claim" }
+  arm_label: "Prompt"
+  right_label: "Hard claims right"
+  part_label: "anything less"
   groups:
     - label: "10 per prompt"
       runs: [[2, 8], [3, 8], [3, 8], [3, 8], [3, 8], [3, 8], [3, 8], [3, 8], [3, 8], [3, 8], [3, 8], [3, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [4, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [5, 8], [6, 8], [6, 8], [6, 8], [6, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8], [8, 8]]
@@ -45,7 +48,7 @@ chart:
 not_shown:
   - "That long prompts hurt. The 40 and 80 per prompt arms cannot be told apart, and the 40 result rests on one run in 20 that checked everything. The 80 result is neither a fall nor its absence."
   - "Whether the reader cannot check or will not. Three long runs checked every claim, flawlessly, so it could. Why most did not is not in the data, because the reader's thinking is not kept."
-  - "Whether claims deeper in a prompt are checked less. The control built to test that measured nothing: no control run checked anything, and its apparent drop came from the late claims being less often TRUE (43% against 54% early), which costs points to a reader who says TRUE to everything."
+  - "Whether the method could see a fall. The control built to show that measured nothing: no control run checked anything, and its apparent drop came from the late claims being less often TRUE (43% against 54% early), which costs points to a reader who says TRUE to everything."
   - "Whether position inside a prompt matters. Eight of ten 80-claim runs caught almost nothing anywhere and two caught everything, so there was nothing to compare."
   - "Anything about code review, diffs, log lines, other models, or prompts over 80. A ten-claim prompt is also a fresh context, so length here means the whole package."
   - "Any effect on easy claims. Those were 100% right in every arm."
@@ -58,7 +61,7 @@ models:
   - { job: "Proposed questions", who: "Opus (three), Sonnet (two), Haiku (two)" }
   - { job: "Chose and amended the question", who: "Fable, which had written no proposal" }
   - { job: "Read the claims", who: "Sonnet 5.5, 116 runs" }
-  - { job: "Started the last 93 runs, six at a time, without reading the replies", who: "Three Sonnet launcher agents" }
+  - { job: "Started the last 93 runs, six at a time", who: "Three Sonnet launcher agents" }
   - { job: "Made the claims, checked the answers and scored them", who: "Scripts" }
   - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
   - { job: "Tried to break the result", who: "Fable, given the data and the claim only" }
@@ -78,7 +81,9 @@ facts:
   - "35-digit"
   - "off by 1-3 times 99 times a power of ten"
   - "116 counted Sonnet 5.5 subagent runs"
-  - "six control prompts"
+  - "plus six control prompts (claims 61-80 at 70 digits)"
+  - "ten sets of 80 claims in the three arms (110 runs)"
+  - "after the first look at the counted data I counted runs that get every hard claim right"
   - "ten predictions"
   - "three long runs did, flawlessly"
   - "all 2,880 scores"

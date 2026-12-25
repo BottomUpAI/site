@@ -8,6 +8,8 @@ const unit = z.number().min(0).max(1);
 
 const intervalRow = z.object({ label: text, k: z.number().int().min(0), n: z.number().int().positive(), lo: unit, hi: unit });
 const intervals = z.object({
+  // "wilson": the tests recompute each row's range from k and n; "stated": the write-up gives another kind, copied as given.
+  interval: z.enum(["wilson", "stated"]).default("wilson"),
   kind: z.literal("intervals"), title: text, axis: text, max: z.number().positive().max(1), read: text,
   band: z.tuple([unit, unit]).optional(), band_label: text.optional(),
   rows: z.array(intervalRow).min(1),
@@ -15,6 +17,7 @@ const intervals = z.object({
 // A strip draws every run as a mark: runs are [right, of] pairs, grouped by arm.
 const strip = z.object({
   kind: z.literal("strip"), title: text, axis: text, read: text,
+  arm_label: text.default("Arm"), right_label: text.default("Right"), part_label: text.default("anything less"),
   ref: z.object({ at: unit, label: text }).optional(),
   zone: z.object({ from: unit, label: text }),
   groups: z.array(z.object({ label: text, runs: z.array(z.tuple([z.number().int().min(0), z.number().int().positive()])).min(1) })).min(1),

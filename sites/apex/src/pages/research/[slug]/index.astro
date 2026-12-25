@@ -39,7 +39,7 @@ const slug = studySlug(Astro.props.entry.id);
         <div class="rs-try">
           <h3>Try one yourself</h3>
           <p>{s.try.intro}</p>
-          <pre class="rs-code" tabindex="0"><code>{s.try.show.trimEnd()}</code></pre>
+          <pre class="rs-code"><code>{s.try.show.trimEnd()}</code></pre>
           {s.try.note && <p class="rs-note">{s.try.note}</p>}
           <p class="rs-ask">{s.try.ask}</p>
           <details>

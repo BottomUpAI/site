@@ -57,7 +57,7 @@ const ticks = chart.kind === "intervals" ? [0, chart.max / 2, chart.max] : [0, 0
   <ul class="rs-key">
     {chart.kind === "intervals" && chart.band && chart.band_label && <li><i class="rs-k-band" />{chart.band_label}</li>}
     {strip && <li><i class="rs-k-full" />{strip.zone.label}</li>}
-    {strip && <li><i class="rs-k-part" />anything less</li>}
+    {strip && <li><i class="rs-k-part" />{strip.part_label}</li>}
     {strip?.ref && <li><i class="rs-k-ref" />{strip.ref.label}</li>}
     {chart.kind === "intervals" && <li><i class="rs-k-bar" />range chance could explain</li>}
   </ul>
@@ -74,7 +74,7 @@ const ticks = chart.kind === "intervals" ? [0, chart.max / 2, chart.max] : [0, 0
       ) : (
         <table>
           <caption>{chart.title}</caption>
-          <thead><tr><th scope="col">Prompt</th><th scope="col">Runs</th><th scope="col">{strip!.zone.label}</th><th scope="col">Hard claims right</th></tr></thead>
+          <thead><tr><th scope="col">{strip!.arm_label}</th><th scope="col">Runs</th><th scope="col">{strip!.zone.label}</th><th scope="col">{strip!.right_label}</th></tr></thead>
           <tbody>{strip!.groups.map((g) => <tr><th scope="row">{g.label}</th><td>{g.runs.length}</td><td>{stripMarks(g.runs, strip!.zone.from).full}</td><td>{g.runs.reduce((a, r) => a + r[0], 0)} of {g.runs.reduce((a, r) => a + r[1], 0)}</td></tr>)}</tbody>
         </table>
       )
