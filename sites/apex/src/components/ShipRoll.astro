@@ -1,21 +1,34 @@
 ---
-// Home's way aboard (LOOK=chart only): the rooms of the ship as plain links, aft to fore, each agent's name. No script.
+// Home's way aboard (LOOK=chart only): the ship's wheel, a fold that opens on the rooms of the ship as plain links, aft to fore, each
+// agent's name. Shut it is one small drawn button (no words on home, one Tab stop); open it is twelve links. No script (a native
+// <details>), nothing moves when it opens because it sits last in the scene's block, above nothing that waits for a feed.
 import { stations } from "../lib/ship-deck.ts";
 const all = stations();
+const spokes = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 ---
 
 {
   all.length > 0 && (
-    <nav class="ship-roll" aria-label="The ship's compartments">
+    <details class="ship-roll">
+      <summary aria-label="The ship's compartments">
+        <svg viewBox="-12 -12 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle r="7" />
+          <circle r="2" />
+          {spokes.map((a) => <path d={`M${(Math.cos(a) * 2).toFixed(1)} ${(Math.sin(a) * 2).toFixed(1)}L${(Math.cos(a) * 10.5).toFixed(1)} ${(Math.sin(a) * 10.5).toFixed(1)}`} />)}
+        </svg>
+      </summary>
       <ul>
         {all.map((s) => <li><a href={s.href} aria-label={s.office ? `${s.name}, ${s.office}` : s.name}>{s.name}</a></li>)}
       </ul>
-    </nav>
+    </details>
   )
 }
 
 <style>
-  .ship-roll { margin: var(--space-3) 0; }
-  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; font: 500 0.75rem/1.3 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
+  .ship-roll { margin: var(--space-3) 0; color: var(--color-fg); }
+  summary { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; cursor: pointer; list-style: none; border-radius: 50%; border: 1px solid var(--chart-hair); }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; font: 500 0.75rem/1.3 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; }
   a { display: inline-flex; min-height: 24px; align-items: center; color: var(--color-fg); text-underline-offset: 3px; }
 </style>

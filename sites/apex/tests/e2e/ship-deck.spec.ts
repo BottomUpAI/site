@@ -108,8 +108,16 @@ test.describe("chart look", () => {
     expect(r.violations).toEqual([]);
   });
 
-  test("/ : the roll links every agent's page", async ({ page }) => {
+  test("/ : the roll is a fold of links to every agent's page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("navigation", { name: "The ship's compartments" }).locator("a")).toHaveCount(HANDLES.length);
+    const roll = page.locator("details.ship-roll");
+    await expect(roll.locator("a")).toHaveCount(HANDLES.length);
+    await expect(roll.locator("a").first()).toBeHidden(); // shut: one drawn button, no words
+    await roll.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(roll.locator("a").first()).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(roll.locator("a").first()).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
