@@ -63,6 +63,17 @@ a:visited {
   max-width: var(--measure);
 }
 
+/* The page's column (tokens.css --page-*): a block directly in main is a reading block and ends --measure from the left line.
+   The blocks named here are wide on purpose and end on the column's right line; a block that hangs its label in the margin
+   (home's bands, a turn with a rail) adds the hang to its own max-width. Zero specificity: any rule of a block's own wins.
+   tests/e2e/columns.spec.ts holds this list to what is on the pages. */
+:where(main.page) > :where(*) {
+  max-width: var(--measure);
+}
+:where(main.page) > :where(.scene, .council, .council-list, .council-title, .agentpage, .wide) {
+  max-width: none;
+}
+
 /* A list item written as a paragraph, with a list under it: the list sits
    close under the paragraph, and the room a paragraph leaves goes below it. */
 .prose li > p:has(+ :is(ul, ol)) {

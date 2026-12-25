@@ -5,8 +5,6 @@
    tokens; shapes that must read at 3:1 take the site's ink (--color-fg). No green, no red, no ok or bad token. */
 
 /* The page is wider than prose, for the book. */
-main.page:has(> .agentpage) { max-width: 64rem; }
-body:has(main.page > .agentpage) .site-nav > nav { max-width: 64rem; }
 
 .agentpage {
   --ink: var(--color-fg);

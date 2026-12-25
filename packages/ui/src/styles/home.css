@@ -109,6 +109,7 @@
     display: grid;
     grid-template-columns: var(--gutter) minmax(0, 1fr);
     margin-left: calc(-1 * var(--gutter));
+    max-width: calc(var(--measure) + var(--gutter));
   }
 
   /* The label's right edge, as a turn's: the rail's margin, its line and
