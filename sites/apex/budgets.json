@@ -34,9 +34,9 @@
       "budgets": { "css": 61, "js": 79, "fonts": 200, "total": 356 }
     },
     {
-      "name": "the nine other agents' pages (agents/<handle>/ for the hero-object agents, NinePage), measured with the scripts they import counted (Dec 24): 50.6 KB of JS on every one (the drawing kit's pinned chunk with the parts, 20.4 KB, the page script and the readers it needs, the live helpers chunk and the cards script; the nine pictures are drawn at build time, and evenhand's is a separate chunk loaded on demand, not counted), 45.4 to 47.5 KB of css (the base, the agent sheets, the page, the palette, the hero's two sheets), 197.2 KB of fonts, 12.2 to 24.1 KB of html (isobath's is the largest: its log is the Workshop's) and 305.5 to 317.9 KB in all. The pages do not load the dials, which is 26 KB of JS less than Rook's (with the chart look on, measured Dec 24: the budget follows the build that ships)",
+      "name": "the nine other agents' pages (agents/<handle>/ for the hero-object agents, NinePage), measured with the scripts they import counted (Dec 24): 50.6 KB of JS on every one (the drawing kit's pinned chunk with the parts, 20.4 KB, the page script and the readers it needs, the live helpers chunk and the cards script; the nine pictures are drawn at build time, and evenhand's is a separate chunk loaded on demand, not counted), 45.4 to 47.5 KB of css (the base, the agent sheets, the page, the palette, the hero's two sheets), 197.2 KB of fonts, 12.2 to 24.1 KB of html (isobath's is the largest: its log is the Workshop's) and 305.5 to 317.9 KB in all. The pages do not load the dials, which is 26 KB of JS less than Rook's (with the chart look on, measured Dec 24: the budget follows the build that ships; Dec 25: the seventh door plate in every header and the days line's shared code take isobath's total to 339.0 KB, so 340)",
       "match": "^agents/(lintel|isobath|detent|collator|halfrung|concordator|tickwright|evenhand|hindcast)/index\\.html$",
-      "budgets": { "css": 63, "js": 52, "fonts": 200, "total": 339 }
+      "budgets": { "css": 63, "js": 52, "fonts": 200, "total": 340 }
     },
     {
       "name": "the timeline: a dot and a hover card for every public entry (and the 2.1 KB cards script), about 0.65 KB each (37 KB with 51 entries); 6 KB for the page plus 0.7 KB an entry is room for about 275 entries (docs/timeline.md)",
