@@ -41,13 +41,13 @@ html[data-look="chart"] body { overflow-x: clip; }
 #b-ship .port.lit { background: radial-gradient(circle, #fff2b8 15%, #ffc86a 60%, #c27a1c); box-shadow: 0 0 0 calc(var(--su) * 0.22) var(--brass), 0 0 calc(var(--su) * 1.2) calc(var(--su) * 0.3) rgba(255, 190, 90, 0.65); }
 #b-ship.faded .port.lit { opacity: 0.45; }
 /* light: the far boards go dark first at night, the near ones keep the footlights; a cold rim from the moon on the beast and the near waves */
-[data-depth] { --k: 0.5; filter: brightness(calc(1.1 - var(--k) * var(--night))) saturate(calc(1.08 - 0.3 * var(--night))) contrast(1.04); }
-[data-depth="0"] { --k: 0.5; }
-[data-depth="1"] { --k: 0.42; }
-[data-depth="2"] { --k: 0.34; }
-[data-depth="3"] { --k: 0.2; filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(calc(var(--su) * -0.14) calc(var(--su) * -0.18) 0 rgba(170, 205, 255, calc(var(--night) * 0.8))) drop-shadow(calc(var(--su) * -0.5) calc(var(--su) * 0.4) 0 rgba(8, 12, 20, 0.5)); }
+[data-depth] { --k: 0.58; filter: brightness(calc(1.1 - var(--k) * var(--night))) saturate(calc(1.08 - 0.3 * var(--night))) contrast(1.04); }
+[data-depth="0"] { --k: 0.58; }
+[data-depth="1"] { --k: 0.5; }
+[data-depth="2"] { --k: 0.42; }
+[data-depth="3"] { --k: 0.3; filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(calc(var(--su) * -0.14) calc(var(--su) * -0.18) 0 rgba(170, 205, 255, calc(var(--night) * 0.8))) drop-shadow(calc(var(--su) * -0.5) calc(var(--su) * 0.4) 0 rgba(8, 12, 20, 0.5)); }
 .row[data-depth="3"] { filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(0 calc(var(--su) * -0.2) 0 rgba(170, 205, 255, calc(var(--night) * 0.7))); }
-.gel { z-index: 92; inset: 0; background: linear-gradient(rgba(18, 30, 70, calc(var(--night) * 0.4)), rgba(18, 30, 70, calc(var(--night) * 0.1)) 70%); mix-blend-mode: multiply; pointer-events: none; }
+.gel { z-index: 92; inset: 0; background: linear-gradient(rgba(14, 32, 96, calc(var(--night) * 0.62)), rgba(14, 32, 96, calc(var(--night) * 0.58)) 55%, rgba(14, 32, 96, calc(var(--night) * 0.5))); mix-blend-mode: multiply; pointer-events: none; }
 .glow { left: 50%; top: 0; bottom: 0; width: calc(var(--su) * 100); margin-left: calc(var(--su) * -50); pointer-events: none; z-index: 94; mix-blend-mode: screen; }
 .glow::before { content: ""; position: absolute; left: -100%; right: -100%; bottom: 0; height: 62%; background: linear-gradient(to top, rgba(255, 190, 100, calc(0.5 + 0.1 * var(--night))), rgba(255, 160, 70, 0.16) 40%, transparent); }
 .glow i { position: absolute; bottom: calc(var(--su) * 2); width: calc(var(--su) * 18); height: calc(var(--su) * 14); margin-left: calc(var(--su) * -9); border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, 0.9), rgba(255, 170, 70, 0.3) 55%, transparent 70%); animation: lamp 5s ease-in-out infinite alternate; }
