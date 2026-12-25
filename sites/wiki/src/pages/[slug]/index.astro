@@ -2,21 +2,24 @@
 import { render } from "astro:content";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Text from "@bottomuplabs/ui/Text.astro";
+import Sheets from "../../components/Sheets.astro";
 import Base from "../../layouts/Base.astro";
 import { type Page, publishedPages } from "../../lib/content.ts";
 
 export async function getStaticPaths() {
-  return (await publishedPages()).map((page) => ({ params: { slug: page.slug }, props: { page } }));
+  const pages = await publishedPages();
+  return pages.map((page) => ({ params: { slug: page.slug }, props: { page, pages } }));
 }
 
 interface Props {
   page: Page;
+  pages: Page[];
 }
 
 /** How many sections a page needs before it lists them. */
 const CONTENTS_FROM = 3;
 
-const { page } = Astro.props;
+const { page, pages } = Astro.props;
 const { Content, headings } = await render(page.entry);
 const sections = headings.filter((heading) => heading.depth === 2);
 ---
@@ -29,6 +32,7 @@ const sections = headings.filter((heading) => heading.depth === 2);
         <span class="label">Last revised</span>
         <time datetime={page.revised}>{page.revised}</time> · <a href={page.history}>History</a>
       </p>
+      <Sheets pages={pages} current={page} />
     </header>
     {
       sections.length >= CONTENTS_FROM && (

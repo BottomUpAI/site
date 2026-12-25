@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { PagesError, loadPageFiles } from "./pages.ts";
 import { pagesDir } from "./pages-dir.ts";
-import { NO_REVISION, type Revisions, gitRevisions, historyUrl, isCheckout, isShallow } from "./revised.ts";
+import { NO_REVISION, type Revisions, gitRevisionList, historyUrl, isCheckout, isShallow } from "./revised.ts";
 
 export type Page = {
   slug: string;
@@ -11,6 +11,8 @@ export type Page = {
   description?: string | undefined;
   /** YYYY-MM-DD: its last revising commit, or today if it has none yet. */
   revised: string;
+  /** Every date it was revised, oldest first (one, in a build that is given its dates). */
+  revisions: string[];
   /** Where every version of it can be read. */
   history: string;
   entry: CollectionEntry<"pages">;
@@ -18,11 +20,11 @@ export type Page = {
 
 /** Where revision dates come from: git, or (for the tests' fixtures, which
  *  share one commit) a JSON file of file name to date, named by REVISIONS_FILE. */
-function revisions(dir: string, pages: number): { revised: Revisions; strict: boolean } {
+function revisions(dir: string, pages: number): { revised: Revisions; list: (file: string) => string[] | undefined; strict: boolean } {
   const named = process.env["REVISIONS_FILE"];
   if (named !== undefined && named !== "") {
     const dates = JSON.parse(readFileSync(named, "utf8")) as Record<string, string>;
-    return { revised: (file) => dates[file], strict: false };
+    return { revised: (file) => dates[file], list: (file) => (dates[file] === undefined ? [] : [dates[file]!]), strict: false };
   }
   // Without the repository's history (a shallow clone, or a checkout git
   // cannot read) every page would be dated by the last commit, or by today.
@@ -33,7 +35,8 @@ function revisions(dir: string, pages: number): { revised: Revisions; strict: bo
     throw new Error("the wiki needs the repository's full history for its revision dates (check out with fetch-depth: 0)");
   }
   // strict: in CI a page with no date is an error too, not "today".
-  return { revised: gitRevisions(dir), strict: ci };
+  const list = gitRevisionList(dir);
+  return { revised: (file) => list(file)?.[0], list, strict: ci };
 }
 
 /** By title, as a reader would look one up: case and accents aside. */
@@ -47,7 +50,7 @@ export const byTitle = (a: { title: string; slug: string }, b: { title: string; 
 export async function publishedPages(): Promise<Page[]> {
   const dir = pagesDir();
   const files = loadPageFiles(dir);
-  const { revised, strict } = revisions(dir, files.length);
+  const { revised, list, strict } = revisions(dir, files.length);
   const today = new Date().toISOString().slice(0, 10);
   const entries = new Map((await getCollection("pages")).map((entry) => [entry.id, entry]));
   const problems: string[] = [];
@@ -73,6 +76,7 @@ export async function publishedPages(): Promise<Page[]> {
       title: entry.data.title,
       description: entry.data.description,
       revised: date ?? today,
+      revisions: [...(list(file.file) ?? [])].reverse(),
       history: historyUrl(file.file),
       entry,
     });

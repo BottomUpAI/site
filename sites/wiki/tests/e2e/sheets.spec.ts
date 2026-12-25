@@ -1,0 +1,27 @@
+// The drawer (LOOK=chart): sheets on the front page, a ruler on a page; nothing at all with the switch off.
+import { expect, test } from "@playwright/test";
+
+const CHART = process.env["LOOK"] === "chart";
+
+test("front page: a sheet for each page, linked, inside the width", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  if (!CHART) return expect(page.locator(".sheets, link[href*=sheets]")).toHaveCount(0);
+  const links = page.locator(".sheets a");
+  expect(await links.count()).toBeGreaterThan(0);
+  expect(await page.locator(".sheets").boundingBox().then((b) => b!.width)).toBeLessThanOrEqual((await page.viewportSize())!.width);
+  for (const a of await links.all()) expect(await a.getAttribute("href")).toMatch(/^\/[a-z0-9-]+\/$/);
+});
+
+test("a page: its beads, outside the reading column, and the same words as ever", async ({ page }) => {
+  await page.goto("/long/", { waitUntil: "networkidle" });
+  if (!CHART) return expect(page.locator(".ruler")).toHaveCount(0);
+  await expect(page.locator("header .ruler svg")).toHaveAttribute("aria-label", /revision/);
+  expect(await page.locator(".prose .ruler, .prose .sheets").count()).toBe(0);
+  expect(await page.locator(".ruler .sh-this").count()).toBeGreaterThan(0);
+});
+
+test("320px, no sideways scroll, with the drawer", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

@@ -1,0 +1,72 @@
+---
+// The drawer: the wiki's pages as sheets, one drawn under the top sheet for each time the page was revised in place,
+// each with a ruler of dates (the whole wiki's, first revision to last) and a bead on it for each revision.
+// mode "drawer" is the front page's row of sheets (links); mode "ruler" is the strip a page shows of its own beads
+// against the others' faint ones. Only in a build with LOOK=chart. No script, nothing moves. Drawn from the revision
+// dates the page already has; no new kind of data. Words: the page's own title, dates, and the count.
+import Text from "@bottomuplabs/ui/Text.astro";
+import { chartLook } from "@bottomuplabs/ui/nav";
+import type { Page } from "../lib/content.ts";
+import { axisOf, beadsOf, stackShadow } from "../lib/sheets.ts";
+import sheetsCss from "../styles/sheets.css?url";
+
+interface Props {
+  pages: Page[];
+  /** "ruler": this page's beads, with the others' faint. */
+  current?: Page;
+}
+const { pages, current } = Astro.props;
+const on = chartLook();
+const axis = on ? axisOf(pages) : undefined;
+const byRevised = [...pages].sort((a, b) => b.revised.localeCompare(a.revised) || a.title.localeCompare(b.title));
+const W = 120;
+const rev = (n: number) => `${n} ${n === 1 ? "revision" : "revisions"}`;
+---
+
+{
+  on && axis !== undefined && current === undefined && (
+    <>
+      <link rel="stylesheet" href={sheetsCss} />
+      <ul class="sheets">
+        {byRevised.map((page) => (
+          <li style={`--stack:${stackShadow(page.revisions.length)}`}>
+            <a href={page.url}>
+              <span class="sh-title"><Text value={page.title} /></span>
+              <time datetime={page.revised}>{page.revised}</time>
+              <svg viewBox={`0 0 ${W} 44`} aria-hidden="true" focusable="false">
+                <path class="sh-rule" d={`M6 38H${W - 6}`} />
+                {beadsOf(page.revisions, axis, W, 8, 34, 6).map((b) => (
+                  <circle cx={b.x} cy={b.y} r="2.6" />
+                ))}
+              </svg>
+              <span class="sh-n">{rev(page.revisions.length)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+{
+  on && axis !== undefined && current !== undefined && (
+    <>
+      <link rel="stylesheet" href={sheetsCss} />
+      <figure class="ruler">
+        <svg viewBox="0 0 360 58" role="img" aria-label={`${rev(current.revisions.length)}: ${current.revisions.join(", ")}`}>
+          <path class="sh-rule" d="M8 50H352" />
+          {pages
+            .filter((p) => p.slug !== current.slug)
+            .flatMap((p) => beadsOf(p.revisions, axis, 360, 12, 46, 7))
+            .map((b) => (
+              <circle class="sh-other" cx={b.x} cy={b.y} r="2.6" />
+            ))}
+          {beadsOf(current.revisions, axis, 360, 12, 46, 7).map((b) => (
+            <circle class="sh-this" cx={b.x} cy={b.y} r="3.4" />
+          ))}
+          <text x="8" y="57" text-anchor="start">{axis.from}</text>
+          <text x="352" y="57" text-anchor="end">{axis.to}</text>
+        </svg>
+      </figure>
+    </>
+  )
+}
