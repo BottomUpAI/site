@@ -147,3 +147,52 @@ for (const width of [320, 390, 820, 1440]) {
     expect(bad).toEqual([]);
   });
 }
+
+// No straight edge along his base. Where the head meets the water the line it ends in must be wavy. The head is drawn with and without
+// itself; along the lowest of what shows of it, in every stretch of 5.3 u (32 px on the full-size stage) the line must rise or fall by
+// at least 0.65 u (4 px): a calm band across him is flat to within two or three. Fully up, over the roll and drag of every row.
+const TS = [0, 1.3, 2.9, 4.4, 6.1, 8.2, 11, 15.5, 23, 31, 44, 63];
+/** For each column, the lowest row where the picture with the head differs from the one without (-1: none). */
+const bottoms = (a: Buffer, b: Buffer, w: number, h: number): number[] => {
+  const differs = (x: number, y: number) => [0, 1, 2].reduce((n, c) => n + Math.abs(a[(y * w + x) * 4 + c]! - b[(y * w + x) * 4 + c]!), 0) >= 40;
+  return Array.from({ length: w }, (_, x) => {
+    let y = h - 1;
+    while (y >= 0 && !differs(x, y)) y--;
+    return y;
+  });
+};
+/** Where a stretch of `win` columns of the line rises or falls by less than `min`. */
+const straightAt = (line: number[], win: number, min: number): number | undefined => {
+  for (let x = 0; x + win <= line.length; x++) {
+    const part = line.slice(x, x + win);
+    if (part.includes(-1)) continue;
+    if (Math.max(...part) - Math.min(...part) < min) return x;
+  }
+  return undefined;
+};
+
+for (const width of [320, 390, 820, 1440]) {
+  test(`his base is a wavy line, never a straight one, at ${width}`, async ({ page }) => {
+    await setUp(page, width);
+    await page.evaluate(() => document.getElementById("stage")!.dispatchEvent(new CustomEvent("stage:pose", { detail: { p: 1, t: 0 } })));
+    await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>("#stage img")].every((i) => i.complete && i.naturalWidth > 0), undefined, { timeout: 15000 });
+    const su = Math.min(width / 100, 6);
+    const bad: string[] = [];
+    for (const p of [0.7, 0.85, 1]) {
+      for (const t of TS) {
+        await page.evaluate((d) => document.getElementById("stage")!.dispatchEvent(new CustomEvent("stage:pose", { detail: d })), { p, t });
+        await page.waitForTimeout(40);
+        const box = (await page.locator("#b-head img").first().boundingBox())!;
+        const clip = { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(box.width, width - box.x), height: box.height };
+        const seen = await raw(await page.screenshot({ clip }));
+        const { w, h } = DIMS;
+        await page.evaluate(() => (document.getElementById("b-head")!.style.visibility = "hidden"));
+        const without = await raw(await page.screenshot({ clip }));
+        await page.evaluate(() => (document.getElementById("b-head")!.style.visibility = "visible"));
+        const at = straightAt(bottoms(seen, without, w, h), Math.round(5.3 * su), Math.max(2, Math.floor(0.65 * su + 0.2)));
+        if (at !== undefined) bad.push(`P ${p} t ${t}: his base runs straight for ${Math.round(5.3 * su)} px from column ${at}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+}
