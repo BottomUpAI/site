@@ -156,6 +156,17 @@
       "by": "agent"
     },
     {
+      "id": "build-sky-played",
+      "kind": "build",
+      "name": "The Sky, Played",
+      "url": "https://sky-played.build.bitterbridge.net/",
+      "by": "agent",
+      "line": "The Moon and planets, punched into a paper roll and played on a music box.",
+      "picture": "/builds/sky-played.jpg",
+      "built": "2026-12-25",
+      "source": "builds"
+    },
+    {
       "id": "build-long-supper",
       "kind": "build",
       "name": "The Long Supper",
