@@ -18,5 +18,7 @@ export const PAGES: PageCase[] = [
   // Day pages: every facet and a post; MathAcademy only.
   { name: "day-full", path: "/2026/01/02/", status: 200, visual: true },
   { name: "day-math-only", path: "/2025/12/20/", status: 200, visual: true },
+  // Every day on one page: the key, the weeks by kind, the climb, the months, the calendars.
+  { name: "days", path: "/days/", status: 200, visual: true },
   { name: "404", path: "/definitely-missing/", status: 404, visual: true },
 ];

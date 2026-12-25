@@ -1,0 +1,39 @@
+---
+// The months, newest first, each a link to its calendar below with how many of its days held each kind of work. The heads are the
+// key's cells in their order, a swatch and a short name (full name for a screen reader); a month with nothing is a dot.
+import { KEY, type Month } from "../lib/days-page.ts";
+interface Props { months: Month[] }
+const { months } = Astro.props;
+---
+
+<table class="months">
+  <caption class="vh">Days with each kind of work, by month</caption>
+  <thead>
+    <tr>
+      <th scope="col">Month</th>
+      <th scope="col">Days</th>
+      {KEY.map((k) => <th scope="col"><i style={`--c:var(--day-${k.letter})`} /><abbr title={k.label}><span aria-hidden="true">{k.short}</span><span class="vh">{k.label}</span></abbr></th>)}
+    </tr>
+  </thead>
+  <tbody>
+    {[...months].reverse().map((m) => (
+      <tr>
+        <th scope="row">{m.records > 0 ? <a href={`#m${m.key}`}>{m.name.slice(0, 3)} {m.year}</a> : <span>{m.name.slice(0, 3)} {m.year}</span>}</th>
+        <td>{m.records}</td>
+        {KEY.map((k) => (m.kinds[k.letter] ? <td>{m.kinds[k.letter]}</td> : <td class="nil"><span aria-hidden="true">·</span></td>))}
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .months { width: 100%; max-width: var(--measure); border-collapse: collapse; table-layout: fixed; font-family: var(--font-ui); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.35rem 0.25rem; text-align: right; border-bottom: 1px solid var(--chart-hair, color-mix(in srgb, var(--color-muted) 30%, transparent)); font-weight: 400; }
+  thead th { font-size: 0.6875rem; color: var(--color-muted); vertical-align: bottom; }
+  th, td { overflow-wrap: anywhere; }
+  tbody th, thead th:first-child { width: 6.25rem; text-align: left; font-weight: 500; }
+  thead th:nth-child(2) { width: 2.75rem; }
+  a { display: inline-block; min-height: 24px; line-height: 24px; }
+  i { display: block; background: var(--c); width: 0.6rem; height: 0.35rem; margin: 0 0 0.2rem auto; }
+  .nil { color: var(--color-muted); }
+</style>

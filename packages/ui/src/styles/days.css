@@ -1,4 +1,4 @@
-/* A day's square: the grid of days (DayGrid.astro) and the glyph on a day page
+/* A day's square: the days page's calendars and the glyph on a day page
    (DayGlyph.astro). A square's classes say what the day held: a group's letter
    and its level, 0 to 4 (m3: MathAcademy at level 3); `p` for a post. See
    squareClasses in days.ts.

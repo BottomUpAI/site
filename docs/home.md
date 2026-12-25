@@ -2,14 +2,14 @@
 
 The apex home page (`sites/apex/src/pages/index.astro`, body in
 `sites/apex/src/components/Home.astro`) is a dashboard with no captions: his
-line, the day, the grid of days, the timeline's coarser rows, the council and
+line, the day, the line of days (a row of signal flags that leads to the blog's `/days/`), the timeline's coarser rows, the council and
 the systems. Each band has one quiet word in the label column, where a turn's
 label sits (`Band.astro`): `today`, `days`, `timeline`, `council`, `systems`,
 `incidents`. His line keeps its ✎ NATE label and the council's turns their
 office labels. A band with nothing to show hides with its word. The words are
 for the eye only (`aria-hidden`); each mark has its own accessible name. Every
 figure is a mark whose value, time and source show in a card on hover or
-focus. The build draws what it knows (his line, the grid, the
+focus. The build draws what it knows (his line, the line of days, the
 timeline rows). Everything else comes from live snapshots, which a script on
 the page fetches after load.
 
@@ -59,7 +59,7 @@ in the row (`keepPosition`); `watchRoving` settles
 every row again when the window is resized. `#council-today` is one row of every
 turn's rail and check mark in document order: one stop for the slot, and an
 arrow steps rail, check mark, next rail. Names, cards, hover and tap are
-unchanged, and the grid of days and its skip link are not in a row. A screen
+unchanged, and the line of days (one link) is not in a row. A screen
 reader's browse mode may take the arrow keys for itself and never pass them to
 the page; the marks stay reachable there by its own commands. The rows have no
 `toolbar` or `grid` role, since that would add words the page does not have.
@@ -117,8 +117,7 @@ text: its strings are times, dates and the fixed names in `ROLES` and `OFFICES`
 - `partial` marks a day whose counts are incomplete: it is from before council
   jobs were recorded, or the Mac wasn't reporting. Its card ends `not fully
   counted`.
-- The days are many rows, so a day's card shows at the foot of the window, as
-  the grid of days' label does.
+- The days are many rows, so a day's card shows at the foot of the window.
 
 ## The council page and `queue.days`
 
@@ -157,8 +156,7 @@ forced-colors mode the mark keeps `CanvasText`, so its shape stays visible.
 
 ## Cards
 
-Every card (a mark's value, time and source, a turn's source, a day's label in
-the grid) meets WCAG 1.4.13. It shows under the pointer or the keyboard's focus
+Every card (a mark's value, time and source, a turn's source) meets WCAG 1.4.13. It shows under the pointer or the keyboard's focus
 by CSS alone, and a tap shows it on a phone. It is **hoverable**: it has no
 `pointer-events: none`, and sits flush under its mark with a 4 px gap that an
 invisible strip over the card bridges, so the pointer can go from the mark to

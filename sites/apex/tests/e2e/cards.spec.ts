@@ -188,8 +188,8 @@ test("(f) hovering, focusing and Escape change no name and no card text", async 
   expect(await names(page)).toEqual(before);
 });
 
-// A day's label in the grid of days and the council check mark's card have no
-// card element: theirs is a pseudo-element of the mark, hanging flush under it.
+// The council check mark's card has no card element: it is a pseudo-element of
+// the mark, hanging flush under it.
 // These read its computed style and work out its box.
 const pseudo = (mark: Locator, prop: string) => mark.evaluate((el, prop) => getComputedStyle(el, "::after").getPropertyValue(prop), prop);
 
@@ -205,7 +205,6 @@ const labelBox = (mark: Locator): Promise<Box> =>
   });
 
 const LABELS = [
-  { name: "a day's label in the grid of days", mark: "a.day-sq", path: "/" },
   { name: "a check mark's card", mark: "#council-today .check-mark", path: "/" },
 ];
 
@@ -282,18 +281,6 @@ for (const t of LABELS) {
     });
   });
 }
-
-test("without the script, the day's label is at the foot of the window and inside it, as before", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  const page = await context.newPage();
-  await page.goto("/");
-  const sq = page.locator("a.day-sq").last();
-  await sq.focus();
-  expect(await pseudo(sq, "position")).toBe("fixed");
-  const w = parseFloat(await pseudo(sq, "width"));
-  expect(w).toBeLessThanOrEqual(390);
-  await context.close();
-});
 
 // About's entries are speaker turns made from Markdown and data: their cards
 // open on hover and focus, and Escape closes them. (A turn's card hangs from

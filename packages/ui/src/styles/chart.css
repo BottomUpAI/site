@@ -173,10 +173,11 @@ html[data-look="chart"] .day-record, html[data-look="chart"] .lw-plate,
 html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { border-top: 3px solid var(--chart-brass); }
 html[data-look="chart"] body { min-height: 100vh; display: flex; flex-direction: column; }
 html[data-look="chart"] body > main { flex: 1 0 auto; width: 100%; }
-html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { width: fit-content; max-width: 100%; }
+html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { width: 100%; max-width: var(--measure); box-sizing: border-box; }
+html[data-look="chart"] .band[data-band="days"] > .band-body { padding: 0; overflow: visible; }
 html[data-look="chart"] #lights .pn-word { font-size: 1.375rem; font-weight: 600; }
 html[data-look="chart"] .band[data-band="days"] > .band-body > *, html[data-look="chart"] .band[data-band="timeline"] > .band-body > * { margin-bottom: 0; }
-html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { padding: var(--space-2) var(--space-3); }
+html[data-look="chart"] .band[data-band="timeline"] > .band-body { padding: var(--space-2) var(--space-3); }
 /* the live pages keep their foot below the fold, so a page that grows as its readings arrive never moves the foot into view */
 html[data-look="chart"] main:has(#agents-now, .council, .agentpage) { min-height: 100vh; }
 /* one label style: the mono small caps, for interface words wherever they stand */

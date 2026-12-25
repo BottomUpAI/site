@@ -10,7 +10,7 @@
 // mark. A card is then shown again if its mark is still under the pointer or
 // focused, which is only ever on the reader's own move.
 //
-// A day's label in the grid of days and a check mark's card are
+// A check mark's card is made of
 // pseudo-elements, flush under their mark; the script keeps them inside the
 // window (--card-left, data-above).
 //
@@ -27,7 +27,7 @@ export const CLOSED = "data-cards-closed";
 /** What a card hangs from: a mark with a described-by card, or one of the
  *  marks whose card is a pseudo-element (the check mark, a day's square, an
  *  inline quote). */
-const MARK = "[aria-describedby], .turn > .rail, .check-mark, .day-sq, .said-inline";
+const MARK = "[aria-describedby], .turn > .rail, .check-mark, .said-inline";
 
 /** Marks whose card goes under them (the card is the mark's next sibling). */
 const UNDER = ".cell, .dot, .light, .nb, .said-inline, .m, .word";
@@ -74,12 +74,12 @@ function place(mark: HTMLElement, at?: { x: number; y: number }): void {
   card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth)}px`;
 }
 
-/** Marks whose card is a pseudo-element, flush under the mark: a day's square
- *  in the grid of days, and a council turn's check mark. */
-const LABELED = "a.day-sq, .check-mark";
+/** Marks whose card is a pseudo-element, flush under the mark: a council
+ *  turn's check mark. */
+const LABELED = ".check-mark";
 
 /** The root attribute that says the script is running: the pseudo-element
- *  cards hang from their marks only then (see authorship.css, DayGrid.astro);
+ *  cards hang from their marks only then (see authorship.css);
  *  without it they keep their old, script-free places. */
 export const READY = "data-cards";
 

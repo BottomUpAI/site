@@ -17,7 +17,7 @@ const home = await getEntry("home", "home");
 if (!home) throw new Error("src/content/pages/home.md is missing");
 const { name, description, focus } = home.data;
 const { Content } = chartLook() ? await render(home) : { Content: undefined };
-// The grid of days, from the blog's day records: each square leads to the blog.
+// The line of days, from the blog's day records: it leads to the blog's days page.
 const { days, index } = loadDays(daysDir());
 // This month in his time zone; HOME_MONTH fixes it for fixture builds, so
 // their screenshots don't move with the calendar.

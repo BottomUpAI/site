@@ -10,7 +10,7 @@ The repo is an npm workspace with one lockfile at the root:
 | `sites/notebooks/` | notebooks.bottomuplabs.ai: every notebook listed in [BottomUpAI/notebooks](https://github.com/BottomUpAI/notebooks), built from a checkout of that repo (`NOTEBOOKS_DIR`). See below. |
 | `sites/blog/` | blog.bottomuplabs.ai: Nathan's posts, and the day records: a page of data for each day on record. See below. |
 | `sites/wiki/` | wiki.bottomuplabs.ai: one page per topic, revised in place, each showing when it was last revised and linking to its history. Not live until its first page. See below. |
-| `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, the day records' schema with the grid of days (`days.ts`, `DayGrid.astro`, `DayGlyph.astro`), and `siteConfig({ site })` for a site's `astro.config.mjs`. |
+| `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, the day records' schema with the line of days (`days.ts`, `DayLine.astro`, `DayGlyph.astro`), and `siteConfig({ site })` for a site's `astro.config.mjs`. |
 | `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `update-baselines.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`), `is-live.sh` (whether a site answers 200: the deploy's test of whether the blog or wiki has launched), `check-cross-links.mjs` (links between the sites built here, checked against this commit's builds) and `serve.mjs`, the local stand-in for CloudFront. |
 | `scripts/compare-dist.mjs` | Says whether two builds are the same site apart from asset hashes and scoped-style ids. For changes that must not alter the output. |
 
@@ -66,18 +66,21 @@ files lives in that folder, and no JSON lives beside a post.
   interface's typeface, and the template adds no sentences.
 - **A post** shows its day's record under its prose, with a link to the day
   page. The post is found by its date; a day needs no post, and a post no record.
-- **The grid of days** on the apex front page (not the blog's, which lists
-  posts and nothing else): a square a day from the first record to the last,
-  read from this same folder, in week columns that wrap to the page. The
-  newest week comes first, and each week before it is fainter, down to a tenth
-  for the oldest. A day with a record is a link to the blog, named by its date
-  and figures: to its post when the day has exactly one, otherwise to its day
-  page. Each square is a mosaic, each kind of work in its own cell. Nothing on
-  the page is labeled, by Nathan's choice: no months, no key. A square's name
-  shows in a label flush under it for a pointer or the keyboard's focus, and
-  the square then shows in full. The label shows by CSS; Escape closes it (the
-  shared cards script, `docs/home.md`, "Cards"). Squares are 24 pixels
-  because the accessibility checks hold every link to that size. The apex's
+- **The line of days** on both front pages (`packages/ui/src/DayLine.astro`): the latest two
+  weeks (fourteen days on a phone, twenty-four from 36rem), up to the last record, newest
+  at the right, as signal flags on a halyard. A day with a record is a pennant in bands, one
+  for each kind of work it held, in that kind's colour and depth; a day with none is a
+  knot on the line, never a mark. It is one link, to the days page (`/days/` on the blog),
+  and no script. On the apex it is a band under the word `days` and no caption, by
+  Nathan's rule for that page; on the blog it sits in the heading's row with the word
+  "Days". The region keeps the grid's accessible name ("Days, Aug 14, 2025 to Dec 22, 2026").
+- **`/days/`** (`sites/blog/src/pages/days/`): all the days, and where the line leads. A key to
+  a day's square, the weeks by kind of work, the climb, a table of the months with the number
+  of days of each kind, then every month as a calendar. This page labels what it draws:
+  Nathan's no-labels rule of Dec 9 was for the front pages. A day opens as the grid's
+  squares did: to its post when it has exactly one, otherwise to its day page.
+  Squares are mosaics, each kind of work in its own cell, and the calendar's cells are
+  at least 24 pixels because the accessibility checks hold every link to that size. The apex's
   browser tests and screenshots build with frozen copies of Home and About
   (`sites/apex/tests/fixtures/pages`) and the blog's fixture days
   (`npm run build:fixtures` in `sites/apex`), so his edits never fail a screenshot.

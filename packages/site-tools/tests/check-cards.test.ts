@@ -18,11 +18,10 @@ test("passes a page with no card and no script", () => {
   expect(gate(fixture("dist-cards-none")).status).toBe(0);
 });
 
-test("fails a page with an inline quote or a day's square and no cards script, naming it", () => {
+test("fails a page with an inline quote and no cards script, naming it", () => {
   const r = gate(fixture("dist-cards-missing"));
   expect(r.status).toBe(1);
   expect(r.out).toContain("index.html has a card");
-  expect(r.out).toContain("grid/index.html has a card");
 });
 
 test("fails a page whose marks are named by aria-describedby and followed by a card (the timeline, home's rows), with no cards script", () => {
