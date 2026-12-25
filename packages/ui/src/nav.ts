@@ -59,6 +59,7 @@ const MAP: { heading: string; links: NavItem[] }[] = [
   { heading: "Watch", links: [
     { label: "Council", href: `${APEX}/council/` },
     { label: "Learning", href: `${APEX}/learning/` },
+    { label: "Days", href: "https://blog.bottomuplabs.ai/days/" },
     { label: "Timeline", href: `${APEX}/timeline/` },
   ] },
   { heading: "Make", links: [

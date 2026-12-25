@@ -79,7 +79,7 @@ function place(mark: HTMLElement, at?: { x: number; y: number }): void {
 const LABELED = "a.day-sq, .check-mark";
 
 /** The root attribute that says the script is running: the pseudo-element
- *  cards hang from their marks only then (see authorship.css, DayGrid.astro);
+ *  cards hang from their marks only then (see authorship.css);
  *  without it they keep their old, script-free places. */
 export const READY = "data-cards";
 

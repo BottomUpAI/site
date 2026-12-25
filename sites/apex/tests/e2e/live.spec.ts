@@ -127,7 +127,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       await expect(page.locator("#council-line")).toHaveText("not reported");
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#line")).toBeVisible();
-      await expect(page.locator(".day-grid")).toBeVisible();
+      await expect(page.locator(".day-line")).toBeVisible();
       expect(errors).toEqual([]);
     });
   }
@@ -564,19 +564,17 @@ test.describe("each filled slot is one Tab stop", () => {
     expect(await page.locator("#dots [tabindex='0']").count()).toBe(1);
   });
 
-  test("the grid of days and its skip link still work", async ({ page }) => {
+  test("the line of days is one Tab stop, outside every roving row", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
     await expect(page.locator("#agents-now > .light")).toHaveCount(5);
-    // Nothing in the grid of days is in a roving row, and its linked squares stay in the Tab order.
-    expect(await page.locator("[data-row] .day-sq, .day-grid [data-row]").count()).toBe(0);
-    expect(await page.locator("a.day-sq").evaluateAll((els) => els.every((e) => (e as HTMLElement).tabIndex === 0))).toBe(true);
-    const skip = page.getByRole("link", { name: "Skip the grid" });
-    await skip.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#day-grid-end")).toBeFocused();
-    await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => document.activeElement!.closest(".day-grid") === null)).toBe(true);
+    expect(await page.locator("[data-row] .dl, .day-line [data-row]").count()).toBe(0);
+    const link = page.getByRole("link", { name: /^Days, .* to .*: all the days/ });
+    await expect(link).toHaveCount(1);
+    expect(await link.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(0);
+    await link.focus();
+    await expect(link).toBeFocused();
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 });
 

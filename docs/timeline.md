@@ -91,7 +91,7 @@ fails on any private entry in `entries.json`. Boot-camp checks its file with
 
 ## The `/timeline/` page
 
-Unlabeled, in the look of the front page's grid of days: a row a year, newest
+Unlabeled, in the look of the days page's squares: a row a year, newest
 first and each fainter with age; a lead cell for entries dated only to the
 year, then twelve months. Each entry is a square where it starts, a link when
 it has `href`. Hovering, focusing or tapping a square shows its card: ◆ and the

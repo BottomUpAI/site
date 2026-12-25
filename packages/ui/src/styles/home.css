@@ -95,7 +95,7 @@
 }
 
 .band[data-band="days"] {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
 /* A band with nothing to show (its slots all hidden) hides with its word and

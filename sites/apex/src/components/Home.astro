@@ -9,7 +9,7 @@
 // drawn here; the live slots stay empty and hidden until the live script
 // fills them.
 import Cards from "@bottomuplabs/ui/Cards.astro";
-import DayGrid from "@bottomuplabs/ui/DayGrid.astro";
+import DayLine from "@bottomuplabs/ui/DayLine.astro";
 import { BLOG, type Day, type DayIndex } from "@bottomuplabs/ui/days";
 import type { Shown } from "@bottomuplabs/ui/timeline/load";
 import "@bottomuplabs/ui/styles/home.css";
@@ -72,7 +72,7 @@ const builds = loadBuilds();
 {
   index !== undefined && (
     <Band word="days">
-      <DayGrid days={days} index={index} base={BLOG} />
+      <DayLine days={days} index={index} href={`${BLOG}/days/`} />
     </Band>
   )
 }

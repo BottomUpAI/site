@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { contrast } from "../src/contrast";
-import { COLUMNS, type Day, type DayIndex, DaysError, GROUPS, dayPath, duration, loadDays, longDate, parseDay, parseIndex, shortDate, squareClasses, summary, weeks } from "../src/days";
+import { COLUMNS, type Day, type DayIndex, DaysError, GROUPS, dayPath, duration, loadDays, longDate, parseDay, parseIndex, shortDate, squareClasses, summary, lastDays } from "../src/days";
 
 const W = "2026-12-05.json";
 const problems = (value: unknown) => {
@@ -178,21 +178,20 @@ describe("the grid", () => {
     expect(squareClasses("2026-10-23", index, false)).toEqual(["m0", "r0", "a0"]);
   });
 
-  test("weeks start on Sunday, run from the first record to the last, and name each month", () => {
+  test("lastDays runs back from the last record, oldest first, with each day's kinds and levels", () => {
     const days: Day[] = [
       { version: 2, date: "2026-01-29", questions: 1 },
-      { version: 2, date: "2026-02-09", questions: 1 },
+      { version: 2, date: "2026-02-02", questions: 1 },
     ];
-    const small: DayIndex = { ...index, since: {}, posts: [], days: { "2026-01-29": levels({}), "2026-02-09": levels({}) } };
-    const built = weeks(days, small, new Set());
-    // Jan 29, 2026 is a Thursday: four days of padding before it.
-    expect(built.map((week) => [week.label, week.pad, week.squares.map((square) => square.date.slice(5))])).toEqual([
-      ["Jan 2026", 4, ["01-29", "01-30", "01-31"]],
-      ["Feb", 0, ["02-01", "02-02", "02-03", "02-04", "02-05", "02-06", "02-07"]],
-      ["", 0, ["02-08", "02-09"]],
-    ]);
-    expect(built.flatMap((week) => week.squares).filter((square) => square.day !== undefined).map((square) => square.date)).toEqual(["2026-01-29", "2026-02-09"]);
-    expect(weeks([], small, new Set())).toEqual([]);
+    const small: DayIndex = { ...index, since: {}, posts: [], days: { "2026-01-29": levels({}), "2026-02-02": levels({}) } };
+    const built = lastDays(days, small, 5);
+    expect(built.map((d) => d.date)).toEqual(["2026-01-29", "2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02"]);
+    expect(built.map((d) => d.day !== undefined)).toEqual([true, false, false, false, true]);
+    expect(built.every((d) => d.kinds.length === 0)).toBe(true);
+    expect(lastDays([], small, 5)).toEqual([]);
+    // A day with something shows its groups, in the grid's order, at their levels.
+    const real = lastDays([{ version: 2, date: "2026-10-22", rowing: { km: 5 } }], { ...index, since: { rowing: "2026-10-22" }, posts: [], days: { "2026-10-22": levels({ rowing: 3 }) } }, 1);
+    expect(real[0]!.kinds).toEqual([{ letter: "r", level: 3 }]);
   });
 
   test("every group has its own letter and a color in each scheme that stands out from the page (3:1)", () => {

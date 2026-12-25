@@ -92,7 +92,7 @@ test("each band has its one word, in page order, hidden from screen readers", as
     expect(band.getAttribute("role"), band.getAttribute("data-band")!).toBe(live ? "group" : null);
     expect(band.getAttribute("aria-label"), band.getAttribute("data-band")!).toBe(live ? band.getAttribute("data-band") : null);
   }
-  expect(doc.querySelector('[data-band="days"] .day-grid')!.getAttribute("aria-label")).toMatch(/^Days, /);
+  expect(doc.querySelector('[data-band="days"] .day-line')!.getAttribute("aria-label")).toMatch(/^Days, /);
   expect(doc.querySelector('[data-band="timeline"] .rows')!.getAttribute("aria-label")).toBe("Timeline, by month and year");
   // His line and the council's turns have their own labels, and no word.
   expect(doc.querySelector("#line")!.closest(".band")).toBeNull();
@@ -102,7 +102,7 @@ test("each band has its one word, in page order, hidden from screen readers", as
   expect(slots("council")).toEqual(["agents-now", "agents-hours", "council-line"]);
   expect(slots("systems")).toEqual(["lights"]);
   expect(slots("incidents")).toEqual(["incidents"]);
-  expect(doc.querySelector('[data-band="days"] > .band-body > .day-grid')).not.toBeNull();
+  expect(doc.querySelector('[data-band="days"] > .band-body > .day-line')).not.toBeNull();
   expect(doc.querySelector('[data-band="timeline"] > .band-body > .rows')).not.toBeNull();
 });
 
@@ -175,7 +175,7 @@ test("the page order: hidden name, line, top slots, grid, rows, the rest of the 
     "#cards",
     "#notebook",
     "band days",
-    "day-grid",
+    "day-line",
     "band timeline",
     "rows",
     "band builds",
