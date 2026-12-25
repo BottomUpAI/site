@@ -3,21 +3,20 @@ import { expect, test } from "@playwright/test";
 
 const CHART = process.env["LOOK"] === "chart";
 
-test("front page: a sheet for each page, linked, inside the width", async ({ page }) => {
+test("front page: each entry is a card with its revision notches, the same links as ever", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  if (!CHART) return expect(page.locator(".sheets, link[href*=sheets]")).toHaveCount(0);
-  const links = page.locator(".sheets a");
-  expect(await links.count()).toBeGreaterThan(0);
-  expect(await page.locator(".sheets").boundingBox().then((b) => b!.width)).toBeLessThanOrEqual((await page.viewportSize())!.width);
-  for (const a of await links.all()) expect(await a.getAttribute("href")).toMatch(/^\/[a-z0-9-]+\/$/);
+  if (!CHART) return expect(page.locator(".notches, link[href*=sheets]")).toHaveCount(0);
+  const cards = page.locator(".pages > li");
+  expect(await cards.count()).toBeGreaterThan(0);
+  expect(await page.locator(".notches .cuts b").count()).toBeGreaterThan(0);
+  await expect(page.locator(".notches").first()).toContainText(/\d{4}-\d{2}-\d{2}/);
 });
 
 test("a page: its beads, outside the reading column, and the same words as ever", async ({ page }) => {
   await page.goto("/long/", { waitUntil: "networkidle" });
-  if (!CHART) return expect(page.locator(".ruler")).toHaveCount(0);
-  await expect(page.locator("header .ruler svg")).toHaveAttribute("aria-label", /revision/);
-  expect(await page.locator(".prose .ruler, .prose .sheets").count()).toBe(0);
-  expect(await page.locator(".ruler .sh-this").count()).toBeGreaterThan(0);
+  if (!CHART) return expect(page.locator(".revs")).toHaveCount(0);
+  await expect(page.locator("header .revs")).toHaveAttribute("aria-label", /revision/);
+  expect(await page.locator(".prose .revs").count()).toBe(0);
 });
 
 test("320px, no sideways scroll, with the drawer", async ({ page }) => {

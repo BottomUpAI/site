@@ -30,3 +30,9 @@ html[data-look=chart] ul.posts li{counter-increment:p;position:relative;padding-
 html[data-look=chart] ul.posts li::before{content:counter(p);position:absolute;left:0;top:.15rem;width:1.5rem;height:1.2rem;background:var(--chart-brass);color:var(--plate-bg);font:600 .75rem/1.2rem var(--font-mono);text-align:center;border-radius:2px}
 html[data-look=chart] header .glyph{display:none}
 .daytide .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the rail on a post: a slim strip of the same line, fixed in height, kept at the top; no text, so nothing is stretched */
+.climb.rail{position:sticky;top:0;z-index:2;margin:0 0 var(--space-4)}
+.climb.rail figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.climb.rail svg{height:3.5rem;border-radius:0 0 10px 10px}
+.climb.rail :is(.cl-t,.cl-tip,.cl-n,.cl-pen,circle,.cl-grid){display:none}
+.climb.rail :is(.cl-line,.cl-pole,.cl-pin path){vector-effect:non-scaling-stroke}

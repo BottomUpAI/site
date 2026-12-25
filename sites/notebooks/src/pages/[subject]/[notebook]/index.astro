@@ -93,7 +93,7 @@ const FONTS = [FONT_FILES.serif, FONT_FILES.ui, FONT_FILES.mono];
       )
     }
     <footer class="notebook-footer">
-      <Shelf notebooks={shelf} current={notebook.id} />
+      <Shelf notebooks={shelf} current={notebook.id} lit={next?.id} numbered />
       {
         (previous !== undefined || next !== undefined) && (
           <nav class="neighbours" aria-label={notebook.subjectTitle}>

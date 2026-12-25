@@ -1,40 +1,15 @@
-// The shelf (LOOK=chart): a notebook as a spine, its cells in order from the top: the prose cells light, the code cells dark,
-// a code cell with a picture in its output brass. One unit of height per cell, so a spine's path is whole numbers.
-// Pure geometry; components/Shelf.astro draws it.
+// The shelf (LOOK=chart): a notebook as a book. Its height is its cell count (in steps, so a class can carry it: no inline
+// style), its thickness the number of sections it has (the prose cells that open with a level-2 heading). Pure; components/Shelf.astro draws it.
 import type { Cell } from "./notebook.ts";
 
-export type Spine = { cells: number; code: number; pictures: number; md: string; img: string };
+/** Sections: markdown cells that open a level-2 heading, at least one. */
+export const sectionsOf = (cells: Cell[]) => Math.max(1, cells.filter((c) => c.kind === "markdown" && /<h2[\s>]/.test(c.html)).length);
 
-/** The runs of one kind of cell as the path of a stretched `1 x cells` board: each run a stroke one unit wide, `v<length>`,
- *  the next reached by a relative move. */
-export function spineOf(cells: Cell[]): Spine {
-  let md = "";
-  let img = "";
-  // Where each path's pen is, in cells down the board (x is the middle, .5).
-  let mdAt = 0;
-  let imgAt = 0;
-  let code = 0;
-  let pictures = 0;
-  const kind = (c: Cell) => (c.kind === "markdown" ? "m" : c.outputs.some((o) => o.kind === "image") ? "i" : "c");
-  for (let i = 0, run = 0; i < cells.length; i += run) {
-    const k = kind(cells[i]!);
-    run = 1;
-    while (i + run < cells.length && kind(cells[i + run]!) === k) run++;
-    if (k === "m") {
-      md += md === "" ? `M.5 ${i}v${run}` : `m0 ${i - mdAt}v${run}`;
-      mdAt = i + run;
-    }
-    if (k === "i") {
-      img += img === "" ? `M.5 ${i}v${run}` : `m0 ${i - imgAt}v${run}`;
-      imgAt = i + run;
-    }
-    if (k !== "m") code += run;
-    if (k === "i") pictures += run;
-  }
-  return { cells: cells.length, code, pictures, md, img };
-}
+/** Height step 1..10: a step is 28 cells, the shortest book is a step, the tallest ten. */
+export const stepOf = (cells: number) => Math.min(10, Math.max(1, Math.ceil(cells / 28)));
 
-/** How tall a spine stands, in px: one a cell, to a ceiling, so the longest notebook is no taller than a phone's first screen. */
-export const SCALE = 1;
-export const CEILING = 280;
-export const heightOf = (cells: number) => Math.min(CEILING, Math.max(30, Math.round(cells * SCALE)));
+/** Thickness 1..4 by sections: up to 2, 4, 7, more. */
+export const thicknessOf = (sections: number) => (sections <= 2 ? 1 : sections <= 4 ? 2 : sections <= 7 ? 3 : 4);
+
+/** The next book in a series: the first one not complete, else none. */
+export const litOf = (books: { id: string; status: string }[]) => books.find((b) => b.status !== "complete")?.id;

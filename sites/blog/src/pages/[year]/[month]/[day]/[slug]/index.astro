@@ -43,6 +43,7 @@ const embedded = parts.some((part) => !("html" in part));
 <Base title={`${post.title} · Bottom-Up Labs`} description={post.description ?? post.title} path={post.url}>
   <Cards />
   <article>
+    <Climb days={publishedDays().days} posts={flagsOf(allPosts)} date={post.date} rail />
     <header>
       <time datetime={post.date}>{post.date}</time>
       <h1><Text value={post.title} /></h1>
@@ -61,7 +62,6 @@ const embedded = parts.some((part) => !("html" in part));
         </>
       )
     }
-    <Climb days={publishedDays().days} posts={flagsOf(allPosts)} date={post.date} />
   </article>
   {
     (newer !== undefined || older !== undefined) && (

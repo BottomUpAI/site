@@ -14,8 +14,10 @@ interface Props {
   posts: { date: string; title: string; url: string }[];
   /** The day (YYYY-MM-DD) to pin. */
   date?: string;
+  /** A slim fixed-height rail that stays at the top while the page is read (a post). */
+  rail?: boolean;
 }
-const { days, posts, date } = Astro.props;
+const { days, posts, date, rail = false } = Astro.props;
 const c = chartLook() ? climb(days, posts, date) : undefined;
 const n = (v: number) => v.toLocaleString("en-US");
 const side = (x: number) => (x > 200 ? "end" : "start");
@@ -27,7 +29,7 @@ const gridY = (v: number) => BOARD.base - (v / (c?.total ?? 1)) * (BOARD.base - 
   c !== undefined && (
     <>
       <link rel="stylesheet" href={climbCss} />
-      <figure class="climb">
+      <figure class:list={["climb", { rail }]}>
         <figcaption>
           {n(c.total)} XP · {c.records} days
           {c.pin !== undefined && (
@@ -36,7 +38,7 @@ const gridY = (v: number) => BOARD.base - (v / (c?.total ?? 1)) * (BOARD.base - 
             </span>
           )}
         </figcaption>
-        <svg viewBox={`0 0 ${BOARD.w} ${BOARD.h}`} focusable="false">
+        <svg viewBox={`0 0 ${BOARD.w} ${BOARD.h}`} preserveAspectRatio={rail ? "none" : undefined} focusable="false">
           <defs>
             <pattern id="cl-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <path d="M0 0v5" class="cl-hatch" />
