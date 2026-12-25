@@ -1,12 +1,12 @@
 ---
 // The shelf: notebooks as books on a plank, side by side. Each book is as tall as its cells (lib/shelf.ts), as thick as its
-// sections, coloured by its subject, with its own title lettered up its spine (hidden when the book is too thin to hold it).
+// sections, coloured by its subject, with its own title lettered up its spine (left off when the book is too short to hold it whole).
 // A book links to its notebook; one or two lean; with `numbered` (a subject's page) each carries its place in the series and
 // the next one to do is lit; on a notebook the book is drawn out and the next one lit. Under a pointer or the keyboard's focus
 // a book reads its title, subject, date and cells in a line reserved for it. Only in a build with LOOK=chart. No script.
 import { chartLook } from "@bottomuplabs/ui/nav";
 import { STATUS_LABEL, type Notebook } from "../lib/listing.ts";
-import { litOf, sectionsOf, stepOf, thicknessOf } from "../lib/shelf.ts";
+import { litOf, sectionsOf, stepOf, thicknessOf, titleFits } from "../lib/shelf.ts";
 import shelfCss from "../styles/shelf.css?url";
 
 interface Props {
@@ -43,7 +43,7 @@ const tip = (n: Notebook) =>
               ]}
             >
               <a href={`/${n.id}/`} aria-current={n.id === current ? "page" : undefined}>
-                <span class="bk-t">{n.title}</span>
+                {titleFits(n.title, stepOf(n.cells.length), numbered) ? <span class="bk-t">{n.title}</span> : <span class="bk-t sr">{n.title}</span>}
                 {numbered && <i>{at + 1}</i>}
                 <span class="sr">{tip(n).slice(n.title.length)}</span>
               </a>
