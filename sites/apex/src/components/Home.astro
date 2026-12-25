@@ -20,6 +20,9 @@ import { chartLook } from "@bottomuplabs/ui/nav";
 import buildsCss from "../styles/builds-chart.css?url";
 import { loadBuilds } from "../lib/public-things.ts";
 import sceneCss from "../styles/scene.css?url";
+import deckCss from "../styles/ship-deck.css?url";
+import ShipRoll from "./ShipRoll.astro";
+import { agentPagesOn } from "../lib/agent-pages.mjs";
 import agentsFontCss from "@bottomuplabs/ui/styles/agents.css?url";
 import Band from "./Band.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
@@ -58,6 +61,7 @@ const builds = loadBuilds();
           <slot name="intro" />
         </div>
       )}
+      {agentPagesOn() && <><link rel="stylesheet" href={deckCss} /><ShipRoll /></>}
     </>
   ) : (
     <h1 id="name" class="vh">{name}</h1>

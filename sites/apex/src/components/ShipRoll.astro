@@ -1,0 +1,15 @@
+---
+// Home's way aboard (LOOK=chart only): the rooms of the ship as plain links, aft to fore, each agent's name. No script.
+import { stations } from "../lib/ship-deck.ts";
+const all = stations();
+---
+
+{
+  all.length > 0 && (
+    <nav class="ship-roll" aria-label="The ship's compartments">
+      <ul>
+        {all.map((s) => <li><a href={s.href} aria-label={s.office ? `${s.name}, ${s.office}` : s.name}>{s.name}</a></li>)}
+      </ul>
+    </nav>
+  )
+}
