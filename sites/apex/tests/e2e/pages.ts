@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { parse } from "yaml";
+
 // Every page the browser tests visit.
 export type PageCase = {
   name: string;
@@ -15,6 +18,7 @@ export const PAGES: PageCase[] = [
   { name: "about", path: "/about/", status: 200 },
   { name: "timeline", path: "/timeline/", status: 200 },
   { name: "builds", path: "/builds/", status: 200 },
+  ...researchPages(),
   { name: "council", path: "/council/", status: 200, script: true },
   { name: "agent page (rook)", path: "/agents/rook/", status: 200, script: true },
   { name: "agent page (postern)", path: "/agents/postern/", status: 200, script: true },
@@ -30,3 +34,18 @@ export const PAGES: PageCase[] = [
   { name: "agent page (hindcast)", path: "/agents/hindcast/", status: 200, script: true },
   { name: "404", path: "/definitely-missing/", status: 404 },
 ];
+
+/** The research room: the index and one page per study file in src/content/research/, so a new study is tested without editing a list. */
+export function researchStudies() {
+  const dir = new URL("../../src/content/research/", import.meta.url);
+  return readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort().map((f) => ({
+    slug: f.replace(/\.yaml$/, "").replace(/^\d+-/, ""),
+    study: parse(readFileSync(new URL(f, dir), "utf8")) as { n: number; strength: { word: string }; chart: { kind: string; groups?: { runs: unknown[] }[] } },
+  }));
+}
+function researchPages(): PageCase[] {
+  return [
+    { name: "research", path: "/research/", status: 200 },
+    ...researchStudies().map(({ slug, study }) => ({ name: `research study ${study.n}`, path: `/research/${slug}/`, status: 200 })),
+  ];
+}

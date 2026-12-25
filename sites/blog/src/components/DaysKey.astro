@@ -1,0 +1,41 @@
+---
+// The key to a day's square: the nine cells of the mosaic drawn as they sit in a square, each named, then the four depths of a
+// colour and the plain box of a day with no record. Names are the kinds of work the records already carry (the grid's groups).
+// No sentences: a label for each thing the page draws, nothing said about the days.
+import { KEY } from "../lib/days-page.ts";
+import "@bottomuplabs/ui/styles/days.css";
+---
+
+<section class="key" aria-labelledby="key-h">
+  <h2 id="key-h">Key</h2>
+  <div class="row">
+    <span class="day-sq sample m4 n4 c4 s4 q4 e4 r4 p" aria-hidden="true"></span>
+    <ul class="cells">
+      {KEY.map((k) => <li><i class={`day-sq ${k.letter}4`} aria-hidden="true" />{k.label}</li>)}
+      <li><i class="day-sq p" aria-hidden="true" />A post</li>
+    </ul>
+  </div>
+  <p class="depth">
+    <span>Less</span>
+    {[1, 2, 3, 4].map((n) => <i class={`day-sq m${n}`} aria-hidden="true" />)}
+    <span>More</span>
+    <i class="day-sq none" aria-hidden="true" />
+    <span>No record</span>
+  </p>
+</section>
+
+<style>
+  .key { max-width: var(--measure); font-family: var(--font-ui); font-size: var(--step--1); }
+  h2 { margin: 0 0 var(--space-2); font-size: var(--step--1); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); }
+  .row { display: flex; gap: var(--space-4); align-items: center; }
+  .sample { flex: none; width: 5.5rem; height: 5.5rem; }
+  .cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: var(--space-2) var(--space-3); flex: 1; }
+  .cells li { display: flex; align-items: center; gap: var(--space-2); }
+  i.day-sq { flex: none; display: inline-block; width: 1.125rem; height: 1.125rem; background-image: none; }
+  .depth { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; }
+  .depth span:nth-of-type(2) { margin-right: var(--space-3); }
+  /* A key swatch is one flat colour, not the nine-cell mosaic. */
+  i.day-sq { background-image: none; background-color: var(--k, var(--day-empty)); }
+  i.m1 { --k: var(--m); } i.m2 { --k: var(--m); } i.m3 { --k: var(--m); } i.m4 { --k: var(--m); }
+  i.n4 { --k: var(--n); } i.c4 { --k: var(--c); } i.s4 { --k: var(--s); } i.q4 { --k: var(--q); } i.e4 { --k: var(--e); } i.r4 { --k: var(--r); } i.p { --k: var(--color-fg); }
+</style>

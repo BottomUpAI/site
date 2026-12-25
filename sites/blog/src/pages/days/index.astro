@@ -1,0 +1,49 @@
+---
+// All the days: what the line on the front pages leads to. The key to a day's square, the weeks by kind of work, the climb (the
+// XP added up, with the posts as flags), each month with its days per kind, then every month as a calendar. A day opens to its page
+// or, with one post, to the post. The front pages carry no labels (his Dec 9 rule, for those pages); this page's job is to explain, so it names
+// what it draws. Drawn from the day records the site already shows and the posts it already has: no new kind of data.
+import { shortDate } from "@bottomuplabs/ui/days";
+import Base from "../../layouts/Base.astro";
+import Climb from "../../components/Climb.astro";
+import DaysKey from "../../components/DaysKey.astro";
+import KindLanes from "../../components/KindLanes.astro";
+import MonthCalendars from "../../components/MonthCalendars.astro";
+import MonthIndex from "../../components/MonthIndex.astro";
+import { flagsOf } from "../../lib/climb.ts";
+import { postsByDate, publishedDays, publishedPosts } from "../../lib/content.ts";
+import { months as monthsOf } from "../../lib/days-page.ts";
+
+const { days, index } = publishedDays();
+const allPosts = await publishedPosts();
+const posts = Object.fromEntries([...postsByDate(allPosts)].map(([date, list]) => [date, list.map((p) => p.url)]));
+const months = index === undefined ? [] : monthsOf(days, index);
+const first = days[0]?.date;
+const last = days.at(-1)?.date;
+---
+
+<Base title="Days · Bottom-Up Labs" description="Days · Bottom-Up Labs" path="/days/">
+  <h1>Days</h1>
+  {
+    index !== undefined && first !== undefined && last !== undefined && (
+      <div class="flow">
+        <p class="span">{days.length} days with a record · {shortDate(first)} to {shortDate(last)}</p>
+        <DaysKey />
+        <KindLanes months={months} />
+        <Climb days={days} posts={flagsOf(allPosts)} />
+        <section class="months" aria-labelledby="months-h">
+          <h2 id="months-h">Months</h2>
+          <MonthIndex months={months} />
+        </section>
+        <MonthCalendars months={months} posts={posts} />
+      </div>
+    )
+  }
+</Base>
+
+<style>
+  .span { margin: 0; font-family: var(--font-ui); font-size: var(--step--1); font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  .flow { display: flex; flex-direction: column; gap: var(--space-5); }
+  .flow > :global(*) { margin-block: 0; }
+  .months h2 { margin: 0 0 var(--space-2); font: 600 var(--step--1) var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); }
+</style>

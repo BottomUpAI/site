@@ -1,0 +1,75 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { researchStudies } from "./pages";
+
+const STUDIES = researchStudies();
+const PATHS = ["/research/", ...STUDIES.map((s) => `/research/${s.slug}/`)];
+
+for (const width of [320, 360, 390, 430, 1280]) {
+  test.describe(`${width}px`, () => {
+    test.use({ viewport: { width, height: 800 } });
+    for (const path of PATHS) {
+      test(`${path}: fits, and the chart's own parts stay inside the page`, async ({ page }) => {
+        await page.goto(path, { waitUntil: "networkidle" });
+        const { sw, cw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+        expect(sw).toBeLessThanOrEqual(cw);
+        const out = await page.evaluate(() =>
+          [...document.querySelectorAll(".rs-fig *, .rs-sheet, .rs-slip, .rs-try")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 0.5 || r.left < -0.5); }).map((e) => e.className),
+        );
+        expect(out).toEqual([]);
+      });
+    }
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`both schemes: axe finds nothing, with the answer and the table open (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of PATHS) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      for (const d of await page.locator("details").all()) await d.locator("summary").click();
+      const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(r.violations, path).toEqual([]);
+    }
+  });
+}
+
+test("reduced motion: nothing animates or transitions on any research page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of PATHS) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const moving = await page.evaluate(() => document.getAnimations().length + [...document.querySelectorAll("*")].filter((e) => { const c = getComputedStyle(e); return parseFloat(c.transitionDuration) > 0 || parseFloat(c.animationDuration) > 0; }).length);
+    expect(moving, path).toBe(0);
+  }
+});
+
+test("a study page: the chart has a name and a table, the answer comes before the method, the example opens", async ({ page }) => {
+  const strip = STUDIES.find((s) => s.study.chart.kind === "strip")!;
+  await page.goto(`/research/${strip.slug}/`, { waitUntil: "networkidle" });
+  await expect(page.getByRole("img", { name: /Every run/ })).toHaveAttribute("aria-label", /\d+ runs, \d+ checked every claim/);
+  await expect(page.locator(".rs-mark")).toHaveCount(strip.study.chart.groups!.reduce((a, g) => a + g.runs.length, 0)); // every run is a mark
+  const heads = await page.locator("main h2").allTextContents();
+  expect(heads).toEqual(["The answer", "How the agents came to ask it", "What was done", "What the numbers look like", "What it does not show", "What the breaker found", "Who did what"]);
+  await expect(page.locator("main h1")).toHaveCount(1);
+  await expect(page.locator(".rs-reveal")).toBeHidden();
+  await page.getByText("Show the answer").click();
+  await expect(page.locator(".rs-reveal")).toBeVisible();
+  await page.getByText("The same figures, as a table").click();
+  await expect(page.getByRole("table")).toBeVisible();
+});
+
+test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages claim no one else's words", async ({ page }) => {
+  for (const path of PATHS) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await expect(page.locator('.turn[data-voice="agent"] .label')).toHaveText("◆ CLAUDE");
+    await expect(page.locator('.turn[data-voice="me"]')).toHaveCount(0);
+  }
+});
+
+test("the index lists every study with its stamp, and links to it", async ({ page }) => {
+  await page.goto("/research/", { waitUntil: "networkidle" });
+  await expect(page.locator(".rs-sheet")).toHaveCount(STUDIES.length);
+  await expect(page.locator(".rs-stamp")).toHaveText(STUDIES.map((s) => s.study.strength.word));
+  for (const s of STUDIES) await expect(page.locator(`a[href="/research/${s.slug}/"]`)).toHaveCount(1);
+  await expect(page.locator(".site-nav a[aria-current]")).toHaveText("Research");
+});

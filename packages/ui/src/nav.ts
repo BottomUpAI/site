@@ -14,13 +14,14 @@ export function currentState(href: string, pathname: string): "page" | "true" | 
 /** The chart-room look is a build switch, off unless LOOK=chart (docs/whole-site.md). */
 export const chartLook = (): boolean => process.env["LOOK"] === "chart";
 
-/** The six rooms of the site, as the masthead lists them; each has a door plate (RoomPlate.astro). */
-export type Room = "Blog" | "Wiki" | "Notebooks" | "Learning" | "Builds" | "About";
+/** The seven rooms of the site, as the masthead lists them; each has a door plate (RoomPlate.astro). */
+export type Room = "Blog" | "Wiki" | "Notebooks" | "Learning" | "Builds" | "Research" | "About";
 
 /** The room an apex path belongs to, or undefined for a page that is none (home, council, timeline, an agent). */
 export function apexRoom(pathname: string): Room | undefined {
   if (pathname.startsWith("/learning/")) return "Learning";
   if (pathname.startsWith("/builds/")) return "Builds";
+  if (pathname.startsWith("/research/")) return "Research";
   if (pathname.startsWith("/about/")) return "About";
   return undefined;
 }
@@ -32,10 +33,11 @@ const ROOMS: { label: string; host: string; path: string }[] = [
   { label: "Notebooks", host: "https://notebooks.bottomuplabs.ai", path: "/" },
   { label: "Learning", host: APEX, path: "/learning/" },
   { label: "Builds", host: APEX, path: "/builds/" },
+  { label: "Research", host: APEX, path: "/research/" },
   { label: "About", host: APEX, path: "/about/" },
 ];
 
-/** The same six items in the same order on every host (design R-8), each an
+/** The same seven items in the same order on every host (design R-8), each an
  *  address on its own host; the one this site hosts keeps its short path so it
  *  can be marked current. Learning appears on the apex only when it has a window. */
 export function chartNav(items: NavItem[], apex: boolean): NavItem[] {
@@ -59,7 +61,9 @@ const MAP: { heading: string; links: NavItem[] }[] = [
   { heading: "Watch", links: [
     { label: "Council", href: `${APEX}/council/` },
     { label: "Learning", href: `${APEX}/learning/` },
+    { label: "Days", href: "https://blog.bottomuplabs.ai/days/" },
     { label: "Timeline", href: `${APEX}/timeline/` },
+    { label: "Research", href: `${APEX}/research/` },
   ] },
   { heading: "Make", links: [
     { label: "Builds", href: `${APEX}/builds/` },

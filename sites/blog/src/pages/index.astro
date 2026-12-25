@@ -1,16 +1,18 @@
 ---
 import Text from "@bottomuplabs/ui/Text.astro";
 import Base from "../layouts/Base.astro";
-import Climb from "../components/Climb.astro";
-import { flagsOf } from "../lib/climb.ts";
+import DayLine from "@bottomuplabs/ui/DayLine.astro";
 import { publishedDays, publishedPosts } from "../lib/content.ts";
 
 const posts = await publishedPosts();
+const { days, index } = publishedDays();
 ---
 
 <Base title="Blog · Bottom-Up Labs" description="Blog · Bottom-Up Labs" path="/">
-  <h1>Blog</h1>
-  <Climb days={publishedDays().days} posts={flagsOf(posts)} />
+  <div class="head">
+    <h1>Blog</h1>
+    {index !== undefined && <DayLine days={days} index={index} href="/days/" word="Days" compact />}
+  </div>
   {
     posts.length > 0 && (
       <ul class="posts">
@@ -33,6 +35,30 @@ const posts = await publishedPosts();
 </Base>
 
 <style>
+  /* The heading's row: the name at the left, the line of days at the right; the posts start under the rule. */
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--chart-hair, var(--color-muted));
+  }
+
+  .head h1 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .head :global(.day-line) {
+    flex: 1 1 10rem;
+    max-width: 18rem;
+    margin: 0 0 0 auto;
+  }
+
   .posts {
     list-style: none;
     margin: var(--space-5) 0 0;

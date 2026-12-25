@@ -1,9 +1,9 @@
-// The climb (LOOK=chart): on the index, a day and a post; absent, with no sheet, when the switch is off.
+// The climb (LOOK=chart): on the days page and on a day and a post; absent, with no sheet, when the switch is off.
 import { expect, test } from "@playwright/test";
 import { PAGES } from "./pages";
 
 const CHART = process.env["LOOK"] === "chart";
-const paths = ["/", ...PAGES.map((p) => p.path).filter((p) => /^\/\d{4}\/\d{2}\/\d{2}\//.test(p))];
+const paths = ["/days/", ...PAGES.map((p) => p.path).filter((p) => /^\/\d{4}\/\d{2}\/\d{2}\//.test(p))];
 
 for (const path of paths) {
   test(`${path}: the climb ${CHART ? "is drawn, in its own box, links work" : "is absent"}`, async ({ page }) => {
@@ -26,7 +26,7 @@ for (const path of paths) {
 
 test("a flag names its post under focus, and the figure does not shift the page", async ({ page }) => {
   test.skip(!CHART, "chart look only");
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/days/", { waitUntil: "networkidle" });
   const flag = page.locator(".climb a.cl-flag").first();
   await expect(flag.locator(".cl-tip")).toBeHidden();
   await flag.focus();
@@ -36,6 +36,6 @@ test("a flag names its post under focus, and the figure does not shift the page"
 test("reduced motion and both schemes: nothing animates", async ({ page }) => {
   test.skip(!CHART, "chart look only");
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/days/", { waitUntil: "networkidle" });
   expect(await page.locator(".climb svg").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
 });

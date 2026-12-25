@@ -1,0 +1,202 @@
+---
+// The line of days: the latest weeks as signal flags on a halyard, newest at the right, and one tap to the page of all the
+// days (days.ts, the blog's /days/). A day with a record is a pennant in bands, one per kind of work it held, in that kind's
+// colour and depth (days.css); a day with none is a bare knot on the line, never a mark against anyone. Fourteen days on a
+// phone, twenty-four from 36rem. It is one link and no script, and no visible text of its own on home (his rule: no captions there). The flags are drawn only;
+// the region and the link are named by the span of the record, as the grid was.
+import { type Day, type DayIndex, lastDays, shortDate } from "./days.ts";
+import "./styles/days.css";
+
+interface Props {
+  days: Day[];
+  index: DayIndex;
+  /** The days page: "/days/" on the blog, the blog's address elsewhere. */
+  href: string;
+  /** A word shown at the left where no band supplies one. */
+  word?: string;
+  /** Shorter: for a heading's row. */
+  compact?: boolean;
+}
+const { days, index, href, word, compact = false } = Astro.props;
+const FLAGS = 24;
+const STEP = [0, 35, 55, 78, 100];
+const flags = lastDays(days, index, FLAGS);
+const first = days[0]?.date;
+const last = days.at(-1)?.date;
+---
+
+{
+  first !== undefined && last !== undefined && (
+    <section class:list={["day-line", { compact }]} aria-label={`Days, ${shortDate(first)} to ${shortDate(last)}`}>
+      <a class="dl" href={href}>
+        {word !== undefined && <span class="dl-word" aria-hidden="true">{word}</span>}
+        <span class="vh">Days, {shortDate(first)} to {shortDate(last)}: all the days. The latest weeks are drawn here, newest at the right.</span>
+        <span class="dl-flags" aria-hidden="true">
+          {flags.map((f) =>
+            f.kinds.length === 0 ? (
+              <span class="dl-f dl-none" />
+            ) : (
+              <span class="dl-f">
+                {f.kinds.map((k) => (
+                  <b style={`--c:var(--day-${k.letter});--p:${STEP[k.level]}%`} />
+                ))}
+              </span>
+            ),
+          )}
+        </span>
+        <svg class="dl-go" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      </a>
+    </section>
+  )
+}
+
+<style>
+  .day-line {
+    width: 100%;
+    box-sizing: border-box;
+    max-width: var(--measure);
+    margin: var(--space-2) 0;
+    font-family: var(--font-ui);
+  }
+
+  .dl {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: 3.5rem;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border: 1px solid color-mix(in srgb, var(--color-link) 45%, transparent);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--color-link) 5%, transparent);
+    color: var(--color-link);
+    text-decoration: none;
+  }
+
+  .dl:is(:hover, :focus-visible) {
+    border-color: var(--color-link);
+    background: color-mix(in srgb, var(--color-link) 12%, transparent);
+  }
+
+  .dl:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .dl:active {
+    background: color-mix(in srgb, var(--color-link) 20%, transparent);
+  }
+
+  .dl-word {
+    flex: none;
+    font: 600 0.6875rem/1 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* The halyard runs the width of the flags; each flag hangs from it, as tall as it is wide times one and a half. */
+  .dl-flags {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 2px;
+    align-items: flex-start;
+    height: 2.75rem;
+    padding-top: 0.5rem;
+    background: linear-gradient(var(--color-muted), var(--color-muted)) 0 0.4rem / 100% 1.5px no-repeat;
+  }
+
+  .dl-f {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 1.375rem;
+    height: 2.125rem;
+    display: flex;
+    flex-direction: column;
+    background: var(--day-empty);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  }
+
+  .dl-f b {
+    flex: 1;
+    background: color-mix(in srgb, var(--c) var(--p), var(--day-empty));
+  }
+
+  /* A day with no record is a knot on the halyard. */
+  .dl-none {
+    flex: 1 1 0;
+    max-width: 1.375rem;
+    height: 0;
+    position: relative;
+    margin-top: -0.3rem;
+    background: none;
+    clip-path: none;
+  }
+
+  .dl-none::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--color-muted);
+  }
+
+  .dl-go {
+    flex: none;
+  }
+
+  .compact .dl {
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+    gap: var(--space-2);
+  }
+
+  .compact .dl-flags {
+    height: 2rem;
+    padding-top: 0.4rem;
+  }
+
+  .compact .dl-f {
+    height: 1.5rem;
+  }
+
+  /* In the chart look the line is its plate's whole face (home: chart.css) or a brass-edged plate of its own in a heading's row (the blog). */
+  :global(html[data-look="chart"]) .dl {
+    border-color: transparent;
+    background: none;
+    border-radius: 15px;
+  }
+
+  :global(html[data-look="chart"]) .dl:is(:hover, :focus-visible) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--chart-brass) 14%, transparent);
+  }
+
+  :global(html[data-look="chart"]) .compact .dl {
+    border-color: var(--chart-brass);
+    border-radius: 10px;
+    background: var(--plate-bg, none);
+  }
+
+  :global(html[data-look="chart"]) .compact .dl:is(:hover, :focus-visible) {
+    border-color: var(--chart-brass);
+    background: color-mix(in srgb, var(--chart-brass) 14%, var(--plate-bg, transparent));
+  }
+
+  /* Phone: the latest fourteen. */
+  @media (max-width: 35.99rem) {
+    .dl-flags > :nth-child(-n + 10) {
+      display: none;
+    }
+  }
+
+  @media print {
+    .day-line {
+      display: none;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { studySchema } from "./lib/research";
 import { aboutSchema, homeSchema, learningWordsSchema } from "./lib/schemas";
 
 // Nathan's words for the Home and About pages. Each collection holds one file.
@@ -24,4 +25,10 @@ const learning = defineCollection({
   schema: learningWordsSchema,
 });
 
-export const collections = { home, about, learning };
+// The research room (/research/): one YAML file per study, written by the agents that ran it (src/lib/research.ts).
+const research = defineCollection({
+  loader: glob({ pattern: "*.yaml", base: "./src/content/research" }),
+  schema: studySchema,
+});
+
+export const collections = { home, about, learning, research };

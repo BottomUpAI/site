@@ -11,12 +11,26 @@
     {
       "name": "posts with a timeline",
       "match": "^(\\d{4}/\\d{2}/\\d{2}/the-darkness-of-future-past|2025/12/31/timeline)/",
-      "budgets": { "html": 50, "js": 3 }
+      "budgets": {
+        "html": 50,
+        "js": 3
+      }
     },
     {
       "name": "posts: a post may hold speaker turns, whose cards close on Escape (the cards script, 2.1 KB)",
       "match": "^\\d{4}/\\d{2}/\\d{2}/[^/]+/index\\.html$",
-      "budgets": { "js": 3 }
+      "budgets": {
+        "js": 3
+      }
+    },
+    {
+      "name": "the days page: a calendar of every month, about 280 day links each named by its figures; it grows with every day (about 0.2 KB), so look again at the end of 2027 or split it by year (Dec 25)",
+      "match": "^days/index\\.html$",
+      "budgets": {
+        "html": 150,
+        "css": 36,
+        "total": 350
+      }
     }
   ]
 }

@@ -14,7 +14,7 @@ interface Props {
   room?: Room | false;
 }
 
-// "Research" and "Work" join once those pages have something on them (spec §4).
+// "Work" joins once that page has something on it (spec §4). Research is here now: the facility's studies are on /research/.
 const NAV: NavItem[] = [
   { label: "Blog", href: "https://blog.bottomuplabs.ai/" },
   { label: "Wiki", href: "https://wiki.bottomuplabs.ai/" },
@@ -23,6 +23,7 @@ const NAV: NavItem[] = [
   ...(hasFeed() ? [{ label: "Learning", href: "/learning/" }] : []),
   // The Builds room is in the header only in a chart-room build; /builds/ itself exists in every build (the list of public things).
   ...(chartLook() ? [{ label: "Builds", href: "/builds/" }] : []),
+  { label: "Research", href: "/research/" },
   { label: "About", href: "/about/" },
 ];
 const { room, ...rest } = Astro.props;

@@ -1,0 +1,56 @@
+---
+// Every month as a calendar, newest first, under its year. A day is its mosaic square with its date in the corner; a day with a record is a link, to
+// its post when it has exactly one, else to its page (the grid's rule); a day without is a plain box. A month with no record is left out (the
+// table above lists it, with a 0). Named by date and figures, as the grid's squares were. Its rules are global, and short: each
+// of ~500 cells would otherwise carry the scoped-style marks, and this page's size grows with the days.
+import { dayPath, shortDate, summary } from "@bottomuplabs/ui/days";
+import "@bottomuplabs/ui/styles/days.css";
+import type { Month } from "../lib/days-page.ts";
+interface Props { months: Month[]; posts: Record<string, string[]> }
+const { months, posts } = Astro.props;
+const newest = [...months].reverse();
+const years = [...new Set(newest.map((m) => m.year))].map((year) => ({ year, months: newest.filter((m) => m.year === year && m.records > 0) }));
+const href = (date: string) => (posts[date]?.length === 1 ? posts[date]![0]! : dayPath(date));
+---
+
+{years.filter((y) => y.months.length > 0).map(({ year, months }) => (
+  <section class="yr-cal" aria-labelledby={`y${year}`}>
+    <h2 id={`y${year}`}>{year}</h2>
+    <div class="mos">
+      {months.map((m) => (
+        <section id={`m${m.key}`} aria-labelledby={`h${m.key}`}>
+          <h3 id={`h${m.key}`}>{m.name}<span class="vh">, </span> <small>{m.records} {m.records === 1 ? "day" : "days"}</small></h3>
+          <div class="cal">
+            {"SMTWTFS".split("").map((c) => <i aria-hidden="true">{c}</i>)}
+            {Array.from({ length: m.pad }, () => <span />)}
+            {m.cells.map((c) =>
+              c.day === undefined ? (
+                <span class={["day-sq", ...c.classes].join(" ")}><b>{c.n}</b></span>
+              ) : (
+                <a href={href(c.date)} aria-label={`${shortDate(c.date)}: ${summary(c.day)}`}><span class={["day-sq", ...c.classes].join(" ")}><b>{c.n}</b></span></a>
+              ),
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+))}
+
+<style is:global>
+  .yr-cal h2 { margin: var(--space-5) 0 var(--space-3); font-family: var(--font-ui); font-size: var(--step-0); }
+  .mos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); max-width: var(--measure); }
+  .mos > section { scroll-margin-top: var(--space-3); }
+  .mos h3 { margin: 0 0 var(--space-1); font: 600 var(--step--1) var(--font-ui); }
+  .mos small { font-weight: 400; color: var(--color-muted); }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; font-family: var(--font-ui); }
+  .cal > a, .cal > span { display: block; min-width: 0; overflow: hidden; }
+  .cal > i { font-size: 0.6875rem; font-style: normal; text-align: center; color: var(--color-muted); }
+  .cal .day-sq { position: relative; aspect-ratio: 1; outline: 1px solid color-mix(in srgb, var(--color-fg) 10%, transparent); outline-offset: -1px; }
+  .cal a { text-decoration: none; color: var(--color-fg); }
+  /* The date sits in the mosaic's one cell that is never drawn (bottom, middle). */
+  .cal b { position: absolute; left: 33.34%; right: 33.34%; bottom: 0; text-align: center; font: 500 0.625rem/1.6 var(--font-ui); color: var(--color-fg); }
+  .cal > span b { color: var(--color-muted); }
+  .cal a:is(:hover, :focus-visible) .day-sq { outline: 2px solid var(--color-fg); outline-offset: -1px; }
+  @media print { .cal .day-sq { break-inside: avoid; } }
+</style>

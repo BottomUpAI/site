@@ -77,9 +77,13 @@ html[data-look="chart"] {
 }
 .site-nav ul a[aria-current]:visited { color: var(--brass-ink); }
 @media (max-width: 40rem) {
-  /* a phone: the six rooms are a 3 by 2 panel of door-plates */
-  .site-nav ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; letter-spacing: 0.04em; }
-  .site-nav ul a { justify-content: center; padding: 0 0.25rem; width: 100%; box-sizing: border-box; border-color: color-mix(in srgb, var(--brass-lo) 55%, transparent); }
+  /* a phone: the rooms are a panel of door-plates, tall enough to press (44 px). Seven stand four and three (a row of twelve, so a plate
+     is three or four wide and the last row fills out); six stand three and three. The words are small enough that NOTEBOOKS fits whole at 320. */
+  .site-nav ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); width: 100%; gap: var(--space-1); font-size: 0.6875rem; letter-spacing: 0; }
+  @media (max-width: 22rem) { .site-nav ul { font-size: 0.625rem; } }
+  .site-nav ul li { grid-column: span 4; }
+  .site-nav ul:has(li:nth-child(7)) li:nth-child(-n+4) { grid-column: span 3; }
+  .site-nav ul a { justify-content: center; min-height: 2.75rem; padding: 0 0.125rem; width: 100%; box-sizing: border-box; border-color: color-mix(in srgb, var(--brass-lo) 55%, transparent); }
 }
 }
 
@@ -173,10 +177,11 @@ html[data-look="chart"] .day-record, html[data-look="chart"] .lw-plate,
 html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { border-top: 3px solid var(--chart-brass); }
 html[data-look="chart"] body { min-height: 100vh; display: flex; flex-direction: column; }
 html[data-look="chart"] body > main { flex: 1 0 auto; width: 100%; }
-html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { width: fit-content; max-width: 100%; }
+html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { width: 100%; max-width: var(--measure); box-sizing: border-box; }
+html[data-look="chart"] .band[data-band="days"] > .band-body { padding: 0; overflow: visible; }
 html[data-look="chart"] #lights .pn-word { font-size: 1.375rem; font-weight: 600; }
 html[data-look="chart"] .band[data-band="days"] > .band-body > *, html[data-look="chart"] .band[data-band="timeline"] > .band-body > * { margin-bottom: 0; }
-html[data-look="chart"] .band[data-band="days"] > .band-body, html[data-look="chart"] .band[data-band="timeline"] > .band-body { padding: var(--space-2) var(--space-3); }
+html[data-look="chart"] .band[data-band="timeline"] > .band-body { padding: var(--space-2) var(--space-3); }
 /* the live pages keep their foot below the fold, so a page that grows as its readings arrive never moves the foot into view */
 html[data-look="chart"] main:has(#agents-now, .council, .agentpage) { min-height: 100vh; }
 /* one label style: the mono small caps, for interface words wherever they stand */

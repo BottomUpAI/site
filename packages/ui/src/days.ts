@@ -353,29 +353,18 @@ export function squareClasses(date: string, index: DayIndex, hasPost: boolean): 
   return classes;
 }
 
-export type Square = { date: string; day: Day | undefined; classes: string[] };
-export type Week = { label: string; pad: number; squares: Square[] };
-
-const next = (date: string) => new Date(utc(date).getTime() + 86_400_000).toISOString().slice(0, 10);
-
 /**
- * Every day from the first record to the last, in weeks that start on Sunday.
- * A week that holds the first of a month is labeled with the month (and the
- * year, in January and in the first week).
+ * The latest `n` calendar days up to the last record, oldest first: each with its record (if any) and, for every group with
+ * something that day, the group's letter and level (1 to 4). The line of days draws these.
  */
-export function weeks(days: Day[], index: DayIndex, posts: ReadonlySet<string>): Week[] {
-  const first = days[0]?.date;
+export function lastDays(days: Day[], index: DayIndex, n: number): { date: string; day: Day | undefined; kinds: { letter: string; level: number }[] }[] {
   const last = days.at(-1)?.date;
-  if (first === undefined || last === undefined) return [];
+  if (last === undefined) return [];
   const byDate = new Map(days.map((day) => [day.date, day]));
-  const out: Week[] = [];
-  for (let date = first; date <= last; date = next(date)) {
-    const weekday = utc(date).getUTCDay();
-    if (out.length === 0 || weekday === 0) out.push({ label: "", pad: out.length === 0 ? weekday : 0, squares: [] });
-    const week = out.at(-1)!;
-    const [year, month, dayOfMonth] = date.split("-") as [string, string, string];
-    if (dayOfMonth === "01" || date === first) week.label = `${MONTHS[Number(month) - 1]!.slice(0, 3)}${month === "01" || date === first ? ` ${year}` : ""}`;
-    week.squares.push({ date, day: byDate.get(date), classes: squareClasses(date, index, posts.has(date)) });
+  const out: ReturnType<typeof lastDays> = [];
+  for (let at = 0, date = last; at < n; at += 1, date = new Date(utc(date).getTime() - 86_400_000).toISOString().slice(0, 10)) {
+    const kinds = squareClasses(date, index, false).flatMap((c) => (/^[mncsqre][1-4]$/.test(c) ? [{ letter: c[0]!, level: Number(c[1]) }] : []));
+    out.unshift({ date, day: byDate.get(date), kinds });
   }
   return out;
 }

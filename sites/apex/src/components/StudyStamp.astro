@@ -1,0 +1,8 @@
+---
+// The strength stamp: what a result can bear, in words, with a border style that differs per kind so it never rests on colour.
+import type { Study } from "../lib/research.ts";
+interface Props { strength: Study["strength"] }
+const { strength } = Astro.props;
+---
+
+<span class="rs-stamp" data-kind={strength.kind}>{strength.word}</span>

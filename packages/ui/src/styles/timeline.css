@@ -1,6 +1,6 @@
 /* The timeline grid (sites/apex/src/components/TimelineGrid.astro):
      .yr[style=--fade] > .lead, .mo × 12  >  .dot + .card
-   A row a year, in the look of the grid of days (DayGrid.astro): 1.5rem
+   A row a year, in the look of the days page's squares: 1.5rem
    squares, 1px apart, empty months in the day grid's empty color, each row
    fainter with age through --fade. A cell holds one square per entry, stacked.
    Squares are one color whatever the voice; the card, shown while a square is

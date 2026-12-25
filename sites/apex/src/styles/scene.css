@@ -119,8 +119,5 @@ html[data-look="chart"] #intro { margin-top: var(--space-4); }
 html[data-look="chart"] .band[data-band="days"], html[data-look="chart"] .band[data-band="timeline"] {
   --day-empty: color-mix(in srgb, var(--color-fg) 9%, var(--plate-bg));
 }
-html[data-look="chart"] .band[data-band="days"] .wk .day-sq { opacity: calc(0.5 + 0.5 * var(--fade, 1)); }
 html[data-look="chart"] .band[data-band="timeline"] .yr .dot { opacity: calc(0.55 + 0.45 * var(--fade, 1)); }
-html[data-look="chart"] .band[data-band="days"] .wk .day-sq:is(a:hover, a:focus-visible), html[data-look="chart"] .band[data-band="timeline"] .yr .dot:is(:hover, :focus) { opacity: 1; }
-html[data-look="chart"] .band[data-band="days"] .weeks { gap: 3px 3px; }
-html[data-look="chart"] .band[data-band="days"] .wk { gap: 3px; }
+html[data-look="chart"] .band[data-band="timeline"] .yr .dot:is(:hover, :focus) { opacity: 1; }
