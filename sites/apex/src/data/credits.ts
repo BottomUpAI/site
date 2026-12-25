@@ -63,8 +63,8 @@ export const GROUPS: Group[] = [
     { n: "Pollock’s Toy Museum", l: "A museum of toy theatres and toys, begun by Marguerite Fawdry; its own page tells the Pollock story.", s: "https://www.pollockstoymuseum.co.uk/our-history" },
   ] },
   { h: "Where the idea came from", people: [
-    { n: "Neil Jordan", d: "High Spirits, 1988", l: "Wrote and directed High Spirits. The stage began from a memory of that film; we found no account of its sets.", s: WIKI + "High_Spirits_(film)" },
-    { n: "Georges Méliès", l: "French filmmaker and magician of the first films, also named when the idea was given.", s: WIKI + "Georges_M%C3%A9li%C3%A8s" },
+    { n: "Neil Jordan", d: "High Spirits, 1988", l: "Wrote and directed High Spirits, one of the stage’s starting points. We found no account of who built its sets.", s: WIKI + "High_Spirits_(film)" },
+    { n: "Georges Méliès", l: "Magician and filmmaker of the first films, whose painted seas and monsters moved on boards.", s: WIKI + "Georges_M%C3%A9li%C3%A8s" },
   ] },
   { h: "Letters", sub: "Four typefaces, all under the SIL Open Font License 1.1, served from this site.", people: [
     { n: "Rasmus Andersson & the Inter Project Authors", l: "Inter, the face of the interface.", s: "https://github.com/rsms/inter" },
@@ -97,7 +97,7 @@ export const STAGE: { part: string; owes: string; ours: string }[] = [
   { part: "Hung clouds", owes: "G. Moynet’s cloud that opens and his glory lowered on wires, from a Venetian album of 1675; the clouds hung from the top of the toy stage.", ours: "Three boards on a wire, the wire shown on purpose." },
   { part: "Footlights", owes: "Garrick’s row of lamps and Fechter’s trench; the Moynets’ plates of gas and electric light rows, the herses hung above the stage. Sabbattini argued against them: smoke, and pale faces.", ours: "Seven brass lamps and a warm glow that flickers." },
   { part: "The ship on a stick", owes: "Sabbattini’s ship sliding in its groove; G. Moynet’s three flats that turn one ship about; the toy theatre’s cut-out slides.", ours: "One board on a pin, with a lit port for each agent at work." },
-  { part: "Sun and moon on wires", owes: "J. Moynet’s sun, rays first and then the disc, and G. Moynet’s moon behind a lit hole.", ours: "They stand where the sun and moon stand over New York, by NOAA’s and Meeus’s formulas." },
+  { part: "Sun and moon on wires", owes: "J. Moynet’s sun, rays first and then the disc, and G. Moynet’s moon behind a lit hole.", ours: "They stand where the real ones do, by NOAA’s and Meeus’s formulas." },
   { part: "The kraken", owes: "The film and the early films above.", ours: "The beast, and when it rises, are ours." },
 ];
 
