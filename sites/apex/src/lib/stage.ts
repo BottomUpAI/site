@@ -1,0 +1,188 @@
+// The painted stage on home (HomeStage.astro, src/scripts/stage.ts; LOOK=chart): where every board stands, and how the set moves.
+// Pure functions of a moment (no DOM), so the build and the browser agree and a test can sweep every pose.
+//
+// Units: 1 u = 1% of the set's width (CSS: calc(var(--su) * n)); y is height above the floor. A board hangs from a pin: a point of
+// its own picture (fractions, x right, y down). Everything is a rigid board: it slides, tilts or pivots; nothing bends or fades,
+// and nothing swaps for another picture in view. What a stagehand could do with a flat board, a pin, a rail, a string or a lamp.
+
+export const SET_H = 116; // the set's height in u
+
+export type Part = {
+  id: string;
+  /** The picture's name in art/ (no tier, no extension). */
+  art: string;
+  /** Layer, back to front: a number, so a board can be put between two others. */
+  z: number;
+  /** Width in u. */
+  w: number;
+  pin: [number, number];
+  /** A root stands at [x from the left, y above the floor]; a child is carried by its parent and hangs at `join` (a fraction of the parent's picture). */
+  at?: [number, number];
+  join?: [number, number];
+  kids?: Part[];
+  /** Loaded after the first screen. */
+  late?: boolean;
+  /** Mirrored (a board painted facing the other way). */
+  flip?: boolean;
+  /** How deep it stands in the light: 0 far .. 3 near (night darkens the far boards more, the footlights lift the near ones). */
+  depth: 0 | 1 | 2 | 3;
+};
+
+// The sea: rows of wave boards, back to front. `top` is the height of the board's crest line above the floor, `ar` its picture's
+// height / width (set by manifest.json at build), `cam` the row's offset cam: [amplitude u, rate, phase, bob u].
+export type Row = { id: string; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
+export const ROWS: Row[] = [
+  { id: "far-a", art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
+  { id: "calm", art: "calm-strip", z: 14, top: 45.5, depth: 0, cam: [0.6, 0.35, 1.9, 0.08] }, // the harbor's flat water: the town stands behind it
+  { id: "surf", art: "surf-line", z: 16, top: 47.4, depth: 1, cam: [0.9, 0.6, 0.7, 0.12] }, // a line of surf on the stones
+  { id: "swell", art: "swell-ship", z: 20, top: 42, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
+  { id: "chop-c", art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
+  { id: "chop-a", art: "chop-a", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
+  { id: "far-b", art: "swell-far-b", z: 64, top: 32, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it
+  { id: "chop-b", art: "chop-b", z: 72, top: 27, depth: 3, cam: [3, -1.1, 3.1, 0.4] },
+  { id: "breaker-a", art: "wave3", z: 76, top: 22, depth: 3, cam: [3.6, 0.8, 0.7, 0.5] }, // tall curling breakers: the foreground only, nothing stands behind them
+  { id: "breaker-b", art: "wave5", z: 80, top: 17, depth: 3, cam: [4.6, -0.9, 3.4, 0.6] },
+  { id: "foam", art: "foam-low", z: 84, top: 10.5, depth: 3, cam: [2.4, -1.3, 2.7, 0.25] },
+];
+
+const B = 3; // `depth` of the beast's boards
+export const PARTS: Part[] = [
+  { id: "ship", art: "ship", z: 40, w: 34, pin: [0.5, 0.86], at: [31, 33.3], depth: 2 },
+  // the ship's own water: a wake streaming behind her and a wave thrown up at her bow (both ride with her, behind her swell)
+  { id: "wake", art: "wake", z: 43, w: 26, pin: [0.97, 0.8], at: [18, 32.4], flip: true, depth: 2 },
+  { id: "bow", art: "bow-wave", z: 43, w: 14, pin: [0.2, 0.95], at: [46, 32.6], flip: true, depth: 2 },
+  // the beast, small: arms from behind, the head, the arms across the ship, the coil that holds the sailor; each comes up through its own churned ring
+  { id: "curl-r", art: "arm-curl-r", z: 36, w: 13, pin: [0.5, 0.97], at: [92, 25], late: true, depth: B },
+  { id: "grip-back", art: "grip-back", z: 39, w: 28, pin: [0.1, 0.95], at: [40, 31], late: true, depth: B },
+  { id: "grip-front", art: "grip-front", z: 46, w: 30, pin: [0.97, 0.15], at: [60, 33], late: true, depth: B },
+  { id: "head", art: "head-open", z: 48, w: 30, pin: [0.5, 0.95], at: [72, 25], late: true, depth: B },
+  { id: "coil-back", art: "coil-back", z: 41, w: 16, pin: [0.5, 0.98], at: [13, 30], late: true, depth: B },
+  { id: "sailor", art: "sailor-held", z: 42, w: 6.5, pin: [0.5, 0.6], at: [13, 35], late: true, depth: B },
+  { id: "coil-front", art: "coil-front", z: 43, w: 14, pin: [0.5, 0.5], at: [13, 33.5], late: true, depth: B },
+  { id: "churn-head", art: "churn-head", z: 63, w: 44, pin: [0.5, 0.78], at: [72, 23], late: true, depth: B },
+  { id: "churn-grip", art: "churn-arm", z: 63, w: 20, pin: [0.5, 0.6], at: [57, 26], late: true, depth: B },
+  { id: "churn-curl", art: "churn-arm", z: 63, w: 16, pin: [0.5, 0.6], at: [92, 25], depth: B },
+];
+export const EYES: Part = { id: "eyes", art: "eyes-pair", z: 37, w: 25, pin: [0.5, 0.95], at: [72, 28], late: true, depth: B };
+
+/** The ship's own ports: twelve in a row on the hull band, as fractions of the ship's picture (one lit for each agent at work). */
+export const PORT = { x0: 0.13, x1: 0.73, y: 0.78, d: 0.045, n: 12 };
+
+// ---- the hour ----
+
+export const SKIES = ["sky-day", "sky-dusk", "sky-night"] as const;
+/** Which backdrop hangs in front: by the sun's altitude, so the dusk and the dawn share one. */
+export function skyBoard(alt: number): (typeof SKIES)[number] {
+  return alt > 6 ? "sky-day" : alt > -9 ? "sky-dusk" : "sky-night";
+}
+/** The place of the sun or the moon from the sky's own numbers (a 390 x 300 box, horizon at 262): x in u, y above the floor. */
+export function bodyAt(b: { x: number; y: number }): { x: number; y: number } {
+  const x = Math.max(6, Math.min(94, (b.x / 390) * 100));
+  const y = 56 + ((262 - b.y) / 220) * 34;
+  return { x, y: Math.max(36, Math.min(82, y)) };
+}
+/** The dark part of the moon's disc, as an SVG path in a box of radius r: the lit part of the opposite phase. */
+export function moonShadow(lit: number, waxing: boolean, r: number): string {
+  const l = 1 - lit;
+  const rx = Math.abs(1 - 2 * l) * r;
+  const side = waxing ? 0 : 1; // the dark side of a waxing moon is its left
+  const sweep = l > 0.5 ? 1 : 0;
+  return `M0 ${-r}A${r} ${r} 0 0 ${side ? 1 : 0} 0 ${r}A${rx.toFixed(2)} ${r} 0 0 ${side ? sweep : 1 - sweep} 0 ${-r}`;
+}
+
+// ---- the kraken ----
+
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const smooth = (t: number) => ((t = clamp(t)), t * t * (3 - 2 * t));
+export const seg = (p: number, a: number, b: number) => smooth((p - a) / (b - a));
+/** The order of the sequence, as stretches of P (0 under the sea, 1 the whole scene). */
+export const STAGES = { churn: [0, 0.14], arm: [0.1, 0.36], head: [0.3, 0.62], grip: [0.55, 0.8], sailor: [0.66, 0.84], look: [0.84, 0.94] } as const;
+export const stageAt = (p: number, k: keyof typeof STAGES) => seg(p, STAGES[k][0], STAGES[k][1]);
+export const RISE_S = 5.5, SINK_S = 2.4, UP_MS = 9000;
+export const STILL_P = 0.9; // the one composed pose shown when nothing may move
+
+export type Beast = { mode: "down" | "up" | "watch"; until: number; greeted: boolean };
+export const beastStart = (): Beast => ({ mode: "down", until: 0, greeted: false });
+/** Only an open incident raises him: up once on arrival, then he sinks to his two eyes while it stays open; when it closes he goes. */
+export function beastStep(s: Beast, incident: boolean, now: number): Beast {
+  let n = { ...s };
+  if (n.mode === "up" && now >= n.until) n.mode = incident ? "watch" : "down";
+  if (!incident) {
+    n.greeted = false;
+    n.mode = "down";
+  }
+  if (incident && !n.greeted && n.mode !== "up") n = { mode: "up", until: now + UP_MS, greeted: true };
+  return n;
+}
+export const beastTarget = (s: Beast) => (s.mode === "up" ? 1 : 0);
+export function approach(v: number, target: number, dt: number): number {
+  const d = (target > v ? 1 / RISE_S : 1 / SINK_S) * dt;
+  return Math.abs(target - v) <= d ? target : v + Math.sign(target - v) * d;
+}
+
+export type Pose = [number, number, number]; // dx u, dy u (up), degrees
+const wob = (t: number, f: number, ph: number, a: number) => a * Math.sin(t * f + ph);
+
+/** A rare, small sign of him with no incident: a ripple and the tip of an arm for a few seconds, once in a long while. 0..1. */
+export function sign(t: number): number {
+  const c = t % 83;
+  return c > 5 && c < 11 ? Math.sin(((c - 5) / 6) * Math.PI) : 0;
+}
+
+/** Every board of the beast for P and time `t`: the pose of each, and the height of his eyes above the water (0 = hidden). `lid` is how far the lids are up. */
+export function beastPoses(P: number, t: number, still: boolean, sg = 0): { parts: Record<string, Pose>; shown: Record<string, boolean>; ship: Pose; lids: number; churn: number } {
+  const w = still ? 0 : 1;
+  const s = (k: keyof typeof STAGES) => stageAt(P, k);
+  const ar = s("arm"), hd = s("head"), gp = s("grip"), sl = s("sailor"), lk = s("look");
+  const parts: Record<string, Pose> = {
+    "curl-r": [0, -22 * (1 - Math.max(ar, hd)), 10 * (1 - ar) + wob(t * w, 1.1, 0, 2.5 * ar)],
+    head: [-2 * lk, -30 * (1 - hd) - 1 * lk, wob(t * w, 0.9, 0, 1.2 * hd) + 4 * lk],
+    "grip-back": [-20 * (1 - gp), -4 * (1 - gp), -12 * (1 - gp)],
+    "grip-front": [26 * (1 - gp), 0, 28 * (1 - gp) + 14 * gp + wob(t * w, 7, 0, 0.5 * seg(gp, 0.9, 1))],
+    "coil-back": [0, -22 * (1 - sl), 0],
+    sailor: [0, -22 * (1 - sl), wob(t * w, 1.3, 0, 2.5 * sl)],
+    "coil-front": [0, -22 * (1 - sl), wob(t * w, 1.1, 0, 2 * sl)],
+    // the churned rings stand a little out of the water while their board is up, and sink behind the front waves when it goes
+    "churn-head": [0, -12 * (1 - s("churn")), 0],
+    "churn-grip": [0, -12 * (1 - ar), 0],
+    "churn-curl": [0, -12 * (1 - Math.max(ar, sg)), 0],
+      };
+  const shown: Record<string, boolean> = { "curl-r": ar > 0 || hd > 0, head: hd > 0, "grip-back": gp > 0, "grip-front": gp > 0, "coil-back": sl > 0, sailor: sl > 0, "coil-front": sl > 0, "churn-head": hd > 0 || P > 0, "churn-grip": ar > 0, "churn-curl": ar > 0 || sg > 0, wake: true, bow: true };
+  const ship: Pose = [2 * gp, -1 * gp, 4 * gp + wob(t * w, 6, 0, 0.4 * seg(gp, 0.9, 1))];
+  // the lids rise as he wakes (at the head's middle) and stay up
+  return { parts, shown, ship, lids: seg(P, 0.42, 0.56), churn: s("churn") };
+}
+
+// ---- the sea's cams, the ship's roll, the clouds ----
+
+export function rowPose(r: Row, t: number, still: boolean): Pose {
+  if (still) return [0, 0, 0];
+  const [a, k, ph, b] = r.cam;
+  return [a * Math.sin(t * k + ph), b * Math.cos(t * k * 1.3 + ph), 0];
+}
+/** The ship's slow roll; `m` is more of it while the beast has hold of her. */
+export function shipRoll(t: number, m: number, still: boolean): Pose {
+  if (still) return [0, 0, 0];
+  const k = 1 + 1.6 * m;
+  return [0.4 * Math.sin(t * 0.5 + 2), 0.35 * Math.sin(t * 1.4 + 1), k * 1.5 * Math.sin(t * 0.9)];
+}
+/** A cloud drawn along its wire: ping-pong between two ends, slow. */
+export function cloudX(i: number, t: number, still: boolean): number {
+  if (still) return 0;
+  const period = 150 + i * 40;
+  const c = ((t / period + i * 0.37) % 1 + 1) % 1;
+  return (c < 0.5 ? c * 2 : 2 - c * 2) * 16 - 8;
+}
+/** A gull on a wire, once in a while: x across the stage in u (null: not out). */
+export function gullAt(t: number): { x: number; flap: number } | null {
+  const c = t % 97;
+  if (c < 60) return null;
+  const f = (c - 60) / 37;
+  return { x: -15 + f * 130, flap: Math.sin(t * 3) };
+}
+/** Lightning: two flashes of a sheet behind the sky, now and then while an incident is open; 0..1. */
+export function flash(t: number, open: boolean): number {
+  if (!open) return 0;
+  const c = t % 31;
+  return c < 0.12 ? 1 : c > 0.35 && c < 0.45 ? 0.6 : 0;
+}

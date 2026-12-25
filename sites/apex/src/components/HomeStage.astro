@@ -1,0 +1,133 @@
+---
+// The stage that opens home in the chart room (LOOK=chart): a painted set of flat boards, standing in the real hour of New York.
+// Everything is here as plain markup, the same for every reader and with no script: the sky, the town, the sea, the ship and the
+// frame. The boards of the kraken come after the first screen (they are in the markup with a blank src; src/scripts/stage.ts gives them
+// their pictures and moves everything: transforms only). Nothing on it is a reading until the clock or a feed said so (scene.ts).
+// Units: calc(var(--su) * n), 1 u = 1% of the set's width (lib/stage.ts).
+import sharp from "sharp";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import manifest from "../stage/art/manifest.json";
+import { EYES, PARTS, PORT, ROWS, SET_H, SKIES, type Part } from "../lib/stage.ts";
+import { moonShadow } from "../lib/stage.ts";
+
+interface Props {
+  /** His name and his focus, from home.md as he wrote them. */
+  name: string;
+  focus: string;
+}
+const { name, focus } = Astro.props;
+
+const ART = import.meta.glob("../stage/art/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const url = (n: string, t: "s" | "l") => {
+  const u = ART[`../stage/art/${n}-${t}.webp`];
+  if (!u) throw new Error(`stage: no picture ${n}-${t}.webp`);
+  return u;
+};
+const widths = new Map<string, number>();
+for (const k of Object.keys(ART)) widths.set(k, (await sharp(readFileSync(join(process.cwd(), "src/stage/art", k.split("/").pop()!))).metadata()).width ?? 0);
+const MAN = manifest as Record<string, { w: number; h: number; bottom?: string }>;
+const dim = (n: string) => {
+  const m = MAN[n];
+  if (!m) throw new Error(`stage: ${n} is not in art/manifest.json`);
+  return m;
+};
+const U = (n: number) => `calc(var(--su) * ${+n.toFixed(3)})`;
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+/** A picture of a board, in two tiers (the browser picks by the width it is drawn at). `late` ones start blank: the script fills them in. */
+function pic(n: string, w: number, extra = "", late = false) {
+  const m = dim(n);
+  const sw = widths.get(`../stage/art/${n}-s.webp`) ?? 0;
+  const lw = widths.get(`../stage/art/${n}-l.webp`) ?? 0;
+  const srcset = `${url(n, "s")} ${sw}w, ${url(n, "l")} ${lw}w`;
+  const sizes = `min(${w}vw, ${w * 6}px)`;
+  const a = `width="${m.w}" height="${m.h}" alt="" decoding="async" draggable="false"`;
+  return late ? `<img ${extra} ${a} src="${BLANK}" data-srcset="${srcset}" sizes="${sizes}">` : `<img ${extra} ${a} src="${url(n, "s")}" srcset="${srcset}" sizes="${sizes}">`;
+}
+const spec = (p: Part) => {
+  const m = dim(p.art);
+  const h = (p.w * m.h) / m.w;
+  return { h, left: -p.pin[0] * p.w, top: -p.pin[1] * h };
+};
+/** A board with a pin: an anchor of no size at the pin, the picture hung from it, its children hung from points on the picture. */
+function part(p: Part, parent?: { w: number; h: number; pin: [number, number] }): string {
+  const s = spec(p);
+  const pos = parent && p.join ? `left:${U((p.join[0] - parent.pin[0]) * parent.w)};top:${U((p.join[1] - parent.pin[1]) * parent.h)}` : `left:${U(p.at![0])};bottom:${U(p.at![1])};z-index:${p.z}`;
+  const inner = pic(p.art, p.w, `class="pi" style="width:${U(p.w)};left:${U(s.left)};top:${U(s.top)}"`, p.late);
+  return `<div class="p" id="b-${p.id}" data-depth="${p.depth}"${p.late ? " data-late" : ""}${p.flip ? " data-flip" : ""} style="${pos}">${inner}${(p.kids ?? []).map((k) => part(k, { w: p.w, h: s.h, pin: p.pin })).join("")}</div>`;
+}
+const row = (r: (typeof ROWS)[number]) => {
+  const m = dim(r.art);
+  const h = 125 * (m.h / m.w);
+  // three copies side by side, the outer two mirrored so the water runs on; each is trimmed a hair so its sawn rim is not a line in the sea
+  const one = (flip: boolean, left: number) => pic(r.art, 125, `class="rw" style="left:${U(left)};width:${U(125)}${flip ? ";transform:scaleX(-1)" : ""}"`);
+  return `<div class="row" id="r-${r.id}" data-depth="${r.depth}" style="z-index:${r.z};height:${U(r.top)}"><div class="strip">${one(true, -12.5 - 123.2)}${one(false, -12.5)}${one(true, -12.5 + 123.2)}<i class="fill" style="top:${U(h - 0.4)};background:${m.bottom ?? "#4a463d"}"></i></div></div>`;
+};
+const ships = PARTS.filter((p) => p.id === "ship")[0]!;
+const sp = spec(ships);
+const ports = Array.from({ length: PORT.n }, (_, i) => {
+  const fx = PORT.x0 + ((PORT.x1 - PORT.x0) * i) / (PORT.n - 1);
+  return `<i class="port" style="left:${U((fx - ships.pin[0]) * ships.w - (PORT.d * ships.w) / 2)};top:${U((PORT.y - ships.pin[1]) * sp.h - (PORT.d * ships.w) / 2)};width:${U(PORT.d * ships.w)};height:${U(PORT.d * ships.w)}"></i>`;
+}).join("");
+const kids = PARTS.filter((p) => p.id !== "ship");
+const MOON_R = 11;
+const clouds = [
+  { art: "cloud1", w: 28, x: 2, y: 80 },
+  { art: "cloud2", w: 32, x: 64, y: 76 },
+  { art: "cloud3", w: 24, x: 38, y: 88 },
+];
+const lamps = [7.2, 20.4, 34.7, 49.5, 62.2, 78.6, 92.8];
+---
+
+<section class="scene" id="scene" aria-labelledby="name" style={`--footlights:url(${url("footlights", "l")});--valance:url(${url("valance", "l")});--curtain:url(${url("curtain-side", "s")});--ply:url(${url("plywood", "s")});--cream:url(${url("cream-board", "s")})`}>
+  <div class="stage" id="stage" data-sky="day">
+    <div class="skies" aria-hidden="true">
+      {SKIES.map((k) => <img class={k === "sky-day" ? "sky" : "sky up"} id={k} src={url(k, "s")} srcset={`${url(k, "s")} ${widths.get(`../stage/art/${k}-s.webp`)}w, ${url(k, "l")} ${widths.get(`../stage/art/${k}-l.webp`)}w`} sizes="100vw" width={dim(k).w} height={dim(k).h} alt="" decoding="async" />)}
+    </div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <div class="set" aria-hidden="true">
+      <div class="wires" id="wires"></div>
+      <div class="hang" id="sun" data-w="14" style={`z-index:5;width:${U(14)}`}><div set:html={pic("sun", 14)} /></div>
+      <div class="hang" id="moon" data-w="12" hidden style={`z-index:5;width:${U(12)}`}>
+        <div set:html={pic("moon", 12)} />
+        <svg class="phase" viewBox={`${-MOON_R * 1.3} ${-MOON_R * 1.3} ${MOON_R * 2.6} ${MOON_R * 2.6}`} focusable="false"><path id="moon-dark" d={moonShadow(0.5, true, MOON_R)} /></svg>
+      </div>
+      {clouds.map((c, i) => <div class="hang cloud" id={`cloud${i}`} data-w={c.w} style={`z-index:${6 + i};left:${U(c.x)};top:${U(SET_H - c.y)};width:${U(c.w)}`} set:html={pic(c.art, c.w)} />)}
+      <div class="hang gull" id="gull" hidden style={`z-index:7;width:${U(7)};top:${U(SET_H - 72)}`} set:html={pic("gull", 7)} />
+      <div class="coast" id="coast" data-depth="0" style={`z-index:12;left:${U(2)};bottom:${U(44.5)};width:${U(62)}`}>
+        <div set:html={pic("coast-day", 62)} />
+        <i class="windows"></i>
+      </div>
+      {[{ x: -34, w: 13 }, { x: 119, w: 11, flip: true }].map((f) => <div class="far-ship" data-depth="0" style={`z-index:11;left:${U(f.x)};bottom:${U(48.4)};width:${U(f.w)}${f.flip ? ";transform:scaleX(-1)" : ""}`} set:html={pic("ship", f.w)} />)}
+      <Fragment set:html={ROWS.map(row).join("")} />
+      <div class="p" id="b-ship" data-depth="2" style={`left:${U(ships.at![0])};bottom:${U(ships.at![1])};z-index:${ships.z}`}>
+        <img class="pi" style={`width:${U(ships.w)};left:${U(sp.left)};top:${U(sp.top)}`} src={url("ship", "s")} srcset={`${url("ship", "s")} ${widths.get("../stage/art/ship-s.webp")}w, ${url("ship", "l")} ${widths.get("../stage/art/ship-l.webp")}w`} sizes={`min(${ships.w}vw, ${ships.w * 6}px)`} width={dim("ship").w} height={dim("ship").h} alt="" decoding="async" draggable="false" />
+        <Fragment set:html={ports} />
+      </div>
+      <Fragment set:html={kids.map((p) => part(p)).join("")} />
+      <div class="p eyes" id="b-eyes" data-depth="3" data-late style={`left:${U(EYES.at![0])};bottom:${U(EYES.at![1])};z-index:${EYES.z}`}><Fragment set:html={pic(EYES.art, EYES.w, `class="pi" style="width:${U(EYES.w)};left:${U(-EYES.pin[0] * EYES.w)};top:${U(-EYES.pin[1] * ((EYES.w * dim(EYES.art).h) / dim(EYES.art).w))}"`, true)} /></div>
+    </div>
+    <div class="gel" id="gel" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true">{[-2, -1, 0, 1, 2].flatMap((k) => lamps.map((x) => <i style={`left:${U(x + k * 100)}`}></i>))}</div>
+    <div class="frame" aria-hidden="true"><div class="tiles v">{[-3, -2, -1, 0, 1, 2, 3].map((k) => <img class={k % 2 ? "flipx" : ""} src={url("valance", "l")} alt="" width="1505" height="200" style={`left:${U(k * 98.8)}`} />)}</div><i class="curtain l"></i><i class="curtain r"></i><div class="tiles f">{[-3, -2, -1, 0, 1, 2, 3].map((k) => <img class={k % 2 ? "flipx" : ""} src={url("footlights", "l")} alt="" width="1515" height="145" style={`left:${U(k * 98.8)}`} />)}</div></div>
+    <div class="title">
+      <h1 id="name">{name}</h1>
+      <p class="scene-focus">{focus}</p>
+    </div>
+    <button class="pause" id="pause" type="button" aria-pressed="false" aria-label="Pause the stage"><i></i></button>
+  </div>
+  <ul class="plaques" id="plaques">
+    <li class="p-clock" id="scene-plaque"><b id="scene-clock"></b><span id="scene-watch"></span><span id="scene-bells"></span></li>
+    <li class="p-work" id="p-work"><b></b><span></span></li>
+    <li class="p-inc" id="p-inc"><b></b><span></span></li>
+  </ul>
+  <p class="moon-name vh" id="moon-name"></p>
+  <div class="scene-wake" id="scene-wake">
+    <div class="wake-window">
+      <p class="wake-tag" aria-hidden="true"><b>The wake</b></p>
+      <svg id="wake-svg" class="wake-svg" height="200" focusable="false"></svg>
+      <i class="wake-glass" aria-hidden="true"></i>
+    </div>
+    <p class="wake-read" id="wake-read"></p>
+  </div>
+</section>
