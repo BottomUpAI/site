@@ -59,8 +59,8 @@ describe("lightDeck", () => {
 
 describe("the look is only with the switch", () => {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
-  test("every rule in ship-deck.css is under html[data-look=chart]; no animation", () => {
-    const css = read("../../src/styles/ship-deck.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  test("every rule in the three sheets is under html[data-look=chart]; no animation", () => {
+    const css = ["ship-deck", "council-deck", "about-course"].map((f) => read(`../../src/styles/${f}.css`)).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
     const sel = css.split("{").slice(0, -1).map((s) => s.split("}").pop()!.trim()).filter((s) => s && !s.startsWith("@"));
     for (const s of sel) expect(s.split(",").every((x) => x.trim().startsWith('html[data-look="chart"]'))).toBe(true);
     expect(css).not.toMatch(/animation|transition/);
@@ -68,6 +68,6 @@ describe("the look is only with the switch", () => {
   test("the pages reach the plate, the course and the roll only through chartLook()", () => {
     expect(read("../../src/agent-pages/NinePage.astro")).toMatch(/chartLook\(\) && <DeckPlate/);
     expect(read("../../src/pages/about/index.astro")).toMatch(/chartLook\(\) && <AboutCourse/);
-    expect(read("../../src/components/Home.astro")).toMatch(/agentPagesOn\(\) && <><link rel="stylesheet" href=\{deckCss\} \/><ShipRoll/);
+    expect(read("../../src/components/Home.astro")).toMatch(/agentPagesOn\(\) && <ShipRoll/);
   });
 });

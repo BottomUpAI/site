@@ -16,11 +16,11 @@ import { agentPagesOn, LIVE_AGENTS } from "../../lib/agent-pages.mjs";
 import "../../styles/council-house.css";
 import "../../styles/council.css";
 import { chartLook } from "@bottomuplabs/ui/nav";
-import deckCss from "../../styles/ship-deck.css?url";
+import deckCss from "../../styles/council-deck.css?url";
 import { stations } from "../../lib/ship-deck.ts";
 // The agents' pages, each one link: names and offices as the agents' data has them (no text of ours).
 const live = agentPagesOn() ? AGENTS.filter((a) => LIVE_AGENTS.includes(a.handle)) : [];
-// With LOOK=chart the list is the ship's general arrangement (src/styles/ship-deck.css): the same links, aft to fore, each in its
+// With LOOK=chart the list is the ship's general arrangement (src/styles/council-deck.css): the same links, aft to fore, each in its
 // office's room (data-* only, for the stylesheet and src/scripts/council-deck.ts). Without it, the list as it was.
 const place = new Map(stations().map((s) => [s.handle, s]));
 const agents = chartLook() ? [...live].sort((a, b) => (place.get(a.handle)?.frame ?? 99) - (place.get(b.handle)?.frame ?? 99)) : live;
