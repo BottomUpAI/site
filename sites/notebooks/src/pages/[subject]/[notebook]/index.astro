@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { FONT_FILES } from "@bottomuplabs/ui/fonts";
+import Shelf from "../../../components/Shelf.astro";
 import Base from "../../../layouts/Base.astro";
 import { allNotebooks, everyNotebook } from "../../../lib/content.ts";
 import { BY_LABEL, REPOSITORY, STATUS_LABEL, dateLine, neighbours, type Notebook } from "../../../lib/listing.ts";
@@ -22,6 +23,7 @@ interface Props {
 
 const { notebook, previous, next } = Astro.props;
 const path = `/${notebook.id}/`;
+const shelf = notebook.reset === undefined ? (await allNotebooks()).filter((other) => other.subject === notebook.subject).sort((a, b) => a.order - b.order) : [];
 const description = notebook.description ?? (notebook.summary === "" ? notebook.title : notebook.summary);
 // Notebook images are often tiny arrays rendered one pixel per element; show
 // them at twice their size, with hard pixel edges (see .output-image below).
@@ -91,6 +93,7 @@ const FONTS = [FONT_FILES.serif, FONT_FILES.ui, FONT_FILES.mono];
       )
     }
     <footer class="notebook-footer">
+      <Shelf notebooks={shelf} current={notebook.id} />
       {
         (previous !== undefined || next !== undefined) && (
           <nav class="neighbours" aria-label={notebook.subjectTitle}>
