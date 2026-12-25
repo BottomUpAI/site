@@ -48,6 +48,13 @@ test.describe("chart look", () => {
     expect(new Set(seen).size).toBe(HANDLES.length);
   });
 
+  test("the plate draws one fitting for each instrument the agent has", async ({ page }) => {
+    await page.goto("/agents/rook/");
+    const n = await page.locator(".deck-gear svg").count();
+    expect(n).toBeGreaterThan(0);
+    expect(await page.locator(".deck-gear svg.on").count()).toBeLessThanOrEqual(n);
+  });
+
   test("the plate is reached by keyboard, links have names, no axe violations, in both schemes", async ({ page }) => {
     for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme });
@@ -102,8 +109,10 @@ test.describe("chart look", () => {
       await expect(flags.nth(i)).toHaveAttribute("aria-label", /^\d{4}-\d\d-\d\d: .+/);
     }
     await flags.nth(n - 1).focus();
+    expect(await flags.nth(n - 1).evaluate((a) => getComputedStyle(a).outlineStyle)).toBe("solid"); // a visible ring
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#e-/);
+    await expect(page.locator(".timeline li:target")).toHaveCount(1); // the course and the list are one object: the entry is lit
     const r = await new AxeBuilder({ page }).include(".course").analyze();
     expect(r.violations).toEqual([]);
   });

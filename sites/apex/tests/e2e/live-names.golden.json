@@ -167,11 +167,11 @@
  [
   "incidents",
   "img",
-  "incident 2026-12-21-mirror-late: open"
+  "incident open 2026-12-21-mirror-late the Castellan opened 03:30, open for 5 h 40 min"
  ],
  [
   "incidents",
   null,
-  "incident 2026-12-19-flux-stuck: closed, postmortem"
+  "incident closed 2026-12-19-flux-stuck the Goldentooth Works opened Dec 18 22:12, lasted 12 h 28 min, postmortem"
  ]
 ]

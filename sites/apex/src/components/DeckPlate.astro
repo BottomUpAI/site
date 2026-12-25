@@ -3,6 +3,7 @@
 // drawn in the agent's own palette (data-agent on the page gives --lit and --lit-edge). It shows the ship's name, the deck and
 // frame the agent's compartment is, the whole arrangement as a map of compartments (the agent's lit) and plain links: aft,
 // fore, the ship (home) and the council. All anchors, no script. The words are labels and the agents' own names.
+import { agentOf } from "../lib/agent-data.ts";
 import { neighbours } from "../lib/ship-deck.ts";
 import { councilPageOn } from "../lib/council-page.mjs";
 
@@ -13,6 +14,19 @@ const { handle } = Astro.props;
 const { all, here, aft, fore } = neighbours(handle);
 const mates = all.filter((s) => here?.room.includes(s.handle) && s !== aft && s !== fore);
 const label = (s: (typeof all)[number]) => (s.office ? `${s.name}, ${s.office}` : s.name);
+// The room's fittings: one small drawn glyph for each instrument the agent has (its kind), solid where a feed carries its reading
+// today (agents.json "real"), dashed where it does not yet. Decorative: the page below names and shows each one.
+const GLYPH: Record<string, string> = {
+  dial: '<circle cx="8" cy="8" r="6"/><path d="M8 8l3-3"/>',
+  level: '<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M4 8h8"/>',
+  tide: '<path d="M1 6q3-3 7 0t7 0M1 11q3-3 7 0t7 0"/>',
+  strip: '<path d="M2 4h12M2 8h12M2 12h12"/>',
+  tally: '<path d="M3 3v10M6 3v10M9 3v10M12 3v10M2 11L13 5"/>',
+  lamp: '<circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/>',
+  log: '<path d="M3 2h10v12H3zM5 6h6M5 9h6M5 12h3"/>',
+};
+const agent = agentOf(handle);
+const fittings = (agent?.instruments ?? []).map((i) => ({ kind: i.kind, on: agent!.real.includes(i.id) }));
 const DECK = { upper: "Upper deck", lower: "Lower deck" } as const;
 ---
 
@@ -26,6 +40,11 @@ const DECK = { upper: "Upper deck", lower: "Lower deck" } as const;
           <span>Frame {here.frame}</span>
         </p>
       </div>
+      {fittings.length > 0 && (
+        <p class="deck-gear" aria-hidden="true">
+          {fittings.map((f) => <svg viewBox="0 0 16 16" width="16" height="16" class={f.on ? "on" : "off"} fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" set:html={GLYPH[f.kind]} />)}
+        </p>
+      )}
       <ol class="deck-map">
         {all.map((s) => (
           <li data-deck={s.deck} class={s.handle === handle ? "here" : undefined}>
