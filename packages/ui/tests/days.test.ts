@@ -192,6 +192,9 @@ describe("the grid", () => {
     // A day with something shows its groups, in the grid's order, at their levels.
     const real = lastDays([{ version: 2, date: "2026-10-22", rowing: { km: 5 } }], { ...index, since: { rowing: "2026-10-22" }, posts: [], days: { "2026-10-22": levels({ rowing: 3 }) } }, 1);
     expect(real[0]!.kinds).toEqual([{ letter: "r", level: 3 }]);
+    // A day that held every kind keeps every kind (the line draws them all, none cut).
+    const busy = lastDays([{ version: 2, date: "2026-12-09", rowing: { km: 5 } }], { ...index, since: { mathacademy: "2026-12-01", notebooks: "2026-12-01", cards: "2026-12-01", system_design: "2026-12-01", questions: "2026-12-01", reading: "2026-12-01", rowing: "2026-12-01", tensors: "2026-12-01" }, posts: [], days: { "2026-12-09": levels({ mathacademy: 4, notebooks: 1, tensors: 3, system_design: 1, questions: 2, reading: 1, rowing: 3 }) } }, 1);
+    expect(busy[0]!.kinds.map((k) => k.letter)).toEqual(["m", "n", "c", "s", "q", "e", "r"]);
   });
 
   test("every group has its own letter and a color in each scheme that stands out from the page (3:1)", () => {

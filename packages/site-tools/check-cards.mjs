@@ -12,8 +12,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-/** A mark that has a card: any element named by `aria-describedby` and followed by a `.card` (home's cells, dots and lights, the timeline's dots), an inline quote, a check mark, a day's link square (the unlinked glyph has no card), or a turn with its card. */
-const CARD_MARK = /<[a-z]+\b[^>]*\baria-describedby="[^"]+"[^>]*>(?:\s*<\/[a-z]+>)?\s*<span\b[^>]*\bclass="card"|<[a-z]+\b[^>]*\bclass="[^"]*\b(?:said-inline|check-mark)\b|<a\b[^>]*\bclass="[^"]*\bday-sq\b|<div\b[^>]*\bclass="turn\b[^"]*"[^>]*>\s*<span\b[^>]*\bclass="rail"[^>]*>[\s\S]{0,300}?<span\b[^>]*\bclass="card"/;
+/** A mark that has a card: any element named by `aria-describedby` and followed by a `.card` (home's cells, dots and lights, the timeline's dots), an inline quote, a check mark, or a turn with its card. */
+const CARD_MARK = /<[a-z]+\b[^>]*\baria-describedby="[^"]+"[^>]*>(?:\s*<\/[a-z]+>)?\s*<span\b[^>]*\bclass="card"|<[a-z]+\b[^>]*\bclass="[^"]*\b(?:said-inline|check-mark)\b|<div\b[^>]*\bclass="turn\b[^"]*"[^>]*>\s*<span\b[^>]*\bclass="rail"[^>]*>[\s\S]{0,300}?<span\b[^>]*\bclass="card"/;
 /** The script Cards.astro makes, as an external file. */
 const CARDS_SCRIPT = /<script\b[^>]*\bsrc="[^"]*\/Cards\.astro_astro_type_script[^"]*\.js"/;
 

@@ -37,7 +37,7 @@ const last = days.at(-1)?.date;
               <span class="dl-f dl-none" />
             ) : (
               <span class="dl-f">
-                {f.kinds.slice(0, 4).map((k) => (
+                {f.kinds.map((k) => (
                   <b style={`--c:var(--day-${k.letter});--p:${STEP[k.level]}%`} />
                 ))}
               </span>

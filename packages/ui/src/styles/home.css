@@ -78,7 +78,7 @@
 }
 
 /* A band of many tab stops opens with a link past them, seen only while the
-   keyboard is on it, as the grid's is (DayGrid.astro). */
+   keyboard is on it. */
 .band > .band-body > .skip {
   position: absolute;
   left: -100vw;

@@ -47,18 +47,19 @@ export function months(days: Day[], index: DayIndex): Month[] {
 }
 
 /** How many days of each week (Sunday to Saturday, oldest first) held each kind, and where each month begins. */
-export function lanes(months: Month[]): { weeks: number; lanes: { letter: string; label: string; counts: number[] }[]; ticks: { at: number; text: string }[] } {
+export function lanes(months: Month[]): { weeks: number; lanes: { letter: string; label: string; counts: number[] }[]; ticks: { at: number; text: string; year?: string }[] } {
   const cells = months.flatMap((m) => m.cells);
   const first = cells[0] === undefined ? 0 : utc(cells[0].date).getUTCDay();
   const weeks = Math.ceil((cells.length + first) / 7);
   const counts = KEY.map(() => Array.from({ length: weeks }, () => 0));
-  const ticks: { at: number; text: string }[] = [];
+  const ticks: { at: number; text: string; year?: string }[] = [];
   cells.forEach((cell, i) => {
     const week = Math.floor((i + first) / 7);
     KEY.forEach(({ letter }, k) => {
       if (has(cell.classes, letter)) counts[k]![week]! += 1;
     });
-    if (cell.n === 1) ticks.push({ at: week, text: cell.date.slice(5, 7) === "01" ? cell.date.slice(0, 4) : MONTH_NAMES[Number(cell.date.slice(5, 7)) - 1]![0]! });
+    // Each month's letter; the year under the first and under every January.
+    if (cell.n === 1) ticks.push({ at: week, text: MONTH_NAMES[Number(cell.date.slice(5, 7)) - 1]![0]!, ...(cell.date.slice(5, 7) === "01" || ticks.length === 0 ? { year: cell.date.slice(0, 4) } : {}) });
   });
   return { weeks, lanes: KEY.map((k, i) => ({ ...k, counts: counts[i]! })), ticks };
 }

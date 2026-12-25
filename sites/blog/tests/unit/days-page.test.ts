@@ -17,7 +17,7 @@ const index: DayIndex = {
   days: { "2026-01-30": levels({ mathacademy: 2 }), "2026-02-02": levels({ mathacademy: 3, rowing: 1 }), "2026-04-01": levels({ mathacademy: 1 }) },
 };
 
-test("months run from the first record to the last, with the weekday of the 1st as padding and the days that held each kind", () => {
+test("months run from the first record to the last, with the weekday of the first day shown as padding, and the days that held each kind", () => {
   const built = months(days, index);
   expect(built.map((m) => [m.key, m.name, m.cells.length, m.records])).toEqual([["2026-01", "January", 2, 1], ["2026-02", "February", 28, 1], ["2026-03", "March", 31, 0], ["2026-04", "April", 1, 1]]);
   // Jan 30 is a Friday, so the month is padded by the weekday of its first cell; February 1, 2026 is a Sunday.
@@ -34,5 +34,5 @@ test("lanes count each week's days per kind, oldest week first, and tick each mo
   expect(out.lanes[0]!.counts[0]).toBe(1);
   expect(out.lanes[0]!.counts.reduce((a, b) => a + b, 0)).toBe(3);
   expect(out.lanes[6]!.counts.reduce((a, b) => a + b, 0)).toBe(1);
-  expect(out.ticks.map((t) => t.text)).toEqual(["F", "M", "A"]);
+  expect(out.ticks.map((t) => [t.text, t.year])).toEqual([["F", "2026"], ["M", undefined], ["A", undefined]]);
 });

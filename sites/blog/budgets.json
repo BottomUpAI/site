@@ -24,12 +24,12 @@
       }
     },
     {
-      "name": "the days page: a calendar of every month, about 280 day links, each named by its figures (Dec 25)",
+      "name": "the days page: a calendar of every month, about 280 day links each named by its figures; it grows with every day (about 0.2 KB), so look again at the end of 2027 or split it by year (Dec 25)",
       "match": "^days/index\\.html$",
       "budgets": {
-        "html": 140,
+        "html": 150,
         "css": 36,
-        "total": 340
+        "total": 350
       }
     }
   ]

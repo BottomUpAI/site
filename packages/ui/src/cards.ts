@@ -27,7 +27,7 @@ export const CLOSED = "data-cards-closed";
 /** What a card hangs from: a mark with a described-by card, or one of the
  *  marks whose card is a pseudo-element (the check mark, a day's square, an
  *  inline quote). */
-const MARK = "[aria-describedby], .turn > .rail, .check-mark, .day-sq, .said-inline";
+const MARK = "[aria-describedby], .turn > .rail, .check-mark, .said-inline";
 
 /** Marks whose card goes under them (the card is the mark's next sibling). */
 const UNDER = ".cell, .dot, .light, .nb, .said-inline, .m, .word";
@@ -74,9 +74,9 @@ function place(mark: HTMLElement, at?: { x: number; y: number }): void {
   card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth)}px`;
 }
 
-/** Marks whose card is a pseudo-element, flush under the mark: a day's square
- *  in the grid of days, and a council turn's check mark. */
-const LABELED = "a.day-sq, .check-mark";
+/** Marks whose card is a pseudo-element, flush under the mark: a council
+ *  turn's check mark. */
+const LABELED = ".check-mark";
 
 /** The root attribute that says the script is running: the pseudo-element
  *  cards hang from their marks only then (see authorship.css);

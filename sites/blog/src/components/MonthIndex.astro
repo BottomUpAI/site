@@ -20,7 +20,7 @@ const { months } = Astro.props;
       <tr>
         <th scope="row">{m.records > 0 ? <a href={`#m${m.key}`}>{m.name.slice(0, 3)} {m.year}</a> : <span>{m.name.slice(0, 3)} {m.year}</span>}</th>
         <td>{m.records}</td>
-        {KEY.map((k) => <td class:list={{ nil: !m.kinds[k.letter] }}>{m.kinds[k.letter] ?? "·"}</td>)}
+        {KEY.map((k) => (m.kinds[k.letter] ? <td>{m.kinds[k.letter]}</td> : <td class="nil"><span aria-hidden="true">·</span></td>))}
       </tr>
     ))}
   </tbody>

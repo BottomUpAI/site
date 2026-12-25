@@ -52,8 +52,7 @@
 
 /* Escape (cards.ts) hides every card until the reader moves on. */
 :root[data-cards-closed] .card,
-:root[data-cards-closed] .check-mark::after,
-:root[data-cards-closed] a.day-sq::after {
+:root[data-cards-closed] .check-mark::after {
   display: none !important;
 }
 
