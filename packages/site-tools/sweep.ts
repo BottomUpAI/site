@@ -8,8 +8,8 @@ export type Counts = { marks: number; walked: number; skipped: number; unshown: 
 
 /** Puts `window.__sweep` into the page: find the marks, place one, check its open card. */
 function install() {
-  // The drawings' own marks: a climb's flag and a ring's arc show a text (not a .card) inside themselves while hovered or focused.
-  const MARK = "[aria-describedby], .turn > .rail, .check-mark, .said-inline, svg a.cl-flag, svg .rg-arc";
+  // The drawings' own marks: a climb's flag and a ring's arc show a text (not a .card) inside themselves while hovered or focused. The slim climb on a post (.rail) shows none, by design.
+  const MARK = "[aria-describedby], .turn > .rail, .check-mark, .said-inline, .climb:not(.rail) svg a.cl-flag, svg .rg-arc";
   const CARD = ".card, [role=tooltip]";
   const w = window as any;
   const rect = (e: Element) => e.getBoundingClientRect();
