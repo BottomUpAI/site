@@ -22,11 +22,16 @@ const { timeline } = await aboutSource(Astro.site);
   {chartLook() && <link rel="stylesheet" href={courseCss} />}
   {chartLook() && <AboutCourse all={loadEntries()} marks={timeline} />}
   <div class="prose"><Content /></div>
+  {chartLook() && <p class="made">The pictures on the home page were painted with an image model from written prompts, which are kept in the repository beside them.</p>}
   <Timeline entries={timeline} />
   <p class="resume"><a href={resume}>Résumé (PDF)</a> · <a href="/about.md">Markdown</a> · <a href="/about.txt">Plain text</a> · <a href="/timeline/">Timeline</a></p>
 </Base>
 
 <style>
+  .made {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
   .resume {
     margin-top: var(--space-5);
     font-family: var(--font-ui);

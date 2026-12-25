@@ -42,11 +42,11 @@ async function open(page: Page): Promise<void> {
  *  lines and their one source-and-time line) says its words, as the design asks. */
 const strayText = (page: Page) =>
   page.evaluate((words) => {
-    // #scene (the chart room): his name and focus as he wrote them, the plaque (the clock) and the wake's one legend (feed numbers); its words are held to that in tests/unit/scene.test.ts. The builds band's lamp words say who may open a build. .ship-roll is a shut fold of the agents' names (ship-3c).
+    // #scene (the chart room): his name and focus as he wrote them, the three plaques (the clock; the count of agents; the incident) and the wake's one reading line (feed numbers); its words are held to that in tests/unit/scene.test.ts. The builds band's lamp words say who may open a build. .ship-roll is a shut fold of the agents' names (ship-3c).
     const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
     const stray: string[] = [];
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .builds-line, #scene, .ship-roll, .band[data-band=\"builds\"] .bp-name, .band[data-band=\"builds\"] .bp-access")) continue;
+      if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, #agents-now > .figure, #council-line, #lights, #incidents, #agents-asof, .builds-line, #scene, noscript, .ship-roll, .band[data-band=\"builds\"] .bp-name, .band[data-band=\"builds\"] .bp-access")) continue;
       if (node.parentElement?.matches(".band > .band-word") && words.includes(node.textContent!)) continue;
       if (node.textContent!.trim() !== "") stray.push(node.textContent!);
     }

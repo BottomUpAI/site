@@ -1,0 +1,2 @@
+/* In a page without script: the plaques and the wake would be empty boards, so they are not shown. */
+.plaques, .scene-wake { display: none; }

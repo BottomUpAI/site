@@ -4,7 +4,7 @@
 import { fileURLToPath } from "node:url";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Home from "../../src/components/Home.astro";
@@ -20,8 +20,11 @@ beforeAll(() => {
   before = { look: process.env["LOOK"], things: process.env["PUBLIC_THINGS"] };
   process.env["LOOK"] = "chart";
   process.env["PUBLIC_THINGS"] = PUBLIC_THINGS;
+  // The stage is compiled in only when the build says LOOK=chart; the unit run is not that build, so say it here.
+  vi.stubGlobal("__CHART__", true);
 });
 afterAll(() => {
+  vi.unstubAllGlobals();
   for (const [k, v] of [["LOOK", before.look], ["PUBLIC_THINGS", before.things]] as const) v === undefined ? delete process.env[k] : (process.env[k] = v);
 });
 

@@ -160,7 +160,10 @@ function measure(htmlPath, page) {
   }
   for (const url of importGraph(scripts)) sizes.js += size(url, page);
   sizes.js += [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + (m[1]?.length ?? 0), 0);
-  for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) sizes.images += size(url, page);
+  // each picture once, as scripts and fonts: a browser fetches a repeated one a single time
+  const images = new Set();
+  for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) images.add(url.split(/[?#]/)[0]);
+  for (const url of images) sizes.images += size(url, page);
   sizes.total = sizes.html + sizes.css + sizes.js + sizes.fonts + sizes.images;
   return sizes;
 }

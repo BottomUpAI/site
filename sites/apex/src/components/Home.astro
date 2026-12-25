@@ -20,13 +20,14 @@ import { chartLook } from "@bottomuplabs/ui/nav";
 import buildsCss from "../styles/builds-chart.css?url";
 import { loadBuilds } from "../lib/public-things.ts";
 import sceneCss from "../styles/scene.css?url";
+import stageCss from "../styles/stage.css?url";
+import nojsCss from "../styles/stage-nojs.css?url";
 import ShipRoll from "./ShipRoll.astro";
 import { agentPagesOn } from "../lib/agent-pages.mjs";
 import agentsFontCss from "@bottomuplabs/ui/styles/agents.css?url";
 import Band from "./Band.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import BuildPorthole from "./BuildPorthole.astro";
-import HomeScene from "./HomeScene.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
 import TimelineRows from "./TimelineRows.astro";
@@ -46,6 +47,8 @@ interface Props {
 const { name, focus, line, days, index, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
+// Only a build with LOOK=chart carries the stage and its pictures: __CHART__ is false elsewhere, so the import is dropped from the bundle.
+const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : undefined;
 ---
 
 {chartLook() && <link rel="stylesheet" href={buildsCss} />}
@@ -54,7 +57,10 @@ const builds = loadBuilds();
     <>
       <link rel="stylesheet" href={agentsFontCss} />
       <link rel="stylesheet" href={sceneCss} />
-      <HomeScene name={name} focus={focus ?? ""} />
+      <link rel="stylesheet" href={stageCss} />
+      <link rel="stylesheet" href="/stage-boards.css" />
+      <noscript><link rel="stylesheet" href={nojsCss} /></noscript>
+      {HomeStage && <HomeStage name={name} focus={focus ?? ""} />}
       {Astro.slots.has("intro") && (
         <div id="intro">
           <slot name="intro" />
