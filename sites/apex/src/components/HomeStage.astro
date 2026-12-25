@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import manifest from "../stage/art/manifest.json";
-import { CLOUDS, COAST, EYES, FAR_SHIPS, LAMPS, PARTS, PORT, ROWS, SKIES } from "../lib/stage.ts";
+import { CLOUDS, COAST, EYES, FAR_SHIPS, LAMPS, PARTS, PORT, ROWS, ROW_COPIES, SKIES } from "../lib/stage.ts";
 import { moonShadow } from "../lib/stage.ts";
 
 interface Props {
@@ -44,7 +44,7 @@ function pic(n: string, w: number, cls = "", late = false) {
 /** A board with a pin: an anchor of no size at the pin, the picture hung from it. */
 const part = (p: (typeof PARTS)[number]) => `<div class="p" id="b-${p.id}" data-depth="${p.depth}"${p.flip ? " data-flip" : ""}>${pic(p.art, p.w, "pi", p.late)}</div>`;
 /** A wave row: three copies side by side, the outer two mirrored so the water runs on. */
-const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${pic(r.art, 125, "rw c0 fl")}${pic(r.art, 125, "rw c1")}${pic(r.art, 125, "rw c2 fl")}<i class="fill"></i></div></div>`;
+const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${Array.from({ length: ROW_COPIES }, (_, k) => pic(r.art, 125, `rw c${k}${k % 2 ? "" : " fl"}`)).join("")}<i class="fill"></i></div></div>`;
 const kids = PARTS.filter((p) => p.id !== "ship");
 const ports = Array.from({ length: PORT.n }, (_, i) => `<i class="port n${i}"></i>`).join("");
 const MOON_R = 11;
@@ -58,7 +58,8 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
 <section class="scene" id="scene" aria-labelledby="name">
   <div class="stage" id="stage" >
     <div class="skies" aria-hidden="true">
-      {SKIES.map((k) => <img class="sky" id={k} src={k === "sky-day" ? url(k, "s") : BLANK} {...(k === "sky-day" ? { srcset: skySet(k) } : { "data-srcset": skySet(k) })} sizes="(max-width: 600px) 40vw, 100vw" width={dim(k).w} height={dim(k).h} alt="" decoding="async" />)}
+      {/* each backdrop is its own width wide, then again mirrored, then again, 12 u of each melting into the next: a wide opening shows more sky and not a bigger one */}
+      {SKIES.map((k) => <div class="sky" id={k}>{[0, 1, 2].map((i) => <img class={`sk t${i}`} src={k === "sky-day" ? url(k, "s") : BLANK} {...(k === "sky-day" ? { srcset: skySet(k) } : { "data-srcset": skySet(k) })} sizes="(max-width: 600px) 40vw, 100vw" width={dim(k).w} height={dim(k).h} alt="" decoding="async" />)}</div>)}
     </div>
     <div class="flash" id="flash" aria-hidden="true"></div>
     <div class="set" aria-hidden="true">
@@ -68,13 +69,13 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
         <div set:html={pic("moon", 12)} />
         <svg class="phase" viewBox={`${-MOON_R * 1.3} ${-MOON_R * 1.3} ${MOON_R * 2.6} ${MOON_R * 2.6}`} focusable="false"><path id="moon-dark" d={moonShadow(0.5, true, MOON_R)} /></svg>
       </div>
-      {CLOUDS.map((c, i) => <div class="hang cloud" id={`cloud${i}`}><Fragment set:html={hung} /><div set:html={pic(c.art, c.w)} /></div>)}
+      {CLOUDS.map((c, i) => <div class={`hang cloud${c.wide ? " wide" : ""}`} id={`cloud${i}`}><Fragment set:html={hung} /><div set:html={pic(c.art, c.w)} /></div>)}
       <div class="hang gull" id="gull" hidden><Fragment set:html={hung} /><div set:html={pic("gull", 7)} /></div>
       <div class="coast" id="coast" data-depth="0">
         <div set:html={pic(COAST.art, COAST.w)} />
         <i class="windows"></i>
       </div>
-      {FAR_SHIPS.map((_f, i) => <div class={`far-ship f${i}`} data-depth="0" set:html={pic("ship", 12)} />)}
+      {FAR_SHIPS.map((_f, i) => <div class={`far-ship wide f${i}`} data-depth="0" set:html={pic("ship", 12)} />)}
       <Fragment set:html={ROWS.map(row).join("")} />
       <div class="p" id="b-ship" data-depth="2">
         <Fragment set:html={pic("ship", 34, "pi")} />

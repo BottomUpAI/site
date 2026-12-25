@@ -6,6 +6,12 @@
 // and nothing swaps for another picture in view. What a stagehand could do with a flat board, a pin, a rail, a string or a lamp.
 
 export const SET_H = 116; // the set's height in u (the clouds and the gull are tuned to it)
+/** The proscenium opening is as wide as the window, up to this many u (1600 px at 6.4 px a u); a window narrower than 100 u scales the whole set down, a wider one shows more stage at the same scale, and past this the house is dark. */
+export const OPEN_MAX = 250;
+/** The opening's width in u for a stage `px` wide, at `su` px to the u. */
+export const openingW = (px: number, su: number) => Math.min(OPEN_MAX, px / su);
+/** Where a board stands across the opening: `l` from the left edge, `c` from the middle (the ship, the beast and the lamps are one group), `r` from the right edge. x is its place on a stage 100 u wide. */
+export type Anchor = "l" | "c" | "r";
 export const STAGE_H = 112; // the stage's height in u: heights above the floor (the rows' crests, the horizon, bodyY) are measured from its bottom
 
 export type Part = {
@@ -23,23 +29,25 @@ export type Part = {
   late?: boolean;
   /** Mirrored (a board painted facing the other way). */
   flip?: boolean;
+  /** Which edge or the middle of the opening it keeps its x from (default: the middle). */
+  ax?: Anchor;
   /** How deep it stands in the light: 0 far .. 3 near (night darkens the far boards more, the footlights lift the near ones). */
   depth: 0 | 1 | 2 | 3;
 };
 
 // The sea: rows of wave boards, back to front. `top` is the height of the board's crest line above the floor, `ar` its picture's
 // height / width (set by manifest.json at build), `cam` the row's offset cam: [amplitude u, rate, phase, bob u].
-export type Row = { id: string; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
+export type Row = { id: string; /** u the row's boards are slid left on a wide opening, so no two rows meet in a mirror seam at the same x */ off: number; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
 export const ROWS: Row[] = [
-  { id: "far-a", art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
-  { id: "swell", art: "swell-ship", z: 20, top: 48, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
-  { id: "chop-c", art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
-  { id: "ship-swell", art: "swell-far-b", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
-  { id: "far-b", art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
-  { id: "chop-b", art: "chop-b", z: 72, top: 27, depth: 3, cam: [3, -1.1, 3.1, 0.4] },
-  { id: "breaker-a", art: "wave3", z: 76, top: 22, depth: 3, cam: [3.6, 0.8, 0.7, 0.5] }, // tall curling breakers: the foreground only, nothing stands behind them
-  { id: "breaker-b", art: "wave5", z: 80, top: 17, depth: 3, cam: [4.6, -0.9, 3.4, 0.6] },
-  { id: "foam", art: "foam-low", z: 84, top: 10.5, depth: 3, cam: [2.4, -1.3, 2.7, 0.25] },
+  { id: "far-a", off: 0, art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
+  { id: "swell", off: 58, art: "swell-ship", z: 20, top: 48, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
+  { id: "chop-c", off: 23, art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
+  { id: "ship-swell", off: 81, art: "swell-far-b", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
+  { id: "far-b", off: 40, art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
+  { id: "chop-b", off: 9, art: "chop-b", z: 72, top: 27, depth: 3, cam: [3, -1.1, 3.1, 0.4] },
+  { id: "breaker-a", off: 69, art: "wave3", z: 76, top: 22, depth: 3, cam: [3.6, 0.8, 0.7, 0.5] }, // tall curling breakers: the foreground only, nothing stands behind them
+  { id: "breaker-b", off: 31, art: "wave5", z: 80, top: 17, depth: 3, cam: [4.6, -0.9, 3.4, 0.6] },
+  { id: "foam", off: 92, art: "foam-low", z: 84, top: 10.5, depth: 3, cam: [2.4, -1.3, 2.7, 0.25] },
 ];
 
 const B = 3; // `depth` of the beast's boards
@@ -73,19 +81,25 @@ export const CLOUDS = [
   { art: "cloud1", w: 28, x: 2, y: 80, pin: [0.42, 0.01] },
   { art: "cloud2", w: 32, x: 64, y: 76, pin: [0.45, 0.02] },
   { art: "cloud3", w: 24, x: 38, y: 88, pin: [0.52, 0.01] },
-] as const;
+  // two more for a wide opening (not drawn on a phone): x is the share of the free width, as the first three are at 100 u
+  { art: "cloud2", w: 30, x: 0.3, y: 70, pin: [0.45, 0.02], wide: true },
+  { art: "cloud1", w: 26, x: 0.74, y: 66, pin: [0.42, 0.01], wide: true },
+] as { art: string; w: number; x: number; y: number; pin: readonly [number, number]; wide?: boolean }[];
+/** A cloud's left edge as a share of the opening's free width (the opening less the cloud): at 100 u this is the old x, wider it spreads. */
+export const cloudShare = (c: (typeof CLOUDS)[number]) => (c.wide ? c.x : c.x / (100 - c.w));
 /** The hung boards' planes, back to front, one each and for good: a board's wire and ring are its own children, so they stand at its depth wherever it goes. */
-export const PLANES = { sun: 2, moon: 3, cloud0: 4, cloud1: 5, cloud2: 6, gull: 7 } as const;
+export const PLANES = { sun: 2, moon: 3, cloud0: 4, cloud1: 5, cloud2: 6, cloud3: 7, cloud4: 8, gull: 9 } as const;
 /** One ring for every hung piece (the sun's own, cut from its art): its width in u, how deep it sinks into the board's edge (fraction of its height), and where its hole is (fractions of the ring picture). */
 export const RING = { w: 1.9, sink: 0.25, hole: [0.5, 0.5] as [number, number] };
 export const GULL_PIN = [0.45, 0.285] as const;
-export const FAR_SHIPS = [{ x: -34, w: 13, flip: false }, { x: 119, w: 11, flip: true }];
+/** Two far ships on the horizon of a wide opening (not drawn on a phone): x is the share of the opening's width where each stands, by its middle. */
+export const FAR_SHIPS = [{ x: 0.62, w: 11, flip: false }, { x: 0.87, w: 9, flip: true }];
 export const FAR_SHIP_Y = 47.4;
 export const BODY_W = { sun: 14, moon: 12, gull: 7 };
 export const GULL_Y = 72;
 export const LAMPS = [7.2, 20.4, 34.7, 49.5, 62.2, 78.6, 92.8];
-/** Wave rows are three boards side by side (the outer two mirrored): the pitch is a hair under the board's width, so the sawn rims meet. */
-export const ROW_W = 125, ROW_PITCH = 123.2, ROW_LEFT = -12.5;
+/** Wave rows are four boards side by side (the outer two mirrored): the pitch is a hair under the board's width, so the sawn rims meet. */
+export const ROW_W = 125, ROW_PITCH = 123.2, ROW_LEFT = -12.5, ROW_COPIES = 4;
 export const TILE_PITCH = 98.8; // the valance and the footlights repeat across a wide stage
 
 /** The ship's own ports: twelve in a row on the hull band, as fractions of the ship's picture (one lit for each agent at work). */
@@ -199,16 +213,16 @@ export function shipRoll(t: number, m: number, still: boolean): Pose {
 /** A cloud drawn along its wire: ping-pong between two ends, slow. */
 export function cloudX(i: number, t: number, still: boolean): number {
   if (still) return 0;
-  const period = 150 + i * 40;
+  const period = 150 + (i % 3) * 40 + Math.floor(i / 3) * 17;
   const c = ((t / period + i * 0.37) % 1 + 1) % 1;
   return (c < 0.5 ? c * 2 : 2 - c * 2) * 16 - 8;
 }
 /** A gull on a wire, once in a while: x across the stage in u (null: not out). */
-export function gullAt(t: number): { x: number; flap: number } | null {
+export function gullAt(t: number, W = 100): { x: number; flap: number } | null {
   const c = t % 97;
   if (c < 60) return null;
   const f = (c - 60) / 37;
-  return { x: -15 + f * 130, flap: Math.sin(t * 3) };
+  return { x: -15 + f * (W + 30), flap: Math.sin(t * 3) };
 }
 /** Lightning: two flashes of a sheet behind the sky, now and then while an incident is open; 0..1. */
 export function flash(t: number, open: boolean): number {

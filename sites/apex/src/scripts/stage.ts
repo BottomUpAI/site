@@ -1,7 +1,7 @@
 // What moves home's stage (HomeStage.astro; LOOK=chart): transforms only, one loop, and only while the stage is on screen and
 // allowed to move. The poses are lib/stage.ts's; the readings (the clock's sky, the feeds' count of agents and incidents) come from
 // scene.ts. Nothing is invented here: the kraken rises for an open incident the feed reported fresh, and for nothing else.
-import { DISC, moonShadow, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
+import { CLOUDS, DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
 import type { Sky } from "../lib/sky.ts";
 
 const KEY = "stage-paused";
@@ -25,13 +25,13 @@ export function startStage(win: Window): Stage | undefined {
   try {
     paused = win.localStorage.getItem(KEY) === "1";
   } catch {}
-  const S = { t: 0, last: 0, raf: 0, visible: true, hold: false, open: false, beast: beastStart(), P: 0, eyes: 0, su: 4, loaded: false, wasStill: false };
+  const S = { t: 0, last: 0, raf: 0, visible: true, hold: false, open: false, beast: beastStart(), P: 0, eyes: 0, su: 4, W: 100, loaded: false, wasStill: false };
   const still = () => reducedMq.matches || paused;
   const el = (id: string) => $(id);
   const rows = ROWS.map((r) => ({ r, e: el(`r-${r.id}`)! }));
   const parts = Object.fromEntries(PARTS.filter((p) => p.id !== "ship").map((p) => [p.id, el(`b-${p.id}`)!]));
   const ship = el("b-ship")!, eyes = el("b-eyes")!;
-  const clouds = [0, 1, 2].map((i) => el(`cloud${i}`)!);
+  const clouds = CLOUDS.map((_c, i) => el(`cloud${i}`)!);
   const gull = el("gull")!, flashEl = el("flash")!, sun = el("sun")!, moon = el("moon")!;
 
   // a hung board's wire and ring are its own children (HomeStage.astro): they move with it and stand in its plane, so the board is all that moves here
@@ -72,9 +72,9 @@ export function startStage(win: Window): Stage | undefined {
     eyes.style.visibility = S.eyes > 0.01 ? "visible" : "hidden";
     tr(eyes, [0, -9 * (1 - S.eyes), 0]);
     clouds.forEach((_c, i) => move(hung[2 + i]!, cloudX(i, t, quiet) * S.su, 0));
-    const g = quiet ? null : gullAt(t);
+    const g = quiet ? null : gullAt(t, S.W);
     gull.hidden = !g;
-    if (g) move(hung[5]!, g.x * S.su, 2 * g.flap * S.su);
+    if (g) move(hung[2 + clouds.length]!, g.x * S.su, 2 * g.flap * S.su);
     const f = quiet ? 0 : flash(t, S.open);
     flashEl.style.opacity = String(f * 0.28);
     stage.dataset["p"] = S.P.toFixed(2);
@@ -135,6 +135,7 @@ export function startStage(win: Window): Stage | undefined {
   });
   const measure = () => {
     S.su = Math.min(stage.clientWidth / 100, 6.4);
+    S.W = openingW(stage.clientWidth, S.su);
     pose();
     if (lastSky) setSky(lastSky);
   };
@@ -165,13 +166,15 @@ export function startStage(win: Window): Stage | undefined {
     // The dusk and the night come over the day's backdrop as the sun goes down: each stands at its share (a fade of a few degrees), and is fetched only when its share is above nothing.
     const mix = skyMix(sky.alt);
     for (const [k, v] of [["sky-dusk", mix.dusk], ["sky-night", mix.night]] as const) {
-      const board = el(k) as HTMLImageElement | null;
+      const boards = [...(el(k)?.querySelectorAll<HTMLImageElement>("img[data-srcset]") ?? [])];
       const set = () => root.style.setProperty(`--${k}`, (lastSky ? skyMix(lastSky.alt)[k === "sky-dusk" ? "dusk" : "night"] : v).toFixed(3));
-      if (v > 0 && board?.dataset["srcset"]) {
-        board.srcset = board.dataset["srcset"];
-        delete board.dataset["srcset"];
-        void board.decode().catch(() => undefined).then(() => {
-          void board.offsetWidth; // let it stand a frame at nothing, so it comes in as a fade and does not pop
+      if (v > 0 && boards.length) {
+        for (const board of boards) {
+          board.srcset = board.dataset["srcset"]!;
+          delete board.dataset["srcset"];
+        }
+        void Promise.all(boards.map((b) => b.decode().catch(() => undefined))).then(() => {
+          void el(k)!.offsetWidth; // let it stand a frame at nothing, so it comes in as a fade and does not pop
           set();
         });
       } else set();
@@ -181,7 +184,7 @@ export function startStage(win: Window): Stage | undefined {
     const place = (e: HTMLElement, x: number, alt: number, disc: readonly [number, number]) => {
       const p = bodyAt({ x, alt });
       const w = e.offsetWidth;
-      e.style.transform = `translate3d(${(p.x * S.su - w * disc[0]).toFixed(1)}px,${((STAGE_H - p.y) * S.su - w * disc[1]).toFixed(1)}px,0)`;
+      e.style.transform = `translate3d(${(((p.x * S.W) / 100) * S.su - w * disc[0]).toFixed(1)}px,${((STAGE_H - p.y) * S.su - w * disc[1]).toFixed(1)}px,0)`;
     };
     place(sun, sky.sun.x, sky.sun.alt, DISC.sun);
     moon.hidden = false;
