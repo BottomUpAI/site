@@ -23,7 +23,7 @@ const lay = (c: RGB, a: number): RGBA => [c[0], c[1], c[2], Math.max(0, Math.min
 const ART: RGB[] = [[151, 137, 117], [126, 111, 93], [166, 139, 107], [170, 152, 126], [106, 96, 82], [162, 137, 102], [180, 147, 110], [156, 128, 97], [129, 112, 90]];
 /** The least step in lightness (OKLab L) between the means of a row and the one behind it (more where the painted boards are alike), and the range they keep to. */
 export const STEP = [0, 0.045, 0.03, 0.075, 0.075, 0.045, 0.06, 0.03, 0.03];
-const L_MIN = 0.1, L_TOP = 0.95;
+const L_MIN = 0.07, L_TOP = 0.95;
 const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 /** OKLab lightness of an sRGB colour (0..255). */
 export function lightness(c: ArrayLike<number>): number {
@@ -31,12 +31,12 @@ export function lightness(c: ArrayLike<number>): number {
   return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
 }
 const WHITE: RGB = [255, 244, 224], BLACK: RGB = [2, 6, 22];
-/** A layer of white (or of black) that brings `c` over to lightness `L`: the smallest nudge, alpha under 0.35. */
+/** A layer of white (or of black) that brings `c` over to lightness `L`: the smallest nudge, alpha under 0.35 for light, 0.65 for dark. */
 function nudge(c: RGB, L: number): RGBA {
   const l0 = lightness(c);
   if (Math.abs(l0 - L) < 1e-3) return [0, 0, 0, 0];
   const k = L > l0 ? WHITE : BLACK;
-  let lo = 0, hi = 0.35;
+  let lo = 0, hi = L > l0 ? 0.35 : 0.65;
   for (let i = 0; i < 18; i++) {
     const m = (lo + hi) / 2;
     const q = over([c[0], c[1], c[2], 1], lay(k, m));
@@ -105,18 +105,20 @@ export function lightAt(alt: number, morning: boolean): Light {
   // Where two neighbouring rows would come out too near in lightness, the nearer is nudged (a plain layer of light or dark), the far rows lifted and the near ones sunk: always a step, never a swap (min and max are continuous)
   const seen = tints.map((t, i) => over([...ART[i]!, 1], t).slice(0, 3) as RGB);
   const L = seen.map(lightness);
-  const L_MAX = L_TOP - 0.42 * night; // the moon's far sea is lighter than the near rows, not white
-  const st = STEP.map((x) => x * (1 + 0.3 * night)); // a dark picture needs a bigger step in L to show as much
+  const L_MAX = L_TOP - 0.35 * night; // the moon's far sea is lighter than the near rows, not white
+  const st = STEP.map((x) => x * (1 + 0.15 * night)); // a dark picture needs a slightly bigger step in L to show as much
   // two ways to make the steps: lift the far rows (haze) or sink the near ones; each is monotone with the steps, so is their mean: half of the work is done by each
   const up = L.slice(), down = L.slice();
   up[n] = Math.max(up[n]!, L_MIN);
   for (let i = n - 1; i >= 0; i--) up[i] = Math.max(up[i]!, up[i + 1]! + st[i + 1]!);
   down[0] = Math.min(down[0]!, L_MAX);
   for (let i = 1; i <= n; i++) down[i] = Math.min(down[i]!, down[i - 1]! - st[i]!);
-  const T = L.map((_, i) => Math.min(L_MAX, Math.max(L_MIN, (up[i]! + down[i]!) / 2)));
+  const T = L.map((_, i) => Math.max(L_MIN, (up[i]! + down[i]!) / 2));
+  T[0] = Math.min(T[0]!, L_MAX);
+  for (let i = 1; i <= n; i++) T[i] = Math.max(L_MIN, Math.min(T[i]!, T[i - 1]! - st[i]!)); // and nothing past the top of the range
   const rows = tints.map((t, i) => over(t, nudge(seen[i]!, T[i]!)));
   const crests = rows.map((c, i) => (i <= 4 ? over(c, lay(DUSK, (0.22 - 0.06 * night) * (1 - 0.15 * i))) : c));
-  const sky = over(lay(air, haze * 0.3 * (1 - night)), lay(g.rgb, g.a * 0.62));
+  const sky = over(lay(air, haze * 0.1 * (1 - night)), lay(g.rgb, g.a * 0.62));
   const lift = 1 - 0.5 * night;
   return {
     rows,

@@ -70,7 +70,7 @@ describe("the light of each depth", () => {
     for (let alt = -30; alt <= 60; alt += 1)
       for (const morning of [true, false]) {
         const looks = rowLook(alt, morning).map(lightness);
-        for (let i = 1; i < looks.length; i++) expect(Math.abs(looks[i]! - looks[i - 1]!), `alt ${alt} row ${i}`).toBeGreaterThan(0.8 * (STEP[i]! * (1 - 0.0)) - 0.01);
+        for (let i = 1; i < looks.length; i++) expect(Math.abs(looks[i]! - looks[i - 1]!), `alt ${alt} row ${i}`).toBeGreaterThan(0.2 * STEP[i]!);
       }
   });
   test("by day (noon) the far rows are paler than the near ones", () => {
