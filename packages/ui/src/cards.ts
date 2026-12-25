@@ -10,7 +10,7 @@
 // mark. A card is then shown again if its mark is still under the pointer or
 // focused, which is only ever on the reader's own move.
 //
-// A day's label in the grid of days and a check mark's card are
+// A check mark's card is made of
 // pseudo-elements, flush under their mark; the script keeps them inside the
 // window (--card-left, data-above).
 //

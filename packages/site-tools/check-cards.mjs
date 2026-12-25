@@ -2,8 +2,8 @@
 // Fails while a built page has a hover or focus card but not the cards script,
 // which is what lets Escape close it (WCAG 1.4.13; packages/ui/src/cards.ts).
 // A page with cards uses <Cards /> (packages/ui/src/Cards.astro); this catches
-// the page that renders a turn, an inline quote, a check mark or the grid of
-// days without it. Pages with no card are left alone, so they stay at no script
+// the page that renders a turn, an inline quote or a check mark without it.
+// Pages with no card are left alone, so they stay at no script
 // (the blog's and the wiki's article pages load it for their turns, always).
 //
 //   node check-cards.mjs <dir>

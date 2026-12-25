@@ -425,7 +425,7 @@ test.describe("each filled slot is one Tab stop", () => {
       if (here === "end") break;
       seen.push(here);
     }
-    // Each slot once (the council band's skip link and the grid of days are "other").
+    // Each slot once (the council band's skip link and the line of days are "other").
     expect(seen.filter((s) => s !== "other")).toEqual(SLOTS.filter((id) => seen.includes(id)));
     expect(new Set(seen.filter((s) => s !== "other"))).toEqual(new Set(SLOTS));
     // Home was ~100 stops with these fixtures (181 live marks on the real feeds): now far fewer.

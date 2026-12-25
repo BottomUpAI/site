@@ -19,7 +19,7 @@ const href = (date: string) => (posts[date]?.length === 1 ? posts[date]![0]! : d
     <div class="mos">
       {months.map((m) => (
         <section id={`m${m.key}`} aria-labelledby={`h${m.key}`}>
-          <h3 id={`h${m.key}`}>{m.name} <small>{m.records} {m.records === 1 ? "day" : "days"}</small></h3>
+          <h3 id={`h${m.key}`}>{m.name}<span class="vh">, </span> <small>{m.records} {m.records === 1 ? "day" : "days"}</small></h3>
           <div class="cal">
             {"SMTWTFS".split("").map((c) => <i aria-hidden="true">{c}</i>)}
             {Array.from({ length: m.pad }, () => <span />)}

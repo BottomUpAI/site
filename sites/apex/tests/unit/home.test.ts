@@ -1,4 +1,4 @@
-// Home is the dashboard: his line, the grid of days, the timeline's coarser
+// Home is the dashboard: his line, the line of days, the timeline's coarser
 // rows, and empty slots the live script fills, each band under one quiet word.
 // Nothing else shows as text.
 import { spawnSync } from "node:child_process";
