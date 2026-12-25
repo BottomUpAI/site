@@ -22,6 +22,15 @@
       "budgets": {
         "js": 3
       }
+    },
+    {
+      "name": "the days page: a calendar of every month, about 280 day links, each named by its figures (Dec 25)",
+      "match": "^days/index\\.html$",
+      "budgets": {
+        "html": 140,
+        "css": 36,
+        "total": 340
+      }
     }
   ]
 }
