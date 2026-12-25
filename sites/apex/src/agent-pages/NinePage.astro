@@ -8,6 +8,7 @@ import * as D from "@bottomuplabs/ui/agents/draw";
 import { hero, type HeroHandle } from "@bottomuplabs/ui/agents/heroes";
 import Base from "../layouts/Base.astro";
 import DeckPlate from "../components/DeckPlate.astro";
+import DayTape from "../components/DayTape.astro";
 import { chartLook } from "@bottomuplabs/ui/nav";
 import deckCss from "../styles/ship-deck.css?url";
 import { AGENTS, agentOf } from "../lib/agent-data.ts";
@@ -75,6 +76,7 @@ const live = agent.instruments.length > 0;
       <h2 class="stage-cap" id="ap-cap">{spec.caption}</h2>
       <div id="ap-hero" set:html={heroHtml} />
     </section>
+    {chartLook() && agent.handle === "tickwright" && <DayTape />}
     {
       live && (
         <div class="book">
