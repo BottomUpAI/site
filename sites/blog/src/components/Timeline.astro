@@ -162,6 +162,13 @@ const size = (count: number) => `n${Math.min(count, 4)}`;
     line-height: 1.5;
   }
 
+  /* Below 56rem a speaker's turn is inset by its rail (authorship.css): take that off, so the list keeps the page's right margin. */
+  @media (width < 56rem) {
+    .turn:has(> .rail) .tl {
+      --tl-width: min(100vw - var(--page-pad) - var(--page-pad-end) - var(--space-3), 46rem);
+    }
+  }
+
   .tl h2 {
     font-family: var(--font-ui);
     font-size: var(--step-1);
@@ -244,6 +251,8 @@ const size = (count: number) => `n${Math.min(count, 4)}`;
     border-left: 1px solid var(--color-rule);
   }
 
+  /* The heads' empty corner stays put with the kinds' names, so a year scrolled under it is hidden, not cut. */
+  .tl thead td,
   .tl tbody th,
   .tl tfoot th {
     position: sticky;

@@ -53,3 +53,20 @@ test("the list runs newest first, eras and entries alike", async ({ page }) => {
     expect(dates[i]!.slice(0, n) <= dates[i - 1]!.slice(0, n), `${dates[i]} after ${dates[i - 1]}`).toBe(true);
   }
 });
+
+test("on a phone the timeline keeps the page's right margin, and a year scrolled under the kinds' names is hidden, not cut", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  await page.locator(".tl .summary").scrollIntoViewIfNeeded();
+  const fit = await page.evaluate(() => {
+    const tl = document.querySelector(".tl")!.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5; // --page-pad-end, 1.5rem
+    const corner = document.querySelector(".tl .years td")!.getBoundingClientRect();
+    const hit = document.elementFromPoint(corner.left + 4, corner.top + corner.height / 2);
+    const summary = document.querySelector(".tl .summary")!;
+    return { gap: innerWidth - tl.right, pad, scrolls: summary.scrollWidth > summary.clientWidth, hit: hit?.tagName };
+  });
+  expect(fit.gap).toBeGreaterThanOrEqual(fit.pad - 1);
+  expect(fit.scrolls).toBe(true);
+  expect(fit.hit).toBe("TD");
+});
