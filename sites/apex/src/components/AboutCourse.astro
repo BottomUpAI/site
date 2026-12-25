@@ -42,7 +42,7 @@ const mmdd = (e: Shown) => isoDate(e.date).slice(5);
           {all.filter((e) => !isMark.has(e.id)).map((e) => <circle class="c-dot" cx={xOld(when(e)).toFixed(1)} cy={BASE} r="2.4" />)}
           {years.filter((y) => (y - y0) % 3 === 0).map((y) => <><path class="c-tick" d={`M${xOld(y).toFixed(1)} ${BASE + 6} v6`} /><text class="c-year" x={xOld(y).toFixed(1)} y={BASE + 26} text-anchor="middle">{y}</text></>)}
         </g>
-        <g aria-hidden="true">{ms.map((e, i) => <text class="c-date" x={xNew(e).toFixed(1)} y={BASE - 2 - (i % 2) * 13} text-anchor="middle">{mmdd(e)}</text>)}</g>
+        <g aria-hidden="true">{ms.map((e, i) => <text class="c-date" x={(xNew(e) + (i === 0 ? 8 : 0)).toFixed(1)} y={BASE - 2 - (i % 2) * 13} text-anchor={i === 0 ? "start" : "middle"}>{mmdd(e)}</text>)}</g>
         {ms.map((e) => {
           const x = xNew(e);
           const y = yNew(x);

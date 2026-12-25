@@ -151,9 +151,18 @@
   text-transform: uppercase;
 }
 
+
 .lw-table .num {
   text-align: right;
   white-space: nowrap;
+}
+
+/* Room between a number column and the next (not on a phone, where the table is already as wide as the window) */
+@media (min-width: 40rem) {
+  .lw-table .num,
+  .lw-table .num + :is(th, td) {
+    padding-left: var(--space-3);
+  }
 }
 
 .lw-table th {
