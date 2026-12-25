@@ -60,7 +60,7 @@ describe("lightDeck", () => {
 describe("the look is only with the switch", () => {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
   test("every rule in the three sheets is under html[data-look=chart]; no animation", () => {
-    const css = ["ship-deck", "council-deck", "about-course"].map((f) => read(`../../src/styles/${f}.css`)).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+    const css = ["ship-deck", "council-deck", "about-course", "ship-roll"].map((f) => read(`../../src/styles/${f}.css`)).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
     const sel = css.split("{").slice(0, -1).map((s) => s.split("}").pop()!.trim()).filter((s) => s && !s.startsWith("@"));
     for (const s of sel) expect(s.split(",").every((x) => x.trim().startsWith('html[data-look="chart"]'))).toBe(true);
     expect(css).not.toMatch(/animation|transition/);
