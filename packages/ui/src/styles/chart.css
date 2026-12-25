@@ -77,9 +77,13 @@ html[data-look="chart"] {
 }
 .site-nav ul a[aria-current]:visited { color: var(--brass-ink); }
 @media (max-width: 40rem) {
-  /* a phone: the six rooms are a 3 by 2 panel of door-plates */
-  .site-nav ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; letter-spacing: 0.04em; }
-  .site-nav ul a { justify-content: center; padding: 0 0.25rem; width: 100%; box-sizing: border-box; border-color: color-mix(in srgb, var(--brass-lo) 55%, transparent); }
+  /* a phone: the rooms are a panel of door-plates, tall enough to press (44 px). Seven stand four and three (a row of twelve, so a plate
+     is three or four wide and the last row fills out); six stand three and three. The words are small enough that NOTEBOOKS fits whole at 320. */
+  .site-nav ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); width: 100%; gap: var(--space-1); font-size: 0.6875rem; letter-spacing: 0; }
+  @media (max-width: 22rem) { .site-nav ul { font-size: 0.625rem; } }
+  .site-nav ul li { grid-column: span 4; }
+  .site-nav ul:has(li:nth-child(7)) li:nth-child(-n+4) { grid-column: span 3; }
+  .site-nav ul a { justify-content: center; min-height: 2.75rem; padding: 0 0.125rem; width: 100%; box-sizing: border-box; border-color: color-mix(in srgb, var(--brass-lo) 55%, transparent); }
 }
 }
 
