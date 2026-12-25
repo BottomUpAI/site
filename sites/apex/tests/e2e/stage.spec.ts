@@ -165,6 +165,26 @@ test("an open incident from a fresh reading raises him within nine seconds, and 
   expect(top).toBeGreaterThan(0.9);
 });
 
+test("a reading that goes old while he is up and the stage is off screen: he is under when it comes back, and the plaque says so", async ({ page }) => {
+  await open(page, { incident: "open", width: 390, height: 844 });
+  let top = 0;
+  for (let t = 0; t < 9000 && top <= 0.9; t += 250) {
+    await run(page, 250);
+    top = Math.max(top, Number(await beastP(page)));
+  }
+  expect(top).toBeGreaterThan(0.9);
+  // the stage leaves the window: nothing draws, so nothing could notice the reading ageing but its own clock
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator("#stage")).toHaveClass(/\brest\b/);
+  // the feeds are judged again every five minutes, and an hour on this one is old
+  await run(page, 70 * 60_000);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator("#p-inc")).toContainText("is old");
+  await expect(page.locator("#p-inc")).not.toHaveClass(/hot/);
+  expect(await beastP(page)).toBe("0.00");
+  expect(new Set(await watchP(page, 3000))).toEqual(new Set(["0.00"]));
+});
+
 test("an open incident in a reading from two days ago does not raise him; the plaque says the reading is old", async ({ page }) => {
   await open(page, { incident: "stale", width: 390, height: 844 });
   await expect(page.locator("#p-inc")).toContainText("Incident reading");
