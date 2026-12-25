@@ -148,7 +148,17 @@ export function enableCards(doc: Document): () => void {
     under = markOf(e, MARK);
     if (root.hasAttribute(CLOSED) && under !== closedOn) open();
   };
+  /** A tap away from the marks closes the open card. Safari on a phone or tablet does neither thing that closes it elsewhere: a tap on
+   *  bare paper leaves the last mark both hovered and focused. A tap on the card itself leaves it open. */
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse" || markOf(e, `${MARK}, .card`)) return;
+    root.setAttribute(CLOSED, "");
+    under = closedOn = null; // so that the next tap on any mark, the same one too, opens its card
+    const focused = doc.activeElement as HTMLElement | null;
+    if (focused?.matches(MARK)) focused.blur();
+  };
   doc.addEventListener("keydown", onKey);
+  doc.addEventListener("pointerdown", onDown);
   doc.addEventListener("pointerover", onOver);
   const onFocus = (e: Event) => {
     open();
@@ -157,6 +167,7 @@ export function enableCards(doc: Document): () => void {
   doc.addEventListener("focusin", onFocus);
   const off = () => {
     doc.removeEventListener("keydown", onKey);
+    doc.removeEventListener("pointerdown", onDown);
     doc.removeEventListener("pointerover", onOver);
     doc.removeEventListener("focusin", onFocus);
     root.removeAttribute(CLOSED);

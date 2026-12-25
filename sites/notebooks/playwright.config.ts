@@ -21,8 +21,9 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     // Safari's engine as an iPhone and an iPad (no picture baselines): the sweep (sweep.spec.ts), where a tap opens a card and a tap
     // elsewhere closes it, and the card tests' own tap tests. The hover tests set a desktop window and stay in Chromium.
-    { name: "webkit-iphone", testMatch: SAFARI, grep: TOUCH, use: { ...devices["iPhone 13"] } },
-    { name: "webkit-ipad", testMatch: SAFARI, grep: TOUCH, use: { ...devices["iPad (gen 7)"] } },
+    // The longer limit is for the first page a WebKit draws: with no graphics chip, the painted stage takes it most of a minute.
+    { name: "webkit-iphone", timeout: 90_000, testMatch: SAFARI, grep: TOUCH, use: { ...devices["iPhone 13"] } },
+    { name: "webkit-ipad", timeout: 90_000, testMatch: SAFARI, grep: TOUCH, use: { ...devices["iPad (gen 7)"] } },
   ],
   webServer: {
     command: "node ../../packages/site-tools/serve.mjs",

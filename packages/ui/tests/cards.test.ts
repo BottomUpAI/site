@@ -13,8 +13,10 @@ function page() {
   const press = (key: string) => doc.dispatchEvent(new win.KeyboardEvent("keydown", { key, bubbles: true }) as unknown as Event);
   const over = (id: string) => doc.getElementById(id)!.dispatchEvent(new win.Event("pointerover", { bubbles: true }) as unknown as Event);
   const focus = (id: string) => doc.getElementById(id)!.dispatchEvent(new win.Event("focusin", { bubbles: true }) as unknown as Event);
+  const down = (id: string, pointerType: string) =>
+    doc.getElementById(id)!.dispatchEvent(Object.assign(new win.Event("pointerdown", { bubbles: true }), { pointerType }) as unknown as Event);
   const closed = () => doc.documentElement.hasAttribute(CLOSED);
-  return { doc, press, over, focus, closed };
+  return { doc, press, over, focus, down, closed };
 }
 
 let off: (() => void) | undefined;
@@ -28,6 +30,28 @@ describe("enableCards", () => {
     expect(p.closed()).toBe(false);
     p.press("Escape");
     expect(p.closed()).toBe(true);
+  });
+
+  test.each([
+    ["touch", "text", true],
+    ["touch", "a", false],
+    ["touch", "ca", false],
+    ["mouse", "text", false],
+  ])("a %s press on #%s closes the open card: %s", (pointerType, id, shut) => {
+    const p = page();
+    off = enableCards(p.doc);
+    p.over("a");
+    p.down(id, pointerType);
+    expect(p.closed()).toBe(shut);
+  });
+
+  test("after a tap elsewhere, a tap on the same mark opens its card again", () => {
+    const p = page();
+    off = enableCards(p.doc);
+    p.over("a");
+    p.down("text", "touch");
+    p.over("a");
+    expect(p.closed()).toBe(false);
   });
 
   test("the flag stays while the pointer stays on the mark, and clears on another mark", () => {
