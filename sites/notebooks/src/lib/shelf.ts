@@ -34,7 +34,7 @@ export function spineOf(cells: Cell[]): Spine {
   return { cells: cells.length, code, pictures, md, img };
 }
 
-/** How tall a spine stands, in px: 0.7 a cell, to a ceiling, so the longest notebook is no taller than a phone's first screen. */
-export const SCALE = 0.7;
-export const CEILING = 190;
-export const heightOf = (cells: number) => Math.min(CEILING, Math.max(18, Math.round(cells * SCALE)));
+/** How tall a spine stands, in px: one a cell, to a ceiling, so the longest notebook is no taller than a phone's first screen. */
+export const SCALE = 1;
+export const CEILING = 280;
+export const heightOf = (cells: number) => Math.min(CEILING, Math.max(30, Math.round(cells * SCALE)));

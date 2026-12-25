@@ -19,8 +19,8 @@ describe("spineOf", () => {
   test("an empty notebook is an empty spine", () => expect(spineOf([])).toMatchObject({ cells: 0, md: "", img: "" }));
 
   test("height follows the cell count, with a floor and a ceiling", () => {
-    expect(heightOf(1)).toBe(18);
-    expect(heightOf(100)).toBe(70);
+    expect(heightOf(1)).toBe(30);
+    expect(heightOf(100)).toBe(100);
     expect(heightOf(100000)).toBe(CEILING);
   });
 });

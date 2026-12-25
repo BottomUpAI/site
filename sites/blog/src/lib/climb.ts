@@ -11,7 +11,7 @@ export const BOARD = { w: 360, h: 200, left: 12, right: 348, base: 168, top: 30 
 /** The fewest days with no record in a row that are drawn as a band. */
 export const GAP_FROM = 14;
 
-export type Flag = { date: string; x: number; y: number; title: string; url: string; lift: number };
+export type Flag = { date: string; x: number; y: number; title: string; url: string; lift: number; n: number };
 export type Climb = {
   total: number;
   days: number;
@@ -70,9 +70,10 @@ export function climb(days: Day[], posts: { date: string; title: string; url: st
   const flags = posts
     .filter((p) => p.date >= first && p.date <= last)
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map((p) => ({ date: p.date, x: X(index(p.date)), y: Y(sums[index(p.date)] ?? 0), title: p.title, url: p.url, lift: 0 }));
+    .map((p) => ({ date: p.date, x: X(index(p.date)), y: Y(sums[index(p.date)] ?? 0), title: p.title, url: p.url, lift: 0, n: 0 }));
   // Flags too close to stand side by side are raised, each a step above the one before.
   flags.forEach((fl, i) => {
+    fl.n = flags.length - i;
     const before = flags[i - 1];
     if (before !== undefined && fl.x - before.x < 14) fl.lift = before.lift + 14;
   });
