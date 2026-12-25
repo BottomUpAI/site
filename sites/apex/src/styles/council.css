@@ -29,6 +29,7 @@
   :is(.council, .council-list) .turn > .rail .label {
     position: static;
     margin-bottom: var(--space-1);
+    max-width: none; /* on the line, not in the margin: a name and its ring stay on one line */
   }
   /* A turn that continues has its label on the line too, so its card hangs under the label as any turn's does (authorship.css puts it at the turn's top, for the gutter). */
   :is(.council, .council-list) .turn > .card,
