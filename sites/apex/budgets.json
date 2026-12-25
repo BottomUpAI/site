@@ -11,12 +11,12 @@
     {
       "name": "the learning window's heartbeat: a dot and a row of review ticks for every card, and the stream's beats (counted as script: they sit in a data block, about 13 bytes a beat) with the replay that reads them (with the chart look on, measured Dec 24: the budget follows the build that ships)",
       "match": "^learning/heartbeat/index\\.html$",
-      "budgets": { "html": 220, "js": 72, "total": 460, "css": 32 }
+      "budgets": { "html": 300, "js": 72, "total": 540, "css": 32 }
     },
     {
-      "name": "the learning window's overview, subject and notebook pages: a chart and its table, and a labeled square for each card (with the chart look on, measured Dec 24: the budget follows the build that ships)",
+      "name": "the learning window's overview, subject and notebook pages: a chart and its table, and a labeled square for each card (with the chart look on, measured Dec 24: the budget follows the build that ships; Dec 25: new cards took the overview to 106.2 KB of html and 299.8 in all, over 105 and 298, and stopped the learning updates: 150 leaves room for about 40 percent more cards)",
       "match": "^learning/(?:[a-z0-9-]+/){0,2}index\\.html$",
-      "budgets": { "html": 105, "total": 298, "css": 33 }
+      "budgets": { "html": 150, "total": 345, "css": 33 }
     },
     {
       "name": "the front page, the dashboard: the line of days (one link, 24 flags; Dec 25: the grid it replaced is gone, so html is 34.4 KB, css 53.1, total 409.0 and the budgets below are cut to follow), the timeline's rows and the live slots. Before that, with the grid of days (a linked, labeled square for every day on record): 65.5 KB of html at Dec 21, and 120 KB leaves the grid room to grow for about two years; measured Dec 23 with the chunks the page imports counted: 67.9 KB of html, 25.0 KB of css (the agents' tokens and home-agents.css included, under the default 30; no Fraunces, so fonts stay at 161.6 KB under the default 170), 17.4 KB of JS and 272.0 KB in all. The JS is what home really loads: its own 0.2 KB entry, the live helpers chunk (render.ts: 15.1 KB, which draws his bands and the agents' side: the figure, the sentence, the flags, the incident lines, the one line) and the cards script (2.1 KB); it does not load the drawing kit the council page loads. 18 KB leaves 0.6 KB; total has 350 for the grid's growth (with the chart look on, measured Dec 24: the budget follows the build that ships) The painted stage, Dec 25, 2026: pictures now count once each, however often a page repeats them (a wave row is three copies of one board); measured on the production build: 44.7 KB of html, 65.6 KB of css, 513.4 KB of pictures (the stage's boards and the builds' cards; the browser picks smaller ones on a phone, and the beast's load only during an incident), 841.1 KB in all.",

@@ -193,3 +193,10 @@ test("a relative font url is measured against its stylesheet, so its budget can 
   expect(r.status, r.out).toBe(1);
   expect(r.out).toMatch(/index\.html.*fonts/s);
 });
+
+test("a big site's log is whole and ends with the page that is over", () => {
+  const pages = Object.fromEntries(Array.from({ length: 900 }, (_, i) => [`dist/page-${i}/index.html`, "<p>small</p>"]));
+  const r = run(site({ "budgets.json": CONFIG, ...pages, "dist/a-big-one/index.html": KB.repeat(31) }));
+  expect(r.status).toBe(1);
+  expect(r.out.trimEnd().split("\n").at(-1)).toMatch(/^over budget: a-big-one\/index\.html: html/);
+});
