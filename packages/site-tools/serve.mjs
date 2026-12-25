@@ -50,10 +50,18 @@ export function resolve(pathname) {
   return file.startsWith(ROOT) ? file : null;
 }
 
-function send(res, status, file) {
+/** The headers for one browser. This server speaks plain http: Chromium exempts localhost from upgrade-insecure-requests, WebKit
+ *  does not, and would ask for every script and sheet over https, where nobody answers. So WebKit alone gets the policy without it. */
+export function headersFor(userAgent = "") {
+  const webkit = /AppleWebKit/.test(userAgent) && !/Chrom(e|ium)/.test(userAgent);
+  if (!webkit) return SECURITY_HEADERS;
+  return { ...SECURITY_HEADERS, "content-security-policy": PRODUCTION_CSP.replace("; upgrade-insecure-requests", "") };
+}
+
+function send(req, res, status, file) {
   res.writeHead(status, {
     "content-type": TYPES[extname(file)] ?? "application/octet-stream",
-    ...SECURITY_HEADERS,
+    ...headersFor(req.headers["user-agent"]),
   });
   createReadStream(file).pipe(res);
 }
@@ -62,7 +70,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 4321);
   createServer((req, res) => {
     const file = resolve(new URL(req.url ?? "/", "http://localhost").pathname);
-    if (file && existsSync(file) && statSync(file).isFile()) send(res, 200, file);
-    else send(res, 404, join(ROOT, "404.html"));
+    if (file && existsSync(file) && statSync(file).isFile()) send(req, res, 200, file);
+    else send(req, res, 404, join(ROOT, "404.html"));
   }).listen(port, () => console.log(`serving dist/ on http://localhost:${port}`));
 }

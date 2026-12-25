@@ -42,7 +42,9 @@ body:has(main.page > .council) .site-nav > nav {
     position: static;
     margin-bottom: var(--space-1);
   }
-  :is(.council, .council-list) .turn > .card {
+  /* A turn that continues has its label on the line too, so its card hangs under the label as any turn's does (authorship.css puts it at the turn's top, for the gutter). */
+  :is(.council, .council-list) .turn > .card,
+  :is(.council, .council-list) .turn[data-continues] > .card {
     top: 1.25rem;
     left: var(--space-3);
   }
@@ -145,6 +147,11 @@ body:has(main.page > .council) .site-nav > nav {
 /* The marks sit over a drawing; the row they are in is the box the card hangs from. */
 :is(.hcells, .lanebox, .fcells) {
   z-index: 1;
+}
+
+/* Each row is its own layer, so a later row paints over an earlier row's card: the row pointed at lifts. */
+:is(.hcells, .lanebox, .fcells):is(:hover, :focus-within) {
+  z-index: 2;
 }
 
 .check-mark.m {

@@ -165,7 +165,6 @@ html[data-look="chart"] .band[data-band="days"] > .band-body,
 html[data-look="chart"] .band[data-band="timeline"] > .band-body {
   background: var(--plate-bg); border: 1px solid var(--plate-edge); border-radius: 18px; padding: var(--space-3);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 28px -18px var(--plate-shadow);
-  overflow-x: auto;
 }
 html[data-look="chart"] .band[data-band="timeline"] { margin-top: var(--space-4); }
 @media (prefers-color-scheme: dark) {
