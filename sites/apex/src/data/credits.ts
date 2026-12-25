@@ -22,11 +22,11 @@ export const GROUPS: Group[] = [
     { n: "Albert A. Hopkins", l: "Editor, with the staff of the Scientific American (Munn & Co., New York), of Magic: Stage Illusions and Scientific Diversions (1897), drawn from that paper and from La Nature.", s: "https://www.gutenberg.org/ebooks/45235" },
     { n: "Edward Siedle", l: "Property master of the Metropolitan Opera House, New York. Modelled the head of Fafner the dragon in clay, then cast it in plaster and papier-mâché.", s: "https://www.gutenberg.org/ebooks/45235" },
     { n: "John Henry Pepper", l: "Showed the ghost that bears his name, a living actor and his reflection in angled glass, at the Polytechnic in London.", s: "https://www.gutenberg.org/ebooks/45235" },
-    { n: "Charles Nuitter", l: "Archivist of the Paris Opéra, who pointed Moynet to a 1675 album of drawings from a Venetian theatre, the source of his cloud and glory plates.", s: GM },
+    { n: "Charles Nuitter", l: "Archivist of the Paris Opéra, who pointed G. Moynet to a 1675 album of drawings from a Venetian theatre, the source of his cloud and glory plates.", s: GM },
   ] },
-  { h: "Machinists and painters of the Paris stage", sub: "Named in G. Moynet’s book of 1893 and J. Moynet’s of 1888; each did what the line says.", people: [
+  { h: "Machinists and painters of the Paris stage", sub: "Named in G. Moynet’s book of 1893 and J. Moynet’s (third edition, 1888); each did what the line says.", people: [
     { n: "Ernest Vallenot", l: "Chief machinist of the Paris Opéra in 1893. Devised the sea of lever arms under a carpet for the ballet La Tempête.", s: GM },
-    { n: "Eugène Godin", l: "Chief machinist at the Gaîté and the Éden-Théâtre, who gave Moynet his plans.", s: GM },
+    { n: "Eugène Godin", l: "Chief machinist at the Gaîté and the Éden-Théâtre, who gave G. Moynet his plans.", s: GM },
     { n: "Chéret", l: "Painter-decorator and machinist, “both at once”; made the rocking ship rig for L’Africaine that J. Moynet draws.", s: JM },
     { n: "Ciceri", l: "Head of decoration at the Opéra after Degotti; taught Cambon, Despléchin, Séchan, Diéterle and Feuchères.", s: JM },
     { n: "Cambon & Thierry", l: "Painted the scenery of the opera Herculanum at the Paris Opéra.", s: GM },
@@ -77,7 +77,7 @@ export const GROUPS: Group[] = [
     { n: "Jeremy Howard & the PyTorch contributors", l: "“What is torch.nn really?” (BSD 3-Clause).", s: "https://pytorch.org/tutorials/beginner/nn_tutorial.html" },
     { n: "Daniel Bourke", l: "Learn PyTorch for Deep Learning, chapter 00 (MIT).", s: "https://github.com/mrdbourke/pytorch-deep-learning" },
     { n: "ARENA", l: "The course whose first chapters other notebooks follow, in their own words.", s: "https://learn.arena.education/" },
-    { n: "Yann LeCun, Corinna Cortes & Christopher Burges", l: "The MNIST digits (CC BY-SA 3.0).", s: "https://en.wikipedia.org/wiki/MNIST_database" },
+    { n: "Yann LeCun, Corinna Cortes & Christopher Burges", l: "The MNIST digits.", s: "https://en.wikipedia.org/wiki/MNIST_database" },
     { n: "Nintendo", l: "Super Mario Bros. (1985), which two notebooks play through an emulator; the game is Nintendo’s.", s: "https://en.wikipedia.org/wiki/Super_Mario_Bros." },
   ] },
   { h: "Code that builds this page", sub: "No third-party script runs in your browser. These make it before it reaches you.", people: [
@@ -95,7 +95,7 @@ export const GROUPS: Group[] = [
 export const STAGE: { part: string; owes: string; ours: string }[] = [
   { part: "Wave boards", owes: "Sabbattini’s boards cut to waves and lifted in turn (1638); G. Moynet’s sea rows with crests that rise and fall (1893); the wave machine at Drottningholm.", ours: "Eleven rows, painted, swaying on their own slow cams." },
   { part: "Hung clouds", owes: "G. Moynet’s cloud that opens and his glory lowered on wires, from a Venetian album of 1675; the clouds hung from the top of the toy stage.", ours: "Three boards on a wire, the wire shown on purpose." },
-  { part: "Footlights", owes: "Garrick’s row of lamps and Fechter’s trench; the Moynets’ plates of gas and electric rows. Sabbattini argued against them: smoke, and pale faces.", ours: "Seven brass lamps and a warm glow that flickers." },
+  { part: "Footlights", owes: "Garrick’s row of lamps and Fechter’s trench; the Moynets’ plates of gas and electric light rows, the herses hung above the stage. Sabbattini argued against them: smoke, and pale faces.", ours: "Seven brass lamps and a warm glow that flickers." },
   { part: "The ship on a stick", owes: "Sabbattini’s ship sliding in its groove; G. Moynet’s three flats that turn one ship about; the toy theatre’s cut-out slides.", ours: "One board on a pin, with a lit port for each agent at work." },
   { part: "Sun and moon on wires", owes: "J. Moynet’s sun, rays first and then the disc, and G. Moynet’s moon behind a lit hole.", ours: "They stand where the sun and moon stand over New York, by NOAA’s and Meeus’s formulas." },
   { part: "The kraken", owes: "The film and the early films above.", ours: "The beast, and when it rises, are ours." },
@@ -103,8 +103,8 @@ export const STAGE: { part: string; owes: string; ours: string }[] = [
 
 export const NOT_FOUND: string[] = [
   "Who cut Sabbattini’s woodcuts, or who built his machines at Pesaro.",
-  "Dosso’s first name; the engravers of nearly all of Moynet’s plates; the Opéra’s inventor of the gas lighting desk.",
-  "The machinists and painters of the sets in Moynet’s plates of the Enchanted Tower, the liner and the Golden Fly.",
+  "Dosso’s first name; the engravers of nearly all the Moynets’ plates; the Opéra’s inventor of the gas lighting desk.",
+  "The machinists and painters of the sets in G. Moynet’s plates of the Enchanted Tower, the liner and the Golden Fly.",
   "Which of Donato Stopani and George Fröman made the machinery at Drottningholm.",
   "The names of the colourists of the toy theatre.",
 ];
