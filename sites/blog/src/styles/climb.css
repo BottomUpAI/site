@@ -3,7 +3,7 @@
 .climb figcaption{font:500 .75rem/1.2 var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted);margin-bottom:var(--space-2);font-variant-numeric:tabular-nums}
 .climb svg{display:block;width:100%;height:auto;background:var(--plate-bg);border:1px solid var(--plate-edge);border-top:3px solid var(--chart-brass);border-radius:14px}
 .climb .cl-t,.climb .cl-tip{font:400 10px var(--font-mono);fill:var(--color-muted);font-variant-numeric:tabular-nums}
-.climb .cl-tip{display:none;fill:var(--color-fg);paint-order:stroke;stroke:var(--plate-bg);stroke-width:4px}
+.climb .cl-tip{display:none;pointer-events:none;fill:var(--color-fg);paint-order:stroke;stroke:var(--plate-bg);stroke-width:4px}
 .climb .cl-line{fill:none;stroke:var(--color-instrument);stroke-width:1.8;stroke-linejoin:round}
 .climb .cl-grid{stroke:var(--chart-hair);stroke-width:.6;stroke-dasharray:2 3}
 .climb .cl-base{stroke:var(--chart-hair);stroke-width:1;fill:none}
