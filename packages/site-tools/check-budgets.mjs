@@ -194,4 +194,9 @@ console.log(`budgets (KB): ${describe(BUDGETS)}`);
 for (const override of OVERRIDES) console.log(`${override.name} (KB${override.warn ? ", warn only" : ""}): ${describe(override.budgets)}`);
 for (const warning of warnings) console.log(warning);
 for (const line of missing) console.log(`missing: ${line}`);
-process.exit(over || missing.length > 0 ? 1 : 0);
+// Last, so that it is what a reader of a long log sees.
+for (const row of rows.filter((r) => r.over !== "-")) {
+  console.log(`over budget: ${row.page}: ${row.over} (html ${row.html}, css ${row.css}, js ${row.js}, fonts ${row.fonts}, images ${row.images}, total ${row.total})`);
+}
+// Not process.exit(): it drops what a pipe has not taken yet, and a big site's table is long.
+process.exitCode = over || missing.length > 0 ? 1 : 0;
