@@ -42,12 +42,18 @@ export function startStage(win: Window): Stage | undefined {
     return w;
   };
   const doc = () => stage.ownerDocument;
-  const hung = [sun, moon, ...clouds, gull].map((b) => ({ b, w: wire(), dx: 0, dy: 0 }));
+  const hung = [sun, moon, ...clouds, gull].map((b) => ({ b, w: wire(), dx: 0, dy: 0, l: 0, wd: 0, tp: 0 }));
+  // measured once a resize, not read back every frame (a read after a write forces the browser to lay the page out again)
+  const gauge = (h: (typeof hung)[number]) => {
+    h.l = h.b.offsetLeft;
+    h.wd = h.b.offsetWidth;
+    h.tp = h.b.offsetTop;
+  };
   const place = (h: (typeof hung)[number]) => {
     const r = h.b;
-    const cx = r.offsetLeft + h.dx + r.offsetWidth / 2;
+    const cx = h.l + h.dx + h.wd / 2;
     h.w.style.transform = `translate(${cx.toFixed(1)}px,0)`;
-    h.w.style.height = `${Math.max(0, r.offsetTop + h.dy).toFixed(1)}px`;
+    h.w.style.height = `${Math.max(0, h.tp + h.dy).toFixed(1)}px`;
     h.w.hidden = r.hidden;
   };
   const tr = (e: HTMLElement, p: Pose, flip = false) => {
@@ -119,7 +125,10 @@ export function startStage(win: Window): Stage | undefined {
     stage.classList.toggle("rest", !running());
     if (still()) {
       stage.classList.add("still");
-      if (!S.wasStill || S.raf) settle();
+      const pending = S.raf;
+      if (pending) win.cancelAnimationFrame(pending);
+      S.raf = 0;
+      if (!S.wasStill || pending) settle();
       S.wasStill = true;
       return;
     }
@@ -137,6 +146,7 @@ export function startStage(win: Window): Stage | undefined {
   // The tests' hand: `stage:pose` stops the loop and puts the set at a given P and time, so every pose can be looked at.
   stage.addEventListener("stage:pose", (e) => {
     const d = (e as CustomEvent<{ p: number; t: number; eyes?: number }>).detail;
+    if (!d || !Number.isFinite(d.p) || !Number.isFinite(d.t)) return;
     S.hold = true;
     win.cancelAnimationFrame(S.raf);
     S.raf = 0;
@@ -148,6 +158,7 @@ export function startStage(win: Window): Stage | undefined {
   });
   const measure = () => {
     S.su = Math.min(stage.clientWidth / 100, 6);
+    hung.forEach(gauge);
     pose();
     hung.forEach(place);
     if (lastSky) setSky(lastSky);
@@ -159,6 +170,7 @@ export function startStage(win: Window): Stage | undefined {
   document.addEventListener("visibilitychange", wake);
   reducedMq.addEventListener("change", wake);
   new ResizeObserver(measure).observe(stage);
+  pauseBtn.hidden = false;
   pauseBtn.setAttribute("aria-pressed", String(paused));
   pauseBtn.addEventListener("click", () => {
     paused = !paused;
@@ -169,6 +181,7 @@ export function startStage(win: Window): Stage | undefined {
     wake();
   });
 
+  let asked = 0;
   let lastSky: Sky | undefined;
   const root = $("scene")!;
   const setSky = (sky: Sky) => {
@@ -213,10 +226,21 @@ export function startStage(win: Window): Stage | undefined {
       ship.classList.toggle("faded", faded);
     },
     incident: (open) => {
-      S.open = open !== undefined && open > 0;
-      if (S.open) void loadBeast().then(() => (still() ? settle() : wake()));
-      wake();
-      if (still()) settle();
+      const want = open !== undefined && open > 0;
+      const mine = ++asked;
+      const go = () => {
+        if (mine !== asked) return; // a newer reading came while his pictures were loading
+        S.open = want;
+        if (!want && !running()) {
+          // resting (off screen, hidden) when the reading went old or the incident closed: he is under when the stage wakes
+          S.beast = beastStart();
+          settle();
+        } else if (still()) settle();
+        wake();
+      };
+      // he rises only once his pictures are in, so the rise is seen and not played as blanks
+      if (want) void loadBeast().then(go);
+      else go();
     },
   };
 }

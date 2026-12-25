@@ -28,7 +28,6 @@ import agentsFontCss from "@bottomuplabs/ui/styles/agents.css?url";
 import Band from "./Band.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import BuildPorthole from "./BuildPorthole.astro";
-import HomeStage from "./HomeStage.astro";
 import Line from "./Line.astro";
 import LiveSlots from "./LiveSlots.astro";
 import TimelineRows from "./TimelineRows.astro";
@@ -48,6 +47,8 @@ interface Props {
 const { name, focus, line, days, index, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
+// Only a build with LOOK=chart carries the stage and its pictures: __CHART__ is false elsewhere, so the import is dropped from the bundle.
+const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : undefined;
 ---
 
 {chartLook() && <link rel="stylesheet" href={buildsCss} />}
@@ -59,7 +60,7 @@ const builds = loadBuilds();
       <link rel="stylesheet" href={stageCss} />
       <link rel="stylesheet" href="/stage-boards.css" />
       <noscript><link rel="stylesheet" href={nojsCss} /></noscript>
-      <HomeStage name={name} focus={focus ?? ""} />
+      {HomeStage && <HomeStage name={name} focus={focus ?? ""} />}
       {Astro.slots.has("intro") && (
         <div id="intro">
           <slot name="intro" />

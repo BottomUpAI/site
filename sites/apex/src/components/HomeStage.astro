@@ -87,7 +87,8 @@ const tiles = [0, 1, 2, 3, 4, 5, 6];
       <h1 id="name">{name}</h1>
       <p class="scene-focus">{focus}</p>
     </div>
-    <button class="pause" id="pause" type="button" aria-pressed="false" aria-label="Pause the stage"><i></i></button>
+    <svg width="0" height="0" aria-hidden="true" focusable="false"><symbol id="sc-lamp" viewBox="-11 -9 22 26"><circle cx="0" cy="5" r="9" fill="#ffc86a" opacity=".3" /><path d="M0-8v8" stroke="#2b1d12" stroke-width=".8" /><rect x="-2.6" y="0" width="5.2" height="8" rx="1" fill="#ffc86a" stroke="#3a2819" stroke-width=".8" /></symbol></svg>
+    <button class="pause" id="pause" type="button" hidden aria-pressed="false" aria-label="Pause the stage"><i></i></button>
   </div>
   <ul class="plaques" id="plaques">
     <li class="p-clock" id="scene-plaque"><b id="scene-clock"></b><span id="scene-watch"></span><span id="scene-bells"></span></li>

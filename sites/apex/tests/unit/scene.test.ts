@@ -327,5 +327,8 @@ describe("the wake", () => {
     ];
     renderWake(doc, act, NOW, council);
     expect(doc.querySelectorAll("#wake-svg use").length).toBe(1);
+    // the lamp it points at must exist in the page
+    const stageSrc = readFileSync(new URL("../../src/components/HomeStage.astro", import.meta.url), "utf8");
+    expect(stageSrc).toContain(`id="${doc.querySelector("#wake-svg use")!.getAttribute("href")!.slice(1)}"`);
   });
 });
