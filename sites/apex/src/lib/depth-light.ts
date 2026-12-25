@@ -25,11 +25,13 @@ const ART: RGB[] = [[151, 137, 117], [126, 111, 93], [166, 139, 107], [170, 152,
 export const STEP = [0, 0.045, 0.03, 0.075, 0.075, 0.045, 0.06, 0.03, 0.03];
 const L_MIN = 0.07, L_TOP = 0.95;
 const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-/** OKLab lightness of an sRGB colour (0..255). */
-export function lightness(c: ArrayLike<number>): number {
+/** A colour (sRGB 0..255) in OKLab. */
+export function oklab(c: ArrayLike<number>): [number, number, number] {
   const [r, g, b] = [lin(c[0]!), lin(c[1]!), lin(c[2]!)];
-  return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * q, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q];
 }
+export const lightness = (c: ArrayLike<number>): number => oklab(c)[0];
 const WHITE: RGB = [255, 244, 224], BLACK: RGB = [2, 6, 22];
 /** A layer of white (or of black) that brings `c` over to lightness `L`: the smallest nudge, alpha under 0.35 for light, 0.65 for dark. */
 function nudge(c: RGB, L: number): RGBA {
