@@ -15,7 +15,8 @@
       "budgets": {
         "js": 3,
         "fonts": 200,
-        "total": 330,
+        "images": 130,
+        "total": 370,
         "css": 31
       }
     },
