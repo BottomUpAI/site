@@ -5,12 +5,15 @@
 // nothing is thrown or logged, and its panels stay empty and hidden.
 import { COUNCIL_FEEDS, drawCouncilPage, layoutLanes, shapedLoose } from "./council-render.ts";
 import { load } from "./render.ts";
+import { lightDeck } from "./council-deck.ts";
 import { enableRoving, watchRoving } from "./roving.ts";
 
 enableRoving(document);
 Promise.all(COUNCIL_FEEDS.map((feed) => load(feed, fetch, 5000, shapedLoose).catch(() => undefined)))
   .then((snaps) => {
-    drawCouncilPage(document, Object.fromEntries(COUNCIL_FEEDS.map((feed, i) => [feed, snaps[i]])), new Date());
+    const by = Object.fromEntries(COUNCIL_FEEDS.map((feed, i) => [feed, snaps[i]]));
+    drawCouncilPage(document, by, new Date());
+    if (__CHART__) lightDeck(document, by, new Date());
     watchRoving(document, 80, () => layoutLanes(document));
   })
   .catch(() => undefined);

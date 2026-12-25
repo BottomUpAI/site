@@ -15,11 +15,21 @@ import { AGENTS } from "../../lib/agent-data.ts";
 import { agentPagesOn, LIVE_AGENTS } from "../../lib/agent-pages.mjs";
 import "../../styles/council-house.css";
 import "../../styles/council.css";
+import { chartLook } from "@bottomuplabs/ui/nav";
+import deckCss from "../../styles/ship-deck.css?url";
+import { stations } from "../../lib/ship-deck.ts";
 // The agents' pages, each one link: names and offices as the agents' data has them (no text of ours).
-const agents = agentPagesOn() ? AGENTS.filter((a) => LIVE_AGENTS.includes(a.handle)) : [];
+const live = agentPagesOn() ? AGENTS.filter((a) => LIVE_AGENTS.includes(a.handle)) : [];
+// With LOOK=chart the list is the ship's general arrangement (src/styles/ship-deck.css): the same links, aft to fore, each in its
+// office's room (data-* only, for the stylesheet and src/scripts/council-deck.ts). Without it, the list as it was.
+const place = new Map(stations().map((s) => [s.handle, s]));
+const agents = chartLook() ? [...live].sort((a, b) => (place.get(a.handle)?.frame ?? 99) - (place.get(b.handle)?.frame ?? 99)) : live;
+const deckOf = (a: (typeof agents)[number], i: number) =>
+  chartLook() ? { "data-deck": place.get(a.handle)?.deck, "data-office": a.office ?? "", ...(agents[i - 1]?.office !== a.office || a.office === null ? { "data-first": "" } : {}) } : {};
 ---
 
 <Base title="Council · Bottom-Up Labs" description="Council." path="/council/">
+  {chartLook() && <link rel="stylesheet" href={deckCss} />}
   <h1 class="council-title">Council</h1>
   {
     agents.length > 0 && (
@@ -27,8 +37,8 @@ const agents = agentPagesOn() ? AGENTS.filter((a) => LIVE_AGENTS.includes(a.hand
         <Turn voice="agent" by="the Workshop" card="the Workshop · agent page" idPrefix="council-agents">
           <nav class="council-agents" aria-label="The agents">
             <ul>
-              {agents.map((a) => (
-                <li>
+              {agents.map((a, i) => (
+                <li {...deckOf(a, i)}>
                   <a href={`/agents/${a.handle}/`}>{a.name}</a>
                   {a.office && <span>{a.office}</span>}
                 </li>
