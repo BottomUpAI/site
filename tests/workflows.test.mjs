@@ -65,10 +65,10 @@ test("the apex's browser tests and Lighthouse run on the fixture days, timeline 
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
   assert.equal(
     scripts["build:fixtures"],
-    "COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build && cp tests/fixtures/builds/*.jpg dist/builds/",
+    "LOOK=chart COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build && cp tests/fixtures/builds/*.jpg dist/builds/",
   );
   // The production build reads only the published feed: a LEARNING_FEED left in the environment is cleared.
-  assert.match(scripts["build:production"], /^LEARNING_FEED= COUNCIL_PAGE=1 AGENT_PAGES=1 astro build && /);
+  assert.match(scripts["build:production"], /^LOOK=chart LEARNING_FEED= COUNCIL_PAGE=1 AGENT_PAGES=1 astro build && /);
 });
 
 test("the notebooks site is built from its fixtures in CI, never from a checkout of the notebooks repo", () => {
@@ -548,4 +548,13 @@ test("the live check of public addresses runs alone in CI, nothing deploys after
   assert.match(daily, /check-public-things\.mjs content\/public-things\.json --live/);
   assert.match(daily, /--expiry-only/);
   assert.match(daily, /uses: actions\/checkout@[0-9a-f]{40} # v[\d.]+/);
+});
+
+// The look (design/whole-site.md) is one build switch, and what CI tests, previews, photographs and deploys is what goes live:
+// every build of every site has it on. To turn the look off, revert the commit that put LOOK=chart here.
+test("every build of every site has LOOK=chart on", () => {
+  for (const site of ["apex", "blog", "wiki", "notebooks"]) {
+    const scripts = JSON.parse(readFileSync(new URL(`../sites/${site}/package.json`, import.meta.url), "utf8")).scripts;
+    for (const name of Object.keys(scripts).filter((n) => /^build(:|$)/.test(n))) assert.match(scripts[name], /^LOOK=chart /, `${site} ${name}`);
+  }
 });
