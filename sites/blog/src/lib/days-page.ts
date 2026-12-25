@@ -61,5 +61,14 @@ export function lanes(months: Month[]): { weeks: number; lanes: { letter: string
     // Each month's letter; the year under the first and under every January.
     if (cell.n === 1) ticks.push({ at: week, text: MONTH_NAMES[Number(cell.date.slice(5, 7)) - 1]![0]!, ...(cell.date.slice(5, 7) === "01" || ticks.length === 0 ? { year: cell.date.slice(0, 4) } : {}) });
   });
+  // A record that starts mid-month gets its month at the left edge too, so the axis begins where the bars do, unless the
+  // next month's tick is too near to leave room for it (an eighth of the width, and two weeks at the least).
+  const start = cells[0];
+  if (start !== undefined && start.n !== 1 && (ticks[0]?.at ?? weeks) >= Math.max(2, weeks / 8)) {
+    ticks.unshift({ at: 0, text: MONTH_NAMES[Number(start.date.slice(5, 7)) - 1]![0]!, year: start.date.slice(0, 4) });
+    const second = ticks[1];
+    // the year once: a January tick that follows is in the next year and keeps its own
+    if (second?.year === start.date.slice(0, 4)) delete second.year;
+  }
   return { weeks, lanes: KEY.map((k, i) => ({ ...k, counts: counts[i]! })), ticks };
 }

@@ -36,3 +36,20 @@ test("lanes count each week's days per kind, oldest week first, and tick each mo
   expect(out.lanes[6]!.counts.reduce((a, b) => a + b, 0)).toBe(1);
   expect(out.ticks.map((t) => [t.text, t.year])).toEqual([["F", "2026"], ["M", undefined], ["A", undefined]]);
 });
+
+test("a record that starts mid-month ticks its month at the left edge, with the year said once, unless the next tick is too near", () => {
+  const mid: Day[] = [
+    { version: 2, date: "2025-12-20", mathacademy: { xp: 5, tasks: [{ type: "Lesson", name: "x", xp: 5 }] } },
+    { version: 2, date: "2026-02-05", rowing: { km: 3 } },
+  ];
+  const midIndex: DayIndex = { ...index, since: { mathacademy: "2025-12-20", rowing: "2026-02-05" }, days: { "2025-12-20": levels({ mathacademy: 1 }), "2026-02-05": levels({ rowing: 1 }) } };
+  expect(lanes(months(mid, midIndex)).ticks.map((t) => [t.at, t.text, t.year])).toEqual([[0, "D", "2025"], [2, "J", "2026"], [7, "F", undefined]]);
+  const midMarch: Day[] = [
+    { version: 2, date: "2026-03-10", mathacademy: { xp: 5, tasks: [{ type: "Lesson", name: "x", xp: 5 }] } },
+    { version: 2, date: "2026-06-05", rowing: { km: 3 } },
+  ];
+  const marchIndex: DayIndex = { ...index, since: { mathacademy: "2026-03-10", rowing: "2026-06-05" }, days: { "2026-03-10": levels({ mathacademy: 1 }), "2026-06-05": levels({ rowing: 1 }) } };
+  expect(lanes(months(midMarch, marchIndex)).ticks.map((t) => [t.text, t.year])).toEqual([["M", "2026"], ["A", undefined], ["M", undefined], ["J", undefined]]);
+  // Jan 30 to Apr 1: February begins a week in, too near for a tick of January
+  expect(lanes(months(days, index)).ticks[0]).toMatchObject({ text: "F", year: "2026" });
+});
