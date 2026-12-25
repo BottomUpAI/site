@@ -28,7 +28,7 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   out.push(`@container (min-width: 641px){${ROWS.map((r) => `#r-${r.id} .strip{left:${U(-r.off)}}`).join("")}}`);
   out.push(`.fill{height:100%}`);
   out.push(`#coast{z-index:${COAST.z};left:${U(COAST.x)};bottom:${U(COAST.y)};width:${U(COAST.w)}${COAST.mirror ? ";transform:scaleX(-1)" : ""}}`);
-  FAR_SHIPS.forEach((f, i) => out.push(`.far-ship.f${i}{z-index:10;left:calc(${f.x * 100}% - var(--su) * ${f.w / 2});bottom:${U(FAR_SHIP_Y)};width:${U(f.w)}${f.flip ? ";transform:scaleX(-1)" : ""}}`));
+  FAR_SHIPS.forEach((f, i) => out.push(`.far-ship.f${i}{z-index:9;left:calc(${f.x * 100}% - var(--su) * ${f.w / 2});bottom:${U(FAR_SHIP_Y)};width:${U(f.w)}${f.flip ? ";transform:scaleX(-1)" : ""}}`));
   // the hung boards: each in its own plane (a fixed order), with its wire and ring as its own children at the same depth
   out.push(`#sun{z-index:${PLANES.sun};width:${U(BODY_W.sun)}}#moon{z-index:${PLANES.moon};width:${U(BODY_W.moon)}}#gull{z-index:${PLANES.gull};width:${U(BODY_W.gull)};top:${U(SET_H - GULL_Y)}}`);
   CLOUDS.forEach((c, i) => out.push(`#cloud${i}{z-index:${PLANES[`cloud${i}` as "cloud0"]};left:calc((100% - var(--su) * ${c.w}) * ${+cloudShare(c).toFixed(4)});top:${U(SET_H - c.y)};width:${U(c.w)}}`));

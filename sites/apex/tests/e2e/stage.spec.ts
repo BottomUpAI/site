@@ -48,7 +48,7 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-for (const width of [320, 390, 820, 1440]) {
+for (const width of [320, 390, 820, 1180, 1440]) {
   test(`no horizontal scroll at ${width}`, async ({ page }) => {
     await open(page, { width, height: 800 });
     await run(page, 500);

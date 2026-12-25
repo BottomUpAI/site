@@ -318,7 +318,7 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
     expect(css).toContain("#b-ship{left:calc(50% + var(--su) * -19)");
     expect(css).toContain("#cloud1{");
     expect(css).toMatch(/#cloud3\{z-index:7;left:calc\(\(100% - var\(--su\) \* 30\) \* 0\.28\)/);
-    expect(css).toContain("#r-swell .strip{left:calc(var(--su) * -58)}");
+    expect(css).toContain("#r-chop-c .strip{left:calc(var(--su) * -23)}");
   });
   test("the sun and the moon keep to the opening whatever its width (bodyAt gives a share of it)", () => {
     for (const x of [-100, 0, 195, 390, 600]) expect(bodyAt({ x, alt: 20 }).x).toBeGreaterThanOrEqual(6);

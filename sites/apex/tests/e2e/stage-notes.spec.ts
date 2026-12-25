@@ -103,7 +103,7 @@ test("note 2: every hung board hangs by the same ring, and its wire ends in it",
   }
 });
 
-for (const width of [390, 1440]) {
+for (const width of [390, 820, 1180, 1440]) {
   test(`note 5: a wire stands at its own board's depth wherever it crosses another board (${width})`, async ({ page }) => {
     await open(page, width, { still: false });
     await page.addStyleTag({ content: `#stage .set,#stage .set *{pointer-events:auto!important}` });
@@ -189,7 +189,7 @@ test("note 3: the lit windows stand on the mirrored town's own houses (they are 
 });
 
 for (const width of WIDTHS) {
-  test(`note 6: tab curtains at ${width}: behind the valance, a foot on the boards, clear of the title, the pause button and the kraken's side`, async ({ page }) => {
+  test(`note 6: tab curtains at ${width}: behind the valance, a foot on the boards, at the opening's edges, clear of the pause button`, async ({ page }) => {
     await open(page, width);
     const g = await page.evaluate(() => {
       const rc = (e: Element) => e.getBoundingClientRect();
@@ -218,14 +218,14 @@ for (const width of WIDTHS) {
       expect(c.bottom).toBeGreaterThanOrEqual(g.footTop + 2 * su);
       expect(c.bottom).toBeLessThanOrEqual(g.stage.bottom - 2 * su); // rests on the planks, not on the floor of the window
     }
-    // beside the title board: its cloth reaches under the board's edge by no more than 2 u (the board hangs in front of it, z above the frame); clear of the pause button
-    expect(g.L.right).toBeLessThanOrEqual(g.title.left + 2 * su);
-    expect(g.R.left).toBeGreaterThanOrEqual(g.title.right - 2 * su);
-    expect(Number(g.titleZ)).toBeGreaterThan(Number(g.frameZ));
+    // the pause button stands clear of the cloth (the sign's clearance is stage-sign's test)
     expect(g.pause.left >= g.R.right - 0.5 || g.pause.right <= g.R.left + 0.5 || g.pause.bottom <= g.R.top).toBe(true);
-    // on a wide window they stand at the set's edges, not the window's
-    expect(Math.abs(g.L.left - (Math.max(g.stage.left, g.set.left) - 0.5 * su))).toBeLessThan(1);
-    expect(Math.abs(g.stage.right - g.R.right - (Math.max(0, g.set.left - g.stage.left) - 0.5 * su))).toBeLessThan(1);
-    expect(g.L.width / su).toBeGreaterThan(12);
+    // they stand at the opening's edges, and the opening is the window's width up to 1600 px
+    expect(Math.abs(g.L.left - (g.set.left - 0.5 * su))).toBeLessThan(1);
+    expect(Math.abs(g.R.right - (g.set.right + 0.5 * su))).toBeLessThan(1);
+    expect(Math.abs(g.set.width - Math.min(g.stage.width, 250 * su))).toBeLessThan(1);
+    // drawn at the painting's own ratio (never squeezed): 269 x 1525
+    expect(Math.abs(g.L.width / g.L.height - 269 / 1525)).toBeLessThan(0.004);
+    expect(g.L.width / su).toBeGreaterThan(18);
   });
 }

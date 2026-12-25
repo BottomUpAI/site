@@ -39,11 +39,11 @@ export type Part = {
 // height / width (set by manifest.json at build), `cam` the row's offset cam: [amplitude u, rate, phase, bob u].
 export type Row = { id: string; /** u the row's boards are slid left on a wide opening, so no two rows meet in a mirror seam at the same x */ off: number; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
 export const ROWS: Row[] = [
-  { id: "far-a", off: 0, art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
-  { id: "swell", off: 58, art: "swell-ship", z: 20, top: 48, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
+  { id: "far-a", off: 35, art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
+  { id: "swell", off: 0, art: "swell-ship", z: 20, top: 48, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
   { id: "chop-c", off: 23, art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
   { id: "ship-swell", off: 81, art: "swell-far-b", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
-  { id: "far-b", off: 40, art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
+  { id: "far-b", off: 75, art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
   { id: "chop-b", off: 9, art: "chop-b", z: 72, top: 27, depth: 3, cam: [3, -1.1, 3.1, 0.4] },
   { id: "breaker-a", off: 69, art: "wave3", z: 76, top: 22, depth: 3, cam: [3.6, 0.8, 0.7, 0.5] }, // tall curling breakers: the foreground only, nothing stands behind them
   { id: "breaker-b", off: 31, art: "wave5", z: 80, top: 17, depth: 3, cam: [4.6, -0.9, 3.4, 0.6] },
