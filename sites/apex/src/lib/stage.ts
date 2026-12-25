@@ -237,4 +237,4 @@ export const HANG = { sun: [0.5, 0], moon: [0.5, 0.02] } as const;
 export const DISC = { sun: [0.5, 0.522], moon: [0.5, 0.5275] } as const;
 /** The tab curtains (the `tab` board, mirrored for the right): u. The cloth hangs from behind the valance and its foot rests on the boards. */
 /** u; `left`: where its wall side stands from the set's edge (negative: past it). */
-export const TAB = { w: 14, h: 106, top: 2, left: -0.5 };
+export const TAB = { w: 18.7, h: 106, top: 2, left: -0.5 }; // painted at 269 x 1525 and drawn at that ratio: 106 u high is 18.7 u wide, never squeezed

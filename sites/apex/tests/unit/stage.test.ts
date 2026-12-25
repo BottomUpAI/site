@@ -278,6 +278,10 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
     const gaps = seams.map((x, i) => (i ? x - seams[i - 1]! : Infinity));
     expect(Math.min(...gaps)).toBeGreaterThan(3);
   });
+  test("the painted curtain is drawn at its own ratio, never squeezed", () => {
+    const m = JSON.parse(readFileSync(new URL("../../src/stage/art/manifest.json", import.meta.url), "utf8")).tab as { w: number; h: number };
+    expect(TAB.w / TAB.h).toBeCloseTo(m.w / m.h, 2);
+  });
   test("the lamps' glow follows the footlights' own pitch", () => {
     expect(TILE_PITCH).toBeLessThan(100);
   });
