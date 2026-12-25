@@ -73,8 +73,8 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
               <tr>
                 <td>
                   <a href={notebookPath(nb.id)}>{nb.title}</a>
-                  {nb.status !== "complete" && <span class="status"> · {nb.status === "draft" ? "draft" : "in progress"}</span>}
-                  {nb.reset && <span class="status"> · second pass</span>}
+                  {nb.status !== "complete" && <span class="status">{nb.status === "draft" ? "draft" : "in progress"}</span>}
+                  {nb.reset && <span class="status">second pass</span>}
                 </td>
                 <td class="when">{dates(nb.started, nb.completed)}</td>
                 <td class="num">{nb.sections.length}</td>
@@ -110,9 +110,15 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
     white-space: nowrap;
   }
 
+  /* a notebook's status is a line of its own under its title, never a dot-led scrap where the title wrapped */
+  .status {
+    display: block;
+  }
+
+  /* the bar sits on the row's first line, level with the title and the numbers */
   .barcell {
     width: 28%;
-    vertical-align: middle;
+    padding-top: calc(0.2rem + (1.1em - 0.75rem) / 2);
   }
 
   .source {
