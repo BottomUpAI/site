@@ -73,3 +73,26 @@ test("the index lists every study with its stamp, and links to it", async ({ pag
   for (const s of STUDIES) await expect(page.locator(`a[href="/research/${s.slug}/"]`)).toHaveCount(1);
   await expect(page.locator(".site-nav a[aria-current]")).toHaveText("Research");
 });
+
+// Critique A24/B13: the sheets' two binder holes read as stray grey bullets in the gutter, so the sheet is plain paper bound at its brass edge.
+test("a log sheet has no dots in its gutter", async ({ page }) => {
+  await page.goto("/research/");
+  const images = await page.locator(".rs-sheet").evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage));
+  expect(images.length).toBeGreaterThan(0);
+  for (const image of images) expect(image).toBe("none");
+});
+
+// Critique B30: the two disclosures were blue words with no mark (a flex summary loses its triangle), so they looked inert; they carry
+// the house's triangle, which turns when open.
+test("the answer and the table are disclosures with a triangle that turns", async ({ page }) => {
+  await page.goto(`/research/${STUDIES[0]!.slug}/`);
+  for (const label of ["Show the answer", "The same figures, as a table"]) {
+    const summary = page.locator("summary", { hasText: label });
+    const mark = () => summary.evaluate((s) => { const b = getComputedStyle(s, "::before"); return { w: parseFloat(b.borderLeftWidth), t: b.transform }; });
+    const shut = await mark();
+    expect(shut.w).toBeGreaterThan(0);
+    expect(shut.t).toBe("none");
+    await summary.click();
+    expect((await mark()).t).not.toBe("none");
+  }
+});
