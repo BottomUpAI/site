@@ -52,7 +52,7 @@
 
   /* 62ch of the body type (17 px Source Serif), in rem so a block set in larger type (a title) ends on the same line as the text. */
   --measure: 34.875rem;
-  /* The one column every page, its header and its footer stand on. --page-pad is the side margin (7rem from 56rem up, room for
+  /* The one column every page, its header and its footer stand on. --page-pad is the side margin (8rem from 56rem up, room for
      the margin labels that hang left of the text); --page-content the width between the pads. A reading block ends --measure
      from the left line, a wide block (a chart, the windows) on the right line. */
   --page-pad: var(--space-4);
@@ -62,7 +62,7 @@
 
 @media (min-width: 56rem) {
   :root {
-    --page-pad: 7rem;
+    --page-pad: 8rem;
   }
 }
 

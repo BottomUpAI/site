@@ -5,12 +5,13 @@
 export const WIDTHS = [744, 820, 1024, 1180, 1366];
 
 /** Blocks that stand off the column on purpose: one line each, and why. `skip` is what is not checked for it: all of it and what is
- *  inside it, only its right edge, or only the gaps in a row of its items. A turn's rail-width inset below 56rem is allowed for in snapshot(). */
+ *  inside it, only its right edge, or only the gaps in a row of its items. `inset` is allowed for in snapshot(): what stands in a turn is judged from the rail. */
 export const EXCEPTIONS = [
   { sel: ".scene", skip: "all", why: "home's painted stage: a full-bleed picture, its deck and wake centred on the stage" },
   { sel: ".room-plate", skip: "right", why: "the door plate is a brass plaque as wide as its name" },
   { sel: ".skip-link, .vh", skip: "all", why: "not drawn" },
   { sel: ".tl", skip: "all", why: "a post's embedded timeline is wider than the prose and centred on it, for its sixteen half-years" },
+  { sel: ".turn:has(> .rail)", skip: "inset", why: "below 56rem a turn's rail stands on the line and what it says starts one rail-width in" },
   { sel: ".lanebox, .baxis", skip: "all", why: "a watch-bill lane stands beside its office's name, so it starts after the label" },
   { sel: ".dl-flags", skip: "rows", why: "the day line's flags stand at their dates, so the gaps between them are the data's" },
 ];
@@ -25,7 +26,7 @@ export function snapshot(exceptions) {
   const cls = (e) => (e.id ? "#" + e.id : "") + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : "");
   // a bare tag is named by where it stands, so a message can be found: "a in li.post"
   const name = (e) => (e.matches("svg") && e.parentElement ? name(e.parentElement) + " > " : "") + e.tagName.toLowerCase() + (cls(e) || (e.parentElement && !e.matches("svg") ? " in " + e.parentElement.tagName.toLowerCase() + cls(e.parentElement) : ""));
-  const skipOf = (e) => { for (const x of exceptions) if (e.closest(x.sel)) return e.matches(x.sel) ? x.skip : "all"; return ""; };
+  const skipOf = (e) => { for (const x of exceptions) if (x.skip !== "inset" && e.closest(x.sel)) return e.matches(x.sel) ? x.skip : "all"; return ""; };
   const take = (e, role, depth, parent) => {
     const cs = getComputedStyle(e);
     if (cs.display === "none" || cs.display.startsWith("inline") || cs.display === "contents" || cs.visibility === "hidden" || cs.position === "absolute" || cs.position === "fixed") return null;
@@ -34,7 +35,8 @@ export function snapshot(exceptions) {
     // a block that hangs its label in the margin (home's bands, a turn with a rail) is judged by the text it hangs beside
     const hang = Math.max(0, -parseFloat(cs.marginLeft));
     // below 56rem a turn's rail stands on the line and what it says is one rail-width in (authorship.css): judged by the rail's line
-    const turn = e.parentElement?.closest(".turn:has(> .rail)");
+    const insetSel = exceptions.find((x) => x.skip === "inset")?.sel;
+    const turn = insetSel && e.parentElement?.closest(insetSel);
     const inset = turn && parseFloat(getComputedStyle(turn).marginLeft) >= 0 ? -parseFloat(getComputedStyle(turn).paddingLeft) : 0;
     // a drawn block has a border, a fill or a shadow: its edge is a line you see; a text block's edge is where its words begin
     const sides = ["Top", "Right", "Bottom", "Left"].filter((x) => parseFloat(cs["border" + x + "Width"]) > 0 && cs["border" + x + "Style"] !== "none").length;
@@ -52,6 +54,9 @@ export function snapshot(exceptions) {
   if (foot) for (const c of foot.children) take(c, "foot", 1, -1);
   const home = nav.querySelector(".home"), list = nav.querySelector("ul");
   for (const [e, role] of [[home, "head-home"], [list, "head-list"]]) if (e) take(e, role, 1, -1);
+  const links = list ? [...list.querySelectorAll("a")] : [];
+  const hl = out.blocks.find((x) => x.role === "head-list");
+  if (hl && links.length) { const a = links[0], z = links.at(-1); hl.l = box(a).l + parseFloat(getComputedStyle(a).paddingLeft); hl.r = box(z).r - parseFloat(getComputedStyle(z).paddingRight); }
   // rows of like items (same tag and class, same line): the gaps between neighbours must be equal
   const rowsIn = [main, foot, nav].filter(Boolean);
   for (const root of rowsIn) for (const p of [root, ...root.querySelectorAll("*")]) {

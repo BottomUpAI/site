@@ -1,22 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { EXCEPTIONS, faults, snapshot, WIDTHS } from "@bottomuplabs/site-tools/columns.mjs";
-import { PAGES } from "./pages";
+import { TEMPLATES } from "./templates";
 import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-fixtures";
 
 // Every page template, at the tablet and laptop widths: the header, the page and the footer share one column (docs/whole-site.md,
-// packages/site-tools/columns.mjs). The templates are the pages of pages.ts, one agent page of each layout, and the learning pages
-// (which pages.ts leaves to learning.spec.ts).
-const TEMPLATES = [
-  ...PAGES.filter((p) => !p.name.startsWith("agent page") && !p.name.startsWith("research study")),
-  { name: "research study", path: PAGES.find((p) => p.name.startsWith("research study"))!.path },
-  { name: "agent page (rook)", path: "/agents/rook/" },
-  { name: "agent page (lintel)", path: "/agents/lintel/" },
-  { name: "learning", path: "/learning/" },
-  { name: "learning subject", path: "/learning/widgets/" },
-  { name: "learning notebook", path: "/learning/widgets/01-first-widget/" },
-  { name: "learning card", path: "/learning/card/1001/" },
-  { name: "learning heartbeat", path: "/learning/heartbeat/" },
-];
+// packages/site-tools/columns.mjs says what is checked and what is let off). The pages are in templates.ts.
 
 for (const { name, path } of TEMPLATES) {
   test(`${name}: on the column at every width`, async ({ page }) => {

@@ -151,6 +151,10 @@
   text-transform: uppercase;
 }
 
+.lw-table .num + :is(th, td) {
+  padding-left: var(--space-3);
+}
+
 .lw-table .num {
   text-align: right;
   white-space: nowrap;
