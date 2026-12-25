@@ -189,7 +189,10 @@ for (const width of [320, 390, 820, 1440]) {
         await page.evaluate(() => (document.getElementById("b-head")!.style.visibility = "hidden"));
         const without = await raw(await page.screenshot({ clip }));
         await page.evaluate(() => (document.getElementById("b-head")!.style.visibility = "visible"));
-        const at = straightAt(bottoms(seen, without, w, h), Math.round(5.3 * su), Math.max(2, Math.floor(0.65 * su + 0.2)));
+        const line = bottoms(seen, without, w, h);
+        // a line that is not there proves nothing: some of his head must show (hidden or fully covered, the check would pass on nothing)
+        if (line.filter((y) => y >= 0).length < w * 0.25) bad.push(`P ${p} t ${t}: too little of his head shows to judge its base`);
+        const at = straightAt(line, Math.round(5.3 * su), Math.max(2, Math.floor(0.65 * su + 0.2)));
         if (at !== undefined) bad.push(`P ${p} t ${t}: his base runs straight for ${Math.round(5.3 * su)} px from column ${at}`);
       }
     }
