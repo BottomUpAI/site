@@ -49,6 +49,11 @@
       "budgets": { "js": 3, "images": 150, "total": 343, "css": 32, "fonts": 200 }
     },
     {
+      "name": "the research room (/research/ and each study): the chart frame plus research.css (9 KB, the log sheets, the stamp and the chart), and the 2.1 KB cards script the agent turn uses. Measured Dec 25 with three studies: html 6.7 to 20.5, css 30.7, js 2.1, fonts 161.6, total 201 to 215. A study adds one page of about 15 KB of html and no css",
+      "match": "^research/",
+      "budgets": { "css": 32, "js": 3 }
+    },
+    {
       "name": "about: its entries are speaker turns, whose cards close on Escape (the cards script, 2.1 KB)",
       "match": "^about/index\\.html$",
       "budgets": { "js": 3 }
