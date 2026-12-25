@@ -9,6 +9,7 @@ import type { Shown } from "@bottomuplabs/ui/timeline/load";
 import { isoDate } from "@bottomuplabs/ui/timeline/schema";
 import Text from "@bottomuplabs/ui/Text.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import { chartLook } from "@bottomuplabs/ui/nav";
 import { HIS_LABEL } from "@bottomuplabs/ui/timeline/scale";
 
 interface Props {
@@ -38,7 +39,7 @@ const continues = (i: number) => i > 0 && turns[i - 1]!.by.toLowerCase() === tur
   turns.length > 0 && (
     <ol class="timeline">
       {turns.map(({ entry, by, card }, i) => (
-        <li>
+        <li {...(chartLook() ? { id: `e-${entry.id}` } : {})}>
           <Turn voice="agent" by={by} card={card} idPrefix={`tl-${entry.id}`} continues={continues(i)}>
             <time datetime={isoDate(entry.date)}>{isoDate(entry.date)}</time>
             <div>

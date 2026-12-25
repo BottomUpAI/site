@@ -8,6 +8,9 @@
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import * as D from "@bottomuplabs/ui/agents/draw";
 import Base from "../../layouts/Base.astro";
+import DeckPlate from "../../components/DeckPlate.astro";
+import { chartLook } from "@bottomuplabs/ui/nav";
+import deckCss from "../../styles/ship-deck.css?url";
 import { compose, emptyReadings, notLiveFold, PLANS, type PageSpec } from "../../lib/agent-page-compose.ts";
 import { AGENTS, agentOf } from "../../lib/agent-data.ts";
 import { LIVE_AGENTS } from "../../lib/agent-pages.mjs";
@@ -46,8 +49,10 @@ const EMBLEM = {
 ---
 
 <Base title={`${agent.name} · Bottom-Up Labs`} description={`${agent.name}, an agent of the council.`} path={`/agents/${agent.handle}/`}>
+  {chartLook() && <link rel="stylesheet" href={deckCss} />}
   <div class="agentpage" id="agent-page" data-agent={agent.handle} data-spec={JSON.stringify(spec)}>
     <Fragment set:html={D.defs(agent.handle)} />
+    {chartLook() && <DeckPlate handle={agent.handle} />}
     <header class="masthead">
       <span class="emblem" set:html={EMBLEM[agent.handle] ?? ""} />
       <div class="mast-id">

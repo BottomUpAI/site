@@ -1,0 +1,44 @@
+/* The ship's rooms (LOOK=chart only; every rule is under html[data-look="chart"]): the deck plate on an agent's page and home's roll
+   (council-deck.css and about-course.css hold /council/'s list and About's course). Ink is the page's own; metal and lamps come from the
+   agent's palette (data-agent) where there is one, so a plate never flattens an agent's look. No motion. */
+
+/* ---- the deck plate (src/components/DeckPlate.astro) ---- */
+html[data-look="chart"] .deck {
+  --d-edge: var(--m-mid, var(--chart-brass));
+  --d-lit: var(--lit, #fdebb8);
+  --d-lit-edge: var(--lit-edge, #f2c768);
+  margin: 0 0 var(--space-4);
+  padding: .5rem .75rem .6rem;
+  border: 1px solid var(--d-edge);
+  border-top-width: 3px;
+  border-radius: 4px 4px 14px 4px;
+  background: color-mix(in srgb, var(--plate-bg, var(--color-bg)) 80%, var(--color-bg));
+  color: var(--color-fg);
+  font: 500 .72rem/1.3 var(--font-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+html[data-look="chart"] .deck a { color: inherit; text-underline-offset: 3px; }
+html[data-look="chart"] .deck a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+html[data-look="chart"] .deck-id { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; align-items: baseline; }
+html[data-look="chart"] .deck-ship { font: 700 .8rem/1.2 var(--font-display); letter-spacing: .14em; display: inline-flex; min-height: 24px; align-items: center; }
+html[data-look="chart"] .deck-where { margin: 0; display: flex; gap: .9rem; color: var(--color-muted); }
+html[data-look="chart"] .deck-map { list-style: none; margin: .45rem 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 2px solid var(--d-edge); border-radius: 2px 2px 2.2rem 2px; overflow: clip; }
+html[data-look="chart"] .deck-map li[data-deck="lower"] { grid-column: span 2; border-top: 2px solid var(--d-edge); }
+html[data-look="chart"] .deck-map li + li { border-left: 1px solid color-mix(in srgb, var(--d-edge) 55%, transparent); }
+html[data-look="chart"] .deck-map li[data-deck="lower"]:first-of-type,
+html[data-look="chart"] .deck-map li[data-deck="upper"] + li[data-deck="lower"] { border-left: 0; }
+html[data-look="chart"] .deck-map a { display: flex; align-items: center; justify-content: center; min-height: 2rem; padding: 0 .15rem; text-decoration: none; font-size: .62rem; letter-spacing: .02em; text-transform: none; overflow: hidden; }
+html[data-look="chart"] .deck-map a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-look="chart"] .deck-map a:hover { background: color-mix(in srgb, var(--d-lit) 40%, transparent); }
+html[data-look="chart"] .deck-map .here a { background: var(--d-lit); color: var(--plate-ink, #1d1b18); font-weight: 700; box-shadow: inset 0 0 0 2px var(--d-lit-edge); }
+html[data-look="chart"] .deck-go { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; }
+html[data-look="chart"] .deck-go a { display: inline-flex; min-height: 24px; align-items: center; gap: .4rem; }
+html[data-look="chart"] .deck-go b { font-weight: 700; color: var(--color-muted); }
+@media (max-width: 40rem) {
+  html[data-look="chart"] .deck-map { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html[data-look="chart"] .deck-map li[data-deck="lower"] { grid-column: span 1; }
+  html[data-look="chart"] .deck-map li:nth-child(4n + 1) { border-left: 0; }
+  html[data-look="chart"] .deck-map li:nth-child(n + 5) { border-top: 1px solid color-mix(in srgb, var(--d-edge) 55%, transparent); }
+  html[data-look="chart"] .deck-map li[data-deck="lower"]:nth-child(n + 9) { border-top: 2px solid var(--d-edge); }
+}
