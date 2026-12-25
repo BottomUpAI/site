@@ -54,6 +54,11 @@
       "budgets": { "css": 32, "js": 3 }
     },
     {
+      "name": "the credits page (/credits/): the 2.1 KB cards script the agent turn uses (KB): html 30, css 30, js 3, fonts 170, images 100, total 250",
+      "match": "^credits/index\\.html$",
+      "budgets": { "js": 3 }
+    },
+    {
       "name": "about: its entries are speaker turns, whose cards close on Escape (the cards script, 2.1 KB)",
       "match": "^about/index\\.html$",
       "budgets": { "js": 3 }
