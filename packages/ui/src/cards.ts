@@ -36,9 +36,13 @@ const UNDER = ".cell, .dot, .light, .nb, .said-inline, .m, .word";
 export const GAP = 4;
 
 /** Where a card's left edge goes: under the mark's left edge, kept inside its
- *  box (the card's offset parent). Pure, so it can be tested without layout. */
-export function leftUnder(markLeft: number, cardWidth: number, boxWidth: number): number {
-  return Math.max(0, Math.min(markLeft, boxWidth - cardWidth));
+ *  box (the card's offset parent) and, when given where the box is (`boxLeft`)
+ *  and how wide the window is (`view`), inside the window: a row inset from the
+ *  window's edge can be narrower than its card. Pure, so it can be tested
+ *  without layout. */
+export function leftUnder(markLeft: number, cardWidth: number, boxWidth: number, boxLeft = 0, view = Infinity): number {
+  const inBox = Math.max(0, Math.min(markLeft, boxWidth - cardWidth));
+  return Math.max(-boxLeft, Math.min(inBox, view - boxLeft - cardWidth));
 }
 
 /** Whether a card of `height` goes above the mark's line (`top` to `bottom`, in
@@ -71,7 +75,7 @@ function place(mark: HTMLElement, at?: { x: number; y: number }): void {
   // The page's own CSS may centre a card on a mark by --x (the council page); placed here, it is already right.
   card.style.transform = "none";
   card.style.top = `${(above ? line.top - GAP - height : line.bottom + GAP) - edge.top - box.clientTop}px`;
-  card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth)}px`;
+  card.style.left = `${leftUnder(line.left - edge.left - box.clientLeft, width, box.clientWidth, edge.left + box.clientLeft, mark.ownerDocument.documentElement.clientWidth)}px`;
 }
 
 /** Marks whose card is a pseudo-element, flush under the mark: a council

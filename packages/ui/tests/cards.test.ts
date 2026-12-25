@@ -102,6 +102,11 @@ describe("leftUnder", () => {
   test("never left of the box, even when the card is wider than it", () => {
     expect(leftUnder(10, 400, 342)).toBe(0);
   });
+  test("a box inset from the window and narrower than its card still ends inside the window", () => {
+    // A 342px card at 390px, in a 290px row that starts 49px in: it runs from 48 to 390, not 49 to 391.
+    expect(leftUnder(10, 342, 290, 49, 390)).toBe(-1);
+    expect(leftUnder(10, 500, 290, 49, 390)).toBe(-49); // wider than the window: flush left
+  });
 });
 
 describe("goesAbove", () => {
