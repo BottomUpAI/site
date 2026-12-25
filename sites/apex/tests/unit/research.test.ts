@@ -15,16 +15,9 @@ const NUM = /\d[\d,]*(?:\.\d+)?/g;
 // Model names carry a version (Sonnet 5.5): that is a name, not a figure.
 const nums = (t: string) => [...t.replace(/\b(Fable|Opus|Sonnet|Haiku) \d(\.\d)?/g, "$1").matchAll(NUM)].map((m) => m[0].replace(/,+$/, ""));
 const norm = (t: string) => t.replace(/\s+/g, " ");
-// What a study's own worked example may use that no write-up states (it is arithmetic, checked below).
-const OWN: Record<number, string[]> = {
-  1: ["1", "8", "12.5", "13", "12", "100", "6"],
-  2: ["18", "3", "1"],
-  3: ["123,456", "456", "123", "654,321", "321", "654", "333", "110,889", "889", "110", "779", "1,001", "222", "80,779,952,376", "376", "952", "80", "1,000", "80,779,853,376", "99,000", "1", "2",
-    // the write-up gives p = 0.017 and p = 0.11; the page says "17 in 1,000" and "11 in 100"
-    "17", "1,000", "11", "100"],
-};
 const prose = (s: Study) => [
-  s.title, s.answer, s.strength.line, ...s.verdict, ...s.asked, ...s.did, ...s.not_shown, ...s.breaker,
+  s.title, s.answer, s.strength.word, s.strength.line, s.try.note ?? "", s.try.answer,
+  ...(s.chart.kind === "strip" ? [s.chart.zone.label, s.chart.ref?.label ?? ""] : [s.chart.band_label ?? ""]), ...s.verdict, ...s.asked, ...s.did, ...s.not_shown, ...s.breaker,
   ...s.models.flatMap((m) => [m.job, m.who]), s.chart.read, s.chart.title, s.chart.axis, ...s.try.steps, s.try.intro,
 ];
 const wilson = (k: number, n: number): [number, number] => {
@@ -40,11 +33,13 @@ describe("the studies' files", () => {
   });
 
   describe.each(studies)("$f", ({ s }) => {
-    test("every number in the prose is inside a fact", () => {
+    test("every number, and every \"X of Y\", in the prose is inside a fact or declared as derived", () => {
       const facts = s.facts.join(" | ");
-      const known = new Set([...nums(facts), ...(OWN[s.n] ?? [])]);
-      const missing = [...new Set(prose(s).flatMap(nums))].filter((n) => !known.has(n));
-      expect(missing).toEqual([]);
+      const known = new Set([...nums(facts), ...nums((s.derived ?? []).join(" | "))]);
+      expect([...new Set(prose(s).flatMap(nums))].filter((n) => !known.has(n))).toEqual([]);
+      const allowed = norm(`${facts} | ${(s.derived ?? []).join(" | ")}`);
+      const ratios = prose(s).flatMap((t) => t.match(/\d[\d,]* (?:of|in) \d[\d,]*|\d+\/\d+/g) ?? []);
+      expect(ratios.filter((r) => !allowed.includes(r))).toEqual([]);
     });
 
     test("the chart's figures agree with the facts and with themselves", () => {
@@ -58,13 +53,13 @@ describe("the studies' files", () => {
           expect(Math.abs(hi - r.hi), `${r.label} high`).toBeLessThan(0.0015);
         }
       } else {
-        const all = c.groups.flatMap((g) => g.runs);
-        expect(`${all.reduce((a, r) => a + r[0], 0)}/${all.reduce((a, r) => a + r[1], 0)}`).toBe("1162/1920");
-        for (const g of c.groups) expect(g.runs.length).toBeGreaterThan(0);
-        const counts = c.groups.map((g) => `${stripMarks(g.runs, c.zone.from).full} of ${g.runs.length}`);
-        expect(counts).toEqual(["26 of 80", "1 of 20", "2 of 10"]);
-        expect(facts).toContain("26 of 80 ten-claim runs, 1 of 20 forty-claim, 2 of 10 eighty-claim");
-        expect(c.groups.map((g) => g.runs.reduce((a, r) => a + r[0], 0)).join(",")).toBe("433,343,386");
+        // Each arm's runs must add up to the write-up's totals ("433/640") and its full checks to the write-up's counts ("26 of 80").
+        for (const g of c.groups) {
+          const right = g.runs.reduce((a, r) => a + r[0], 0), of = g.runs.reduce((a, r) => a + r[1], 0);
+          expect(facts, `${g.label}: ${right}/${of}`).toContain(`${right}/${of}`);
+          const full = `${stripMarks(g.runs, c.zone.from).full} of ${g.runs.length}`;
+          expect(facts, `${g.label}: ${full}`).toContain(full);
+        }
       }
     });
 
@@ -75,7 +70,7 @@ describe("the studies' files", () => {
     test("nothing private: no paths, run ids, repo or host names, and nothing about Nathan", () => {
       const all = JSON.stringify(s);
       expect(all).not.toMatch(/\/home\/|\/tmp\/|\.jsonl|\.py\b|\.md\b|\.json\b|small-council|boot-?camp|github|lefford|goldentooth|\.local|\b[A-Z]\d{3}\b|\bi\d{2}\b|\b(?=[a-f0-9]*[a-f])(?=[a-f0-9]*\d)[a-f0-9]{7,40}\b/i);
-      expect(all).not.toMatch(/Nathan|\bNate\b|\bhis\b|\bhe\b/);
+      expect(all).not.toMatch(/\b(Nathan|Nate|he|his|him|the author|the owner)\b/i);
     });
   });
 });

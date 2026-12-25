@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { researchStudies } from "./pages";
 
-const STUDIES = ["wrong-note", "arguing-note", "longer-prompts"];
-const PATHS = ["/research/", ...STUDIES.map((s) => `/research/${s}/`)];
+const STUDIES = researchStudies();
+const PATHS = ["/research/", ...STUDIES.map((s) => `/research/${s.slug}/`)];
 
 for (const width of [320, 360, 390, 430, 1280]) {
   test.describe(`${width}px`, () => {
@@ -43,19 +44,18 @@ test("reduced motion: nothing animates or transitions on any research page", asy
 });
 
 test("a study page: the chart has a name and a table, the answer comes before the method, the example opens", async ({ page }) => {
-  await page.goto("/research/longer-prompts/", { waitUntil: "networkidle" });
-  const chart = page.getByRole("img", { name: /Every run, by how many hard claims/ });
-  await expect(chart).toHaveAttribute("aria-label", /80 per prompt: 10 runs, 2 checked every claim/);
-  await expect(page.locator(".rs-mark")).toHaveCount(110); // every run is a mark: 80 + 20 + 10
-  await expect(page.locator(".rs-full")).toHaveCount(29);
+  const strip = STUDIES.find((s) => s.study.chart.kind === "strip")!;
+  await page.goto(`/research/${strip.slug}/`, { waitUntil: "networkidle" });
+  await expect(page.getByRole("img", { name: /Every run/ })).toHaveAttribute("aria-label", /\d+ runs, \d+ checked every claim/);
+  await expect(page.locator(".rs-mark")).toHaveCount(strip.study.chart.groups!.reduce((a, g) => a + g.runs.length, 0)); // every run is a mark
   const heads = await page.locator("main h2").allTextContents();
   expect(heads).toEqual(["The answer", "How the agents came to ask it", "What was done", "What the numbers look like", "What it does not show", "What the breaker found", "Who did what"]);
   await expect(page.locator("main h1")).toHaveCount(1);
-  await expect(page.getByText("FALSE.", { exact: true })).toBeHidden();
+  await expect(page.locator(".rs-reveal")).toBeHidden();
   await page.getByText("Show the answer").click();
-  await expect(page.getByText("FALSE.", { exact: true })).toBeVisible();
+  await expect(page.locator(".rs-reveal")).toBeVisible();
   await page.getByText("The same figures, as a table").click();
-  await expect(page.getByRole("table", { name: /Every run/ })).toBeVisible();
+  await expect(page.getByRole("table")).toBeVisible();
 });
 
 test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages claim no one else's words", async ({ page }) => {
@@ -69,7 +69,7 @@ test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages clai
 test("the index lists every study with its stamp, and links to it", async ({ page }) => {
   await page.goto("/research/", { waitUntil: "networkidle" });
   await expect(page.locator(".rs-sheet")).toHaveCount(STUDIES.length);
-  await expect(page.locator(".rs-stamp")).toHaveText(["At a ceiling", "Void for effect claims", "Suggestive, not firm"]);
-  for (const s of STUDIES) await expect(page.locator(`a[href="/research/${s}/"]`)).toHaveCount(1);
+  await expect(page.locator(".rs-stamp")).toHaveText(STUDIES.map((s) => s.study.strength.word));
+  for (const s of STUDIES) await expect(page.locator(`a[href="/research/${s.slug}/"]`)).toHaveCount(1);
   await expect(page.locator(".site-nav a[aria-current]")).toHaveText("Research");
 });

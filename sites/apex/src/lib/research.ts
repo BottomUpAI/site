@@ -25,7 +25,8 @@ export const studySchema = z.object({
   date: z.coerce.date(),
   title: text,
   answer: text,
-  strength: z.object({ kind: z.enum(["ceiling", "void", "suggestive", "firm", "weak"]), word: text, line: text }),
+  // `kind` picks the stamp's frame (research.css knows ceiling, void and weak; any other word gets the plain frame).
+  strength: z.object({ kind: text, word: text, line: text }),
   verdict: z.array(text).min(1),
   asked: z.array(text).min(1),
   did: z.array(text).min(1),
@@ -38,6 +39,9 @@ export const studySchema = z.object({
   breaker: z.array(text).min(1),
   models: z.array(z.object({ job: text, who: text })).min(1),
   facts: z.array(text).min(1),
+  // Figures the page states that no write-up states, because the page works them out (a p-value as "17 in 1,000", an example's
+  // arithmetic). Each is a phrase as it appears on the page; the numbers test lets them through and a reviewer reads them.
+  derived: z.array(text).optional(),
 });
 export type Study = z.infer<typeof studySchema>;
 export type Chart = Study["chart"];

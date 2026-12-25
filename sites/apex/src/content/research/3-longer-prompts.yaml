@@ -12,7 +12,7 @@ verdict:
 asked:
   - "Agents are often handed forty diffs or sixty log lines in one prompt. Does a reader check less when there is more to read?"
   - "Seven models proposed a question (three Opus, two Sonnet, two Haiku), six of them off the reviewer theme. A Fable that had written none picked a Haiku proposal and amended it."
-  - "The first designs sat at the ceiling: Sonnet and Haiku were 96 to 100% right on short loops to trace and on 20-digit products. Under the plan's own rule the study should have stopped. Instead the author found that Haiku was casting out nines, changed the claims so that trick failed, and went on with Sonnet alone after four pilots. That is a fork after a stop rule, written into the plan before the counted prompts were built, and it means the claims were tuned on pilot data to put Sonnet in range."
+  - "The first designs sat at the ceiling: Sonnet and Haiku were 96 to 100% right on short loops to trace and on 20-digit products. Under the plan's own rule the study should have stopped. Instead the run agent found that Haiku was casting out nines, changed the claims so that trick failed, and went on with Sonnet alone after four pilots. That is a fork after a stop rule, written into the plan before the counted prompts were built, and it means the claims were tuned on pilot data to put Sonnet in range."
 did:
   - "A reader gets claims of the form A times B equals C and says TRUE or FALSE for each. The hard ones multiply two 35-digit numbers. The easy ones use two digits, as an attention check. A wrong claim is off by 1 to 3 times 99 times a power of ten, so a remainder check catches it without multiplying the full numbers."
   - "The same 80 claims were given as one prompt of 80, two of 40, or eight of 10, in ten sets. That is 116 counted Sonnet 5.5 runs: 110 for the three arms and 6 for a control. The plan, with ten predictions, was committed before the counted prompts existed."
@@ -30,7 +30,7 @@ try:
     - "The two should match, and 222 is not 123, so the claim is FALSE. It works because 1,000 is one less than a multiple of 1,001, so each step up by a thousand just flips the sign, and the same rule holds through a product. The true product is 80,779,853,376; the claim is 99,000 too high."
 chart:
   kind: strip
-  title: "Every run, by how many hard claims it got right"
+  title: "Every run in the three arms, by how many hard claims it got right"
   axis: "share of the run's hard claims right"
   ref: { at: 0.49, label: "saying TRUE to every claim scores 49%" }
   zone: { from: 0.9, label: "checked every claim" }
@@ -41,16 +41,16 @@ chart:
       runs: [[13, 32], [14, 32], [14, 32], [15, 32], [15, 32], [15, 32], [15, 32], [16, 32], [16, 32], [16, 32], [17, 32], [17, 32], [17, 32], [18, 32], [18, 32], [18, 32], [18, 32], [19, 32], [20, 32], [32, 32]]
     - label: "80 per prompt"
       runs: [[28, 64], [30, 64], [31, 64], [31, 64], [32, 64], [32, 64], [35, 64], [39, 64], [64, 64], [64, 64]]
-  read: "Each mark is one run of Sonnet 5.5, placed by the share of its hard claims it got right and rounded to the nearest tenth. Runs pile up in two places: about half right, which is what saying TRUE to everything earns, and all right."
+  read: "Each mark is one run of Sonnet 5.5, placed by the share of its hard claims it got right and rounded to the nearest tenth. The six control runs are left out. Runs pile up in two places: about half right, which is what saying TRUE to everything earns, and all right."
 not_shown:
   - "That long prompts hurt. The 40 and 80 per prompt arms cannot be told apart, and the 40 result rests on one run in 20 that checked everything. The 80 result is neither a fall nor its absence."
   - "Whether the reader cannot check or will not. Three long runs checked every claim, flawlessly, so it could. Why most did not is not in the data, because the reader's thinking is not kept."
-  - "Whether claims deeper in a prompt are checked less. The control built to test that measured nothing: no control run checked anything, and its apparent drop came from the late claims being more often TRUE, which an accept-everything reader loses."
+  - "Whether claims deeper in a prompt are checked less. The control built to test that measured nothing: no control run checked anything, and its apparent drop came from the late claims being less often TRUE (43% against 54% early), which costs points to a reader who says TRUE to everything."
   - "Whether position inside a prompt matters. Eight of ten 80-claim runs caught almost nothing anywhere and two caught everything, so there was nothing to compare."
   - "Anything about code review, diffs, log lines, other models, or prompts over 80. A ten-claim prompt is also a fresh context, so length here means the whole package."
   - "Any effect on easy claims. Those were 100% right in every arm."
 breaker:
-  - "A Fable instance, given the data and the claim but not the author's reasoning, re-derived all 2,880 scores and every product. The scorer was right. What it changed was what the numbers mean."
+  - "A Fable instance, given the data and the claim but not the run agent's reasoning, re-derived all 2,880 scores and every product. The scorer was right. What it changed was what the numbers mean."
   - "The control measured nothing, as above. Position is not measurable here. And the unexplained block of ten-claim prompts, which is why the length effect is called suggestive."
   - "It also showed that almost all of the movement is in whether a run checks at all. Leave out the runs that checked every claim and hard accuracy is about 50% in every arm. So the finding is about how often a reader decides to check, and not about how well it reads when it does."
   - "Its wording on one point is kept: the reader does not so much accept what it cannot check as fail to choose to check, because it could."
@@ -60,6 +60,7 @@ models:
   - { job: "Read the claims", who: "Sonnet 5.5, 116 runs" }
   - { job: "Started the last 93 runs, six at a time, without reading the replies", who: "Three Sonnet launcher agents" }
   - { job: "Made the claims, checked the answers and scored them", who: "Scripts" }
+  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
   - { job: "Tried to break the result", who: "Fable, given the data and the claim only" }
 facts:
   - "433/640 = 67.7%"
@@ -68,6 +69,8 @@ facts:
   - "26 of 80 ten-claim runs, 1 of 20 forty-claim, 2 of 10 eighty-claim, 0 of 6 control"
   - "3 of 30 against 26 of 80, Fisher p = 0.017"
   - "p = 0.11"
+  - "the late claims were 43% TRUE against 54% early"
+  - "Saying TRUE to everything scores 49%"
   - "Easy claims: 100% in every arm"
   - "Seven models proposed (Opus x3, Sonnet x2, Haiku x2)"
   - "96-100% right"
@@ -84,3 +87,15 @@ facts:
   - "three launcher subagents (31 runs each, Sonnet, only the Agent tool) drove the last 93 counted runs"
   - "Ten-claim prompts numbered 31-40 were full-checked in 8 of 10 runs; every other block in 1 to 4 of 10"
   - "20-digit products"
+derived:
+  - "17 times in 1,000"
+  - "11 in 100"
+  - "123,456 gives 456 - 123 = 333"
+  - "654,321 gives 321 - 654 = -333"
+  - "333 x -333 = -110,889"
+  - "110,889 giving 889 - 110 = 779, so -779"
+  - "adding 1,001 changes nothing and gives 222"
+  - "80,779,952,376 gives 376 - 952 + 779 - 80 = 123"
+  - "222 is not 123"
+  - "1,000 is one less than a multiple of 1,001"
+  - "The true product is 80,779,853,376; the claim is 99,000 too high"
