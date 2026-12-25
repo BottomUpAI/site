@@ -1,5 +1,6 @@
 ---
 name: "Nathan Douglas"
+focus: "Interpretability of model organisms and model communities"
 description: "Nathan Douglas is a soft machine of loving grace."
 links:
   - label: GitHub
