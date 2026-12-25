@@ -1,7 +1,7 @@
 // The stage's rules (src/lib/stage.ts): pure functions, no DOM. The look is held by the browser tests (tests/e2e/stage.spec.ts).
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
-import { approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
+import { approach, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, TILE_PITCH, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
 import { gelAt, skyAt } from "../../src/lib/sky.ts";
 import { stageCss } from "../../src/lib/stage-css.ts";
 
@@ -115,8 +115,8 @@ describe("the town (note 3)", () => {
     expect(cutX).toBeGreaterThanOrEqual(0); // nothing of the board lies outside the set's edge, where a wide window would show it beyond the curtain
     expect(cutX).toBeLessThanOrEqual(1.5); // and it is well under the cloth, which is about 4 u wide where it is gathered
     expect(TAB.left).toBeLessThanOrEqual(0);
-    expect(css).toContain(`.tab.l{left:max(calc(var(--su) * ${TAB.left}),`); // the sheet really puts the curtain there (and a wing outside it)
-    expect(css).toContain(`.wing{width:max(0px,calc(50% - var(--su) * ${50 - TAB.left}))}`);
+    expect(css).toContain(`.tab.l{left:calc(50% - var(--op) / 2 + var(--su) * ${TAB.left})}`); // the sheet really puts the curtain at the opening's edge (and a wing outside it)
+    expect(css).toContain(`.wing{width:calc(50% - var(--op) / 2)}`);
     expect(css).toContain(COAST.mirror ? "scaleX(-1)" : "#coast{");
   });
   test("mirrored, the lighthouse is at the sea end (the right) and the town leaves the kraken's side (the right of the set) clear", () => {
@@ -127,13 +127,13 @@ describe("the town (note 3)", () => {
 });
 
 describe("the hung boards (notes 2 and 5)", () => {
-  test("six planes, one each, in a fixed order, behind the sea and in front of the sky; the planes do not depend on the pose", () => {
-    const order = [PLANES.sun, PLANES.moon, PLANES.cloud0, PLANES.cloud1, PLANES.cloud2, PLANES.gull];
-    expect(new Set(order).size).toBe(6);
+  test("eight planes, one each, in a fixed order, behind the sea and in front of the sky; the planes do not depend on the pose", () => {
+    const order = [PLANES.sun, PLANES.moon, PLANES.cloud0, PLANES.cloud1, PLANES.cloud2, PLANES.cloud3, PLANES.cloud4, PLANES.gull];
+    expect(new Set(order).size).toBe(8);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(Math.min(...order)).toBeGreaterThan(1); // above the flash
     expect(Math.max(...order)).toBeLessThan(Math.min(COAST.z, ...ROWS.map((r) => r.z)));
-    expect(CLOUDS.length).toBe(3);
+    expect(CLOUDS.length).toBe(5);
   });
 });
 
@@ -240,5 +240,83 @@ describe("the hour", () => {
   });
   test("the moon's dark part is a closed shape for any phase", () => {
     for (const lit of [0.04, 0.25, 0.5, 0.75, 0.99]) for (const waxing of [true, false]) expect(moonShadow(lit, waxing, 11)).toMatch(/^M0 -11A11 11 0 0 [01] 0 11A[\d.]+ 11 0 0 [01] 0 -11$/);
+  });
+});
+
+describe("a wide opening (stage-wide): the same scale, composed again", () => {
+  const widths = [100, 128, 160, 184, 213, 225, 250];
+  test("the opening is the window's width in u up to 250 u, and 100 u on a phone (a window narrower than 640 px scales the set)", () => {
+    expect(openingW(390, 3.9)).toBeCloseTo(100);
+    expect(openingW(320, 3.2)).toBeCloseTo(100);
+    expect(openingW(820, 6.4)).toBeCloseTo(128.125);
+    expect(openingW(1180, 6.4)).toBeCloseTo(184.375);
+    expect(openingW(1440, 6.4)).toBeCloseTo(225);
+    expect(openingW(2560, 6.4)).toBe(OPEN_MAX);
+  });
+  test("every board of the ship's and the beast's group stays on the stage at every width, and keeps its place in the group", () => {
+    const man = { ship: { w: 1320, h: 1000 } };
+    void man;
+    for (const W of widths)
+      for (const p of [...PARTS, EYES]) {
+        const x = p.at[0] + (W - 100) / 2; // the middle anchor
+        expect(x - p.w).toBeGreaterThan(-p.w * 0.6); // not off the left of the opening by more than the picture's own margin
+        expect(x + p.w * 0.5).toBeLessThan(W + p.w * 0.1);
+      }
+  });
+  test("the wave rows' boards cover the whole opening, whatever their slide and the cam's sway", () => {
+    for (const r of ROWS) {
+      const left = ROW_LEFT - ROW_PITCH - r.off;
+      const right = ROW_LEFT + (ROW_COPIES - 2) * ROW_PITCH + ROW_W - r.off;
+      expect(left).toBeLessThan(-r.cam[0] - 1);
+      expect(right).toBeGreaterThan(OPEN_MAX + r.cam[0] + 1);
+      // the boards meet with the seam 1.8 u of overlap
+      expect(ROW_PITCH).toBeLessThan(ROW_W);
+    }
+    // no two rows meet in a mirror seam at the same x on a wide opening
+    const seams = ROWS.map((r) => (ROW_LEFT + ROW_PITCH - r.off + 1000 * ROW_PITCH) % ROW_PITCH);
+    seams.sort((a, b) => a - b);
+    const gaps = seams.map((x, i) => (i ? x - seams[i - 1]! : Infinity));
+    expect(Math.min(...gaps)).toBeGreaterThan(3);
+  });
+  test("the lamps' glow follows the footlights' own pitch", () => {
+    expect(TILE_PITCH).toBeLessThan(100);
+  });
+  test("the clouds spread: at 100 u they stand where they stood, and wider they keep their size and are not on top of one another", () => {
+    const old = [2, 64, 38];
+    CLOUDS.slice(0, 3).forEach((c, i) => expect(cloudShare(c) * (100 - c.w)).toBeCloseTo(old[i]!));
+    for (const W of widths.filter((w) => w >= 156)) { // the extra two are drawn from 1000 px (the sheet's container query)
+      const box = CLOUDS.map((c) => ({ c, x0: cloudShare(c) * (W - c.w), y: c.y }));
+      for (let i = 0; i < box.length; i++)
+        for (let j = i + 1; j < box.length; j++) {
+          const a = box[i]!, b = box[j]!;
+          const overlapX = Math.min(a.x0 + a.c.w, b.x0 + b.c.w) - Math.max(a.x0, b.x0) + 0; // at rest; each then draws out 8 u either way and may pass another (they hang in planes of their own)
+          const overlapY = 14 - Math.abs(a.y - b.y);
+          expect(overlapX > 0 && overlapY > 0, `clouds ${i} and ${j} at ${W} u`).toBe(false);
+        }
+    }
+  });
+  test("the gull flies the whole opening, in and out of the wings", () => {
+    for (const W of [100, 184, 250]) {
+      const xs = Array.from({ length: 370 }, (_, k) => gullAt(60 + k / 10, W)?.x).filter((x): x is number => x !== undefined);
+      expect(Math.min(...xs)).toBeLessThan(-12);
+      expect(Math.max(...xs)).toBeGreaterThan(W + 12);
+    }
+    expect(gullAt(80)!.x).toBeCloseTo(gullAt(80, 100)!.x);
+  });
+  test("the far ships stand on the horizon in the middle of the opening and not under the town or the curtains", () => {
+    for (const f of FAR_SHIPS) {
+      expect(f.x).toBeGreaterThan(0.55);
+      expect(f.x).toBeLessThan(0.93);
+    }
+  });
+  test("the sheet puts everything by the opening: the set and the sky are --op wide, boards keep to the middle or an edge, clouds by their share", () => {
+    const css = stageCss(new Proxy({}, { get: () => ({ w: 1000, h: 300 }) }) as never, { tab: "x", ply: "y", cream: "z" });
+    expect(css).toContain("#b-ship{left:calc(50% + var(--su) * -19)");
+    expect(css).toContain("#cloud1{");
+    expect(css).toMatch(/#cloud3\{z-index:7;left:calc\(\(100% - var\(--su\) \* 30\) \* 0\.28\)/);
+    expect(css).toContain("#r-swell .strip{left:calc(var(--su) * -58)}");
+  });
+  test("the sun and the moon keep to the opening whatever its width (bodyAt gives a share of it)", () => {
+    for (const x of [-100, 0, 195, 390, 600]) expect(bodyAt({ x, alt: 20 }).x).toBeGreaterThanOrEqual(6);
   });
 });

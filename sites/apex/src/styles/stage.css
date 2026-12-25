@@ -18,7 +18,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .set { pointer-events: none; }
 /* pieces made for a wide opening only (two clouds, two far ships) */
 .wide { display: none; }
-@container (min-width: 641px) { .wide { display: block; } }
+@container (min-width: 641px) { .far-ship.wide { display: block; } }
+@container (min-width: 1000px) { .cloud.wide { display: block; } }
 .set img:not(.pi):not(.rw) { width: 100%; }
 /* a picture that is not asked for yet is not on the stage: a blank stand-in stretched to a board's size is what Lighthouse calls a low-resolution picture */
 .stage img[data-srcset], .stage .sk[data-srcset] { display: none; }

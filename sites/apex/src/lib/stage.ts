@@ -82,8 +82,8 @@ export const CLOUDS = [
   { art: "cloud2", w: 32, x: 64, y: 76, pin: [0.45, 0.02] },
   { art: "cloud3", w: 24, x: 38, y: 88, pin: [0.52, 0.01] },
   // two more for a wide opening (not drawn on a phone): x is the share of the free width, as the first three are at 100 u
-  { art: "cloud2", w: 30, x: 0.3, y: 70, pin: [0.45, 0.02], wide: true },
-  { art: "cloud1", w: 26, x: 0.74, y: 66, pin: [0.42, 0.01], wide: true },
+  { art: "cloud2", w: 30, x: 0.28, y: 70, pin: [0.45, 0.02], wide: true },
+  { art: "cloud1", w: 26, x: 0.68, y: 66, pin: [0.42, 0.01], wide: true },
 ] as { art: string; w: number; x: number; y: number; pin: readonly [number, number]; wide?: boolean }[];
 /** A cloud's left edge as a share of the opening's free width (the opening less the cloud): at 100 u this is the old x, wider it spreads. */
 export const cloudShare = (c: (typeof CLOUDS)[number]) => (c.wide ? c.x : c.x / (100 - c.w));
