@@ -265,7 +265,11 @@ jobs:
 
       # The real pages, not the fixtures: fixtures hid "MathAcadem/y". The notebooks site is built from its fixtures here (the real notebooks are not in this repo).
       - name: Build the apex, blog and wiki with their real content
-        run: npm run build:production --workspace sites/apex --workspace sites/blog --workspace sites/wiki
+        # In this container git refuses a checkout another user owns, and the
+        # wiki then has no revision dates; checkout's own trust ends with its step.
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          npm run build:production --workspace sites/apex --workspace sites/blog --workspace sites/wiki
         working-directory: .
 
       - name: No title breaks inside a word (every site, 320 to 430 px)
