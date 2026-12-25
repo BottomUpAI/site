@@ -4,6 +4,7 @@
   "type": "module",
   "license": "UNLICENSED",
   "exports": {
+    "./columns.mjs": "./columns.mjs",
     "./serve.mjs": "./serve.mjs",
     "./wikilinks.mjs": "./wikilinks.mjs",
     "./public-things.mjs": "./public-things.mjs"
