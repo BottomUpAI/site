@@ -73,9 +73,10 @@ export function climb(days: Day[], posts: { date: string; title: string; url: st
     .map((p) => ({ date: p.date, x: X(index(p.date)), y: Y(sums[index(p.date)] ?? 0), title: p.title, url: p.url, lift: 0, n: 0 }));
   // Flags too close to stand side by side are raised, each a step above the one before.
   flags.forEach((fl, i) => {
-    fl.n = flags.length - i;
+    // the list numbers every post, newest first, so a flag takes its post's place in that list, not among the flags
+    fl.n = posts.filter((p) => p.date >= fl.date).length;
     const before = flags[i - 1];
-    if (before !== undefined && fl.x - before.x < 14) fl.lift = before.lift + 14;
+    if (before !== undefined && fl.x - before.x < 14) fl.lift = Math.min(before.lift + 14, 42);
   });
   const years: Climb["years"] = [];
   for (let y = Number(first.slice(0, 4)) + 1; `${y}-01-01` <= last; y++) years.push({ year: String(y), x: X(index(`${y}-01-01`)) });

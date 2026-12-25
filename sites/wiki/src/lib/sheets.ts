@@ -13,14 +13,16 @@ export function axisOf(pages: { revisions: string[] }[]): Axis | undefined {
   return from === undefined || to === undefined ? undefined : { from, to, days: Math.round((at(to) - at(from)) / DAY) };
 }
 
-/** Beads for one page's revisions on a ruler `w` wide: left to right by date, several on one day stacked upward by `step`. */
+/** Beads for one page's revisions on a ruler `w` wide: left to right by date, several on one day stacked upward by `step`, squeezed to stay above the top edge. */
 export function beadsOf(revisions: string[], axis: Axis, w: number, pad: number, base: number, step: number): Bead[] {
   const seen = new Map<string, number>();
+  const per = new Map<string, number>();
+  for (const d of revisions) per.set(d, (per.get(d) ?? 0) + 1);
   return revisions.map((date) => {
     const k = seen.get(date) ?? 0;
     seen.set(date, k + 1);
     const t = axis.days === 0 ? 0.5 : Math.round((at(date) - at(axis.from)) / DAY) / axis.days;
-    return { date, x: Math.round((pad + t * (w - 2 * pad)) * 10) / 10, y: base - k * step };
+    return { date, x: Math.round((pad + t * (w - 2 * pad)) * 10) / 10, y: base - k * Math.min(step, (base - 4) / Math.max(1, (per.get(date) ?? 1) - 1)) };
   });
 }
 

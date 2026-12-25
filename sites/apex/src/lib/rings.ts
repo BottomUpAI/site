@@ -39,7 +39,7 @@ export function layout(entries: Shown[], opts = { hub: 10, gap: 9, max: 180, lan
     return { y, arcs, lanes: ends.length };
   });
   const total = placed.reduce((n, p) => n + p.lanes, 0);
-  const lh = Math.min(opts.lane, (opts.max - opts.hub - opts.gap * placed.length) / total);
+  const lh = Math.max(0.5, Math.min(opts.lane, (opts.max - opts.hub - opts.gap * placed.length) / total));
   let r = opts.hub;
   const rings = placed.map((p) => {
     const ring = { year: p.y, lanes: p.lanes, r0: r, r1: r + p.lanes * lh };

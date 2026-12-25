@@ -28,3 +28,11 @@ describe("sheets", () => {
     expect(stackShadow(40).split(",")).toHaveLength(6);
   });
 });
+
+import { beadsOf as beadsOfSqueezed } from "../../src/lib/sheets";
+test("nine revisions on one day stay inside the drawer", () => {
+  const day = "2026-12-09";
+  const beads = beadsOfSqueezed(Array(9).fill(day), { from: day, to: day, days: 0 } as never, 360, 12, 46, 7);
+  expect(Math.min(...beads.map((b) => b.y))).toBeGreaterThanOrEqual(4);
+  expect(new Set(beads.map((b) => b.y)).size).toBe(9);
+});

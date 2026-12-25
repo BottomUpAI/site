@@ -41,3 +41,14 @@ describe("climb", () => {
     expect(climb(days, [], "2030-01-01")!.pin).toBeUndefined();
   });
 });
+
+describe("flag numbers follow the list", () => {
+  test("a post after the last record still takes its place in the numbering", () => {
+    const d = (date: string): Day => ({ version: 2, date, mathacademy: { xp: 10, tasks: [] } }) as Day;
+    const c = climb([d("2026-01-01"), d("2026-01-10")], [
+      { date: "2026-01-05", title: "a", url: "/a" },
+      { date: "2026-02-01", title: "b", url: "/b" }, // newest, after the records
+    ]);
+    expect(c?.flags.map((f) => [f.title, f.n])).toEqual([["a", 2]]);
+  });
+});

@@ -15,11 +15,13 @@ export function lightDeck(doc: Document, snaps: { council?: unknown; activity?: 
   const today = new Set<string>(), working = new Set<string>(), open = new Set<string>();
   const queue = new Map<string, number>();
   const { council, activity, incidents } = snaps;
-  if (fresh(council, now)) for (const t of rows(council["today"])) if (typeof t["by"] === "string" && typeof t["at"] === "string" && todayIn(HOME_ZONE, new Date(t["at"])) === todayIn(HOME_ZONE, now)) today.add(t["by"]);
+  if (fresh(council, now)) for (const t of rows(council["today"])) if (typeof t["by"] === "string" && typeof t["at"] === "string" && !Number.isNaN(Date.parse(t["at"])) && todayIn(HOME_ZONE, new Date(t["at"])) === todayIn(HOME_ZONE, now)) today.add(t["by"]);
+  // the panels judge the inner readings by their own times, so the lamps do too
+  const inner = (o: unknown): boolean => !isObj(o) || typeof o["at"] !== "string" || !isStale(o["at"], now);
   if (fresh(activity, now)) {
-    const roles = isObj(activity["now"]) && isObj(activity["now"]["roles"]) ? activity["now"]["roles"] : {};
+    const roles = inner(activity["now"]) && isObj(activity["now"]) && isObj(activity["now"]["roles"]) ? activity["now"]["roles"] : {};
     for (const [k, v] of Object.entries(roles)) if (typeof v === "number" && v > 0) working.add(k);
-    const q = isObj(activity["queue"]) && isObj(activity["queue"]["offices"]) ? activity["queue"]["offices"] : {};
+    const q = inner(activity["queue"]) && isObj(activity["queue"]) && isObj(activity["queue"]["offices"]) ? activity["queue"]["offices"] : {};
     for (const [k, v] of Object.entries(q)) if (isObj(v) && typeof v["open"] === "number" && v["open"] >= 0) queue.set(k, v["open"]);
   }
   if (fresh(incidents, now)) for (const i of rows(incidents["items"])) if (i["closed"] == null && typeof i["by"] === "string") open.add(i["by"]);

@@ -58,7 +58,7 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
     rows.length > 0 && (
       <>
         <h2>Notebooks</h2>
-        <table class="lw-table lw nbs">
+        <table class={`lw-table lw${chartLook() ? " nbs" : ""}`}>
           <thead>
             <tr>
               <th>Notebook</th>
