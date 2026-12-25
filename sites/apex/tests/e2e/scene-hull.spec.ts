@@ -24,3 +24,9 @@ for (const width of [320, 390, 768, 1280]) {
     }
   });
 }
+
+// The sun's glow reaches over the header (high sun, or any hour with no script): it must not take the menu's clicks.
+test("the sun's and moon's glow take no clicks", async ({ page }) => {
+  await page.goto("/");
+  for (const id of ["sc-sun-g", "sc-moon-g"]) expect(await page.locator(`#${id}`).evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+});

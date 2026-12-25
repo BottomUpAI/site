@@ -20,7 +20,7 @@ html[data-look="chart"] .council-agents li[data-now] { box-shadow: inset 0 0 0 3
 html[data-look="chart"] .council-agents li::after { content: ""; position: absolute; left: .5rem; bottom: .3rem; height: 4px; width: calc((100% - 1rem) * var(--open, 0)); background: var(--m-mid, #6d7b90); }
 html[data-look="chart"] .council-agents li[data-incident]::before { content: ""; position: absolute; right: 0; top: 0; border: .6rem solid transparent; border-top-color: #b3361b; border-right-color: #b3361b; }
 @media (max-width: 56rem) {
-  html[data-look="chart"] .council-agents a { font-size: 1rem; }
+  html[data-look="chart"] .council-agents a { font-size: min(1rem, calc((25cqw - 1rem) / 6.4)); }
   html[data-look="chart"] .council-agents ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   html[data-look="chart"] .council-agents li[data-deck="lower"] { grid-column: span 1; }
   html[data-look="chart"] .council-agents li:nth-child(4n + 1) { border-left: 0; }
