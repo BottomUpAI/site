@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import { approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
 import { gelAt, skyAt } from "../../src/lib/sky.ts";
+import { stageCss } from "../../src/lib/stage-css.ts";
 
 describe("the beast", () => {
   test("he rises only for an open incident: once, then to his eyes while it stays open, and goes when it closes", () => {
@@ -101,21 +102,27 @@ describe("the sea (note 1): open water from the quay to the footlights", () => {
   });
   test("the town's feet are hidden behind a wave row whose crest stands above them (the quay never shows)", () => {
     const swell = ROWS.find((r) => r.id === "swell")!;
-    expect(swell.top).toBeGreaterThan(COAST.y + 3); // a crest at least 3 u above the town's base, and the troughs of the board are about 4 u below its crest
+    expect(swell.top).toBeGreaterThan(COAST.y + 4); // a crest well above the town's base (the pixel proof is tests/e2e/stage-bases.spec.ts)
     expect(swell.z).toBeGreaterThan(COAST.z);
   });
 });
 
 describe("the town (note 3)", () => {
-  test("its straight cut side stands well beyond the set's edge (hidden by the curtain on that side, which is wide enough there)", () => {
-    const cutX = COAST.mirror ? COAST.x : COAST.x + COAST.w;
-    expect(COAST.mirror ? cutX : 100 - cutX).toBeLessThanOrEqual(-3);
-    // the curtain stands from -3 u (the wall) to TAB.w; its cloth is at least 8 u wide at the town's height, so the cut is under it
-    expect(TAB.w).toBeGreaterThanOrEqual(12);
+  const man = Object.fromEntries(["ring", "tab"].map((k) => [k, { w: 300, h: 1320 }]));
+  const css = stageCss(new Proxy(man, { get: (t, k: string) => t[k] ?? { w: 1000, h: 300 } }) as never, { tab: "x", ply: "y", cream: "z" });
+  test("its straight cut side stands inside the set's edge, under the tab curtain on that side, and the curtain's wall side is at the edge or past it", () => {
+    const cutX = COAST.mirror ? COAST.x : 100 - (COAST.x + COAST.w); // distance of the cut from the set's edge it runs off, u
+    expect(cutX).toBeGreaterThanOrEqual(0); // nothing of the board lies outside the set's edge, where a wide window would show it beyond the curtain
+    expect(cutX).toBeLessThanOrEqual(1.5); // and it is well under the cloth, which is about 4 u wide where it is gathered
+    expect(TAB.left).toBeLessThanOrEqual(0);
+    expect(css).toContain(`.tab.l{left:max(calc(var(--su) * ${TAB.left}),`); // the sheet really puts the curtain there (and a wing outside it)
+    expect(css).toContain(`.wing{width:max(0px,calc(50% - var(--su) * ${50 - TAB.left}))}`);
+    expect(css).toContain(COAST.mirror ? "scaleX(-1)" : "#coast{");
   });
   test("mirrored, the lighthouse is at the sea end (the right) and the town leaves the kraken's side (the right of the set) clear", () => {
     expect(COAST.mirror).toBe(true);
-    expect(COAST.x + COAST.w).toBeLessThanOrEqual(62);
+    expect(COAST.x + COAST.w).toBeLessThanOrEqual(65);
+    expect(COAST.x + COAST.w).toBeLessThan(72 - 5); // the head of the beast stands at 72 u
   });
 });
 
@@ -212,8 +219,8 @@ describe("the hour", () => {
         prev = sky;
       }
       expect(worst.y).toBeLessThan(0.7); // u: a few px a minute
-      expect(worst.warm).toBeLessThan(0.02);
-      expect(worst.rgb).toBeLessThan(12);
+      expect(worst.warm).toBeLessThan(0.03);
+      expect(worst.rgb).toBeLessThan(16);
       expect(worst.mix).toBeLessThan(0.06);
       expect(worst.night).toBeLessThan(0.03);
     }
@@ -224,12 +231,12 @@ describe("the hour", () => {
     expect(z(".title")).toBeGreaterThan(z(".warm"));
     expect(z(".title")).toBeGreaterThan(z(".gel"));
     expect(z(".warm")).toBeGreaterThan(0);
+    const val = (name: string) => new RegExp(`${name}: (#[0-9a-f]{6})`).exec(css)![1]!; // the title board's own ink and card, whatever the light
     const lum = (hex: string) => {
       const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
     };
-    const ink = "#141b26", cream = "#efe3c4"; // the title board's own ink and card, whatever the light
-    expect((lum(cream) + 0.05) / (lum(ink) + 0.05)).toBeGreaterThan(10);
+    expect((lum(val("--cream-c")) + 0.05) / (lum(val("--ink")) + 0.05)).toBeGreaterThan(10);
   });
   test("the moon's dark part is a closed shape for any phase", () => {
     for (const lit of [0.04, 0.25, 0.5, 0.75, 0.99]) for (const waxing of [true, false]) expect(moonShadow(lit, waxing, 11)).toMatch(/^M0 -11A11 11 0 0 [01] 0 11A[\d.]+ 11 0 0 [01] 0 -11$/);

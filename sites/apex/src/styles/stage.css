@@ -1,5 +1,5 @@
 /* Home's stage (HomeStage.astro, scripts/stage.ts; LOOK=chart): flat painted boards in the real hour of New York. 1 u = 1% of the set's
-   width (--su); on a wide window the set stays 600 px at most and the sea, the sky and the frame go on to the edges. The first paint is
+   width (--su); on a wide window the set stays 640 px at most and the sea, the sky and the frame go on to the edges. The first paint is
    an afternoon, so only colours change when the script has read the clock. Motion is transforms by script, off under reduced motion
    or the pause mark, and at rest off screen. */
 .scene {
@@ -30,11 +30,13 @@ html[data-look="chart"] body { overflow-x: clip; }
 .rig .ring { position: absolute; max-width: none; height: auto; }
 .hang > div, .hang > img { width: 100%; }
 #sun, #moon { left: 0; top: 0; }
-.stage.ready #sun, .stage.ready #moon { transition: transform 58s linear; }
+.stage.ready #sun { transition: transform 58s linear; }
+.stage.ready #moon { transition: transform 58s linear, opacity 8s linear; }
 .stage.still #sun, .stage.still #moon, .stage.still .sky { transition: none; }
 .phase { position: absolute; inset: 0; width: 100%; height: 100%; }
 .phase path { fill: #0b1220; opacity: 0.86; }
 #sun { opacity: var(--glow); }
+#moon { opacity: 0; }
 .coast .windows { position: absolute; inset: 0; background: radial-gradient(circle at 30% 70%, #ffc86a 0 2.2%, transparent 6%), radial-gradient(circle at 52% 66%, #ffc86a 0 2%, transparent 6%), radial-gradient(circle at 70% 72%, #ffc86a 0 2%, transparent 6%); opacity: calc(var(--night) * 0.9); mix-blend-mode: screen; }
 .row { left: 0; right: 0; bottom: 0; will-change: transform; }
 .strip { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
@@ -55,8 +57,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 [data-depth="3"] { --k: 0.3; filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(calc(var(--su) * -0.14) calc(var(--su) * -0.18) 0 rgba(170, 205, 255, calc(var(--night) * 0.8))) drop-shadow(calc(var(--su) * -0.5) calc(var(--su) * 0.4) 0 rgba(8, 12, 20, 0.5)); }
 .row[data-depth="3"] { filter: brightness(calc(1.12 - var(--k) * var(--night))) saturate(calc(1.1 - 0.25 * var(--night))) contrast(1.05) drop-shadow(0 calc(var(--su) * -0.28) 0 rgba(190, 220, 255, calc(var(--night) * 0.9))); }
 /* the warm light of a low sun: gold, then rose, then violet (colour and strength from the clock, lib/sky.ts gelAt), over the sky, the sea, the town and the ship; the title board and the frame stand above it */
-.warm { z-index: 91; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.7)), rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 1.1)) 60%, rgb(var(--warm-rgb, 255 200 110) / var(--warm-a, 0))); }
-.warm::after { content: ""; position: absolute; inset: 0; background: rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.35)); mix-blend-mode: multiply; }
+.warm { z-index: 90; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.7)), rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 1.1)) 60%, rgb(var(--warm-rgb, 255 200 110) / var(--warm-a, 0))); }
+.warm.m { z-index: 91; background: rgb(var(--warm-rgb, 255 200 110) / calc(var(--warm-a, 0) * 0.5)); mix-blend-mode: multiply; }
 .gel { z-index: 92; inset: 0; background: linear-gradient(rgba(14, 32, 96, calc(var(--night) * 0.62)), rgba(14, 32, 96, calc(var(--night) * 0.58)) 55%, rgba(14, 32, 96, calc(var(--night) * 0.5))); mix-blend-mode: multiply; pointer-events: none; }
 /* the night is blue as well as dark: a gel that takes the colour of the sea and the sky and leaves their light */
 .stage::after { content: ""; position: absolute; inset: 0; z-index: 93; background: rgb(34, 62, 150); opacity: calc(var(--night) * 0.36); mix-blend-mode: color; pointer-events: none; }
@@ -75,7 +77,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .frame { inset: 0; pointer-events: none; z-index: 96; }
 .frame > i { position: absolute; display: block; }
 /* on a window wider than the set the house is dark outside the curtains: the town's cut side and the curtains' wall side have a wall to stand against, and the set is the lit part */
-.wing { top: 0; bottom: 0; left: 0; width: max(0px, calc(50% - var(--su) * 50.5)); background: linear-gradient(to right, rgba(7, 10, 20, 0.9), rgba(7, 10, 20, 0.8)); }
+/* where the curtains and the dark house outside them stand is in /stage-boards.css (the curtain's wall side is lib/stage.ts TAB.left past the set's edge) */
+.wing { top: 0; bottom: 0; left: 0; background: linear-gradient(to right, #05080f, #0a0f1a); }
 .wing.r { left: auto; right: 0; transform: scaleX(-1); }
 .tiles { position: absolute; left: 50%; width: 0; }
 .tiles img {  position: absolute; display: block; width: calc(var(--su) * 100); height: auto; margin-left: calc(var(--su) * -50); clip-path: inset(0 0.6% 0 0.6%); }
@@ -85,8 +88,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 .tiles.f img { bottom: 0; }
 /* the tab curtains: hung from behind the valance, gathered to a tieback at the wall about two thirds down, the foot on the boards by the footlights; at the set's edge on a wide window */
 .tab { position: absolute; background: var(--tab) no-repeat 0 0 / 100% 100%; }
-.tab.l { left: max(calc(var(--su) * -0.5), calc(50% - var(--su) * 50.5)); }
-.tab.r { right: max(calc(var(--su) * -0.5), calc(50% - var(--su) * 50.5)); transform: scaleX(-1); }
+.tab.r { transform: scaleX(-1); }
 .title {
   position: absolute; z-index: 100; left: 50%; top: calc(var(--su) * 11); width: calc(var(--su) * 76); transform: translateX(-50%); text-align: center; color: var(--ink);
   background: var(--cream-c) var(--cream) 0 0 / 128px; border: 3px solid var(--ink); padding: 0.4rem 0.55rem 0.5rem; box-shadow: 0 0 0 2px var(--brass), 4px 5px 0 rgba(8, 12, 20, 0.6);

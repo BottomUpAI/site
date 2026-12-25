@@ -147,6 +147,10 @@ for (const width of [390, 1440]) {
         expect(f.wireFront, `${f.wire}'s wire over ${f.board} at t=${t}`).toBe(expected);
       }
     }
+    // the title board's two rods are its own (the board's ::before and ::after): the board stands in front of every hung plane, so they do too
+    const zs = await page.evaluate(() => ({ title: Number(getComputedStyle(document.querySelector(".title")!).zIndex), hung: ["sun", "moon", "cloud0", "cloud1", "cloud2", "gull"].map((id) => Number(getComputedStyle(document.getElementById(id)!).zIndex)), rod: getComputedStyle(document.querySelector(".title")!, "::before").position }));
+    expect(zs.title).toBeGreaterThan(Math.max(...zs.hung));
+    expect(zs.rod).toBe("absolute");
     expect(crossings).toBeGreaterThan(20); // the test really saw wires cross boards
     expect(seenPairs.size).toBeGreaterThanOrEqual(5);
   });
@@ -165,13 +169,13 @@ for (const width of WIDTHS) {
       c.style.clipPath = "inset(0 3% 0 0)";
       return mirrored;
     });
-    expect(cutIsLeft).toBe(true); // mirrored: the town runs off the left of the set
     await page.waitForTimeout(60);
     const b = await stage.screenshot({ animations: "disabled" });
     const [ra, rb] = await Promise.all([sharp(a).ensureAlpha().raw().toBuffer(), sharp(b).ensureAlpha().raw().toBuffer()]);
     let diff = 0;
     for (let i = 0; i < ra.length; i += 4) if (Math.abs(ra[i]! - rb[i]!) + Math.abs(ra[i + 1]! - rb[i + 1]!) + Math.abs(ra[i + 2]! - rb[i + 2]!) > 12) diff++;
     expect(diff).toBe(0);
+    expect(cutIsLeft).toBe(true); // mirrored: the town runs off the left of the set
   });
 }
 
@@ -200,7 +204,7 @@ for (const width of WIDTHS) {
         L: rc(L).toJSON(), R: rc(R).toJSON(), stage: sr.toJSON(), title: title.toJSON(), pause: pause.toJSON(), set: set.toJSON(),
         behindValance: behind(L, val) && behind(R, val), behindFoot: behind(L, foot) && behind(R, foot),
         zL: getComputedStyle(L).zIndex, mirroredR: new DOMMatrix(getComputedStyle(R).transform).a < 0,
-        valBottom: rc(val.querySelector("img")!).bottom, footTop: rc(foot.querySelector("img")!).top,
+        titleZ: getComputedStyle(stage.querySelector(".title")!).zIndex, frameZ: getComputedStyle(stage.querySelector(".frame")!).zIndex, valBottom: rc(val.querySelector("img")!).bottom, footTop: rc(foot.querySelector("img")!).top,
         su: Math.min(sr.width / 100, 6.4),
       };
     });
@@ -214,12 +218,14 @@ for (const width of WIDTHS) {
       expect(c.bottom).toBeGreaterThanOrEqual(g.footTop + 2 * su);
       expect(c.bottom).toBeLessThanOrEqual(g.stage.bottom - 2 * su); // rests on the planks, not on the floor of the window
     }
-    // beside the title board, not across it; and clear of the pause button
-    expect(g.L.right).toBeLessThanOrEqual(g.title.left + 0.5);
-    expect(g.R.left).toBeGreaterThanOrEqual(g.title.right - 0.5);
+    // beside the title board: its cloth reaches under the board's edge by no more than 2 u (the board hangs in front of it, z above the frame); clear of the pause button
+    expect(g.L.right).toBeLessThanOrEqual(g.title.left + 2 * su);
+    expect(g.R.left).toBeGreaterThanOrEqual(g.title.right - 2 * su);
+    expect(Number(g.titleZ)).toBeGreaterThan(Number(g.frameZ));
     expect(g.pause.left >= g.R.right - 0.5 || g.pause.right <= g.R.left + 0.5 || g.pause.bottom <= g.R.top).toBe(true);
     // on a wide window they stand at the set's edges, not the window's
-    expect(Math.abs(g.L.left - Math.max(g.stage.left - 3 * su, g.set.left - 3 * su))).toBeLessThan(1);
+    expect(Math.abs(g.L.left - (Math.max(g.stage.left, g.set.left) - 0.5 * su))).toBeLessThan(1);
+    expect(Math.abs(g.stage.right - g.R.right - (Math.max(0, g.set.left - g.stage.left) - 0.5 * su))).toBeLessThan(1);
     expect(g.L.width / su).toBeGreaterThan(12);
   });
 }

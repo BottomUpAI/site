@@ -73,13 +73,13 @@ type Gel = { alt: number; rgb: [number, number, number]; a: number };
 // By the sun's altitude: gold, then rose, then violet, and out by the time the night's own blue has taken over. Continuous: blended, never swapped.
 const GELS: Gel[] = [
   { alt: -15, rgb: [70, 70, 170], a: 0 },
-  { alt: -10, rgb: [74, 79, 176], a: 0.16 },
-  { alt: -6, rgb: [122, 76, 200], a: 0.3 },
-  { alt: -2.5, rgb: [210, 90, 150], a: 0.34 },
-  { alt: 0, rgb: [255, 108, 108], a: 0.34 },
-  { alt: 3, rgb: [255, 150, 62], a: 0.28 },
-  { alt: 8, rgb: [255, 182, 80], a: 0.16 },
-  { alt: 16, rgb: [255, 200, 110], a: 0.05 },
+  { alt: -10, rgb: [74, 79, 176], a: 0.24 },
+  { alt: -6, rgb: [122, 76, 200], a: 0.44 },
+  { alt: -2.5, rgb: [226, 80, 140], a: 0.5 },
+  { alt: 0, rgb: [255, 96, 90], a: 0.5 },
+  { alt: 3, rgb: [255, 140, 40], a: 0.42 },
+  { alt: 8, rgb: [255, 176, 60], a: 0.26 },
+  { alt: 16, rgb: [255, 196, 100], a: 0.08 },
   { alt: 26, rgb: [255, 210, 130], a: 0 },
 ];
 const COOL: [number, number, number] = [140, 170, 235];
@@ -168,7 +168,7 @@ export function skyAt(t: Date): Sky {
     "--scene-ink": INK[p.ink],
     "--stars": stars.toFixed(2),
     "--night": night.toFixed(2),
-    "--glow": Math.max(0, Math.min(1, (alt + 4) / 6)).toFixed(2),
+    "--glow": Math.max(0, Math.min(1, (alt + 6) / 3)).toFixed(2),
     "--warm-rgb": gel.rgb.join(" "),
     "--warm-a": gel.a.toFixed(3),
   };

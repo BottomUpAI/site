@@ -32,7 +32,9 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   const pin = (id: string, p: readonly [number, number]) => `#${id}>.rig{left:${+(p[0] * 100).toFixed(2)}%;top:${+(p[1] * 100).toFixed(2)}%}`;
   out.push(pin("sun", HANG.sun), pin("moon", HANG.moon), pin("gull", GULL_PIN), ...CLOUDS.map((c, i) => pin(`cloud${i}`, c.pin)));
   out.push(`.rig .ring{width:${U(RING.w)};left:${U(-RING.w / 2)};bottom:${U(-RING.sink * ringH)}}.rig .wire{height:${U(SET_H + 20)};bottom:${U(ringH * (1 - RING.hole[1] - RING.sink))}}`);
-  out.push(`.tab{width:${U(TAB.w)};height:${U(TAB.h)};top:${U(TAB.top)}}`);
+  // the curtains stand at the set's edge (the window's, on a window narrower than the set); outside them the house is dark
+  const edge = `max(${U(TAB.left)},calc(50% - var(--su) * ${50 - TAB.left}))`;
+  out.push(`.tab{width:${U(TAB.w)};height:${U(TAB.h)};top:${U(TAB.top)}}.tab.l{left:${edge}}.tab.r{right:${edge}}.wing{width:max(0px,calc(50% - var(--su) * ${50 - TAB.left}))}`);
   [-2, -1, 0, 1, 2].forEach((k, j) => LAMPS.forEach((x, i) => out.push(`.glow i:nth-child(${j * LAMPS.length + i + 1}){left:${U(x + k * 100)}}`)));
   [-3, -2, -1, 0, 1, 2, 3].forEach((k, i) => out.push(`.tiles img:nth-child(${i + 1}){left:${U(k * TILE_PITCH)}}`));
   return out.join("\n") + "\n";

@@ -1,7 +1,7 @@
 // What moves home's stage (HomeStage.astro; LOOK=chart): transforms only, one loop, and only while the stage is on screen and
 // allowed to move. The poses are lib/stage.ts's; the readings (the clock's sky, the feeds' count of agents and incidents) come from
 // scene.ts. Nothing is invented here: the kraken rises for an open incident the feed reported fresh, and for nothing else.
-import { DISC, moonShadow, SET_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
+import { DISC, moonShadow, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
 import type { Sky } from "../lib/sky.ts";
 
 const KEY = "stage-paused";
@@ -166,7 +166,7 @@ export function startStage(win: Window): Stage | undefined {
     const mix = skyMix(sky.alt);
     for (const [k, v] of [["sky-dusk", mix.dusk], ["sky-night", mix.night]] as const) {
       const board = el(k) as HTMLImageElement | null;
-      const set = () => root.style.setProperty(`--${k}`, v.toFixed(3));
+      const set = () => root.style.setProperty(`--${k}`, (lastSky ? skyMix(lastSky.alt)[k === "sky-dusk" ? "dusk" : "night"] : v).toFixed(3));
       if (v > 0 && board?.dataset["srcset"]) {
         board.srcset = board.dataset["srcset"];
         delete board.dataset["srcset"];
@@ -176,15 +176,20 @@ export function startStage(win: Window): Stage | undefined {
         });
       } else set();
     }
-    // the sun and the moon hang at the height of their true altitude (bodyAt); a body below the horizon waits behind the sea
-    const body = (e: HTMLElement, b: { x: number; alt: number }, visible: boolean, disc: [number, number]) => {
-      const p = bodyAt({ x: b.x, alt: visible ? b.alt : -12 });
+    // the sun and the moon hang at the height of their true altitude (bodyAt). The sun sets behind the sea. A moon that is not up fades out where it hangs
+    // (with its wire and ring) and is not drawn down in view; it is put behind the sea only until it has first been up.
+    const place = (e: HTMLElement, x: number, alt: number, disc: readonly [number, number]) => {
+      const p = bodyAt({ x, alt });
       const w = e.offsetWidth;
-      e.style.transform = `translate3d(${(p.x * S.su - w * disc[0]).toFixed(1)}px,${((SET_H - p.y) * S.su - w * disc[1]).toFixed(1)}px,0)`;
+      e.style.transform = `translate3d(${(p.x * S.su - w * disc[0]).toFixed(1)}px,${((STAGE_H - p.y) * S.su - w * disc[1]).toFixed(1)}px,0)`;
     };
-    body(sun, sky.sun, sky.sun.visible, DISC.sun);
+    place(sun, sky.sun.x, sky.sun.alt, DISC.sun);
     moon.hidden = false;
-    body(moon, sky.moon, sky.moon.visible, DISC.moon);
+    if (sky.moon.visible) {
+      place(moon, sky.moon.x, sky.moon.alt, DISC.moon);
+      moon.dataset["placed"] = "1";
+    } else if (!moon.dataset["placed"]) place(moon, sky.moon.x, -12, DISC.moon);
+    moon.style.opacity = sky.moon.visible ? "1" : "0";
     $("moon-dark")?.setAttribute("d", moonShadow(sky.moon.lit, sky.moon.waxing, 11));
   };
   measure();

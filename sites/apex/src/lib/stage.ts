@@ -5,7 +5,8 @@
 // its own picture (fractions, x right, y down). Everything is a rigid board: it slides, tilts or pivots; nothing bends or fades,
 // and nothing swaps for another picture in view. What a stagehand could do with a flat board, a pin, a rail, a string or a lamp.
 
-export const SET_H = 116; // the set's height in u
+export const SET_H = 116; // the set's height in u (the clouds and the gull are tuned to it)
+export const STAGE_H = 112; // the stage's height in u: heights above the floor (the rows' crests, the horizon, bodyY) are measured from its bottom
 
 export type Part = {
   id: string;
@@ -31,7 +32,7 @@ export type Part = {
 export type Row = { id: string; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
 export const ROWS: Row[] = [
   { id: "far-a", art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
-  { id: "swell", art: "swell-ship", z: 20, top: 46, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
+  { id: "swell", art: "swell-ship", z: 20, top: 48, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
   { id: "chop-c", art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
   { id: "ship-swell", art: "swell-far-b", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
   { id: "far-b", art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
@@ -66,7 +67,7 @@ export const EYES: Part = { id: "eyes", art: "eyes-pair", z: 37, w: 25, pin: [0.
 // open sea, the kraken's side is left clear and the sun goes down over water); unmirrored it runs off the right. Its cut side stands 0.3 u inside
 // the set's edge, under the tab curtain on that side, whose cloth there is 4 u wide or more at every height the town stands at.
 export const TOWN_LEFT = true;
-export const COAST = { art: "coast-day", w: 62, y: 42.5, z: 12, mirror: TOWN_LEFT, x: TOWN_LEFT ? 0.3 : 100 - 0.3 - 62 };
+export const COAST = { art: "coast-day", w: 62, y: 40.5, z: 12, mirror: TOWN_LEFT, x: TOWN_LEFT ? 0.3 : 100 - 0.3 - 62 };
 /** Hung boards: `pin` is the point of the board's own top edge the ring is fixed to (fractions of its picture, x right, y down). */
 export const CLOUDS = [
   { art: "cloud1", w: 28, x: 2, y: 80, pin: [0.42, 0.01] },
@@ -221,4 +222,5 @@ export const HANG = { sun: [0.5, 0], moon: [0.5, 0.02] } as const;
 /** Where each disc's centre is in its picture, as fractions of the picture's WIDTH (x, y down): the ring and the brass cap are above it. */
 export const DISC = { sun: [0.5, 0.522], moon: [0.5, 0.5275] } as const;
 /** The tab curtains (the `tab` board, mirrored for the right): u. The cloth hangs from behind the valance and its foot rests on the boards. */
+/** u; `left`: where its wall side stands from the set's edge (negative: past it). */
 export const TAB = { w: 14, h: 106, top: 2, left: -0.5 };
