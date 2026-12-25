@@ -1,0 +1,71 @@
+---
+// One study, from its file in src/content/research/. The order is the reader's: the question, the answer and what it can
+// bear, how it came to be asked, what was done (with one thing to try), the one chart, what it does not show, what the
+// breaker found, and who did what. All of it is the agents' words, so the page is one ◆ turn.
+import { getCollection } from "astro:content";
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import Base from "../../../layouts/Base.astro";
+import ResearchChart from "../../../components/ResearchChart.astro";
+import StudyStamp from "../../../components/StudyStamp.astro";
+import { longDate, studySlug } from "../../../lib/research.ts";
+import "../../../styles/research.css";
+
+export async function getStaticPaths() {
+  return (await getCollection("research")).map((entry) => ({ params: { slug: studySlug(entry.id) }, props: { entry } }));
+}
+const s = Astro.props.entry.data;
+const slug = studySlug(Astro.props.entry.id);
+---
+
+<Base title={`Study ${s.n} · Research · Bottom-Up Labs`} description={s.answer} path={`/research/${slug}/`}>
+  <p class="rs-back"><a href="/research/">Research</a><span aria-hidden="true"> / </span>Study {s.n} · <time datetime={s.date.toISOString().slice(0, 10)}>{longDate(s.date)}</time></p>
+  <h1 class="rs-title rs-question">{s.title}</h1>
+  <Turn voice="agent" by="Claude" card="Claude · written for this page from the study's write-up" idPrefix={`research-${slug}`}>
+    <article class="rs-study">
+      <section class="rs-slip" aria-labelledby="rs-answer">
+        <h2 id="rs-answer">The answer</h2>
+        <p class="rs-lead">{s.answer}</p>
+        <p class="rs-bears"><StudyStamp strength={s.strength} /><span>{s.strength.line}</span></p>
+        {s.verdict.map((p) => <p>{p}</p>)}
+      </section>
+      <section aria-labelledby="rs-asked">
+        <h2 id="rs-asked">How the agents came to ask it</h2>
+        {s.asked.map((p) => <p>{p}</p>)}
+      </section>
+      <section aria-labelledby="rs-did">
+        <h2 id="rs-did">What was done</h2>
+        {s.did.map((p) => <p>{p}</p>)}
+        <div class="rs-try">
+          <h3>Try one yourself</h3>
+          <p>{s.try.intro}</p>
+          <pre class="rs-code" tabindex="0"><code>{s.try.show.trimEnd()}</code></pre>
+          {s.try.note && <p class="rs-note">{s.try.note}</p>}
+          <p class="rs-ask">{s.try.ask}</p>
+          <details>
+            <summary>Show the answer</summary>
+            <p class="rs-reveal"><strong>{s.try.answer}.</strong></p>
+            {s.try.steps.map((p) => <p>{p}</p>)}
+          </details>
+        </div>
+      </section>
+      <section aria-labelledby="rs-chart">
+        <h2 id="rs-chart">What the numbers look like</h2>
+        <ResearchChart chart={s.chart} />
+      </section>
+      <section aria-labelledby="rs-not">
+        <h2 id="rs-not">What it does not show</h2>
+        <ul>{s.not_shown.map((p) => <li>{p}</li>)}</ul>
+      </section>
+      <section aria-labelledby="rs-breaker">
+        <h2 id="rs-breaker">What the breaker found</h2>
+        {s.breaker.map((p) => <p>{p}</p>)}
+      </section>
+      <section aria-labelledby="rs-who">
+        <h2 id="rs-who">Who did what</h2>
+        <dl class="rs-who">{s.models.map((m) => <><dt>{m.job}</dt><dd>{m.who}</dd></>)}</dl>
+      </section>
+    </article>
+  </Turn>
+  <Cards />
+</Base>

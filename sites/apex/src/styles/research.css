@@ -1,0 +1,98 @@
+/* The research room (/research/): log sheets on chart paper, a stamp for what a result can bear, one chart per study.
+   Brass and paper are the ship's own (chart.css); no green (his alone); nothing here moves. Colour never carries a meaning
+   alone: the stamp is words with a border style, the marks differ by fill, every chart has a table. */
+.rs-title { font: 600 var(--step-3)/1.1 var(--font-display, var(--font-body)); text-wrap: balance; overflow-wrap: anywhere; margin-block: var(--space-3) var(--space-4); }
+.rs-back, .rs-tab, .rs-stamp, .rs-ticks, .rs-key, .rs-axis, .rs-slip h2, .rs-study h2, .rs-who dt { font: 500 0.75rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.rs-back { margin: var(--space-3) 0 0; color: var(--color-fg-muted, inherit); overflow-wrap: anywhere; }
+.rs-back + .rs-title { margin-top: var(--space-2); }
+.rs-sheets, .rs-rows, .rs-key { list-style: none; margin: 0; padding: 0; }
+.rs-intro p { max-width: 38rem; }
+
+/* ---- the index: a log sheet per study, with a binder's two holes ---- */
+.rs-sheets { display: grid; gap: var(--space-4); margin-block: var(--space-4); }
+.rs-sheet {
+  --rs-hole: radial-gradient(circle, var(--rs-bg-hole, #0003) 0 0.28rem, transparent 0.3rem);
+  position: relative; padding: var(--space-3) var(--space-3) var(--space-3) 2.6rem; min-width: 0;
+  background: var(--rs-hole) 0.9rem 22% / 1rem 1rem no-repeat, var(--rs-hole) 0.9rem 78% / 1rem 1rem no-repeat, var(--plate-bg, #f5f0e4);
+  color: var(--rs-ink, #2b2418); border: 1px solid var(--plate-edge, #e2d9c3); border-left: 0.4rem solid var(--chart-brass, #b08d4a);
+  border-radius: 4px; box-shadow: 0 10px 18px -14px var(--plate-shadow, #0006);
+}
+.rs-tab { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0 0 var(--space-2); color: var(--rs-soft, #5a4e36); }
+.rs-q { font: 600 var(--step-1)/1.2 var(--font-display, var(--font-body)); margin: 0 0 var(--space-2); text-wrap: balance; overflow-wrap: anywhere; }
+.rs-q a { color: inherit; text-decoration: none; }
+.rs-q a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.rs-q a::after { content: ""; position: absolute; inset: 0; } /* the whole sheet is the link */
+.rs-q a:focus-visible { outline: none; }
+.rs-q a:focus-visible::after { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 6px; }
+.rs-ans { margin: 0 0 var(--space-2); }
+.rs-bears { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0; font-size: var(--step--1); }
+.rs-bears > span:last-child { flex: 1 1 14rem; min-width: 0; }
+
+/* the stamp: words in a frame; the frame's style says the kind (double, dashed, solid) */
+.rs-stamp { display: inline-block; padding: 0.15rem 0.5rem; color: var(--rs-stamp, #8a3b1e); border: 2px solid currentColor; border-radius: 3px; transform: rotate(-1.5deg); font-weight: 600; }
+.rs-stamp[data-kind="ceiling"] { border-style: double; border-width: 4px; }
+.rs-stamp[data-kind="void"] { border-style: dashed; }
+.rs-stamp[data-kind="weak"] { border-style: dotted; }
+
+/* ---- a study ---- */
+.rs-study > section { margin-block: var(--space-5); }
+.rs-study h2 { margin: 0 0 var(--space-3); padding-bottom: var(--space-1); color: var(--rs-soft, inherit); border-bottom: 1px dashed var(--chart-brass, #b08d4a); }
+.rs-slip { padding: var(--space-3); color: var(--rs-ink, #2b2418); background: var(--plate-bg, #f5f0e4); border: 1px solid var(--plate-edge, #e2d9c3); border-top: 4px solid var(--chart-brass, #b08d4a); border-radius: 4px; box-shadow: 0 10px 18px -14px var(--plate-shadow, #0006); }
+.rs-slip h2 { color: var(--rs-soft, #5a4e36); }
+.rs-lead { font: 600 var(--step-1)/1.3 var(--font-display, var(--font-body)); text-wrap: balance; margin: 0 0 var(--space-3); }
+.rs-study p, .rs-study li, .rs-study dd { overflow-wrap: anywhere; }
+.rs-study ul { padding-left: 1.2rem; }
+.rs-try { margin-top: var(--space-4); padding: var(--space-3); border: 1px dashed var(--chart-brass, #b08d4a); border-radius: 4px; }
+.rs-try h3 { margin: 0 0 var(--space-2); font: 600 var(--step-0)/1.2 var(--font-display, var(--font-body)); }
+.rs-code { margin: var(--space-2) 0; padding: var(--space-2) var(--space-3); font: 400 0.875rem/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-instrument-faint, #0001); border-left: 3px solid var(--color-instrument, #3d5071); }
+.rs-note { font-style: italic; margin: var(--space-2) 0; }
+.rs-ask { font-weight: 600; margin-bottom: var(--space-2); }
+.rs-try summary, .rs-table summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 500 0.875rem/1.3 var(--font-ui); color: var(--color-link); }
+.rs-try summary:focus-visible, .rs-table summary:focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; }
+.rs-who { display: grid; gap: var(--space-1) var(--space-4); margin: 0; }
+.rs-who dd { margin: 0 0 var(--space-3); }
+.rs-who dt { color: var(--rs-soft, inherit); }
+@media (min-width: 40rem) { .rs-who { grid-template-columns: minmax(10rem, 1fr) 2fr; } .rs-who dd { margin: 0; } .rs-who dt, .rs-who dd { padding-block: var(--space-1); border-bottom: 1px solid var(--chart-grid, #0001); } }
+
+/* ---- the chart: a sheet of chart paper ---- */
+.rs-fig { margin: 0; padding: var(--space-3); color: var(--rs-ink, #2b2418); background: linear-gradient(90deg, var(--chart-grid, #3d507112) 1px, transparent 1px) 0 0 / 10% 100%, var(--plate-bg, #f5f0e4); border: 1px solid var(--plate-edge, #e2d9c3); border-bottom: 4px solid var(--chart-brass, #b08d4a); border-radius: 4px; }
+.rs-fig-title { font: 600 var(--step-0)/1.25 var(--font-display, var(--font-body)); margin-bottom: var(--space-3); text-wrap: balance; }
+.rs-row { display: grid; grid-template: "lab val" auto "track track" auto / 1fr auto; gap: 0.1rem var(--space-2); margin-bottom: var(--space-2); }
+.rs-lab { grid-area: lab; font: 500 0.875rem/1.25 var(--font-ui); overflow-wrap: anywhere; }
+.rs-lab small { display: block; font: 400 0.75rem/1.2 var(--font-mono); color: var(--rs-soft, #5a4e36); }
+.rs-val { grid-area: val; font: 500 0.875rem/1.25 var(--font-mono); font-variant-numeric: tabular-nums; }
+.rs-track, .rs-plot { grid-area: track; position: relative; min-width: 0; }
+.rs-track { height: 1.5rem; }
+.rs-track::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--chart-hair, #0004); }
+.rs-bar { position: absolute; top: 50%; height: 0.5rem; transform: translateY(-50%); left: calc(4% + 92% * (var(--lo) / var(--max))); width: calc(92% * ((var(--hi) - var(--lo)) / var(--max))); min-width: 2px; background: var(--color-instrument-soft, #3d507150); border: 1px solid var(--color-instrument, #3d5071); }
+.rs-dot { position: absolute; top: 50%; left: calc(4% + 92% * (var(--v) / var(--max))); width: 0.9rem; height: 0.9rem; transform: translate(-50%, -50%); border-radius: 50%; background: var(--rs-ink, #2b2418); box-shadow: 0 0 0 2px var(--plate-bg, #f5f0e4); }
+.rs-band { position: absolute; top: 0; bottom: 0; left: calc(4% + 92% * (var(--lo) / var(--max))); width: calc(92% * ((var(--hi) - var(--lo)) / var(--max))); background: color-mix(in srgb, var(--chart-brass, #b08d4a) 28%, transparent); border-inline: 1px dashed var(--chart-brass, #b08d4a); }
+.rs-plot { height: calc(var(--rows) * 0.62rem + 0.9rem); border-bottom: 1px solid var(--chart-hair, #0004); }
+.rs-zone { position: absolute; top: 0; bottom: 0; right: 0; left: calc(4% + 92% * (var(--zone) - 0.05)); background: color-mix(in srgb, var(--chart-brass, #b08d4a) 28%, transparent); }
+.rs-ref { position: absolute; top: 0; bottom: 0; left: calc(4% + 92% * var(--at)); border-left: 2px dashed var(--rs-stamp, #8a3b1e); }
+.rs-mark { position: absolute; width: 0.5rem; height: 0.5rem; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--color-instrument, #3d5071); left: calc(4% + 92% * (var(--b) / 10) + (var(--c) - 1) * 0.62rem); bottom: calc(var(--r) * 0.62rem + 0.25rem); transform: translateX(-50%); }
+.rs-mark.rs-full { background: var(--rs-ink, #2b2418); border-color: var(--rs-ink, #2b2418); }
+.rs-ticks { position: relative; height: 1.2rem; margin-top: 0.1rem; color: var(--rs-soft, #5a4e36); }
+.rs-ticks span { position: absolute; width: max-content; max-width: 4rem; overflow-wrap: anywhere; text-align: center; left: calc(4% + 92% * var(--v)); transform: translateX(-50%); }
+.rs-axis { margin: 0.2rem 0 0; text-align: center; color: var(--rs-soft, #5a4e36); text-transform: none; letter-spacing: 0.02em; }
+.rs-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 var(--space-2); color: var(--rs-soft, #5a4e36); text-transform: none; }
+.rs-key i { display: inline-block; vertical-align: -0.1rem; margin-right: 0.4rem; width: 0.8rem; height: 0.8rem; box-sizing: border-box; }
+.rs-k-band { background: color-mix(in srgb, var(--chart-brass, #b08d4a) 28%, transparent); border: 1px dashed var(--chart-brass, #b08d4a); }
+.rs-k-bar { height: 0.45rem !important; background: var(--color-instrument-soft, #3d507150); border: 1px solid var(--color-instrument, #3d5071); }
+.rs-k-full { border-radius: 50%; background: var(--rs-ink, #2b2418); }
+.rs-k-part { border-radius: 50%; border: 2px solid var(--color-instrument, #3d5071); }
+.rs-k-ref { width: 0 !important; border-left: 2px dashed var(--rs-stamp, #8a3b1e); }
+.rs-read { font-size: var(--step--1); margin: var(--space-2) 0; }
+.rs-table table { width: 100%; table-layout: fixed; border-collapse: collapse; font: 400 0.8125rem/1.3 var(--font-ui); }
+.rs-table caption { text-align: left; font-weight: 600; padding-bottom: var(--space-1); }
+.rs-table th, .rs-table td { padding: 0.3rem 0.4rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--chart-hair, #0004); overflow-wrap: anywhere; }
+@media (min-width: 40rem) {
+  .rs-sheets { grid-template-columns: 1fr; }
+  .rs-row { grid-template: "lab track val" auto / 11rem 1fr 4rem; align-items: center; gap: 0 var(--space-3); }
+  .rs-val { text-align: right; }
+  .rs-ticks, .rs-axis { margin-left: calc(11rem + var(--space-3)); margin-right: calc(4rem + var(--space-3)); }
+}
+@media (prefers-color-scheme: dark) {
+  .rs-sheet, .rs-slip, .rs-fig { --rs-ink: #efe6d0; --rs-soft: #b9ad92; --rs-stamp: #e8a187; --rs-bg-hole: #000a; }
+}
+@media print { .rs-sheet, .rs-slip, .rs-fig { box-shadow: none; } }
