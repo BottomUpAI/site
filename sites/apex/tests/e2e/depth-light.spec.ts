@@ -10,7 +10,7 @@ test.skip(process.env["LOOK"] !== "chart", "the stage is the chart look's");
 test.setTimeout(300_000);
 
 const FAR = new Set(["sky / far-a", "far-a / swell", "swell / chop-c", "chop-c / ship-swell", "ship-swell / far-b"]);
-const FLOOR = { far: 1.5, near: 2.0, town: 7, ship: 7 } as const;
+const FLOOR = { far: 1.8, near: 3.0, town: 8, ship: 8 } as const;
 
 for (const width of [390, 1440]) {
   test(`every depth stands apart from its neighbours at ${width} px, at every hour of the day`, async ({ browser }) => {
@@ -40,7 +40,7 @@ test("the beast stands out from the sea behind him, with an incident open", asyn
     const page = await (await browser.newContext()).newPage();
     await openAt(page, "", 1440, hour, true);
     const d = await measureObject(page, "#b-head,#b-grip-front,#b-grip-back,#b-curl-r,#b-coil-front,#b-coil-back,#b-sailor");
-    if (!(d.dE * 100 >= 6)) low.push(`${hour} beast vs behind: ${(d.dE * 100).toFixed(1)} < 6`);
+    if (!(d.dE * 100 >= 12)) low.push(`${hour} beast vs behind: ${(d.dE * 100).toFixed(1)} < 12`);
     await page.context().close();
   }
   expect(low).toEqual([]);
