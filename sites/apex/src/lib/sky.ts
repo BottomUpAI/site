@@ -108,7 +108,7 @@ function blend(alt: number): Omit<Key, "alt"> {
 }
 
 
-// The scene's drawing box (HomeScene.astro): 390 wide, the horizon at y = 262.
+// The scene's drawing box (HomeStage.astro): 390 wide, the horizon at y = 262.
 const HORIZON = 262;
 
 /** The sky at `t`: the colours (as custom properties for the scene), the sun and the moon's places, the stars. */
