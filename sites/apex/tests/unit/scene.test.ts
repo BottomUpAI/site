@@ -44,10 +44,10 @@ describe("the markup", () => {
 });
 
 describe("the scene's words", () => {
-  test("before any script: the eyebrow, his name and his focus, and nothing else", async () => {
+  test("before any script: the eyebrow, his name and his focus, and one line in <noscript> that says the wake needs script (it states no reading), and nothing else", async () => {
     const doc = await scene();
     const text = [...doc.querySelectorAll("#scene .scene-title, #scene .scene-plaque, #scene .wake-read, #scene .scene-note")].map((n) => n.textContent!.replace(/\s+/g, " ").trim()).join("|");
-    expect(text).toBe("Under way Nathan Douglas A focus, as he wrote it|||");
+    expect(text).toBe("Under way Nathan Douglas A focus, as he wrote it||The wake is drawn by script: it needs JavaScript to show.|");
   });
   test("after the clock and the feeds: the watch, the date, the bells, the moon, a count, an hour: words from the clock or a feed", async () => {
     const doc = await scene();
