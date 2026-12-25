@@ -197,7 +197,10 @@ export function startStage(win: Window): Stage | undefined {
     if (board?.dataset["srcset"]) {
       board.srcset = board.dataset["srcset"];
       delete board.dataset["srcset"];
-      void board.decode().catch(() => undefined).then(raise);
+      void board.decode().catch(() => undefined).then(() => {
+        void board.offsetWidth; // it has just been put on the stage: let it stand a frame where it hangs, so it comes down on its lines and does not pop
+        raise();
+      });
     } else raise();
     const body = (e: HTMLElement, b: { x: number; y: number }, visible: boolean, h: number) => {
       const p = bodyAt(b);
