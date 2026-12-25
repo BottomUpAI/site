@@ -5,6 +5,7 @@ import { getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import GraspChart from "../../components/learning/GraspChart.astro";
 import StateBar from "../../components/learning/StateBar.astro";
+import Threads from "../../components/learning/Threads.astro";
 import Raster from "../../components/learning/Raster.astro";
 import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
 import { words } from "../../lib/learning-words";
@@ -37,6 +38,13 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
           <div><b>{fmt(t.days_drilled)}</b><span>days with reviews</span></div>
           <div><b>{fmt(t.notebooks_complete)}</b><span>notebooks finished</span></div>
         </section>
+
+        {chartLook() && (
+          <>
+            <p class="lw-eyebrow">Every card: days to its next review</p>
+            <Threads L={L} />
+          </>
+        )}
 
         <p class="lw-eyebrow">Every card, by state at each day's end</p>
         <GraspChart grasp={L.grasp()} days={L.days} label="Every card" />

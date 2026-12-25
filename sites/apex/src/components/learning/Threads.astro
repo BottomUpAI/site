@@ -1,0 +1,64 @@
+---
+// Threads (LOOK=chart): every card as one line across the days, its height the days to its next review (square-root scale)
+// after each day it was reviewed. A card remembered climbs; a miss drops it to the floor. Coloured by the state it is in now.
+// Drawn here from the feed's own reviews; no script. On the overview each subject's threads are one link (hover or focus
+// dims the rest); on a subject page there is one group. The 7-day line is the rule's (settled_days).
+import { type Learning, STATE_LABELS, fmt, shortDay, subjectPath } from "../../lib/learning";
+import "../../styles/threads.css";
+
+interface Props {
+  L: Learning;
+  /** A subject's id for its own page; none for every subject, each its own link. */
+  subject?: string;
+}
+const { L, subject } = Astro.props;
+const days = L.days;
+const W = 420, H = 380, pl = 30, pr = 6, pt = 8, pb = 22;
+const maxI = Math.max(7, ...[...L.reviewsOf.values()].flat().map((r) => r.interval));
+const ix = new Map(days.map((d, i) => [d, i]));
+const x = (i: number) => Math.round(pl + (i / Math.max(1, days.length - 1)) * (W - pl - pr));
+const y = (v: number) => Math.round(H - pb - Math.sqrt(v / maxI) * (H - pt - pb));
+const order = ["settled", "rebuilt", "learning", "missed", "overdue"] as const;
+
+const groups = (subject ? L.subjects.filter((s) => s.id === subject) : L.subjects)
+  .map((s) => {
+    const paths = new Map<string, string[]>();
+    let n = 0;
+    let settled = 0;
+    for (const c of L.cardsOf((c) => c.subject === s.id && !c.suspended)) {
+      const rs = L.reviewsOf.get(c.id);
+      if (!rs?.length || !c.state) continue;
+      const last = new Map<number, number>();
+      for (const r of rs) last.set(ix.get(r.day) ?? 0, r.interval);
+      const pts = [...last].sort((a, b) => a[0] - b[0]).map(([i, v]) => `${x(i)} ${y(v)}`);
+      const list = paths.get(c.state) ?? [];
+      list.push(`M${pts.join("L")}`);
+      paths.set(c.state, list);
+      n += 1;
+      if (c.state === "settled") settled += 1;
+    }
+    return { s, n, settled, paths };
+  })
+  .filter((g) => g.n > 0);
+const total = groups.reduce((a, g) => a + g.n, 0);
+const ticks = [1, 7, 30, 100].filter((t) => t <= maxI);
+---
+
+{
+  groups.length > 0 && (
+    <figure class="th lw">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="group" aria-label={`${fmt(total)} cards, one thread each: days to the next review after every day reviewed`}>
+        {ticks.map((t) => <line class={t === L.feed.rules.settled_days ? "th-rule" : "th-grid"} x1={pl} x2={W - pr} y1={y(t)} y2={y(t)} />)}
+        {ticks.map((t) => <text x={pl - 4} y={y(t) + 4} text-anchor="end">{t}d</text>)}
+        <text x={pl} y={H - 6}>{shortDay(days[0] ?? "")}</text>
+        <text x={W - pr} y={H - 6} text-anchor="end">{shortDay(days[days.length - 1] ?? "")}</text>
+        {groups.map((g) => {
+          const body = order.filter((st) => g.paths.has(st)).map((st) => <path class={`th-${st}`} d={g.paths.get(st)!.join("")} />);
+          const label = `${g.s.title}: ${fmt(g.settled)} settled of ${fmt(g.n)}`;
+          return subject ? <g class="th-sub" role="img" aria-label={label}>{body}</g> : <a class="th-sub" href={subjectPath(g.s.id)} aria-label={label}><title>{g.s.title}</title>{body}</a>;
+        })}
+      </svg>
+      <figcaption class="th-cap">{order.slice(0, 4).filter((st) => groups.some((g) => g.paths.has(st))).map((st) => <span class={`k-${st}`}>{STATE_LABELS[st].toLowerCase()}</span>)}</figcaption>
+    </figure>
+  )
+}

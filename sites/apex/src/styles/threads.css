@@ -1,0 +1,19 @@
+/* Threads (components/learning/Threads.astro; LOOK=chart): a card is a line, coloured by its state now. Nothing moves. */
+.th { margin: 0 0 var(--space-3); }
+.th svg { display: block; width: 100%; max-width: 34rem; height: auto; overflow: visible; }
+.th svg text { font-family: var(--font-mono); font-size: 11px; fill: var(--color-muted); }
+.th path { fill: none; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.th-settled { stroke: var(--g-settled); stroke-opacity: 0.38; }
+.th-rebuilt { stroke: var(--g-rebuilt); stroke-opacity: 0.5; }
+.th-learning { stroke: var(--g-learning); stroke-opacity: 0.9; }
+.th-missed { stroke: var(--g-missed); stroke-opacity: 0.7; }
+.th-grid { stroke: var(--color-muted); stroke-opacity: 0.35; stroke-width: 1; }
+.th-rule { stroke: var(--chart-brass, #b88d33); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.th-sub { cursor: pointer; outline: none; }
+.th-sub:is(:hover, :focus-visible) path { stroke-width: 1.6; stroke-opacity: 1; }
+.th:has(.th-sub:is(:hover, :focus-visible)) .th-sub:not(:is(:hover, :focus-visible)) { opacity: 0.12; }
+.th-sub:focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+.th-cap { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 0; padding: 0; font: 0.75rem/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.th-cap span::before { content: ""; display: inline-block; width: 1.4rem; margin-right: 0.4rem; vertical-align: middle; border-top: 2px solid var(--swatch); }
+.th-cap .k-settled { --swatch: var(--g-settled); } .th-cap .k-rebuilt { --swatch: var(--g-rebuilt); } .th-cap .k-learning { --swatch: var(--g-learning); } .th-cap .k-missed { --swatch: var(--g-missed); }
+@media (forced-colors: active) { .th-settled, .th-rebuilt, .th-learning, .th-missed { stroke: CanvasText; } .th-rule { stroke: Highlight; } }

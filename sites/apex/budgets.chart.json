@@ -30,11 +30,11 @@
       }
     },
     {
-      "name": "the learning window's overview, subject and notebook pages: a chart and its table, and a labeled square for each card",
+      "name": "the learning window's overview, subject and notebook pages: a chart and its table, and a labeled square for each card. Ship-3: the overview also draws the threads (a line per card, 481 of them, about 16 KB of path data; the overview measured 101.9 KB html and 294.9 KB in all), so 105 and 300",
       "match": "^learning/(?:[a-z0-9-]+/){0,2}index\\.html$",
       "budgets": {
-        "html": 100,
-        "total": 290,
+        "html": 105,
+        "total": 300,
         "css": 32
       }
     },
