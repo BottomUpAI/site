@@ -197,7 +197,9 @@ html[data-look="chart"] .day-record .figure { font: 600 var(--step-2)/1.1 var(--
 /* ---- blog: the days round this one (sites/blog/src/components/DayTide.astro) ---- */
   html[data-look="chart"] .daytide { margin: var(--space-5) 0 0; max-width: var(--measure); }
   html[data-look="chart"] .daytide figcaption { font: 500 0.75rem/1.2 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); margin-bottom: var(--space-2); }
-  html[data-look="chart"] .daytide .dt-scale { display: block; margin-top: 2px; color: var(--color-muted); }
+  /* two phrases that each hold together, so a narrow caption breaks only after the dot */
+  html[data-look="chart"] .daytide figcaption > span { white-space: nowrap; }
+  html[data-look="chart"] .daytide .dt-scale { color: var(--color-muted); }
   html[data-look="chart"] .daytide ol { list-style: none; margin: 0; padding: var(--space-2) var(--space-2) 0; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; background: var(--plate-bg); border: 1px solid var(--plate-edge); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.55); }
   html[data-look="chart"] .daytide li { display: block; min-width: 0; }
   html[data-look="chart"] .daytide ol { border-bottom: 1px solid var(--plate-edge); border-top: 3px solid var(--chart-brass); }
