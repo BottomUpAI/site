@@ -47,6 +47,15 @@ test("an override applies only to pages its pattern matches", () => {
   expect(run(site({ ...files, "dist/other/a/index.html": KB.repeat(4) })).status).toBe(1);
 });
 
+test("a picture used twice on a page counts once; two different ones both count", () => {
+  const page = (...srcs: string[]) => srcs.map((s) => `<img src="${s}">`).join("");
+  const files = { "budgets.json": CONFIG, "dist/a.webp": KB.repeat(60), "dist/b.webp": KB.repeat(60) };
+  expect(run(site({ ...files, "dist/index.html": page("/a.webp", "/a.webp", "/a.webp?v=2") })).status).toBe(0);
+  const r = run(site({ ...files, "dist/index.html": page("/a.webp", "/b.webp") }));
+  expect(r.status).toBe(1);
+  expect(r.out).toMatch(/index\.html.*images/s);
+});
+
 test("--config names another file", () => {
   const cwd = site({ "elsewhere.json": CONFIG, "dist/index.html": KB });
   expect(run(cwd, "--config", "elsewhere.json").status).toBe(0);
