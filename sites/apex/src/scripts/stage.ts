@@ -1,7 +1,7 @@
 // What moves home's stage (HomeStage.astro; LOOK=chart): transforms only, one loop, and only while the stage is on screen and
 // allowed to move. The poses are lib/stage.ts's; the readings (the clock's sky, the feeds' count of agents and incidents) come from
 // scene.ts. Nothing is invented here: the kraken rises for an open incident the feed reported fresh, and for nothing else.
-import { CLOUDS, DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
+import { CLOUDS, DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, signSway, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
 import type { Sky } from "../lib/sky.ts";
 
 const KEY = "stage-paused";
@@ -32,6 +32,12 @@ export function startStage(win: Window): Stage | undefined {
   const parts = Object.fromEntries(PARTS.filter((p) => p.id !== "ship").map((p) => [p.id, el(`b-${p.id}`)!]));
   const ship = el("b-ship")!, eyes = el("b-eyes")!;
   const clouds = CLOUDS.map((_c, i) => el(`cloud${i}`)!);
+  const signEl = el("sign")!;
+  // the picture of the sign is the page's first sight: if it does not come (pictures off, a bad link), the real words show in its place
+  const signPic = signEl.querySelector("img")!;
+  const noPic = () => signEl.classList.add("nopic");
+  if (signPic.complete && !signPic.naturalWidth) noPic();
+  signPic.addEventListener("error", noPic);
   const gull = el("gull")!, flashEl = el("flash")!, sun = el("sun")!, moon = el("moon")!;
 
   // a hung board's wire and ring are its own children (HomeStage.astro): they move with it and stand in its plane, so the board is all that moves here
@@ -69,6 +75,7 @@ export function startStage(win: Window): Stage | undefined {
       // her wake and bow wave ride with her, level; the rest are the beast's
       tr(e, b.parts[id] ?? [sh[0], sh[1], 0], e.hasAttribute("data-flip"));
     }
+    signEl.style.transform = quiet ? "" : `rotate(${signSway(t, false).toFixed(3)}deg)`;
     eyes.style.visibility = S.eyes > 0.01 ? "visible" : "hidden";
     tr(eyes, [0, -9 * (1 - S.eyes), 0]);
     clouds.forEach((_c, i) => move(hung[2 + i]!, cloudX(i, t, quiet) * S.su, 0));

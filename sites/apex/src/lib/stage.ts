@@ -79,16 +79,28 @@ export const COAST = { art: "coast-day", w: 62, y: 40.5, z: 12, mirror: TOWN_LEF
 /** Hung boards: `pin` is the point of the board's own top edge the ring is fixed to (fractions of its picture, x right, y down). */
 export const CLOUDS = [
   { art: "cloud1", w: 28, x: 2, y: 80, pin: [0.42, 0.01] },
-  { art: "cloud2", w: 32, x: 64, y: 76, pin: [0.45, 0.02] },
-  { art: "cloud3", w: 24, x: 38, y: 88, pin: [0.52, 0.01] },
+  { art: "cloud2", w: 32, x: 64, y: 84, pin: [0.45, 0.02] },
+  // the middle one stands lower and to the right of the sign's lead (SIGN.bob): its body is clear of it and its wire is out of its column, at every sway
+  { art: "cloud3", w: 24, x: 50, y: 68, pin: [0.52, 0.01] },
   // two more for a wide opening (not drawn on a phone): x is the share of the free width, as the first three are at 100 u
   { art: "cloud2", w: 30, x: 0.28, y: 70, pin: [0.45, 0.02], wide: true },
-  { art: "cloud1", w: 26, x: 0.68, y: 66, pin: [0.42, 0.01], wide: true },
+  { art: "cloud1", w: 26, x: 0.9, y: 62, pin: [0.42, 0.01], wide: true },
 ] as { art: string; w: number; x: number; y: number; pin: readonly [number, number]; wide?: boolean }[];
 /** A cloud's left edge as a share of the opening's free width (the opening less the cloud): at 100 u this is the old x, wider it spreads. */
 export const cloudShare = (c: (typeof CLOUDS)[number]) => (c.wide ? c.x : c.x / (100 - c.w));
 /** The hung boards' planes, back to front, one each and for good: a board's wire and ring are its own children, so they stand at its depth wherever it goes. */
 export const PLANES = { sun: 2, moon: 3, cloud0: 4, cloud1: 5, cloud2: 6, cloud3: 7, cloud4: 8, gull: 9 } as const;
+/**
+ * The painted sign (the site's name): a hung board with a plane of its own, ABOVE every board of the set and the gels and lamps' glow (z 90-94: its
+ * letters keep their painted colours at every hour) and BELOW the frame (z 96), so its two wires start from behind the valance. It never overlaps the
+ * curtains (below), so standing behind them costs nothing. The picture is 1516 x 501; `ring` is where each of its painted brass rings has its hole
+ * (fractions of the picture, x right, y down), where the wires end; `top` is where the picture's top edge hangs below the stage's top, in u.
+ * 60 u wide leaves 4.5 u of clear opening between the sign and the curtain's cloth (15.3 u from the set's edge at this height) on a phone, where the set is 100 u.
+ * `bob`: the brass lead hanging under the middle, as fractions of the picture (it must hang clear of the town, the clouds and the masts).
+ */
+export const SIGN = { art: "sign", z: 95, w: 60, top: 17, ring: [[0.089, 0.06], [0.91, 0.06]], bob: { x: [0.465, 0.535], y: [0.72, 1] }, sway: 0.5 } as const;
+/** How far the sign has swung on its wires, in degrees about the top of the stage (the board hangs by two wires; a flat board swings a little, never far). Still: none. */
+export const signSway = (t: number, still: boolean) => (still ? 0 : SIGN.sway * (0.75 * Math.sin(t * 0.55 + 0.7) + 0.25 * Math.sin(t * 1.3)));
 /** One ring for every hung piece (the sun's own, cut from its art): its width in u, how deep it sinks into the board's edge (fraction of its height), and where its hole is (fractions of the ring picture). */
 export const RING = { w: 1.9, sink: 0.25, hole: [0.5, 0.5] as [number, number] };
 export const GULL_PIN = [0.45, 0.285] as const;

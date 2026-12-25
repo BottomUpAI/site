@@ -8,7 +8,7 @@ import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import manifest from "../stage/art/manifest.json";
-import { CLOUDS, COAST, EYES, FAR_SHIPS, LAMPS, PARTS, PORT, ROWS, ROW_COPIES, SKIES } from "../lib/stage.ts";
+import { CLOUDS, COAST, EYES, FAR_SHIPS, LAMPS, PARTS, PORT, ROWS, ROW_COPIES, SIGN, SKIES } from "../lib/stage.ts";
 import { moonShadow } from "../lib/stage.ts";
 
 interface Props {
@@ -33,12 +33,12 @@ const dim = (n: string) => {
 };
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 /** A picture of a board, in two tiers (the browser picks by the width it is drawn at). `late` ones start blank: the script fills them in. */
-function pic(n: string, w: number, cls = "", late = false) {
+function pic(n: string, w: number, cls = "", late = false, first = false) {
   const m = dim(n);
   const srcset = `${url(n, "s")} ${widths.get(`../stage/art/${n}-s.webp`)}w, ${url(n, "l")} ${widths.get(`../stage/art/${n}-l.webp`)}w`;
   // a phone is given the small tier even at 3x (the boards are painted rough, and the first screen stays light); a wide window gets the large one
   const sizes = `(max-width: 600px) ${Math.round(w * 0.4)}vw, min(${w}vw, ${w * 6.4}px)`;
-  const a = `${cls ? `class="${cls}" ` : ""}width="${m.w}" height="${m.h}" alt="" decoding="async" draggable="false"`;
+  const a = `${cls ? `class="${cls}" ` : ""}width="${m.w}" height="${m.h}" alt="" decoding="async" draggable="false"${first ? ' fetchpriority="high"' : ""}`;
   return late ? `<img ${a} src="${BLANK}" data-srcset="${srcset}" sizes="${sizes}">` : `<img ${a} src="${url(n, "s")}" srcset="${srcset}" sizes="${sizes}">`;
 }
 /** A board with a pin: an anchor of no size at the pin, the picture hung from it. */
@@ -88,10 +88,13 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
     <div class="warm m" aria-hidden="true"></div>
     <div class="gel" id="gel" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true">{[-2, -1, 0, 1, 2].flatMap(() => LAMPS.map(() => <i></i>))}</div>
-    <div class="frame" aria-hidden="true"><i class="wing l"></i><i class="wing r"></i><i class="tab l"></i><i class="tab r"></i><div class="tiles v">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("valance", "s")} srcset={`${url("valance", "s")} ${widths.get("../stage/art/valance-s.webp")}w, ${url("valance", "l")} ${widths.get("../stage/art/valance-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1505" height="200" />)}</div><div class="tiles f">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("footlights", "s")} srcset={`${url("footlights", "s")} ${widths.get("../stage/art/footlights-s.webp")}w, ${url("footlights", "l")} ${widths.get("../stage/art/footlights-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1515" height="145" />)}</div></div>
-    <div class="title">
-      <h1 id="name">{name}</h1>
+    {/* the sign: the site's name painted on a board that hangs by two wires from behind the valance. The h1 is the real name (read, searched, and shown if the picture is not) */}
+    <div class="sign" id="sign">
+      <i class="wire l"></i><i class="wire r"></i>
+      <Fragment set:html={pic(SIGN.art, SIGN.w, "", false, true)} />
+      <h1 id="name" class="vh">{name}</h1>
     </div>
+    <div class="frame" aria-hidden="true"><i class="wing l"></i><i class="wing r"></i><i class="tab l"></i><i class="tab r"></i><div class="tiles v">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("valance", "s")} srcset={`${url("valance", "s")} ${widths.get("../stage/art/valance-s.webp")}w, ${url("valance", "l")} ${widths.get("../stage/art/valance-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1505" height="200" />)}</div><div class="tiles f">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("footlights", "s")} srcset={`${url("footlights", "s")} ${widths.get("../stage/art/footlights-s.webp")}w, ${url("footlights", "l")} ${widths.get("../stage/art/footlights-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1515" height="145" />)}</div></div>
     <svg width="0" height="0" aria-hidden="true" focusable="false"><symbol id="sc-lamp" viewBox="-11 -9 22 26"><circle cx="0" cy="5" r="9" fill="#ffc86a" opacity=".3" /><path d="M0-8v8" stroke="#2b1d12" stroke-width=".8" /><rect x="-2.6" y="0" width="5.2" height="8" rx="1" fill="#ffc86a" stroke="#3a2819" stroke-width=".8" /></symbol></svg>
     <button class="pause" id="pause" type="button" hidden aria-pressed="false" aria-label="Pause the stage"><i></i></button>
   </div>
