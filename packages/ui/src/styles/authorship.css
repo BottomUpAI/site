@@ -164,8 +164,10 @@
     top: 0.3rem;
     right: var(--space-2);
     margin: 0;
-    /* A long name runs left, into the page's margin. */
-    white-space: nowrap;
+    /* A long name wraps in the margin (the page's left margin is 9.5rem from 56rem up), right against the rail. */
+    width: max-content;
+    max-width: 7rem;
+    text-align: right;
   }
 
   .turn[data-continues] > .rail .label {

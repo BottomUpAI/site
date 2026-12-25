@@ -52,17 +52,20 @@
 
   /* 62ch of the body type (17 px Source Serif), in rem so a block set in larger type (a title) ends on the same line as the text. */
   --measure: 34.875rem;
-  /* The one column every page, its header and its footer stand on. --page-pad is the side margin (8rem from 56rem up, room for
-     the margin labels that hang left of the text); --page-content the width between the pads. A reading block ends --measure
-     from the left line, a wide block (a chart, the windows) on the right line. */
+  /* The one column every page, its header and its footer stand on. --page-pad is the margin before the left line (from 56rem up it is
+     wide enough for the names that hang left of a turn's text, which wrap in it), --page-pad-end the margin after the right line;
+     --page-content the width between. A reading block ends --measure from the left line, a wide block (a chart, the windows) on the
+     right line. */
   --page-pad: var(--space-4);
+  --page-pad-end: var(--space-4);
   --page-content: 61rem;
-  --page-outer: calc(var(--page-content) + 2 * var(--page-pad));
+  --page-outer: calc(var(--page-content) + var(--page-pad) + var(--page-pad-end));
 }
 
 @media (min-width: 56rem) {
   :root {
-    --page-pad: 8rem;
+    --page-pad: 9.5rem;
+    --page-pad-end: 2.5rem;
   }
 }
 

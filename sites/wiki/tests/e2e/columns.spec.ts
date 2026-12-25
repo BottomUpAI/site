@@ -4,6 +4,9 @@ import { PAGES } from "./pages";
 
 // Every page template at the tablet and laptop widths: the header, the page and the footer share one column
 // (packages/site-tools/columns.mjs says what is checked and lists the deliberate exceptions). The pages of pages.ts are the templates.
+// Pages are independent: with more than one worker they run side by side.
+test.describe.configure({ mode: "parallel" });
+
 for (const { name, path } of PAGES) {
   test(`${name}: on the column at every width`, async ({ page }) => {
     await page.setViewportSize({ width: WIDTHS[0]!, height: 1000 });

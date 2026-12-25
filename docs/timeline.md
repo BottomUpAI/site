@@ -91,14 +91,13 @@ fails on any private entry in `entries.json`. Boot-camp checks its file with
 
 ## The `/timeline/` page
 
-Unlabeled, in the look of the days page's squares: a row a year, newest
+Unlabeled apart from its title, in the look of the days page's squares: a row a year, newest
 first and each fainter with age; a lead cell for entries dated only to the
 year, then twelve months. Each entry is a square where it starts, a link when
 it has `href`. Hovering, focusing or tapping a square shows its card: ◆ and the
 agent that compiled it, the date, the title, the words (his marked ✎ NATE in
 their own block), the tags and the sources. Squares are one color whatever the voice; voice shows only in the
-card. No headings, years, months or key are visible; the page's `<h1>` is for
-screen readers.
+card. No years, months or key are visible; the page's `<h1>`, "Timeline", is its title, set as on every page (it was screen-reader only until the tablet pass, Dec 25: a page with no title was one of what he saw on the iPad).
 
 Every entry is a square and its card in the page's HTML, about 0.65 KB each
 (markup, ids and the date and title in the square's name are about 0.4 KB;

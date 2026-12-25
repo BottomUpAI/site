@@ -2,12 +2,15 @@ import { expect, test } from "@playwright/test";
 import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-fixtures";
 import { TEMPLATES } from "./templates";
 
-// The tablet pictures (light only): every page template at an iPad's two shapes. Like visual.spec.ts, the baselines are rendered in
+// The tablet pictures (light only): each kind of page at an iPad's two shapes. Like visual.spec.ts, the baselines are rendered in
 // CI's container (`Update Visual Baselines`); the column test (columns.spec.ts) is what keeps the lines straight, these are what show it.
 const SHAPES = [
   { label: "tablet-portrait", width: 820, height: 1180 },
   { label: "tablet-landscape", width: 1180, height: 820 },
 ];
+
+// Pages are independent: with more than one worker they run side by side.
+test.describe.configure({ mode: "parallel" });
 
 for (const shape of SHAPES) {
   test.describe(shape.label, () => {

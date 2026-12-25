@@ -6,7 +6,7 @@
   --sky-top: #a5c8dc; --sky-mid: #d4e4e6; --sky-low: #eef0e2; --sea-top: #4f8a90; --sea-deep: #14465a; --night: 0; --glow: 1;
   --ink: #141b26; --cream-c: #efe3c4; --brass: #b08d4a; --oxblood: #6e1f2b;
   position: relative; container-type: inline-size;
-  margin: calc(-1 * var(--space-6)) calc(50% - 50vw) var(--space-5); width: 100vw; max-width: 100vw;
+  margin: calc(-1 * var(--space-6)) calc(50% - 50vw) var(--space-5) calc(50% - 50vw - (var(--page-pad) - var(--page-pad-end)) / 2); width: 100vw; max-width: 100vw;
   background: var(--sea-deep); border-bottom: 3px solid var(--chart-brass); overflow-x: clip;
 }
 html[data-look="chart"] body { overflow-x: clip; }

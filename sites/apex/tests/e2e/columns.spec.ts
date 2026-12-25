@@ -6,6 +6,9 @@ import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-f
 // Every page template, at the tablet and laptop widths: the header, the page and the footer share one column (docs/whole-site.md,
 // packages/site-tools/columns.mjs says what is checked and what is let off). The pages are in templates.ts.
 
+// Pages are independent: with more than one worker they run side by side.
+test.describe.configure({ mode: "parallel" });
+
 for (const { name, path } of TEMPLATES) {
   test(`${name}: on the column at every width`, async ({ page }) => {
     test.setTimeout(60_000);
@@ -18,6 +21,8 @@ for (const { name, path } of TEMPLATES) {
     const found: string[] = [];
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 1000 });
+      // the council page packs its marks again shortly after a resize
+      if (path === "/council/") await page.waitForTimeout(150);
       const shot = await page.evaluate(snapshot, EXCEPTIONS);
       found.push(...faults(shot).map((m) => `${width}px: ${m}`));
     }

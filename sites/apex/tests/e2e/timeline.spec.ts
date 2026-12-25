@@ -82,7 +82,7 @@ test("every card is the agent's; only his words in the ✎ card use the me voice
 
 test("nothing shows as text until a dot is hovered or focused", async ({ page }) => {
   await page.goto("/timeline/", { waitUntil: "networkidle" });
-  // innerText counts the visually hidden heading; it takes a single pixel.
+  // innerText counts the page's title, the one word on it.
   // (with LOOK=chart the rings and the month letters sit above the grid; their words are held in rings.spec.ts)
   const text = await page.locator("main").evaluate((main) => {
     const c = main.cloneNode(true) as HTMLElement;
@@ -93,6 +93,6 @@ test("nothing shows as text until a dot is hovered or focused", async ({ page })
     return t;
   });
   expect(text).toBe("Timeline");
-  const box = await page.locator("main h1").boundingBox();
-  expect(box!.width * box!.height).toBeLessThanOrEqual(1);
+  // the title is shown, as on every page (it was for screen readers only until the tablet pass)
+  await expect(page.locator("main h1")).toBeVisible();
 });
