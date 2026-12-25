@@ -29,3 +29,7 @@ html[data-look="chart"] .council-agents li[data-incident]::before { content: "";
 }
 @media (max-width: 30rem) { html[data-look="chart"] .council-agents li { padding-inline: .3rem; } html[data-look="chart"] .council-agents a { font-size: .85rem; } html[data-look="chart"] .council-agents span { font-size: .6rem; letter-spacing: 0; } }
 
+
+/* the STALE chips: a quiet word, not a dashed box in every panel (the words and the faded marks still say it) */
+html[data-look="chart"] .council .part .flag.stale { border: 0; padding: 0; font-size: .6875rem; line-height: 1rem; color: var(--color-muted); opacity: .85; }
+html[data-look="chart"] .council .part .flags { margin: 0; }

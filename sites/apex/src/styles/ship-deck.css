@@ -23,6 +23,9 @@ html[data-look="chart"] .deck a:focus-visible { outline: 2px solid var(--color-f
 html[data-look="chart"] .deck-id { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; align-items: baseline; }
 html[data-look="chart"] .deck-ship { font: 700 .8rem/1.2 var(--font-display); letter-spacing: .14em; display: inline-flex; min-height: 24px; align-items: center; }
 html[data-look="chart"] .deck-where { margin: 0; display: flex; gap: .9rem; color: var(--color-muted); }
+html[data-look="chart"] .deck-gear { margin: .4rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; color: var(--color-fg); }
+html[data-look="chart"] .deck-gear .on { stroke-width: 1.6; }
+html[data-look="chart"] .deck-gear .off { stroke-dasharray: 2 1.6; opacity: .6; }
 html[data-look="chart"] .deck-map { list-style: none; margin: .45rem 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 2px solid var(--d-edge); border-radius: 2px 2px 2.2rem 2px; overflow: clip; }
 html[data-look="chart"] .deck-map li[data-deck="lower"] { grid-column: span 2; border-top: 2px solid var(--d-edge); }
 html[data-look="chart"] .deck-map li + li { border-left: 1px solid color-mix(in srgb, var(--d-edge) 55%, transparent); }

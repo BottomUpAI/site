@@ -567,14 +567,19 @@ export function renderIncidents(doc: Document, snap: unknown, now: Date): void {
     if (unreadable) el.setAttribute("data-unreadable", "");
     const state = open ? "open" : unreadable ? "unreadable" : "closed";
     const tail = unreadable ? ", closing time unreadable" : closed === undefined ? "" : `, closed ${clock(closed, now, false)}`;
-    describe(el, card, `incident ${item.id}: ${state}${href === undefined ? "" : ", postmortem"}`, `incident ${item.id}: ${state} · ${item.by} · opened ${clock(item.opened, now, false)}${tail}`);
-    // A log line: the state in a word, the incident's id, the office, then the dates and how long it lasted.
     const lasted = unreadable ? undefined : span((open ? now.getTime() : Date.parse(closed!)) - Date.parse(item.opened));
+    const when = `opened ${clock(item.opened, now, false)}${unreadable ? ", closing time unreadable" : lasted === undefined ? "" : open ? `, open for ${lasted}` : `, lasted ${lasted}`}`;
+    // The mark's name begins with the words the eye reads on the line (state, id, office, dates), as WCAG 2.5.3 asks (axe: label-content-name-mismatch).
+    describe(el, card, `incident ${state} ${item.id} ${item.by} ${when}${href === undefined ? "" : ", postmortem"}`, `incident ${item.id}: ${state} · ${item.by} · opened ${clock(item.opened, now, false)}${tail}`);
+    // A log line: the state in a word, the incident's id, the office, then the dates and how long it lasted.
     el.append(
       words(doc, "ln-st", state),
+      " ",
       words(doc, "ln-id", item.id),
+      " ",
       words(doc, "ln-by", item.by),
-      words(doc, "ln-when", `opened ${clock(item.opened, now, false)}${unreadable ? ", closing time unreadable" : lasted === undefined ? "" : open ? `, open for ${lasted}` : `, lasted ${lasted}`}`),
+      " ",
+      words(doc, "ln-when", when),
     );
     nodes.push(el, card);
     marks.push(el);
