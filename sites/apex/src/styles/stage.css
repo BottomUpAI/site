@@ -96,3 +96,5 @@ html[data-look="chart"] body { overflow-x: clip; }
 @media (max-width: 22rem) { .plaques b { font-size: 0.9rem; } .plaques li { padding-inline: 0.2rem; font-size: 0.65rem; } }
 @media (forced-colors: active) { .plaques li { border-color: CanvasText; } }
 html[data-look="chart"] #intro { margin-top: var(--space-4); }
+#moon { filter: drop-shadow(0 0 calc(var(--su) * 1.6) rgba(190, 215, 255, calc(0.25 + var(--night) * 0.5))) brightness(1.15); }
+#sun { filter: drop-shadow(0 0 calc(var(--su) * 2) rgba(255, 220, 140, 0.55)); }

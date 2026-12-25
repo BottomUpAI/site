@@ -78,8 +78,8 @@ export function skyBoard(alt: number): (typeof SKIES)[number] {
 /** The place of the sun or the moon from the sky's own numbers (a 390 x 300 box, horizon at 262): x in u, y above the floor. */
 export function bodyAt(b: { x: number; y: number }): { x: number; y: number } {
   const x = Math.max(6, Math.min(94, (b.x / 390) * 100));
-  const y = 56 + ((262 - b.y) / 220) * 34;
-  return { x, y: Math.max(36, Math.min(82, y)) };
+  const y = 47 + ((262 - b.y) / 220) * 28;
+  return { x, y: Math.max(36, Math.min(77, y)) };
 }
 /** The dark part of the moon's disc, as an SVG path in a box of radius r: the lit part of the opposite phase. */
 export function moonShadow(lit: number, waxing: boolean, r: number): string {
