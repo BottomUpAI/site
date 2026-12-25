@@ -31,7 +31,7 @@ afterAll(() => {
 async function render(withIntro = true): Promise<Document> {
   const { days, index } = loadDays(DAYS);
   const html = await (await AstroContainer.create()).renderToString(Home, {
-    props: { name: "Nathan Douglas", focus: "A focus, as he wrote it", line: latestLine(LINES), days, index, entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
+    props: { name: "Bottom-Up Labs", line: latestLine(LINES), days, index, entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
     slots: withIntro ? { intro: "<p>Hi! I'm Nate.</p>" } : {},
   });
   const w = new Window();
@@ -42,7 +42,7 @@ async function render(withIntro = true): Promise<Document> {
 describe("home with the chart room", () => {
   test("one heading, his name; the scene comes first; his intro and his line follow", async () => {
     const doc = await render();
-    expect([...doc.querySelectorAll("h1")].map((h) => h.textContent!.replace(/\s+/g, " ").trim())).toEqual(["Nathan Douglas"]);
+    expect([...doc.querySelectorAll("h1")].map((h) => h.textContent!.replace(/\s+/g, " ").trim())).toEqual(["Bottom-Up Labs"]);
     expect(doc.querySelector("h1")!.closest("#scene")).not.toBeNull();
     const order = [...doc.querySelectorAll("main > section#scene, main > #intro, main > #line")].map((n) => n.id);
     expect(order).toEqual(["scene", "intro", "line"]);

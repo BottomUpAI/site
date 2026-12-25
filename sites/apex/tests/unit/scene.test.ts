@@ -14,7 +14,7 @@ const fixture = (feed: string): Record<string, any> => JSON.parse(readFileSync(n
 const NOW = new Date("2026-12-21T14:10:00Z"); // 09:10 in New York
 
 async function scene(): Promise<Document> {
-  const html = await (await AstroContainer.create()).renderToString(HomeStage, { props: { name: "Nathan Douglas", focus: "A focus, as he wrote it" } });
+  const html = await (await AstroContainer.create()).renderToString(HomeStage, { props: { name: "Bottom-Up Labs" } });
   const w = new Window();
   w.document.body.innerHTML = html;
   (globalThis as any).document = w.document; // scene.ts makes SVG nodes through the global document
@@ -29,13 +29,13 @@ const plaque = (doc: Document, id: string) => {
 };
 
 describe("the markup", () => {
-  test("his name and his focus, as he wrote them; one h1, in the stage", async () => {
+  test("the site's name alone on the title board; one h1, in the stage", async () => {
     const doc = await scene();
     expect(doc.querySelectorAll("h1").length).toBe(1);
     expect(doc.querySelector("h1")!.id).toBe("name");
-    expect(doc.querySelector("h1")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Nathan Douglas");
+    expect(doc.querySelector("h1")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Bottom-Up Labs");
     expect(doc.querySelector("h1")!.closest("#stage")).not.toBeNull();
-    expect(doc.querySelector(".scene-focus")!.textContent).toBe("A focus, as he wrote it");
+    expect(doc.querySelector(".title")!.textContent!.trim()).toBe("Bottom-Up Labs");
     expect(doc.querySelector("section#scene")!.getAttribute("aria-labelledby")).toBe("name");
   });
   test("the painted set is hidden from a screen reader; every picture on it is decoration", async () => {
@@ -98,10 +98,10 @@ describe("the markup", () => {
 });
 
 describe("the page's words: no explaining captions", () => {
-  test("before any script: his name, his focus and the wake's tag, and nothing else", async () => {
+  test("before any script: the site's name and the wake's tag, and nothing else", async () => {
     const doc = await scene();
-    const words = [...doc.querySelectorAll("#scene h1, #scene .scene-focus, #scene .plaques, #scene .wake-tag, #scene .wake-read, #scene .moon-name, #scene button")].map((n) => n.textContent!.replace(/\s+/g, " ").trim()).join("|");
-    expect(words).toBe("Nathan Douglas|A focus, as he wrote it||||The wake|");
+    const words = [...doc.querySelectorAll("#scene h1, #scene .title p, #scene .plaques, #scene .wake-tag, #scene .wake-read, #scene .moon-name, #scene button")].map((n) => n.textContent!.replace(/\s+/g, " ").trim()).join("|");
+    expect(words).toBe("Bottom-Up Labs||||The wake|");
     // what was cut on purpose
     const all = doc.getElementById("scene")!.textContent!.replace(/\s+/g, " ");
     for (const gone of ["Under way", "squall", "windward", "last 24 hours", "One bubble is one agent", "Press the water", "agents at work, by hour", "needs JavaScript", "drawn by script"]) expect(all, gone).not.toContain(gone);
