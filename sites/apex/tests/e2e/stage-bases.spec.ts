@@ -46,6 +46,7 @@ async function setUp(page: Page, width: number) {
   // freeze: transitions, filters and blends are the look's, not the geometry's
   await page.addStyleTag({
     content: `#stage *{transition:none!important;animation:none!important;filter:none!important;mix-blend-mode:normal!important}
+      #stage::after{display:none!important}
       html,body,.scene,.stage{background:transparent!important}
       #stage.iso *{visibility:hidden!important} #stage.iso .iso-show{visibility:visible!important}`,
   });
