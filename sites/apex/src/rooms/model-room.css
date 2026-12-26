@@ -135,7 +135,8 @@ main:has(.rs-group) > .turn { max-width: none; }
 }
 /* wide: the model stands beside the reading column, outside it. A container query, not a window one: text-only zoom doubles rem lengths but not window queries */
 main:has(.rm-head) { container-type: inline-size; }
-@container (min-width: 68rem) { .rm-head { padding-right: 0; } .rm-study-model { right: auto; left: calc(100% + var(--space-4)); } }
+/* 54rem: the head (34.875rem) + the gap (1.5rem) + the model (17rem); main's content is at most 61rem, so 68rem never matched */
+@container (min-width: 54rem) { .rm-head { padding-right: 0; } .rm-study-model { right: auto; left: calc(100% + var(--space-4)); } }
 @media (min-width: 40rem) and (max-width: 67.99rem) { .rm-head { --rm-box: 8.5rem; --rm-w: 12rem; } }
 @media (max-width: 47.99rem) and (min-width: 40rem) { .rm-head { --rm-box: 6.5rem; --rm-w: 9rem; } }
 @media (max-width: 47.99rem) {
