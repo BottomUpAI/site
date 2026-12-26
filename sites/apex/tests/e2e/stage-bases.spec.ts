@@ -130,7 +130,7 @@ const STATES = (wide: boolean) => {
   return [...ps.flatMap((p) => ts.map((t) => ({ p, t, eyes: 0 }))), { p: 0, t: 1.75, eyes: 1 }, { p: 0, t: 4, eyes: 0.5 }];
 };
 
-for (const width of [320, 390, 820, 1440]) {
+for (const width of [320, 390, 820, 1180, 1440]) {
   test(`every base stands behind a board in front of it, at ${width}`, async ({ page }) => {
     await setUp(page, width);
     // wait for the beast's pictures
@@ -172,7 +172,7 @@ const straightAt = (line: number[], win: number, min: number): number | undefine
   return undefined;
 };
 
-for (const width of [320, 390, 820, 1440]) {
+for (const width of [320, 390, 820, 1180, 1440]) {
   test(`his base is a wavy line, never a straight one, at ${width}`, async ({ page }) => {
     await setUp(page, width);
     await page.evaluate(() => document.getElementById("stage")!.dispatchEvent(new CustomEvent("stage:pose", { detail: { p: 1, t: 0 } })));

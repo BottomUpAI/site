@@ -5,7 +5,14 @@
 // its own picture (fractions, x right, y down). Everything is a rigid board: it slides, tilts or pivots; nothing bends or fades,
 // and nothing swaps for another picture in view. What a stagehand could do with a flat board, a pin, a rail, a string or a lamp.
 
-export const SET_H = 116; // the set's height in u
+export const SET_H = 116; // the set's height in u (the clouds and the gull are tuned to it)
+/** The proscenium opening is as wide as the window, up to this many u (1600 px at 6.4 px a u); a window narrower than 100 u scales the whole set down, a wider one shows more stage at the same scale, and past this the house is dark. */
+export const OPEN_MAX = 250;
+/** The opening's width in u for a stage `px` wide, at `su` px to the u. */
+export const openingW = (px: number, su: number) => Math.min(OPEN_MAX, px / su);
+/** Where a board stands across the opening: `l` from the left edge, `c` from the middle (the ship, the beast and the lamps are one group), `r` from the right edge. x is its place on a stage 100 u wide. */
+export type Anchor = "l" | "c" | "r";
+export const STAGE_H = 112; // the stage's height in u: heights above the floor (the rows' crests, the horizon, bodyY) are measured from its bottom
 
 export type Part = {
   id: string;
@@ -22,25 +29,25 @@ export type Part = {
   late?: boolean;
   /** Mirrored (a board painted facing the other way). */
   flip?: boolean;
-  /** How deep it stands in the light: 0 far .. 3 near (night darkens the far boards more, the footlights lift the near ones). */
+  /** Which edge or the middle of the opening it keeps its x from (default: the middle). */
+  ax?: Anchor;
+  /** How deep it stands in the light: 0 far .. 3 near. */
   depth: 0 | 1 | 2 | 3;
 };
 
 // The sea: rows of wave boards, back to front. `top` is the height of the board's crest line above the floor, `ar` its picture's
 // height / width (set by manifest.json at build), `cam` the row's offset cam: [amplitude u, rate, phase, bob u].
-export type Row = { id: string; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
+export type Row = { id: string; /** u the row's boards are slid left on a wide opening, so no two rows meet in a mirror seam at the same x */ off: number; art: string; z: number; top: number; depth: 0 | 1 | 2 | 3; cam: [number, number, number, number]; flip?: boolean };
 export const ROWS: Row[] = [
-  { id: "far-a", art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
-  { id: "calm", art: "calm-strip", z: 14, top: 45.5, depth: 0, cam: [0.6, 0.35, 1.9, 0.08] }, // the harbor's flat water: the town stands behind it
-  { id: "surf", art: "surf-line", z: 16, top: 47.4, depth: 1, cam: [0.9, 0.6, 0.7, 0.12] }, // a line of surf on the stones
-  { id: "swell", art: "swell-ship", z: 20, top: 42, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
-  { id: "chop-c", art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
-  { id: "ship-swell", art: "swell-far-b", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
-  { id: "far-b", art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
-  { id: "chop-b", art: "chop-b", z: 72, top: 27, depth: 3, cam: [3, -1.1, 3.1, 0.4] },
-  { id: "breaker-a", art: "wave3", z: 76, top: 22, depth: 3, cam: [3.6, 0.8, 0.7, 0.5] }, // tall curling breakers: the foreground only, nothing stands behind them
-  { id: "breaker-b", art: "wave5", z: 80, top: 17, depth: 3, cam: [4.6, -0.9, 3.4, 0.6] },
-  { id: "foam", art: "foam-low", z: 84, top: 10.5, depth: 3, cam: [2.4, -1.3, 2.7, 0.25] },
+  { id: "far-a", off: 35, art: "swell-far-a", z: 10, top: 52, depth: 0, cam: [1.2, 0.5, 0.0, 0.15] }, // long low swells at the horizon
+  { id: "swell", off: 0, art: "swell-ship", z: 20, top: 48, depth: 1, cam: [1.6, -0.6, 0.4, 0.25] },
+  { id: "chop-c", off: 23, art: "chop-c", z: 30, top: 39, depth: 1, cam: [2.2, 0.7, 1.1, 0.3] },
+  { id: "ship-swell", off: 81, art: "swell-far-b", z: 44, top: 34.5, depth: 2, cam: [2.4, 0.9, 2.2, 0.3] }, // the ship's own low swell: even and low, so it hides her hull's foot at every x
+  { id: "far-b", off: 75, art: "chop-a", z: 64, top: 33, depth: 2, cam: [1.8, -0.7, 1.3, 0.2] }, // the beast's: his boards and their rings stand behind it; its scalloped crest is the line his head ends in (a calm band left a flat one)
+  { id: "chop-b", off: 9, art: "chop-b", z: 72, top: 27, depth: 3, cam: [3, -1.1, 3.1, 0.4] },
+  { id: "breaker-a", off: 69, art: "wave3", z: 76, top: 22, depth: 3, cam: [3.6, 0.8, 0.7, 0.5] }, // tall curling breakers: the foreground only, nothing stands behind them
+  { id: "breaker-b", off: 31, art: "wave5", z: 80, top: 17, depth: 3, cam: [4.6, -0.9, 3.4, 0.6] },
+  { id: "foam", off: 92, art: "foam-low", z: 84, top: 10.5, depth: 3, cam: [2.4, -1.3, 2.7, 0.25] },
 ];
 
 const B = 3; // `depth` of the beast's boards
@@ -64,19 +71,47 @@ export const PARTS: Part[] = [
 export const EYES: Part = { id: "eyes", art: "eyes-pair", z: 37, w: 25, pin: [0.5, 0.95], at: [72, 28], late: true, depth: B };
 
 // The rest of the set, in u.
-export const COAST = { art: "coast-day", x: 2, y: 43.4, w: 62, z: 12 };
+// The harbor town is a board cut straight on one side. Mirrored it runs off the left of the set, behind the curtain (the lighthouse points out to
+// open sea, the kraken's side is left clear and the sun goes down over water); unmirrored it runs off the right. Its cut side stands 0.3 u inside
+// the set's edge, under the tab curtain on that side, whose cloth there is 4 u wide or more at every height the town stands at.
+export const TOWN_LEFT = true;
+export const COAST = { art: "coast-day", w: 62, y: 40.5, z: 12, mirror: TOWN_LEFT, x: TOWN_LEFT ? 0.3 : 100 - 0.3 - 62 };
+/** Hung boards: `pin` is the point of the board's own top edge the ring is fixed to (fractions of its picture, x right, y down). */
 export const CLOUDS = [
-  { art: "cloud1", w: 28, x: 2, y: 80 },
-  { art: "cloud2", w: 32, x: 64, y: 76 },
-  { art: "cloud3", w: 24, x: 38, y: 88 },
-];
-export const FAR_SHIPS = [{ x: -34, w: 13, flip: false }, { x: 119, w: 11, flip: true }];
+  { art: "cloud1", w: 28, x: 2, y: 77, pin: [0.42, 0.01] },
+  { art: "cloud2", w: 32, x: 64, y: 77, pin: [0.45, 0.02] },
+  // the middle one stands lower and to the right of the sign's lead (SIGN.bob): its body is clear of it and its wire is out of its column, at every sway
+  { art: "cloud3", w: 24, x: 50, y: 68, pin: [0.52, 0.01] },
+  // two more for a wide opening (not drawn on a phone): x is the share of the free width, as the first three are at 100 u
+  { art: "cloud2", w: 30, x: 0.26, y: 72, pin: [0.45, 0.02], wide: true },
+  { art: "cloud1", w: 26, x: 0.4, y: 60, pin: [0.42, 0.01], wide: true },
+] as { art: string; w: number; x: number; y: number; pin: readonly [number, number]; wide?: boolean }[];
+/** A cloud's left edge as a share of the opening's free width (the opening less the cloud): at 100 u this is the old x, wider it spreads. */
+export const cloudShare = (c: (typeof CLOUDS)[number]) => (c.wide ? c.x : c.x / (100 - c.w));
+/** The hung boards' planes, back to front, one each and for good: a board's wire and ring are its own children, so they stand at its depth wherever it goes. */
+export const PLANES = { sun: 2, moon: 3, cloud0: 4, cloud1: 5, cloud2: 6, cloud3: 7, cloud4: 8, gull: 9 } as const;
+/**
+ * The painted sign (the site's name): a hung board with a plane of its own, ABOVE every board of the set and the gels and lamps' glow (z 90-94: its
+ * letters keep their painted colours at every hour) and BELOW the frame (z 96), so its two wires start from behind the valance. It never overlaps the
+ * curtains (below), so standing behind them costs nothing. The picture is 1516 x 501; `ring` is where each of its painted brass rings has its hole
+ * (fractions of the picture, x right, y down), where the wires end; `top` is where the picture's top edge hangs below the stage's top, in u.
+ * 60 u wide leaves 4.5 u of clear opening between the sign and the curtain's cloth (15.3 u from the set's edge at this height) on a phone, where the set is 100 u.
+ * `bob`: the brass lead hanging under the middle, as fractions of the picture (it must hang clear of the town, the clouds and the masts).
+ */
+export const SIGN = { art: "sign", z: 95, w: 60, top: 17, ring: [[0.089, 0.06], [0.91, 0.06]], bob: { x: [0.465, 0.535], y: [0.72, 1] }, sway: 0.5 } as const;
+/** How far the sign has swung on its wires, in degrees about the top of the stage (the board hangs by two wires; a flat board swings a little, never far). Still: none. */
+export const signSway = (t: number, still: boolean) => (still ? 0 : SIGN.sway * (0.75 * Math.sin(t * 0.55 + 0.7) + 0.25 * Math.sin(t * 1.3)));
+/** One ring for every hung piece (the sun's own, cut from its art): its width in u, how deep it sinks into the board's edge (fraction of its height), and where its hole is (fractions of the ring picture). */
+export const RING = { w: 1.9, sink: 0.25, hole: [0.5, 0.5] as [number, number] };
+export const GULL_PIN = [0.45, 0.285] as const;
+/** Two far ships on the horizon of a wide opening (not drawn on a phone): x is the share of the opening's width where each stands, by its middle. */
+export const FAR_SHIPS = [{ x: 0.62, w: 11, flip: false }, { x: 0.87, w: 9, flip: true }];
 export const FAR_SHIP_Y = 47.4;
 export const BODY_W = { sun: 14, moon: 12, gull: 7 };
 export const GULL_Y = 72;
 export const LAMPS = [7.2, 20.4, 34.7, 49.5, 62.2, 78.6, 92.8];
-/** Wave rows are three boards side by side (the outer two mirrored): the pitch is a hair under the board's width, so the sawn rims meet. */
-export const ROW_W = 125, ROW_PITCH = 123.2, ROW_LEFT = -12.5;
+/** Wave rows are four boards side by side (every other one mirrored): the pitch is a hair under the board's width, so the sawn rims meet. */
+export const ROW_W = 125, ROW_PITCH = 123.2, ROW_LEFT = -12.5, ROW_COPIES = 4;
 export const TILE_PITCH = 98.8; // the valance and the footlights repeat across a wide stage
 
 /** The ship's own ports: twelve in a row on the hull band, as fractions of the ship's picture (one lit for each agent at work). */
@@ -85,15 +120,29 @@ export const PORT = { x0: 0.13, x1: 0.73, y: 0.75, d: 0.045, n: 12 };
 // ---- the hour ----
 
 export const SKIES = ["sky-day", "sky-dusk", "sky-night"] as const;
-/** Which backdrop hangs in front: by the sun's altitude, so the dusk and the dawn share one. */
-export function skyBoard(alt: number): (typeof SKIES)[number] {
-  return alt > 6 ? "sky-day" : alt > -9 ? "sky-dusk" : "sky-night";
+/** The height of the horizon on the stage: the crest line of the farthest swell (a body at 0 degrees is half behind it). */
+export const HORIZON_Y = 52;
+/** Where the sun or the moon hangs, as a function of its true altitude in degrees: x in u from the sky's own box (390 wide), y the height of its centre above the floor.
+ *  Honest and gentle: monotone in altitude; the last 8 degrees lift it clear of the water (at 9 degrees it stands 4 u above the sea), the rest climbs
+ *  with the square-root-ish curve of the real day (Dec noon 26 deg, June noon 73 deg: 66 u to 72 u, under the sign); below the horizon it
+ *  drops faster than it rose, so it is out of sight behind the swell by -5. */
+export function bodyY(alt: number): number {
+  if (alt <= 0) return HORIZON_Y + 1.6 * Math.max(alt, -12);
+  return HORIZON_Y + 8 * smooth(alt / 8) + 12 * (Math.min(alt, 73) / 73) ** 0.6;
 }
-/** The place of the sun or the moon from the sky's own numbers (a 390 x 300 box, horizon at 262): x in u, y above the floor. */
-export function bodyAt(b: { x: number; y: number }): { x: number; y: number } {
+export function bodyAt(b: { x: number; alt: number }, W = 100, r = BODY_W.sun / 2): { x: number; y: number } {
   const x = Math.max(6, Math.min(94, (b.x / 390) * 100));
-  const y = 47 + ((262 - b.y) / 220) * 28;
-  return { x, y: Math.max(36, Math.min(77, y)) };
+  // the sign hangs in the middle of the opening: a body standing under it is kept clear of its lower edge (never touching, whatever the swing), and the cap is let go
+  // gradually beside it, so a body that drifts sideways does not jump
+  const signBottom = STAGE_H - (SIGN.top + (SIGN.w * 501) / 1516);
+  const side = Math.abs((x * W) / 100 - W / 2) - SIGN.w / 2 - r;
+  const free = bodyY(73);
+  const cap = signBottom - r - 3.2; // the ring above the disc stands 1.3 u over it, and the disc's picture a little over its middle
+  return { x, y: Math.min(bodyY(b.alt), cap + (free - cap) * smooth(side / 10)) };
+}
+/** How much of the painted dusk and night backdrops stands over the day's (0..1 each), by the sun's altitude: a long fade, never a swap. */
+export function skyMix(alt: number): { dusk: number; night: number } {
+  return { dusk: smooth((6 - alt) / 6), night: smooth((-5 - alt) / 9) };
 }
 /** The dark part of the moon's disc, as an SVG path in a box of radius r: the lit part of the opposite phase. */
 export function moonShadow(lit: number, waxing: boolean, r: number): string {
@@ -183,16 +232,16 @@ export function shipRoll(t: number, m: number, still: boolean): Pose {
 /** A cloud drawn along its wire: ping-pong between two ends, slow. */
 export function cloudX(i: number, t: number, still: boolean): number {
   if (still) return 0;
-  const period = 150 + i * 40;
+  const period = 150 + (i % 3) * 40 + Math.floor(i / 3) * 17;
   const c = ((t / period + i * 0.37) % 1 + 1) % 1;
   return (c < 0.5 ? c * 2 : 2 - c * 2) * 16 - 8;
 }
 /** A gull on a wire, once in a while: x across the stage in u (null: not out). */
-export function gullAt(t: number): { x: number; flap: number } | null {
+export function gullAt(t: number, W = 100): { x: number; flap: number } | null {
   const c = t % 97;
   if (c < 60) return null;
   const f = (c - 60) / 37;
-  return { x: -15 + f * 130, flap: Math.sin(t * 3) };
+  return { x: -15 + f * (W + 30), flap: Math.sin(t * 3) };
 }
 /** Lightning: two flashes of a sheet behind the sky, now and then while an incident is open; 0..1. */
 export function flash(t: number, open: boolean): number {
@@ -200,3 +249,11 @@ export function flash(t: number, open: boolean): number {
   const c = t % 31;
   return c < 0.12 ? 1 : c > 0.35 && c < 0.45 ? 0.6 : 0;
 }
+
+/** The pin of the sun and of the moon: the point on its rim the ring is fixed to (fractions of the picture). */
+export const HANG = { sun: [0.5, 0], moon: [0.5, 0.02] } as const;
+/** Where each disc's centre is in its picture, as fractions of the picture's WIDTH (x, y down): the ring and the brass cap are above it. */
+export const DISC = { sun: [0.5, 0.522], moon: [0.5, 0.5275] } as const;
+/** The tab curtains (the `tab` board, mirrored for the right): u. The cloth hangs from behind the valance and its foot rests on the boards. */
+/** u; `left`: where its wall side stands from the set's edge (negative: past it). */
+export const TAB = { w: 18.7, h: 106, top: 2, left: -0.5 }; // painted at 269 x 1525 and drawn at that ratio: 106 u high is 18.7 u wide, never squeezed
