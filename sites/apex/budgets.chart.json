@@ -50,12 +50,12 @@
       }
     },
     {
-      "name": "the learning window's overview, subject and notebook pages: a chart and its table, and a labeled square for each card. Ship-3: the overview also draws the threads (a line per card, 481 of them, about 16 KB of path data; the overview measured 101.9 KB html and 294.9 KB in all), so 105 and 300; round 2: the threads' median lines and the subject table's phone rule take css to 32.1 KB, so 33. Dec 26, 2026, the rehearsal room (the overview only): the five figures are sheets on a row of painted music stands on the floorboards, the rest cream paper on the damask wall; the old figures' and plates' rules (1.9 KB) are gone from learning.css, so the subject, notebook and heartbeat pages are lighter, and the room's own sheet (rooms/rehearsal-room.css with the page's rules, 4.5 KB) takes the overview's css from 32.5 to 34.5 KB, so 34.5; its pictures (the stand 54.6, the wall 36.5, the floorboards 2.1) are 93.2 KB, under the default 100, and 2.0 KB of css: the fixtures build's total goes from 231.4 to 327.2 KB, so the total's limit rises by the same 95.2 KB, to 395.2 (the 294.9 measured with the real cards becomes about 390)",
+      "name": "the learning window's overview, subject and notebook pages: a chart and its table, and a labeled square for each card. Ship-3: the overview also draws the threads (a line per card, 481 of them, about 16 KB of path data; the overview measured 101.9 KB html and 294.9 KB in all), so 105 and 300; round 2: the threads' median lines and the subject table's phone rule take css to 32.1 KB, so 33. Dec 26, 2026, the rehearsal room (the overview only): the five figures are sheets on a row of painted music stands on the floorboards, the rest cream paper on the damask wall. The old figures' and plates' rules (1.9 KB) left learning.css, so the subject, notebook and heartbeat pages are lighter; the overview now links room.css (the rooms' shared wall, tokens and paper, about 2 KB) and rehearsal-room.css with the page's rules (about 4 KB): css measured 35.4 KB on the fixtures build (was 32.5), so 36. Its pictures (the stand 54.6, the wall 36.5, the floorboards 2.1) are 93.2 KB, under the default 100. The real feed is not on this machine, so the total is estimated, not measured: the 294.9 KB measured with the real 481 cards, plus 3.3 KB of css and 93.2 of pictures, is about 391.4; the limit is 397, about 5 KB over (a synthetic 486-card feed built here measured html 157.4 and total 447.6, but it repeats the fixture's dense review history, about 7,000 events, so it overstates the html)",
       "match": "^learning/(?:[a-z0-9-]+/){0,2}index\\.html$",
       "budgets": {
         "html": 105,
-        "total": 395.2,
-        "css": 34.5
+        "total": 397,
+        "css": 36
       }
     },
     {
