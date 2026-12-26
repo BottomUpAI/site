@@ -7,7 +7,7 @@
 // shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import("./x.js")` with a literal path counts too, in
 // any quotes, backticks included (a bundler writes `import(\`./x.js\`)`; a page that loads a chunk after it starts still pays for
 // it); one whose path is computed (a template with `${…}`) cannot be followed, and is not counted.
-// Images count each once: every <img src> and every picture a page's stylesheets set with url() (a painted board, a tile),
+// Images count each once: every <img src> (the largest candidate of a srcset, as a big or dense screen fetches it) and every picture a page's stylesheets set with url() (a painted board, a tile),
 // fonts aside, since a page that shows the rule fetches it.
 //
 //   node check-budgets.mjs <dir> [--config <file>]
@@ -169,7 +169,21 @@ function measure(htmlPath, page) {
   for (const url of importGraph(scripts)) sizes.js += size(url, page);
   sizes.js += [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + (m[1]?.length ?? 0), 0);
   // each picture once, as scripts and fonts: a browser fetches a repeated one a single time
-  for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) images.add(url.split(/[?#]/)[0]);
+  // a picture with a srcset counts its largest candidate (the one a big or dense screen fetches), not its src; a <source>'s too
+  const largest = (srcset) => {
+    let best, size = -1;
+    for (const part of srcset.split(",")) {
+      const [url, d = "1x"] = part.trim().split(/\s+/);
+      const n = parseFloat(d) * (/w$/.test(d) ? 1 : 10000);
+      if (url && Number.isFinite(n) && n > size) { size = n; best = url; }
+    }
+    return best;
+  };
+  for (const [tag] of html.matchAll(/<(?:img|source)\b[^>]*>/g)) {
+    const srcset = /\ssrcset="([^"]+)"/.exec(tag)?.[1], src = /\ssrc="([^"]+)"/.exec(tag)?.[1];
+    const url = srcset ? largest(srcset) : src;
+    if (url && local(url)) images.add(url.split(/[?#]/)[0]);
+  }
   for (const url of images) sizes.images += size(url, page);
   sizes.total = sizes.html + sizes.css + sizes.js + sizes.fonts + sizes.images;
   return sizes;

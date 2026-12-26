@@ -191,6 +191,20 @@ test("a picture a page's stylesheet sets with url() counts, each once, beside it
   expect(both.out).toMatch(/over budget: index\.html: images/);
 });
 
+test("a srcset counts its largest candidate, not its src; a <source>'s too", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 0, fonts: 170, images: 100, total: 250 } });
+  const files = { "budgets.json": cfg, "dist/s.webp": KB.repeat(10), "dist/m.webp": KB.repeat(40), "dist/l.webp": KB.repeat(120), "dist/x2.webp": KB.repeat(110) };
+  // src is the small one; the 1200w candidate is 120 KB: over 100
+  const w = run(site({ ...files, "dist/index.html": `<img src="/s.webp" srcset="/s.webp 400w, /l.webp 1200w, /m.webp 800w" sizes="50vw">` }));
+  expect(w.status, w.out).toBe(1);
+  expect(w.out).toMatch(/'120\.0'/);
+  const x = run(site({ ...files, "dist/index.html": `<picture><source srcset="/m.webp 1x, /x2.webp 2x"><img src="/s.webp"></picture>` }));
+  expect(x.out).toMatch(/'120\.0'/); // x2 (110) + the img's own src (10)
+  const small = run(site({ ...files, "dist/index.html": `<img src="/s.webp" srcset="/s.webp 400w, /m.webp 800w">` }));
+  expect(small.status, small.out).toBe(0);
+  expect(small.out).toMatch(/'40\.0'/);
+});
+
 test("a referenced file that isn't there fails, rather than counting as 0 bytes", () => {
   for (const html of [
     '<link rel="stylesheet" href="/gone.css">',
