@@ -624,7 +624,8 @@ const plen = (a) => a.reduce((t, p, k) => t + (k ? Math.hypot(p[0] - a[k - 1][0]
 const f1 = (n) => Math.round(n * 10) / 10;
 const pts = (a) => a.map(([x, y]) => f1(x) + ',' + f1(y)).join(' ');
 const pathOf = (a, close) => 'M' + a.map(([x, y]) => f1(x) + ' ' + f1(y)).join('L') + (close ? 'Z' : '');
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]); 
 const hd = (iso) => new Date(iso).getTime();
 
 
@@ -737,7 +738,7 @@ function stationLabels(stns, fixed) {
   got.forEach((g, j) => {
     const L = labels[j], id = stns[L.owner].s.id, [x0, y0, x1, y1] = g.box;
     const at = g.upright ? `transform="translate(${f1(x0 + base)} ${f1(y1)}) rotate(-90)"` : `x="${f1(x0)}" y="${f1(y0 + base)}"`;
-    const t = `<text data-s="${id}" data-k="${L.kind}" ${at} textLength="${f1(L.w)}" lengthAdjust="spacingAndGlyphs"${L.kind === 'fig' ? ' xml:space="preserve"' : ''}>${esc(L.text)}</text>`;
+    const t = `<text data-s="${esc(id)}" data-k="${esc(L.kind)}" ${at} textLength="${f1(L.w)}" lengthAdjust="spacingAndGlyphs"${L.kind === 'fig' ? ' xml:space="preserve"' : ''}>${esc(L.text)}</text>`;
     if (L.kind === 'name') names += t; else figs += t;
   });
   return { names, figs, boxes: got.map((g) => g.box), placed: got.map((g, j) => ({ id: stns[labels[j].owner].s.id, kind: labels[j].kind, text: labels[j].text, box: g.box, ok: g.ok })) };
@@ -774,7 +775,7 @@ function sheetParts(day, i, tb = textLayout(day, i)) {
     const [x, y] = P(s.lat, s.lon), o = ob(day, s, i);
     if (!o) { fixed.push([x - 6, y - 6, x + 6, y + 6]); continue; } 
     const nN = P(s.lat + 0.2, s.lon), phi = Math.atan2(nN[0] - x, y - nN[1]);
-    stn += `<g data-s="${s.id}">${arrow(x, y, o, !!s.coast, phi)}${skySymbol(x, y, o)}</g>`;
+    stn += `<g data-s="${esc(s.id)}">${arrow(x, y, o, !!s.coast, phi)}${skySymbol(x, y, o)}</g>`;
     fixed.push([x - 5.6, y - 5.6, x + 5.6, y + 5.6]);
     if (o.dir != null && o.spd >= 1) { const a2 = (o.dir * Math.PI) / 180 + phi; for (let q = -12; q <= 12; q += 2) fixed.push([x - Math.sin(a2) * q - 1.6, y + Math.cos(a2) * q - 1.6, x - Math.sin(a2) * q + 1.6, y + Math.cos(a2) * q + 1.6]); }
     stns.push({ s, x, y, o });
@@ -1133,6 +1134,10 @@ function fitView(cx, cy, reach, vw, vh, { min = 1, max = 2.4 } = {}) {
 
 
 
+const NWS_ID = /^[A-Z0-9]{3,5}$/;
+const nwsStations = (list) => (Array.isArray(list) ? list : []).filter((s) => s && typeof s.id === 'string' && NWS_ID.test(s.id) && Number.isFinite(s.lat) && Number.isFinite(s.lon));
+
+
 
 
 
@@ -1202,9 +1207,10 @@ function freshnessMeta(day, status) {
     lastGoodAt: f ? f.lastGoodAt : day && day.fetchedAt, fetchedAt: f ? f.lastGoodAt : day && day.fetchedAt,
     failed: f ? f.failed || [] : [], reason: null, saved: !f,
   };
-  if (f && status && Date.parse(status.checkedAt) > Date.parse(f.lastGoodAt) && !status.ok) { meta.fetchedAt = status.checkedAt; meta.reason = status.reason || 'no reply'; }
+  if (f && status && Date.parse(status.checkedAt) > Date.parse(f.lastGoodAt) && !status.ok && !status.unchanged) { meta.fetchedAt = status.checkedAt; meta.reason = status.reason || 'no reply'; }
   return meta;
 }
+
 
 
 
@@ -1227,20 +1233,28 @@ const readable = () => (phone() ? 1.7 : 1.5);
 
 async function load() {
   const emb = document.getElementById('day');
-  const saved = emb ? JSON.parse(emb.textContent) : await loadDay();
+  let saved = emb ? JSON.parse(emb.textContent) : await loadDay();
   const geo = document.getElementById('geo');
-  saved.geo = geo ? JSON.parse(geo.textContent) : await (await fetch(GEO)).json();
+  const g = geo ? JSON.parse(geo.textContent) : await (await fetch(GEO)).json();
+  saved.geo = g;
   const live = liveWanted();
   const stored = live && storedLiveDay(saved); if (stored) stored.live = true;
-  setDay(stored || saved, saved.geo);
-  if (day.feed) status = await loadStatus();
+  
+  const tryDay = (d) => { setDay(d, g); cache.clear(); try { get(0); return true; } catch (e) { console.warn('day not drawn:', e); cache.clear(); return false; } };
+  if (!(stored && tryDay(stored)) && !tryDay(saved)) {
+    if (!saved.feed) throw new Error('the saved day does not draw');
+    saved = await (await fetch(DAY)).json(); saved.geo = g;
+    if (!tryDay(saved)) throw new Error('the saved day does not draw');
+  }
+  const recheck = () => loadStatus().then((s) => { status = s; fresh(); ROOT.dataset.status = s ? (s.ok ? 'ok' : 'failed') : 'none'; });
+  if (day.feed) { recheck(); setInterval(() => day.feed && recheck(), 30 * 60000); } 
   setInterval(fresh, 60000);
   const p = makePaper(W / 2, H / 2); 
   pan.style.setProperty('--paper', `url(${p.toDataURL('image/jpeg', 0.82)})`);
   show(0, 0);
   firstView();
   ROOT.dataset.ready = '1';
-  setTimeout(warm, 600);
+  setTimeout(warm, 1500);
   if (live) fetchLiveDay(saved).then((d) => {
     if (!d || Date.parse(d.hours[d.hours.length - 1]) < Date.parse(day.hours[day.hours.length - 1])) return;
     d.live = true; setDay(d, saved.geo); cache.clear(); tracks = null; show(0, 0); 
@@ -1263,17 +1277,37 @@ function fresh(root = stack) {
     try { const w = +t.dataset.w; if (t.getComputedTextLength() > w) { t.setAttribute('textLength', w); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch {  }
   });
 }
+
+async function fetchJson(url, ms = 8000) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, { cache: 'no-cache', signal: ac.signal }); return r.ok ? await r.json() : null; } finally { clearTimeout(t); }
+}
 async function loadStatus() {
-  try { const r = await fetch(FEED + "feed-status.json", { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch {}
+  try { const s = await fetchJson(FEED + "feed-status.json"); if (s && typeof s === 'object' && typeof s.checkedAt === 'string') return s; } catch {}
   return null; 
 }
 
+const HOUR_RE = /^\d{4}-\d\d-\d\dT\d\d:00:00Z$/;
+function dayOk(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.hours) || d.hours.length !== 48) return false;
+  if (!d.hours.every((h, k) => typeof h === 'string' && HOUR_RE.test(h) && (!k || Date.parse(h) - Date.parse(d.hours[k - 1]) === 3600000))) return false;
+  if (!Array.isArray(d.stations) || nwsStations(d.stations).length < 20) return false;
+  if (!d.obs || typeof d.obs !== 'object' || Array.isArray(d.obs)) return false;
+  const plain = (x) => x == null || typeof x === 'string' || (typeof x === 'number' && Number.isFinite(x));
+  for (const by of Object.values(d.obs)) {
+    if (!by || typeof by !== 'object' || Array.isArray(by)) return false;
+    for (const o of Object.values(by)) if (!o || typeof o !== 'object' || Array.isArray(o) || !Object.values(o).every(plain)) return false;
+  }
+  return (d.forecast == null || (typeof d.forecast === 'object' && Object.values(d.forecast).every((f) => f && typeof f.text === 'string'))) && (d.feed == null || typeof d.feed === 'object');
+}
+
 async function loadDay() {
-  try { const r = await fetch(FEED + "today.json", { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); if (d && Array.isArray(d.hours) && d.hours.length === 48 && d.obs) return d; } } catch {}
+  try { const d = await fetchJson(FEED + "today.json"); if (dayOk(d)) return d; } catch {}
   return (await fetch(DAY)).json();
 }
 function setDay(d, geo) {
   day = d; day.geo = geo; leaves = [];
+  day.stations = nwsStations(day.stations); 
   const last = day.hours.length - 1;
   for (let i = last; i >= 7; i -= 8) leaves.push(i); 
 }
@@ -1314,8 +1348,14 @@ function get(k) {
   if (!cache.has(k)) cache.set(k, sheet(day, leaves[k]));
   return cache.get(k);
 }
+
+
+let lastInput = 0;
+const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 300));
+const working = () => ptrs.size > 0 || busy || Date.now() - lastInput < 1000;
 function warm() {
-  for (let k = 0; k < leaves.length; k++) if (!cache.has(k)) { setTimeout(() => { get(k); }, 0); return setTimeout(warm, 50), void 0; }
+  const todo = [cur + 1, cur - 1, ...leaves.keys()].filter((k) => k >= 0 && k < leaves.length && !cache.has(k));
+  if (todo.length) return void idle(() => { if (working()) return void setTimeout(warm, 500); get(todo[0]); setTimeout(warm, 50); });
   stack.querySelectorAll('.leaf').forEach((d) => drawTracks(d, +d.dataset.k));
   ROOT.dataset.tracks = String(tracks ? tracks.length : 0);
 }
@@ -1330,8 +1370,9 @@ function edges() {
   for (let k = Math.min(n, 5); k >= 1; k--) { const e = document.createElement('div'); e.className = 'edge'; e.style.transform = `translate(${k * 3}px,${k * 3}px)`; stack.appendChild(e); }
 }
 function show(k, dir) {
-  const old = stack.querySelector('.leaf');
+  const old = stack.querySelector('.leaf'), t0 = performance.now();
   const next = layer(k);
+  window.__wp && (window.__wp.showMs = Math.round(performance.now() - t0)); 
   cur = k;
   edges();
   back.hidden = k >= leaves.length - 1; fwd.hidden = k <= 0; ribbon.hidden = k !== 0;
@@ -1351,7 +1392,11 @@ const turn = (d) => {
   ROOT.classList.add('turned'); show(k, d > 0 ? 1 : -1);
 };
 let busy = false;
-desk.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'PageDown') turn(+1); if (e.key === 'ArrowRight' || e.key === 'PageUp') turn(-1); });
+desk.addEventListener('keydown', (e) => {
+  lastInput = Date.now();
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest?.('input, textarea, select, [contenteditable]')) return; 
+  if (e.key === 'ArrowLeft' || e.key === 'PageDown') turn(+1); if (e.key === 'ArrowRight' || e.key === 'PageUp') turn(-1);
+});
 
 
 const CURL = 260, IDLE = 62;
@@ -1405,8 +1450,12 @@ const flip = (x, y) => zoomAt(x, y, view.s > minScale() * 1.3 ? minScale() : rea
 $('#zin').onclick = () => zoomAt(desk.clientWidth / 2, desk.clientHeight / 2, view.s * 1.5);
 $('#zout').onclick = () => zoomAt(desk.clientWidth / 2, desk.clientHeight / 2, view.s / 1.5);
 $('#whole').onclick = () => zoomAt(desk.clientWidth / 2, desk.clientHeight / 2, minScale());
-const ptrs = new Map(); let last = null, tap = 0, multi = false, travel = 0;
-desk.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; desk.setPointerCapture(e.pointerId); if (ptrs.size) multi = true; ptrs.set(e.pointerId, [e.clientX, e.clientY]); last = null; if (ptrs.size === 1) travel = 0; });
+const ptrs = new Map(); let last = null, tap = 0, tapAt = null, lastType = '', multi = false, travel = 0;
+desk.addEventListener('pointerdown', (e) => {
+  lastInput = Date.now(); lastType = e.pointerType;
+  if (e.target.closest('button') || (e.pointerType === 'mouse' && e.button !== 0)) return; 
+  desk.setPointerCapture(e.pointerId); if (ptrs.size) multi = true; ptrs.set(e.pointerId, [e.clientX, e.clientY]); last = null; if (ptrs.size === 1) travel = 0;
+});
 desk.addEventListener('pointermove', (e) => {
   if (!ptrs.has(e.pointerId)) return;
   const prev = ptrs.get(e.pointerId); travel += Math.abs(e.clientX - prev[0]) + Math.abs(e.clientY - prev[1]); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
@@ -1426,15 +1475,18 @@ desk.addEventListener('pointerup', (e) => {
   if (!ptrs.has(e.pointerId)) return;
   const wasTap = !multi && travel < 10; up(e);
   const t = Date.now();
-  if (!wasTap) { tap = 0; return; }
-  if (t - tap < 320) { flip(...local(e)); tap = 0; } else tap = t; 
+  if (!wasTap || e.pointerType !== 'touch') { tap = 0; return; } 
+  if (t - tap < 320 && Math.hypot(e.clientX - tapAt[0], e.clientY - tapAt[1]) < 30) { flip(...local(e)); tap = 0; } else { tap = t; tapAt = [e.clientX, e.clientY]; }
 });
 desk.addEventListener('pointercancel', up);
-desk.addEventListener('dblclick', (e) => e.preventDefault());
+desk.addEventListener('lostpointercapture', up);
+const reset = () => { ptrs.clear(); last = null; multi = false; tap = 0; };
+addEventListener('blur', reset); document.addEventListener('visibilitychange', reset);
+desk.addEventListener('dblclick', (e) => { e.preventDefault(); if (lastType === 'mouse' && !e.target.closest('button')) flip(...local(e)); }); 
 
 document.addEventListener('gesturestart', (e) => { if (desk.contains(e.target)) e.preventDefault(); });
 
-desk.addEventListener('wheel', (e) => { if (embed && !e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomAt(...local(e), view.s * Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+desk.addEventListener('wheel', (e) => { lastInput = Date.now(); if (embed && !e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomAt(...local(e), view.s * Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
 addEventListener('resize', () => { clamp(); apply(); });
-window.__wp = { turn, view, apply, clamp, centre, get leaves() { return leaves; }, get cur() { return cur; }, get tracks() { return tracks; }, zoomAt, firstView };
+window.__wp = { dayOk, turn, view, apply, clamp, centre, get leaves() { return leaves; }, get cur() { return cur; }, get tracks() { return tracks; }, get cached() { return cache.size; }, zoomAt, firstView };
 load().catch((err) => { ROOT.dataset.error = String(err); throw err; });
