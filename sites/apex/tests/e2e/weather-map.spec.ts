@@ -72,7 +72,7 @@ test("a sheet turns by its corner, and the arrow keys turn it only from the shee
 });
 
 test("scripts off: the still and the table of stations, and no desk", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const context = await browser.newContext({ baseURL: baseURL!, javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(PATH, { waitUntil: "networkidle" });
   const img = page.locator(".wm-still img");

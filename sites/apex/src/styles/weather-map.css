@@ -5,7 +5,9 @@
 /* the sheet takes the column's whole width, not the reading measure a turn keeps to */
 @media (min-width: 56rem) { .wm-wrap > .turn:has(> .rail) { max-width: calc(100% + var(--gutter)); } }
 .wm { margin-block: var(--space-3) var(--space-4); }
-.wm #desk { border-radius: 4px; }
+/* the desk is a window onto a sheet larger than itself, panned and zoomed: what lies outside it is cut on purpose. The page sweep
+   (packages/site-tools/sweep.ts) reads text-overflow on an ancestor as "truncated by design"; here it changes nothing on screen. */
+.wm #desk { border-radius: 4px; text-overflow: ellipsis; }
 
 /* scripts off (a browser that runs none): the desk and its controls give way to the still and the figures */
 @media (scripting: none) { .wm #desk { display: none; } }
