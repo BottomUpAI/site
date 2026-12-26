@@ -19,7 +19,7 @@ async function alone(page: Page, sel: string, bg: string, bare = false): Promise
   const bareCss = bare ? `#stage .set *{opacity:1!important;filter:none!important;mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}` : "";
   const h = await page.addStyleTag({ content: `${OVER}{visibility:hidden!important}#stage .set>*:not(${sel}){visibility:hidden!important}#stage{background:${bg}!important}#stage::after{display:none!important}${bareCss}` });
   const png = await page.locator("#stage").screenshot({ animations: "disabled" });
-  await h.evaluate((e) => e.remove());
+  await h.evaluate((e) => (e as Element).remove());
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data, w: info.width, h: info.height };
 }
