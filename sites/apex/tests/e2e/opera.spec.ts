@@ -241,6 +241,19 @@ test.describe("keyboard", () => {
     await page.keyboard.press("Space");
     await expect(hold(page)).toHaveText("Go on");
   });
+  test("closing the credits does not take the focus back from a reader who has already moved on", async ({ page }) => {
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    await begin(page);
+    await page.getByRole("button", { name: "Credits" }).click();
+    const now = await page.evaluate(async () => {
+      document.querySelector<HTMLDialogElement>("dialog.op-credits")!.close();
+      const first = document.activeElement?.textContent; // the browser has given it back already
+      document.querySelector<HTMLElement>(".op-bar button:nth-of-type(2)")!.focus();
+      await new Promise((ok) => setTimeout(ok, 200)); // the dialog's close event comes after
+      return [first, document.activeElement?.textContent];
+    });
+    expect(now).toEqual(["Credits", "Hold"]);
+  });
   test("the play waits behind the credits and goes on after", async ({ page }) => {
     await page.goto(PATH, { waitUntil: "networkidle" });
     await begin(page);
