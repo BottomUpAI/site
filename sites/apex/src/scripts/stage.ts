@@ -43,6 +43,10 @@ export function startStage(win: Window): Stage | undefined {
 
   // a hung board's wire and ring are its own children (HomeStage.astro): they move with it and stand in its plane, so the board is all that moves here
   const hung = [sun, moon, ...clouds, gull].map((b) => ({ b }));
+  /** An inline style written only when it changes: a write of the same value every frame still costs a style pass. */
+  const put = (e: HTMLElement, prop: "visibility" | "opacity", v: string) => {
+    if (e.style[prop] !== v) e.style[prop] = v;
+  };
   const tr = (e: HTMLElement, p: Pose, flip = false) => {
     e.style.transform = `translate3d(${(p[0] * S.su).toFixed(1)}px,${(-p[1] * S.su).toFixed(1)}px,0) rotate(${p[2].toFixed(2)}deg)${flip ? " scaleX(-1)" : ""}`;
   };
@@ -72,20 +76,21 @@ export function startStage(win: Window): Stage | undefined {
     tr(ship, sh);
     for (const id in parts) {
       const e = parts[id]!;
-      e.style.visibility = b.shown[id] ? "visible" : "hidden";
+      put(e, "visibility", b.shown[id] ? "visible" : "hidden");
       // her wake and bow wave ride with her, level; the rest are the beast's
       tr(e, b.parts[id] ?? [sh[0], sh[1], 0], e.hasAttribute("data-flip"));
     }
     signEl.style.transform = quiet ? "" : `rotate(${signSway(t, false).toFixed(3)}deg)`;
-    eyes.style.visibility = S.eyes > 0.01 ? "visible" : "hidden";
+    put(eyes, "visibility", S.eyes > 0.01 ? "visible" : "hidden");
     tr(eyes, [0, -9 * (1 - S.eyes), 0]);
     clouds.forEach((_c, i) => move(hung[2 + i]!, cloudX(i, t, quiet) * S.su, 0));
     const g = quiet ? null : gullAt(t, S.W);
     gull.hidden = !g;
     if (g) move(hung[2 + clouds.length]!, g.x * S.su, 2 * g.flap * S.su);
     const f = quiet ? 0 : flash(t, S.open);
-    flashEl.style.opacity = String(f * 0.28);
-    stage.dataset["p"] = S.P.toFixed(2);
+    put(flashEl, "opacity", String(f * 0.28));
+    const ps = S.P.toFixed(2);
+    if (stage.dataset["p"] !== ps) stage.dataset["p"] = ps; // only when it changes: an attribute written every frame costs a style pass
   }
 
   const running = () => S.visible && !document.hidden && !still() && !S.hold;
