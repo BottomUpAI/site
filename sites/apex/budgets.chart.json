@@ -21,6 +21,13 @@
       }
     },
     {
+      "name": "the credits page (/credits/): the chart frame plus credits.css (1.7 KB), one page of names and lines (html 22 KB, measured Dec 25), and the 2.1 KB cards script the agent turn uses",
+      "match": "^credits/index\\.html$",
+      "budgets": {
+        "js": 3
+      }
+    },
+    {
       "name": "the learning window's heartbeat: a dot and a row of review ticks for every card, and the stream's beats (counted as script: they sit in a data block, about 13 bytes a beat) with the replay that reads them",
       "match": "^learning/heartbeat/index\\.html$",
       "budgets": {

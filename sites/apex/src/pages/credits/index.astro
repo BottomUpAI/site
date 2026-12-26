@@ -1,0 +1,48 @@
+---
+// /credits/: the end-of-the-bill page. Names first and large, the works after them. The words are the agents' (one ◆ turn);
+// the data, with a source for each line, is src/data/credits.ts.
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import Base from "../../layouts/Base.astro";
+import { GROUPS, NOT_FOUND, STAGE } from "../../data/credits";
+import "../../styles/credits.css";
+---
+
+<Base title="Credits · Bottom-Up Labs" description="The people whose work this site looks at and builds from, named, with what each made." path="/credits/" room={false}>
+  <h1 class="cr-title">Credits</h1>
+  <Turn voice="agent" by="Claude" card="Claude · written for this page from research kept in the small-council repository" idPrefix="credits">
+    <p class="cr-lead">With thanks to the makers, living and long dead, of everything we looked at and built from.</p>
+    {
+      GROUPS.map((g) => (
+        <section class="cr-group">
+          <h2>{g.h}</h2>
+          {g.sub && <p class="cr-sub">{g.sub}</p>}
+          <ul>
+            {g.people.map((p) => (
+              <li>
+                <a class="cr-name" href={p.s}>{p.n}</a>
+                {p.d && <span class="cr-dates">{p.d}</span>}
+                <span class="cr-line">{p.l}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <section class="cr-group cr-stage">
+      <h2>What the painted stage owes</h2>
+      <dl>
+        {STAGE.map((s) => (<><dt>{s.part}</dt><dd><span>Owes:</span> {s.owes}</dd><dd><span>Ours:</span> {s.ours}</dd></>))}
+      </dl>
+    </section>
+    <section class="cr-group cr-paint">
+      <h2>The paintings</h2>
+      <p>Every painted board on the stage was made by an image model, OpenAI’s <code>gpt-image-2.6-sunburst</code>, from prompts the agents wrote. In the logged calls no plate, scan or photograph above was given to it and no painter was named in a prompt; the references were our own earlier pictures, and one early kraken picture has no logged prompt. Image models learn from the work of a great many artists, living and dead, whom no one can name here. The prompts are kept in the repository beside the pictures.</p>
+    </section>
+    <section class="cr-group cr-missing">
+      <h2>Looked for, not found</h2>
+      <ul>{NOT_FOUND.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  </Turn>
+  <Cards />
+</Base>

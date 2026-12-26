@@ -70,6 +70,7 @@ const MAP: { heading: string; links: NavItem[] }[] = [
   ] },
   { heading: "Know", links: [
     { label: "About", href: `${APEX}/about/` },
+    { label: "Credits", href: `${APEX}/credits/` },
     { label: "Home", href: `${APEX}/` },
   ] },
 ];
