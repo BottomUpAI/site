@@ -4,7 +4,7 @@
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Base from "../../layouts/Base.astro";
-import { GROUPS, NOT_FOUND, STAGE } from "../../data/credits";
+import { GROUPS, NOT_FOUND, STAGE, WALL } from "../../data/credits";
 import "../../styles/credits.css";
 ---
 
@@ -33,6 +33,12 @@ import "../../styles/credits.css";
       <h2>What the painted stage owes</h2>
       <dl>
         {STAGE.map((s) => (<><dt>{s.part}</dt><dd><span>Owes:</span> {s.owes}</dd><dd><span>Ours:</span> {s.ours}</dd></>))}
+      </dl>
+    </section>
+    <section class="cr-group cr-stage">
+      <h2>What the builds wall owes</h2>
+      <dl>
+        {WALL.map((s) => (<><dt>{s.part}</dt><dd><span>Owes:</span> {s.owes}</dd><dd><span>Ours:</span> {s.ours}</dd></>))}
       </dl>
     </section>
     <section class="cr-group cr-paint">
