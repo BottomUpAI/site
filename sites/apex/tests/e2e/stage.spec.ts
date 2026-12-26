@@ -48,7 +48,7 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-for (const width of [320, 390, 820, 1440]) {
+for (const width of [320, 390, 820, 1180, 1440]) {
   test(`no horizontal scroll at ${width}`, async ({ page }) => {
     await open(page, { width, height: 800 });
     await run(page, 500);
@@ -58,11 +58,11 @@ for (const width of [320, 390, 820, 1440]) {
   });
 }
 
-test("the title board and the ship's sails do not overlap at 320x568, however she rolls", async ({ page }) => {
+test("the sign (and the lead hanging under it) and the ship's sails do not overlap at 320x568, however she rolls", async ({ page }) => {
   await open(page, { width: 320, height: 568 });
   for (let i = 0; i < 6; i++) {
     const r = await page.evaluate(() => {
-      const t = document.querySelector(".title")!.getBoundingClientRect();
+      const t = document.querySelector(".sign > img")!.getBoundingClientRect(); // the picture's box: its foot is the lead's
       const s = document.querySelector("#b-ship img")!.getBoundingClientRect(); // the picture's box: its top is the top of the rigging
       return { titleBottom: t.bottom, shipTop: s.top, titleLeft: t.left, titleRight: t.right, shipLeft: s.left, shipRight: s.right };
     });
@@ -71,7 +71,7 @@ test("the title board and the ship's sails do not overlap at 320x568, however sh
   }
 });
 
-test("the footlights and the valance stand in the frame, and the title is on the stage", async ({ page }) => {
+test("the footlights and the valance stand in the frame, and the sign is on the stage", async ({ page }) => {
   await open(page, { width: 390, height: 844 });
   const foot = page.locator("#stage .tiles.f");
   await expect(foot).toBeAttached();
@@ -83,8 +83,11 @@ test("the footlights and the valance stand in the frame, and the title is on the
   const v = await page.locator("#stage .tiles.v img").first().boundingBox();
   expect(v!.height).toBeGreaterThan(10);
   expect(v!.y).toBeLessThan(stage.y + 4);
-  await expect(page.locator("h1#name")).toBeVisible();
-  await expect(page.locator(".title")).toBeVisible();
+  await expect(page.locator("h1#name")).toHaveText("Bottom-Up Labs"); // the words are real (read, not painted: the picture is the sign)
+  await expect(page.locator(".sign > img")).toBeVisible();
+  const sign = (await page.locator(".sign > img").boundingBox())!;
+  expect(sign.y).toBeGreaterThan(stage.y);
+  expect(sign.y + sign.height).toBeLessThan(stage.y + stage.height / 2); // in the first screen, in the upper half
 });
 
 test("no crank, no sound, no controls: one button inside the stage, the pause, named and big enough to hit", async ({ page }) => {
@@ -238,7 +241,7 @@ test("with no incident none of his pictures is ever requested", async ({ page })
   expect(asked.filter((u) => /head-open|grip-|coil-|sailor-held|eyes-pair/.test(u))).toEqual([]);
 });
 
-test("the first screen on a phone at 3x weighs under 500 KB of pictures", async ({ browser }) => {
+test("the first screen on a phone at 3x weighs under 560 KB of pictures (500 before the painted sign: its small tier is 66.8 KB)", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const sizes: { url: string; bytes: number }[] = [];
@@ -251,7 +254,7 @@ test("the first screen on a phone at 3x weighs under 500 KB of pictures", async 
   await Promise.all(pending);
   const total = sizes.reduce((n, s) => n + s.bytes, 0);
   expect(sizes.length).toBeGreaterThan(5);
-  expect(total, sizes.map((s) => `${s.url} ${s.bytes}`).join("\n")).toBeLessThan(500 * 1024);
+  expect(total, sizes.map((s) => `${s.url} ${s.bytes}`).join("\n")).toBeLessThan(560 * 1024);
   await ctx.close();
 });
 
@@ -282,12 +285,12 @@ test("the plaques and the wake read like a harbour board: the words come from th
   await expect(page.locator("#moon-name")).toHaveClass(/vh/);
 });
 
-test("without script: the site's name stands on the stage, and the empty plaques and the wake are not shown", async ({ browser }) => {
+test("without script: the site's name is on the stage as the page's one h1 (the sign is its picture), and the empty plaques and the wake are not shown", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto("/");
-  await expect(page.locator("h1#name")).toBeVisible();
   await expect(page.locator("h1#name")).toHaveText("Bottom-Up Labs");
+  await expect(page.locator(".sign > img")).toBeVisible();
   await expect(page.locator("#plaques")).toBeHidden();
   await expect(page.locator("#scene-wake")).toBeHidden();
   await ctx.close();
@@ -304,5 +307,5 @@ test("on a wide screen the builds band's word and its maker's label do not print
 // The glow of the lamps and the sun take no clicks: the menu's links stay clickable under the stage's frame.
 test("the stage takes no clicks but its one button", async ({ page }) => {
   await open(page, { width: 390, height: 844 });
-  for (const sel of [".glow", ".gel", ".frame", ".set", ".flash"]) expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).pointerEvents), sel).toBe("none");
+  for (const sel of [".glow", ".bt.s", ".bt.k", ".frame", ".set", ".flash"]) expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).pointerEvents), sel).toBe("none");
 });

@@ -23,8 +23,8 @@ export type Sky = {
   night: number;
   /** Stars' opacity, 0 to 1. */
   stars: number;
-  sun: { x: number; y: number; visible: boolean };
-  moon: { x: number; y: number; visible: boolean; lit: number; waxing: boolean };
+  sun: { x: number; alt: number; visible: boolean };
+  moon: { x: number; alt: number; visible: boolean; lit: number; waxing: boolean };
   vars: Record<string, string>;
   /** "light" ink on a dark sky, "dark" ink on a light one. */
   ink: "light" | "dark";
@@ -67,6 +67,43 @@ const KEYS: Key[] = [
   { alt: 40, top: "#a5c8dc", mid: "#d4e4e6", low: "#eef0e2", sea: "#3f8590", deep: "#16505f", ink: "dark" },
 ];
 
+// ---- the gels: warm light as the sun comes down, laid over the sky, the sea, the town and the ship (not over the title board or the plaques) ----
+
+type Gel = { alt: number; rgb: [number, number, number]; a: number };
+// By the sun's altitude: gold, then rose, then violet, and out by the time the night's own blue has taken over. Continuous: blended, never swapped.
+const GELS: Gel[] = [
+  { alt: -15, rgb: [70, 70, 170], a: 0 },
+  { alt: -10, rgb: [74, 79, 176], a: 0.24 },
+  { alt: -6, rgb: [122, 76, 200], a: 0.44 },
+  { alt: -2.5, rgb: [226, 80, 140], a: 0.5 },
+  { alt: 0, rgb: [255, 96, 90], a: 0.5 },
+  { alt: 3, rgb: [255, 140, 40], a: 0.42 },
+  { alt: 8, rgb: [255, 176, 60], a: 0.26 },
+  { alt: 16, rgb: [255, 196, 100], a: 0.08 },
+  { alt: 26, rgb: [255, 210, 130], a: 0 },
+];
+const COOL: [number, number, number] = [140, 170, 235];
+/** The gel's colour and strength for a sun at `alt`; the dawn (`morning`) is cooler and a little weaker than the same altitude at dusk. */
+export function gelAt(alt: number, morning: boolean): { rgb: [number, number, number]; a: number } {
+  const lo = GELS[0]!, hi = GELS[GELS.length - 1]!;
+  let rgb: [number, number, number], a: number;
+  if (alt <= lo.alt || alt >= hi.alt) ({ rgb, a } = alt <= lo.alt ? lo : hi);
+  else {
+    const i = GELS.findIndex((g) => g.alt > alt);
+    const p = GELS[i - 1]!, q = GELS[i]!;
+    const t = (alt - p.alt) / (q.alt - p.alt);
+    rgb = [0, 1, 2].map((k) => p.rgb[k]! + (q.rgb[k]! - p.rgb[k]!) * t) as [number, number, number];
+    a = p.a + (q.a - p.a) * t;
+  }
+  if (morning) {
+    // scaled by the gel's own strength, so noon and midnight (where it is nothing) do not jump when the hour angle changes sign
+    const k = Math.min(1, a / 0.08);
+    rgb = [0, 1, 2].map((c) => rgb[c]! + (COOL[c]! - rgb[c]!) * 0.4 * k) as [number, number, number];
+    a *= 1 - 0.25 * k;
+  }
+  return { rgb: rgb.map(Math.round) as [number, number, number], a: +a.toFixed(3) };
+}
+
 export const INK = { light: "#f6ecd2", dark: "#0f1d29" } as const;
 const hex = (c: string): [number, number, number] => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
 const mix = (a: string, b: string, t: number): string => {
@@ -108,9 +145,6 @@ function blend(alt: number): Omit<Key, "alt"> {
 }
 
 
-// The scene's drawing box (HomeStage.astro): 390 wide, the horizon at y = 262.
-const HORIZON = 262;
-
 /** The sky at `t`: the colours (as custom properties for the scene), the sun and the moon's places, the stars. */
 export function skyAt(t: Date): Sky {
   const { alt, hourAngle } = sunAt(t);
@@ -118,13 +152,13 @@ export function skyAt(t: Date): Sky {
   const night = Math.min(1, Math.max(0, (4 - alt) / 16));
   const stars = Math.min(1, Math.max(0, (-4 - alt) / 10));
   const sx = 195 + (hourAngle / 100) * 190;
-  const sy = HORIZON - (Math.max(alt, -12) / 70) * 220 - 6;
   const m = moonAt(t);
   // The moon trails the sun by its age: at the full it is opposite, so it climbs as the sun sets.
   let mh = hourAngle - (360 * m.age) / SYNODIC;
   mh = ((((mh + 180) % 360) + 360) % 360) - 180;
   const malt = Math.asin(Math.cos(LAT * RAD) * Math.cos(mh * RAD)) / RAD;
   const moonVisible = malt > 3 && alt < 4 && m.lit > 0.04;
+  const gel = gelAt(alt, hourAngle < 0);
   const vars = {
     "--sky-top": p.top,
     "--sky-mid": p.mid,
@@ -134,15 +168,17 @@ export function skyAt(t: Date): Sky {
     "--scene-ink": INK[p.ink],
     "--stars": stars.toFixed(2),
     "--night": night.toFixed(2),
-    "--glow": Math.max(0, Math.min(1, (alt + 6) / 14)).toFixed(2),
+    "--glow": Math.max(0, Math.min(1, (alt + 6) / 3)).toFixed(2),
+    "--warm-rgb": gel.rgb.join(" "),
+    "--warm-a": gel.a.toFixed(3),
   };
   return {
     alt,
     hourAngle,
     night,
     stars,
-    sun: { x: sx, y: sy, visible: alt > -5 },
-    moon: { x: 195 + (mh / 100) * 190, y: HORIZON - (malt / 55) * 190 - 8, visible: moonVisible, lit: m.lit, waxing: m.waxing },
+    sun: { x: sx, alt, visible: alt > -5 },
+    moon: { x: 195 + (mh / 100) * 190, alt: malt, visible: moonVisible, lit: m.lit, waxing: m.waxing },
     vars,
     ink: p.ink,
   };
