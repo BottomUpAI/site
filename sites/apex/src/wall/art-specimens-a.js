@@ -1,4 +1,5 @@
 // art-specimens-a.js: the research case's small objects patch, hedge, menu, twins (contract: art-specimens.js).
+// (the figure beside the hedge word is the study's own example, "it failed 412 times")
 import { PAL, ART, rng, shared, letters } from './core.js';
 import { f, VIEW, lin, brass, paper, shadow, pin } from './art-specimens.js';
 
@@ -35,7 +36,7 @@ ART['spec-hedge'] = { view: VIEW, frame: false, plate: false,
     const r = rng(t.id), h = hatch(); let s = '';
     const strip = (x, y, w, hh, rot, body) => { const d = pts([[x, y + J(r, 1)], [x + w, y + J(r, 1)], [x + w + J(r, 1.4), y + hh], [x, y + hh + J(r, 1)]]);
       return `<g transform="rotate(${rot} ${f(x + w / 2)} ${f(y + hh / 2)})">${shadow(d)}<path d="${d}" fill="url(#${paper()})" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M${x} ${y + hh}h${w}" stroke="${PAL.brassHi}" stroke-width=".8" opacity=".8"/>${body}</g>`; };
-    const fig = (x, y, sz) => letters('7', 'sign', sz, { x, y, anchor: 'end', fill: INK });
+    const fig = (x, y, sz) => letters('412', 'sign', sz * .85, { x, y, anchor: 'end', fill: INK });
     const lines = (x, y, w, n) => { let d = ''; for (let i = 0; i < n; i++) d += `M${x} ${f(y + i * 3.4)}h${f(w * (i === n - 1 ? .5 : .9 + J(r, .2)))}`; return `<path d="${d}" stroke="${PAL.sepia}" stroke-width=".9" stroke-linecap="round" opacity=".7"/>`; };
     s += strip(8, 6, 104, 26, -1.2, letters('probably', 'ital', 12, { x: 14, y: 22, fill: PAL.oxblood }) + lines(14, 27, 60, 1) + fig(104, 25, 15));
     s += strip(18, 38, 76, 20, 1.4, `<ellipse cx="34" cy="48" rx="13" ry="3.6" fill="url(#${h})" opacity=".8"/><ellipse cx="34" cy="48" rx="13" ry="3.6" fill="${PAL.sepia}" opacity=".12"/>` + lines(26, 54, 36, 1) + fig(88, 54, 13));
