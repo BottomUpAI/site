@@ -7,6 +7,8 @@ export async function drawAll(page: Page): Promise<void> {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync("* { content-visibility: visible !important; }");
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    // a lazy picture far down is never fetched in a full-page picture, so its decode would wait for ever
+    for (const i of document.images) i.loading = "eager";
     await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   });
