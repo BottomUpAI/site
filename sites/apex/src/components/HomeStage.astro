@@ -128,3 +128,8 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
   </div>
   <svg class="lf" aria-hidden="true" focusable="false"><defs set:html={filters} /></svg>
 </section>
+
+<!-- The opening has its own tiny script (not the page's): that one waits, before it may run, for the helper chunks of the whole page, which on a slow phone queue behind the fonts. -->
+<script>
+  import "../scripts/open-home.ts";
+</script>

@@ -4,19 +4,10 @@
 // ever thrown or logged, so a house outage never breaks the page.
 import { FEEDS } from "@bottomuplabs/ui/live/core";
 import { hideStaleLine, load, RENDER, settleAgents } from "./render.ts";
-import { openStage } from "./opening.ts";
 import { enableRoving, watchRoving } from "./roving.ts";
 
 // The five fetches start, and their drawing is hooked up, before the setup below: whatever it does (or fails to do), no slot goes unasked. A draw runs
 // only after this script has run to its end (a promise's callback never runs inside it), so the setup is always done first.
-// The chart room's stage opens by itself, as soon as this script runs (opening.ts); a build without it drops the call.
-if (__CHART__) {
-  try {
-    openStage(document, window);
-  } catch {
-    document.getElementById("stage")?.classList.add("now", "dressed", "draped", "hung", "up"); // whatever went wrong, the stage is whole
-  }
-}
 const snaps: Partial<Record<string, unknown>> = {};
 // The chart room's ship (HomeStage.astro, only in a build with LOOK=chart) has its own chunk, loaded only when the page has the scene.
 const scene = __CHART__ && document.getElementById("scene") ? import("./scene.ts") : undefined;

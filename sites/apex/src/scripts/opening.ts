@@ -10,11 +10,13 @@ const PLAYED = "stage-opened"; // in session storage once the opening has been p
 const HOUSE_MS = 4500; // the longest the title card waits for its pictures
 const SET_MS = 7500; // the longest the lights wait for the set
 const LATE_MS = 9000; // the longest a board that came after the lights is kept waiting
-const BEAT_MS = 800; // the title card is seen this long before the lights come up, when the set came later (not when the opening is played short)
+const BEAT_MS = 500; // the title card is seen this long before the lights come up, when the set came later (not when the opening is played short)
 
 const quiet = (p: Promise<unknown>) => p.catch(() => undefined);
 const within = (p: Promise<unknown>, ms: number) => Promise.race([quiet(p), new Promise((r) => setTimeout(r, ms))]);
 const decoded = (img: HTMLImageElement) => quiet(img.decode());
+// the house is cued when a picture is in, not when it is decoded (a decode waits for a frame, and on a slow phone that is most of a second): its fade covers the rest
+const loaded = (img: HTMLImageElement) => new Promise<void>((done) => (img.complete ? done() : (img.addEventListener("load", () => done(), { once: true }), img.addEventListener("error", () => done(), { once: true }))));
 
 export function openStage(doc: Document, win: Window): void {
   const stage = doc.getElementById("stage");
@@ -33,7 +35,7 @@ export function openStage(doc: Document, win: Window): void {
     return;
   }
   // the house, piece by piece as each comes: the valance and the footlights, the curtains (a background of the style's: its picture is asked for by the same address), the sign
-  const decodedAll = (sel: string) => Promise.all([...stage.querySelectorAll<HTMLImageElement>(sel)].map(decoded));
+  const loadedAll = (sel: string) => Promise.all([...stage.querySelectorAll<HTMLImageElement>(sel)].map(loaded));
   const tab = /url\(["']?([^"')]+)/.exec(win.getComputedStyle(stage.querySelector(".tab")!).backgroundImage)?.[1];
   const cloth = new Image();
   if (tab) cloth.src = tab;
@@ -52,7 +54,7 @@ export function openStage(doc: Document, win: Window): void {
       stage.classList.add(name);
       return win.performance.now();
     });
-  const house = [cue("dressed", decodedAll(".tiles img")), cue("draped", tab ? decoded(cloth) : Promise.resolve()), cue("hung", decodedAll("#sign img"))];
+  const house = [cue("dressed", loadedAll(".tiles img")), cue("draped", tab ? loaded(cloth) : Promise.resolve()), cue("hung", loadedAll("#sign img"))];
   const lit = within(ready, SET_MS);
   void Promise.all([...house, lit]).then((done) => {
     const wait = Math.max(0, (stage.classList.contains("quick") ? 0 : BEAT_MS) - (win.performance.now() - Math.max(...(done.slice(0, 3) as number[]))));
