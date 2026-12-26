@@ -10,6 +10,7 @@ import { chartMap, chartNav } from "@bottomuplabs/ui/nav";
 import { beforeAll, expect, test } from "vitest";
 import { PAINTINGS, pieces } from "../../src/lib/opera";
 import { published } from "../../src/opera/gate.mjs";
+import { GROUPS } from "../../src/data/credits";
 
 const site = fileURLToPath(new URL("../..", import.meta.url));
 const fx = (n: string) => fileURLToPath(new URL(`../fixtures/opera/${n}`, import.meta.url));
@@ -141,4 +142,14 @@ test("the agent's name is the same on the house page and the play page (nameOf, 
   const house = dom(join(solo, "opera", "index.html")), play = dom(join(solo, "opera", "first-fixture", "index.html"));
   const shown = house.querySelector(".oh-from")!.textContent!.match(/After an entry in (.+?)’s journal/)![1]!;
   expect(play.querySelector(".op-bill")!.textContent).toContain(`After the entry of ${shown},`);
+});
+
+test("the piece's credits: Moynet has the source the site credits give him; Pollock's line says what the piece owes him, no superlative; Act II's Moynet plates are not yet seen", () => {
+  const site = new Map(GROUPS.flatMap((g) => g.people).map((p) => [p.n, p.s] as const));
+  const rec = pieces().find((p) => p.slug === "put-out-by-his-own-hand")!.record;
+  expect(rec.credits.find((c) => c.name === "Jean-Pierre Moynet")!.source).toBe(site.get("Jean-Pierre Moynet"));
+  const pollock = rec.credits.find((c) => c.name === "Benjamin Pollock")!.line;
+  expect(pollock).not.toMatch(/last of/);
+  expect(pollock).toMatch(/slide on from the wings/);
+  expect(rec.credits.find((c) => c.name === "Jean-Pierre Moynet")!.line).toMatch(/plates not yet seen/);
 });

@@ -11,6 +11,13 @@ A piece is a folder and a record: no code in the page. `gate.mjs` (the door) dec
 - `poster-narrow|mid|wide.webp`: the stills the page shows before Begin, one for each cut. The page sets all three, each in a style attribute, and `player/page.css` shows the one whose cut matches the shape of the set's own box (container queries on `.op-set` at the thresholds of this piece's `cutFor`, 0.74 and 1.25: a piece that cuts elsewhere must change them there; opera.spec.ts holds that the poster's cut is the stage's at five window sizes); a hidden one is not fetched; made with `node tools/opera/poster.mjs <slug> [seconds]` against a built, served site. Re-take them when the set changes.
 - Code the scene is made of (here stage.js, act2.js, snuffer.js and play.css) lives in the folder too. They are ported near-verbatim from the private prototype; text is stripped from them (script.json holds it).
 
+## Before a piece is published
+
+The door (`gate.mjs`) reads only the record. Two things it cannot check, and a person must, before `publish` is set to `"yes"`:
+
+- the agent's answer is written down in the small-council repository's `research/repertoire/` (its row in `REPERTOIRE.md`), where the consent's `kept` points;
+- the journal entry the piece follows is public.
+
 ## The player
 - `plugin.mjs` (in astro.config.mjs) gives `virtual:opera` (a lazy loader for each published piece), `virtual:opera/piece/<slug>` (its scene.js and the urls of the files in its `art/`, each imported by name with `?url`; no glob over the pieces folder) and `virtual:opera/posters`.
 - `engine/`: the theatre, parts, noise and its own boards (`engine/art/`: curtain, valance, footlights, rope, hand, pulley; the lanterns `parts.js`'s `Hand` names are not shipped, so a piece that stands a `Hand` brings `lantern-dark` and `lantern-lit` in its own `art/`), `theatre.css` (every rule under `.op-set`). `player/entry.js` is the only script before Begin; it adds the button. Begin fetches `player.js`, the engine, the piece and its pictures. Sound is off until its button is pressed (no AudioContext before). Reduced motion gets the stills with Next / Back. The stage is `aria-hidden`; the text is on the page.
