@@ -92,7 +92,7 @@ test("note 2: every hung board hangs by the same ring, and its wire ends in it",
     }
     return out;
   });
-  expect(rows.length).toBe(6);
+  expect(rows.length).toBe(8);
   for (const r of rows) {
     expect(r.ringW, `${r.id} ring width`).toBeCloseTo(rows[0]!.ringW, 0);
     expect(Math.abs(r.ringW / r.su - 1.9), `${r.id} ring is 1.9 u wide`).toBeLessThan(0.12);
