@@ -1,6 +1,6 @@
 // Light by depth (lib/depth-light.ts): every wave row has its own light at every hour, and the light moves in small steps from minute to minute.
 import { describe, expect, test } from "vitest";
-import { lightAt, lightness, lightVars, oklab, rowLook, STEP } from "../../src/lib/depth-light.ts";
+import { lightAt, lightness, lightVars, oklab, rowLook, STEP, stepsAt } from "../../src/lib/depth-light.ts";
 import { ROWS } from "../../src/lib/stage.ts";
 import { gelAt, sunAt } from "../../src/lib/sky.ts";
 
@@ -71,6 +71,13 @@ describe("the light of each depth", () => {
       for (const morning of [true, false]) {
         const looks = rowLook(alt, morning).map(oklab);
         for (let i = 1; i < looks.length; i++) expect(Math.hypot(...looks[i]!.map((v, k) => v - looks[i - 1]![k]!)), `alt ${alt} row ${i}`).toBeGreaterThan(0.1 * STEP[i]!);
+      }
+  });
+  test("every row is lighter than the one in front of it, by 0.8 of the step asked, at every altitude (08:00, noon, dawn, dusk, night), never swapped", () => {
+    for (let alt = -45; alt <= 62; alt += 1)
+      for (const morning of [true, false]) {
+        const L = rowLook(alt, morning).map(lightness), st = stepsAt(alt);
+        for (let i = 1; i < L.length; i++) expect(L[i - 1]! - L[i]!, `alt ${alt} ${morning ? "am" : "pm"} row ${i}`).toBeGreaterThanOrEqual(0.8 * st[i]! - 1e-9);
       }
   });
   test("by day (noon) the far rows are paler than the near ones", () => {

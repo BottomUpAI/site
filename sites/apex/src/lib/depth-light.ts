@@ -25,7 +25,12 @@ const ART: RGB[] = [[151, 137, 117], [126, 111, 93], [166, 139, 107], [170, 152,
 export const STEP = [0, 0.045, 0.08, 0.075, 0.075, 0.045, 0.12, 0.03, 0.03];
 /** The same at night, where the range of lightness is narrower and not every step fits. */
 const STEP_NIGHT = [0, 0.045, 0.03, 0.075, 0.075, 0.045, 0.12, 0.03, 0.03];
-const L_MIN = 0.05, L_TOP = 0.95;
+const L_MIN = 0.05, L_TOP = 0.95, DARK = 0.9; // the most black the nudge may lay
+/** The least step in lightness asked between a row and the one behind it at sun altitude `alt`: smaller at noon (the day's near rows stay bright and part by hue and chroma), bigger in the dark. */
+export function stepsAt(alt: number): number[] {
+  const night = smooth((4 - alt) / 16), day = smooth((alt - 8) / 30);
+  return STEP.map((x, i) => (x + (STEP_NIGHT[i]! - x) * night) * (1 + 0.15 * night) * (1 - 0.35 * day));
+}
 const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 /** A colour (sRGB 0..255) in OKLab. */
 export function oklab(c: ArrayLike<number>): [number, number, number] {
@@ -40,7 +45,7 @@ function nudge(c: RGB, L: number): RGBA {
   const l0 = lightness(c);
   if (Math.abs(l0 - L) < 1e-3) return [0, 0, 0, 0];
   const k = L > l0 ? WHITE : BLACK;
-  let lo = 0, hi = L > l0 ? 0.35 : 0.65;
+  let lo = 0, hi = L > l0 ? 0.35 : DARK;
   for (let i = 0; i < 18; i++) {
     const m = (lo + hi) / 2;
     const q = over([c[0], c[1], c[2], 1], lay(k, m));
@@ -110,7 +115,7 @@ export function lightAt(alt: number, morning: boolean): Light {
   const seen = tints.map((t, i) => over([...ART[i]!, 1], t).slice(0, 3) as RGB);
   const L = seen.map(lightness);
   const L_MAX = L_TOP - 0.28 * night; // the moon's far sea is lighter than the near rows, not white
-  const st = STEP.map((x, i) => (x + (STEP_NIGHT[i]! - x) * night) * (1 + 0.15 * night)); // a dark picture needs a slightly bigger step in L to show as much
+  const st = stepsAt(alt);
   // two ways to make the steps: lift the far rows (haze) or sink the near ones; each is monotone with the steps, so is their mean: half of the work is done by each
   const up = L.slice(), down = L.slice();
   up[n] = Math.max(up[n]!, L_MIN);
@@ -119,7 +124,13 @@ export function lightAt(alt: number, morning: boolean): Light {
   for (let i = 1; i <= n; i++) down[i] = Math.min(down[i]!, down[i - 1]! - st[i]!);
   const T = L.map((_, i) => Math.max(L_MIN, (up[i]! + down[i]!) / 2));
   T[0] = Math.min(T[0]!, L_MAX);
-  for (let i = 1; i <= n; i++) T[i] = Math.max(L_MIN, Math.min(T[i]!, T[i - 1]! - st[i]!)); // and nothing past the top of the range
+  // what each row can reach: its painted mean under its tint, with the most white (or black) the nudge may lay; targets outside are clamped, so the chain is made of steps the rows can really take (the far rows' haze cannot reach white)
+  const hi = seen.map((c) => lightness(over([...c, 1], lay(WHITE, 0.35)).slice(0, 3) as RGB)), lo = seen.map((c) => lightness(over([...c, 1], lay(BLACK, DARK)).slice(0, 3) as RGB));
+  for (let k = 0; k < 4; k++) {
+    for (let i = 0; i <= n; i++) T[i] = Math.max(lo[i]!, Math.min(T[i]!, hi[i]!));
+    for (let i = n; i >= 1; i--) T[i - 1] = Math.min(hi[i - 1]!, Math.max(T[i - 1]!, T[i]! + st[i]!)); // lift the row behind if the one in front cannot go lower
+    for (let i = 1; i <= n; i++) T[i] = Math.max(lo[i]!, Math.min(T[i]!, T[i - 1]! - st[i]!)); // and sink the one in front
+  }
   const rows = tints.map((t, i) => over(t, nudge(seen[i]!, T[i]!)));
   const crests = rows.map((c, i) => (i <= 4 ? over(c, lay(DUSK, (0.22 - 0.06 * night) * (1 - 0.15 * i))) : c));
   const sky = over(lay(air, haze * 0.1 * (1 - night)), lay(g.rgb, g.a * 0.62));
