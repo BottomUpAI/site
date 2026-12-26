@@ -48,10 +48,10 @@ export function chartNav(items: NavItem[], apex: boolean): NavItem[] {
 
 /** The footer's map of every room: a directed graph the reader can walk from any page.
  *  The apex lists Council only in a build that has the page (COUNCIL_PAGE=1, as its band word does) and Learning only in a build
- *  with the window, and Opera only in a build whose opera house is open (it has a published piece); the other hosts always list all three,
- *  because the apex has them in production. */
+ *  with the window; the other hosts list those two always, because the apex has them in production. Opera is listed on every host only while
+ *  the apex's door lets a piece in (each host's Base passes it from sites/apex/src/opera/gate.mjs): with no piece there is no house to link. */
 export function chartMap(apex: boolean, council: boolean, learning: boolean, opera = true) {
-  return MAP.map((g) => ({ heading: g.heading, links: g.links.filter((l) => (l.label !== "Council" || !apex || council) && (l.label !== "Learning" || !apex || learning) && (l.label !== "Opera" || !apex || opera)) })).filter((g) => g.links.length > 0);
+  return MAP.map((g) => ({ heading: g.heading, links: g.links.filter((l) => (l.label !== "Council" || !apex || council) && (l.label !== "Learning" || !apex || learning) && (l.label !== "Opera" || opera)) })).filter((g) => g.links.length > 0);
 }
 const MAP: { heading: string; links: NavItem[] }[] = [
   { heading: "Read", links: [

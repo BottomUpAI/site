@@ -3,12 +3,13 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { chartMap, chartNav } from "@bottomuplabs/ui/nav";
 import { beforeAll, expect, test } from "vitest";
 import { pieces } from "../../src/lib/opera";
+import { published } from "../../src/opera/gate.mjs";
 
 const site = fileURLToPath(new URL("../..", import.meta.url));
 const fx = (n: string) => fileURLToPath(new URL(`../fixtures/opera/${n}`, import.meta.url));
@@ -80,14 +81,26 @@ test("a shut house has no page, no footer link, no agent link and no picture", (
   expect(readFileSync(join(shut, "credits", "index.html"), "utf8")).not.toContain("bottomuplabs.ai/opera/");
 });
 
-test("the footer's map: Opera is in Watch; the apex drops it when the house is shut, other hosts keep it; the header has none", () => {
+test("the footer's map: Opera is in Watch; every host drops it when the house is shut; the header has none", () => {
   const labels = (apex: boolean, opera: boolean) => chartMap(apex, true, true, opera).flatMap((g) => g.links.map((l) => l.label));
-  expect(labels(true, true)).toContain("Opera");
-  expect(labels(true, false)).not.toContain("Opera");
-  expect(labels(false, false)).toContain("Opera");
+  for (const apex of [true, false]) {
+    expect(labels(apex, true)).toContain("Opera");
+    expect(labels(apex, false)).not.toContain("Opera");
+  }
   expect(chartMap(true, true, true, true).find((g) => g.heading === "Watch")!.links.map((l) => l.label)).toContain("Opera");
   expect(chartMap(true, true, true, true).flatMap((g) => g.links).find((l) => l.label === "Opera")!.href).toBe("https://bottomuplabs.ai/opera/");
   for (const apex of [true, false]) expect(chartNav([{ label: "Blog", href: "/" }], apex).map((i) => i.label)).not.toContain("Opera");
+});
+
+test("the other hosts ask the apex's door: each Base passes opera from the apex's pieces folder, read from its own site folder", () => {
+  for (const host of ["blog", "wiki", "notebooks"]) {
+    const base = readFileSync(join(site, "..", host, "src", "layouts", "Base.astro"), "utf8");
+    expect(base, host).toContain('import { published } from "../../../apex/src/opera/gate.mjs";');
+    expect(base, host).toContain('const opera = published(resolve("../apex/src/opera/pieces")).length > 0;');
+    expect(base, host).toMatch(/<SharedBase [^>]*opera=\{opera\}/);
+    // the path the host's build resolves (its cwd is its own folder) is the apex's pieces folder
+    expect(published(resolve(join(site, "..", host), "../apex/src/opera/pieces")).map((p) => p.slug), host).toEqual(pieces().map((p) => p.slug));
+  }
 });
 
 test("Credits: every credit of every real piece names a maker and a line, and a source is an https address", () => {

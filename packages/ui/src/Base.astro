@@ -26,7 +26,7 @@ interface Props {
   nav: NavItem[];
   /** The room this page is in: its door plate stands at the top of main (LOOK=chart only). Omit for a page that is none, as Home is. */
   room?: Room;
-  /** Whether the footer lists the opera house: the apex passes whether the house is open in its build; other hosts leave it. */
+  /** Whether the footer lists the opera house: every host passes whether the apex's door lets a piece in (sites/apex/src/opera/gate.mjs). */
   opera?: boolean;
 }
 
