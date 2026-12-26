@@ -248,6 +248,7 @@ function labelSpots(chain, minSpacing, { minLength = minSpacing / 3, window = 12
     let angle = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
     if (angle > 90) angle -= 180;
     if (angle <= -90) angle += 180;
+    if (angle >= 75) angle -= 180; 
     out.push({ x, y, angle, s });
   }
   return out;
@@ -317,7 +318,7 @@ function makePaper(w, h, seed = 7) {
   let a = seed; const rnd = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
-  g.fillStyle = '#e6dfc3'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#faecc6'; g.fillRect(0, 0, w, h); 
   for (let k = 0; k < 26; k++) { 
     const x = rnd() * w, y = rnd() * h, r = 90 + rnd() * 330, gr = g.createRadialGradient(x, y, 0, x, y, r);
     const dark = rnd() < 0.6; gr.addColorStop(0, dark ? 'rgba(150,120,60,.07)' : 'rgba(255,250,225,.09)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -341,7 +342,7 @@ function makePaper(w, h, seed = 7) {
     g.fillStyle = gr; g.fillRect(x1 === x2 ? x1 - 4 : 0, y1 === y2 ? y1 - 4 : 0, x1 === x2 ? 8 : w, y1 === y2 ? 8 : h);
   }
   const e = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.38, w / 2, h / 2, Math.hypot(w, h) * 0.55); 
-  e.addColorStop(0, 'rgba(120,90,40,0)'); e.addColorStop(1, 'rgba(120,90,40,.34)');
+  e.addColorStop(0, 'rgba(120,90,40,0)'); e.addColorStop(1, 'rgba(120,90,40,.24)');
   g.fillStyle = e; g.fillRect(0, 0, w, h);
   return c;
 }
@@ -354,13 +355,19 @@ function curlSvg(d, S, id = 'c') {
   const A = P(S, S - d), C = P(S - d, S), T = P(S - d * 0.9, S - d * 0.9), M = [S - d / 2, S - d / 2];
   const flap = `M${A}Q${P(S - d * 0.5, S - d * 1.07)} ${T}Q${P(S - d * 1.07, S - d * 0.5)} ${C}Z`;
   const lin = (n, [x1, y1], [x2, y2], stops) => `<linearGradient id="${id}${n}" gradientUnits="userSpaceOnUse" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-  return `<defs>${lin('u', M, [S, S], [[0, '#5d5232'], [0.35, '#b9ae88'], [1, '#d3c9a4']])}`
-    + `${lin('b', M, [S - d * 0.9, S - d * 0.9], [[0, '#a3976f'], [0.16, '#d9d0b1'], [0.4, '#f4efdc'], [0.85, '#e4dcc0'], [1, '#cdc29e']])}`
-    + `<filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(2 + d * 0.05)}"/></filter></defs>`
-    + `<path d="M${A}L${S} ${S}L${C}Z" fill="url(#${id}u)"/>` 
-    + `<path d="${flap}" transform="translate(${f(-d * 0.05)} ${f(-d * 0.035)})" fill="#1a140a" opacity=".42" filter="url(#${id}s)"/>` 
-    + `<path d="${flap}" fill="url(#${id}b)" stroke="#9c916a" stroke-width=".7"/>` 
-    + `<path d="M${A}L${C}" stroke="#fffbe9" stroke-width="1" opacity=".7"/>`; 
+  
+  
+  const tri = `M${A}L${S} ${S}L${C}Z`, k = (n) => f(S - d + n * d);
+  const print = `<g clip-path="url(#${id}t)" opacity=".75"><path d="M${k(-0.1)} ${k(0.95)}Q${k(0.55)} ${k(0.55)} ${k(1.05)} ${k(0.3)}" fill="none" stroke="#c9584a" stroke-width="1"/>`
+    + `<path d="M${k(0.35)} ${k(1.1)}q${f(d * 0.12)} ${f(-d * 0.3)} ${f(d * 0.5)} ${f(-d * 0.45)}t${f(d * 0.4)} ${f(-d * 0.3)}" fill="none" stroke="#6c9e98" stroke-width=".6"/>`
+    + `<circle cx="${k(0.82)}" cy="${k(0.72)}" r="4.4" fill="none" stroke="#c9584a" stroke-width="1.2"/></g>`;
+  return `<defs><clipPath id="${id}t"><path d="${tri}"/></clipPath>${lin('u', M, [S, S], [[0, 'rgba(40,30,10,.55)'], [0.3, 'rgba(40,30,10,.18)'], [1, 'rgba(40,30,10,0)']])}`
+    + `${lin('b', M, [S - d * 0.9, S - d * 0.9], [[0, '#b9ad88'], [0.25, '#d6cbaa'], [0.6, '#e2d8bb'], [1, '#d2c6a3']])}`
+    + `<filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${f(3 + d * 0.07)}"/></filter></defs>`
+    + `<path d="${tri}" fill="#e3d4ac"/>${print}<path d="${tri}" fill="url(#${id}u)"/>` 
+    + `<path d="${flap}" transform="translate(${f(-d * 0.06)} ${f(-d * 0.045)})" fill="#1a140a" opacity=".3" filter="url(#${id}s)"/>` 
+    + `<path d="${flap}" fill="url(#${id}b)" stroke="#a89c76" stroke-width=".5"/>` 
+    + `<path d="M${A}L${C}" stroke="#f6efd8" stroke-width=".8" opacity=".5"/>`; 
 }
 
 
@@ -370,10 +377,10 @@ function curlSvg(d, S, id = 'c') {
 
 
 
-const CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,' -*\u2212+";
+const CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,' -*\u2212+\u2014";
 const TAB = {
-  serif: [72, 67, 67, 72, 61, 56, 72, 72, 33, 39, 72, 61, 89, 72, 72, 56, 72, 67, 56, 61, 72, 72, 94, 72, 72, 61, 44, 50, 44, 50, 44, 33, 50, 50, 28, 28, 50, 28, 78, 50, 50, 50, 50, 33, 39, 28, 50, 50, 72, 50, 50, 44, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 25, 25, 18, 25, 33, 50, 56, 56],
-  narrowB: [59, 59, 59, 59, 55, 50, 64, 59, 23, 46, 59, 50, 68, 59, 64, 55, 64, 59, 55, 50, 59, 55, 77, 55, 55, 50, 46, 50, 46, 50, 46, 27, 50, 50, 23, 23, 46, 23, 73, 50, 50, 50, 50, 32, 46, 27, 50, 46, 64, 46, 46, 41, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 23, 23, 19, 23, 27, 32, 48, 48],
+  serif: [72, 67, 67, 72, 61, 56, 72, 72, 33, 39, 72, 61, 89, 72, 72, 56, 72, 67, 56, 61, 72, 72, 94, 72, 72, 61, 44, 50, 44, 50, 44, 33, 50, 50, 28, 28, 50, 28, 78, 50, 50, 50, 50, 33, 39, 28, 50, 50, 72, 50, 50, 44, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 25, 25, 18, 25, 33, 50, 56, 56, 100],
+  narrowB: [59, 59, 59, 59, 55, 50, 64, 59, 23, 46, 59, 50, 68, 59, 64, 55, 64, 59, 55, 50, 59, 55, 77, 55, 55, 50, 46, 50, 46, 50, 46, 27, 50, 50, 23, 23, 46, 23, 73, 50, 50, 50, 50, 32, 46, 27, 50, 46, 64, 46, 46, 41, 46, 46, 46, 46, 46, 46, 46, 46, 46, 46, 23, 23, 19, 23, 27, 32, 48, 48, 82],
 };
 function textWidth(s, face, size) {
   const t = TAB[face]; let w = 0;
@@ -393,15 +400,18 @@ function nameCands(w, h) {
   ring(R, 0); ring(R + 9, 5); ring(R + 19, 9); ring(R + 31, 14);
   return c;
 }
+
+
 function figCands(w, h) {
   const c = [];
   const ring = (d, k) => {
-    c.push([-w / 2, d, 0 + k], [-w + 6, d, 0.5 + k], [-6, d, 1 + k], [-w / 2, -d - h, 1.5 + k], [-w + 6, -d - h, 2 + k], [-6, -d - h, 2 + k],
-      [d, -h / 2, 2.5 + k], [-d - w, -h / 2, 2.5 + k], [d, 2, 3 + k], [-d - w, 2, 3 + k], [d, -h - 2, 3 + k], [-d - w, -h - 2, 3 + k]);
+    for (const [f, q] of [[0.5, 0], [0.8, 0.4], [0.2, 0.4], [1, 0.9], [0, 0.9]]) c.push([-w * f + (f === 1 ? 4 : f === 0 ? -4 : 0), d, q + k], [-w * f + (f === 1 ? 4 : f === 0 ? -4 : 0), -d - h, 1.2 + q + k]);
+    for (const [dy, q] of [[-h / 2, 0], [2, 0.4], [-h - 2, 0.4], [5, 0.9], [-h - 5, 0.9]]) c.push([d, dy, 2 + q + k], [-d - w, dy, 2.2 + q + k]);
     
-    c.push([d, -w / 2, 3.5 + k, 1], [-d - h, -w / 2, 3.5 + k, 1], [-h / 2, d, 4.5 + k, 1], [-h / 2, -d - w, 4.5 + k, 1], [d, -w + 4, 4.5 + k, 1], [-d - h, -4, 4.5 + k, 1]);
+    for (const [dy, q] of [[-w / 2, 0], [-w + 4, 0.5], [-4, 0.5]]) c.push([d, dy, 3.5 + q + k, 1], [-d - h, dy, 3.5 + q + k, 1]);
+    c.push([-h / 2, d, 4.5 + k, 1], [-h / 2, -d - w, 4.5 + k, 1]);
   };
-  ring(R, 0); ring(R + 9, 3); ring(R + 19, 7); ring(R + 31, 12); ring(R + 44, 16);
+  ring(R, 0); ring(R + 4, 1.5); ring(R + 8, 3); ring(R + 12, 5); ring(R + 16, 9); ring(R + 22, 14); 
   return c;
 }
 
@@ -610,10 +620,11 @@ function writeSynopsis(day, i) {
 
 
 const W = 1700, H = 1290, MAPW = 1480, TX = 1404; 
-const RED = '#cc5a4e', GREEN = '#4f7d69', GREENL = '#8fb09a', INK = RED;
+
+const RED = '#ee6262', GREEN = '#5ca8ad', GREENL = '#8fc4c8', INK = RED;
 const GOTHIC = "'Franklin Gothic Medium','Arial Narrow','Liberation Sans Narrow',Arial,sans-serif", SLAB = "Rockwell,'Century Schoolbook','DejaVu Serif',Georgia,serif";
 const ABBR = { ME: 'Me.', NH: 'N. H.', VT: 'Vt.', MA: 'Mass.', RI: 'R. I.', CT: 'Conn.', NY: 'N. Y.', NJ: 'N. J.', PA: 'Pa.', DE: 'Del.', MD: 'Md.', DC: 'D. C.', VA: 'Va.', WV: 'W. Va.', NC: 'N. C.', SC: 'S. C.', GA: 'Ga.', FL: 'Fla.', AL: 'Ala.', MS: 'Miss.', LA: 'La.', TX: 'Tex.', OK: 'Okla.', AR: 'Ark.', TN: 'Tenn.', KY: 'Ky.', OH: 'Ohio', IN: 'Ind.', IL: 'Ill.', MI: 'Mich.', WI: 'Wis.', MN: 'Minn.', IA: 'Iowa', MO: 'Mo.', ND: 'N. Dak.', SD: 'S. Dak.', NE: 'Nebr.', KS: 'Kans.', MT: 'Mont.', WY: 'Wyo.', CO: 'Colo.', NM: 'N. Mex.', AZ: 'Ariz.', UT: 'Utah', ID: 'Idaho', NV: 'Nev.', CA: 'Cal.', OR: 'Oreg.', WA: 'Wash.' };
-const NAMEF = "'Times New Roman','Liberation Serif',Times,serif", FS = 7.6; 
+const NAMEF = "'Times New Roman','Liberation Serif',Times,serif", FS = 7.6, NS = 6.9, NLS = 0.35; 
 const BOUNDS = { west: -128.5, east: -62, south: 19.5, north: 54 };
 const PROJ = makeProjection({ width: MAPW, bounds: BOUNDS });
 const OX = 16, OY = 8; 
@@ -673,9 +684,9 @@ function skySymbol(x, y, o) {
   if (wx === 'SG') wx = 'SN';
   if (wx === 'FZRA' || wx === 'FZDZ' || wx === 'PL' || wx === 'GR' || wx === 'GS') wx = wx === 'FZDZ' ? 'DZ' : 'RA';
   if (wx === 'SN') s = ring(1.3) + `<path d="M${x - r} ${y - 1.5}H${x + r}M${x - r} ${y + 1.5}H${x + r}M${x - r + 1} ${y - 3}H${x + r - 1}" stroke="${INK}" stroke-width=".9"/>`;
-  else if (wx === 'DZ') s = ring(1.3) + `<path d="M${x} ${y - r}A${r} ${r} 0 0 1 ${x} ${y + r}Z" fill="${INK}"/>`;
+  else if (wx === 'DZ') s = ring(1.3) + `<path d="M${x} ${y - r}A${r} ${r} 0 0 0 ${x} ${y + r}Z" fill="${INK}"/>`; 
   else if (wx === 'RA' || wx === 'TS' || wx === 'SH') s = ring(1.3, INK);
-  else if (sky === 'BKN' || sky === 'OVC' || sky === 'VV') s = ring(2.6);
+  else if (sky === 'BKN' || sky === 'OVC' || sky === 'VV') s = `<circle cx="${x}" cy="${y}" r="3.55" fill="none" stroke="${INK}" stroke-width="3.5"/>`; 
   else if (sky === 'FEW' || sky === 'SCT') s = ring(1.3) + `<path d="M${x} ${y - r}V${y + r}" stroke="${INK}" stroke-width="2.2"/>`;
   else if (sky == null) s = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="2 1.6"/>`;
   else s = ring(1.3);
@@ -697,7 +708,7 @@ function arrow(x, y, o, coast, phi = 0) {
 
 function riversSvg(geo) {
   if (!geo.rivers) return '';
-  return `<path d="${geo.rivers.map((r) => pathOf(r.map(([lo, la]) => P(la, lo)))).join('')}" fill="none" stroke="${GREEN}" stroke-width=".6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<path d="${geo.rivers.map((r) => pathOf(r.map(([lo, la]) => P(la, lo)))).join('')}" fill="none" stroke="${GREEN}" stroke-width=".42" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
 
@@ -726,18 +737,25 @@ function panelBoxes(tb) {
 function stationLabels(stns, fixed) {
   const lh = FS * 1.24, base = FS * 0.95, labels = []; 
   for (const [k, r] of stns.entries()) {
-    const o = r.o, tF = o.t != null ? Math.round(cToF(o.t)) : '', p = o.slp != null ? hpaToInHg(o.slp).toFixed(2) : '';
-    const wind = o.spd == null ? '' : o.spd * 1.15 < 4 ? 'Lt' : String(mph(o.spd));
-    const fig = [tF, p, wind].filter((v) => v !== '').join('   '), nm = mapName(r.s);
-    const wn = textWidth(nm, 'serif', FS), wf = textWidth(fig, 'narrowB', FS);
-    labels.push({ x: r.x, y: r.y, w: wn, h: lh, cands: nameCands(wn, lh), owner: k, text: nm, kind: 'name' });
+    
+    const o = r.o, tF = o.t != null ? Math.round(cToF(o.t)) : '\u2014', p = o.slp != null ? hpaToInHg(o.slp).toFixed(2) : '\u2014';
+    const wind = o.spd == null ? '\u2014' : o.spd * 1.15 < 4 ? 'Lt' : String(mph(o.spd));
+    const fig = o.t == null && o.slp == null && o.spd == null ? '' : [tF, p, wind].join('   '), nm = mapName(r.s);
+    const wn = textWidth(nm, 'serif', NS) + NLS * (nm.length - 1), wf = textWidth(fig, 'narrowB', FS), nh = NS * 1.24;
+    labels.push({ x: r.x, y: r.y, w: wn, h: nh, cands: nameCands(wn, nh), owner: k, text: nm, kind: 'name' });
     if (fig) labels.push({ x: r.x, y: r.y, w: wf, h: lh, cands: figCands(wf, lh), owner: k, text: fig, kind: 'fig' });
   }
-  const got = placeLabels(labels, fixed, { anchors: stns.map((r) => [r.x, r.y]), bounds: [24, 24, TX - 10, H - 24] });
+  
+  let got = null;
+  for (let seed = 1; seed <= 8 && !(got && got.every((g) => g.ok)); seed++) {
+    const t = placeLabels(labels, fixed, { anchors: stns.map((r) => [r.x, r.y]), bounds: [24, 24, TX - 10, H - 24], seed });
+    if (!got || t.filter((g) => !g.ok).length < got.filter((g) => !g.ok).length) got = t;
+  }
   let names = '', figs = '';
   got.forEach((g, j) => {
     const L = labels[j], id = stns[L.owner].s.id, [x0, y0, x1, y1] = g.box;
-    const at = g.upright ? `transform="translate(${f1(x0 + base)} ${f1(y1)}) rotate(-90)"` : `x="${f1(x0)}" y="${f1(y0 + base)}"`;
+    const bl = L.kind === 'name' ? NS * 0.95 : base;
+    const at = g.upright ? `transform="translate(${f1(x0 + bl)} ${f1(y1)}) rotate(-90)"` : `x="${f1(x0)}" y="${f1(y0 + bl)}"`;
     const t = `<text data-s="${esc(id)}" data-k="${esc(L.kind)}" ${at} textLength="${f1(L.w)}" lengthAdjust="spacingAndGlyphs"${L.kind === 'fig' ? ' xml:space="preserve"' : ''}>${esc(L.text)}</text>`;
     if (L.kind === 'name') names += t; else figs += t;
   });
@@ -753,20 +771,22 @@ function sheetParts(day, i, tb = textLayout(day, i)) {
   const landD = day.geo.land.map((r) => pathOf(r.map(([lo, la]) => P(la, lo)), true)).join('');
   const lakeD = day.geo.lakes.map((r) => pathOf(r.map(([lo, la]) => P(la, lo)), true)).join('');
   parts.push(`<clipPath id="fr"><rect x="22" y="22" width="${W - 44}" height="${H - 44}"/></clipPath>`);
-  parts.push(`<pattern id="ruling" width="8" height="2.3" patternUnits="userSpaceOnUse"><rect width="8" height=".6" fill="${GREEN}" opacity=".55"/></pattern>`);
+  parts.push(`<pattern id="ruling" width="8" height="1.7" patternUnits="userSpaceOnUse"><rect width="8" height=".42" fill="${GREEN}" opacity=".6"/></pattern>`);
+  
+  parts.push(`<filter id="shb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter><mask id="shore"><rect width="${W}" height="${H}" fill="#fff"/><path d="${landD}${lakeD}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="16" filter="url(#shb)"/></mask>`);
   
   parts.push(`<mask id="pn"><rect width="${W}" height="${H}" fill="#fff"/><rect x="${TX - 6}" y="26" width="${W - TX - 16}" height="${H - 52}"/><rect x="${tb.x}" y="${tb.y}" width="${tb.w}" height="${tb.h}"/><ellipse cx="${CART.cx}" cy="${CART.cy}" rx="${CART.rx}" ry="${CART.ry}"/></mask>`);
   parts.push(`<g clip-path="url(#fr)" mask="url(#pn)">`);
-  parts.push(`<path d="M0 0H${W}V${H}H0Z${landD}${lakeD}" fill="url(#ruling)" fill-rule="evenodd"/>`);
-  parts.push(`<path d="${landD}${lakeD}" fill="none" stroke="${GREEN}" stroke-width="1.05" stroke-linejoin="round"/>`);
+  parts.push(`<path d="M0 0H${W}V${H}H0Z${landD}${lakeD}" fill="url(#ruling)" fill-rule="evenodd" mask="url(#shore)"/>`);
+  parts.push(`<path d="${landD}${lakeD}" fill="none" stroke="${GREEN}" stroke-width=".6" stroke-linejoin="round"/>`);
   
-  parts.push(`<g fill="none" stroke="${GREEN}" stroke-width=".7" stroke-dasharray="7 2 1.4 2">${day.geo.borders.map((b) => `<path d="${pathOf(b.map(([lo, la]) => P(la, lo)))}"/>`).join('')}</g>`);
+  parts.push(`<g fill="none" stroke="${GREEN}" stroke-width=".5" stroke-dasharray="7 2.2 1.2 2.2">${day.geo.borders.map((b) => `<path d="${pathOf(b.map(([lo, la]) => P(la, lo)))}"/>`).join('')}</g>`);
   parts.push(riversSvg(day.geo));
   
   let grat = '';
   for (let la = 20; la <= 54; la += 5) { const a = []; for (let lo = BOUNDS.west; lo <= BOUNDS.east; lo += 2) a.push(P(la, lo)); grat += `<path d="${pathOf(a)}"/>`; }
   for (let lo = -125; lo <= -60; lo += 5) { const a = []; for (let la = 19.5; la <= 54; la += 2) a.push(P(la, lo)); grat += `<path d="${pathOf(a)}"/>`; }
-  parts.push(`<g fill="none" stroke="${GREEN}" stroke-width=".45" opacity=".7">${grat}</g>`);
+  parts.push(`<g fill="none" stroke="${GREEN}" stroke-width=".35" opacity=".6">${grat}</g>`);
 
   
   const fixed = panelBoxes(tb), stns = [];
@@ -808,11 +828,12 @@ function sheetParts(day, i, tb = textLayout(day, i)) {
   
   for (const e of exs) if (e.type === 'L') fixed.push([e.x - 12, e.y - 17, e.x + 12, e.y + 18]);
   for (const e of exs) { 
-    const w = e.type === 'H' ? 74 : 62, bx = (dx, dy) => [e.x + dx - w / 2, e.y + dy - 21, e.x + dx + w / 2, e.y + dy + 6];
-    const offs = [[0, 0]]; for (let r = 16; r <= 112; r += 16) for (let k = 0; k < 12; k++) offs.push([Math.round(r * 1.6 * Math.sin((k * Math.PI) / 6)), Math.round(r * Math.cos((k * Math.PI) / 6))]);
+    
+    const w = e.type === 'H' ? 52 : 42, bx = (dx, dy) => [e.x + dx - w / 2, e.y + dy - 14, e.x + dx + w / 2, e.y + dy + 4];
+    const offs = [[0, 0]]; for (let r = 12; r <= 96; r += 12) for (let k = 0; k < 12; k++) offs.push([Math.round(r * 1.6 * Math.sin((k * Math.PI) / 6)), Math.round(r * Math.cos((k * Math.PI) / 6))]);
     const off = offs.find(([dx, dy]) => free(bx(dx, dy))) || [0, 0];
     const lx = e.x + off[0], ly = e.y + off[1];
-    hl += `<text x="${f1(lx)}" y="${f1(ly)}" text-anchor="middle" font-size="21" letter-spacing="2" fill="${INK}">${e.type === 'H' ? 'HIGH.' : 'LOW.'}</text>`;
+    hl += `<text x="${f1(lx)}" y="${f1(ly)}" text-anchor="middle" font-size="14" letter-spacing="1.5" fill="${INK}">${e.type === 'H' ? 'HIGH.' : 'LOW.'}</text>`;
     fixed.push(bx(off[0], off[1]));
   }
 
@@ -821,16 +842,16 @@ function sheetParts(day, i, tb = textLayout(day, i)) {
   fixed.push(...boxes);
   
   const tl = levels(an.t, 10, 0);
-  const tch = contours(an.t, tl).map((c) => chaikin(c, 2));
+  const tch = contours(an.t, tl).map((c) => chaikin(c, 2)).filter((c) => plen(c.points) >= (c.closed ? 140 : 90));
   let iso = '';
-  for (const c of tch) iso += `<path d="${pathOf(c.points, c.closed)}" fill="none" stroke="${INK}" stroke-width="1.7" stroke-dasharray="0 5" stroke-linecap="round" opacity=".95"/>`;
+  for (const c of tch) iso += `<path d="${pathOf(c.points, c.closed)}" fill="none" stroke="${INK}" stroke-width="1.25" stroke-dasharray="0 4" stroke-linecap="round"/>`;
   parts.push(iso);
   let bar = '', lab = '';
   for (const c of contours(an.p, levels(an.p, 0.1, 0))) {
     const ch = chaikin(c, 2);
-    if (plen(ch.points) < 110) continue;
+    if (plen(ch.points) < 170) continue; 
     const spots = spotsFor(ch, 330, 70, 25, 13);
-    const runs = splitAt(ch, spots, 27).filter((r) => r.length > 2 || Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]) > 25);
+    const runs = splitAt(ch, spots, 27).filter((r) => plen(r) > 40);
     bar += runs.map((r) => `<path d="${pathOf(r)}"/>`).join('');
     for (const s of spots) lab += `<text transform="translate(${f1(s.x)} ${f1(s.y)}) rotate(${f1(s.angle)})" text-anchor="middle" dy="3">${c.level.toFixed(1)}</text>`;
   }
@@ -841,7 +862,7 @@ function sheetParts(day, i, tb = textLayout(day, i)) {
   parts.push(`<g fill="${INK}" font-family="Georgia,serif" font-style="italic" font-size="9.5">${tlab}</g>`);
   parts.push(`<g font-family="Georgia,serif" font-style="italic">${hl}</g>`);
 
-  parts.push(`<g font-family="${NAMEF}" font-size="${FS}" fill="${GREEN}" opacity=".95">${names}</g>`);
+  parts.push(`<g font-family="${NAMEF}" font-size="${NS}" letter-spacing="${NLS}" fill="${GREENL}">${names}</g>`);
   parts.push(stn + `<g font-size="${FS}" font-weight="bold" fill="${INK}" font-family="${GOTHIC}">${figs}</g>`);
   parts.push(`</g>`);
   return { parts, t, an, exs, labels: { placed, fixed: fixedBefore } };
@@ -978,8 +999,16 @@ function cartouche(day, i) {
 function frame() {
   let s = `<rect x="12" y="12" width="${W - 24}" height="${H - 24}" fill="none" stroke="${GREEN}" stroke-width="1.2"/><rect x="15" y="15" width="${W - 30}" height="${H - 30}" fill="none" stroke="${GREEN}" stroke-width="4" opacity=".55"/><rect x="21" y="21" width="${W - 42}" height="${H - 42}" fill="none" stroke="${GREEN}" stroke-width="1"/>`;
   let nums = '';
-  for (let lo = -125; lo <= -60; lo += 5) { const [x] = P(40, lo); if (x > 40 && x < TX - 20) nums += `<text x="${f1(x)}" y="18" text-anchor="middle">${-lo}</text>`; }
-  s += `<g font-family="Georgia,serif" font-size="6.5" fill="${GREEN}">${nums}</g>`;
+  
+  const cross = (pts, k, v) => { for (let j = 1; j < pts.length; j++) { const a = pts[j - 1], b = pts[j]; if ((a[k] - v) * (b[k] - v) <= 0 && a[k] !== b[k]) { const t = (v - a[k]) / (b[k] - a[k]); return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]; } } return null; };
+  for (let lo = -125; lo <= -60; lo += 5) {
+    const m = []; for (let la = 10; la <= 60; la += 0.5) m.push(P(la, lo));
+    const top = cross(m, 1, 21), bot = cross(m, 1, H - 21);
+    if (top && top[0] > 40 && top[0] < TX - 20) nums += `<text x="${f1(top[0])}" y="19.5" text-anchor="middle">${-lo}</text>`;
+    if (bot && bot[0] > 40 && bot[0] < TX - 20) nums += `<text x="${f1(bot[0])}" y="${H - 14.5}" text-anchor="middle">${-lo}</text>`;
+  }
+  for (let la = 20; la <= 50; la += 5) { const m = []; for (let lo = -140; lo <= -100; lo += 0.5) m.push(P(la, lo)); const c = cross(m, 0, 21); if (c && c[1] > 40 && c[1] < H - 40) nums += `<text transform="translate(18.6 ${f1(c[1])}) rotate(-90)" text-anchor="middle">${la}</text>`; }
+  s += `<g font-family="Georgia,serif" font-size="5.6" fill="${GREEN}">${nums}</g>`;
   return s;
 }
 
@@ -1270,6 +1299,8 @@ function fresh(root = stack) {
     : freshnessMeta(day, null);
   const f = freshness(meta, Date.now());
   ROOT.dataset.stale = f.stale ? '1' : '0';
+  const cap = $('#cap'); 
+  if (cap && leaves.length) { cap.innerHTML = `<b>${esc(dateLine(day.hours[leaves[cur]]))}, 75th meridian time</b>${esc((f.stale ? '\u261e ' : '') + f.line)}`; cap.dataset.stale = f.stale ? '1' : '0'; }
   root.querySelectorAll('text.fresh').forEach((t) => {
     t.textContent = (f.stale ? '\u261e ' : '') + f.line;
     t.setAttribute('fill', f.stale ? INK : GREEN); t.dataset.stale = f.stale ? '1' : '0';

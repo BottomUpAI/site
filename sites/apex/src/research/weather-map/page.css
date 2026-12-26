@@ -5,7 +5,7 @@
 .wm #pan {position:absolute;left:0;top:0;width:1700px;height:1290px;transform-origin:0 0;will-change:transform}
 .wm #stack {position:absolute;inset:0}
 .wm .edge {position:absolute;inset:0;background:#d9d0b0;box-shadow:0 0 0 1px #b9ad86 inset,1px 2px 4px #0005}
-.wm .leaf {position:absolute;inset:0;background:#e6dfc3 var(--paper) center/100% 100%;box-shadow:0 2px 6px #0004;transform-origin:0 100%}
+.wm .leaf {position:absolute;inset:0;background:#faecc6 var(--paper) center/100% 100%;box-shadow:0 2px 6px #0004;transform-origin:0 100%}
 .wm .leaf svg {display:block;mix-blend-mode:multiply}
 .wm button {border:0;padding:0;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;color:inherit;font:inherit}
 .wm button[hidden] {display:none}
@@ -21,11 +21,18 @@
 @keyframes wm-breathe {0%,78%,100%{transform:none}86%{transform:scale(1.14)}}
 }
 .wm #zoom {position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);display:flex;flex-direction:column;gap:6px}
-.wm #zoom button {width:44px;height:44px;background:#e8e1c6;color:#4f7d69;border:1.5px solid #4f7d69;box-shadow:0 0 0 2px #e8e1c6,0 0 0 3px #4f7d6988,1px 2px 5px #0006;font:bold 26px/1 Georgia,serif;display:grid;place-items:center}
+.wm #zoom button {width:44px;height:44px;border:6px solid transparent;background:#efe6cbb0 padding-box;color:#4f8c8a;box-shadow:inset 0 0 0 1px #5ca8ad99;font:bold 20px/1 Georgia,serif;display:grid;place-items:center;opacity:.85}
+.wm #zoom button:hover {opacity:1}
 @media (max-width:599px) {
-.wm #zoom {top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);flex-direction:row;gap:8px}
+.wm #zoom {top:auto;right:calc(env(safe-area-inset-right,0px) + 2px);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);gap:0}
 }
 .wm #zoom button:focus-visible {outline:3px solid #f2ecd4;outline-offset:3px}
-.wm #zoom svg {width:24px;height:24px}
-.wm #ribbon {position:absolute;top:0;left:max(22px,env(safe-area-inset-left,0px));width:20px;height:64px;background:#9b2d22;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 0 6px #0008;z-index:4;pointer-events:none}
+.wm #zoom svg {width:18px;height:18px}
+.wm #ribbon {position:absolute;top:0;left:max(14px,env(safe-area-inset-left,0px));width:11px;height:34px;background:#c9584a;opacity:.9;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);box-shadow:0 0 3px #0006;z-index:4;pointer-events:none}
+.wm #cap {display:none;position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);max-width:calc(100% - 56px);box-sizing:border-box;padding:1px 7px 2px;background:#efe6cb99;color:#4f8c8a;font:italic 9.5px/1.25 Georgia,serif;text-align:center;pointer-events:none;border-radius:2px}
+.wm #cap b {display:block;font-weight:normal;color:#b8483c;font-size:10.5px;white-space:nowrap}
+.wm #cap[data-stale="1"] {color:#b8483c}
+@media (max-width:599px) {
+.wm #cap {display:block}
+}
 .wm #ribbon[hidden] {display:none}
