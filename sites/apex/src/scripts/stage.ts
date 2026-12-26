@@ -54,16 +54,25 @@ export function startStage(win: Window): Stage | undefined {
     h.b.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0)`;
   };
 
-  // pictures of the beast come after the first screen (the page's `load`), and only when an incident asks for him
-  const loadBeast = () => {
-    if (S.loaded) return Promise.resolve();
+  // what comes after the first screen (the beast's pictures, the dusk's and the night's) is asked for only once the set is up (opening.ts adds `up`), so it takes no bandwidth from the set
+  const opened = () =>
+    stage.classList.contains("up")
+      ? Promise.resolve()
+      : new Promise<void>((done) => {
+          const watch = new MutationObserver(() => stage.classList.contains("up") && (watch.disconnect(), done()));
+          watch.observe(stage, { attributes: true, attributeFilter: ["class"] });
+        });
+  // pictures of the beast come after the first screen, and only when an incident asks for him
+  const loadBeast = async () => {
+    if (S.loaded) return;
     S.loaded = true;
+    await opened();
     const imgs = [...stage.querySelectorAll<HTMLImageElement>("img[data-srcset]")];
     for (const i of imgs) {
       i.srcset = i.dataset["srcset"]!;
       delete i.dataset["srcset"];
     }
-    return Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => undefined))), new Promise((r) => win.setTimeout(r, 4000))]);
+    await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => undefined))), new Promise((r) => win.setTimeout(r, 4000))]);
   };
 
   function pose(): void {
@@ -196,11 +205,13 @@ export function startStage(win: Window): Stage | undefined {
       const boards = [...(el(k)?.querySelectorAll<HTMLImageElement>("img[data-srcset]") ?? [])];
       const set = () => root.style.setProperty(`--${k}`, (lastSky ? skyMix(lastSky.alt)[k === "sky-dusk" ? "dusk" : "night"] : v).toFixed(3));
       if (v > 0 && boards.length) {
-        for (const board of boards) {
-          board.srcset = board.dataset["srcset"]!;
-          delete board.dataset["srcset"];
-        }
-        void Promise.all(boards.map((b) => b.decode().catch(() => undefined))).then(() => {
+        void opened().then(() => {
+          for (const board of boards) {
+            board.srcset = board.dataset["srcset"]!;
+            delete board.dataset["srcset"];
+          }
+          return Promise.all(boards.map((b) => b.decode().catch(() => undefined)));
+        }).then(() => {
           void el(k)!.offsetWidth; // let it stand a frame at nothing, so it comes in as a fade and does not pop
           set();
         });
