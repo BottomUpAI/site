@@ -118,4 +118,4 @@ export async function measureObject(page: Page, sel: string): Promise<Diff> {
   }
   return cnt < 50 ? { dL: NaN, dE: NaN, dC: NaN } : { dL: sum.dL / cnt, dE: sum.dE / cnt, dC: sum.dC / cnt };
 }
-export const OBJECTS: [string, string][] = [["town", "#coast"], ["ship", "#b-ship"]];
+export const OBJECTS: [string, string][] = [["town", "#coast"], ["ship", "#b-ship > .pi"]];

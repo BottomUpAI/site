@@ -143,7 +143,7 @@ export function lightAt(alt: number, morning: boolean): Light {
     town: [+(1.04 - 0.16 * dusk - 0.36 * night).toFixed(3), +(1.05 - 0.35 * night).toFixed(3)],
     ship: [+(1.1 - 0.08 * dusk - 0.2 * night).toFixed(3), +(1.08 - 0.2 * night).toFixed(3)],
     beast: [+(1.1 - 0.1 * dusk - 0.3 * night).toFixed(3), +(1.08 - 0.3 * night).toFixed(3)],
-    halo: over(lay(HAZE, 0.3 * haze), over(lay(g.rgb, g.a * 0.7), lay(SILVER, 0.3 * night))),
+    halo: over(lay(HAZE, 0.12 * haze), over(lay(g.rgb, g.a * 0.7), lay(SILVER, 0.3 * night))),
     rim: over(lay(g.rgb, Math.min(0.85, g.a * 1.6) * (1 - night)), lay([170, 205, 255], 0.8 * night * lift)),
     foot: +(0.34 + 0.2 * night + 0.1 * glow).toFixed(3),
     cloud: +(1 - 0.5 * night).toFixed(3),
