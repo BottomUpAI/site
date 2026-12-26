@@ -12,7 +12,7 @@ export const f = (n) => Math.round(n * 100) / 100;
 export const VIEW = [120, 84];
 export const lin = (id, stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient>`;
 /** One brass gradient and one paper gradient for every specimen (the sprite holds them once). */
-export const brass = () => shared('sp-brass', (id) => lin(id, [[0, PAL.brassHi], [.5, PAL.brass], [1, PAL.brassLo]]));
+export const brass = () => shared('brass', (id) => lin(id, [[0, PAL.brassHi], [.5, PAL.brass], [1, PAL.brassLo]]));
 export const paper = () => shared('sp-paper', (id) => `<radialGradient id="${id}" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#f7eed6"/><stop offset=".65" stop-color="${PAL.paper}"/><stop offset="1" stop-color="#d4c094"/></radialGradient>`);
 /** A soft shadow under an object, thrown down and right (the lamp is low and in front). */
 export const shadow = (d, dx = 1.6, dy = 2) => `<path d="${d}" fill="${PAL.ink}" opacity=".45" transform="translate(${dx} ${dy})"/>`;

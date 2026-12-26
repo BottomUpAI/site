@@ -165,8 +165,7 @@ describe("the wall from the site's own data", () => {
     const ids = [...out.html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
     for (const [, ref] of out.html.matchAll(/(?:url\(#|href="#)([^)"]+)/g)) expect(ids, ref).toContain(ref);
-    const defs = [...out.html.matchAll(/<(linearGradient|radialGradient|pattern) id="([^"]+)"([\s\S]*?)<\/\1>/g)].filter((m) => !/^w-(sp-)?brass$/.test(m[2]!)).map((m) => m[1]! + m[3]);
-    // (the sprite's own brass is named twice, by the shared defs and by the specimens' own; that is not a picture drawing it twice)
+    const defs = [...out.html.matchAll(/<(linearGradient|radialGradient|pattern) id="([^"]+)"([\s\S]*?)<\/\1>/g)].map((m) => m[1]! + m[3]);
     expect(new Set(defs).size).toBe(defs.length);
   });
 
