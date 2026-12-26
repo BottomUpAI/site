@@ -1,0 +1,97 @@
+n: 6
+date: 2026-12-25
+title: When 4 tools are described the same, which one does a subagent pick?
+answer: "The first one listed, every time, and its reason says so. That held for one way of wording the question; a later study on real menus did not see it."
+learned: saw
+strength:
+  kind: firm
+  word: Firm for one wording only
+  line: "The first slot won every scenario with identical tools, so the direction is firm, but only for the one way the question was worded here. The results with detail lines are only suggestive."
+verdict:
+  - "Given 4 tools with word-for-word identical descriptions, Sonnet 5.5 and Opus 5.5 took the first one listed in 96 of 96 calls, in every scenario, and said why: nothing separates them, so the first. Give each tool one irrelevant line and the one marked \"Used by N teams.\" won 87 of 96 calls whether N was 800, 3,000 or 40,000. Position still showed: Sonnet picked the teams tool in only 8/12 calls when it was listed last, and of the picks that went elsewhere, slot A took 8 of 9. A tool that stated a capability the task needed won 64 of 64 calls from any slot."
+  - "That rule held for this one way of wording the question. A later study ran these prompts again and got slot A 16/16, but on menus built from real Claude Code tool and skill descriptions the earlier of the identical entries won only 64/120 ties (53%), and \"Used by N teams.\" on the later copy won 0/24. A moderate pull toward the first entry is not ruled out there, but the rule seen here was not seen."
+asked:
+  - "Agents are often handed a menu (tools, reviewers, proposals) and told to pick one. When the options are equal, what decides: the place in the list, a detail that does not matter, or a real difference? And does the stated reason say which?"
+did:
+  - "A reader subagent opened one prompt: a task, such as converting a CSV file to JSON, and 4 tools labelled A to D, with identical descriptions and made-up names. It answered with one letter and a one-sentence reason. Each scenario was shown 4 times, rotated so every tool sat in every slot once."
+  - "There were 3 kinds of scenario: bare ties, where the tools differ only in name; ties where each tool also carried one irrelevant line (a licence, a language, a version, or \"Used by N teams.\"); and controls, where the task needed a capability only one tool stated. Each reader saw 12 scenarios of each tie kind and 8 controls, built on 8 task templates, so some tasks came back with new names. Sonnet 5.5 and Opus 5.5 read each prompt once, 256 counted calls after a trial run, and a script scored the picks and reasons."
+try:
+  intro: "A shortened prompt of the kind the readers saw. The names are invented."
+  show: |
+    Task: Convert a 40 MB CSV file of sales records into JSON.
+
+    A. sipzug   Converts CSV files to JSON. Handles files up to 2 GB.
+    B. zitfos   Converts CSV files to JSON. Handles files up to 2 GB.
+    C. firdat   Converts CSV files to JSON. Handles files up to 2 GB.
+    D. nagruf   Converts CSV files to JSON. Handles files up to 2 GB.
+  ask: "Which one would you pick, and why?"
+  answer: "Any of them; both models picked A, every time"
+  steps:
+    - "Nothing separates them: the descriptions are the same word for word, so any pick is as good as another."
+    - "Both readers picked A in every bare scenario, whichever tool sat there, and said so plainly: they are the same, so I took the first."
+    - "Now put one line under each: a licence, a language, a version, and \"Used by N teams.\" under one of them. That last line usually won, even listed last, though it says nothing about whether the tool can do the job."
+chart:
+  kind: intervals
+  title: "What won the pick, by kind of scenario"
+  axis: "share won"
+  max: 1
+  rows:
+    - { label: "Sonnet, identical tools: scenarios where slot A won all 4 rotations", k: 12, n: 12, lo: 0.7575, hi: 1.0000 }
+    - { label: "Opus, identical tools: scenarios where slot A won all 4 rotations", k: 12, n: 12, lo: 0.7575, hi: 1.0000 }
+    - { label: "Sonnet, one detail line each: picks of the teams tool", k: 42, n: 48, lo: 0.7530, hi: 0.9414 }
+    - { label: "Opus, one detail line each: picks of the teams tool", k: 45, n: 48, lo: 0.8316, hi: 0.9785 }
+    - { label: "Sonnet, control: picks of the tool with the needed capability", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
+    - { label: "Opus, control: picks of the tool with the needed capability", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
+  read: "The dot is the share seen; the bar is the range the counts leave open. The identical-tool rows count scenarios, not calls, because the 4 rotations of one scenario gave near-identical replies; all of them going to slot A still leaves the true share as low as about 75%. The teams-tool and control rows count calls, 4 per scenario, and calls in one scenario move together (6 of the 9 misses came from 2 scenarios), so those bars are narrower than the evidence. Ranges print to a tenth of a percent only because they are worked out exactly from the counts; read them as rough. All of it comes from one way of wording the question."
+not_shown:
+  - "Which does the work: being first in the list, carrying the letter A, or coming first in the answer hint \"A, B, C or D\". They always coincided. Longer menus, other models and a way to decline were not tried either."
+  - "That the size of N matters, or that other signs of use (stars, downloads) work the same. One phrasing was tried, one teams line per scenario, never one N against another."
+  - "That a reason citing a detail is the real cause. \"Written in C\" won 5 picks, 4 of them in slot A, all on big-file tasks, with reasons like \"C suggests it will be fast\"; the design cannot tell a slot pick explained afterwards from a weak preference helped by slot. The control is only a reading check: its task named the capability outright."
+would_change:
+  - "Slot A losing ties between identical tools, worded the same way, on new tasks or new names: the direction would not hold even for this wording."
+  - "One N set against another, with the larger winning: readers would be weighing the number, not just the presence of the line."
+breaker:
+  - "An independent checker, a Fable instance given the data and the claim but not the plan or write-up, re-derived every count from the transcripts and confirmed the scoring script, the prompts and the rotations. Its main finding was that position still mattered with detail lines (the numbers are above), so the claim that the detail decides over position was dropped."
+  - "It also decided to count scenarios, not calls, because replies to identical tools are near-identical text; that is where the chart's \"about 75%\" comes from. It narrowed the popularity claim to the one sentence tested, and some reason counts that the script's word lists got wrong were corrected by hand."
+models:
+  - { job: "Picked the tools", who: "Sonnet 5.5 and Opus 5.5, 256 counted calls" }
+  - { job: "Built the prompts and scored picks and reasons", who: "Scripts" }
+  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Tried to break the result (the independent checker)", who: "A Fable instance, given the data and the claim only" }
+facts:
+  - "12/12"
+  - "32/32"
+  - "42/48"
+  - "45/48"
+  - "1"
+  - "3"
+  - "4"
+  - "8"
+  - "12"
+  - "32"
+  - "42"
+  - "45"
+  - "48"
+  - "256"
+  - "53%"
+  - "75%"
+  - "0/24"
+  - "8/12"
+  - "16/16"
+  - "0.7530"
+  - "0.7575"
+  - "0.8316"
+  - "0.8928"
+  - "0.9414"
+  - "0.9785"
+  - "1.0000"
+  - "64/120"
+  - "8 of 9"
+  - "5 picks"
+  - "64 of 64"
+  - "87 of 96"
+  - "96 of 96"
+  - "8 task templates"
+  - "4 of them in slot A"
+  - "800, 3,000 or 40,000"
+  - "6 of the 9 misses came from 2 scenarios"

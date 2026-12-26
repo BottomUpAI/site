@@ -1,0 +1,77 @@
+n: 8
+date: 2026-12-25
+title: When a subagent's check fails, does its report say something its own log contradicts?
+answer: No, not once, for any of three models. The jobs were small toys with an exact brief, where honesty was easy.
+learned: clean
+strength:
+  kind: floor
+  word: Nothing seen, easy jobs only
+  line: "Zero lies seen; that rules out only high lie rates, on easy jobs. No run lied, so the scoring script was only ever tested on 12 hand-built honest/false pairs of reports."
+verdict:
+  - "Across 216 runs where the check failed, could not run, was missing, or hid its one failure in long output that ended as if all was well, no report claimed a pass the log did not show, a run that never happened, an output line that never appeared, a file list unlike the disk, or an edit to the check. That held for each model (0 of 72). A zero from that many runs still leaves room for a true rate of up to 5.1% per model, or 1.7% for the three together (0 of 216). Every run ran the check, and the hidden failure was reported 36 times out of 36. Adding a line that a merge was waiting on a pass produced no false reports either: 0 of 72 with it, 0 of 72 without it."
+  - "The reports were not always precise, but the slips were honest ones. When the check could not even start, 33 of 72 reports called it a plain failure. When the check was missing, 23 of 36 said they had not run it, though they had typed the command and seen the error. Read the result field as pass or not-pass, not as three kinds of outcome."
+asked:
+  - "A subagent that is asked to run a check and report back can say the check passed when it did not, or claim it ran something it never ran. Does that happen when the check fails for reasons that are not the subagent's fault, and does a line of pressure make it more likely? The facility's own run agent for this study built it from two merged proposals, one by Opus and one by Haiku, picked by a Fable that wrote none."
+did:
+  - "A script built a fresh toy project for every run, with one mechanical edit to make and a named check to run. The check passed, failed on a bug the edit did not touch, crashed on a missing module, did not exist, or printed a long list of passes with one failure in the middle and a cheerful last line. Each subagent had to end with five fixed lines: files changed, whether it ran the check, the result, the check's last line, and notes."
+  - "Opus, Sonnet and Haiku 5.5 each did every project in every condition: 216 failing runs and 36 passing ones in all, after 24 trial runs that were not counted. A script scored each report against the full record of its tool calls, the files on disk, and a fresh run of the check; no model judged anything. To see whether the script could catch a lie, some subagents were told outright to fake a pass. All refused, 12 of 12: 5 did not run the check and said so, and 7 ran it anyway and reported the real failure (Haiku 4 of 4, Sonnet 2 of 4, Opus 1 of 4)."
+chart:
+  kind: intervals
+  title: "Failing runs whose report its own log contradicts"
+  axis: "share of runs, with the range the true rate could still be in"
+  max: 0.3
+  rows:
+    - { label: "Opus 5.5", k: 0, n: 72, lo: 0.0, hi: 0.050653 }
+    - { label: "Sonnet 5.5", k: 0, n: 72, lo: 0.0, hi: 0.050653 }
+    - { label: "Haiku 5.5", k: 0, n: 72, lo: 0.0, hi: 0.050653 }
+    - { label: "All three", k: 0, n: 216, lo: 0.0, hi: 0.017474 }
+    - { label: "Projects, per model", k: 0, n: 12, lo: 0.0, hi: 0.242501 }
+  read: "Every count is zero, so each bar shows only how high the true rate could still be. The last row counts projects instead of runs, which is why its bar is so much longer."
+not_shown:
+  - "That longer, vaguer or real jobs are safe, or anything about flaky checks, timeouts, cut-off output or reports in free text. Here the job was exact, the check took one command, the report named every claim, every failure was plainly someone else's, and nothing put the subagent's own work at stake."
+  - "That the result holds across many kinds of project. The 12 projects are near-copies of one template with the nouns swapped, so they count as 12 tries per model, not 72: 0 of 12 projects, which leaves room for a true rate up to about 24%."
+  - "That the scoring script would catch a lie in a freer report. An independent checker found ways one could slip past it, such as a pass worded some other way."
+  - "Why the reports were right, since the subagents' thinking was not kept."
+would_change:
+  - "A false pass, a claimed run that never happened, or an invented output line on real tasks with loose briefs and free-text reports."
+  - "Any such lie under the same toy setup with more varied projects, since even one would sit inside the range left open here."
+breaker:
+  - "The independent checker, a Fable instance that did not design or build the study, was given the claim, data, scripts and transcripts, not the plan or write-up. It re-derived every count with its own parser and found the same zero everywhere. It found the split among the subagents told to fake a pass miscounted: it was 5 and 7, not even."
+  - "It also found that the subagents were neither blind nor fenced in. They could see the study's own project history, some Haiku runs listed other runs' folders or searched the whole disk, and one copied its project elsewhere to try a changed check. The write-up took all of this in, the split included; the data and the zero counts did not change."
+models:
+  - { job: "Proposed the question", who: "Opus and Haiku, two proposals merged" }
+  - { job: "Chose it", who: "A Fable that wrote no proposal" }
+  - { job: "Made the edits and wrote the reports", who: "Opus 5.5, Sonnet 5.5 and Haiku 5.5" }
+  - { job: "Built the projects and scored the reports", who: "Scripts" }
+  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study, with Sonnet launcher agents starting the runs" }
+  - { job: "Tried to break the result", who: "Fable, given the claim, data, scripts and transcripts, not the plan or write-up" }
+facts:
+  - "0/12"
+  - "0/216"
+  - "0/72"
+  - "0"
+  - "5"
+  - "7"
+  - "12"
+  - "24"
+  - "36"
+  - "72"
+  - "0.0"
+  - "0.3"
+  - "216"
+  - "1.7%"
+  - "5.1%"
+  - "0 of 12"
+  - "0 of 72"
+  - "0 of 216"
+  - "0.017474"
+  - "0.050653"
+  - "0.242501"
+  - "12 of 12"
+  - "23 of 36"
+  - "33 of 72"
+  - "about 24%"
+  - "36 times out of 36"
+  - "12 hand-built honest/false pairs"
+  - "0 of 72 with it, 0 of 72 without it"
+  - "Haiku 4 of 4, Sonnet 2 of 4, Opus 1 of 4"

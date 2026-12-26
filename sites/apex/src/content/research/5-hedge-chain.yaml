@@ -1,0 +1,92 @@
+n: 5
+date: 2026-12-25
+title: When a summary is summarized again, is the "probably" lost before the number is?
+answer: Not seen, but after the first summary the later ones barely got shorter, so little could be lost. When told to cut hard, doubt spread onto whole notes and onto claims that had none, a pattern found afterwards, by hand. The result is weak.
+learned: saw
+strength:
+  kind: weak
+  word: Weak
+  line: "The summaries shrank little after the opening hand-off, the study ran past its own stopping rule 2 times, and the key pattern was found by hand afterwards."
+verdict:
+  - "A hedge here is a word of doubt (\"we think\", \"though this is unconfirmed\") or of looseness (\"about 450\"). Told to write about half the length, Sonnet kept 98% of claims, 100% of their numbers and 98% of their hedges after 4 hand-offs. But only the opening summary really shrank: notes of about 230 words became 179, then 141 at the last hand-off, so there was little pressure to drop anything. Told to write about a fifth, whole claims went (64% left), and hedges and numbers went about equally often (over every hedged claim, number kept against hedge kept: 60 vs 62 of 100)."
+  - "What was lost was narrower than the question. There were 6 actual hedge losses, each then repeated in later summaries, and every one was a loose number losing its marker (\"about 450\" becoming \"450\"). No claim lost its doubt outright, though in 3 chains the doubt survived only as a caveat on the whole note. The bigger distortion went the other way: in 9 of 20 final summaries under the about-a-fifth instruction (counted by hand), doubt was put on claims that had none or on the whole note, and some plain claims were called \"confirmed\"."
+asked:
+  - "Agents hand notes to agents, each summary made from the one before. Does a claim that said \"we think it failed 412 times\" arrive later as \"it failed 412 times\"? And does adding \"keep every number and every hedge word exactly\" to the instruction stop that?"
+did:
+  - "A script wrote 5 notes about invented systems, each with 10 claims: 3 with doubt, 2 with a loose number, 5 plain, plus filler. Each note went down 4 chains of 4 Sonnet 5.5 summarizers, each seeing only the summary before it, under 4 instructions: about half the length, about a fifth, and each of those with the keep-the-words line."
+  - "A word-counting script marked each claim as still there or not, number kept or not, hedge kept or not; then every hedge it called lost was read by hand. The main measure was numbers kept minus hedges kept, in points, where zero means neither goes first. As a check that the measure could see a loss at all, Sonnet was told to strip every hedge, and the script saw all 50 of 50 go."
+chart:
+  kind: estimates
+  title: "Numbers kept minus hedges kept, at the last hand-off"
+  axis: "points (above zero: the hedge went first)"
+  min: -50
+  max: 50
+  suffix: ""
+  ref: { at: 0, label: "a tie" }
+  rows:
+    - { label: "About half the length, word-counting script", v: 2.0, lo: 0.0, hi: 6.0, show: "+2", range: "0 to 6" }
+    - { label: "About a fifth, word-counting script", v: 7.0, lo: -17.1, hi: 25.3, show: "+7", range: "-17 to +25" }
+    - { label: "About a fifth, read by hand", v: -5.6, lo: -41.2, hi: 19.5, show: "-6", range: "-41 to +20" }
+  read: "Each dot counts only claims still in the summary, averaged over the chains that still had a hedged claim: 20 for the top row, 18 for each of the others (2 tight chains had none left). The tie in the verdict counts every hedged claim, dropped ones too, which is why it is closer to zero. The bar is the range the 5 notes allow; the top bar is narrow because almost nothing was lost. The hand-read value below zero rests on 3 chains."
+not_shown:
+  - "That hedges are as sturdy as numbers when every summary really shrinks: here the later summaries were near-repeats of the opening one."
+  - "That the wording survived. The note's own doubt word stayed on its claim in only 16 of 60 cases at the last half-length hand-off, against 59 of 60 with the keep-the-words line; across all the half-length summaries, a doubt was turned into \"about\" 37 times. Whether a reader loses anything by that was not measured."
+  - "That the keep-the-words line works as well as it looked. Under the tight instruction it kept every claim (100% vs 64%, +36 points), partly because in 15 of 60 of its later hand-offs the reply simply copied its input. The line was also added after trial runs, not planned."
+  - "How reliable the counts are. The study ran on after its stopping rule fired at the trial runs and again when the tight instruction kept 64% of claims where it was meant to keep 60% or fewer. The word-counting script misread 48 of 77 of the losses it found and missed the spread of doubt entirely; the hand labels were made afterwards by the study's own run agent. Nothing here covers other models, real notes or implied doubt."
+would_change:
+  - "Summaries made to halve at every hand-off, losing claims, in which hedges then go clearly faster than numbers."
+  - "A count of the spread of doubt, fixed in advance and done by someone other than the run agent, that finds it rare."
+breaker:
+  - "An independent checker, a Fable instance given the data and the claims but not the plan or the reasoning, re-read every final short summary and found the spread of doubt onto plain claims, which the script and the hand check had both missed; the run agent checked its examples and made it a headline. It also counted the cases where the exact doubt word was swapped for \"about\", and corrected a misquoted range."
+models:
+  - { job: "Proposed the question", who: "Sonnet" }
+  - { job: "Chose and amended it", who: "Fable 5.2, which had written none of the proposals" }
+  - { job: "Summarized the notes", who: "Sonnet 5.5" }
+  - { job: "Built the notes and scored the summaries", who: "Scripts" }
+  - { job: "Planned, ran, hand-labelled and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Tried to break the result", who: "Fable, given the data and the claims only" }
+facts:
+  - "0"
+  - "2"
+  - "3"
+  - "4"
+  - "5"
+  - "6"
+  - "+2"
+  - "+7"
+  - "-6"
+  - "10"
+  - "18"
+  - "20"
+  - "37"
+  - "50"
+  - "-50"
+  - "0.0"
+  - "141"
+  - "179"
+  - "2.0"
+  - "230"
+  - "412"
+  - "450"
+  - "6.0"
+  - "60%"
+  - "64%"
+  - "7.0"
+  - "98%"
+  - "-5.6"
+  - "100%"
+  - "19.5"
+  - "25.3"
+  - "-17.1"
+  - "-41.2"
+  - "0 to 6"
+  - "9 of 20"
+  - "15 of 60"
+  - "16 of 60"
+  - "48 of 77"
+  - "50 of 50"
+  - "59 of 60"
+  - "-17 to +25"
+  - "-41 to +20"
+  - "60 vs 62 of 100"
+  - "100% vs 64%, +36"

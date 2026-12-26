@@ -1,13 +1,16 @@
 // The research room's numbers. Every number in a study's prose must sit inside one of the study's `facts`, and every fact is a
 // snippet copied word for word from the write-up. The write-ups are private, so that last step runs when RESEARCH_SOURCES names
 // the folder that holds them (its `*-question` subfolders, in order, are studies 1, 2, 3...); CI without them skips it.
+// Studies 4 and later are held to their write-ups when the page is made (research/site/render.py in the council repo), not here.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { chartSummary, stripMarks, studySchema, studySlug, type Study } from "../../src/lib/research";
 
-const dir = new URL("../../src/content/research/", import.meta.url);
+// RESEARCH_DIR points the tests at another folder of study files (a draft being written); the default is the site's own.
+const dir = pathToFileURL(`${process.env["RESEARCH_DIR"] ?? new URL("../../src/content/research", import.meta.url).pathname}/`);
 const files = readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort();
 const studies = files.map((f) => ({ f, s: studySchema.parse(parse(readFileSync(new URL(f, dir), "utf8"))) as Study }));
 
@@ -16,9 +19,9 @@ const NUM = /\d[\d,]*(?:\.\d+)?/g;
 const nums = (t: string) => [...t.replace(/\b(Fable|Opus|Sonnet|Haiku) \d(\.\d)?/g, "$1").matchAll(NUM)].map((m) => m[0].replace(/,+$/, ""));
 const norm = (t: string) => t.replace(/\s+/g, " ");
 const prose = (s: Study) => [
-  s.title, s.answer, s.strength.word, s.strength.line, s.try.note ?? "", s.try.answer,
-  ...(s.chart.kind === "strip" ? [s.chart.zone.label, s.chart.ref?.label ?? ""] : [s.chart.band_label ?? ""]), ...s.verdict, ...s.asked, ...s.did, ...s.not_shown, ...s.breaker,
-  ...s.models.flatMap((m) => [m.job, m.who]), s.chart.read, s.chart.title, s.chart.axis, ...s.try.steps, s.try.intro,
+  s.title, s.answer, s.strength.word, s.strength.line, s.try?.note ?? "", s.try?.answer ?? "",
+  ...(s.chart.kind === "strip" ? [s.chart.zone.label, s.chart.ref?.label ?? ""] : s.chart.kind === "estimates" ? [s.chart.ref?.label ?? "", ...s.chart.rows.flatMap((r) => [r.show, r.range])] : [s.chart.band_label ?? ""]), ...s.verdict, ...s.asked, ...s.did, ...s.not_shown, ...(s.would_change ?? []), ...s.breaker,
+  ...s.models.flatMap((m) => [m.job, m.who]), s.chart.read, s.chart.title, s.chart.axis, ...(s.try?.steps ?? []), s.try?.intro ?? "",
 ];
 const wilson = (k: number, n: number): [number, number] => {
   const z = 1.96, p = k / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n), w = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
@@ -53,6 +56,12 @@ describe("the studies' files", () => {
           expect(Math.abs(lo - r.lo), `${r.label} low`).toBeLessThan(0.0015);
           expect(Math.abs(hi - r.hi), `${r.label} high`).toBeLessThan(0.0015);
         }
+      } else if (c.kind === "estimates") {
+        for (const r of c.rows) {
+          expect(facts.includes(norm(r.show)), `${r.label}: ${r.show}`).toBe(true);
+          expect(facts.includes(norm(r.range)), `${r.label}: ${r.range}`).toBe(true);
+          expect(r.lo <= r.v && r.v <= r.hi && r.lo >= c.min && r.hi <= c.max, `${r.label} sits inside its range and the axis`).toBe(true);
+        }
       } else {
         // Each arm's runs must add up to the write-up's totals ("433/640") and its full checks to the write-up's counts ("26 of 80").
         for (const g of c.groups) {
@@ -84,18 +93,18 @@ describe("worked examples", () => {
     expect(Math.floor((200 * 1 + 8) / (2 * 8))).toBe(13);
   });
   test("studies 1 and 2: the page's example says what the code does", () => {
-    const [one, two] = [studies[0]!.s, studies[1]!.s];
-    expect(one.try.show).toContain("round(100 * part / whole)");
-    expect(one.try.steps.join(" ")).toContain("round(12.5) is 12");
-    expect(two.try.show).toContain("age > 18");
+    const [one, two] = [1, 2].map((n) => studies.find((x) => x.s.n === n)!.s) as [Study, Study];
+    expect(one.try!.show).toContain("round(100 * part / whole)");
+    expect(one.try!.steps.join(" ")).toContain("round(12.5) is 12");
+    expect(two.try!.show).toContain("age > 18");
   });
   test("study 2: age 18 shows the change", () => {
     expect(18 > 18).toBe(false);
     expect(18 >= 18).toBe(true);
   });
   test("study 3: the claim is false, a remainder check shows it, and the page's arithmetic is right", () => {
-    const s = studies.find((x) => x.s.try.claim)!.s;
-    const { a, b, c } = s.try.claim!;
+    const s = studies.find((x) => x.s.try?.claim)!.s;
+    const { a, b, c } = s.try!.claim!;
     const A = BigInt(a), B = BigInt(b), C = BigInt(c);
     expect(A * B).toBe(80779853376n);
     expect(C - A * B).toBe(99000n);
@@ -106,9 +115,9 @@ describe("worked examples", () => {
     expect(-779 + 1001).toBe(222);
     expect(Number((A * B) % 1001n)).toBe(222);
     expect(Number(C % 1001n)).toBe(123);
-    const text = s.try.steps.join(" ");
+    const text = s.try!.steps.join(" ");
     for (const t of ["333", "-333", "110,889", "779", "222", "123", "99,000", "80,779,853,376"]) expect(text).toContain(t);
-    expect(s.try.show).toContain(`${a} x ${b} = ${c}`);
+    expect(s.try!.show).toContain(`${a} x ${b} = ${c}`);
   });
 });
 
@@ -118,7 +127,7 @@ describe.skipIf(!sources)("against the write-ups (RESEARCH_SOURCES)", () => {
   const text = (folder: string) =>
     norm(["WRITEUP.md", "BREAKER.md", "results.md", "results.json", "LOG.md", "CHOICE.md", "PLAN.md"].map((f) => join(sources!, folder, f)).filter(existsSync).map((p) => readFileSync(p, "utf8")).join(" ")
       + (existsSync(join(sources!, "board/LEDGER.md")) ? readFileSync(join(sources!, "board/LEDGER.md"), "utf8") : ""));
-  test.each(studies)("$f: every fact is in its write-up", ({ s }) => {
+  test.each(studies.filter((x) => x.s.n <= 3))("$f: every fact is in its write-up", ({ s }) => {
     // The study's own folder is the one that holds most of its facts, so a new study needs no mapping.
     const missing = folders.map((f) => s.facts.filter((fact) => !text(f).includes(norm(fact))));
     expect(missing.map((m) => m.length).sort((a, b) => a - b)[0] === 0 ? [] : missing.sort((a, b) => a.length - b.length)[0]).toEqual([]);

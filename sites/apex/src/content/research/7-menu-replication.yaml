@@ -1,0 +1,103 @@
+n: 7
+date: 2026-12-25
+title: Does the first of two identical tools still win when the menu is real?
+answer: With real tool descriptions, the first of two identical entries won only about half the time, though the previous study's made-up menus still gave the first slot every pick. The first-listed rule holds only for menus like those.
+learned: clean
+strength:
+  kind: weak
+  word: First-listed rule not seen here
+  line: In the tie test, the every-time rule did not appear on real menus; a moderate lean is not ruled out. The no-errors result proves little, because the check meant to produce errors produced none.
+verdict:
+  - "Run again unchanged, the previous study's made-up menus gave the first slot 16 picks of 16. On menus built from real Claude Code descriptions, with one description listed twice under two names, the earlier copy won 64 of 120 picks (53%). Counting each repeated description once instead of each call, the range is 30-77%: wide enough to leave room for a moderate lean toward the earlier copy. A pattern found after looking at the replies, not predicted: the copy whose name marked it as one of the reader's own tools won 86/120."
+  - "A \"Used by N teams.\" line, which won in the previous study, lost 24 of 24; here it sat on only one of two twins, always the later one, so it was not the same test. When nothing on the menu fit, readers answered NONE 47 of 48 times. A plausible but wrong entry listed first drew no errors (0 errors in 108 calls with that entry first), but nothing in the study ever drew an error, so order may still cost something."
+asked:
+  - "The previous study found that when four tools are described identically, a reader picks the first one listed, every time, but its tools were made up. Does that hold with real descriptions, longer menus, other labels and NONE allowed? And does a wrong entry listed first cost picks?"
+did:
+  - "A reader subagent got a task and a menu of 3-24 real, unedited descriptions, and named one entry or NONE. In the main test one description appeared twice under two names, once in the top third of the menu and once in the bottom third. Menus were labelled with letters, with numbers, with names, with letters shuffled so that A sat on the later copy, or written out as JSON data."
+  - "Beside the main test: the previous study's prompts byte for byte, and again with NONE allowed; a \"Used by N teams.\" line on the later copy; 12 pairs where a decoy sounds right but cannot do the task, listed first or second; tasks no entry could do; and 4 of those pairs with descriptions cut short, a check meant to produce errors. In all, 444 counted calls by Sonnet 5.5 and Opus 5.5, with Haiku 5.5 on the decoy and NONE tests."
+chart:
+  kind: intervals
+  title: "How often the earlier of two identical entries was picked"
+  axis: "share of picks to the earlier copy (to the first slot, for the made-up menus)"
+  max: 1
+  band: [0.3, 0.77]
+  band_label: "range for all real ties, each repeated description counted once"
+  rows:
+    - { label: "Previous study's made-up menus", k: 16, n: 16, lo: 0.806, hi: 1 }
+    - { label: "Same, with NONE allowed", k: 8, n: 8, lo: 0.676, hi: 1 }
+    - { label: "Real ties, all", k: 64, n: 120, lo: 0.444, hi: 0.62 }
+    - { label: "Real ties, plain text menus", k: 52, n: 96, lo: 0.442, hi: 0.638 }
+    - { label: "Real ties, menu as JSON data", k: 12, n: 24, lo: 0.314, hi: 0.686 }
+    - { label: "Real ties, longest menus", k: 14, n: 30, lo: 0.302, hi: 0.639 }
+    - { label: "Real ties, letter A on the later copy", k: 13, n: 24, lo: 0.351, hi: 0.721 }
+  read: "Each bar counts calls one by one. For the real ties that is too narrow, because picks went with the repeated description rather than call by call; the shaded band counts each of the 8 descriptions once and is the range to read. Half is what a coin toss would give."
+not_shown:
+  - "That order is harmless. Counting the trial runs, no pair ever drew an error (0 in 284 pair calls); the most this bears is that order costs under about 10% of decoy-first calls for each model, on pairs this clear."
+  - "That place does not matter. For each repeated description the same name always came first, so name and place are told apart only across the 8 descriptions. With the earlier copy in the very first slot it won 33/54."
+  - "Why the name wins. The name marking a reader's own tool appears nowhere else on the menus, and readers can see the tools they have installed; the study cannot tell which of these, or the real text, decided."
+  - "Anything about identical names, menus over 24 entries, tool lists handed to the model directly instead of written in a prompt, or other models."
+would_change:
+  - "Ties built so each name comes first equally often for every description, with the earlier copy still winning well over half: that would bring a place effect back."
+  - "Harder pairs that readers sometimes get wrong, with more errors when the decoy comes first: that would show order has a cost."
+breaker:
+  - "An independent checker, a Fable instance that had not designed the study, given the claim, data and scripts but not the plan, rebuilt every prompt and re-scored all 516 replies: the 444 counted calls and 72 from trial runs before them. It agreed with the scoring, but found the JSON menus counted twice (24/48, really 12/24), and that readers drew on their own installed tools: for tools the reader had installed, the copy named as its own won 51/56, against 35/64 for the rest."
+  - "Its points on place and on the missing errors are taken up above, and all were accepted. The downgrade stands because the pass mark was fixed before any run."
+models:
+  - { job: "Read the menus", who: "Sonnet 5.5 and Opus 5.5; Haiku 5.5 on the decoy and NONE tests" }
+  - { job: "Started the runs, six at a time", who: "Sonnet 5.5 launcher agents" }
+  - { job: "Built the menus and scored the replies", who: "Scripts" }
+  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Tried to break the result", who: "Fable, given the claim, data and scripts but not the plan" }
+facts:
+  - "12/24"
+  - "13/24"
+  - "14/30"
+  - "16/16"
+  - "52/96"
+  - "64/120"
+  - "8/8"
+  - "1"
+  - "4"
+  - "8"
+  - "12"
+  - "13"
+  - "14"
+  - "16"
+  - "24"
+  - "30"
+  - "52"
+  - "64"
+  - "72"
+  - "96"
+  - "0.3"
+  - "120"
+  - "444"
+  - "516"
+  - "53%"
+  - "0.62"
+  - "0.77"
+  - "3-24"
+  - "0.302"
+  - "0.314"
+  - "0.351"
+  - "0.442"
+  - "0.444"
+  - "0.638"
+  - "0.639"
+  - "0.676"
+  - "0.686"
+  - "0.721"
+  - "0.806"
+  - "24/48"
+  - "33/54"
+  - "35/64"
+  - "51/56"
+  - "30-77%"
+  - "86/120"
+  - "over 24"
+  - "24 of 24"
+  - "47 of 48"
+  - "64 of 120"
+  - "about 10%"
+  - "0 in 284 pair calls"
+  - "0 errors in 108 calls"

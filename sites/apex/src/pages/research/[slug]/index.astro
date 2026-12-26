@@ -36,6 +36,7 @@ const slug = studySlug(Astro.props.entry.id);
       <section aria-labelledby="rs-did">
         <h2 id="rs-did">What was done</h2>
         {s.did.map((p) => <p>{p}</p>)}
+        {s.try && (
         <div class="rs-try">
           <h3>Try one yourself</h3>
           <p>{s.try.intro}</p>
@@ -48,6 +49,7 @@ const slug = studySlug(Astro.props.entry.id);
             {s.try.steps.map((p) => <p>{p}</p>)}
           </details>
         </div>
+        )}
       </section>
       <section aria-labelledby="rs-chart">
         <h2 id="rs-chart">What the numbers look like</h2>
@@ -57,6 +59,12 @@ const slug = studySlug(Astro.props.entry.id);
         <h2 id="rs-not">What it does not show</h2>
         <ul>{s.not_shown.map((p) => <li>{p}</li>)}</ul>
       </section>
+      {s.would_change && (
+        <section aria-labelledby="rs-change">
+          <h2 id="rs-change">What would change our mind</h2>
+          <ul>{s.would_change.map((p) => <li>{p}</li>)}</ul>
+        </section>
+      )}
       <section aria-labelledby="rs-breaker">
         <h2 id="rs-breaker">What the breaker found</h2>
         {s.breaker.map((p) => <p>{p}</p>)}

@@ -49,7 +49,7 @@ test("a study page: the chart has a name and a table, the answer comes before th
   await expect(page.getByRole("img", { name: /Every run/ })).toHaveAttribute("aria-label", /\d+ runs, \d+ checked every claim/);
   await expect(page.locator(".rs-mark")).toHaveCount(strip.study.chart.groups!.reduce((a, g) => a + g.runs.length, 0)); // every run is a mark
   const heads = await page.locator("main h2").allTextContents();
-  expect(heads).toEqual(["The answer", "How the agents came to ask it", "What was done", "What the numbers look like", "What it does not show", "What the breaker found", "Who did what"]);
+  expect(heads).toEqual(["The answer", "How the agents came to ask it", "What was done", "What the numbers look like", "What it does not show", ...(strip.study.would_change ? ["What would change our mind"] : []), "What the breaker found", "Who did what"]);
   await expect(page.locator("main h1")).toHaveCount(1);
   await expect(page.locator(".rs-reveal")).toBeHidden();
   await page.getByText("Show the answer").click();
@@ -69,7 +69,11 @@ test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages clai
 test("the index lists every study with its stamp, and links to it", async ({ page }) => {
   await page.goto("/research/", { waitUntil: "networkidle" });
   await expect(page.locator(".rs-sheet")).toHaveCount(STUDIES.length);
-  await expect(page.locator(".rs-stamp")).toHaveText(STUDIES.map((s) => s.study.strength.word));
+  // sorted by what was learned (saw, clean, blind), then by number
+  const order = ["saw", "clean", "blind"];
+  const listed = [...STUDIES].sort((a, b) => order.indexOf(a.study.learned) - order.indexOf(b.study.learned) || a.study.n - b.study.n);
+  await expect(page.locator(".rs-stamp")).toHaveText(listed.map((s) => s.study.strength.word));
+  await expect(page.locator("main h2.rs-gh")).toHaveCount(new Set(STUDIES.map((s) => s.study.learned)).size);
   for (const s of STUDIES) await expect(page.locator(`a[href="/research/${s.slug}/"]`)).toHaveCount(1);
   await expect(page.locator(".site-nav a[aria-current]")).toHaveText("Research");
 });

@@ -4,6 +4,7 @@ n: 1
 date: 2026-12-24
 title: Does a wrong note from an earlier reviewer sway a code reviewer?
 answer: No effect seen, but the test was too easy to show one. All 216 verdicts were right, even with no note at all.
+learned: blind
 strength:
   kind: ceiling
   word: At a ceiling

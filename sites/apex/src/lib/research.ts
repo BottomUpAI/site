@@ -14,6 +14,14 @@ const intervals = z.object({
   band: z.tuple([unit, unit]).optional(), band_label: text.optional(),
   rows: z.array(intervalRow).min(1),
 });
+// Estimates are numbers with a range that are not counts out of n (a skill, a median wait, a percentage taken from a
+// simulation): the dot is `v`, the bar runs lo to hi, all on one axis from min to max. `show` is the row's value as the
+// write-up gives it. The tests hold each row's `show` to the facts; nothing is recomputed.
+const estimates = z.object({
+  kind: z.literal("estimates"), title: text, axis: text, read: text, min: z.number(), max: z.number(), suffix: z.string().default(""),
+  ref: z.object({ at: z.number(), label: text }).optional(),
+  rows: z.array(z.object({ label: text, v: z.number(), lo: z.number(), hi: z.number(), show: text, range: text })).min(1),
+});
 // A strip draws every run as a mark: runs are [right, of] pairs, grouped by arm.
 const strip = z.object({
   kind: z.literal("strip"), title: text, axis: text, read: text,
@@ -28,17 +36,23 @@ export const studySchema = z.object({
   date: z.coerce.date(),
   title: text,
   answer: text,
+  // What was learned, which is how the index sorts: "saw" a pattern, "clean" nothing seen by a test that could have seen it,
+  // "blind" nothing seen by a test that could not.
+  learned: z.enum(["saw", "clean", "blind"]),
   // `kind` picks the stamp's frame (research.css knows ceiling, void and weak; any other word gets the plain frame).
   strength: z.object({ kind: text, word: text, line: text }),
   verdict: z.array(text).min(1),
   asked: z.array(text).min(1),
   did: z.array(text).min(1),
+  // A worked example for the reader to try; a study with nothing small enough to try leaves it out.
   try: z.object({
     intro: text, show: text, note: text.optional(), ask: text, answer: text, steps: z.array(text).min(1),
     claim: z.object({ a: text, b: text, c: text }).optional(),
-  }),
-  chart: z.discriminatedUnion("kind", [intervals, strip]),
+  }).optional(),
+  chart: z.discriminatedUnion("kind", [intervals, strip, estimates]),
   not_shown: z.array(text).min(1),
+  // What result would move the answer, in the studies that say it.
+  would_change: z.array(text).optional(),
   breaker: z.array(text).min(1),
   models: z.array(z.object({ job: text, who: text })).min(1),
   facts: z.array(text).min(1),
@@ -46,6 +60,11 @@ export const studySchema = z.object({
   // arithmetic). Each is a phrase as it appears on the page; the numbers test lets them through and a reviewer reads them.
   derived: z.array(text).optional(),
 });
+export const LEARNED = {
+  saw: "Something seen",
+  clean: "Nothing seen, by a test that could have shown something large",
+  blind: "Nothing seen, by a test too weak to show anything",
+} as const;
 export type Study = z.infer<typeof studySchema>;
 export type Chart = Study["chart"];
 
@@ -70,6 +89,7 @@ const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
 export function chartSummary(c: Chart): string {
   if (c.kind === "intervals")
     return `${c.title}. ${c.rows.map((r) => `${r.label}: ${r.k} of ${r.n}, range ${pct(r.lo)} to ${pct(r.hi)}`).join(". ")}.`;
+  if (c.kind === "estimates") return `${c.title}. ${c.rows.map((r) => `${r.label}: ${r.show}, range ${r.range}`).join(". ")}.`;
   return `${c.title}. ${c.groups.map((g) => `${g.label}: ${g.runs.length} runs, ${stripMarks(g.runs, c.zone.from).full} ${c.zone.label}`).join(". ")}.`;
 }
 export { pct };

@@ -41,7 +41,7 @@ export function researchStudies() {
   const dir = new URL("../../src/content/research/", import.meta.url);
   return readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort().map((f) => ({
     slug: f.replace(/\.yaml$/, "").replace(/^\d+-/, ""),
-    study: parse(readFileSync(new URL(f, dir), "utf8")) as { n: number; strength: { word: string }; chart: { kind: string; groups?: { runs: unknown[] }[] } },
+    study: parse(readFileSync(new URL(f, dir), "utf8")) as { n: number; learned: string; would_change?: string[]; strength: { word: string }; chart: { kind: string; groups?: { runs: unknown[] }[] } },
   }));
 }
 function researchPages(): PageCase[] {
