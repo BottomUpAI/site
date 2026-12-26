@@ -56,13 +56,6 @@ import { tideAt, extremes } from './tide.js';
   // one period of the swell, drawn from x0 to x1 (period P, amplitude A): a crest-and-trough line that tiles
   const swell = (x0, x1, P, A, y = 0) => { let d = `M${x0} ${y}`; for (let x = x0; x < x1; x += P) d += `q${P / 4} ${-A} ${P / 2} 0t${P / 2} 0`; return d; };
 
-  // a moving L picture: the shell's drop-shadow on the whole thing would be re-blurred every frame, so the same shadow is cast once
-  // from a still box behind the (rectangular) frame, and the picture gets a layer of its own
-  const stillShadow = (svg, a) => { const fr = svg.parentNode; svg.style.willChange = 'transform';
-    if (!a || !fr || !fr.classList || !fr.classList.contains('fr') || fr.classList.contains('bare') || fr.querySelector('.stillsh')) return;
-    const sh = document.createElement('span'); sh.className = 'stillsh'; sh.setAttribute('aria-hidden', 'true');
-    sh.style.cssText = 'position:absolute;inset:0;box-shadow:0 14px 14px rgba(0,0,0,.5);pointer-events:none'; fr.prepend(sh); a.style.filter = 'none'; };
-
   // slow ambient motion is written to the picture 24 times a second (a film's rate): each write re-lays the page's layers, and a drift of a
   // few units a second looks the same at 24 as at 60 (on a mid phone this is the difference between a smooth wall and a halting one)
   const tick24 = (X, svg, fn) => { let acc = 0, slot = -1; X.tick(svg, (dt, t) => { acc += dt; const k = Math.floor(t * 24); if (k === slot) return; slot = k; fn(acc, t); acc = 0; }); };   // every picture writes on the same frames (the shared clock's t), so the frames between stay idle
@@ -191,9 +184,8 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
 </g>`;
     },
     live(svg, t, X, a) {
-      stillShadow(svg, a);
       const q = (k) => svg.querySelector(`[data-k="${k}"]`), P = X.PAL;
-      let ang = state(X.now()).ang, slots = { hi: [q('thi'), q('thi2'), 0, ''], lo: [q('tlo'), q('tlo2'), 0, ''] };
+      let ang = state(X.now()).ang, wyW = NaN, rise = null, first = true, slots = { hi: [q('thi'), q('thi2'), 0, ''], lo: [q('tlo'), q('tlo2'), 0, ''] };
       const cross = (sl, txt, y) => { // the old time fades out as the new one fades in
         if (txt === sl[3]) return; const first = sl[3] === ''; sl[3] = txt;
         if (first) return; const nx = 1 - sl[2];
@@ -202,14 +194,18 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
       };
       const upd = () => {
         const s = state(X.now()), lit = s.night > 0.3 ? 1 : 0;
-        q('water').style.transform = `translateY(${Y(s.h).toFixed(2)}px)`;
-        let d = ((s.ang - (ang % 360)) % 360 + 540) % 360 - 180; ang += d; q('hand').style.transform = `rotate(${ang.toFixed(2)}deg)`;
-        q('arrow').style.transform = `rotate(${s.rising ? 0 : 180}deg)`;
-        q('night').setAttribute('opacity', (s.night * 0.5).toFixed(2));
-        q('glow').setAttribute('opacity', lit); q('refl').setAttribute('opacity', lit * 0.85); q('sheen').setAttribute('opacity', lit ? 0 : 0.7);
+        // site: each of these moves a layer by a slow transition, a repaint for seconds; the tide changes by a fraction of a unit in a minute,
+        // so water and hand are written only when they would have moved a visible step (half a unit, a half degree): the real tide, in fewer repaints
+        const wy = Y(s.h); if (first || Math.abs(wy - wyW) >= .5) { wyW = wy; q('water').style.transform = `translateY(${wy.toFixed(2)}px)`; }
+        const d = ((s.ang - (ang % 360)) % 360 + 540) % 360 - 180; if (first || Math.abs(d) >= .5) { ang += d; q('hand').style.transform = `rotate(${ang.toFixed(2)}deg)`; }
+        if (s.rising !== rise) { rise = s.rising; q('arrow').style.transform = `rotate(${rise ? 0 : 180}deg)`; }
+        first = false;
+        // site: a write that changes nothing is still a change to the page (a repaint, a record for anything watching), so only a change is written
+        const put = (k, v) => { const e = q(k); if (e.getAttribute('opacity') !== String(v)) e.setAttribute('opacity', v); };
+        put('night', (s.night * 0.5).toFixed(2)); put('glow', lit); put('refl', lit * 0.85); put('sheen', lit ? 0 : 0.7);
         q('glass').style.fill = lit ? P.lamp : '#3b4a52';
         cross(slots.hi, s.nextHigh ? hhmm(s.nextHigh.t) : '', YHI); cross(slots.lo, s.nextLow ? hhmm(s.nextLow.t) : '', YLO);
-        a.setAttribute('aria-label', labelFor(t, words(s))); // site: the whole label, as the page's (core.js labelFor)
+        const label = labelFor(t, words(s)); if (a.getAttribute('aria-label') !== label) a.setAttribute('aria-label', label); // site: the whole label, as the page's (core.js labelFor)
       };
       X.every(60e3, upd);
       const w1 = q('w1'), w2 = q('w2'), w3 = q('w3'), bob = q('bob'), refl = q('refl');
@@ -220,7 +216,7 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
         bob.setAttribute('transform', `translate(0 ${(Math.sin(tt * 0.83) * 0.7 + Math.sin(tt * 0.37) * 0.4).toFixed(2)})`);
         refl.setAttribute('transform', `translate(${(Math.sin(tt * 1.3) * 0.8).toFixed(2)} 0)`);
       });
-      return {};
+      return {};   // the swell drifts only while the gauge is awake (live.js runs the tick then): at rest it is still
     },
     // site: the build's label names the thing only; live() adds the level and the next waters, with the browser's time
     label() { return 'Tide at Humboldt Bay'; },

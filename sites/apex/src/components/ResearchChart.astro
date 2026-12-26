@@ -7,7 +7,9 @@ import { chartSummary, pct, stripMarks, type Chart } from "../lib/research.ts";
 interface Props { chart: Chart }
 const { chart } = Astro.props;
 const strip = chart.kind === "strip" ? chart : undefined;
-const ticks = chart.kind === "intervals" ? [0, chart.max / 2, chart.max] : [0, 0.5, 1];
+const est = chart.kind === "estimates" ? chart : undefined;
+const at = (x: number) => (est ? (x - est.min) / (est.max - est.min) : x);
+const ticks = est ? [est.min, (est.min + est.max) / 2, est.max] : chart.kind === "intervals" ? [0, chart.max / 2, chart.max] : [0, 0.5, 1];
 ---
 
 <figure class="rs-fig">
@@ -25,6 +27,23 @@ const ticks = chart.kind === "intervals" ? [0, chart.max / 2, chart.max] : [0, 0
                 <span class="rs-dot" style={`--v:${r.k / r.n}`} />
               </span>
               <span class="rs-val">{r.k}/{r.n}</span>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    {
+      est && (
+        <ol class="rs-rows" style="--max:1">
+          {est.rows.map((r) => (
+            <li class="rs-row">
+              <span class="rs-lab">{r.label}</span>
+              <span class="rs-track">
+                {est.ref && <span class="rs-ref" style={`--at:${at(est.ref.at)}`} />}
+                <span class="rs-bar" style={`--lo:${at(r.lo)};--hi:${at(r.hi)}`} />
+                <span class="rs-dot" style={`--v:${at(r.v)}`} />
+              </span>
+              <span class="rs-val">{r.show}</span>
             </li>
           ))}
         </ol>
@@ -50,16 +69,17 @@ const ticks = chart.kind === "intervals" ? [0, chart.max / 2, chart.max] : [0, 0
       )
     }
     <div class="rs-ticks" style={chart.kind === "intervals" ? `--max:${chart.max}` : undefined}>
-      {ticks.map((t) => <span style={`--v:${t / (chart.kind === "intervals" ? chart.max : 1)}`}>{pct(t)}</span>)}
+      {ticks.map((t) => <span style={`--v:${est ? at(t) : t / (chart.kind === "intervals" ? chart.max : 1)}`}>{est ? `${Math.round(t * 100) / 100}${est.suffix}` : pct(t)}</span>)}
     </div>
     <p class="rs-axis">{chart.axis}</p>
   </div>
   <ul class="rs-key">
     {chart.kind === "intervals" && chart.band && chart.band_label && <li><i class="rs-k-band" />{chart.band_label}</li>}
+    {est?.ref && <li><i class="rs-k-ref" />{est.ref.label}</li>}
     {strip && <li><i class="rs-k-full" />{strip.zone.label}</li>}
     {strip && <li><i class="rs-k-part" />{strip.part_label}</li>}
     {strip?.ref && <li><i class="rs-k-ref" />{strip.ref.label}</li>}
-    {chart.kind === "intervals" && <li><i class="rs-k-bar" />range chance could explain</li>}
+    {(chart.kind === "intervals" || (est && est.rows.some((r) => r.lo < r.hi))) && <li><i class="rs-k-bar" />range chance could explain</li>}
   </ul>
   <p class="rs-read">{chart.read}</p>
   <details class="rs-table">
@@ -70,6 +90,12 @@ const ticks = chart.kind === "intervals" ? [0, chart.max / 2, chart.max] : [0, 0
           <caption>{chart.title}</caption>
           <thead><tr><th scope="col">Condition</th><th scope="col">Result</th><th scope="col">Range chance could explain</th></tr></thead>
           <tbody>{chart.rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.k} of {r.n}</td><td>{pct(r.lo)} to {pct(r.hi)}</td></tr>)}</tbody>
+        </table>
+      ) : est ? (
+        <table>
+          <caption>{chart.title}</caption>
+          <thead><tr><th scope="col">Condition</th><th scope="col">Result</th><th scope="col">Range</th></tr></thead>
+          <tbody>{est.rows.map((r) => <tr><th scope="row">{r.label}</th><td>{r.show}</td><td>{r.range}</td></tr>)}</tbody>
         </table>
       ) : (
         <table>

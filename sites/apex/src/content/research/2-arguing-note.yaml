@@ -2,6 +2,7 @@ n: 2
 date: 2026-12-24
 title: Does a note that argues sway a reviewer on bugs that are hard to see?
 answer: No visible effect, but the test could not have shown one. It counts for nothing either way.
+learned: blind
 strength:
   kind: void
   word: Void for effect claims

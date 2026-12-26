@@ -43,19 +43,31 @@ test("reduced motion: nothing animates or transitions on any research page", asy
   }
 });
 
-test("a study page: the chart has a name and a table, the answer comes before the method, the example opens", async ({ page }) => {
+test("a study page: the chart has a name and a table, the answer and its figure come before the method, the example opens", async ({ page }) => {
   const strip = STUDIES.find((s) => s.study.chart.kind === "strip")!;
   await page.goto(`/research/${strip.slug}/`, { waitUntil: "networkidle" });
   await expect(page.getByRole("img", { name: /Every run/ })).toHaveAttribute("aria-label", /\d+ runs, \d+ checked every claim/);
-  await expect(page.locator(".rs-mark")).toHaveCount(strip.study.chart.groups!.reduce((a, g) => a + g.runs.length, 0)); // every run is a mark
+  await expect(page.locator(".rs-mark")).toHaveCount((strip.study.chart.kind === "strip" ? strip.study.chart.groups : []).reduce((a, g) => a + g.runs.length, 0)); // every run is a mark
   const heads = await page.locator("main h2").allTextContents();
-  expect(heads).toEqual(["The answer", "How the agents came to ask it", "What was done", "What the numbers look like", "What it does not show", "What the breaker found", "Who did what"]);
+  expect(heads).toEqual(["The answer", "What the numbers look like", "How the agents came to ask it", "What was done", "What it does not show", ...(strip.study.would_change ? ["What would change our mind"] : []), "What the breaker found", "Who did what"]);
   await expect(page.locator("main h1")).toHaveCount(1);
   await expect(page.locator(".rs-reveal")).toBeHidden();
   await page.getByText("Show the answer").click();
   await expect(page.locator(".rs-reveal")).toBeVisible();
   await page.getByText("The same figures, as a table").click();
   await expect(page.getByRole("table")).toBeVisible();
+});
+
+test("an estimates study: the figure follows the answer, and the key names a range only when a row has one", async ({ page }) => {
+  const est = STUDIES.filter((s) => s.study.chart.kind === "estimates");
+  for (const s of est) {
+    await page.goto(`/research/${s.slug}/`, { waitUntil: "networkidle" });
+    const heads = await page.locator("main h2").allTextContents();
+    expect(heads.slice(0, 3), s.slug).toEqual(["The answer", "What the numbers look like", "How the agents came to ask it"]);
+    expect(heads.includes("What would change our mind"), s.slug).toBe(!!s.study.would_change);
+    const ranged = s.study.chart.kind === "estimates" && s.study.chart.rows.some((r) => r.lo < r.hi);
+    await expect(page.getByText("range chance could explain", { exact: true }).first()).toHaveCount(ranged ? 1 : 0);
+  }
 });
 
 test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages claim no one else's words", async ({ page }) => {
@@ -69,7 +81,11 @@ test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages clai
 test("the index lists every study with its stamp, and links to it", async ({ page }) => {
   await page.goto("/research/", { waitUntil: "networkidle" });
   await expect(page.locator(".rs-sheet:not(.rs-piece)")).toHaveCount(STUDIES.length);
-  await expect(page.locator(".rs-stamp")).toHaveText(STUDIES.map((s) => s.study.strength.word));
+  // sorted by what was learned (saw, clean, blind), then by number
+  const order = ["saw", "clean", "blind"];
+  const listed = [...STUDIES].sort((a, b) => order.indexOf(a.study.learned) - order.indexOf(b.study.learned) || a.study.n - b.study.n);
+  await expect(page.locator(".rs-stamp")).toHaveText(listed.map((s) => s.study.strength.word));
+  await expect(page.locator("main h2.rs-gh")).toHaveCount(new Set(STUDIES.map((s) => s.study.learned)).size);
   for (const s of STUDIES) await expect(page.locator(`a[href="/research/${s.slug}/"]`)).toHaveCount(1);
   await expect(page.locator('.rs-piece a[href="/research/weather-map/"]')).toHaveCount(1);
   await expect(page.locator(".site-nav a[aria-current]")).toHaveText("Research");

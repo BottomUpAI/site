@@ -10,7 +10,10 @@
 .rs-pages-title { font: 600 var(--step-1)/1.2 var(--font-display, var(--font-body)); margin: var(--space-5) 0 var(--space-2); }
 
 /* ---- the index: a log sheet per study, bound at its brass edge (it had a binder's two holes, which read as stray bullets) ---- */
+.rs-gh { margin: var(--space-5) 0 0; font: 500 0.8125rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-fg-muted, inherit); text-wrap: balance; }
+.rs-gnote { margin: var(--space-1, 0.25rem) 0 0; max-width: 38rem; color: var(--color-fg-muted, inherit); font-size: var(--step--1); }
 .rs-sheets { display: grid; gap: var(--space-4); margin-block: var(--space-4); }
+.rs-dropped { max-width: 38rem; margin-block: var(--space-5); color: var(--color-fg-muted, inherit); font-size: var(--step--1); }
 .rs-sheet {
   position: relative; padding: var(--space-3); min-width: 0;
   background: var(--plate-bg, #f5f0e4);
@@ -18,7 +21,7 @@
   border-radius: 4px; box-shadow: 0 10px 18px -14px var(--plate-shadow, #0006);
 }
 .rs-tab { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0 0 var(--space-2); color: var(--rs-soft, #5a4e36); }
-.rs-q { font: 600 var(--step-1)/1.2 var(--font-display, var(--font-body)); margin: 0 0 var(--space-2); text-wrap: balance; overflow-wrap: anywhere; }
+.rs-q { font: 600 var(--step-0)/1.25 var(--font-display, var(--font-body)); margin: 0 0 var(--space-2); text-wrap: balance; overflow-wrap: anywhere; }
 .rs-q a { color: inherit; text-decoration: none; }
 .rs-q a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .rs-q a::after { content: ""; position: absolute; inset: 0; } /* the whole sheet is the link */
@@ -26,11 +29,13 @@
 .rs-q a:focus-visible::after { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 6px; }
 .rs-ans { margin: 0 0 var(--space-2); }
 .rs-bears { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0; font-size: var(--step--1); }
-.rs-bears > span:last-child { flex: 1 1 14rem; min-width: 0; }
+.rs-bears > span:last-child:not(.rs-stamp) { flex: 1 1 14rem; min-width: 0; }
 
 /* the stamp: words in a frame; the frame's style says the kind (double, dashed, solid) */
 .rs-stamp { display: inline-block; padding: 0.15rem 0.5rem; color: var(--rs-stamp, #8a3b1e); border: 2px solid currentColor; border-radius: 3px; transform: rotate(-1.5deg); font-weight: 600; }
 .rs-stamp[data-kind="ceiling"] { border-style: double; border-width: 4px; }
+.rs-stamp[data-kind="floor"] { border-style: double; border-width: 4px; }
+.rs-stamp[data-kind="firm"] { border-width: 4px; }
 .rs-stamp[data-kind="void"] { border-style: dashed; }
 .rs-stamp[data-kind="weak"] { border-style: dotted; }
 

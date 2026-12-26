@@ -3,7 +3,8 @@
 // and what a person adds to hang a new thing (no code change: a build, study, notebook or agent hangs itself).
 //
 //   game  each build in the list of public things (content/public-things.json, PUBLIC_THINGS), Akmon's, machine-made
-//   paper each study in src/content/research/ (RESEARCH_DIR), the council's
+//   paper each study in src/content/research/ (RESEARCH_DIR), the council's: all of them hang in one research case (render.js)
+//   piece each drawn page of src/research/<page>/piece.ts, with its still.webp: a picture in a frame, like a build
 //   key   each agent entry in the list of public things, the agent's own
 //   book  each notebook in the learning feed (LEARNING_FEED) that has a published page, Nathan's: its title verbatim
 //   tool  the council's bell (the council page, if listed) and the tide gauge (decorative, links nowhere)
@@ -21,7 +22,7 @@ import { publicThingsPath } from "./public-things.ts";
 import { studySlug } from "./research.ts";
 import { loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
 
-export type WallKind = "game" | "paper" | "key" | "book" | "tool" | "card" | "flat";
+export type WallKind = "game" | "paper" | "piece" | "key" | "book" | "tool" | "card" | "flat";
 export type Facts = Record<string, string | number | boolean>;
 export type WallThing = {
   id: string;
@@ -65,7 +66,7 @@ const TIDE_STATION = "9418767";
 // Loosely typed inputs: the loader must survive any of these fields missing or of the wrong type.
 type Loose = Record<string, unknown>;
 /** `council: false` leaves the bell off: a build without the council page (COUNCIL_PAGE) links to it nowhere. */
-export type WallInput = { things?: unknown; studies?: unknown; feed?: unknown; council?: boolean };
+export type WallInput = { things?: unknown; studies?: unknown; pieces?: unknown; feed?: unknown; council?: boolean };
 
 const isObj = (v: unknown): v is Loose => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.trim() !== "" ? v : undefined);
@@ -121,12 +122,16 @@ function papers(studies: unknown[], site: string): WallThing[] {
     if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
     const facts: Facts = {};
     if (typeof d["n"] === "number") facts["n"] = d["n"];
+    // what the study asked, as a small object in the case (`specimen` in its file; else its chart's kind draws it)
+    const specimen = str(d["specimen"]);
+    if (specimen) facts["specimen"] = specimen;
     const strength = isObj(d["strength"]) ? d["strength"] : {};
     const stance = str(strength["kind"]), word = str(strength["word"]);
     if (stance) facts["stance"] = stance;
     if (word) facts["word"] = word;
     // The counts the study's own chart draws: its rows (or arms) and the runs in them.
     const chart = isObj(d["chart"]) ? d["chart"] : {};
+    if (str(chart["kind"])) facts["chart"] = String(chart["kind"]);
     if (chart["kind"] === "intervals") {
       const rows = list(chart["rows"]).filter(isObj);
       facts["rows"] = rows.length;
@@ -142,6 +147,24 @@ function papers(studies: unknown[], site: string): WallThing[] {
     });
   }
   return out.sort((a, b) => Number(a.facts["n"] ?? Infinity) - Number(b.facts["n"] ?? Infinity) || a.id.localeCompare(b.id));
+}
+
+/** A drawn page as its piece.ts has it, with the address of its still picture (a path from the site's root), if it has one. */
+export type PieceInput = { slug: string; title: string; line?: string; date?: Date | string; kind?: string; picture?: string | undefined };
+
+function pieces(input: unknown[], site: string): WallThing[] {
+  const out: WallThing[] = [];
+  for (const p of input) {
+    if (!isObj(p)) continue;
+    const slug = str(p["slug"]), title = str(p["title"]);
+    if (!slug || !title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
+    const facts: Facts = {};
+    const line = str(p["line"]), picture = str(p["picture"]);
+    if (line) facts["line"] = line;
+    if (picture && /^\/[^/]/.test(picture)) facts["picture"] = picture;
+    out.push({ id: `piece-${slug}`, kind: "piece", title, url: join2(site, `/research/${slug}/`), date: day(p["date"]), facts, by: "Council", machine: true });
+  }
+  return out;
 }
 
 function keys(things: Loose[]): WallThing[] {
@@ -233,6 +256,7 @@ export function wallFrom(input: WallInput): Wall {
   }
   const all = [
     ...games(things),
+    ...pieces(list(input.pieces), site),
     ...papers(list(input.studies), site),
     tide,
     ...bell,
@@ -258,9 +282,17 @@ export function readStudies(dir = researchDir()): StudyFile[] {
     .map((file) => ({ file, data: parseYaml(readFileSync(join(dir, file), "utf8")) as unknown }));
 }
 
+/** The drawn pages (src/research/<page>/piece.ts) with their stills: found by the bundler, so a new page needs no line here. */
+export function readPieces(): PieceInput[] {
+  const metas = import.meta.glob<{ PIECE: PieceInput }>("../research/*/piece.ts", { eager: true });
+  // the picture on the wall is the page's `wall.webp` (a small crop, 640px: a phone's first screen is budgeted), else its `still.webp`
+  const pics = import.meta.glob<string>("../research/*/{wall,still}.webp", { eager: true, query: "?url", import: "default" });
+  return Object.entries(metas).map(([path, m]) => ({ ...m.PIECE, picture: pics[path.replace(/piece\.ts$/, "wall.webp")] ?? pics[path.replace(/piece\.ts$/, "still.webp")] }));
+}
+
 /** The wall, read at build time from the list of public things, the studies and the learning feed (if this build has one). */
 export function loadWallThings(): Wall {
   const path = feedPath();
   const feed = existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as unknown) : undefined;
-  return wallFrom({ things: loadPublicThings(publicThingsPath()), studies: readStudies(), feed, council: councilPageOn() });
+  return wallFrom({ things: loadPublicThings(publicThingsPath()), studies: readStudies(), pieces: readPieces(), feed, council: councilPageOn() });
 }

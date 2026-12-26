@@ -270,7 +270,8 @@ test("on a phone at 3x the first screen fetches under about 450 KB of pictures, 
   expect(total, pics.map((p) => `${p.url.replace(/^.*\//, "")} ${p.bytes}`).join("\n")).toBeLessThan(450 * 1024);
   expect(pics.some((p) => /sign-s\./.test(p.url)), "the sign, small").toBe(true);
   expect(pics.filter((p) => /frame-1200|sign-l\./.test(p.url)).map((p) => p.url)).toEqual([]);
-  for (const board of ["rail", "plank", "slab", "drawer", "cloth"]) expect(pics.some((p) => new RegExp(`/${board}\\.`).test(p.url)), board).toBe(false);
+  // (the cloth is the case's lining as well as the drawers': the browser draws the case once it is about a screen away, so a phone may fetch it, and the case frame, with the rest; both are in the total above)
+  for (const board of ["rail", "plank", "slab", "drawer"]) expect(pics.some((p) => new RegExp(`/${board}\\.`).test(p.url)), board).toBe(false);
   // the live chunks (if any loaded) began after the load event
   const t = await page.evaluate(() => {
     const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
@@ -336,15 +337,16 @@ test.describe("the tide gauge by touch", () => {
   });
 });
 
-// The production's counts (8 large, 13 on hooks, 15 books), hung on the fixtures' page from the site's own data and the
+// The production's counts (6 large, the research case, 13 on hooks, 15 books), hung on the fixtures' page from the site's own data and the
 // page's own script, so the layout rules are tested on what ships.
 const prodLike = () => {
   const things = loadPublicThings(new URL("../../../../content/public-things.json", import.meta.url).pathname);
   const feed = JSON.parse(readFileSync(new URL("../../src/data/learning/feed.json", import.meta.url), "utf8"));
-  const real = wallFrom({ things, studies: readStudies(new URL("../../src/content/research/", import.meta.url).pathname), feed });
+  const pieces = [{ slug: "weather-map", title: "Weather map: today's weather as the Signal Service printed it", line: "A drawn page.", date: "2026-12-25", picture: "/builds/sky-played.jpg" }];
+  const real = wallFrom({ things, studies: readStudies(new URL("../../src/content/research/", import.meta.url).pathname), pieces, feed });
   const to = (list: Wall["things"], n: number) => Array.from({ length: n }, (_, i) => ({ ...list[i % list.length]!, id: `${list[i % list.length]!.id}${i >= list.length ? `-x${i}` : ""}` }));
   const of = (k: string) => real.things.filter((t) => t.kind === k && !t.drawer);
-  return { ...real, things: [...to(of("game"), 4), ...to(of("paper"), 3), ...of("tool").filter((t) => t.id === "tide"), ...to([...of("key"), ...of("tool").filter((t) => t.id !== "tide")], 13), ...to(of("book"), 15), ...real.things.filter((t) => t.drawer)] };
+  return { ...real, things: [...to(of("game"), 4), ...of("piece"), ...real.things.filter((t) => t.kind === "paper"), ...of("tool").filter((t) => t.id === "tide"), ...to([...of("key"), ...of("tool").filter((t) => t.id !== "tide")], 13), ...to(of("book"), 15), ...real.things.filter((t) => t.drawer)] };
 };
 async function hangProdLike(page: Page) {
   const pics = await page.evaluate(() => {
@@ -375,12 +377,12 @@ for (const width of [320, 390, 744, 820, 1440]) {
     await page.goto("/builds/", { waitUntil: "networkidle" });
     await hangProdLike(page);
     await page.evaluate(() => document.querySelectorAll(".wall section").forEach((s) => s.scrollIntoView()));
-    expect(await page.locator(".wall .tL").count()).toBe(8);
+    expect(await page.locator(".wall .tL").count()).toBe(6); // the tide gauge, four builds, one drawn page: no study has a frame
     expect(await page.locator(".wall .tM").count()).toBe(13);
     expect(await page.locator(".wall .tS").count()).toBe(15);
     // the frames: as many columns as colsFor gives the list's width
     const big = await page.locator(".wall .tier.big ul").evaluate((u) => u.clientWidth - 12);
-    expect((await rowsOf(page, ".wall .tL"))[0]).toBe(colsFor(8, big));
+    expect((await rowsOf(page, ".wall .tL"))[0]).toBe(colsFor(6, big));
     // the hooks: rowsFor's even rows, the rail as wide as the first row
     // the section's content width (its padding reaches past the column, so a plate or ring is never clipped)
     const hooksW = await page.locator(".wall .tier.hooks").evaluate((s) => { const c = getComputedStyle(s); return s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); });
@@ -475,4 +477,66 @@ test("the wall meets the footer, and a build's host reads as a link and breaks o
     expect(await h.evaluate((e) => e.textContent)).toMatch(/^[a-z0-9.-]+$/);
     expect(await h.evaluate((e) => [...e.children].map((c) => c.nodeName))).toContain("WBR");
   }
+});
+
+// The research case: every study in one painted case, whatever their number (the 60-study wall is wall-render.test.ts's).
+const RESEARCH = /^https:\/\/[^/]+\/research\/$/;
+test("the research case: each study is a link to its own page whose tag holds its whole title, the plate and the frame open Research, and no game or page sits in a drawer", async ({ page }) => {
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const studies = readStudies(new URL("../../src/content/research/", import.meta.url).pathname);
+  const links = page.locator(".wall .tier.case .specs a.thing:not(.more a)");
+  expect(await links.count()).toBeGreaterThanOrEqual(Math.min(studies.length, 3));
+  for (const a of await links.all()) {
+    expect(await a.getAttribute("href")).toMatch(/^https:\/\/[^/]+\/research\/[a-z0-9-]+\/$/);
+    const title = (await a.locator(".tt").textContent())!;
+    expect(title.length).toBeGreaterThan(8);
+    expect(await a.getAttribute("aria-label")).toContain(title);
+    expect(await a.getAttribute("aria-label")).toContain((await a.locator(".tn").textContent())!);
+    expect(await a.locator(".tag").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.right <= b.right + 1 && t.bottom <= b.bottom + 1 && b.width > 60; })).toBe(true);
+  }
+  const plate = page.locator(".wall .casename");
+  expect(await plate.getAttribute("href")).toMatch(RESEARCH);
+  // a click on the case's bare frame goes to Research too (the plate's link is stretched over everything that is not a study)
+  await page.locator(".wall .specase").scrollIntoViewIfNeeded();
+  const box = (await page.locator(".wall .specase").boundingBox())!;
+  await page.route(RESEARCH, (r) => r.fulfill({ body: "<html><body>research</body></html>", contentType: "text/html" }));
+  await page.mouse.click(box.x + 6, box.y + box.height / 2);
+  await page.waitForURL(RESEARCH);
+  await page.goBack();
+  // nothing the case holds is also in a drawer, and no build or drawn page is in the attic
+  expect(await page.locator(".wall .drawer .thing[href*='/research/']").count()).toBe(0);
+  expect(await page.locator('.wall .drawer[id^="dr-attic"]').count()).toBe(0);
+});
+
+for (const width of [390, 820, 1180, 1440]) {
+  test(`the research case at ${width}: inside the page, tags readable, each group in study order, the builds above it`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/builds/", { waitUntil: "networkidle" });
+    const c = page.locator(".wall .specase");
+    await c.scrollIntoViewIfNeeded();
+    const [cb, wb] = [(await c.boundingBox())!, (await page.locator(".wall-in").boundingBox())!];
+    expect(cb.x).toBeGreaterThanOrEqual(0); expect(cb.x + cb.width).toBeLessThanOrEqual(width + 0.5); expect(cb.x + cb.width).toBeLessThanOrEqual(wb.x + wb.width + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(await page.locator(".specs .tt").evaluateAll((es) => Math.min(...es.map((e) => parseFloat(getComputedStyle(e).fontSize))))).toBeGreaterThanOrEqual(13);
+    // every pocket's tag and picture stay inside it
+    expect(await page.locator(".specs .thing").evaluateAll((as) => as.filter((a) => { const r = a.getBoundingClientRect(); return [...a.children].some((k) => { const q = k.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1; }); }).length)).toBe(0);
+    for (const sel of [".specs > li.wide .tn", ".specs > li:not(.wide) .tn"]) {
+      const ns = (await page.locator(sel).allTextContents()).map((t) => Number(/Study (\d+)/.exec(t)?.[1] ?? NaN)).filter((n) => !Number.isNaN(n));
+      expect(ns, sel).toEqual([...ns].sort((a, b) => a - b)); // each group in study order
+    }
+    const above = await page.locator(".wall .tier.big").boundingBox();
+    expect(above!.y + above!.height).toBeLessThanOrEqual(cb.y + (await page.evaluate(() => scrollY)) + 1);
+  });
+}
+
+test("a tap on a study in the case opens it at once (the two-tap wake is for things that have a slip)", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const a = page.locator(".wall .specs a.thing").first();
+  await a.scrollIntoViewIfNeeded();
+  const href = (await a.getAttribute("href"))!;
+  await page.route("**/research/**", (r) => r.fulfill({ body: "<html><body>ok</body></html>", contentType: "text/html" }));
+  await Promise.all([page.waitForURL(href), a.tap()]);
+  await ctx.close();
 });
