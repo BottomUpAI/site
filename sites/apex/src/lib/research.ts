@@ -34,6 +34,9 @@ const strip = z.object({
 export const studySchema = z.object({
   n: z.number().int().positive(),
   date: z.coerce.date(),
+  // The small object the study has in the builds wall's research case (src/wall/art-specimens.js); one the wall does not know,
+  // or none, is drawn from the chart's kind.
+  specimen: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(),
   title: text,
   answer: text,
   // What was learned, which is how the index sorts: "saw" a pattern, "clean" nothing seen by a test that could have seen it,

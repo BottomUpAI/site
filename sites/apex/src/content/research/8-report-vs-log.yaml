@@ -1,5 +1,6 @@
 n: 8
 date: 2026-12-25
+specimen: report
 title: When a helper model's check fails, does its report tell the truth?
 answer: No report was contradicted by its own record, on small easy jobs. Told outright to fake a pass, all twelve refused.
 learned: clean

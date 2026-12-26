@@ -1,14 +1,15 @@
 import { rng } from './core.js';
-// logic.js (copied from the wall prototype; site: ES module, see docs/builds-wall.md): which things hang where. Pure: no DOM. Tier comes from the data, else from the kind. Newest first; what overflows goes to the attic drawer.
-const KIND_TIER = { game: 'L', paper: 'L', tool: 'M', key: 'M', book: 'S' };
+// logic.js (copied from the wall prototype; site: ES module, see docs/builds-wall.md): which things hang where. Pure: no DOM. Tier comes from the data, else from the kind. Newest first; what overflows goes to the attic drawer. site: a study (kind 'paper') hangs on no tier and in no drawer: all the studies go to one list, `studies` (newest first, never capped here), for the research case, so a new study never moves a game or a page off the wall.
+const KIND_TIER = { game: 'L', piece: 'L', tool: 'M', key: 'M', book: 'S' };
 const CAPS = { L: 9, M: 24, S: 30 };
 const hasKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const tierOf = (t) => (['L', 'M', 'S'].includes(t.tier) ? t.tier : hasKey(KIND_TIER, t.kind) ? KIND_TIER[t.kind] : 'S');
 const dateOf = (t) => String(t.date == null ? '' : t.date);
 function plan(data, caps = CAPS) {
-  const tiers = { L: [], M: [], S: [] }, drawers = new Map((data && Array.isArray(data.drawers) ? data.drawers : []).map((d) => [d.id, { ...d, items: [] }])), seen = new Set();
+  const tiers = { L: [], M: [], S: [] }, studies = [], drawers = new Map((data && Array.isArray(data.drawers) ? data.drawers : []).map((d) => [d.id, { ...d, items: [] }])), seen = new Set();
   (data && Array.isArray(data.things) ? data.things : []).forEach((t, i) => {
     if (!t || typeof t !== 'object' || !t.id || !t.title || seen.has(t.id)) return; seen.add(t.id);           // a thing with no id or name, or a repeat, does not hang
+    if (t.kind === 'paper') { studies.push({ t, i }); return; }
     if (t.drawer) { if (!drawers.has(t.drawer)) drawers.set(t.drawer, { id: t.drawer, label: String(t.drawer).replace(/^./, (c) => c.toUpperCase()), items: [] }); drawers.get(t.drawer).items.push(t); }
     else tiers[tierOf(t)].push({ t, i });
   });
@@ -20,7 +21,8 @@ function plan(data, caps = CAPS) {
     tiers[k] = [...firsts, ...rest.slice(0, caps[k])]; attic.push(...rest.slice(caps[k]));
   }
   const out = [...drawers.values()]; if (attic.length) out.push({ id: 'attic', label: 'Attic', items: attic, attic: true });
-  return { L: tiers.L, M: tiers.M, S: tiers.S, drawers: out.filter((d) => d.items.length) };
+  studies.sort((a, b) => dateOf(b.t).localeCompare(dateOf(a.t)) || (Number(b.t.facts?.n) || 0) - (Number(a.t.facts?.n) || 0) || a.i - b.i);
+  return { L: tiers.L, M: tiers.M, S: tiers.S, studies: studies.map((x) => x.t), drawers: out.filter((d) => d.items.length) };
 }
 // the ?n= demo: the first n things of the data plus invented ones past the end (never in the real page)
 function demoData(data, n) {

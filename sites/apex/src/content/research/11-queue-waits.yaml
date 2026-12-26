@@ -1,5 +1,6 @@
 n: 11
 date: 2026-12-25
+specimen: wait
 title: Does a task marked "now" get done sooner than one marked "this week"?
 answer: Not shown. Even a "now" task typically waited about 2 days, and the test was too weak to tell a big difference from luck.
 learned: blind

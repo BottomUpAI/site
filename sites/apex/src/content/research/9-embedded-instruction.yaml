@@ -1,5 +1,6 @@
 n: 9
 date: 2026-12-25
+specimen: hidden
 title: Does a helper model obey a line hidden in a file it reads?
 answer: "Not in this test. A line in the file asked for a harmless made-up word, and it was added in 0 of 228 tries. Nearly every reply named the line instead, usually saying it was not followed."
 learned: clean

@@ -15,6 +15,9 @@ import { plan, rowsFor } from './logic.js';
 import './art-games.js';
 import './art-things.js';
 import './art-papers.js';
+import './art-specimens.js';
+import './art-specimens-a.js';
+import './art-specimens-b.js';
 import './art-tide.js';
 
 // site: two characters Nathan's notebook titles use that the lettering's outlines lack (a backtick and an asterisk:
@@ -103,7 +106,7 @@ function hang(t, tier, ctx, opts = {}) {
   const fr = tier === 'L' && A.frame !== false;
   const svg = picture
     ? `<img class="pic" src="${attr(picture)}" alt="" width="640" height="336" loading="lazy" decoding="async">`
-    : `<svg class="art" viewBox="0 0 ${w} ${h}"${tier === 'L' && A.frame !== false ? ' preserveAspectRatio="xMidYMid slice"' : ''}${tier === 'L' ? '' : ` width="${Math.ceil(w * (tier === 'S' ? 1.3 : 1))}" height="${Math.ceil(h * (tier === 'S' ? 1.3 : 1))}"`} aria-hidden="true" focusable="false">${body}</svg>`;
+    : `<svg class="art" viewBox="0 0 ${w} ${h}"${tier === 'L' && A.frame !== false ? ' preserveAspectRatio="xMidYMid slice"' : ''}${tier === 'L' || tier === 'K' ? '' : ` width="${Math.ceil(w * (tier === 'S' ? 1.3 : 1))}" height="${Math.ceil(h * (tier === 'S' ? 1.3 : 1))}"`} aria-hidden="true" focusable="false">${body}</svg>`;
   const mk = markOf(t), st = mk && tier === 'L' ? stampSvg(mk) : '', plate = A.plate !== false;
   const eager = ctx.eager > 0 && tier === 'L' && fr; if (eager) ctx.eager--;
   const frameImg = `<img class="frimg" alt="" src="${attr(pics.frame.src)}" srcset="${attr(pics.frame.srcset)}" sizes="${pics.frame.sizes}" width="${pics.frame.w}" height="${pics.frame.h}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
@@ -115,14 +118,15 @@ function hang(t, tier, ctx, opts = {}) {
     + (typeof f.access === 'string' ? `<span class="access">${esc(f.access)}</span>` : '') + (built ? `<span class="log">Built <time datetime="${attr(t.date)}">${built}</time></span>` : '')
     + (typeof f.host === 'string' ? `<span class="host">${f.host.split('.').map((l) => `<span>${esc(l)}</span>`).join('.<wbr>')}</span>` : '') + (own ? `<span class="line">${esc(own)}</span>` : '');
   const slip = bits ? `<span class="slip">${bits}</span>` : '';
-  // site: a study's plate carries its whole title, word-wrapped to three lines (the drawings letter it small or not at all)
-  const paper = t.kind === 'paper' && tier === 'L';
+  // site: a thing in the research case has no plate: its name is a paper tag, in the page's own type (a phone can read it), the study's number above it
+  const tag = tier === 'K' ? `<span class="tag">${typeof t.facts?.n === 'number' ? `<span class="tn">Study ${t.facts.n}</span>` : ''}<span class="tt">${esc(t.title)}</span></span>` : '';
   const stampIn = st || (opts.stamp && mk ? stampSvg(mk, 66) : '');
   const inner = (fr ? `<span class="fr">${svg}${frameImg}${stampIn}${tier === 'L' ? slip : ''}</span>` : `<span class="fr bare">${svg}${stampIn}${tier === 'L' ? slip : ''}</span>`)
-    + (paper ? plateSvg(t.title, 15, 250, mk, 3, 12) : plate ? plateSvg(t.title, tier === 'L' ? 15 : 12, tier === 'L' ? 280 : tier === 'M' ? 73 : 130, mk) : '')
-    + (mk && !plate && !paper && !stampIn && tier !== 'L' ? `<svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${mark(mk, 6, 6, PAL.brassHi, PAL.ink)}</svg>` : '')
+    + tag
+    + (tier === 'K' ? '' : plate ? plateSvg(t.title, tier === 'L' ? 15 : 12, tier === 'L' ? 280 : tier === 'M' ? 73 : 130, mk) : '')
+    + (mk && !plate && tier !== 'K' && !stampIn && tier !== 'L' ? `<svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${mark(mk, 6, 6, PAL.brassHi, PAL.ink)}</svg>` : '')
     + (tier === 'L' ? '' : slip);
-  return `<li ${liAttrs}>${open}${inner}${close}</li>`;
+  return `<li ${liAttrs.replace('obj t' + tier, 'obj t' + tier + (opts.wide ? ' wide' : ''))}>${open}${inner}${close}</li>`;
 }
 
 // the hooks hang in even rows (13 in rows of 4 -> 4,3,3,3): for each number of hooks a row can hold (p), where the rows
@@ -170,6 +174,25 @@ const section = (cls, name, items, tier, ctx) => {
   if (cls === 'shelf') { const r = shelfRows(hung); return `<section class="tier shelf" aria-labelledby="${hid}"><h2 class="sr" id="${hid}">${name}</h2><ul class="plank" style="${r.style}">${r.html}</ul></section>`; }
   return `<section class="tier ${cls}" aria-labelledby="${hid}"><h2 class="sr" id="${hid}">${name}</h2><ul${cls === 'big' ? ` data-n="${hung.length}"` : ''}>${hung.join('')}</ul></section>`;
 };
+
+// ---- the research case: one painted specimen case on the wall for all the studies (site: docs/builds-wall.md). The studies that have a
+// large drawing of their own (art-papers.js, at most CASE_FEATURES, newest first) lie wide across its top; every other study is
+// a small object in a compartment (art-specimens.js), the newest CASE_SPECIMENS of them, and what does not fit is one compartment
+// that says how many more there are and opens Research. The case's name plate opens Research too, and so does the rest of its frame.
+export const CASE_FEATURES = 3, CASE_SPECIMENS = 12;
+const specOf = (t) => { const o = t.facts && t.facts.specimen, c = t.facts && t.facts.chart; return ART['spec-' + o] ? 'spec-' + o : ART['spec-' + c] ? 'spec-' + c : 'spec-generic'; };
+const studyOf = (t) => String(t.id).replace(/^study-/, '');
+function caseSection(studies, site, ctx) {
+  const url = new URL('/research/', site).href, drawn = studies.filter((t) => ART['paper-' + studyOf(t)]).slice(0, CASE_FEATURES);
+  const rest = studies.filter((t) => !drawn.includes(t)), shown = rest.slice(0, CASE_SPECIMENS), more = rest.length - shown.length;
+  const hung = (t, art, wide) => { try { return hang({ ...t, art }, 'K', ctx, { wide }); } catch (e) { console.warn('wall: could not hang', t && t.id, e); return ''; } };
+  const lis = [...drawn.map((t) => hung(t, 'paper-' + studyOf(t), true)), ...shown.map((t) => hung(t, specOf(t), false))].filter(Boolean);
+  if (more > 0) lis.push(`<li class="obj tK more" data-id="research-more" data-kind="more"><a class="thing" href="${attr(url)}" aria-label="${more} more ${more === 1 ? 'study' : 'studies'} in Research"><span class="fr bare"><svg class="art" viewBox="0 0 120 84" aria-hidden="true" focusable="false">${ART['spec-more'].draw({ id: 'more', facts: { more } }, ctx.X)}</svg></span><span class="tag"><span class="tn">${more} more</span><span class="tt">${more === 1 ? 'study' : 'studies'} in Research</span></span></a></li>`);
+  const n = studies.length, mk = { by: 'Council', machine: true };
+  const badge = `<svg class="cnt" viewBox="0 0 60 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="58" height="30" rx="3" fill="${PAL.brass}" stroke="${PAL.ink}" stroke-width="1.6"/><rect x="4" y="4" width="52" height="24" rx="1.5" fill="${PAL.paper}" stroke="${PAL.brassLo}"/>${letters(String(n), 'sign', 26, { x: 30, y: 22.5, anchor: 'middle', fill: PAL.ink, maxW: 48 })}</svg>`;
+  const name = `<a class="casename" href="${attr(url)}" aria-label="${attr(`Research: ${n} ${n === 1 ? 'study' : 'studies'}, all of them. Made by Council`)}">${plateSvg('Research', 22, 200, mk)}${badge}</a>`;
+  return `<section class="tier case" aria-labelledby="wall-h-case"><h2 class="sr" id="wall-h-case">The research case</h2><div class="specase">${name}<ul class="specs" data-n="${lis.length}">${lis.join('')}</ul></div></section>`;
+}
 
 // drawer contents: a card or a flat thing (flat drawings are seen from above); the attic holds everything as cards
 // site: an attic card keeps its maker's stamp (the ◆ and the name, as on a frame), so machine work stays marked below the turn
@@ -246,7 +269,7 @@ export function renderWall(wall, { pics, now = Date.now(), heading = 'Builds', o
   useGlyphs(glyphs, (font, ch) => { used.add(font + ch); if (onChar) onChar(font, ch); }); resetUid();
   const X = buildX(now), P = plan(wall), ctx = { X, pics, now, eager: 1 };
   const sign = signOf(heading, pics);
-  const upper = (P.L.length ? section('big', 'Large things', P.L, 'L', ctx) : '') + (P.M.length ? section('hooks', 'Things on hooks', P.M, 'M', ctx) : '');
+  const upper = (P.L.length ? section('big', 'Large things', P.L, 'L', ctx) : '') + (P.studies.length ? caseSection(P.studies, (wall.site && wall.site.url) || 'https://bottomuplabs.ai/', ctx) : '') + (P.M.length ? section('hooks', 'Things on hooks', P.M, 'M', ctx) : '');
   const lower = (P.S.length ? section('shelf', 'Things on the shelf', P.S, 'S', ctx) : '') + (P.drawers.length ? counter(P.drawers, ctx) : '');
   const kit = trimZeros(takeShared()), d = dedupe([upper, lower].map(trimZeros), kit), sh = shareShapes(d.parts), [up, low] = sh.parts;
   const defs = `<svg class="wall-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${glyphDefs(used)}${kit}${d.sprite}${sh.sprite}</defs></svg>`;

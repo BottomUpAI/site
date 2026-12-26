@@ -1,5 +1,6 @@
 n: 4
 date: 2026-12-25
+specimen: patch
 title: Does a review's second round go back over the first round's fixes?
 answer: "Yes, far more than their size predicts. The fixes were a sliver of the code, yet in the typical review they held 44% of what the second round changed."
 learned: saw

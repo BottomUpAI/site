@@ -1,5 +1,6 @@
 n: 10
 date: 2026-12-25
+specimen: gate
 title: How often does a short first test give the wrong go or no-go?
 answer: "In simulation, when its items come in batches, a short first test turns away a task in the middle of the allowed range 42% of the time, far more often than with independent items."
 learned: saw
