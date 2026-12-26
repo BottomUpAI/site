@@ -13,3 +13,8 @@ export const thicknessOf = (sections: number) => (sections <= 2 ? 1 : sections <
 
 /** The next book in a series: the first one not complete, else none. */
 export const litOf = (books: { id: string; status: string }[]) => books.find((b) => b.status !== "complete")?.id;
+
+/** Whether a title can be lettered whole up a spine of this height step (44px at 1, 24px a step more), less the book's
+ *  padding and edge, and its number when it has one. A title that would be cut short is not lettered at all: "Ma…" names nothing. */
+export const titleFits = (title: string, step: number, numbered: boolean) =>
+  title.length * 6.6 <= 20 + 24 * step - 15 - (numbered ? 15 : 0);

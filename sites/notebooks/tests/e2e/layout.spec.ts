@@ -38,3 +38,20 @@ for (const { name, path } of PAGES) {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   });
 }
+
+// A wide line scrolls inside its box: the box can take the keyboard's focus, and its edge fades where more lies beyond
+// (a scroll-driven fade), and not at all on a box that fits.
+test("notebook-outputs: a box with a wider line fades at the edge where it scrolls on", async ({ page }) => {
+  await page.goto("/basics/01-outputs/", { waitUntil: "networkidle" });
+  const boxes = await page.locator("pre.output, pre.astro-code").evaluateAll((els) =>
+    els.map((e) => ({ wide: e.scrollWidth > e.clientWidth, focusable: e.tabIndex === 0, right: getComputedStyle(e).getPropertyValue("--fade-r") })),
+  );
+  expect(boxes.some((b) => b.wide)).toBe(true);
+  for (const b of boxes) {
+    expect(b.focusable).toBe(true);
+    expect(b.right === "0px").toBe(!b.wide);
+  }
+  const wide = page.locator("pre.output").filter({ hasText: "wide wide" });
+  await wide.evaluate((e) => e.scrollTo({ left: e.scrollWidth }));
+  await expect.poll(() => wide.evaluate((e) => getComputedStyle(e).getPropertyValue("--fade-r"))).toBe("0px");
+});
