@@ -79,9 +79,21 @@ export function climb(days: Day[], posts: { date: string; title: string; url: st
     // the list numbers every post, newest first, so a flag takes its post's place in that list, not among the flags
     fl.n = posts.filter((p) => p.date >= fl.date).length;
     const before = flags[i - 1];
-    // never past the board's top edge: a flag high on the line has less room to be raised
-    if (before !== undefined && fl.x - before.x < 14) fl.lift = Math.max(0, Math.min(before.lift + 14, 42, fl.y - FLAG - 1));
+    if (before !== undefined && fl.x - before.x < 14) fl.lift = Math.min(before.lift + 14, 42);
   });
+  // Never past the board's top edge: a run of close flags with too little room above them for full steps shares out the room it has,
+  // in even steps, so no two of them stand on the same spot.
+  for (let a = 0; a < flags.length; ) {
+    let b = a + 1;
+    while (b < flags.length && flags[b]!.x - flags[b - 1]!.x < 14) b++;
+    const run = flags.slice(a, b);
+    if (run.some((fl) => fl.lift > fl.y - FLAG - 1)) {
+      const room = Math.max(0, Math.min(42, ...run.map((fl) => fl.y - FLAG - 1)));
+      const step = Math.min(14, room / (run.length - 1));
+      run.forEach((fl, j) => (fl.lift = Math.round(j * step * 10) / 10));
+    }
+    a = b;
+  }
   const years: Climb["years"] = [];
   for (let y = Number(first.slice(0, 4)) + 1; `${y}-01-01` <= last; y++) years.push({ year: String(y), x: X(index(`${y}-01-01`)) });
   const pin =

@@ -41,8 +41,15 @@ describe("climb", () => {
     const c = climb(days, top)!;
     expect(c.flags.some((f) => f.y === BOARD.top)).toBe(true);
     for (const f of c.flags) expect(f.y - FLAG - f.lift).toBeGreaterThanOrEqual(0);
-    // one raise still fits at the very top
-    expect(c.flags.filter((f) => f.y === BOARD.top).map((f) => f.lift)).toEqual([0, 14, 15]);
+    // the three at the very top share the room above them in even steps: none stands on another
+    expect(c.flags.filter((f) => f.y === BOARD.top).map((f) => f.lift)).toEqual([0, 7.5, 15]);
+  });
+
+  test("four close flags at the top of the line never overprint: each stands on its own step", () => {
+    const four = flagsOf(["2026-02-01", "2026-02-01", "2026-02-01", "2026-02-01"].map((date, i) => ({ date, title: String(i), url: `/${i}/` })));
+    const lifts = climb(days, four)!.flags.map((f) => f.lift);
+    expect(lifts).toEqual([0, 5, 10, 15]);
+    expect(new Set(lifts).size).toBe(4);
   });
 
   test("a pin says what had been added up by the end of that day", () => {
