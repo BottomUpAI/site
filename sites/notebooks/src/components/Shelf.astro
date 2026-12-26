@@ -29,6 +29,7 @@ const size = (at: number) => { const { step, thick, tight } = sized[at]!; return
 const leans = (at: number) => !numbered && current === undefined && (at === 4 || at === 11) && at + 1 < notebooks.length && notebooks[at + 1]!.subject === notebooks[at]!.subject && sized[at + 1]!.step >= sized[at]!.step;
 if (on && notebooks.length > TIPS) throw new Error(`The shelf's tip rules (styles/shelf.css) cover ${TIPS} books; raise TIPS in scripts/bindings/gen_css.py and lib/shelf.ts.`);
 for (const n of notebooks) if (on && sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered).tight && n.title.length > 100) throw new Error(`The title of ${n.id} is too long for any spine (${n.title.length} letters; 100 at most).`);
+const Foot = subjects.length > 1 ? "figcaption" : "div"; // a caption only when there is a legend to read; the tips are hidden from a screen reader
 const tip = (n: Notebook) =>
   [n.title, n.subjectTitle, n.completed !== undefined ? `Completed ${n.completed}` : STATUS_LABEL[n.status], `${n.cells.length} cells`].join(" · ");
 ---
@@ -64,19 +65,19 @@ const tip = (n: Notebook) =>
             </li>
           ))}
         </ul>
-        <div class="foot">
+        <Foot class="foot">
           {subjects.length > 1 && (
-            <figcaption>
+            <div class="legend">
               <span class="hint">Pick a book to open it.</span>
               {subjects.map((id) => (
                 <span class={`d${designOf(id)}`}>{notebooks.find((n) => n.subject === id)!.subjectTitle}</span>
               ))}
-            </figcaption>
+            </div>
           )}
           <div class="tips" aria-hidden="true">
             {notebooks.map((n) => <span class:list={{ out: n.id === current }}>{tip(n)}</span>)}
           </div>
-        </div>
+        </Foot>
       </figure>
     </>
   )

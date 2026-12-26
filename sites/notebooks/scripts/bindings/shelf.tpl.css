@@ -55,7 +55,7 @@
 .shelf .pn{flex:1 1 auto;min-height:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:2px;padding:9px 1px;font-weight:400;clip-path:var(--shape);
   background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,240,210,.05) 18%,transparent 44%,rgba(0,0,0,.08) 80%,rgba(0,0,0,.26)),var(--piece);
   box-shadow:var(--ruleshadow,)inset 1px 2px 3px rgba(0,0,0,.75),inset -1px -1px 2px rgba(255,235,200,.16)}
-.shelf .pn::before,.shelf .pn::after{content:"";flex:0 100000 8px;width:14px;height:8px;min-height:0;background:var(--end) 50% 50%/14px 8px no-repeat;opacity:var(--gs,1)}
+.shelf .pn::before,.shelf .pn::after{content:"";flex:0 100000 8px;width:14px;height:8px;min-height:0;background:var(--end) 50% 50%/14px clamp(0px,calc((100% - 7.5px)*99),8px) no-repeat;opacity:var(--gs,1)} /* whole or not at all: squeezed, it is not drawn */
 .shelf .bk-t span{flex:0 1 auto;position:relative;z-index:1;display:block;min-height:0;text-wrap:balance;font:700 11.5px/1.3 "Playfair Display SC",Georgia,serif;letter-spacing:.02em;font-variant-numeric:lining-nums;overflow-wrap:anywhere;
   color:transparent;background-image:var(--sheen),var(--gilt);background-size:100% 300%,auto;background-position:0 100%,0 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text}
 .shelf i{position:relative;flex:none;margin:0 3px 6px;padding:3px 0;text-align:center;font:700 12px/1 "Playfair Display SC",Georgia,serif;font-style:normal;background:var(--piece);border:1px solid var(--gl);color:var(--gl)}
@@ -74,15 +74,15 @@
 /* the foot: the legend, and in the same place the line that names the book under the pointer (they never both show, so there is no empty band) */
 .shelf .foot{display:grid;padding-top:var(--space-3);min-height:2.6rem;align-content:start}
 .shelf .foot>*{grid-area:1/1;min-width:0}
-.shelf figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--space-3);font:400 .6875rem/1.4 var(--font-mono);color:#d9cfb6}
-.shelf figcaption .hint{flex:0 0 100%;color:#efe6d0}
-.shelf figcaption span:not(.hint)::before{content:"";display:inline-block;width:1.15rem;height:2.1rem;margin-right:.5em;vertical-align:middle;position:static;inset:auto;
+.shelf .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--space-3);font:400 .6875rem/1.4 var(--font-mono);color:#d9cfb6}
+.shelf .legend .hint{flex:0 0 100%;color:#efe6d0}
+.shelf .legend span:not(.hint)::before{content:"";display:inline-block;width:1.15rem;height:2.1rem;margin-right:.5em;vertical-align:middle;position:static;inset:auto;
   background:var(--cpb),var(--fl,none),var(--fill,none),var(--grain),var(--cloth);border:1px solid var(--gl);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
 .shelf .tips{font:400 .75rem/1.3 var(--font-mono);color:#efe6d0;font-variant-numeric:tabular-nums;align-self:start}
 .shelf .tips>*{display:none}
 .shelf .tips>.out{display:block}
 .shelf:has(a:is(:hover,:focus-visible)) .tips>.out{display:none}
-.shelf:has(a:is(:hover,:focus-visible)) figcaption,.shelf:has(li.out) figcaption{visibility:hidden}
+.shelf:has(a:is(:hover,:focus-visible)) .legend,.shelf:has(li.out) .legend{visibility:hidden}
 /*HAS*/
 @media (prefers-reduced-motion:no-preference){
   .shelf .bk{transition:transform .5s ease-out}
@@ -102,9 +102,9 @@
   .shelf i{background:Canvas;border-color:CanvasText;color:CanvasText}
   .shelf li.out .mk::before{background:Highlight;box-shadow:none}
   .shelf li.lit .mk::after{background:Highlight}
-  .shelf figcaption,.shelf .tips{color:CanvasText}
-  .shelf figcaption span:not(.hint)::before{background:CanvasText;border-color:CanvasText}
+  .shelf .legend,.shelf .tips{color:CanvasText}
+  .shelf .legend span:not(.hint)::before{background:CanvasText;border-color:CanvasText}
 }
 @media print{.shelf{display:none}}
 .shelf .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.shelf{overflow-x:clip}.shelf figcaption span,.shelf .tips>*{overflow-wrap:anywhere;min-width:0}
+.shelf{overflow-x:clip}.shelf .legend span,.shelf .tips>*{overflow-wrap:anywhere;min-width:0}

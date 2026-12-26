@@ -134,12 +134,12 @@ test("every book has a head and a foot compartment worth tooling, and its title 
 test("the legend's swatches are each a piece of its binding and differ; every book carries a mark that it opens", async ({ page }) => {
   test.skip(!CHART);
   await page.goto("/", { waitUntil: "networkidle" });
-  const sw = await page.locator(".shelf figcaption span:not(.hint)").evaluateAll((els) => els.map((e) => getComputedStyle(e, "::before").backgroundImage));
+  const sw = await page.locator(".shelf .legend span:not(.hint)").evaluateAll((els) => els.map((e) => getComputedStyle(e, "::before").backgroundImage));
   expect(sw.length).toBeGreaterThan(1);
   expect(new Set(sw).size, "swatches differ").toBe(sw.length);
   const tabs = await page.locator(".shelf li:not(.out) .mk").evaluateAll((els) => els.map((e) => getComputedStyle(e, "::before").clipPath));
   expect(tabs.every((c) => c !== "none")).toBe(true);
-  const foot = await page.locator(".shelf .foot").boundingBox(), cap = await page.locator(".shelf figcaption").boundingBox(), shelf = await page.locator(".shelf").boundingBox();
+  const foot = await page.locator(".shelf .foot").boundingBox(), cap = await page.locator(".shelf .legend").boundingBox(), shelf = await page.locator(".shelf").boundingBox();
   expect(shelf!.y + shelf!.height - (cap!.y + cap!.height), "no empty band under the legend").toBeLessThan(60);
   expect(foot).not.toBeNull();
 });

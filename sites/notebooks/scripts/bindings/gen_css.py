@@ -134,16 +134,16 @@ ENDS = {
 DESIGNS = [
  dict(n="shaders", cloth="#244a73", piece="#0c1b30", g="y", grain="sand", band="fil", shape="cartouche", cs="wave", kc="dots", roll="wave", full="waves", ends="diamond", gt=.8, gb=1.6, pm=6, bwx=8),
  dict(n="rays", cloth="#6a1f26", piece="#2e0a0e", g="r", grain="rib", band="fil", shape="point", cs="sun", kc="fan", ao="rays", roll="tooth", ends="bar"),
- dict(n="arrays", cloth="#6d4326", piece="#173024", g="y", grain="calf", band="raised", shape="tablet", rule=1, cs="cell", kc="loz", roll="cells", fill="cells", fc=("#7c2b2c", "#1f4a35", "#d9cfae"), ends="dots"),
+ dict(n="arrays", cloth="#6d4326", piece="#173024", g="y", grain="calf", band="raised", shape="tablet", rule=1, cs="cell", md="#173024", mdsq=1, kc="loz", roll="cells", fill="cells", fc=("#7c2b2c", "#1f4a35", "#d9cfae"), ends="dots"),
  dict(n="cnns", cloth="#17505a", piece="#062a31", g="y", grain="morocco", band="fil", shape="notch", cs="window", kc="fret", ao="strap", roll="fret", ends="bar"),
- dict(n="tensors", cloth="#6b5a4c", piece="#17141f", g="p", grain="marble", band="fil", shape="tablet", rule=1, cs="lattice", kc="dots", roll="bead", ends="dots", pm=3),
- dict(n="arena", cloth="#d9cfae", piece="#5c1f21", g="y", grain="vellum", band="raised", shape="round", rule=1, cs="flower", kc="tendril", roll="leaf", vine=1, ends="leaf", pm=6, bwx=8),
+ dict(n="tensors", cloth="#6b5a4c", piece="#17141f", g="p", grain="marble", band="fil", shape="tablet", rule=1, cs="lattice", md="#17141f", kc="dots", roll="bead", ends="dots", pm=3),
+ dict(n="arena", cloth="#d9cfae", piece="#5c1f21", g="y", grain="vellum", band="raised", shape="round", rule=1, cs="flower", md="#5c1f21", kc="tendril", roll="leaf", vine=1, ends="leaf", pm=6, bwx=8),
  dict(n="s0", cloth="#59592e", piece="#222210", g="y", grain="sand", band="fil", shape="round", rule=1, cs="quatre", kc="tendril", roll="leaf", vine=1, ends="leaf", pm=6, bwx=8),
  dict(n="s1", cloth="#4b2b4b", piece="#2a1229", g="p", grain="rib", band="fil", shape="cartouche", cs="star", kc="star", ao="stars", roll="twist", ends="diamond"),
  dict(n="s2", cloth="#4b5560", piece="#1b2027", g="p", grain="bead", band="fil", shape="point", cs="anchor", kc="loz", roll="twist", full="rope", ends="bar", pm=9, bwx=12),
  dict(n="s3", cloth="#a0532d", piece="#46190a", g="y", grain="sand", band="fil", shape="notch", cs="rings", kc="fret", ao="strap", roll="fret", ends="diamond"),
  dict(n="s4", cloth="#1c1c20", piece="#33100f", g="y", grain="rib", band="fil", shape="tablet", rule=1, cs="dotlozenge", kc="dots", ao="pt", roll="dots", ends="dots"),
- dict(n="s5", cloth="#1d3258", piece="#5a1f22", g="y", grain="morocco", band="raised", shape="notch", cs="chev", kc="loz", roll="tooth", fill="chev", fc=("#8a2c30", "#d9cfae"), ends="diamond"),
+ dict(n="s5", cloth="#1d3258", piece="#5a1f22", g="y", grain="morocco", band="raised", shape="notch", cs="chev", md="#1d3258", kc="loz", roll="tooth", fill="chev", fc=("#8a2c30", "#d9cfae"), ends="diamond"),
  dict(n="s6", cloth="#7b4a22", piece="#18130d", g="y", grain="calf", band="raised", shape="round", rule=1, cs="shell", kc="fan", ao="fans", roll="twist", ends="leaf"),
  dict(n="s7", cloth="#2d5c46", piece="#0b281c", g="r", grain="diaper", band="fil", shape="cartouche", cs="lattice", kc="fret", ao="strap", roll="fret", ends="bar"),
 ]
@@ -163,12 +163,15 @@ def design_css():
         if d["band"] == "raised": v["x2"] = "block"
         if d.get("pm"): v["pm"] = f"{d['pm']}px"
         if d.get("bwx"): v["bwx"] = f"{d['bwx']}px"
-        # the compartment: centre tool, a darker disc behind it, four corner pieces, an all-over small tool
+        # the compartment: centre tool, a darker disc or an onlay (md) behind it, four corner pieces, an all-over small tool
         cs, kc, ao, rl, en = d.get("cs"), d.get("kc"), d.get("ao"), d["roll"], d["ends"]
         layers, only = [], []
         if cs:
             layers.append(f"{reg(f'c-{cs}-{g}', tile(CENTRE[cs], 28, 28, g))} 50% 50%/var(--cs) var(--cs) no-repeat")
-            layers.append("radial-gradient(circle,rgba(0,0,0,.34) 0 52%,transparent 55%) 50% 50%/calc(var(--cs)*1.35) calc(var(--cs)*1.35) no-repeat")
+            box = "50% 50%/calc(var(--cs)*1.35) calc(var(--cs)*1.35) no-repeat"
+            if d.get("mdsq"): layers.append(f"linear-gradient({d['md']},{d['md']}) 50% 50%/var(--cs) var(--cs) no-repeat")   # a square onlay, for a square tool
+            elif d.get("md"): layers.append(f"radial-gradient(circle,{d['md']} 0 52%,{gold} 54% 58%,transparent 60%) 50% 50%/calc(var(--cs)*1.12) calc(var(--cs)*1.12) no-repeat")   # a round onlay with a gilt rim: a shadow reads as a smudge on pale or many-coloured ground
+            else: layers.append(f"radial-gradient(circle,rgba(0,0,0,.34) 0 52%,transparent 55%) {box}")
         if kc:
             for k, (pos, fl) in enumerate([("0 0", ""), ("100% 0", "x"), ("0 100%", "y"), ("100% 100%", "xy")]):
                 layers.append(f"{reg(f'k-{kc}-{g}-{fl}', tile(CORNER[kc], 12, 12, g, fl))} {pos}/var(--ks) var(--ks) no-repeat")

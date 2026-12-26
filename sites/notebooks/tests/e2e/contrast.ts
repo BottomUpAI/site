@@ -20,11 +20,11 @@ export async function measure(page: Page, shelfSel = ".shelf"): Promise<{ title:
     const load = async (b64: string) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const bm = await createImageBitmap(new Blob([u], { type: "image/png" })); const c = new OffscreenCanvas(bm.width, bm.height), x = c.getContext("2d")!; x.drawImage(bm, 0, 0); return x.getImageData(0, 0, bm.width, bm.height); };
     const a = await load(A), b = await load(B), w = await load(Wh), kk = await load(Bk), W = a.width, k = a.width / document.documentElement.clientWidth;
     const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-    const L = (d: Uint8ClampedArray, i: number) => 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+    const L = (d: Uint8ClampedArray, i: number) => 0.2126 * lin(d[i]!) + 0.7152 * lin(d[i + 1]!) + 0.0722 * lin(d[i + 2]!);
     return books.map((bk) => {
       const x0 = Math.max(0, Math.floor(bk.x * k) - 2), x1 = Math.min(W, Math.ceil((bk.x + bk.w) * k) + 2), y0 = Math.floor(bk.y * k) - 2, y1 = Math.ceil((bk.y + bk.h) * k) + 2;
       const core: [number, number][] = [];
-      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; const d = Math.abs(w.data[i] - kk.data[i]) + Math.abs(w.data[i + 1] - kk.data[i + 1]) + Math.abs(w.data[i + 2] - kk.data[i + 2]); if (d >= 760) core.push([i, d]); }
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; const d = Math.abs(w.data[i]! - kk.data[i]!) + Math.abs(w.data[i + 1]! - kk.data[i + 1]!) + Math.abs(w.data[i + 2]! - kk.data[i + 2]!); if (d >= 760) core.push([i, d]); }
       const cr = core.map(([i]) => { const l1 = L(a.data, i), l2 = L(b.data, i); const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1]; return (hi + 0.05) / (lo + 0.05); }).sort((p, q) => p - q);
       return { title: bk.title, n: cr.length, min: cr[0] ?? 0, p5: cr[Math.floor(cr.length * 0.05)] ?? 0 };
     });
