@@ -56,9 +56,16 @@ test("at 390 the host reads as a link and breaks only between its labels, never 
   expect(await hosts.count()).toBeGreaterThan(0);
   for (const h of await hosts.all()) {
     expect(await h.evaluate((e) => getComputedStyle(e).textDecorationLine)).toContain("underline");
-    // each label (fixture-one, .build, ...) sits on one line
-    expect(await h.locator("> span").evaluateAll((els) => els.map((e) => e.getClientRects().length))).toEqual(expect.arrayContaining([1]));
-    expect(await h.locator("> span").evaluateAll((els) => els.every((e) => e.getClientRects().length === 1))).toBe(true);
+    // each label (fixture-one, .build, ...) sits on one line: a hyphened one is a whole box, the others text between break points
+    const lines = await h.evaluate((e) =>
+      [...e.childNodes].filter((n) => n.nodeName !== "WBR").map((n) => {
+        const r = document.createRange();
+        r.selectNodeContents(n);
+        return { t: n.textContent, tops: new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size };
+      }),
+    );
+    expect(lines.length).toBeGreaterThan(1);
+    for (const l of lines) expect(l.tops, l.t ?? "").toBe(1);
     expect(await h.evaluate((e) => e.textContent)).toMatch(/^[a-z0-9.-]+$/);
   }
 });
