@@ -530,7 +530,7 @@ describe("the research case, whatever the number of studies", () => {
     expect(unknown.label).toBe(plainChart.label);
     expect(unknown.art.length).toBeGreaterThan(100);
     expect(known.label).not.toBe(plainChart.label);
-    expect(known.label).toContain(String(ART["spec-report"].label({ title: "Odd 1?", facts: { specimen: "report" } })));
+    expect(known.label).toContain(String((ART as Record<string, { label: (t: unknown) => string }>)["spec-report"]!.label({ title: "Odd 1?", facts: { specimen: "report" } })));
     const bare = labelOfStudy(study({ specimen: "no-such-object" }, 2)), nothing = labelOfStudy(study({}, 3));
     expect(bare.label).toContain("a folded paper");
     expect(nothing.label).toContain("a folded paper");
@@ -565,13 +565,13 @@ describe("plan(): studies are one list, never in a tier or a drawer", () => {
   const data = (n: number, over: object = {}) => ({ site: { name: "S", url: "https://s.example/" }, drawers: [], things: [...Array.from({ length: n }, (_, i) => paper(i, over)), ...games] });
 
   test("sixty studies are all in `studies`, newest first, and nothing else moves", () => {
-    const P = plan(data(60)), P0 = plan(data(0));
-    expect(P.studies.length).toBe(60);
-    const dates = P.studies.map((t: { date: string }) => t.date);
+    const P = plan(data(60)) as unknown as Record<string, { id: string; kind: string }[]> & { drawers: { id: string; items: { id: string; kind: string }[] }[] }, P0 = plan(data(0)) as typeof P;
+    expect(P.studies!.length).toBe(60);
+    const dates = P.studies!.map((t) => (t as unknown as { date: string }).date);
     expect(dates).toEqual([...dates].sort().reverse());
-    for (const k of ["L", "M", "S"]) expect(P[k].map((t: { id: string }) => t.id)).toEqual(P0[k].map((t: { id: string }) => t.id));
-    expect(P.drawers.map((d: { id: string; items: { id: string }[] }) => [d.id, d.items.map((t) => t.id)])).toEqual(P0.drawers.map((d: { id: string; items: { id: string }[] }) => [d.id, d.items.map((t) => t.id)]));
-    for (const l of [P.L, P.M, P.S, ...P.drawers.map((d: { items: unknown[] }) => d.items)]) expect(l.some((t: { kind: string }) => t.kind === "paper")).toBe(false);
+    for (const k of ["L", "M", "S"]) expect(P[k]!.map((t) => t.id)).toEqual(P0[k]!.map((t) => t.id));
+    expect(P.drawers.map((d) => [d.id, d.items.map((t) => t.id)])).toEqual(P0.drawers.map((d) => [d.id, d.items.map((t) => t.id)]));
+    for (const l of [P.L, P.M, P.S, ...P.drawers.map((d) => d.items)]) expect(l!.some((t) => t.kind === "paper")).toBe(false);
     expect(P0.studies).toEqual([]);
   });
 
