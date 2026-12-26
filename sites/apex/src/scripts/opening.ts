@@ -30,7 +30,8 @@ export function openStage(doc: Document, win: Window): void {
     win.sessionStorage.setItem(PLAYED, "1");
   } catch {}
   if (played) stage.classList.add("quick");
-  if (paused || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // a script that comes after the style's own fallbacks have begun (5 s) finds the stage already opening itself: it is shown whole, not darkened again
+  if (paused || win.performance.now() > 5000 || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.classList.add("now", "dressed", "draped", "hung", "up");
     return;
   }
@@ -59,14 +60,18 @@ export function openStage(doc: Document, win: Window): void {
   void Promise.all([...house, lit]).then((done) => {
     const wait = Math.max(0, (stage.classList.contains("quick") ? 0 : BEAT_MS) - (win.performance.now() - Math.max(...(done.slice(0, 3) as number[]))));
     win.setTimeout(() => {
-      // a board whose picture is not in yet stands out of sight (a hung one above the stage, any other clear) until it is, then comes in: the hung ones lowered, the rest as a fade
-      const late = seen().filter((i) => !i.complete);
-      for (const i of late) {
-        const board = i.closest(".hang") ?? i;
-        board.classList.add("wait");
-        void within(decoded(i), LATE_MS).then(() => board.classList.remove("wait"));
+      try {
+        // a board whose picture is not in yet stands out of sight (a hung one above the stage, any other clear) until all of its pictures are, then comes in: the hung ones lowered, the rest as a fade
+        const boards = new Map<Element, HTMLImageElement[]>();
+        for (const i of seen().filter((i) => !i.complete)) {
+          const board = i.closest(".hang") ?? i;
+          board.classList.add("wait");
+          boards.set(board, [...(boards.get(board) ?? []), i]);
+        }
+        for (const [board, pics] of boards) void within(Promise.all(pics.map(decoded)), LATE_MS).then(() => board.classList.remove("wait"));
+      } finally {
+        stage.classList.add("up");
       }
-      stage.classList.add("up");
     }, wait);
   });
 }

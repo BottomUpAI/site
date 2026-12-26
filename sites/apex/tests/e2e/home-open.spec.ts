@@ -16,6 +16,7 @@ const AFTER_THE_SET = /\/(churn|grip|coil|head-open|sailor|arm-curl|eyes-pair|sk
 const PICTURE = /\/_astro\/[\w-]+\.[\w-]+\.webp$/;
 
 async function prepare(page: Page): Promise<void> {
+  await page.addInitScript(() => sessionStorage.removeItem("stage-opened")); // every load plays the whole opening, not the short one of a second visit
   await page.clock.setFixedTime(FIXTURE_NOW);
   await serveLive(page, FIXTURE_NOW);
 }
@@ -187,6 +188,7 @@ test("(touch) with reduced motion, or the stage paused, the stage is whole at on
   await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true);
   const reduced = await look(page);
   expect(reduced).toMatchObject({ lights: "none", set: "visible", tiles: "1", tab: "1", sign: "1", cls: true });
+  expect(["none", "0px"]).toContain(reduced.sun);
   // paused: the pause mark is kept in the page's storage
   const p2 = await page.context().newPage();
   await p2.addInitScript(() => localStorage.setItem("stage-paused", "1"));

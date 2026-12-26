@@ -61,6 +61,7 @@ export function startStage(win: Window): Stage | undefined {
       : new Promise<void>((done) => {
           const watch = new MutationObserver(() => stage.classList.contains("up") && (watch.disconnect(), done()));
           watch.observe(stage, { attributes: true, attributeFilter: ["class"] });
+          window.setTimeout(() => (watch.disconnect(), done()), 12_000); // if the opening's script never comes, the beast and the night are not held for ever
         });
   // pictures of the beast come after the first screen, and only when an incident asks for him
   const loadBeast = async () => {
