@@ -28,10 +28,10 @@ async function pixels(page: Page, box: { x: number; y: number; width: number; he
     const bmp = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
     const c = new OffscreenCanvas(bmp.width, bmp.height), g = c.getContext("2d")!;
     g.drawImage(bmp, 0, 0);
-    // the distinct colours only (a box of a few thousand pixels has far fewer colours)
-    const d = g.getImageData(0, 0, bmp.width, bmp.height).data, seen = new Set<number>();
-    for (let i = 0; i < d.length; i += 4) seen.add((d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!);
-    return [...seen].map((v) => [v >> 16, (v >> 8) & 255, v & 255] as [number, number, number]);
+    // the distinct colours only (a box of a few thousand pixels has far fewer colours), the commonest first
+    const d = g.getImageData(0, 0, bmp.width, bmp.height).data, seen = new Map<number, number>();
+    for (let i = 0; i < d.length; i += 4) { const v = (d[i]! << 16) | (d[i + 1]! << 8) | d[i + 2]!; seen.set(v, (seen.get(v) ?? 0) + 1); }
+    return [...seen].sort((a, b) => b[1] - a[1]).map(([v]) => [v >> 16, (v >> 8) & 255, v & 255] as [number, number, number]);
   }, png);
 }
 
@@ -308,8 +308,9 @@ test.describe("4. schemes, contrast, keyboard, no scripts, forced colours, print
     for (const path of [INDEX, ONE]) {
       await page.goto(path, { waitUntil: "networkidle" });
       // Under forced colours the words cannot be hidden (their colour is forced), so: the text colour against Canvas reaches 4.5:1,
-      // and every pixel in the text's box is a blend of the text colour and Canvas, so no picture (the damask, a stage) shows behind
-      // a word (Chromium paints a Canvas backplate behind text over a background picture).
+      // and the commonest colour in the text's box is Canvas itself, so no picture (the damask, a stage) is the ground of a word (Chromium
+      // paints a Canvas backplate behind text over a background picture). Not "every pixel is a blend of the two": letters smoothed for an
+      // LCD have orange and blue edges, and the damask is so nearly grey that it passed for a blend.
       const canvas = rgb(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor));
       const low: string[] = [];
       for (const sel of path === INDEX ? ["h1.rs-title", ".rs-gh", ".rs-gnote", ".rs-q a", ".rs-ans", ".rs-stamp", ".rs-intro p", ".turn .label"] : ["h1.rs-title", ".rs-back a", ".rs-study-sheet p", ".rs-study-sheet h2", ".turn .label"]) {
@@ -320,8 +321,8 @@ test.describe("4. schemes, contrast, keyboard, no scripts, forced colours, print
           if (ratio(fg, canvas) < 4.5) low.push(`${path} ${sel}: ${fg} on Canvas ${ratio(fg, canvas).toFixed(2)}`);
           const box = await el.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x + 1, y: r.y + 1, width: r.width - 2, height: r.height - 2 }; });
           const px = await pixels(page, box);
-          const off = px.filter((p) => { const t = p.map((c, i) => (canvas[i]! === fg[i]! ? NaN : (c - fg[i]!) / (canvas[i]! - fg[i]!))).filter((x) => !Number.isNaN(x)); const k = t.reduce((a, b) => a + b, 0) / t.length; return p.some((c, i) => Math.abs(c - (fg[i]! + k * (canvas[i]! - fg[i]!))) > 24); });
-          if (off.length > px.length * 0.02) low.push(`${path} ${sel} "${(await el.innerText()).slice(0, 30)}": ${off.length} of ${px.length} colours behind the words are not Canvas or ink`);
+          const ground = px[0]!;
+          if (ground.some((c, i) => Math.abs(c - canvas[i]!) > 4)) low.push(`${path} ${sel} "${(await el.innerText()).slice(0, 30)}": the ground behind the words is ${ground}, not Canvas (${canvas})`);
         }
       }
       expect(low).toEqual([]);
