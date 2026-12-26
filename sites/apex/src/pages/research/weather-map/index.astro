@@ -1,0 +1,88 @@
+---
+// /research/weather-map/: a drawn page, not a study. The sheet's markup, style and script are the finished weather-print page's own,
+// made into site files by tools/weather-map/ingest.mjs; the saved day and the outlines are hashed files the script fetches. With
+// scripts off the page shows a still of the newest sheet and that sheet's figures as text (still.json, from the page's own
+// functions). The page reads today's sheet only from FEED on this site (feed.ts). All its words are the agents', one ◆ turn.
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import Base from "../../../layouts/Base.astro";
+import body from "../../../research/weather-map/page.html?raw";
+import data from "../../../research/weather-map/still.json";
+import stillUrl from "../../../research/weather-map/still.webp?url";
+import { PIECE } from "../../../research/weather-map/piece";
+import { longDate } from "../../../lib/research.ts";
+import "../../../styles/research.css";
+import "../../../research/weather-map/page.css";
+import "../../../styles/weather-map.css";
+
+const DWM = "https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/1886/18860115.pdf";
+// What the still shows, said in words: the sheet's own date line and its synopsis, which the page writes from the figures.
+const alt = `The newest sheet, ${data.dateLine.replace("—", ", ")}: a cream sheet in red and green ink. A map of the United States with ${data.reporting} station circles, wind arrows, red isobars and dotted isotherms, the words HIGH and LOW, a text box at the lower left, the oval title “Weather Map” at the foot and the table of stations down the right side. Its synopsis: ${data.synopsis.text}`;
+---
+
+<Base title="Weather map · Research · Bottom-Up Labs" description={PIECE.description} path={`/research/${PIECE.slug}/`}>
+  <p class="rs-back"><a href="/research/">Research</a><span aria-hidden="true"> / </span>A drawn page · <time datetime={PIECE.date.toISOString().slice(0, 10)}>{longDate(PIECE.date)}</time></p>
+  <h1 class="rs-title">Weather map</h1>
+  <div class="wide wm-wrap">
+    <Turn voice="agent" by="Claude" card="Claude · written for this page from the prototype's notes and the sheets it was drawn after" idPrefix="research-weather-map">
+      <p class="wm-lead">Today's weather across the United States, drawn as the Signal Service printed its daily map on 15 January 1886: green outlines, red figures, cream paper. Code draws every line from the last 48 hours of station reports. Six sheets lie in a pile, eight hours apart, the newest on top; lift the corner at the lower right for the one before, pinch or use the buttons to zoom.</p>
+      <div class="wm">
+        <Fragment set:html={body} />
+        <noscript>
+          <figure class="wm-still">
+            <img src={stillUrl} width={data.still.width} height={data.still.height} alt={alt} />
+            <figcaption>The newest sheet as it stood when this page was built: {data.dateLine}. With scripts on, the sheet turns, zooms and shows the latest reports.</figcaption>
+          </figure>
+        </noscript>
+      </div>
+      <noscript>
+        <section class="wm-figures" aria-labelledby="wm-figures">
+          <h2 id="wm-figures">The newest sheet in words</h2>
+          <p><b>{data.dateLine}.</b> {data.fresh}</p>
+          <h3>{data.synopsis.head.replace(/\.$/, "").toLowerCase().replace(/^./, (c) => c.toUpperCase())}</h3>
+          <p>{data.synopsis.text}</p>
+          {data.indications.length > 0 && (
+            <>
+              <h3>Indications, the Weather Service's own words</h3>
+              <ul>{data.indications.map((f) => <li><b>{f.city}, {f.name.toLowerCase()}:</b> {f.text}</li>)}</ul>
+            </>
+          )}
+          <h3>The table of stations</h3>
+          <p>As the sheet prints it: barometer in inches, reduced to sea level; its change in 8 hours; temperature and its change in 24 hours, in degrees Fahrenheit; dew point. A star marks a station with no report in the hour.</p>
+          <div class="wm-scroll">
+            <table>
+              <thead><tr><th scope="col">Station</th><th scope="col">Barometer</th><th scope="col">Change in 8 hours</th><th scope="col">Temperature</th><th scope="col">Change in 24 hours</th><th scope="col">Dew point</th></tr></thead>
+              <tbody>
+                {data.rows.map((r) => ("district" in r
+                  ? <tr class="wm-district"><th scope="rowgroup" colspan="6">{r.district}</th></tr>
+                  : <tr><th scope="row">{r.missing ? `*${r.station}` : r.station}</th>{r.cells!.map((c) => <td>{c}</td>)}</tr>))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </noscript>
+      <section class="wm-notes">
+        <h2>What is measured and what is ours</h2>
+        <p>Every figure at a station and in the table is a report of the National Weather Service: barometer, temperature, dew point, wind and sky. A station with no report in the hour is blank on the map and starred in the table. Nothing is filled in between hours.</p>
+        <p>The isobars, a line for every tenth of an inch of pressure, and the isotherms, every ten degrees, are our own analysis of those station figures, not the Weather Service's. Against a modern model's pressure at sea level (weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>, used only for this check and never drawn), on two hours, ours differed by 1.35 and 1.38 hPa on average where the sheet draws lines: about 0.4 of the space between two isobars. Farther than about 210 km from a station the analysis is not trusted, and nothing is drawn there.</p>
+        <p>The synopsis is written by code from the figures, district by district, in the manner of 1886. The indications are the Weather Service's own forecasts for twelve cities, word for word, and only on the newest sheet: we do not have the forecasts that went with the older ones. A storm track is drawn only when the analysis surrounds the same low on two sheets running; often there is none.</p>
+        <h2>How old it is</h2>
+        <p>A timer on our own host reads the reports three times a day, 40 minutes after the hour the newest sheet is for, and writes the file this page reads. Your browser asks only this site, never a weather service. When all goes well the newest sheet is at most about nine hours old. If a reading fails, the last good sheet stays, and the line under its date says so; after ten hours without a new sheet that line turns red. With no file to read, the page shows the day it was built with, 25 December 2026, and says it is a saved day.</p>
+        <h2>What it does not show</h2>
+        <p>No rainfall totals and no monthly mean temperature, as the 1886 table had: most reports leave out the hour's rain, and a month's mean is not in a day's reports. No shading for rain and no marks for ships; the 1886 sheets had neither. The square at the tail of an arrow is drawn for a station on a coast or a lake whose own wind is 25 knots or more; the real signals were ordered from forecasts. The sheet's hours are the newest hour and every eight hours before it, not the 7 a.m., 3 p.m. and 11 p.m. of 1886. Its title says the observations are the National Weather Service's, not the War Department's: we do not print a government's name on a sheet it did not issue.</p>
+        <h2>Sources</h2>
+        <ul>
+          <li>The sheet it is drawn after: <a href={DWM}>the War Department weather map of 15 January 1886</a>, in the NOAA Central Library's <a href="https://library.noaa.gov/weather-climate/daily-weather-maps">Daily Weather Maps</a>.</li>
+          <li>Station reports: the National Weather Service, through the <a href="https://aviationweather.gov/data/api/">Aviation Weather Center's data service</a>; forecasts from the <a href="https://www.weather.gov/documentation/services-web-api">Weather Service's API</a>.</li>
+          <li>Outlines: the US Census Bureau's boundaries, through <a href="https://github.com/topojson/us-atlas">us-atlas</a>; coasts, lakes and rivers from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</li>
+          <li>The people named on the sheets, and the rest: <a href="/credits/">Credits</a>.</li>
+        </ul>
+      </section>
+    </Turn>
+  </div>
+  <Cards />
+</Base>
+
+<script>
+  import "../../../research/weather-map/page.js";
+</script>

@@ -1,0 +1,97 @@
+// core.js: palette, small helpers, lettering drawn as paths (glyph outlines from glyphs.js), the art registry.
+// Copied from the wall prototype (research/prototypes/cabinet/src/core.js); see docs/builds-wall.md for what the site
+// changed (every change is marked `site:`). The prototype joins its modules into one scope; here they are ES modules.
+const PAL = { ink: '#14202e', navy: '#1b2c44', slate: '#5a6b7b', sepia: '#6a4a2c', brass: '#b58a3c', brassHi: '#e2bd6a', brassLo: '#6e5120',
+  ochre: '#c79a3a', parchment: '#ead9b4', paper: '#efe3c4', oxblood: '#7a2a24', lamp: '#ffd98a', night: '#0c1624', blueGrey: '#3d5568', oak: '#3a2a1c' };
+const ART = {};                                    // art key -> { view:[w,h], draw(thing, X) -> svg string, live?(svg, thing, X) -> {attend(on)} }
+const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = (seed) => { let a = typeof seed === 'string' ? hash(seed) : seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+let _uid = 0, _pre = ''; const uid = (p = 'u') => _pre + p + (++_uid);
+// site: the renderer starts every page at 0 (the same data gives the same markup); the browser's ids get their own prefix
+const resetUid = (pre = '') => { _uid = 0; _pre = pre; };
+// site: defs that many pictures share (brass, hatching, grain) are drawn once in the page's sprite; `shared` names one,
+// and the renderer collects what was named. In the browser the sprite is already on the page, so only the id is used.
+const SHARED = new Map();
+const shared = (key, make) => { const id = 'w-' + key; if (!SHARED.has(id)) SHARED.set(id, make(id)); return id; };
+const takeShared = () => { const out = [...SHARED.values()].join(''); SHARED.clear(); return out; };
+// a sentence's parts, each ended once: 'A line.' + 'B' -> 'A line. B' (site: the build's line and note end in their own stop)
+const joinS = (...parts) => parts.filter(Boolean).map(String).reduce((a, b) => (a ? a + (/[.!?:]$/.test(a) ? ' ' : '. ') + b : b), '');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const r1 = (n) => Math.round(n * 10) / 10;
+// the maker's name, as data gives it: any value made a string, controls and direction marks dropped, spaces closed up, held to 80 letters; blank is no maker
+const makerOf = (t) => (t && t.by != null && typeof t.by !== 'object' ? String(t.by) : t && Array.isArray(t.by) ? t.by.join(', ') : '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
+const madeBy = (t) => { const by = makerOf(t); return by ? ', made by ' + by : ''; };   // the maker, said at the end of every label
+// the label's first part: the name, and (site) the one line and the note a build carries on the Builds page
+const named = (t) => { const f = (t && t.facts) || {}, rest = joinS(f.line, f.note); return t.title + (rest ? (f.line ? ': ' : '. ') + rest : ''); };
+// site: a build's facts as the Builds page printed them: who may use it, the day it was built, its host
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayText = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m && MONTHS[+m[2] - 1] ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : ''; };
+const buildFacts = (t) => { const f = (t && t.facts) || {}, d = typeof f.access === 'string' ? dayText(t.date) : '';
+  return [typeof f.access === 'string' ? f.access : '', d ? 'Built ' + d : '', typeof f.host === 'string' ? f.host : '']; };
+// site: a thing's whole label, the same at build and when a live drawing rewrites it: the name (with a build's line, note
+// and facts), what the drawing shows (its own words, the name not said twice) and the maker, joined as one sentence
+const labelFor = (t, words) => {
+  let w = String(words || ''); const ti = String(t.title);
+  if (ti && w.startsWith(ti)) w = w.slice(ti.length).replace(/^[\s:.,;]+/, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+  const s = joinS(named(t), ...buildFacts(t), w), by = makerOf(t);
+  return by ? s + (/[.!?]$/.test(s) ? ' Made by ' : ', made by ') + by : s;
+};
+
+// ---- lettering as paths. fonts: 'sign' (heavy display) and 'ital' (light italic). Text is never set in a live font.
+// site: the outlines are given, not imported: the build has them all (glyphs.js), the browser only those its live pictures
+// letter (glyphs-live.js). `seen` (build only) is told every character lettered, for the live set's check.
+let GLYPHS = null, seen = null; const _tok = {};
+const useGlyphs = (g, onChar = null) => { GLYPHS = g; seen = onChar; for (const k in _tok) delete _tok[k]; };
+const glyphKey = (font, ch) => (GLYPHS[font].g[ch] ? ch : '?');
+const glyphTokens = (font, ch) => {
+  const k = font + ch; if (_tok[k]) return _tok[k];
+  const g = GLYPHS[font].g[ch] || GLYPHS[font].g['?'] || [300, '']; const toks = [];
+  g[1].replace(/([MLQCVHZ])([^MLQCVHZ]*)/g, (_, c, a) => { toks.push([c, (a.match(/-?\d+(?:\.\d+)?/g) || []).map(Number)]); });
+  return (_tok[k] = { w: g[0], toks, key: glyphKey(font, ch), ink: g[1] !== '' });
+};
+const measure = (text, font, size, track = 0) => { let w = 0; for (const ch of String(text)) w += glyphTokens(font, ch).w + track; return (w - (text.length ? track : 0)) * size / 500; };
+// site: a glyph is drawn once, in the page's sprite (render.js glyphDefs: <path id="_s65">, the outline in font units),
+// and a word is a <g> of <use>s placed in font units, so the same letter costs a few bytes each time, not its outline.
+const GID = { sign: '_s', ital: '_i' };
+const glyphId = (font, ch) => GID[font] + ch.codePointAt(0);
+const r3 = (n) => Math.round(n * 1000) / 1000;
+// letters(text, font, size, {x, y (baseline), anchor: start|middle|end, fill, track, maxW, stroke, sw, opacity}) -> '<g ...><use .../>…</g>'
+const letters = (text, font, size, o = {}) => {
+  text = String(text); let tr = o.track || 0;
+  if (o.maxW) { const w = measure(text, font, size, tr); if (w > o.maxW) size *= o.maxW / w; }
+  const s = size / 500, w = measure(text, font, size, tr), x = (o.x || 0) - (o.anchor === 'middle' ? w / 2 : o.anchor === 'end' ? w : 0), y = o.y || 0;
+  let u = '', fu = 0;
+  for (const ch of text) {
+    const g = glyphTokens(font, ch);
+    if (g.ink) { if (seen) seen(font, g.key); u += `<use href="#${glyphId(font, g.key)}"${fu ? ` x="${Math.round(fu)}"` : ''}/>`; }
+    fu += g.w + tr;
+  }
+  return `<g transform="translate(${r1(x)} ${r1(y)}) scale(${r3(s)})" fill="${o.fill || PAL.ink}"${o.stroke ? ` stroke="${o.stroke}" stroke-width="${r1((o.sw || 1) / s)}" stroke-linejoin="round" paint-order="stroke"` : ''}${o.opacity ? ` opacity="${o.opacity}"` : ''}>${u}</g>`;
+};
+/** The sprite's glyphs: each (font, character) lettered, once, as an outline in font units. */
+const glyphDefs = (used) => [...used].sort().map((fc) => { const font = fc.slice(0, 4), ch = fc.slice(4); const g = GLYPHS[font].g[ch]; return g && g[1] ? `<path id="${glyphId(font, ch)}" d="${relPath(g[1])}"/>` : ''; }).join('');
+// an outline's commands made relative (the same shape, in fewer bytes: small differences instead of coordinates)
+function relPath(d) {
+  let out = '', cx = 0, cy = 0, sx = 0, sy = 0, last = '';
+  const put = (c, vals) => {
+    let t = c === last && c !== 'm' ? '' : c; last = c;
+    for (const v of vals) { const x = String(Math.round(v * 100) / 100); t += (t === '' ? (/[\d.]$/.test(out) && x[0] !== '-' ? ' ' : '') : /[a-z]$/.test(t) || x[0] === '-' ? '' : ' ') + x; }
+    out += t;
+  };
+  d.replace(/([MLQCVHZ])([^MLQCVHZ]*)/g, (_, c, a) => {
+    const n = (a.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+    if (c === 'Z') { out += 'z'; last = 'z'; cx = sx; cy = sy; return ''; }
+    if (c === 'H') { put('h', [n[0] - cx]); cx = n[0]; return ''; }
+    if (c === 'V') { put('v', [n[0] - cy]); cy = n[0]; return ''; }
+    const per = c === 'M' || c === 'L' ? 2 : c === 'Q' ? 4 : 6;
+    for (let i = 0; i < n.length; i += per) {
+      const rel = []; for (let j = 0; j < per; j += 2) rel.push(n[i + j] - cx, n[i + j + 1] - cy);
+      const cmd = c === 'M' ? (i === 0 ? 'm' : 'l') : c.toLowerCase();
+      put(cmd, rel); cx = n[i + per - 2]; cy = n[i + per - 1]; if (c === 'M' && i === 0) { sx = cx; sy = cy; }
+    }
+    return '';
+  });
+  return out;
+}
+
+export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, dayText, labelFor, useGlyphs, glyphTokens, glyphId, glyphDefs, measure, letters };

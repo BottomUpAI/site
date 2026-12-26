@@ -8,6 +8,7 @@ export const WIDTHS = [744, 820, 1024, 1180, 1366];
  *  inside it, only its right edge, or only the gaps in a row of its items. `bleed` also holds it to the window's two edges. `inset` is allowed for in snapshot(): what stands in a turn is judged from the rail. */
 export const EXCEPTIONS = [
   { sel: ".scene", skip: "all", bleed: true, why: "home's painted stage: a full-bleed picture, its deck and wake centred on the stage" },
+  { sel: ".wall", skip: "all", bleed: true, why: "the builds wall: a painted wall from edge to edge, its things centred on it (docs/builds-wall.md)" },
   { sel: ".hb-door", skip: "right", why: "the Heartbeat door is a link as wide as its words, so its focus ring is not the width of the page" },
   { sel: ".room-plate", skip: "right", why: "the door plate is a brass plaque as wide as its name" },
   { sel: ".skip-link, .vh", skip: "all", why: "not drawn" },
