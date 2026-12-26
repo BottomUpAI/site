@@ -63,7 +63,6 @@ function start(wall) {
   {
     let q = 0;
     const band = () => {
-      q = 0;
       if (held) { const r = held.getBoundingClientRect(); /* a held thing was tapped, so it is drawn already */ if (!r.width || r.bottom < 0 || r.top > innerHeight) attend(held, false); }
       if (!touch) return;
       const mid = innerHeight / 2; let best = null, bd = innerHeight * .22; const near = new Map();
@@ -79,7 +78,9 @@ function start(wall) {
       if (bandOn && bandOn !== held) attend(bandOn, false);
       bandOn = best; if (best) attend(best, true, true);
     };
-    const later = () => { if (!q) q = requestAnimationFrame(band); };
+    // the band is worked out once the scroll has paused (120 ms), never on every frame of it: it asks every thing where it is, and a phone
+    // with no graphics chip spends that time on the scroll's own frames
+    const later = () => { clearTimeout(q); q = setTimeout(() => requestAnimationFrame(band), 120); };
     addEventListener('scroll', later, { passive: true }); addEventListener('resize', later); if (touch) setTimeout(later, 400);
   }
 

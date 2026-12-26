@@ -208,7 +208,7 @@ function counter(drawers, ctx) {
     lettering('drawer ' + d.label);
     return `<details class="drawer" id="${id}"><summary class="pull"><span class="sr">${esc(d.label)}, ${n} ${n === 1 ? 'thing' : 'things'}</span><span class="front" aria-hidden="true"><svg viewBox="0 0 100 33" aria-hidden="true" focusable="false">${letters(d.label, 'sign', 21, { x: 50, y: 23, anchor: 'middle', fill: PAL.parchment, stroke: PAL.ink, sw: 2.2, maxW: 94 })}</svg><svg class="cue" viewBox="0 0 20 12" aria-hidden="true" focusable="false"><path d="M3 3l7 6 7-6" fill="none" stroke="${PAL.brassHi}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg><svg class="cnt" viewBox="0 0 60 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="58" height="30" rx="3" fill="${PAL.brass}" stroke="${PAL.ink}" stroke-width="1.6"/><rect x="4" y="4" width="52" height="24" rx="1.5" fill="${PAL.paper}" stroke="${PAL.brassLo}"/>${letters(String(n), 'sign', 26, { x: 30, y: 22.5, anchor: 'middle', fill: PAL.ink, maxW: 48 })}</svg></span></summary><div class="tray"><ul class="${d.id === 'record' ? 'flatlay' : 'cards'}">${items}</ul></div></details>`;
   }).join('');
-  // one warm lamp over the lower half: a still pool of light (wall.css lets it breathe, only without reduced motion)
+  // one warm lamp over the lower half: a still pool of light
   return `<section class="counter" id="counter" aria-labelledby="wall-h-counter"><div class="lamp" aria-hidden="true"></div><h2 class="sr" id="wall-h-counter">The counter, with drawers</h2><div class="drawers">${row}</div></section>`;
 }
 
