@@ -1,29 +1,18 @@
-/* The rehearsal room (/learning/): the viewport is a room, the house's navy-and-gold damask under one warm lamp. The counts are the
+/* The rehearsal room (/learning/), on room.css's damask wall (import it first). The counts are the
    sheets on a row of music stands standing on the floorboards, where a player could sit; the subjects are the part list; the charts are
    scores pinned under a picture rail. Every word and number is HTML on cream paper with dark ink in every scheme (.paper); the room
    around ignores the reader's scheme. Only the learning overview links this file. Nothing here moves; print is plain paper (screen only). */
 @media screen {
-:root {
-  --brass: #c9a452; --brass-hi: #e9d08e; --brass-lo: #9a7a35; --cream: #f6efde;
-}
-html[data-look="chart"]:root {
-  background:
-    radial-gradient(70rem 40rem at 50% 6rem, rgba(243, 199, 107, 0.16), transparent 70%),
-    linear-gradient(rgba(13, 22, 32, 0.62), rgba(13, 22, 32, 0.74)),
-    #1a222d url("./art/paper.webp") 0 0 / 256px;
-}
-html[data-look="chart"] body { background: none; }
+/* the wall, the room's tokens and .paper are room.css's, shared with the model room; here only what Learning adds */
 main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
-main > :is(h1, h2) { color: #efe6d0; border-color: var(--brass-lo); }
+main > :is(h1, h2) { color: var(--on-dark); }
 
-/* a sheet of paper in the room: light ground, dark ink, the light scheme's tokens (and the cards' light ramp) whatever the reader's scheme */
+/* Learning's sheets: the cream of the stands' sheets, and the cards' light ramp whatever the reader's scheme (the ramp's :root values
+   follow the scheme, and --g-hard and --g-axis are worked out at :root, so each is set again here) */
 .paper {
-  color-scheme: light;
-  --color-bg: var(--cream); --color-fg: #1d1b18; --color-muted: #554f46; --color-rule: #ddd3bd;
-  --color-link: #1f4e8c; --color-link-visited: #5a3d8a; --color-focus: #1f4e8c;
-  --g-missed: #d1532f; --g-learning: #bfe1ee; --g-rebuilt: #4aa3c2; --g-settled: #086f91; --g-overdue: #b9b2a6; --g-good: #2f87a8; --g-easy: #086f91; --g-axis: #ddd3bd;
-  --chart-brass: #b08d4a;
-  color: var(--color-fg); background: var(--cream); border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px #dccfae;
+  --color-bg: var(--cream); --color-muted: #554f46; --color-rule: #ddd3bd;
+  --g-missed: #d1532f; --g-hard: #d1532f; --g-learning: #bfe1ee; --g-rebuilt: #4aa3c2; --g-settled: #086f91; --g-overdue: #b9b2a6; --g-good: #2f87a8; --g-easy: #086f91; --g-axis: #ddd3bd;
+  border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge);
 }
 .rh-words, .rh-subjects, .rh-score { box-sizing: border-box; padding: var(--space-3); }
 .rh-words { max-width: var(--measure); }
@@ -61,14 +50,15 @@ main > :is(h1, h2) { color: #efe6d0; border-color: var(--brass-lo); }
   box-sizing: border-box; min-height: 100cqw; padding: 0.3rem 0.1rem; background: var(--cream) padding-box;
   border: solid transparent; border-width: 11.875cqw var(--side) 59.06cqw var(--side); border-image: url("./art/stand.webp") 76 124 378 119 stretch;
 }
-.rh-stand b { display: block; font: 600 var(--step-2)/1 var(--font-body); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.rh-stand span { display: block; font: 500 0.75rem/1.2 var(--font-ui); color: #3d3529; overflow-wrap: anywhere; }
+.rh-stand b { font: 600 var(--step-2)/1 var(--font-body); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.rh-stand span { font: 500 0.75rem/1.2 var(--font-ui); color: #3d3529; overflow-wrap: anywhere; }
 @media (max-width: 39.99rem) {
   .rh-desk .rh-sheet { min-height: 0; padding: 0; border: 0; background: none; }
   .rh-stand::before { content: none; }
 }
 @media (min-width: 40rem) {
-  .rh-stands { column-gap: var(--space-4); padding: 0 var(--space-3) 1.1rem; --stand-min: 6.5rem; --side: 19cqw; }
+  /* five abreast from 40rem: 5 x 5.5rem with the gaps is 35.5rem; enlarged text widens the minimum, so the row wraps before a word spills */
+  .rh-stands { column-gap: var(--space-4); padding: 0 var(--space-3) 1.1rem; --stand-min: 5.5rem; --side: 19cqw; }
   .rh-half, .rh-desk { display: contents; }
   .rh-half::before { content: none; }
   .rh-stand b { font-size: var(--step-1); }
@@ -80,13 +70,19 @@ main > :is(h1, h2) { color: #efe6d0; border-color: var(--brass-lo); }
 /* enlarged text on a phone: a table may be wider than its sheet, and scrolls inside it rather than past the page */
 .rh-subjects { overflow-x: auto; }
 .rh-subjects td:first-child a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* the narrowest phones: a little less paper round the table and between its columns, so its three columns fit the sheet at 320 */
+@media (max-width: 24rem) {
+  .rh-subjects { padding-inline: var(--space-2); }
+  .rh-subjects .lw-table :is(th, td) { padding-right: 0.4rem; }
+}
 
 /* ---- the charts: scores pinned under a brass picture rail ---- */
 .rh-charts {
-  display: grid; gap: var(--space-4); margin-top: var(--space-5); padding-top: var(--space-4);
+  display: grid; gap: var(--space-4); padding-top: var(--space-4);
   background: linear-gradient(var(--brass-hi), var(--brass) 45%, var(--brass-lo)) 0 0 / 100% 6px no-repeat;
 }
 .rh-score { position: relative; padding-top: var(--space-4); }
+.rh-score + .rh-score { margin-top: 0; }
 .rh-score::before, .rh-score::after {
   content: ""; position: absolute; top: 0.55rem; width: 0.7rem; height: 0.7rem; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: 0 1px 2px #0008;
@@ -99,3 +95,7 @@ main > :is(h1, h2) { color: #efe6d0; border-color: var(--brass-lo); }
    make them a screen tall */
 .rh-score:has(> .th) > * { max-width: 40rem; margin-inline: auto; }
 }
+
+/* in every medium (print, reader views): a figure's number and its label are two lines, and the charts stand apart from the table */
+.rh-stand b, .rh-stand span { display: block; }
+.rh-charts, .rh-score + .rh-score { margin-top: var(--space-5); }
