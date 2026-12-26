@@ -21,7 +21,7 @@
 .shelf .d0{--cloth:#27425f;--piece:rgba(6,12,24,.44);--gilt:var(--g-y);--tool:var(--t-wave);--grain:var(--gr0);--band:var(--b-fil)}
 .shelf .d1{--cloth:#5e2024;--piece:rgba(20,4,6,.44);--gilt:var(--g-r);--tool:var(--t-fan);--grain:repeating-linear-gradient(0deg,rgba(0,0,0,.20) 0 1px,rgba(255,255,255,.05) 1px 0.125rem,transparent 0.125rem 0.2125rem);--band:var(--b-fil)}
 .shelf .d2{--cloth:#6d4326;--piece:#173024;--gilt:var(--g-y);--tool:var(--t-cell);--grain:var(--gr1);--band:var(--b-raised);--x2:block}
-.shelf .d3{--cloth:#1b4a3f;--piece:rgba(2,14,10,.44);--gilt:var(--g-y);--tool:var(--t-fret);--grain:var(--gr2);--band:var(--b-fil)}
+.shelf .d3{--cloth:#17505a;--piece:rgba(2,12,16,.44);--gilt:var(--g-y);--tool:var(--t-fret);--grain:var(--gr2);--band:var(--b-fil)}
 .shelf .d4{--cloth:#6b5a4c;--piece:#17141f;--gilt:var(--g-p);--tool:var(--t-lattice);--grain:url("./art/marble.webp") 50% 0/100% 100% no-repeat;--band:var(--b-fil);--pm:0.4375rem;--onlay:linear-gradient(var(--piece),var(--piece)) 50% 50%/76% 100% no-repeat}
 .shelf .d5{--cloth:#d9cfae;--piece:#5c1f21;--gilt:var(--g-y);--tool:var(--t-rosette);--grain:var(--gr3);--band:var(--b-raised);--x2:block}
 .shelf .d6{--cloth:#59592e;--piece:rgba(8,8,0,.44);--gilt:var(--g-y);--tool:var(--t-quatrefoil);--grain:var(--gr0);--band:var(--b-fil)}

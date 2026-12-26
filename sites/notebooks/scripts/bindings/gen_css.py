@@ -51,7 +51,7 @@ DESIGNS = [
  dict(n="shaders", cloth="#27425f", piece="rgba(6,12,24,.44)", gilt="y", tool="wave", grain=f"{GRAINS['sand']}", band="fil"),
  dict(n="rays", cloth="#5e2024", piece="rgba(20,4,6,.44)", gilt="r", tool="fan", grain=RIB, band="fil"),
  dict(n="arrays", cloth="#6d4326", piece="#173024", gilt="y", tool="cell", grain=GRAINS["calf"], band="raised"),
- dict(n="cnns", cloth="#1b4a3f", piece="rgba(2,14,10,.44)", gilt="y", tool="fret", grain=GRAINS["morocco"], band="fil"),
+ dict(n="cnns", cloth="#17505a", piece="rgba(2,12,16,.44)", gilt="y", tool="fret", grain=GRAINS["morocco"], band="fil"),
  dict(n="tensors", cloth="#6b5a4c", piece="#17141f", gilt="p", tool="lattice", grain='url("./art/marble.webp") 50% 0/100% 100% no-repeat', band="fil", onlay=1, pm='7px'),
  dict(n="arena", cloth="#d9cfae", piece="#5c1f21", gilt="y", tool="rosette", grain=GRAINS["vellum"], band="raised"),
  dict(n="s0", cloth="#59592e", piece="rgba(8,8,0,.44)", gilt="y", tool="quatrefoil", grain=GRAINS["sand"], band="fil"),
