@@ -270,7 +270,8 @@ test("on a phone at 3x the first screen fetches under about 450 KB of pictures, 
   expect(total, pics.map((p) => `${p.url.replace(/^.*\//, "")} ${p.bytes}`).join("\n")).toBeLessThan(450 * 1024);
   expect(pics.some((p) => /sign-s\./.test(p.url)), "the sign, small").toBe(true);
   expect(pics.filter((p) => /frame-1200|sign-l\./.test(p.url)).map((p) => p.url)).toEqual([]);
-  for (const board of ["rail", "plank", "slab", "drawer", "cloth"]) expect(pics.some((p) => new RegExp(`/${board}\\.`).test(p.url)), board).toBe(false);
+  // (the cloth is the case's lining as well as the drawers': the browser draws the case once it is about a screen away, so a phone may fetch it, and the case frame, with the rest; both are in the total above)
+  for (const board of ["rail", "plank", "slab", "drawer"]) expect(pics.some((p) => new RegExp(`/${board}\\.`).test(p.url)), board).toBe(false);
   // the live chunks (if any loaded) began after the load event
   const t = await page.evaluate(() => {
     const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
@@ -336,15 +337,16 @@ test.describe("the tide gauge by touch", () => {
   });
 });
 
-// The production's counts (8 large, 13 on hooks, 15 books), hung on the fixtures' page from the site's own data and the
+// The production's counts (6 large, the research case, 13 on hooks, 15 books), hung on the fixtures' page from the site's own data and the
 // page's own script, so the layout rules are tested on what ships.
 const prodLike = () => {
   const things = loadPublicThings(new URL("../../../../content/public-things.json", import.meta.url).pathname);
   const feed = JSON.parse(readFileSync(new URL("../../src/data/learning/feed.json", import.meta.url), "utf8"));
-  const real = wallFrom({ things, studies: readStudies(new URL("../../src/content/research/", import.meta.url).pathname), feed });
+  const pieces = [{ slug: "weather-map", title: "Weather map: today's weather as the Signal Service printed it", line: "A drawn page.", date: "2026-12-25", picture: "/builds/sky-played.jpg" }];
+  const real = wallFrom({ things, studies: readStudies(new URL("../../src/content/research/", import.meta.url).pathname), pieces, feed });
   const to = (list: Wall["things"], n: number) => Array.from({ length: n }, (_, i) => ({ ...list[i % list.length]!, id: `${list[i % list.length]!.id}${i >= list.length ? `-x${i}` : ""}` }));
   const of = (k: string) => real.things.filter((t) => t.kind === k && !t.drawer);
-  return { ...real, things: [...to(of("game"), 4), ...to(of("paper"), 3), ...of("tool").filter((t) => t.id === "tide"), ...to([...of("key"), ...of("tool").filter((t) => t.id !== "tide")], 13), ...to(of("book"), 15), ...real.things.filter((t) => t.drawer)] };
+  return { ...real, things: [...to(of("game"), 4), ...of("piece"), ...real.things.filter((t) => t.kind === "paper"), ...of("tool").filter((t) => t.id === "tide"), ...to([...of("key"), ...of("tool").filter((t) => t.id !== "tide")], 13), ...to(of("book"), 15), ...real.things.filter((t) => t.drawer)] };
 };
 async function hangProdLike(page: Page) {
   const pics = await page.evaluate(() => {
@@ -375,12 +377,12 @@ for (const width of [320, 390, 744, 820, 1440]) {
     await page.goto("/builds/", { waitUntil: "networkidle" });
     await hangProdLike(page);
     await page.evaluate(() => document.querySelectorAll(".wall section").forEach((s) => s.scrollIntoView()));
-    expect(await page.locator(".wall .tL").count()).toBe(8);
+    expect(await page.locator(".wall .tL").count()).toBe(6); // the tide gauge, four builds, one drawn page: no study has a frame
     expect(await page.locator(".wall .tM").count()).toBe(13);
     expect(await page.locator(".wall .tS").count()).toBe(15);
     // the frames: as many columns as colsFor gives the list's width
     const big = await page.locator(".wall .tier.big ul").evaluate((u) => u.clientWidth - 12);
-    expect((await rowsOf(page, ".wall .tL"))[0]).toBe(colsFor(8, big));
+    expect((await rowsOf(page, ".wall .tL"))[0]).toBe(colsFor(6, big));
     // the hooks: rowsFor's even rows, the rail as wide as the first row
     // the section's content width (its padding reaches past the column, so a plate or ring is never clipped)
     const hooksW = await page.locator(".wall .tier.hooks").evaluate((s) => { const c = getComputedStyle(s); return s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); });

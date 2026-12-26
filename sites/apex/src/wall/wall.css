@@ -206,7 +206,7 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 /* the research case: one specimen case for all the studies (render.js caseSection). The painted frame (art/case.webp) is a nine-slice
    border, so the case is as tall as its rows need; the lining is the wall's cloth; each study is a pocket rimmed in oak with a paper
    tag in the page's own type. The name plate opens Research, and so does anything of the case that is not a pocket. */
-.wall .tier.case { container: wall-case / inline-size; padding: 46px 6px 0; }
+.wall .tier.case { container: wall-case / inline-size; padding: 46px 6px 0; content-visibility: auto; contain-intrinsic-size: auto 1000px; } /* drawn (and its boards fetched) only near the screen, as the rail and shelf are */
 .wall .specase { --b: clamp(22px, 4.4cqw, 40px); position: relative; width: min(100%, 1180px); margin: 0 auto; padding: 22px calc(var(--b) * .35) calc(var(--b) * .35);
   border: var(--b) solid transparent; border-image: url("./art/case.webp") 75 / var(--b) stretch; background: #1b2c44 url("./art/cloth.webp") 0 0 / 128px; background-clip: padding-box;
   filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .55)); }

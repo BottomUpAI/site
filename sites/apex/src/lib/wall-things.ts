@@ -285,8 +285,9 @@ export function readStudies(dir = researchDir()): StudyFile[] {
 /** The drawn pages (src/research/<page>/piece.ts) with their stills: found by the bundler, so a new page needs no line here. */
 export function readPieces(): PieceInput[] {
   const metas = import.meta.glob<{ PIECE: PieceInput }>("../research/*/piece.ts", { eager: true });
-  const stills = import.meta.glob<string>("../research/*/still.webp", { eager: true, query: "?url", import: "default" });
-  return Object.entries(metas).map(([path, m]) => ({ ...m.PIECE, picture: stills[path.replace(/piece\.ts$/, "still.webp")] }));
+  // the picture on the wall is the page's `wall.webp` (a small crop, 640px: a phone's first screen is budgeted), else its `still.webp`
+  const pics = import.meta.glob<string>("../research/*/{wall,still}.webp", { eager: true, query: "?url", import: "default" });
+  return Object.entries(metas).map(([path, m]) => ({ ...m.PIECE, picture: pics[path.replace(/piece\.ts$/, "wall.webp")] ?? pics[path.replace(/piece\.ts$/, "still.webp")] }));
 }
 
 /** The wall, read at build time from the list of public things, the studies and the learning feed (if this build has one). */
