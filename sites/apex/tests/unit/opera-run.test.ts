@@ -39,3 +39,12 @@ test("a board or sheet that fails is a failed start: the loaders reject, and the
   expect(player).not.toMatch(/onerror = ok/);
   expect(entry).toContain('status.textContent = "The stage did not load. Press Begin to try again.";');
 });
+
+test("with no container range queries (older Safari) one poster still shows: the mid one, unless a query hides it", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../../src/opera/player/page.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const plain = css.replace(/@container[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ""); // what a browser without them reads
+  expect(plain).toMatch(/\.op-poster > \[data-cut="mid"\] \{ display: block; \}/);
+  expect(plain).not.toMatch(/data-cut="(narrow|wide)"\] \{ display: block/);
+  for (const q of css.match(/@container[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g)!) expect(q, q).toMatch(/data-cut="mid"\] \{ display: none; \}/); // each query that shows another hides the mid
+});

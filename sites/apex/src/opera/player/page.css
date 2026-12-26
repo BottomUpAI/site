@@ -10,9 +10,9 @@ main.page:has(.op-stage) { max-width: none; width: 100%; margin: 0; padding: 0; 
    wide to high, mid under 1.25, wide above), so the poster is chosen by the same box, not by the window. A hidden one is not fetched. */
 .op-poster, .op-poster > i { position: absolute; inset: 0; display: block; }
 .op-poster > i { display: none; background: center / cover no-repeat var(--still); }
-@container (aspect-ratio < 0.74) { .op-poster > [data-cut="narrow"] { display: block; } }
-@container (0.74 <= aspect-ratio < 1.25) { .op-poster > [data-cut="mid"] { display: block; } }
-@container (aspect-ratio >= 1.25) { .op-poster > [data-cut="wide"] { display: block; } }
+.op-poster > [data-cut="mid"] { display: block; } /* shown unless a query hides it: a browser with no container range queries (older Safari) gets the mid still */
+@container (aspect-ratio < 0.74) { .op-poster > [data-cut="narrow"] { display: block; } .op-poster > [data-cut="mid"] { display: none; } }
+@container (aspect-ratio >= 1.25) { .op-poster > [data-cut="wide"] { display: block; } .op-poster > [data-cut="mid"] { display: none; } }
 .op-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .op-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: var(--ink); }
 .op-bar button { font: 600 14px/1 var(--font-ui, system-ui, sans-serif); color: var(--cream); background: #1b2230; border: 1px solid #6d5a2c; border-radius: 10px; padding: 12px 16px; min-height: 44px; min-width: 64px; cursor: pointer; }
