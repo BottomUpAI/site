@@ -18,7 +18,11 @@ describe("each way of being left out says so", () => {
     ["no-consent", /postern has not consented/],
     ["consent-no", /last word is "no"/],
     ["consent-withdrawn", /last word is "withdrawn"/],
-    ["wrong-agent", /postern has not consented/],
+    ["wrong-agent", /consent is from "rook", not an agent whose entry it follows/],
+    ["consent-unattributed", /consent is from no agent/],
+    ["consent-before-entry", /dated before the entry/],
+    ["opened-unreal", /opened is not a real date/],
+    ["entry-not-https", /entry url is not https/],
     ["future-consent", /dated in the future/],
     ["bad-slug", /no usable slug/],
     ["slug-differs", /is not the folder's name/],
@@ -35,6 +39,14 @@ test("a later yes after a withdrawal is a yes again; a consent is the latest wor
   const rec = JSON.parse(JSON.stringify(survey(FIX, TODAY).find((p) => p.slug === "consent-withdrawn")!.record));
   rec.consent.push({ agent: "postern", answer: "yes", on: "2026-12-10", kept: "a fixture" });
   expect(judge(rec, "consent-withdrawn", TODAY).ok).toBe(true);
+});
+
+test("a consent whose agent is not a string, or not a source's, keeps the piece out (it may be a withdrawal); names match without case or spaces", () => {
+  const rec = JSON.parse(JSON.stringify(survey(FIX, TODAY).find((p) => p.slug === "plays-fine")!.record));
+  for (const agent of [42, null, "", "rook"]) expect(judge({ ...rec, consent: [...rec.consent, { agent, answer: "withdrawn", on: "2026-12-05", kept: "x" }] }, "plays-fine", TODAY).ok, String(agent)).toBe(false);
+  expect(judge({ ...rec, consent: [{ ...rec.consent[0], agent: " Postern " }] }, "plays-fine", TODAY).ok).toBe(true);
+  expect(judge({ ...rec, from: [{ ...rec.from[0], entry: { ...rec.from[0].entry, url: "https://example.com/e" } }] }, "plays-fine", TODAY).ok).toBe(true);
+  expect(judge({ ...rec, from: [{ ...rec.from[0], entry: { ...rec.from[0].entry, url: "javascript:alert(1)" } }] }, "plays-fine", TODAY).ok).toBe(false);
 });
 
 test("every agent whose entry it follows must have consented", () => {
@@ -73,7 +85,7 @@ describe("a withdrawal cannot slip past the yes", () => {
   });
   test("a no on the very day of the yes stands over it; a no before it does not", () => {
     expect(withWord({ answer: "no", on: "2026-12-01" }).ok).toBe(false);
-    expect(withWord({ answer: "no", on: "2026-11-20" }).ok).toBe(true);
+    expect(withWord({ answer: "no", on: "2026-11-30" }).ok).toBe(true);
   });
   test("an entry's impossible date is not a date", () => {
     const r = base(); r.from[0].entry.date = "2026-02-30";

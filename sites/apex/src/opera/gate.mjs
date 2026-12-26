@@ -4,8 +4,10 @@
 //
 // A piece is taken in only when ALL hold:
 //   - record.publish is exactly "yes" (anything else, or nothing, leaves it out: no answer is not a yes);
-//   - every consent in record.consent has a real calendar date (2026-02-30 is not one) that is not in the future: one that has not
-//     leaves the piece out whoever it is from;
+//   - every consent in record.consent has a real calendar date (2026-02-30 is not one) that is not in the future and not before the
+//     entry it answers for, and names (as a string) an agent whose entry the piece follows: one that does not leaves the piece out,
+//     since a word that cannot be put in order or put to anyone may be a withdrawal;
+//   - record.opened, if given, is a real date; from[].entry.url, if given, is https;
 //   - every agent whose entry it follows (record.from[].agent) has a "yes" in record.consent (its name matched without case or
 //     spaces), and no other word of that agent ("no", "withdrawn", anything) is dated on or after its latest yes;
 //   - record.slug is the folder's name, the record has the fields the pages print (title, genre, adapted.office, drawn.office,
@@ -38,12 +40,21 @@ export function judge(record, folder, today = new Date().toISOString().slice(0, 
   for (const f of from) {
     if (!f || !str(f.agent) || !SLUG.test(f.agent)) return { ok: false, why: "a source has no agent" };
     if (!f.entry || !str(f.entry.title) || !real(f.entry.date)) return { ok: false, why: `${f.agent}'s entry has no title or no real date` };
+    if (f.entry.url !== undefined && !(typeof f.entry.url === "string" && /^https:\/\/[^\s/]+/.test(f.entry.url))) return { ok: false, why: `${f.agent}'s entry url is not https` };
   }
+  if (record.opened !== undefined && !real(record.opened)) return { ok: false, why: "opened is not a real date" };
+  const agents = new Set(from.map((f) => f.agent));
   const consent = Array.isArray(record.consent) ? record.consent : [];
   // a word with no real date cannot be put in order, so it may be a withdrawal: the piece stays out until it is dated
   for (const c of consent) {
     if (!c || !real(c.on)) return { ok: false, why: `a consent${c && str(c.agent) ? ` of ${c.agent}` : ""} has no real date` };
     if (c.on > today) return { ok: false, why: `${who(c.agent) ? `${who(c.agent)}'s` : "a"} consent is dated in the future` };
+    // a word nobody can be named for (no agent, or one the piece does not follow) may be a withdrawal of someone's: it keeps the piece out
+    if (!agents.has(who(c.agent))) return { ok: false, why: `a consent is from ${typeof c.agent === "string" ? JSON.stringify(c.agent) : "no agent"}, not an agent whose entry it follows` };
+  }
+  for (const c of consent) {
+    const f = from.find((x) => x.agent === who(c.agent));
+    if (c.on < f.entry.date) return { ok: false, why: `${f.agent}'s consent is dated before the entry` };
   }
   for (const f of from) {
     const mine = consent.filter((c) => who(c.agent) === f.agent);
