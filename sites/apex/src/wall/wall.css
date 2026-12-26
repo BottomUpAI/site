@@ -94,8 +94,9 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 /* things on the shelf: the plate shows above a book when it wakes */
 .wall .tier.shelf ul { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; column-gap: 2px; background: url("./art/plank.webp") center bottom / 1500px var(--rowS) repeat-y; }
 .wall .tS { height: var(--rowS); display: flex; align-items: flex-end; padding-bottom: 30px; }
-.wall .tS .plate { position: absolute; left: 50%; bottom: calc(100% - 26px); transform: translate(-50%, 6px); opacity: 0; pointer-events: none; z-index: 6; }
-.wall .tS .thing:is(:hover, :focus-visible, .on) .plate { opacity: 1; transform: translate(-50%, 0); }
+.wall .tS .plate { position: absolute; left: 50%; bottom: calc(100% - 26px); transform: translate(calc(-50% + var(--px, 0px)), 6px); opacity: 0; pointer-events: none; z-index: 6; }
+.wall .tS .thing:is(:hover, :focus-visible, .on) .plate { opacity: 1; transform: translate(calc(-50% + var(--px, 0px)), 0); }
+/* near the edge of a narrow screen a risen plate is moved in to stay on it (--px, set by enhance.js as it wakes) */
 .wall :is(.tS, .tM, .tL):has(.thing:is(:hover, :focus-visible, .on)) { z-index: 5; }
 
 /* the lower half answers: keys turn and show the back of the tag, books tip out (the prototype's extra.css) */
@@ -118,12 +119,14 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .thing:is(:hover, :focus-visible, .on) [data-k="sh"] { transform: translate(2.5px, 3.5px) scale(1.02); opacity: 1 !important; }
 .wall .thing:is(:hover, :focus-visible, .on) [data-k="bd"] { transform: translate(-1.5px, -2.5px); }
 
-/* the counter and its drawers: a drawer is <details>, its front the <summary>; open, its tray shows under the front */
+/* the counter and its drawers: a drawer is <details>, its front the <summary>; open, its tray comes down from behind the
+   front, which stays where it was pressed (page order is visual order: the front, then its tray). A closed tray is
+   display:none, so nothing in it is a tab stop */
 .wall .counter { margin-top: 48px; padding-top: 44px; position: relative; border-radius: 6px; box-shadow: 0 18px 30px rgba(0, 0, 0, .5);
   background: url("./art/slab.webp") center top / 100% 44px no-repeat, linear-gradient(#2b1b0f, #1d120a); }
 .wall .drawers { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; padding: 12px 10px 16px; position: relative; z-index: 5; }
 .wall .drawer { flex: 1 1 300px; max-width: 560px; }
-.wall .pull { display: block; cursor: pointer; list-style: none; border-radius: 3px; }
+.wall .pull { display: block; position: relative; z-index: 1; cursor: pointer; list-style: none; border-radius: 3px; }
 .wall .pull::-webkit-details-marker { display: none; }
 .wall .pull .front { display: block; position: relative; aspect-ratio: 620 / 150; background: url("./art/drawer.webp") center / 100% 100% no-repeat; transition: transform .55s var(--wake), filter .5s; }
 .wall .pull .front svg { position: absolute; left: 5%; top: 30%; width: 29%; height: 40%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); }
@@ -133,10 +136,12 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .pull:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 3px; }
 .wall .tray ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 1.5%; padding: 18px 14px 12px; background: #2a2118 url("./art/cloth.webp") center / 256px;
   border: solid #3a2716; border-width: 0 7px 3px; border-radius: 0 0 6px 6px; box-shadow: inset 0 16px 14px -6px rgba(0, 0, 0, .9), inset 0 -3px 6px rgba(0, 0, 0, .5); }
+.wall .drawer:not([open]) > .tray { display: none; }
 .wall .tray .obj { flex: 0 0 auto; }
-/* one warm lamp over the lower half: a still pool of light that breathes a little, never under reduced motion */
-.wall .lamp { position: absolute; left: 0; right: 0; bottom: 0; top: -900px; pointer-events: none; z-index: 4; opacity: .9;
-  background: radial-gradient(ellipse 50% 40% at 50% 60%, rgba(255, 200, 120, .16), rgba(255, 170, 80, .06) 55%, transparent 98%); }
+/* one warm lamp over the lower half: a still pool of light that breathes a little, never under reduced motion. Its layer
+   is only the pool (the same light as a box 900px taller with the pool in its lower 80%) */
+.wall .lamp { position: absolute; left: 0; right: 0; bottom: 0; top: calc(20% - 720px); pointer-events: none; z-index: 4; opacity: .9;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 200, 120, .16), rgba(255, 170, 80, .06) 55%, transparent 98%); }
 
 /* the lower half is drawn when it nears the screen (its size held, so nothing moves when it is) */
 .wall .tier.shelf > ul { content-visibility: auto; contain-intrinsic-size: auto var(--rowS); }
@@ -146,13 +151,15 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 @media (prefers-reduced-motion: no-preference) {
   .signboard { animation: wall-sway 9s ease-in-out infinite; }
   .wall .lamp { animation: wall-breathe 7s ease-in-out infinite; }
-  .wall .drawer[open] .tray .obj { animation: wall-rise .6s var(--wake) .05s both; }
+  .wall .drawer[open] > .tray ul { animation: wall-drop .45s var(--wake) both; }
+  .wall .drawer[open] .tray .obj { animation: wall-rise .6s var(--wake) .12s both; }
 }
 @keyframes wall-sway { 0%, 100% { transform: rotate(-.35deg); } 50% { transform: rotate(.35deg); } }
 @keyframes wall-breathe { 0%, 100% { opacity: .84; } 40% { opacity: .95; } 70% { opacity: .88; } }
-@keyframes wall-rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes wall-drop { from { transform: translateY(-40px); } to { transform: none; } }
+@keyframes wall-rise { from { transform: translateY(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .wall *, .wall *::before { transition-duration: .25s !important; transition-delay: 0s !important; }
-  .wall :is(.ky-h, .ky-turn, .ky-f, .ky-f1, .ky-f2, .bk-tip, .bk-hd, .pull .front) { transition: none !important; }
+  .wall :is(.ky-h, .ky-turn, .ky-f, .ky-f1, .ky-f2, .ky-f1 *, .ky-f2 *, .bk-tip, .bk-hd, .pull .front) { transition: none !important; }
 }
 @media (forced-colors: active) { .wall .thing:focus-visible, .wall .pull:focus-visible { outline-color: Highlight; } }
