@@ -116,7 +116,8 @@ test("(touch) the title card stands before the set is in; the set stays out of s
   expect(state.up).toBe(false);
   expect(state).toMatchObject({ set: "hidden", skies: "hidden", dark: "1", lights: "block" });
   await expect(page.locator(".sign > img")).toHaveJSProperty("complete", true);
-  expect(Number(state.tiles)).toBeGreaterThan(0);
+  // the house fades in: its first frame may still be at nothing
+  await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector(".tiles.v")!).opacity))).toBeGreaterThan(0);
   release();
   await lightsUp(page);
   await opened(page);
@@ -230,3 +231,24 @@ test("if the script never comes, the style opens the stage by itself (the failsa
     { timeout: 30_000 },
   );
 });
+
+// The sky is set again and again while the stage is still dark (the clock, a feed, a new size), and each time finds the night's boards not yet asked for.
+// Made to catch: the second ask overwrote the first with nothing ("/undefined"), and the night had no sky.
+for (const [name, hours] of [["night", 14], ["dusk", 7.4]] as const) {
+  test(`(touch) opened at ${name}, its sky is asked for once and stands`, async ({ page }) => {
+    test.setTimeout(Math.max(test.info().timeout, 60_000));
+    const now = new Date(FIXTURE_NOW.getTime() + hours * 3_600_000);
+    const bad: string[] = [];
+    page.on("request", (r) => /undefined|null/.test(r.url()) && bad.push(r.url()));
+    await page.addInitScript(() => sessionStorage.removeItem("stage-opened"));
+    await page.clock.setFixedTime(now);
+    await serveLive(page, now);
+    await page.goto("/", { waitUntil: "load" });
+    await opened(page);
+    await page.waitForFunction((n) => {
+      const boards = [...document.querySelectorAll<HTMLImageElement>(`#sky-${n} img`)].filter((i) => i.getClientRects().length > 0);
+      return boards.length > 0 && boards.every((i) => i.complete && i.naturalWidth > 1 && !i.dataset["srcset"]);
+    }, name, { timeout: 20_000 });
+    expect(bad, "no picture is asked for by a name it does not have").toEqual([]);
+  });
+}

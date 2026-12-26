@@ -63,16 +63,20 @@ export function startStage(win: Window): Stage | undefined {
           watch.observe(stage, { attributes: true, attributeFilter: ["class"] });
           window.setTimeout(() => (watch.disconnect(), done()), 12_000); // if the opening's script never comes, the beast and the night are not held for ever
         });
+  // Asks for a held picture, once: two that waited for the set may hold the same board, and the second finds nothing left to ask for.
+  const ask = (i: HTMLImageElement) => {
+    const held = i.dataset["srcset"];
+    if (!held) return;
+    i.srcset = held;
+    delete i.dataset["srcset"];
+  };
   // pictures of the beast come after the first screen, and only when an incident asks for him
   const loadBeast = async () => {
     if (S.loaded) return;
     S.loaded = true;
     await opened();
     const imgs = [...stage.querySelectorAll<HTMLImageElement>("img[data-srcset]")];
-    for (const i of imgs) {
-      i.srcset = i.dataset["srcset"]!;
-      delete i.dataset["srcset"];
-    }
+    imgs.forEach(ask);
     await Promise.race([Promise.all(imgs.map((i) => i.decode().catch(() => undefined))), new Promise((r) => win.setTimeout(r, 4000))]);
   };
 
@@ -207,10 +211,7 @@ export function startStage(win: Window): Stage | undefined {
       const set = () => root.style.setProperty(`--${k}`, (lastSky ? skyMix(lastSky.alt)[k === "sky-dusk" ? "dusk" : "night"] : v).toFixed(3));
       if (v > 0 && boards.length) {
         void opened().then(() => {
-          for (const board of boards) {
-            board.srcset = board.dataset["srcset"]!;
-            delete board.dataset["srcset"];
-          }
+          boards.forEach(ask);
           return Promise.all(boards.map((b) => b.decode().catch(() => undefined)));
         }).then(() => {
           void el(k)!.offsetWidth; // let it stand a frame at nothing, so it comes in as a fade and does not pop
