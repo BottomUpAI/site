@@ -79,7 +79,7 @@ const ticks = est ? [est.min, (est.min + est.max) / 2, est.max] : chart.kind ===
     {strip && <li><i class="rs-k-full" />{strip.zone.label}</li>}
     {strip && <li><i class="rs-k-part" />{strip.part_label}</li>}
     {strip?.ref && <li><i class="rs-k-ref" />{strip.ref.label}</li>}
-    {chart.kind !== "strip" && <li><i class="rs-k-bar" />range chance could explain</li>}
+    {(chart.kind === "intervals" || (est && est.rows.some((r) => r.lo < r.hi))) && <li><i class="rs-k-bar" />range chance could explain</li>}
   </ul>
   <p class="rs-read">{chart.read}</p>
   <details class="rs-table">

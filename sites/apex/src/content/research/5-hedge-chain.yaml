@@ -15,7 +15,7 @@ asked:
 did:
   - "A script wrote 5 notes of 10 claims about invented systems, some with a hedge, a doubt word such as \"we think\" or \"about 450\". Each went down 4 chains of 4 Sonnet 5.5 helpers, each seeing only the one before and told to halve it or cut it to a fifth, with or without that line."
   - "Helpers told to strip every hedge did, and the scoring script saw 50 of 50 go: the test can see a loss. But 48 of 77 of its \"lost hedge\" calls were wrong, most on the shortest summaries, and it missed the spread of doubt; the model running the study re-read them by hand afterwards."
-  - "Two trial runs kept every claim, more than a rule set in advance allowed, which should have stopped the study; the plan was rewritten instead, and fifth-length runs with the line were added."
+  - "Two trial runs kept every claim, more than a rule set in advance allowed, which should have stopped the study; the plan was rewritten instead, adding fifth-length runs with the line."
 chart:
   kind: estimates
   title: "Did the doubt word go before the number?"
@@ -33,7 +33,7 @@ not_shown:
   - "That doubt survives real shrinking: at half length no summary came near halving."
   - "That the exact words survive: at half length the note's own doubt word stayed in 16 of 60 final cases (59 of 60 with the line); the rest were reworded, some into \"about\", at a cost to readers not tested."
   - "That the line is as good as it looks: with it every claim survived at a fifth, but 15 of 60 of its later hand-offs just copied their input."
-  - "How firm the counts are. A fifth was meant to cut claims to 60% or fewer; 64% stayed, so a second stopping rule fired and the study went on anyway. The hand labels are the study's own. Every lost hedge was an \"about\" dropped from a number: 6 slips, each copied down its chain. One model, invented notes."
+  - "How firm the counts are. A fifth should have left at most 60% of claims; 64% stayed, a second stopping rule the study ran past. Hand labels are the study's own. In fifth-length runs without the line, every hedge lost from its claim was an \"about\" dropped from a number: 6 slips, copied down their chains. One model, invented notes."
 would_change:
   - "Summaries that truly halve each time, with hedges going clearly faster than numbers."
   - "An independent count of the spread of doubt, planned ahead, that finds it rare."
@@ -49,6 +49,7 @@ models:
 
 facts:
   - "0"
+  - "2"
   - "4"
   - "5"
   - "6"

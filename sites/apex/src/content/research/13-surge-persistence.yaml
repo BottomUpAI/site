@@ -48,6 +48,8 @@ models:
   - { job: "Tried to break the result", who: "Fable, given the data, scripts and claim only" }
 facts:
   - "0"
+  - "2"
+  - "3"
   - "50"
   - "-10"
   - "12%"

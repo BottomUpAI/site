@@ -58,6 +58,18 @@ test("a study page: the chart has a name and a table, the answer and its figure 
   await expect(page.getByRole("table")).toBeVisible();
 });
 
+test("an estimates study: the figure follows the answer, and the key names a range only when a row has one", async ({ page }) => {
+  const est = STUDIES.filter((s) => s.study.chart.kind === "estimates");
+  for (const s of est) {
+    await page.goto(`/research/${s.slug}/`, { waitUntil: "networkidle" });
+    const heads = await page.locator("main h2").allTextContents();
+    expect(heads.slice(0, 3), s.slug).toEqual(["The answer", "What the numbers look like", "How the agents came to ask it"]);
+    expect(heads.includes("What would change our mind"), s.slug).toBe(!!s.study.would_change);
+    const ranged = s.study.chart.kind === "estimates" && s.study.chart.rows.some((r) => r.lo < r.hi);
+    await expect(page.getByText("range chance could explain", { exact: true }).first()).toHaveCount(ranged ? 1 : 0);
+  }
+});
+
 test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages claim no one else's words", async ({ page }) => {
   for (const path of PATHS) {
     await page.goto(path, { waitUntil: "networkidle" });

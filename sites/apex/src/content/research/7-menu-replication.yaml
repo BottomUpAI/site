@@ -1,7 +1,7 @@
 n: 7
 date: 2026-12-25
 title: Does the first of two identical tools still win when the menu is real?
-answer: Not on real menus. There the earlier of two identical entries won about half the time; readers seemed to go by name, often the one named like a tool they had installed.
+answer: "Not seen on real menus: there the earlier of two identical entries won about half the time. Readers seemed to go by name, often one like a tool they had installed."
 learned: clean
 strength:
   kind: weak
@@ -34,7 +34,7 @@ chart:
 not_shown:
   - "That order is harmless. Readers never took the misleading entry (wrong 0 in 284); pairs this easy would hide a cost under about 10% per model."
   - "That position does not matter. Only 8 descriptions were repeated, each always with the same name first; counting each once, the earlier copy's share could be 30-77%."
-  - "Why the name wins. For skills the reader had installed, the copy named like its own won 51/56; for others, 35/64. That name was also unique on the menu."
+  - "Why the name wins. The local: copy won 51/56 when the reader's own list named the skill plainly, and 35/64 otherwise. That name was also unique on the menu."
   - "Anything on identical names, menus over 24, tool lists not given as text, or other models."
 would_change:
   - "Each name listed first equally often, and the earlier copy still winning well over half."
