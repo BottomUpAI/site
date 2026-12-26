@@ -142,4 +142,8 @@ main:has(.rs-group) > .turn { max-width: none; }
 /* the sprite of drawings takes no room */
 .rm-defs { position: absolute; }
 }
-@media print { .rm-model, .rm-study-model, .rm-defs { display: none; } }
+@media print {
+  .rm-model, .rm-study-model, .rm-defs { display: none; }
+  /* plain paper in print in either scheme: research.css's dark-scheme ink (light, for a dark sheet) and the dark sheet must not print */
+  main :is(.rs-sheet, .rs-slip, .rs-fig) { --plate-bg: #fff; --plate-edge: #d8d2c4; --rs-ink: #1d1b18; --rs-soft: #4f4838; --rs-stamp: #8a3b1e; }
+}
