@@ -12,8 +12,9 @@ const snaps: Partial<Record<string, unknown>> = {};
 // The chart room's ship (HomeStage.astro, only in a build with LOOK=chart) has its own chunk, loaded only when the page has the scene.
 const scene = __CHART__ && document.getElementById("scene") ? import("./scene.ts") : undefined;
 const paint = () => scene?.then((m) => m.paintFeeds(document, snaps, new Date())).catch(() => undefined);
-// The plaques and the wake wait for the feeds, but not for the slowest one for as long as its retries take: at six seconds they are drawn with what has come (and again, whole, when all have).
-const early = setTimeout(paint, 6000);
+// The plaques and the wake wait for the feeds, but not for the slowest one for as long as its retries take: at six seconds they are drawn with what has come (and again with each feed that comes after, and when all have).
+let late = false;
+const early = setTimeout(() => ((late = true), paint()), 6000);
 Promise.all(
   FEEDS.map((feed) =>
     load(feed)
@@ -21,6 +22,7 @@ Promise.all(
         if (snap !== undefined) {
           snaps[feed] = snap;
           RENDER[feed](document, snap, new Date());
+          if (late) paint(); // the early draw called this feed "not reported"
         }
       })
       .catch(() => undefined),

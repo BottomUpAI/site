@@ -15,7 +15,7 @@ const WAYS = {
 
 for (const [way, fail] of Object.entries(WAYS)) {
   test(`(retry) touch: home draws the agents' hours when the first request of every feed is ${way}`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(Math.max(test.info().timeout, 60_000)); // the Safari projects allow 90 s for their slow first page
     await page.clock.setFixedTime(FIXTURE_NOW);
     await serveLive(page, FIXTURE_NOW); // the answers
     const asked = new Set<string>();
@@ -33,7 +33,22 @@ for (const [way, fail] of Object.entries(WAYS)) {
   });
 }
 
+test("(retry) touch: a plaque the early draw called 'not reported' is corrected when its feed comes after the retry, with another feed still unanswered", async ({ page }) => {
+  test.skip(process.env["LOOK"] !== "chart", "the plaques are the chart look's");
+  test.setTimeout(Math.max(test.info().timeout, 60_000));
+  await page.clock.setFixedTime(FIXTURE_NOW);
+  await serveLive(page, FIXTURE_NOW);
+  let asked = 0;
+  await page.route("**/live/v1/activity.json", (route) => (asked++ < 2 ? new Promise<void>(() => undefined) : route.fallback())); // the first two are held for ever: the third try, at 16 s, is answered
+  await page.route("**/live/v1/systems.json", () => undefined); // never answered
+  await page.goto("/", { waitUntil: "load" });
+  await expect(page.locator("#p-work")).toContainText("not reported", { timeout: 12_000 }); // the draw at six seconds
+  await expect(page.locator("#p-work")).toContainText("at work", { timeout: 20_000 }); // drawn again when the third try answers, while `systems` is still being asked
+  await expect(page.locator("#p-work")).not.toContainText("not reported");
+});
+
 test("(retry) touch: one feed that never answers does not hold the ship's plaques back for its retries", async ({ page }) => {
+  test.skip(process.env["LOOK"] !== "chart", "the plaques are the chart look's");
   await page.clock.setFixedTime(FIXTURE_NOW);
   await serveLive(page, FIXTURE_NOW);
   await page.route("**/live/v1/systems.json", () => undefined); // never answered

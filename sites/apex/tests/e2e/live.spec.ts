@@ -110,7 +110,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       });
       await open(page);
       await expect.poll(() => asked).toBe(5);
-      // Past the script's last try (5 s, then 10 s, then 10 s, with 1 s and 2 s between: 28 s), so a hung fetch has given up.
+      // Past the script's last try (5 s, then 10 s, then 10 s, with 1 s and 2 s between: 28 s; on the council and agent pages one retry: 16 s), so a hung fetch has given up.
       await page.waitForTimeout(name === "hung" ? 31_000 : 500);
       for (const id of SLOTS) {
         await expect(page.locator(`#${id}`)).toBeHidden();
@@ -123,8 +123,8 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       }), SLOTS);
       expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
       // A band with nothing to show hides with its word; the council band, once every feed has had its turn, says "not reported" once.
+      await expect(page.locator("#council-line")).toHaveText("not reported"); // after every try, so the wait is the retrying kind
       expect(await shownWords(page)).toEqual(["days", "timeline", ...BUILD_WORDS, "council"]);
-      await expect(page.locator("#council-line")).toHaveText("not reported");
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#line")).toBeVisible();
       await expect(page.locator(".day-line")).toBeVisible();

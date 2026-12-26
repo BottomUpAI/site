@@ -9,7 +9,7 @@ import { lightDeck } from "./council-deck.ts";
 import { enableRoving, watchRoving } from "./roving.ts";
 
 enableRoving(document);
-Promise.all(COUNCIL_FEEDS.map((feed) => load(feed, fetch, 5000, shapedLoose).catch(() => undefined)))
+Promise.all(COUNCIL_FEEDS.map((feed) => load(feed, fetch, 5000, shapedLoose, [1000]).catch(() => undefined)))
   .then((snaps) => {
     const by = Object.fromEntries(COUNCIL_FEEDS.map((feed, i) => [feed, snaps[i]]));
     drawCouncilPage(document, by, new Date());
