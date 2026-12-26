@@ -2,7 +2,6 @@
 // the pictures are not either (art/, listed to the player by the build). Everything else the play does is a pure function of its clock, in snuffer.js.
 import snuffer, { CARDS, STILLS, CUES, END, backTo, CUTS, cutFor } from './snuffer.js';
 import manifest from './art/manifest.json';
-import playCss from './play.css?url';
 
 export default {
   /** The scene factory: given the player's state { t, playing, cut, card }, the scene the theatre mounts. */
@@ -21,8 +20,6 @@ export default {
   backTo,
   /** The pictures' sizes and pins by name, and the names the theatre asks for that are other pictures (one backstage plate at both hours, the dark tile beyond it). */
   manifest,
-  /** The piece's own stylesheets (urls; loaded with the stage). */
-  css: [playCss],
   /** Words the card sets in red (a prop word the farce is about). */
   marks: ['PEEP'],
   aliases: { 'plate-night': 'plate', 'plate-noon': 'plate', 'pano-night': 'tile', 'pano-noon': 'tile' },

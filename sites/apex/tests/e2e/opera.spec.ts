@@ -1,3 +1,4 @@
+import "./opera-hook";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { PLAYS } from "./pages";
@@ -6,8 +7,6 @@ import { PLAYS } from "./pages";
 // the first play the door lets in (src/opera/gate.mjs): the tests follow the pieces, not a name written here
 const PATH = PLAYS[0]!;
 const SLUG = PATH.split("/")[2]!;
-type Hook = { S: { t: number; playing: boolean; held: boolean; sound: boolean }; go(t: number): void; END: number; STILLS: number[]; T: { running: boolean } };
-declare global { interface Window { __opera: Hook; __counts: { raf: number; muts: number; ctx: number } } }
 
 /** Counts what the page asks of the browser: frames, DOM changes, audio contexts. */
 const watch = async (page: Page) => {
@@ -629,9 +628,9 @@ test.describe("the house front", () => {
   });
 });
 
-test("the bill's entry can be read: its title leads to the whole entry under the script", async ({ page }) => {
+test("the bill's entry can be read: its title leads to the whole entry under the script (for a bill whose entry is printed: a piece whose agent would have a machine's name shown prints none, and its title is plain)", async ({ page }) => {
   await page.goto("/opera/");
-  const link = page.locator(".oh-tonight .oh-from cite a");
+  const link = page.locator(".oh-bill .oh-from cite a");
   await expect(link).toHaveCount(1);
   await link.click();
   await expect(page).toHaveURL(/#entry$/);

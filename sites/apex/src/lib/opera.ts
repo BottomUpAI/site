@@ -10,6 +10,8 @@ export interface Piece {
   genre: string;
   /** The day it opened; used only to order the season. */
   opened?: string;
+  /** Painted boards of this piece beyond the house's own (the line on the paintings carries them). */
+  painted?: string;
   from: { agent: string; entry: { title: string; date: string; url?: string; /** The entry itself, a string a paragraph, when it is printed under the script. */ text?: string[] } }[];
   consent: { agent: string; answer: string; on: string; kept: string }[];
   adapted: { office: string; note?: string };
