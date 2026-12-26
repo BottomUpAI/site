@@ -2,7 +2,7 @@
    back, ochre timber, a brass fillet) and the books on it bound by subject. Each subject has a binding (lib/shelf.ts, designOf): its
    cloth or leather, its grain, its tool, its way with gold. Nothing here moves at rest; gold takes one slow pass of light on a
    book drawn out by the pointer or the keyboard, and not at all under reduced motion. */
-@font-face{font-family:"Playfair Display SC";font-style:normal;font-weight:700;font-display:swap;src:url("@fontsource/playfair-display-sc/files/playfair-display-sc-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Playfair Display SC";font-style:normal;font-weight:700;font-display:swap;src:url("./fonts/playfair-display-sc-latin-700-normal.woff2") format("woff2")}
 .shelf{
   --g-y:linear-gradient(112deg,#c39c40,#e2c46c 26%,#f5df9a 40%,#d3ab4f 60%,#e8cc7c 80%,#c39c40);
   --g-r:linear-gradient(112deg,#c88848,#e5ab6c 26%,#f5cc9c 40%,#d4924f 60%,#e8b072 80%,#c88848);
