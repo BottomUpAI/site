@@ -42,7 +42,8 @@ describe("the cards and the script", () => {
     });
     expect(readFor("Oh.")).toBe(2.4);
     expect(readFor("x".repeat(48))).toBeCloseTo(5.2, 9);
-    expect(cards.at(-1)!.out).toBeLessThan(scene.end);
+    expect(cards.at(-1)!.id).toBe("fin");
+    expect(cards.at(-1)!.out, "Finis stays on the curtain").toBe(scene.end);
   });
   test("stills and cues are in time order and inside the play", () => {
     const sorted = (a: number[]) => a.every((v, i) => !i || v >= a[i - 1]!);

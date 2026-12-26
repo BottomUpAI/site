@@ -33,3 +33,6 @@
 .op-set .tab.l{left:0}
 .op-set .tab.r{right:0}
 .op-set .loud .pg{font-weight:700;font-size:1.14em;box-shadow:0 8px 22px #000b}
+
+/* the house lights, up for the call: warm light over the whole house, the curtain and the gilt with it */
+.op-set .frame::after{content:'';position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse 90% 80% at 50% 0,rgba(255,206,130,.42),rgba(255,176,84,.16) 60%,rgba(255,170,80,.08));mix-blend-mode:screen;opacity:var(--house,0)}

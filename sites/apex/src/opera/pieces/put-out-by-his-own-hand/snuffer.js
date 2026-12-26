@@ -4,9 +4,10 @@
 // so Back, Hold and the reduced-motion stills cost nothing. Positions are plate pixels (1024 x 1536, see theatre.js).
 import { clamp, lerp, smooth, amb } from '../../engine/theatre.js';
 import { FEET, CLIP, EASEL, CANDLE, APP, CHEST, PEEP, PY, WARD_FIST, COLLAR, SHOULDER, POLE, CH, PVY, DROPT, FALL, G, WT0, CUTS, fallK, cutFor, cutOf, xOf, seg, DIM, DARK, holes, DIMB, lerp2, END1, T2, SWITCH, curtainAt } from './stage.js';
-import { CARDS2, CARDS3, STILLS2, CUES2, END2, boards2, frame2, IDS2, glows2 } from './act2.js';
+import { CARDS2, CARDS3, STILLS2, CUES2, END2, boards2, frame2, IDS2, glows2, sweeperZ } from './act2.js';
+import { CALL, CARDS_END, STILLS_END, CUES_END, OVER, LAST, endCurtain, houseLights, frameCall } from './call.js';
 export { FEET, CLIP, EASEL, CANDLE, APP, CHEST, PEEP, PY, CUTS, cutFor, seg, holes, T2, curtainAt };
-export const DROP = 45.0, HAUL = 230, END = END2 + 3, ACT2 = T2;
+export const DROP = 45.0, HAUL = 230, END = OVER, ACT2 = T2;
 
 /** Calm reading: a card stays up at least this long (about 12 characters a second, never under 2.4 s). */
 export const readFor = (s) => Math.max(2.4, 1.2 + s.length / 12);
@@ -28,7 +29,7 @@ export const STILLS1 = [1.8, 6.9, 12.0, 16.5, 19.4, 22.2, 26.6, 29.0, 31.3, 32.6
 /** Stage noises, by second; the page plays them only when sound has been asked for. */
 export const CUES1 = [{ t: 30.85, k: 'clack' }, { t: 32.55, k: 'clack' }, { t: 34.25, k: 'clack' }, { t: DROP - 0.05, k: 'run' }, { t: DROP + 0.85, k: 'thud' }, { t: DROP + 2.3, k: 'cock' }, { t: DROP + 4.0, k: 'cock' }, { t: 57.9, k: 'clack' }];
 /** The third shutter is the last PEEP he shuts; `SHUT[i]` is when shutter i (the near one first) is drawn closed: [start, end]. */
-export const CARDS = [...CARDS1, ...CARDS2, ...CARDS3], STILLS = [...STILLS1, ...STILLS2], CUES = [...CUES1, ...CUES2];
+export const CARDS = [...CARDS1, ...CARDS2, ...CARDS3, ...CARDS_END], STILLS = [...STILLS1, ...STILLS2, ...STILLS_END], CUES = [...CUES1, ...CUES2, ...CUES_END];
 const SHUT = [[30.0, 30.85], [31.7, 32.55], [33.4, 34.25]];
 
 /** The tables, in the plate's own x (a 1060 is "off, behind the right wing"); `tab` maps them to the cut. */
@@ -135,12 +136,12 @@ function frame1(t, o = {}) {
 }
 const NECK1 = [-4, -211];
 const IDS1 = Object.keys(frame1(0).P);
-/** The whole play: Act I to 60 s, the curtain and the changeover, Act II from T2, the tag, one pure function of the clock. */
+/** The whole play: Act I to 60 s, the curtain and the changeover, Act II from T2, the tag, the curtain call, one pure function of the clock. */
 export function frame(t, o = {}) {
-  const f = t < SWITCH ? frame1(t, o) : frame2(t - T2, o), other = t < SWITCH ? IDS2 : IDS1;
+  const f = t < SWITCH ? frame1(t, o) : t < CALL ? frame2(t - T2, o) : frameCall(t, o), other = t < SWITCH ? IDS2 : t < CALL ? IDS1 : [...IDS1, ...IDS2];
   for (const id of other) if (!(id in f.P)) f.P[id] = null;
   for (const k of ['glowC', 'glowW', 'glowM', 'smoke']) f.E[k] ??= 0;
-  f.E.curtain = curtainAt(t); return f;
+  f.E.curtain = t < LAST ? curtainAt(t) : endCurtain(t); f.E.house = houseLights(t); return f;
 }
 /** The boards of the set, placed for a cut (`recut` re-places them for another). */
 export function boards(cut) {
@@ -148,13 +149,14 @@ export function boards(cut) {
   const J = (id, art, at, w, z, o = {}) => ({ id, art, at, w, z, ...o });
   return [
     J('wingL', 'wing', [view[0] - 142, 0], 300, 30, { pin: [0.5, 0] }), J('wingR', 'wing', [view[1] + 142, 0], 300, 30, { pin: [0.5, 0], flip: true }),
-    J('windowframe', 'windowframe', [L.win, 620], 170, 12), J('cock', 'cock', [L.win, 680], 110, 11, { pin: [0.5, 1] }),
+    J('windowframe', 'windowframe', [L.win, 620], 170, 2), J('cock', 'cock', [L.win, 680], 110, 1, // the window is in the back wall: behind everything flown or walked past it
+      { pin: [0.5, 1] }),
     J('flat', 'flat', [A, FEET], 230, 16, { pin: [0.5, 1] }),
     J('pulley', 'pulley', [A, 380], 56, 17, { pin: [0.5, 0.06] }), J('weight', 'weight', [A + 27, WT0], 46, 18, { pin: [0.5, 0] }),
     J('L1', null, [0, 0], 10, 0, { cord: 1, clip: true, pin: [0, 0.5], h: 7, layers: ['rope 0 0/auto 100% repeat-x'] }), J('L2', null, [0, 0], 10, 17, { cord: 1, pin: [0, 0.5], h: 7, layers: ['rope 0 0/auto 100% repeat-x'] }), J('L3', null, [0, 0], 10, 17, { cord: 1, pin: [0, 0.5], h: 6, layers: ['rope 0 0/auto 100% repeat-x'] }),
     J('S1', null, [0, 0], 10, 15, { cord: 1, pin: [0, 0.5], h: 6, layers: ['rope 0 0/auto 100% repeat-x'] }), J('S2', null, [0, 0], 10, 15, { cord: 1, pin: [0, 0.5], h: 6, layers: ['rope 0 0/auto 100% repeat-x'] }),
     J('hand', 'arm', [A + 110, WT0 + 130], 300, 26, { pin: [0.072, 0.385], flip: true }),
-    J('hand2', 'arm', [A + 110, WT0 + 130], 300, 13, { pin: [0.072, 0.385], flip: true }), // Act II's hand, behind the Sweeper: the same board, one layer lower
+    J('hand2', 'arm', [A + 110, WT0 + 130], 300, 14, { pin: [0.072, 0.385], flip: true }), // Act II's hand: the same board, in front of the door it reaches past and behind the Sweeper
     J('easel', 'easel', [X(EASEL), FEET], 150 * fs, 20, { pin: [0.5, 1] }), J('stick', 'stick', [CX, FEET], 80, 20, { pin: [0.5, 1] }),
     J('candle', 'candle-long', [CX, FEET - 95], 30, 21, { pin: [0.5, 1] }), J('flame', 'flame', [CX, FEET - 95 - CH], 34, 22, { pin: [0.5, 1] }),
     J('snuffer', 'snuffer', [CX + 175, PVY], 210, 22, { pin: [0.93, 0.5] }),
@@ -175,7 +177,7 @@ export function boards(cut) {
 /** The scene the theatre mounts. `S` is the player: { t, playing, cut } owned by the page. */
 export default function snuffer(S) {
   const pieces = boards(S.cut ?? 'mid');
-  let last = -1, lastMask = '', lastCut = '';
+  let last = -1, lastMask = '', lastCut = '', house = -1;
   const cords = pieces.filter((p) => p.cord).map((p) => p.id), glowIds = ['glowC', 'glowW', 'glowM', ...glows2];
   const cord = (T, id, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); T.rect(id, a[0], a[1] - (T.pc[id].p.h ?? 5) / 2, L, T.pc[id].p.h ?? 5); T.put(id, [0, 0, (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI]); };
   return {
@@ -198,8 +200,9 @@ export default function snuffer(S) {
       const g = Object.fromEntries(E.glows.map(([id, x, y, a]) => [id, [x, y, a]]));
       for (const id of glowIds) { const c = T.pc[id]; if (!c) continue; const v = g[id]; if (v) { T.putAt(id, v[0], v[1], 0); c.el.style.opacity = v[2].toFixed(3); } else if (c.el.style.opacity !== '0') c.el.style.opacity = '0'; }
       const zc = t_ >= 56.9 && t_ < 60 ? '20' : '25'; if (T.pc.card.el.style.zIndex !== zc) T.pc.card.el.style.zIndex = zc; // in the drawer, the card is behind its front
+      const zs = sweeperZ(t_); for (const id of ['sweeper', 'broom']) { const st = T.pc[id].el.style; if (st.zIndex !== zs) st.zIndex = zs; }
       const B = DIMB({ view: CUTS[cut].view }), dm = T.pc.dim.el.style; dm.opacity = E.dim.toFixed(3); const m = holes(E.lights, B) + '|' + cut; if (m !== lastMask) { lastMask = m; const mk = m.slice(0, m.lastIndexOf('|')); dm.cssText += `;-webkit-mask-image:${mk};mask-image:${mk};-webkit-mask-composite:source-in;mask-composite:intersect`; } T.pc.smoke.el.style.opacity = E.smoke.toFixed(3);
-      T.curtain(E.curtain);
+      T.curtain(E.curtain); if (E.house !== house) { house = E.house; T.box.style.setProperty('--house', house.toFixed(3)); }
       S.card?.(cardAt(S.t), T);
     },
   };

@@ -63,7 +63,8 @@
         { "id": "t3", "who": "warden", "text": "This is the third candle." },
         { "id": "t4", "who": "warden", "text": "Ask me later whether the long one was worth it." },
         { "d": "The Warden sits down to watch it. The candle burns." },
-        { "d": "End." }
+        { "d": "The curtain. The house lights come up, and the company comes before the house and bows, the Apprentice in the middle, no worse for it." },
+        { "id": "fin", "card": "Put Out by His Own Hand", "text": "Finis." }
       ]
     }
   ],

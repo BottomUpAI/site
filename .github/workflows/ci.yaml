@@ -343,6 +343,11 @@ jobs:
         run: npx lhci autorun
         working-directory: sites/wiki
 
+      - name: Why an audit failed
+        if: failure()
+        run: node packages/site-tools/lighthouse-why.mjs sites/apex/.lighthouseci sites/notebooks/.lighthouseci sites/blog/.lighthouseci sites/wiki/.lighthouseci
+        working-directory: .
+
   # Deploys only from main, and only once every check above has passed (or,
   # for the two that a content-only change skips, been skipped).
   # Off since Dec 25, 2026: lefford builds and publishes main (small-council,
