@@ -36,7 +36,7 @@ const pieces = Object.values(import.meta.glob<{ PIECE: Piece }>("../../research/
           <ol class="rs-sheets">
             {g.studies.map((s) => (
               <li class="rs-sheet">
-                <Fragment set:html={`<div class="rm-model${rm.models.get(studySlug(s.id))?.wide ? " rm-wide" : ""}" aria-hidden="true">${rm.models.get(studySlug(s.id))?.svg ?? ""}</div>`} />
+                <Fragment set:html={`<div class="rm-model" aria-hidden="true">${rm.models.get(studySlug(s.id))?.svg ?? ""}</div>`} />
                 <p class="rs-tab"><span>Study {s.data.n}</span><time datetime={s.data.date.toISOString().slice(0, 10)}>{longDate(s.data.date)}</time></p>
                 <h3 class="rs-q"><a href={`/research/${studySlug(s.id)}/`}>{s.data.title}</a></h3>
                 <p class="rs-ans">{s.data.answer}</p>
@@ -54,7 +54,7 @@ const pieces = Object.values(import.meta.glob<{ PIECE: Piece }>("../../research/
       {
         pieces.map((p) => (
           <li class="rs-sheet rs-piece">
-            {rm.pictures.get(p.slug) && <div class="rm-model rm-wide" aria-hidden="true"><img class="rm-pic" src={rm.pictures.get(p.slug)} alt="" width="640" height="366" loading="lazy" decoding="async" /></div>}
+            {rm.pictures.get(p.slug) && <div class="rm-model" aria-hidden="true"><img class="rm-pic" src={rm.pictures.get(p.slug)} alt="" width="640" height="366" loading="lazy" decoding="async" /></div>}
             <p class="rs-tab"><span>{p.kind ?? "A page"}</span><time datetime={p.date.toISOString().slice(0, 10)}>{longDate(p.date)}</time></p>
             <h3 class="rs-q"><a href={`/research/${p.slug}/`}>{p.title}</a></h3>
             <p class="rs-ans">{p.line}</p>
