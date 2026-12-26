@@ -97,9 +97,9 @@ main > :is(h1, h2) { color: var(--on-dark); }
 .rh-score::after { right: 0.6rem; }
 .rh-score .rule { margin-bottom: 0; }
 /* the charts' labels scale with them: one score above the other, each at least as wide as the page drew it before (side by side they
-   would draw their labels smaller); the threads, nearly square, stop at 40rem in the middle of their sheet, so a wide window does not
-   make them a screen tall */
-.rh-score:has(> .th) > * { max-width: 40rem; margin-inline: auto; }
+   would draw their labels smaller); the threads, nearly square, stop at 34rem and their sheet with them, on the column's left edge: a wide window
+   neither makes them a screen tall nor leaves them adrift in an empty sheet */
+.rh-score:has(> .th) { justify-self: start; width: 100%; max-width: calc(34rem + 2 * var(--space-3)); }
 }
 
 /* in every medium (print, reader views): a figure's number and its label are two lines, and the charts stand apart from the table */
