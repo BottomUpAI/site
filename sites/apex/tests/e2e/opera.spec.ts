@@ -447,7 +447,7 @@ test.describe("the stage at work", () => {
 });
 
 // a finger: a tap on the stage holds it, a swipe (to scroll the page) does not, nor a touch the browser takes for a scroll (pointercancel)
-test("touch: a tap on the stage holds the play, a swipe or a cancelled touch does not", async ({ page }) => {
+test("touch: a tap on the stage holds the play, a swipe or a cancelled touch does not", async ({ page, hasTouch }) => {
   await page.goto(PATH, { waitUntil: "load" });
   await page.getByRole("button", { name: "Begin" }).click();
   await page.waitForFunction(() => window.__opera, null, { timeout: 80_000 });
@@ -464,4 +464,8 @@ test("touch: a tap on the stage holds the play, a swipe or a cancelled touch doe
   await expect(hold(page)).toHaveText("Go on");
   await ev("pointerdown"); await ev("pointerup");
   await expect(hold(page)).toHaveText("Hold");
+  if (hasTouch) { // and a real tap, as the browser makes it
+    await page.touchscreen.tap(x, y);
+    await expect(hold(page)).toHaveText("Go on");
+  }
 });
