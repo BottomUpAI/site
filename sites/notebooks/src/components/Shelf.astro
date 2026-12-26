@@ -20,11 +20,15 @@ interface Props {
 }
 const { notebooks, current, numbered = false, lit } = Astro.props;
 const on = chartLook() && notebooks.length > 0;
+const sized = notebooks.map((n) => sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered));
 const subjects = [...new Set(notebooks.map((n) => n.subject))];
 const newest = notebooks.map((n) => n.started).sort().at(-1);
 const glow = lit ?? (numbered ? litOf(notebooks) : undefined);
-const size = (n: Notebook) => { const { step, thick, tight } = sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered); return `h${step} w${thick}${tight ? " tt" : ""}`; };
-if (notebooks.length > TIPS) throw new Error(`The shelf's tip rules (styles/shelf.css) cover ${TIPS} books; raise TIPS in scripts/bindings/gen_css.py and lib/shelf.ts.`);
+const size = (at: number) => { const { step, thick, tight } = sized[at]!; return `h${step} w${thick}${tight ? " tt" : ""}`; };
+// a book leans only on a neighbour of its own series that is at least as tall: else it would lean on air, or cover a title
+const leans = (at: number) => !numbered && current === undefined && (at === 4 || at === 11) && at + 1 < notebooks.length && notebooks[at + 1]!.subject === notebooks[at]!.subject && sized[at + 1]!.step >= sized[at]!.step;
+if (on && notebooks.length > TIPS) throw new Error(`The shelf's tip rules (styles/shelf.css) cover ${TIPS} books; raise TIPS in scripts/bindings/gen_css.py and lib/shelf.ts.`);
+for (const n of notebooks) if (on && sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered).tight && n.title.length > 150) throw new Error(`The title of ${n.id} is too long for any spine (${n.title.length} letters; 150 at most).`);
 const tip = (n: Notebook) =>
   [n.title, n.subjectTitle, n.completed !== undefined ? `Completed ${n.completed}` : STATUS_LABEL[n.status], `${n.cells.length} cells`].join(" · ");
 ---
@@ -40,8 +44,8 @@ const tip = (n: Notebook) =>
               class:list={[
                 `d${designOf(n.subject)}`,
                 `r${wearOf(n.started, newest)}`,
-                size(n),
-                { out: n.id === current, lit: n.id === glow, apart: at > 0 && notebooks[at - 1]!.subject !== n.subject, lean: !numbered && current === undefined && (at === 4 || at === 11), done: n.status === "complete" },
+                size(at),
+                { out: n.id === current, lit: n.id === glow, apart: at > 0 && notebooks[at - 1]!.subject !== n.subject, lean: leans(at), done: n.status === "complete" },
               ]}
             >
               <a href={`/${n.id}/`} aria-current={n.id === current ? "page" : undefined}>

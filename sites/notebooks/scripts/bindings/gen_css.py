@@ -57,11 +57,11 @@ DESIGNS = [
  dict(n="s0", cloth="#59592e", piece="rgba(8,8,0,.44)", gilt="y", tool="quatrefoil", grain=GRAINS["sand"], band="fil"),
  dict(n="s1", cloth="#4b2b4b", piece="rgba(16,6,18,.44)", gilt="p", tool="star", grain=RIB, band="fil"),
  dict(n="s2", cloth="#4b5560", piece="rgba(6,10,14,.44)", gilt="p", tool="anchor", grain=BEAD, band="fil"),
- dict(n="s3", cloth="#a0532d", piece="rgba(24,8,2,.44)", gilt="y", tool="rings", grain=GRAINS["sand"], band="fil"),
+ dict(n="s3", cloth="#a0532d", piece="rgba(24,8,2,.62)", gilt="y", tool="rings", grain=GRAINS["sand"], band="fil"),
  dict(n="s4", cloth="#1c1c20", piece="#33100f", gilt="y", tool="dots", grain=RIB, band="fil"),
  dict(n="s5", cloth="#1d3258", piece="#5a1f22", gilt="y", tool="chevrons", grain=GRAINS["morocco"], band="raised"),
  dict(n="s6", cloth="#7b4a22", piece="#18130d", gilt="y", tool="shell", grain=GRAINS["calf"], band="raised"),
- dict(n="s7", cloth="#2d5c46", piece="rgba(2,16,10,.44)", gilt="r", tool="lattice", grain=DIAPER, band="fil"),
+ dict(n="s7", cloth="#2d5c46", piece="rgba(2,16,10,.64)", gilt="r", tool="lattice", grain=DIAPER, band="fil"),
 ]
 
 def design_css():

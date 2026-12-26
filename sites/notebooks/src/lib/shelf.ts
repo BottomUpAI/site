@@ -47,7 +47,7 @@ export const TIPS = 60;
 export const NAMED_DESIGNS: Record<string, number> = { shaders: 0, rays: 1, arrays: 2, cnns: 3, tensors: 4, "arena-preparation": 5 };
 export const STOCK = 8;
 export function designOf(subject: string): number {
-  const named = NAMED_DESIGNS[subject];
+  const named = Object.hasOwn(NAMED_DESIGNS, subject) ? NAMED_DESIGNS[subject] : undefined;
   if (named !== undefined) return named;
   let h = 2166136261;
   for (const ch of subject) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;

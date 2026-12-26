@@ -18,6 +18,7 @@
 .shelf .d4,.shelf .d7,.shelf .d8{--gl:#d8c78e}
 /*DESIGNS*/
 .shelf .h1{--bh:168px}.shelf .h2{--bh:184px}.shelf .h3{--bh:200px}.shelf .h4{--bh:216px}.shelf .h5{--bh:232px}.shelf .h6{--bh:248px}.shelf .h7{--bh:264px}.shelf .h8{--bh:280px}.shelf .h9{--bh:296px}.shelf .h10{--bh:312px}
+.shelf li.d4:is(.w1,.w2){--pm:3px}
 .shelf .w1{--bw:30px}.shelf .w2{--bw:42px}.shelf .w3{--bw:48px}.shelf .w4{--bw:58px}
 .shelf .r0{--w:.25}.shelf .r1{--w:.6}.shelf .r2{--w:1}
 
@@ -27,7 +28,7 @@
   border:12px solid transparent;border-top:6px solid var(--chart-brass);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 10px 24px rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.4)}
 .shelf ul{list-style:none;padding:var(--space-4) var(--space-3) 0;margin:0 calc(-1*var(--space-3));display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-4) 3px;overflow-x:clip}
 .shelf li{position:relative;flex:0 0 var(--bw);margin:0;padding-bottom:15px}
-.shelf li::after{content:"";position:absolute;z-index:0;left:-200vw;right:-200vw;bottom:0;height:19px;
+.shelf li::after{content:"";pointer-events:none;position:absolute;z-index:0;left:-200vw;right:-200vw;bottom:0;height:19px;
   background:linear-gradient(rgba(255,226,160,.4) 0 1.5px,rgba(60,38,14,.1) 1.5px 8px,rgba(255,226,160,.3) 8px 9px,rgba(70,44,16,.2) 9px 17px,rgba(24,14,4,.62) 17px 19px),url("./art/timber.webp") 50% 0/700px 54px repeat-x,#7a5a30;box-shadow:0 3px 4px rgba(0,0,0,.45)}
 .shelf li.apart{margin-left:12px}
 /* a book leans on the one after it; on a narrow shelf a row can end on it, and then it would lean on air, so it stands */
@@ -36,7 +37,7 @@
 /* a spine: head compartment, title piece (and the volume's number), foot compartment */
 .shelf a{position:relative;z-index:1;display:block;height:var(--bh);width:100%;text-decoration:none;color:inherit}
 .shelf .bk{position:absolute;inset:0;box-shadow:0 3px 3px -2px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:stretch;background:var(--grain),var(--cloth);border-radius:2px 2px 0 0}
-.shelf .bk::before{content:"";position:absolute;left:3px;right:3px;top:-3px;height:3px;background:var(--gilt);border-radius:2px 2px 0 0;opacity:.9}
+.shelf .bk::before{content:"";position:absolute;left:2px;right:2px;top:-2px;height:2px;background:var(--gilt);border-radius:1px 1px 0 0;opacity:.8}
 .shelf li:not(.done) .bk::before{background:#e9dfc4;left:1px;right:1px;top:-4px;height:4px;clip-path:polygon(0 100%,0 40%,6% 0,14% 55%,23% 15%,31% 60%,40% 5%,52% 50%,61% 10%,72% 60%,83% 20%,92% 55%,100% 30%,100% 100%)}
 .shelf .bk::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(255,240,210,.06) 16%,transparent 42%,rgba(0,0,0,.12) 78%,rgba(0,0,0,.4))}
