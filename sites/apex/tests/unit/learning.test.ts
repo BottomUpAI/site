@@ -117,3 +117,24 @@ test("a card's inline code is cut out of its text without the backticks", () => 
   ]);
   expect(codeSpans("a lone ` stays")).toEqual([{ code: false, text: "a lone ` stays" }]);
 });
+
+test("a card's fenced code is code as written: its fence lines go, its backticks are its own, never a span", () => {
+  expect(codeSpans("```python\nx = `a` + `b`\n```\nThen `x`.")).toEqual([
+    { code: false, text: "x = `a` + `b`\nThen " },
+    { code: true, text: "x" },
+    { code: false, text: "." },
+  ]);
+  // a front cut off inside its fence: the rest is code as written
+  expect(codeSpans("```\nf(`q`)")).toEqual([{ code: false, text: "f(`q`)" }]);
+});
+
+test("a front the feed cut off inside a span loses the span's orphan backtick; nothing after it is set as code", () => {
+  expect(codeSpans("`sep = \",\"` becomes `list(\"d,,b")).toEqual([
+    { code: true, text: 'sep = ","' },
+    { code: false, text: ' becomes list("d,,b' },
+  ]);
+  expect(codeSpans("Make it from the two lists.\nNo rereading. `levels")).toEqual([{ code: false, text: "Make it from the two lists.\nNo rereading. levels" }]);
+  // a lone backtick in the words, or on an earlier line, is a backtick
+  expect(codeSpans("press ` then go")).toEqual([{ code: false, text: "press ` then go" }]);
+  expect(codeSpans("a `b\nc")).toEqual([{ code: false, text: "a `b\nc" }]);
+});
