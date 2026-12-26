@@ -1,0 +1,158 @@
+/* The builds wall (render.js makes the markup). The prototype's page styles (research/prototypes/cabinet/src/page.html
+   and extra.css), scoped to .wall and set in the site's page: what the prototype woke with script (the class `on`) wakes
+   here on :hover and :focus-visible too, and the class stays for touch (enhance.js). The drawers are <details>. */
+@import "./wall-layout.css";
+
+html:has(.wall) { overflow-x: clip; }
+/* the wall runs from edge to edge of the window, under the site's header; its contents stand in a 1560px column. The page's
+   column (main.page) gives up its side margins for it, and the door plate keeps the column's left line */
+main.page:has(> .wall) { max-width: none; padding-inline: 0; }
+main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--page-outer)) / 2) + var(--page-pad)); }
+.wall {
+  --ink: #14202e; --parch: #ead9b4; --brass: #b58a3c; --brassHi: #e2bd6a; --rowM: 178px; --rowS: 200px;
+  --wake: cubic-bezier(.2, .7, .2, 1);
+  position: relative;
+  max-width: none;
+  margin-block: var(--space-4) calc(-1 * var(--space-6));
+  padding: 0 10px 28px;
+  color: var(--parch);
+  font: 15px/1.5 Georgia, "Times New Roman", serif;
+  background: #0c1624 url("./art/wall.webp") top center / 768px auto repeat;
+  color-scheme: dark;
+  isolation: isolate;
+}
+.wall::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse 70% 60% at 12% 0%, rgba(255, 200, 110, .22), transparent 70%), radial-gradient(ellipse 120% 90% at 50% 40%, transparent 40%, rgba(4, 8, 14, .65)); }
+.wall-in { position: relative; max-width: 1560px; margin: 0 auto; }
+.wall .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wall-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.wall ul { list-style: none; margin: 0; padding: 0; }
+.wall a { color: inherit; }
+.wall svg.art { display: block; overflow: visible; }
+
+/* the sign, lettered with the page's heading */
+.wall-sign { display: flex; justify-content: center; padding-top: 6px; }
+.signboard { position: relative; display: block; width: min(86%, 560px); aspect-ratio: 3 / 2; margin: 0; font-size: 1rem; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .5)); transform-origin: 50% 0; }
+.signboard .board, .signboard .board img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.signboard svg { position: absolute; left: 5%; width: 90%; top: 46.5%; }
+
+/* the ◆ turn round the machine-made wall: its rail keeps the site's colours on the site's own paper */
+.wall .turn { margin-bottom: 0; --gutter: 8.5rem; }
+.wall .turn:has(> .rail) { max-width: none; margin-left: 0; }
+.wall .turn > .rail .label { display: inline-block; padding: 0 4px; background: var(--color-bg); border-radius: 2px; }
+.wall .turn > .said { min-width: 0; }
+
+/* shared object chrome */
+.wall .obj { position: relative; }
+.wall .thing { display: block; color: inherit; text-decoration: none; position: relative; outline: none; -webkit-tap-highlight-color: transparent; }
+.wall .thing:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 3px; border-radius: 5px; }
+.wall .thing .fr { display: block; transition: transform .5s var(--wake), box-shadow .5s; }
+.wall .thing:is(:hover, :focus-visible, .on) .fr { transform: translateY(-4px); }
+.wall .plate { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); transition: opacity .4s, transform .5s; }
+/* the build's own words (its one line, an app's note): in the text always, shown as a slip of paper when it wakes */
+.wall .slip { position: absolute; left: 50%; top: 100%; z-index: 7; width: max-content; max-width: min(300px, 90%); margin-top: 4px; padding: 5px 9px;
+  transform: translate(-50%, -4px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s var(--wake);
+  background: #efe3c4; color: #14202e; font: 400 .8125rem/1.35 var(--font-ui, system-ui), sans-serif; text-align: center; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); border-radius: 1px; }
+.wall .slip .line, .wall .slip .note { display: block; }
+.wall .slip .note { margin-top: 2px; font-family: var(--font-mono, monospace); font-size: .75rem; letter-spacing: .03em; }
+.wall .thing:is(:hover, :focus-visible, .on) .slip { opacity: 1; transform: translate(-50%, 0); }
+
+/* large things: frames on the wall, in balanced columns (wall-layout.css) */
+.wall .tier { position: relative; margin-top: 26px; }
+.wall .tier.big { container: wall-big / inline-size; }
+.wall .tier.big ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 30px; padding: 0 6px; }
+.wall .tier.big ul > li { width: calc((100% - (var(--cols, 1) - 1) * 30px) / var(--cols, 1)); }
+.wall .tL .fr { position: relative; aspect-ratio: 3 / 2; box-shadow: 0 14px 16px -4px rgba(0, 0, 0, .5); }
+.wall .tL .thing:is(:hover, :focus-visible, .on) .fr { box-shadow: 0 20px 22px -4px rgba(0, 0, 0, .6); }
+.wall .tL .fr :is(svg.art, .pic) { position: absolute; left: 10.56%; top: 15.63%; width: 78.76%; height: 67.56%; }
+.wall .tL .fr .pic { object-fit: cover; }
+.wall .tL .fr.bare { aspect-ratio: 340 / 200; }
+.wall .tL .fr.bare svg.art { left: 0; top: 0; width: 100%; height: 100%; }
+.wall .tL .frimg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wall .tL .plate { margin: -14px auto 0; position: relative; }
+/* frameless things cast their own shape's shadow, not a box's */
+.wall .tL .fr.bare, .wall .tL .thing:is(:hover, :focus-visible, .on) .fr.bare { box-shadow: none; }
+.wall .tL .fr.bare svg.art { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); transition: filter .5s; }
+.wall .tL .thing:is(:hover, :focus-visible, .on) .fr.bare svg.art { filter: drop-shadow(0 18px 14px rgba(0, 0, 0, .55)); }
+/* the maker's stamp (large things: on the frame's top rail; frameless: the lower corner); a mark alone on cards and flats */
+.wall .stamp { position: absolute; top: calc(7.8% - 10px); right: 12%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); pointer-events: none; }
+.wall .fr.bare .stamp { top: auto; bottom: -16px; right: 3%; }
+.wall .mk { position: absolute; right: 7px; bottom: 7px; pointer-events: none; }
+.wall .tC .mk { right: auto; left: 8px; bottom: 6px; }
+
+/* things on hooks: even rows, each on its own length of rail (wall-layout.css) */
+.wall .tier.hooks { container: wall-hooks / inline-size; }
+.wall .tier.hooks ul, .wall .tier.shelf ul { width: fit-content; max-width: 100%; margin: 0 auto; }
+.wall .tier.hooks ul { display: flex; flex-wrap: wrap; justify-content: center; background: url("./art/rail.webp") center top / 1500px var(--rowM) repeat-y; }
+.wall .tier.hooks li.brk { display: none; flex-basis: 100%; height: 0; }
+.wall .tM { width: 88px; height: var(--rowM); display: flex; justify-content: center; }
+.wall .tM .thing { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.wall .tM .plate { margin-top: 2px; }
+.wall .tM svg.art { transform-origin: 50% 0; transition: transform .8s cubic-bezier(.3, .6, .3, 1); }
+.wall .tM .thing:is(:hover, :focus-visible, .on) svg.art { transform: rotate(-2deg); }
+
+/* things on the shelf: the plate shows above a book when it wakes */
+.wall .tier.shelf ul { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; column-gap: 2px; background: url("./art/plank.webp") center bottom / 1500px var(--rowS) repeat-y; }
+.wall .tS { height: var(--rowS); display: flex; align-items: flex-end; padding-bottom: 30px; }
+.wall .tS .plate { position: absolute; left: 50%; bottom: calc(100% - 26px); transform: translate(-50%, 6px); opacity: 0; pointer-events: none; z-index: 6; }
+.wall .tS .thing:is(:hover, :focus-visible, .on) .plate { opacity: 1; transform: translate(-50%, 0); }
+.wall :is(.tS, .tM, .tL):has(.thing:is(:hover, :focus-visible, .on)) { z-index: 5; }
+
+/* the lower half answers: keys turn and show the back of the tag, books tip out (the prototype's extra.css) */
+.wall .ky-h { transform-origin: 42px 4px; transition: transform .7s cubic-bezier(.3, 1.7, .5, 1); }
+.wall .ky-turn { transform-origin: 42px 26px; transition: transform .8s cubic-bezier(.3, 1.8, .45, 1); }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-h { transform: rotate(2deg); }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-turn { transform: rotate(-13deg); }
+.wall .ky-f { transition: transform .44s ease-in-out .08s; }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-f { transform: scaleX(-1); }
+.wall .ky-f1, .wall .ky-f2 { transition: visibility 0s .3s; }
+.wall .ky-f2, .wall .thing:is(:hover, :focus-visible, .on) .ky-f1 { visibility: hidden; }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-f2 { visibility: visible; }
+.wall .bk-tip { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.wall .thing:is(:hover, :focus-visible, .on) .bk-tip { transform: translateY(4px) scale(1.05, .95); }
+.wall .bk-hd { transform: scaleY(0); transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.wall .thing:is(:hover, :focus-visible, .on) .bk-hd { transform: scaleY(1); }
+/* an index card lifts off its shadow; a flat thing lifts off the felt (the prototype did these in script) */
+.wall .thing:is(:hover, :focus-visible, .on) .cd-c { transform: translate(0, -4px); }
+.wall .thing:is(:hover, :focus-visible, .on) .cd-sh { transform: translate(1.5px, 2px); opacity: .75; }
+.wall .thing:is(:hover, :focus-visible, .on) [data-k="sh"] { transform: translate(2.5px, 3.5px) scale(1.02); opacity: 1 !important; }
+.wall .thing:is(:hover, :focus-visible, .on) [data-k="bd"] { transform: translate(-1.5px, -2.5px); }
+
+/* the counter and its drawers: a drawer is <details>, its front the <summary>; open, its tray shows under the front */
+.wall .counter { margin-top: 48px; padding-top: 44px; position: relative; border-radius: 6px; box-shadow: 0 18px 30px rgba(0, 0, 0, .5);
+  background: url("./art/slab.webp") center top / 100% 44px no-repeat, linear-gradient(#2b1b0f, #1d120a); }
+.wall .drawers { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; padding: 12px 10px 16px; position: relative; z-index: 5; }
+.wall .drawer { flex: 1 1 300px; max-width: 560px; }
+.wall .pull { display: block; cursor: pointer; list-style: none; border-radius: 3px; }
+.wall .pull::-webkit-details-marker { display: none; }
+.wall .pull .front { display: block; position: relative; aspect-ratio: 620 / 150; background: url("./art/drawer.webp") center / 100% 100% no-repeat; transition: transform .55s var(--wake), filter .5s; }
+.wall .pull .front svg { position: absolute; left: 5%; top: 30%; width: 29%; height: 40%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); }
+.wall .pull .front svg.cnt { left: 50%; top: 2%; width: min(22%, 92px); height: 34%; transform: translateX(-50%); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.wall .pull:is(:hover, :focus-visible) .front { filter: brightness(1.15); }
+.wall .drawer[open] .pull .front { transform: translateY(4px) scale(1.03); filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .6)); }
+.wall .pull:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 3px; }
+.wall .tray ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 1.5%; padding: 18px 14px 12px; background: #2a2118 url("./art/cloth.webp") center / 256px;
+  border: solid #3a2716; border-width: 0 7px 3px; border-radius: 0 0 6px 6px; box-shadow: inset 0 16px 14px -6px rgba(0, 0, 0, .9), inset 0 -3px 6px rgba(0, 0, 0, .5); }
+.wall .tray .obj { flex: 0 0 auto; }
+/* one warm lamp over the lower half: a still pool of light that breathes a little, never under reduced motion */
+.wall .lamp { position: absolute; left: 0; right: 0; bottom: 0; top: -900px; pointer-events: none; z-index: 4; opacity: .9;
+  background: radial-gradient(ellipse 50% 40% at 50% 60%, rgba(255, 200, 120, .16), rgba(255, 170, 80, .06) 55%, transparent 98%); }
+
+/* the lower half is drawn when it nears the screen (its size held, so nothing moves when it is) */
+.wall .tier.shelf > ul { content-visibility: auto; contain-intrinsic-size: auto var(--rowS); }
+.wall .drawers { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+
+@media (min-width: 760px) { .wall { font-size: 16px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .signboard { animation: wall-sway 9s ease-in-out infinite; }
+  .wall .lamp { animation: wall-breathe 7s ease-in-out infinite; }
+  .wall .drawer[open] .tray .obj { animation: wall-rise .6s var(--wake) .05s both; }
+}
+@keyframes wall-sway { 0%, 100% { transform: rotate(-.35deg); } 50% { transform: rotate(.35deg); } }
+@keyframes wall-breathe { 0%, 100% { opacity: .84; } 40% { opacity: .95; } 70% { opacity: .88; } }
+@keyframes wall-rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .wall *, .wall *::before { transition-duration: .25s !important; transition-delay: 0s !important; }
+  .wall :is(.ky-h, .ky-turn, .ky-f, .ky-f1, .ky-f2, .bk-tip, .bk-hd, .pull .front) { transition: none !important; }
+}
+@media (forced-colors: active) { .wall .thing:focus-visible, .wall .pull:focus-visible { outline-color: Highlight; } }

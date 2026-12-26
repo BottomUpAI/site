@@ -1,0 +1,21 @@
+/* the lower half answers: keys turn and show the back of the tag, books tip out, drawers slide out with their contents in them; one lamp */
+.ky-h{transform-origin:42px 4px;transition:transform .7s cubic-bezier(.3,1.7,.5,1)}
+.ky-turn{transform-origin:42px 26px;transition:transform .8s cubic-bezier(.3,1.8,.45,1)}
+.thing.on .ky-h{transform:rotate(2deg)}.thing.on .ky-turn{transform:rotate(-13deg)}
+.ky-f{transition:transform .44s ease-in-out .08s}.thing.on .ky-f{transform:scaleX(-1)}
+.ky-f1,.ky-f2{transition:visibility 0s .3s}.ky-f2,.thing.on .ky-f1{visibility:hidden}.thing.on .ky-f2{visibility:visible}
+.bk-tip{transition:transform .5s cubic-bezier(.3,1.5,.5,1)}.tipped .bk-tip{transform:translateY(4px) scale(1.05,.95)}
+.bk-hd{transform:scaleY(0);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}.tipped .bk-hd{transform:scaleY(1)}
+/* a drawer: the tray is the drawer's box, above its front; opening grows it, so the front slides down and out, the contents riding in it */
+.drawers{align-items:flex-start}
+.drawer{display:flex;flex-direction:column}
+.drawer .tray{order:-1}
+.drawer .tray>.in{display:flex;flex-direction:column;justify-content:flex-end;clip-path:polygon(2.5% 0,97.5% 0,100% 100%,0 100%)}
+.drawer .tray ul{flex:none;margin:0 1.5%;padding:18px 14px 12px;border-width:0 7px;border-color:#3a2716;border-radius:0;box-shadow:inset 0 16px 14px -6px rgba(0,0,0,.9),inset 0 -3px 6px rgba(0,0,0,.5)}
+.drawer .tray .obj{transform:translateY(22px);opacity:0;transition:transform .6s cubic-bezier(.2,.7,.2,1) .12s,opacity .4s .12s}
+.drawer .tray.shown .obj{transform:none;opacity:1}
+.drawer.open .pull .front{transform:translateY(4px) scale(1.03)}
+.pull .front svg.cnt{left:50%;top:2%;width:min(22%,92px);height:34%;transform:translateX(-50%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.lamp{position:absolute;left:0;right:0;bottom:0;top:-900px;pointer-events:none;z-index:4;opacity:.9;will-change:opacity;
+  background:radial-gradient(ellipse 50% 40% at 50% 60%,rgba(255,200,120,.16),rgba(255,170,80,.06) 55%,transparent 98%)}
+@media(prefers-reduced-motion:reduce){.ky-h,.ky-turn,.ky-f,.ky-f1,.ky-f2,.bk-tip,.bk-hd,.drawer .tray,.drawer .tray .obj,.drawer .pull .front{transition:none!important}}
