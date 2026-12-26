@@ -187,6 +187,9 @@ const signOf = (heading, pics) => `<h1 class="signboard"><span class="board"><im
  *   lower  the shelf and the counter with its drawers (Nathan's notebooks, learning and record; unmarked, as his are)
  * `pics` are the painted boards' built addresses ({frame, sign}: {src, srcset, sizes, w, h}); `now` the build's time (ms).
  * `onChar(font, ch)` (optional) is told every character lettered.
+ * @typedef {{ src: string, srcset: string, sizes: string, w: number, h: number }} Pic
+ * @param {{ site: { name: string, url: string }, drawers: { id: string, label: string }[], things: object[] }} wall
+ * @param {{ pics: { frame: Pic, sign: Pic }, now?: number, heading?: string, onChar?: ((font: string, ch: string) => void) | null, glyphs?: object }} opts
  */
 export function renderWall(wall, { pics, now = Date.now(), heading = 'Builds', onChar = null, glyphs = FONTS } = {}) {
   // every glyph lettered goes in the sprite once; the figures and the colon always do, for the times the browser letters
