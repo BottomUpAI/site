@@ -90,7 +90,6 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
     },
     live(svg, t, X) {
       const st = stanceOf(t), n = svg.querySelector('.ndl'); if (!n || st === 'none') return null;
-      svg.style.willChange = 'transform';                // the needle repaints its own layer, not the case's drop-shadow
       const base = n.getAttribute('transform'); let amp = 0, want = 0, ph = 0;
       X.tick(svg, (dt, time) => {
         const was = amp; amp += (want - amp) * Math.min(1, dt * 2.2); if (amp < .002 && was < .002 && !want) return;

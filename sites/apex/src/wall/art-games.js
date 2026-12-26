@@ -27,12 +27,6 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
   // paper grain as a still tile of specks: a turbulence filter under a moving part is recomputed every frame
   const speckTile = (id, S = 40) => { const r = rng('specks'), d = ['', '']; for (let i = 0; i < 900; i++) { const x = f(r() * S), y = f(r() * S), z = f(.25 + r() * .4); d[i % 2] += `M${x},${y}h${z}v${z}h${-z}Z`; }
     return `<pattern id="${id}" width="${S}" height="${S}" patternUnits="userSpaceOnUse">${pth(d[0], '#4d3a1f', '', 0, 'opacity=".55"')}${pth(d[1], '#5a4426', '', 0, 'opacity=".35"')}</pattern>`; };
-  // a moving L picture: the shell's drop-shadow on the whole thing would be re-blurred every frame, so the same shadow is cast once
-  // from a still box behind the (rectangular) frame, and the picture gets a layer of its own
-  const stillShadow = (svg, a) => { const fr = svg.parentNode; svg.style.willChange = 'transform';
-    if (!a || !fr || !fr.classList || !fr.classList.contains('fr') || fr.classList.contains('bare') || fr.querySelector('.stillsh')) return;
-    const sh = document.createElement('span'); sh.className = 'stillsh'; sh.setAttribute('aria-hidden', 'true');
-    sh.style.cssText = 'position:absolute;inset:0;box-shadow:0 14px 14px rgba(0,0,0,.5);pointer-events:none'; fr.prepend(sh); a.style.filter = 'none'; };
   // slow ambient motion is written to the picture 24 times a second (a film's rate): each write re-lays the page's layers, and a drift of a
   // few units a second looks the same at 24 as at 60 (on a mid phone this is the difference between a smooth wall and a halting one)
   const tick24 = (X, svg, fn) => { let acc = 0, slot = -1; X.tick(svg, (dt, t) => { acc += dt; const k = Math.floor(t * 24); if (k === slot) return; slot = k; fn(acc, t); acc = 0; }); };   // every picture writes on the same frames (the shared clock's t), so the frames between stay idle
@@ -132,7 +126,6 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
         + pth(circ(314, 98, 4.2), `url(#${K.bd})`, P.ink, .9) + pth(circ(314, 98, 1.3), P.brassLo, '', 0) + '</g>';
     },
     live(svg, t, X, a) {
-      stillShadow(svg, a);
       const roll = svg.querySelector('.roll'), crank = svg.querySelector('.crank'), teeth = [...svg.querySelectorAll('.tooth')];
       const dayNo = (ms) => { const d = new Date(ms); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
       let days = skyRoll(X.now()), today = dayNo(X.now()); const amp = new Array(12).fill(0); let off = 0, v = 0, att = false, back = false, last = 0;
@@ -256,7 +249,6 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
         + pth('M35,153C30,147 31,138 36,133L37,110H43L44,133C49,138 50,147 45,153Z', '#fff', P.ink, .9, 'fill-opacity=".1"') + pth('M37.5,147C35,143 35.5,138 38,135', 'none', '#fff', .8, 'opacity=".5"');
     },
     live(svg, t, X, a) {
-      stillShadow(svg, a);
       const fallsG = svg.querySelector('.falls'), snow = svg.querySelector('.snow'), shark = svg.querySelector('.shark'), glow = svg.querySelector('.glow'), spill = svg.querySelector('.spill'), flame = svg.querySelector('.flame');
       const fl = (svg.querySelector('clipPath rect[height="201"]') || {}).parentNode, flId = fl && fl.id, hatch = (svg.querySelector('pattern') || {}).id;
       let sx = 222; const sharkOn = () => { const F = falls(X.now()); return F.age / 24 * 7 < 3.2; };
@@ -342,7 +334,6 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
         + pth(circ(cx, cy, 2.6), `url(#${K.bd})`, P.ink, .6) + pth(`M${cx - 26},${cy - 26}a37,37 0 0 1 20,-11`, 'none', '#fff', 1.6, 'opacity=".35" stroke-linecap="round"');
     },
     live(svg, t, X, a) {
-      stillShadow(svg, a);
       const door = svg.querySelector('.door'), shade = svg.querySelector('.door .shade'), doll = svg.querySelector('.doll'), fl = svg.querySelector('.gas .fl'), glow = svg.querySelector('.gas circle'), hh = svg.querySelector('.hh'), mh = svg.querySelector('.mh');
       let base = null, shown = -Infinity;
       X.every(15000, () => { const n = new Date(X.now()), m = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60, day = Math.floor(n.getTime() / 864e5 - n.getTimezoneOffset() / 1440);
@@ -429,7 +420,6 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
         + pth('M12,60H32V67C28,70 16,70 12,67Z', `url(#${K.bd})`, P.ink, .9);
     },
     live(svg, t, X, a) {
-      stillShadow(svg, a);
       const q = (s) => svg.querySelector(s), creep = q('.creep'), swing = q('.swing'), arm = q('.swing .arm'), head = q('.lhead'), pupil = q('.pupil'), needle = q('.needle'), lit = q('.lit'), lglow = q('.lglow'), lflame = q('.lflame');
       let att = false, z = .35, back = 0, oil = 1, na = 125, ang = 0, pa = 0, px = 0, py = 0, ptr = null, rap = 0;
       const onMove = (e) => { if (e.pointerType !== 'touch') ptr = { x: e.clientX, y: e.clientY, t: performance.now() }; };

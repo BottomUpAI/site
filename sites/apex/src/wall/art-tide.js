@@ -56,13 +56,6 @@ import { tideAt, extremes } from './tide.js';
   // one period of the swell, drawn from x0 to x1 (period P, amplitude A): a crest-and-trough line that tiles
   const swell = (x0, x1, P, A, y = 0) => { let d = `M${x0} ${y}`; for (let x = x0; x < x1; x += P) d += `q${P / 4} ${-A} ${P / 2} 0t${P / 2} 0`; return d; };
 
-  // a moving L picture: the shell's drop-shadow on the whole thing would be re-blurred every frame, so the same shadow is cast once
-  // from a still box behind the (rectangular) frame, and the picture gets a layer of its own
-  const stillShadow = (svg, a) => { const fr = svg.parentNode; svg.style.willChange = 'transform';
-    if (!a || !fr || !fr.classList || !fr.classList.contains('fr') || fr.classList.contains('bare') || fr.querySelector('.stillsh')) return;
-    const sh = document.createElement('span'); sh.className = 'stillsh'; sh.setAttribute('aria-hidden', 'true');
-    sh.style.cssText = 'position:absolute;inset:0;box-shadow:0 14px 14px rgba(0,0,0,.5);pointer-events:none'; fr.prepend(sh); a.style.filter = 'none'; };
-
   // slow ambient motion is written to the picture 24 times a second (a film's rate): each write re-lays the page's layers, and a drift of a
   // few units a second looks the same at 24 as at 60 (on a mid phone this is the difference between a smooth wall and a halting one)
   const tick24 = (X, svg, fn) => { let acc = 0, slot = -1; X.tick(svg, (dt, t) => { acc += dt; const k = Math.floor(t * 24); if (k === slot) return; slot = k; fn(acc, t); acc = 0; }); };   // every picture writes on the same frames (the shared clock's t), so the frames between stay idle
@@ -191,7 +184,6 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
 </g>`;
     },
     live(svg, t, X, a) {
-      stillShadow(svg, a);
       const q = (k) => svg.querySelector(`[data-k="${k}"]`), P = X.PAL;
       let ang = state(X.now()).ang, wyW = NaN, rise = null, first = true, slots = { hi: [q('thi'), q('thi2'), 0, ''], lo: [q('tlo'), q('tlo2'), 0, ''] };
       const cross = (sl, txt, y) => { // the old time fades out as the new one fades in

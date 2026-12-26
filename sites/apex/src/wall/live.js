@@ -31,7 +31,11 @@ function wakeLoop() { if (!raf && !reduced && !document.hidden) { last = perform
 document.addEventListener('visibilitychange', wakeLoop);
 const tick = (node, fn) => { if (reduced) return; watch(node).fn = fn; };
 /** A drawing is awake (`on`) or not; `band` is the page's middle band doing it (a few seconds), not a hand or a finger. */
-const awake = (node, on, band) => { const k = st.get(node); if (!k) return; k.run = on; k.until = on && band ? performance.now() + BAND_MS : 0; wakeLoop(); };
+const awake = (node, on, band) => {
+  const k = st.get(node); if (!k) return; k.run = on; k.until = on && band ? performance.now() + BAND_MS : 0;
+  if (k.fn) node.style.willChange = on ? 'transform' : '';   // a layer of its own only while it moves: a layer left standing is painted again on every scroll
+  wakeLoop();
+};
 // a slow job (a clock redrawn each minute) runs only while its drawing is on screen, and once when it comes back
 const every = (ms, fn, node) => {
   fn(); const k = watch(node); let stale = false;
