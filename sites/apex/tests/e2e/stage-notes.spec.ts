@@ -73,7 +73,7 @@ test("note 2: every hung board hangs by the same ring, and its wire ends in it",
   const rows = await page.evaluate(() => {
     const out: { id: string; ringW: number; ringH: number; su: number; wireDx: number; wireEndIn: boolean; ringOnBoard: boolean; ringSrc: string }[] = [];
     const su = document.getElementById("stage")!.clientWidth > 640 ? 6.4 : document.getElementById("stage")!.clientWidth / 100;
-    for (const id of ["sun", "moon", "cloud0", "cloud1", "cloud2", "gull"]) {
+    for (const id of ["sun", "moon", "cloud0", "cloud1", "cloud2", "cloud3", "cloud4", "gull"]) {
       const b = document.getElementById(id)!;
       b.hidden = false;
       const ring = b.querySelector<HTMLImageElement>(".rig .ring")!;
@@ -113,7 +113,7 @@ for (const width of [390, 820, 1180, 1440]) {
       await page.evaluate((t) => document.getElementById("stage")!.dispatchEvent(new CustomEvent("stage:pose", { detail: { p: 0, t } })), t);
       await page.waitForTimeout(25);
       const found = await page.evaluate(() => {
-        const ids = ["sun", "moon", "cloud0", "cloud1", "cloud2", "gull"];
+        const ids = ["sun", "moon", "cloud0", "cloud1", "cloud2", "cloud3", "cloud4", "gull"];
         const out: { wire: string; board: string; wireFront: boolean }[] = [];
         for (const wid of ids) {
           const wb = document.getElementById(wid)!;
@@ -142,13 +142,13 @@ for (const width of [390, 820, 1180, 1440]) {
       for (const f of found) {
         crossings++;
         seenPairs.add(`${f.wire}/${f.board}`);
-        const order = ["sun", "moon", "cloud0", "cloud1", "cloud2", "gull"];
+        const order = ["sun", "moon", "cloud0", "cloud1", "cloud2", "cloud3", "cloud4", "gull"];
         const expected = order.indexOf(f.wire) > order.indexOf(f.board); // a later plane is in front
         expect(f.wireFront, `${f.wire}'s wire over ${f.board} at t=${t}`).toBe(expected);
       }
     }
     // the sign's two wires are its own (children of the sign): the sign stands in front of every hung plane, so they do too
-    const zs = await page.evaluate(() => ({ sign: Number(getComputedStyle(document.querySelector(".sign")!).zIndex), hung: ["sun", "moon", "cloud0", "cloud1", "cloud2", "gull"].map((id) => Number(getComputedStyle(document.getElementById(id)!).zIndex)), wire: getComputedStyle(document.querySelector(".sign .wire")!).position }));
+    const zs = await page.evaluate(() => ({ sign: Number(getComputedStyle(document.querySelector(".sign")!).zIndex), hung: ["sun", "moon", "cloud0", "cloud1", "cloud2", "cloud3", "cloud4", "gull"].map((id) => Number(getComputedStyle(document.getElementById(id)!).zIndex)), wire: getComputedStyle(document.querySelector(".sign .wire")!).position }));
     expect(zs.sign).toBeGreaterThan(Math.max(...zs.hung));
     expect(zs.wire).toBe("absolute");
     expect(crossings).toBeGreaterThan(20); // the test really saw wires cross boards

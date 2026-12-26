@@ -116,7 +116,7 @@ for (const width of WIDTHS) {
         stage: rc(st), img: rc(st.querySelector(".sign > img")!), wires, sign: rc(st.querySelector(".sign")!),
         valance: rc(st.querySelector(".tiles.v img")!), L: rc(st.querySelector(".tab.l")!), R: rc(st.querySelector(".tab.r")!),
         z: Number(getComputedStyle(st.querySelector(".sign")!).zIndex), frame: Number(getComputedStyle(st.querySelector(".frame")!).zIndex),
-        warm: Number(getComputedStyle(st.querySelector(".warm")!).zIndex), gel: Number(getComputedStyle(st.querySelector(".gel")!).zIndex),
+        glow: Number(getComputedStyle(st.querySelector(".glow")!).zIndex), rows: Math.max(...[...st.querySelectorAll(".row")].map((r) => Number(getComputedStyle(r).zIndex))),
         su: Math.min(st.getBoundingClientRect().width / 100, 6.4),
         wireBg: wires.length, signFirstWire: !!(st.querySelector(".sign")!.firstElementChild!.classList.contains("wire")),
       };
@@ -124,7 +124,7 @@ for (const width of WIDTHS) {
     const su = g.su;
     expect(g.wires).toHaveLength(2);
     expect(g.z).toBeLessThan(g.frame); // under the valance and the curtains: the wires come out from behind the valance
-    expect(g.z).toBeGreaterThan(Math.max(g.warm, g.gel));
+    expect(g.z).toBeGreaterThan(Math.max(g.glow, g.rows)); // above the footlights' light and every row (the old gels are gone)
     expect(g.signFirstWire).toBe(true); // the wires are drawn before the picture: its rings are in front of them
     SIGN.ring.forEach((r, i) => {
       const w = g.wires[i]!;

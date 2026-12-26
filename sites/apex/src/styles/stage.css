@@ -36,7 +36,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 #sky-dusk { opacity: var(--sky-dusk, 0); }
 #sky-night { opacity: var(--sky-night, 0); }
 .stage.ready .sky { transition: opacity 6s linear; }
-.flash { inset: 0; background: #dfe8ff; opacity: 0; pointer-events: none; z-index: 1; }
+.flash { inset: 0; background: #dfe8ff; opacity: 0; pointer-events: none; z-index: 2; }
 /* a hung board hangs by its own wire and ring (children of the board: the same plane, the same motion); each board's plane is in /stage-boards.css */
 .rig { position: absolute; width: 0; height: 0; }
 .rig .wire { position: absolute; left: -0.5px; width: 1px; background: color-mix(in srgb, var(--ink) 80%, transparent); }

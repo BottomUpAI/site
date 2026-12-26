@@ -31,7 +31,7 @@ export type Part = {
   flip?: boolean;
   /** Which edge or the middle of the opening it keeps its x from (default: the middle). */
   ax?: Anchor;
-  /** How deep it stands in the light: 0 far .. 3 near (night darkens the far boards more, the footlights lift the near ones). */
+  /** How deep it stands in the light: 0 far .. 3 near (see lib/depth-light.ts: each depth has its own light). */
   depth: 0 | 1 | 2 | 3;
 };
 
@@ -83,8 +83,8 @@ export const CLOUDS = [
   // the middle one stands lower and to the right of the sign's lead (SIGN.bob): its body is clear of it and its wire is out of its column, at every sway
   { art: "cloud3", w: 24, x: 50, y: 68, pin: [0.52, 0.01] },
   // two more for a wide opening (not drawn on a phone): x is the share of the free width, as the first three are at 100 u
-  { art: "cloud2", w: 30, x: 0.28, y: 70, pin: [0.45, 0.02], wide: true },
-  { art: "cloud1", w: 26, x: 0.9, y: 62, pin: [0.42, 0.01], wide: true },
+  { art: "cloud2", w: 30, x: 0.26, y: 72, pin: [0.45, 0.02], wide: true },
+  { art: "cloud1", w: 26, x: 0.4, y: 60, pin: [0.42, 0.01], wide: true },
 ] as { art: string; w: number; x: number; y: number; pin: readonly [number, number]; wide?: boolean }[];
 /** A cloud's left edge as a share of the opening's free width (the opening less the cloud): at 100 u this is the old x, wider it spreads. */
 export const cloudShare = (c: (typeof CLOUDS)[number]) => (c.wide ? c.x : c.x / (100 - c.w));
@@ -110,7 +110,7 @@ export const FAR_SHIP_Y = 47.4;
 export const BODY_W = { sun: 14, moon: 12, gull: 7 };
 export const GULL_Y = 72;
 export const LAMPS = [7.2, 20.4, 34.7, 49.5, 62.2, 78.6, 92.8];
-/** Wave rows are four boards side by side (the outer two mirrored): the pitch is a hair under the board's width, so the sawn rims meet. */
+/** Wave rows are four boards side by side (every other one mirrored): the pitch is a hair under the board's width, so the sawn rims meet. */
 export const ROW_W = 125, ROW_PITCH = 123.2, ROW_LEFT = -12.5, ROW_COPIES = 4;
 export const TILE_PITCH = 98.8; // the valance and the footlights repeat across a wide stage
 
@@ -124,7 +124,7 @@ export const SKIES = ["sky-day", "sky-dusk", "sky-night"] as const;
 export const HORIZON_Y = 52;
 /** Where the sun or the moon hangs, as a function of its true altitude in degrees: x in u from the sky's own box (390 wide), y the height of its centre above the floor.
  *  Honest and gentle: monotone in altitude; the last 8 degrees lift it clear of the water (at 9 degrees it stands 4 u above the sea), the rest climbs
- *  with the square-root-ish curve of the real day (Dec noon 26 deg, June noon 73 deg: 66 u to 72 u, under the title board's bottom edge); below the horizon it
+ *  with the square-root-ish curve of the real day (Dec noon 26 deg, June noon 73 deg: 66 u to 72 u, under the sign); below the horizon it
  *  drops faster than it rose, so it is out of sight behind the swell by -5. */
 export function bodyY(alt: number): number {
   if (alt <= 0) return HORIZON_Y + 1.6 * Math.max(alt, -12);

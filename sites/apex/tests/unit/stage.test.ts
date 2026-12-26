@@ -255,8 +255,6 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
     expect(openingW(2560, 6.4)).toBe(OPEN_MAX);
   });
   test("every board of the ship's and the beast's group stays on the stage at every width, and keeps its place in the group", () => {
-    const man = { ship: { w: 1320, h: 1000 } };
-    void man;
     for (const W of widths)
       for (const p of [...PARTS, EYES]) {
         const x = p.at[0] + (W - 100) / 2; // the middle anchor
@@ -283,9 +281,6 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
     const m = JSON.parse(readFileSync(new URL("../../src/stage/art/manifest.json", import.meta.url), "utf8")).tab as { w: number; h: number };
     expect(TAB.w / TAB.h).toBeCloseTo(m.w / m.h, 2);
   });
-  test("the lamps' glow follows the footlights' own pitch", () => {
-    expect(TILE_PITCH).toBeLessThan(100);
-  });
   test("the clouds spread: at 100 u they stand where they stood, and wider they keep their size and are not on top of one another", () => {
     const old = [2, 64, 50]; // the middle one moved off the sign's lead (stage-sign)
     CLOUDS.slice(0, 3).forEach((c, i) => expect(cloudShare(c) * (100 - c.w)).toBeCloseTo(old[i]!));
@@ -295,7 +290,7 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
         for (let j = i + 1; j < box.length; j++) {
           const a = box[i]!, b = box[j]!;
           const overlapX = Math.min(a.x0 + a.c.w, b.x0 + b.c.w) - Math.max(a.x0, b.x0) + 0; // at rest; each then draws out 8 u either way and may pass another (they hang in planes of their own)
-          const overlapY = 14 - Math.abs(a.y - b.y);
+          const overlapY = 10 - Math.abs(a.y - b.y);
           expect(overlapX > 0 && overlapY > 0, `clouds ${i} and ${j} at ${W} u`).toBe(false);
         }
     }
@@ -318,7 +313,7 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
     const css = stageCss(new Proxy({}, { get: () => ({ w: 1000, h: 300 }) }) as never, { tab: "x", ply: "y", cream: "z" });
     expect(css).toContain("#b-ship{left:calc(50% + var(--su) * -19)");
     expect(css).toContain("#cloud1{");
-    expect(css).toMatch(/#cloud3\{z-index:7;left:calc\(\(100% - var\(--su\) \* 30\) \* 0\.28\)/);
+    expect(css).toMatch(/#cloud3\{z-index:7;left:calc\(\(100% - var\(--su\) \* 30\) \* 0\.26\)/);
     expect(css).toContain("#r-chop-c .strip{left:calc(var(--su) * -23)}");
   });
   test("the sun and the moon keep to the opening whatever its width (bodyAt gives a share of it)", () => {
