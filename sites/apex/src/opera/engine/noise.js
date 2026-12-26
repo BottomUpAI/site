@@ -9,13 +9,14 @@ const noiseBuf = (len) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate
 const env = (g, t0, a, peak, r) => { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + r); };
 const noise = (t0, len, type, f0, f1, q, peak, a = 0.004) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(len + 0.05); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + len); env(g, t0, a, peak, len - a); s.connect(f).connect(g).connect(out); s.start(t0); s.stop(t0 + len + 0.05); };
 const tone = (t0, len, f0, f1, peak, type = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + len); env(g, t0, 0.005, peak, len - 0.005); o.connect(g).connect(out); o.start(t0); o.stop(t0 + len + 0.02); };
-/** kind: clack | run | thud | cock | bump | creak */
+/** kind: clack | run | thud | cock | bump | creak | clap */
 export function stageNoise(kind) {
   if (!ac || ac.state !== 'running') return; const t = ac.currentTime + 0.02;
   if (kind === 'clack') { noise(t, 0.05, 'bandpass', 2400, 1500, 2.5, 0.9); tone(t, 0.09, 190, 95, 0.8); tone(t + 0.07, 0.05, 420, 300, 0.25); }
   else if (kind === 'bump') { tone(t, 0.16, 120, 60, 0.7); noise(t, 0.08, 'lowpass', 700, 200, 0.7, 0.5, 0.002); }
   else if (kind === 'creak') { tone(t, 0.32, 210, 150, 0.22, 'sawtooth'); noise(t, 0.3, 'bandpass', 900, 500, 6, 0.18); }
   else if (kind === 'thud') { tone(t, 0.35, 78, 38, 1); noise(t, 0.2, 'lowpass', 400, 80, 0.7, 0.8, 0.002); }
+  else if (kind === 'clap') for (let i = 0; i < 130; i++) { const f = Math.random() * 3.6, up = Math.min(1, f / 0.5, (3.7 - f) / 1.6), c = 900 + Math.random() * 1300; noise(t + f, 0.03, 'bandpass', c, c * 0.7, 1.6, Math.max(0.01, 0.16 * up * (0.4 + Math.random() * 0.6)), 0.002); } // a small house clapping, each pair of hands its own pitch
   else if (kind === 'run') { // a line running out over a pulley: a rasp that quickens, cut off short
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), am = ac.createOscillator(), amg = ac.createGain();
     s.buffer = noiseBuf(0.7); f.type = 'bandpass'; f.Q.value = 4; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(3600, t + 0.55);

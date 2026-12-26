@@ -3,6 +3,8 @@
 // source, and opera-script.test.ts holds the cards to it).
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { CALL, BOWS } from "../../src/opera/pieces/put-out-by-his-own-hand/call.js";
+import { sweeperZ } from "../../src/opera/pieces/put-out-by-his-own-hand/act2.js";
 import snuffer, { boards, DROP, CARDS, STILLS, CUES, END, FEET, CLIP, PEEP, seg, fall, frame, cardAt, backTo } from "../../src/opera/pieces/put-out-by-his-own-hand/snuffer.js";
 import { FALL, CUTS, SWITCH } from "../../src/opera/pieces/put-out-by-his-own-hand/stage.js";
 import { stageNoise } from "../../src/opera/engine/noise.js";
@@ -56,7 +58,7 @@ test("the whole play in every cut: finite and on the plate, the dark between 0 a
 test("no pops: a board never jumps more than it could move in a frame (50 units in 0.02 s), but at the changeover behind the curtain", () => {
   const ids = Object.keys(F(0).P), jump: Record<string, { d: number; t: number }> = {};
   for (let t = 0.02; t < END; t += 0.02) {
-    if (Math.abs(t - SWITCH) < 0.03) continue;
+    if (Math.abs(t - SWITCH) < 0.03 || Math.abs(t - CALL) < 0.03) continue; // the two changeovers, each behind a shut curtain (below)
     const a = F(t - 0.02).P, b = F(t).P;
     for (const id of ids) { const p = a[id], q = b[id]; if (!p || !q) continue; const d = Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!); if (d > (jump[id]?.d ?? 0)) jump[id] = { d, t }; }
   }
@@ -142,12 +144,12 @@ describe("the stills", () => {
   });
 });
 
-test("the interval is a real curtain: shut between the acts, open at the start and the end; the acts change over behind it", () => {
+test("the interval is a real curtain: shut between the acts, open at the start and through Act II; the acts change over behind it", () => {
   expect(F(0).E["curtain"]).toBe(0);
   expect(F(62.5).E["curtain"]).toBe(1);
   expect(F(66).E["curtain"]).toBe(1);
   expect(F(75).E["curtain"]).toBe(0);
-  expect(F(END).E["curtain"]).toBe(0);
+  expect(F(180).E["curtain"]).toBe(0);
   expect(SWITCH > 62.5 && SWITCH < 68).toBe(true);
 });
 
@@ -159,7 +161,7 @@ test("Act II: the flats fold open into four cabins, a candle in each, and the ti
 });
 
 test("Act II's drop: once he is down and the loft is struck, nothing of the Apprentice, the ladder or the trap is on the stage", () => {
-  for (const cut of cuts) for (const t of [106, 130, 170, END - 1]) for (const id of ["apprentice", "apprenticeH", "ladder", "platform", "slot"]) expect(F(t, { cut }).P[id], `${cut} ${id} at ${t}`).toBeNull();
+  for (const cut of cuts) for (const t of [106, 130, 170, CALL - 0.1]) for (const id of ["apprentice", "apprenticeH", "ladder", "platform", "slot"]) expect(F(t, { cut }).P[id], `${cut} ${id} at ${t}`).toBeNull();
   for (const cut of cuts) expect(F(91, { cut }).P["apprentice"]![1]! - 300 * CUTS[cut].fl).toBeGreaterThanOrEqual(CLIP - 1);
 });
 
@@ -215,5 +217,38 @@ test("the Sweeper is clear of the stone wall whenever a line of his is up, in ev
   for (const cut of cuts) {
     const wall = B(cut).find((b) => b.id === "flat")!, edge = wall.at[0]! + wall.w / 2;
     for (const c of his) { const x = F((c.in + c.out) / 2, { cut }).P["sweeper"]![0]!; expect(x >= edge + 20, `${cut} ${c.id}: his face at ${Math.round(x)}, the wall's edge at ${Math.round(edge)}`).toBe(true); }
+  }
+});
+test("the play ends as a play does: the curtain shuts, the house lights come up, the company bows, and it shuts for good", () => {
+  const E = (t: number) => F(t).E as Record<string, number>;
+  for (const t of [CALL - 0.05, CALL, CALL + 0.05]) expect(E(t)["curtain"], `the changeover at ${t}`).toBe(1);
+  expect(E(180)["house"]).toBe(0);
+  expect(E(BOWS[0]!)["curtain"]).toBe(0); expect(E(BOWS[0]!)["house"]).toBe(1); expect(E(BOWS[0]!)["dim"]).toBeLessThan(0.1);
+  expect(E(END)["curtain"]).toBe(1); expect(E(END)["house"]).toBe(1);
+});
+test("the whole company is on for the call, inside the frame, in every cut, and every one of them bows toward the middle", () => {
+  for (const cut of cuts) {
+    const v = CUTS[cut].view as [number, number, number, number], up = F(BOWS[0]!, { cut }).P, down = F(BOWS[0]! + 0.8, { cut }).P, mid = (v[0] + v[1]) / 2;
+    for (const id of ["doubter", "sweeper", "apprentice", "househand", "warden"]) {
+      const p = up[id]!, q = down[id]!; expect(p, `${cut} ${id}`).toBeTruthy();
+      expect(p[0]! - 50 * p[3]! > v[0] && p[0]! + 50 * p[3]! < v[1], `${cut} ${id} at ${p[0]}`).toBe(true);
+      expect(p[2]).toBeCloseTo(0, 6); expect(p[0]! < mid - 1 ? q[2]! > 5 : p[0]! > mid + 1 ? q[2]! < -5 : down["apprenticeH"]![2]! < -10, `${cut} ${id} bows`).toBe(true);
+    }
+  }
+});
+// Nathan, Dec 26: the ropes of the right-hand cabin went behind the window, and the Sweeper went about the door and its frame as no one could
+test("the window is in the back wall: every board but the cock is in front of it", () => {
+  for (const cut of cuts) { const bs = B(cut) as unknown as { id: string; z: number; clip?: boolean }[], w = bs.find((b) => b.id === "windowframe")!.z; for (const b of bs) if (!b.clip && !["windowframe", "cock"].includes(b.id)) expect(b.z, `${cut}: ${b.id}`).toBeGreaterThan(w); }
+});
+test("the door opens toward the house: the Sweeper passes in front of its leaf, and it shuts over him only when he is back in", () => {
+  for (const cut of cuts) {
+    const bs = B(cut), z = (id: string) => bs.find((b) => b.id === id)!.z, leaf = z("doorleaf");
+    expect(leaf).toBeGreaterThan(z("doorframe")); expect(z("hand2")).toBeGreaterThan(leaf); expect(z("sweeper")).toBeGreaterThan(z("hand2"));
+    for (let t = 70; t < 88; t += 0.1) {
+      const P = F(t, { cut }).P, x = P["sweeper"]![0]!, home = F(70, { cut }).P["sweeper"]![0]!;
+      if (Math.abs(x - home) > 0.5) expect(Number(sweeperZ(t)), `${cut} at ${t.toFixed(1)}, out of the door`).toBeGreaterThan(leaf);
+      if (P["doorleaf"]![4]! > 0.5) expect(Number(sweeperZ(t)), `${cut} at ${t.toFixed(1)}, the door shutting`).toBeLessThan(leaf);
+      expect(Number(sweeperZ(t))).toBeGreaterThan(z("doorframe"));
+    }
   }
 });

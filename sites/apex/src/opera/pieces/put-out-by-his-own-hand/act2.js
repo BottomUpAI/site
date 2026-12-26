@@ -45,6 +45,10 @@ const LAY = {
 };
 const lay = (L) => { const l = LAY[L.name], X = (x) => xOf(L, x), fs = L.fl, A = X(APP), CX = Math.max(X(CANDLE), L.view[0] + 44), DX = Math.min(X(790), L.view[1] - 88 * fs + 8); return { ...l, A, CX, DX, fs, EX: Math.max(A - 64 - 70 * fs, CX + 50 * fs), HX: A + 125 * fs }; };
 
+/** The door opens toward the house, so the Sweeper comes out past its edge in front of it; once he is back inside (INSIDE, seconds into the act) it shuts over him. */
+const INSIDE = 14.3;
+export const sweeperZ = (t) => (t > T2 + INSIDE && t < T2 + 60 ? '12' : '16');
+
 /** The tables of the walkers, x in this cut. */
 const walkers = {};
 const tabs2 = (L) => (walkers[L.name] ??= (() => {
@@ -57,7 +61,7 @@ const tabs2 = (L) => (walkers[L.name] ??= (() => {
     // the House-hand: on from the right to stand by the platform, off again in the dark
     H: [[0, off, 0, 0, 1], [8.5, off, 0, 0, 1], [11.6, l.HX, 0, 0, 1, 'l'], [11.9, l.HX, 0, 0, 1], [21.0, l.HX, 0, 0, 1], [21.3, l.HX, 0, 0, -1], [24.0, off, 0, 0, -1, 'l'], [200, off, 0, 0, -1]],
     // the Sweeper: in the doorway sweeping, steps out to speak, goes back in
-    S: [[0, l.DX, 0, 0, 1], [4.6, l.DX, 0, 0, 1], [5.6, l.DX - out, 0, 0, 1, 'l'], [13.0, l.DX - out, 0, 0, 1], [13.1, l.DX - out, 0, 0, -1], [14.3, l.DX, 0, 0, -1, 'l'], [200, l.DX, 0, 0, -1]],
+    S: [[0, l.DX + 14 * L.fl, 0, 0, 1], [4.6, l.DX + 14 * L.fl, 0, 0, 1], [5.6, l.DX - out, 0, 0, 1, 'l'], [13.0, l.DX - out, 0, 0, 1], [13.1, l.DX - out, 0, 0, -1], [INSIDE, l.DX + 14 * L.fl, 0, 0, -1, 'l'], [200, l.DX + 14 * L.fl, 0, 0, -1]],
     // the Doubter: on from the right to the edge of the cabins; away again after his nod
     D: [[0, off, 0, 0, 1], [43.5, off, 0, 0, 1], [46.5, l.ds, 0, 0, 1, 'l'], [76.0, l.ds, 0, 0, 1], [76.2, l.ds, 0, 0, -1], [79.5, off, 0, 0, -1, 'l'], [200, off, 0, 0, -1]],
   };
@@ -90,8 +94,8 @@ export function boards2(cut) {
   const ps = [
     J('easelT', 'easel-tall', [l.EX, FEET], 170 * fs, 20, { pin: [0.5, 1] }), J('ladder', 'ladder', [l.A + XF, FEET], 70 * fs, 2, { clip: true, pin: [0.5, 1] }),
     
-    J('doorframe', 'doorframe', door, dw, 13, { pin: [0.5, 1] }), J('doorleaf', 'doorleaf', hinge, 100 * fs, 15, { pin: [0, 0.5] }), J('bucket', 'bucket', [l.DX + 70 * fs, FEET - 40 * fs], 64 * fs, 14, { pin: [0.5, 0] }),
-    J('sweeper', 'sweeper', [l.DX, FEET], 100, 14, { pin: [0.5, 1] }), J('broom', 'broom', [l.DX, FEET], 36, 14, { pin: [0.5, 0.3] }),
+    J('doorframe', 'doorframe', door, dw, 11, { pin: [0.5, 1] }), J('doorleaf', 'doorleaf', hinge, 100 * fs, 13, { pin: [0, 0.5] }), J('bucket', 'bucket', [l.DX + 70 * fs, FEET - 40 * fs], 64 * fs, 17, { pin: [0.5, 0] }),
+    J('sweeper', 'sweeper', [l.DX, FEET], 100, 16, { pin: [0.5, 1] }), J('broom', 'broom', [l.DX, FEET], 36, 16, { pin: [0.5, 0.3] }),
     J('doubter', 'doubter', [L.view[1] + 60 * L.fs, FEET], 105, 26, { pin: [0.5, 1] }), J('doubterH', 'doubter-head', [L.view[1] + 60 * L.fs, FEET], 64, 27, { pin: [0.5, 0.94] }),
     J('barrel', 'barrel', [0, 0], 90, 30, { pin: [0.5, 1] }), J('thread', null, [0, 0], 10, 31, { cord: 1, pin: [0, 0.5], h: 2, css: 'background:#b9b2a0' }), J('tin', 'tin', [l.tag[0], 0], 70 * l.tag[1], 31, { pin: [0.5, 0] }),
     J('glowT', null, [0, 0], 420, 47, { pin: [0.5, 0.5], h: 420, css: 'mix-blend-mode:screen;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,176,84,.85),rgba(255,176,84,.34) 45%,rgba(255,176,84,0))' }),
@@ -142,7 +146,7 @@ export function frame2(u, o = {}) {
   const sag = Math.sqrt(Math.max(0, (c0 / 2) ** 2 - (chord / 2) ** 2)) + 26 * (1 - smooth((u - DROP2 + 0.4) / (TRIG2 - DROP2 + 0.4))) * (u < TRIG2 ? 1 : 0), nx = -(RING[1] - eye[1]) / chord, ny = (RING[0] - eye[0]) / chord;
   const mid = [(RING[0] + eye[0]) / 2 + nx * sag, (RING[1] + eye[1]) / 2 + ny * sag]; E.S1 = c2 ? null : [eye, mid]; E.S2 = c2 ? null : [mid, RING];
   // the door to the next loft, ajar; the Sweeper in it with his broom, the bucket on the floor
-  const dw = 150 * fs, open = 65 + 13 * smooth((u - 4.6) / 1.0) - 78 * smooth((u - 14.0) / 1.5), leafX = Math.cos((open * Math.PI) / 180);
+  const dw = 150 * fs, open = 78 - 78 * smooth((u - INSIDE) / 1.2), leafX = Math.cos((open * Math.PI) / 180);
   out('doorframe', [l.DX, FEET + strike, 0]); out('doorleaf', [l.DX - dw / 2 + 0.1533 * dw, FEET - 350 * fs + 0.5286 * 350 * fs + strike, 0, 0, Math.max(0.03, leafX)]); out('bucket', [l.DX + 70 * fs, FEET - 40 * fs + strike, 0]);
   const sw = seg(TB.S, uu), sb = bob(sw.walk), seen = u <= 34.6 && sw.v[0] > l.DX - 130 * fs; // (he is on the stage until the dark)
   P.sweeper = u > 34.6 ? null : [sw.v[0], FEET + sb[0] + strike, sb[1], fs, sw.v[3]];
