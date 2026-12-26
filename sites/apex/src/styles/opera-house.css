@@ -37,7 +37,9 @@ html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-b
 .of-quay { left: 0; right: 0; bottom: 0; height: calc(var(--fw) * 0.125); background: url("../opera/house/front/quay.webp") 50% 100% / auto 100% repeat-x, #0a101c; z-index: 4; }
 
 /* the street: the hoarding of bills stands on the same dark pavement, a lamp-lit board at each end of the season */
-.of-street { position: relative; z-index: 5; padding: 0 var(--page-pad, 1rem) var(--space-6); background: linear-gradient(#0a101c, #0f1828 60%, transparent); margin-top: -0.5px; }
+.of-street { position: relative; z-index: 5; padding: 0 var(--page-pad, 1rem) var(--space-6); background: linear-gradient(#0a101c, #0e1626); margin-top: -0.5px; }
+/* the far kerb: the street ends on the same stone as the quay, and the lamps and the hoarding stand on cobbles */
+.of-street::after { content: ""; display: block; height: calc(var(--fw) * 0.125); margin: var(--space-5) calc(-1 * var(--page-pad, 1rem)) calc(-1 * var(--space-6)); background: url("../opera/house/front/quay.webp") 50% 100% / auto 100% repeat-x, #0a101c; }
 .oh-lit { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
 .oh-lit .of-lamp { display: none; position: absolute; }
 @media (min-width: 52rem) { .oh-lit:not(.oh-wide) .of-lamp { display: block; bottom: 0.5rem; left: -5.2rem; width: 3.2rem; } .oh-lit:not(.oh-wide) .of-lamp-r { left: auto; right: -5.2rem; } }
@@ -99,6 +101,7 @@ span.cr-name { text-decoration: none; }
 .oh-by-all { margin: 0.2rem 0; }
 }
 @media print {
+  .of-street::after { display: none; }
   .of::before, .of-scene::before, .of-lamp, .of-spill, .of-in { display: none; }
   .of { margin: 0; width: auto; }
   .of-scene { height: auto; background: none; overflow: visible; }
