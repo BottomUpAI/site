@@ -75,7 +75,8 @@ What the prototype did in script, the page does in markup and CSS:
   ("Study 7", then the whole title: it is real text, 13px or more, so a phone reads it and it never needs the painted
   lettering). The studies that have a large drawing of their own (`art-papers.js`, at most `CASE_FEATURES` = 3, newest first) lie
   wide across the top; every other study is a small object (`art-specimens*.js`), the newest `CASE_SPECIMENS` = 12 of
-  them, newest first; what does not fit is one last compartment, "N more studies in Research", and the case's name plate
+  them, read oldest first like a numbered series; the studies not shown are one compartment standing in the gap
+  ("N more studies in Research"), and the case's name plate
   (a brass "Research" with the count) and every part of the frame that is not a pocket link to /research/ too. A pocket
   opens on one tap (there is no slip to wake), so the case is left out of the touch rule in `enhance.js`.
   Cost of the cap: with 60 studies the wall shows 15 and says "45 more"; the other 45 are one tap away on Research, which lists them all.

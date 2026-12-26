@@ -182,8 +182,10 @@ function caseSection(studies, site, ctx) {
   const url = new URL('/research/', site).href, drawn = studies.filter((t) => ART['paper-' + studyOf(t)]).slice(0, CASE_FEATURES);
   const rest = studies.filter((t) => !drawn.includes(t)), shown = rest.slice(0, CASE_SPECIMENS), more = rest.length - shown.length;
   const hung = (t, art, wide) => { try { return hang({ ...t, art }, 'K', ctx, { wide }); } catch (e) { console.warn('wall: could not hang', t && t.id, e); return ''; } };
-  const lis = [...drawn.map((t) => hung(t, 'paper-' + studyOf(t), true)), ...shown.map((t) => hung(t, specOf(t), false))].filter(Boolean);
+  // read as a numbered series, oldest first: the large drawings, then (when some are not shown) one compartment for the gap, then the newest
+  const lis = [...[...drawn].reverse().map((t) => hung(t, 'paper-' + studyOf(t), true))].filter(Boolean), tail = [...shown].reverse().map((t) => hung(t, specOf(t), false)).filter(Boolean);
   if (more > 0) lis.push(`<li class="obj tK more" data-id="research-more" data-kind="more"><a class="thing" href="${attr(url)}" aria-label="${more} more ${more === 1 ? 'study' : 'studies'} in Research"><span class="fr bare"><svg class="art" viewBox="0 0 120 84" aria-hidden="true" focusable="false">${ART['spec-more'].draw({ id: 'more', facts: { more } }, ctx.X)}</svg></span><span class="tag"><span class="tn">${more} more</span><span class="tt">${more === 1 ? 'study' : 'studies'} in Research</span></span></a></li>`);
+  lis.push(...tail);
   const n = studies.length, mk = { by: 'Council', machine: true };
   const badge = `<svg class="cnt" viewBox="0 0 60 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="58" height="30" rx="3" fill="${PAL.brass}" stroke="${PAL.ink}" stroke-width="1.6"/><rect x="4" y="4" width="52" height="24" rx="1.5" fill="${PAL.paper}" stroke="${PAL.brassLo}"/>${letters(String(n), 'sign', 26, { x: 30, y: 22.5, anchor: 'middle', fill: PAL.ink, maxW: 48 })}</svg>`;
   const name = `<a class="casename" href="${attr(url)}" aria-label="${attr(`Research: ${n} ${n === 1 ? 'study' : 'studies'}, all of them. Made by Council`)}">${plateSvg('Research', 22, 200, mk)}${badge}</a>`;

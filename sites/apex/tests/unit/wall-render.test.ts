@@ -463,10 +463,10 @@ describe("the research case, whatever the number of studies", () => {
       expect(li.querySelector("svg.plate"), t.id).toBeNull();
       expect(li.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(100);
     }
-    // the newest come first among the small ones
+    // the small ones read as a numbered series, oldest first (they are the newest of all, the gap being the compartment before them)
     const small = shown.filter((l) => !l.classList.contains("wide")).map((l) => byId.get(l.getAttribute("data-id")!)!);
     const dates = small.map((t) => t.date ?? "");
-    expect(dates).toEqual([...dates].sort().reverse());
+    expect(dates).toEqual([...dates].sort());
     // the rest are exactly the ones the compartment counts: the oldest
     const left = papers60.filter((t) => !doc60.querySelector(`[data-id="${t.id}"]`));
     expect(left.length).toBe(45);

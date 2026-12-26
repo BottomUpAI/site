@@ -508,7 +508,7 @@ test("the research case: each study is a link to its own page whose tag holds it
 });
 
 for (const width of [390, 820, 1180, 1440]) {
-  test(`the research case at ${width}: inside the page, tags readable, studies in the order newest first, the builds above it`, async ({ page }) => {
+  test(`the research case at ${width}: inside the page, tags readable, studies read as a numbered series, the builds above it`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/builds/", { waitUntil: "networkidle" });
     const c = page.locator(".wall .specase");
@@ -521,7 +521,7 @@ for (const width of [390, 820, 1180, 1440]) {
     expect(await page.locator(".specs .thing").evaluateAll((as) => as.filter((a) => { const r = a.getBoundingClientRect(); return [...a.children].some((k) => { const q = k.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1; }); }).length)).toBe(0);
     const nums = await page.locator(".specs .tn").allTextContents();
     const ns = nums.map((t) => Number(/Study (\d+)/.exec(t)?.[1] ?? NaN)).filter((n) => !Number.isNaN(n));
-    expect(ns.slice(3)).toEqual([...ns.slice(3)].sort((a, b) => b - a)); // after the large drawings: newest first
+    expect(ns).toEqual([...ns].sort((a, b) => a - b)); // oldest first, the large drawings leading
     const above = await page.locator(".wall .tier.big").boundingBox();
     expect(above!.y + above!.height).toBeLessThanOrEqual(cb.y + (await page.evaluate(() => scrollY)) + 1);
   });
