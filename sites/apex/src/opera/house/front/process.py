@@ -19,6 +19,8 @@ def fade_edges(im, f):  # alpha ramps to 0 over the outer fraction f of the widt
     a = im.getchannel('A'); w, h = im.size; k = int(w * f)
     ramp = Image.new('L', (w, 1)); ramp.putdata([min(255, int(255 * min(x, w - 1 - x) / k)) for x in range(w)]); ramp = ramp.resize((w, h))
     im.putalpha(ImageChops.multiply(a, ramp)); return im
+def loop(im):  # the board and its mirror, so the strip repeats without a seam (the two ends meet as mirror images) and half as often
+    out = Image.new('RGBA', (im.width * 2, im.height)); out.paste(im, (0, 0)); out.paste(im.transpose(Image.FLIP_LEFT_RIGHT), (im.width, 0)); return out
 def save(im, name, q=80): im.save(os.path.join(OUT, name + '.webp'), 'WEBP', quality=q, method=6); print(name, im.size, os.path.getsize(os.path.join(OUT, name + '.webp')))
 save(tint(fit(load(f'{RAW}/facade.png'), 1100), (150, 168, 215)), 'facade', 68)
 save(tint(fit(load(f'{RAW}/lamp.png'), 220), (235, 225, 215), lift=0), 'lamp', 70)
@@ -46,7 +48,7 @@ def lit_town(im):
     return Image.alpha_composite(im, lamp.filter(ImageFilter.GaussianBlur(7)))
 save(fade_edges(tint(lit_town(fit(load(f'{STOCK}/coast-day-l.webp'), 1300)), (70, 88, 150), keep_glow=True), .08), 'town', 70)
 save(tint(fit(load(f'{STOCK}/ship-l.webp'), 560), (50, 62, 100), keep_glow=False), 'ship', 70)
-save(tint(fit(load(f'{STOCK}/swell-far-a-l.webp'), 1500), (80, 100, 160), keep_glow=False), 'swell', 70)
-save(tint(fit(load(f'{STOCK}/chop-b-l.webp'), 1500), (62, 80, 135), keep_glow=False), 'chop', 70)
+save(loop(tint(fit(load(f'{STOCK}/swell-far-a-l.webp'), 1100), (80, 100, 160), keep_glow=False)), 'swell', 66)
+save(loop(tint(fit(load(f'{STOCK}/chop-b-l.webp'), 1100), (62, 80, 135), keep_glow=False)), 'chop', 66)
 save(tint(fit(load(f'{STOCK}/moon-l.webp'), 200), (215, 210, 200), keep_glow=False), 'moon', 70)
 sky = Image.open(f'{STOCK}/sky-dusk-l.webp').convert('RGB'); save(tint(sky.convert('RGBA'), (150, 140, 190), keep_glow=False).convert('RGB'), 'sky', 70)

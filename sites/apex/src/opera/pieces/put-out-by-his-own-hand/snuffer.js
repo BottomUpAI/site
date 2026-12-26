@@ -154,6 +154,7 @@ export function boards(cut) {
     J('L1', null, [0, 0], 10, 0, { cord: 1, clip: true, pin: [0, 0.5], h: 7, layers: ['rope 0 0/auto 100% repeat-x'] }), J('L2', null, [0, 0], 10, 17, { cord: 1, pin: [0, 0.5], h: 7, layers: ['rope 0 0/auto 100% repeat-x'] }), J('L3', null, [0, 0], 10, 17, { cord: 1, pin: [0, 0.5], h: 6, layers: ['rope 0 0/auto 100% repeat-x'] }),
     J('S1', null, [0, 0], 10, 15, { cord: 1, pin: [0, 0.5], h: 6, layers: ['rope 0 0/auto 100% repeat-x'] }), J('S2', null, [0, 0], 10, 15, { cord: 1, pin: [0, 0.5], h: 6, layers: ['rope 0 0/auto 100% repeat-x'] }),
     J('hand', 'arm', [A + 110, WT0 + 130], 300, 26, { pin: [0.072, 0.385], flip: true }),
+    J('hand2', 'arm', [A + 110, WT0 + 130], 300, 13, { pin: [0.072, 0.385], flip: true }), // Act II's hand, behind the Sweeper: the same board, one layer lower
     J('easel', 'easel', [X(EASEL), FEET], 150 * fs, 20, { pin: [0.5, 1] }), J('stick', 'stick', [CX, FEET], 80, 20, { pin: [0.5, 1] }),
     J('candle', 'candle-long', [CX, FEET - 95], 30, 21, { pin: [0.5, 1] }), J('flame', 'flame', [CX, FEET - 95 - CH], 34, 22, { pin: [0.5, 1] }),
     J('snuffer', 'snuffer', [CX + 175, PVY], 210, 22, { pin: [0.93, 0.5] }),

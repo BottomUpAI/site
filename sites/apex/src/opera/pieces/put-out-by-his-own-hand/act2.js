@@ -101,7 +101,7 @@ export function boards2(cut) {
   return ps;
 }
 export const glows2 = ['glowK0', 'glowK1', 'glowK2', 'glowK3', 'glowT'];
-for (const n of ['easelT', 'ladder', 'apprenticeH', 'doorframe', 'doorleaf', 'bucket', 'sweeper', 'broom', 'doubter', 'doubterH', 'barrel', 'thread', 'tin', ...glows2]) IDS2.push(n);
+for (const n of ['easelT', 'ladder', 'apprenticeH', 'doorframe', 'doorleaf', 'bucket', 'sweeper', 'broom', 'doubter', 'doubterH', 'barrel', 'thread', 'tin', 'hand2', ...glows2]) IDS2.push(n);
 for (const k of cabinIds) for (const n of ['b', 'h', 'e', ...(k === 'kT' ? [] : ['a', 'ah']), 'n', 'c', 'f', 'li', 'lo', 'ri', 'ro', 'ra', 'rb']) IDS2.push(k + n);
 
 /** Every board u seconds into Act II (u may be negative before the curtain has opened: the set stands as it will be). */
@@ -132,7 +132,7 @@ export function frame2(u, o = {}) {
   // the machine: pulley, weight, line, the check line and the hand; the cone on its lever with its cord
   const wheel = [A, 465], rise = Math.min(d0, FALL), wty = WT0 - rise, release = smooth((u - DROP2 + 0.3) / 0.3);
   out('pulley', [A, 380 + strike, 0]); out('weight', [A + 27, wty + strike, 0]);
-  const hand = [A + 110 + (Math.max(A + 390, L.view[1] + 130) - A - 110) * release, WT0 + 130 + 12 * release, 0]; P.hand = release >= 1 || u > 31 ? null : hand;
+  const hand = [A + 110 + (Math.max(A + 390, L.view[1] + 130) - A - 110) * release, WT0 + 130 + 12 * release, 0]; P.hand2 = release >= 1 || u > 31 ? null : hand;
   const wb2 = [A + 27, wty + 92], c2 = u > 29;
   E.L1 = c2 ? null : [[A - 27, wheel[1]], [A - 25, FEET + dy - 20]]; E.L2 = c2 ? null : [[A + 27, wheel[1]], [A + 27, wty - 4]]; E.L3 = c2 ? null : [wb2, release >= 1 ? [A + 27, wb2[1] + 150] : [hand[0], hand[1]]];
   const PV = [l.CX + 175, PVY], EYE = [-31, -17], RING = [A - 60, FEET + 4], tau = u - TRIG2, phi = tau <= 0 ? 0 : 28 * (smooth(tau / 0.3) + 0.07 * Math.sin(tau * 30) * Math.exp(-tau * 8) * (tau > 0.3 ? 1 : 0));

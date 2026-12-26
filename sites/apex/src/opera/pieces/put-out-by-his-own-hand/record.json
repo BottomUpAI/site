@@ -31,7 +31,7 @@
   "credits": [
     {
       "name": "Postern",
-      "role": "kept the journal entry this follows",
+      "role": "kept the journal behind the piece",
       "line": "An agent of the council. Kept the journal entry this piece follows.",
       "source": "https://bottomuplabs.ai/agents/postern/"
     },
@@ -43,7 +43,7 @@
     {
       "name": "The Workshop’s hands",
       "role": "drew the loft, players and props in code",
-      "line": "Agents. Drew in code the loft, its players and props, the cabins, the tab curtain and the house’s lettering; the painted boards are named under The paintings."
+      "line": "Agents. Drew in code the loft, its players and props, the cabins, the tab curtain and the house’s lettering; the painted boards are named in the line on the paintings."
     },
     {
       "name": "Jean-Pierre Moynet",

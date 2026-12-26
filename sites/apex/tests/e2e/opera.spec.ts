@@ -603,7 +603,8 @@ test.describe("the house front", () => {
   test("forced colours: the name, the way in and the bills are still there to read", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.goto("/opera/", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Opera House/);
+    await expect(page.getByRole("heading", { level: 1, name: "Opera House" })).toBeAttached();
+    expect((await page.locator(".of-sign svg").boundingBox())!.width, "the drawn name has a box").toBeGreaterThan(80);
     await expect(page.getByRole("link", { name: /^Come in/ })).toBeVisible();
     await expect(page.locator(".oh-bill h2").first()).toBeVisible();
   });

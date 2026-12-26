@@ -62,6 +62,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
           <span class="oh-sr">Opera House</span>
         </h1>
         <i class="of-spill"></i>
+        <i class="of-case" aria-hidden="true"></i><i class="of-case of-case-r" aria-hidden="true"></i>
         <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
         <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
       </div>
@@ -73,7 +74,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
         <div class={`oh-lit${all.length > 2 ? " oh-wide" : ""}`}>
         <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
         <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
-        <ul class="oh-pieces oh-hoarding" aria-label="The season">
+        <ul class="oh-pieces" aria-label="The season">
           {
             all.toReversed().map((r, i) => (
               <li>
@@ -90,7 +91,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
                       <time datetime={f.entry.date}>{day(f.entry.date)}</time>
                     </p>
                   ))}
-                  <p class="oh-play"><a class="oh-button oh-sm" href={`/opera/${r.slug}/`}>Play<span class="oh-sr"> {r.title}</span></a></p>
+                  <p class="oh-play"><a class="oh-button" href={`/opera/${r.slug}/`}>Play<span class="oh-sr"> {r.title}</span></a></p>
                 </article>
               </li>
             ))
@@ -118,7 +119,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
                   {p.dates && <span class="cr-dates">{p.dates}</span>}
                 </p>
                 <p class="cr-role">{p.role ?? p.line}</p>
-                {p.role && p.role !== p.line && <details class="cr-more"><summary>Note</summary><p class="cr-line">{p.line}</p></details>}
+                {p.role && p.role !== p.line && <details class="cr-more"><summary>Note<span class="oh-sr"> on {p.name}</span></summary><p class="cr-line">{p.line}</p></details>}
               </li>
             ))
           }
