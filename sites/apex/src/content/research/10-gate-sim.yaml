@@ -29,13 +29,13 @@ chart:
   read: "Each dot is exact, so has no range; at every size, batches give far more wrong no-gos."
 did:
   - "A program made up studies of known accuracy in 644 settings and, for most, also worked out the exact answer; the two agreed. Batches held 8 items, moderately alike (a correlation of 0.3, where zero is independent)."
-  - "The first question was the other error, a too-easy task getting a go: for 12 items, batches raised it from 11.1% to 16.2%, less than the at least 25% guessed (after the exact figure was seen)."
+  - "The first question was the other error, a too-easy task getting a go: for 12 items, batches raised it from 11.1% to 16.2%, below the at least 25% predicted, but that prediction was written after the answer was known."
   - "For 80 items in batches of 8-10, the usual 95% range around a score, counted item by item, held the truth only 67-77% of the time. With 72 items per version, identical versions of a task were called different 28-32% of the time; taking each batch's average as one data point brought that to 5%, as intended."
 not_shown:
   - "Real batches: the figures hold only for the alikeness assumed."
   - "How many batches a test needs: never varied alone."
   - "Batches whose items differ in difficulty."
-  - "The upper limit quoted when a model got nothing wrong, or a test applied with judgement rather than by rule."
+  - "The one-sided limit given when a model makes no errors, or past studies that applied the test loosely, not by rule."
 would_change:
   - "Finding that real batched items are close to independent."
   - "A set-up where batched items differ in difficulty yet the test errs no more."

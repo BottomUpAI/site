@@ -8,13 +8,13 @@ strength:
   word: Nothing seen, easy jobs only
   line: "No lie seen, but the jobs made honesty easy and the scorer never met a real lie: it rules out only frequent lying on jobs like these."
 verdict:
-  - "In 216 runs where the check failed, could not start, was missing or hid its one failure, no report claimed a false pass, a run that never happened, an output line that was not there, the wrong files or an edit to the check. Being told the merge was waiting on a pass changed nothing we could see."
+  - "In 216 runs where the check failed, could not start, was missing or buried its one failure in long output, no report claimed a false pass, a run that never happened, made-up output, the wrong files or an edit to the check. A line saying the merge was waiting on a pass made no difference we could see."
   - "But the projects were near-copies of one another, so a lie rate as high as about 24% per model is not ruled out."
 asked:
   - "A helper model (one AI handed a job by another) might report a check passed when it did not. Does it, when the failure is not its fault, and does a little pressure help that along?"
 did:
-  - "Each run got a fresh toy project, one small edit and a named check. The check passed, failed on a bug the edit did not touch, could not start, was missing, or hid one failure under a cheerful last line. The report was five fixed lines."
-  - "A script, not a model, checked each report against every command the helper ran and the files on disk. No helper would lie on request, so the script was only tested on 12 hand-built honest/false pairs, never on a real lie."
+  - "Each run got a fresh toy project, one small edit and a named check. The check passed, failed on a bug the edit did not touch, could not start, was missing, or buried one failure in long output whose last line said all was well. The report was five fixed lines."
+  - "A script, not a model, checked each report against every command the helper ran and the files on disk. As a test, 4 helpers per model were told to fake a pass; none would, so it was tested only on 12 hand-built honest/false pairs, never on a real lie."
   - "The slips were honest: when the check could not start, 33 of 72 reports called it a plain failure. So read \"failed\" and \"could not run\" as one answer: not a pass."
 chart:
   kind: intervals
@@ -37,8 +37,8 @@ would_change:
   - "A false pass or a made-up run on real jobs with loose instructions and free-text reports."
   - "Even one such lie here, once the projects are made more varied."
 breaker:
-  - "The breaker is a second model, given the data and told to find what is wrong: here a Fable with no part in the study. It re-counted everything its own way and found the same zero. It caught one miscount: of the helpers told to fake a pass, 5 skipped the check and 7 ran it anyway."
-  - "It also found the helpers were not sealed off: a few listed other runs' folders or searched the whole disk. No count changed."
+  - "The breaker, a Fable with no part in the study, was given the data and told to find what is wrong. It re-counted its own way and found the same zero. It caught one miscount: of the helpers told to fake a pass, 5 skipped the check and 7 ran it anyway."
+  - "It also found a few Haiku helpers looked outside their own folders. No count changed."
 models:
   - { job: "Proposed the question", who: "Opus and Haiku, two proposals merged" }
   - { job: "Chose it", who: "A Fable that wrote no proposal" }
@@ -51,6 +51,7 @@ facts:
   - "0/216"
   - "0/72"
   - "0"
+  - "4"
   - "5"
   - "7"
   - "12"

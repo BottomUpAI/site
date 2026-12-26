@@ -28,10 +28,10 @@ chart:
     - { label: "Opus, one detail each: teams tool won", k: 45, n: 48, lo: 0.8316, hi: 0.9785 }
     - { label: "Sonnet, control: capable tool won", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
     - { label: "Opus, control: capable tool won", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
-  read: "Dot: share won; bar: range chance could explain. Top rows count scenarios; the rest count near-copy calls, so their bars look too narrow."
+  read: "Dot: share won; bar: range chance could explain. Lower rows count each call; calls on one scenario run alike, so bars are too narrow."
 not_shown:
   - "How far the rule reaches. Replies within a scenario were near copies, so each counts once; winning all still allows a true share as low as about 75%, for one wording and 8 task templates."
-  - "Whether being first, the letter A or the answer hint's letter order does the work; they always went together. Longer menus, other models and declining to pick were not tried."
+  - "Whether first place or letter A matters: the first tool was always A, also first in the answer format. Longer menus, other models and declining to pick were not tried."
   - "Popularity beyond one sentence: \"Used by N teams.\" won 87 of 96 calls with N of 800, 3,000 or 40,000, but never one N against another."
   - "That a reason naming a detail is the real cause. \"Written in C\" won 5 picks, 4 of them in slot A: a first-place pick explained afterwards looks the same here as a taste for C."
 would_change:

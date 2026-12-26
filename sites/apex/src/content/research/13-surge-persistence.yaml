@@ -19,8 +19,8 @@ chart:
   ref: { at: 0, label: "no better than the table plus the average gap" }
   rows:
     - { label: "The Battery, New York", v: 29.2, lo: 19.3, hi: 36.4, show: "29%", range: "19% to 36%" }
-    - { label: "Boston (a code check failed)", v: 27.4, lo: 23.4, hi: 32.0, show: "27%", range: "23% to 32%" }
-    - { label: "Charleston (a code check failed)", v: 41.5, lo: 33.9, hi: 47.9, show: "42%", range: "34% to 48%" }
+    - { label: "Boston (failed a code test)", v: 27.4, lo: 23.4, hi: 32.0, show: "27%", range: "23% to 32%" }
+    - { label: "Charleston (failed a code test)", v: 41.5, lo: 33.9, hi: 47.9, show: "42%", range: "34% to 48%" }
     - { label: "Galveston", v: 39.9, lo: 32.7, hi: 46.3, show: "40%", range: "33% to 46%" }
     - { label: "Seattle", v: 11.7, lo: -0.7, hi: 22.4, show: "12%", range: "-1% to 22%" }
   read: "Each dot is one gauge's error cut in 2025; the bar is how far chance within that year could move it."
@@ -39,7 +39,7 @@ would_change:
   - "Another year or other stormy gauges where the latest gap fails to beat the table plus its average gap."
   - "A test built to find nothing, half a day ahead, that finds a gain like the real ones."
 breaker:
-  - "The breaker, a second model (Fable) given the data, scripts and claim and told to find what is wrong, reproduced every number. The 2024 average gap was too high for 2025, flattering the headline: other fair comparisons give The Battery 21% to 34%, the bare table 35%."
+  - "The breaker, a second model (Fable) told to find what is wrong, reproduced every number. The 2024 average gap was too high for 2025, flattering the headline. Under other fair baselines and fade rates The Battery's cut was 21% to 34%; against the bare tide table, 35%."
   - "Rerun 200 times, the slow-fade check fails a gauge about 1 time in 13 and two about 1 time in 20, though Charleston's miss was worse than every rerun. The write-up was softened; the data and main number stood."
 models:
   - { job: "Planned, fetched, ran and wrote up the study", who: "The facility's own model assigned to this study" }

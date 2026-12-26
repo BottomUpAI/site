@@ -13,7 +13,7 @@ verdict:
 asked:
   - "Reviews here can run two rounds: fixes, then a second look. If the second look mostly changes the fixes, either fixes breed fixes or reviewers look where the last change was."
 did:
-  - "A rule written before any counting paired each second-round commit with the first round's fixes. Pairs already seen by the model that proposed the study were set aside, leaving 18; a real test needed 20. The project's history shows who last wrote each line the second round changed."
+  - "A rule fixed before counting paired each second round with its first round's fixes. Pairs the study's proposer had already seen were set aside, leaving 18; a real test needed 20. Git history shows who last wrote each line the second round changed."
   - "The tracing was first tested on a fake second round that only undoes the fixes, so every line should trace back to them. The planned tracing failed; a plainer one passed and was used. In the typical pair, the second round hit the fixes 2.7 times as often as their size predicts."
 chart:
   kind: estimates
@@ -27,18 +27,18 @@ chart:
     - { label: "Written by the fixes", v: 44.0, lo: 15.4, hi: 60.0, show: "44%", range: "15-60%" }
     - { label: "Written by the commit before the fixes", v: 14.2, lo: 0.0, hi: 32.1, show: "14%", range: "0-32%" }
     - { label: "The fixes' share of their files", v: 6.2, lo: 2.9, hi: 16.0, show: "6%", range: "3-16%" }
-  read: "If size alone decided, the top row would sit near the bottom one."
+  read: "Bars: how far each figure could move with a different draw of reviews. If size alone decided, the top row would sit near the bottom."
 not_shown:
   - "Why. What reviewers were told was rarely saved (23 of 25 pairs have no record); being told to check the fixes would give this same pattern."
-  - "That the fixes had mistakes. Reader models called most changes to the fixes corrections, but Opus said so of 33 of 33 pieces of a fake undo, which corrects nothing."
-  - "Fixes made only by adding lines, which tracing cannot see, or the 41% of pieces the readers were never shown."
-  - "Review in general: only eight days of Claude models reviewing their own kind's code."
+  - "That the fixes had mistakes. Reader models called most changes to them corrections, but on the fake round that only undid the fixes, which corrects nothing, Opus said so of 33 of 33 pieces: the label tells us nothing."
+  - "Second-round changes that only add lines (they replace nothing, so there is nothing to trace), or the 41% of pieces the readers never saw."
+  - "Review in general: eight days of Claude models reviewing Claude code."
 would_change:
   - "20 or more better-matched pairs, where the second round lands on the fixes no more than ordinary commits do."
   - "Second rounds told to check the fixes landing on them no more than the rest."
 breaker:
-  - "The breaker is a second model (here Fable), given the claim, data and code and told to find what is wrong. It rebuilt every count and found them right. But 4 of 18 pairs were not two rounds of one review, including all 3 where the fixes drew nothing. Without them the share is 56%; the headline keeps them, as we had said in advance we would not drop pairs after seeing results."
-  - "It also ran the ordinary-commit comparison, and showed another planned one rested on tiny commits and meant nothing."
+  - "The breaker (Fable, a second model) was told to find what is wrong. It found every count right. But 4 of 18 pairs were not two rounds of one review, including all 3 where the fixes drew nothing. Without them the share is 56%; the headline keeps them: we had promised not to drop pairs after seeing results."
+  - "It also ran the ordinary-commit comparison, and showed another planned one meant nothing (too-tiny commits)."
 models:
   - { job: "Labelled each piece of the second round's changes", who: "Sonnet 5.5 and Opus 5.5" }
   - { job: "Paired the commits, traced who wrote each line and tested the tracing", who: "Scripts" }

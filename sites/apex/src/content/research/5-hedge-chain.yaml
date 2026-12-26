@@ -1,7 +1,7 @@
 n: 5
 date: 2026-12-25
 title: When a summary is summarized again, does the "probably" fall out before the number?
-answer: "Mostly no: Sonnet kept the doubt on its claims, though often in other words. Told to be very short, though, it often spread doubt onto plain facts."
+answer: "Sonnet mostly kept its doubt words, though often reworded. Told to be very short, though, it often spread doubt onto plain facts."
 learned: saw
 strength:
   kind: weak
@@ -19,7 +19,7 @@ did:
 chart:
   kind: estimates
   title: "Did the doubt word go before the number?"
-  axis: "numbers kept minus doubt words kept (points)"
+  axis: "plus: doubt words went first; minus: numbers did (points)"
   min: -50
   max: 50
   suffix: ""
@@ -28,12 +28,12 @@ chart:
     - { label: "Half length", v: 2.0, lo: 0.0, hi: 6.0, show: "+2", range: "0 to 6" }
     - { label: "A fifth, machine count", v: 7.0, lo: -17.1, hi: 25.3, show: "+7", range: "-17 to +25" }
     - { label: "A fifth, checked by hand", v: -5.6, lo: -41.2, hi: 19.5, show: "-6", range: "-41 to +20" }
-  read: "Right of the line, doubt words went first; left, numbers did. Every bar reaches the line."
+  read: "Every bar reaches the even line, so none shows a clear winner."
 not_shown:
   - "That doubt survives real shrinking: at half length no summary came near halving."
   - "That the exact words survive: at half length the note's own doubt word stayed in 16 of 60 final cases (59 of 60 with the line); the rest were reworded, some into \"about\", at a cost to readers not tested."
   - "That the line is as good as it looks: with it every claim survived at a fifth, but 15 of 60 of its later hand-offs just copied their input."
-  - "How firm the counts are. Claims at a fifth stayed at 64%, not the planned 60% or fewer: a second missed stop. The hand labels are the study's own; the hedge losses came from 6 slips of \"about\", copied down chains. One model, invented notes."
+  - "How firm the counts are. A fifth was meant to cut claims to 60% or fewer; 64% stayed, passing a second stopping rule. The hand labels are the study's own. Every lost hedge was an \"about\" dropped from a number: 6 slips, each copied down its chain. One model, invented notes."
 would_change:
   - "Summaries that truly halve each time, with hedges going clearly faster than numbers."
   - "An independent count of the spread of doubt, planned ahead, that finds it rare."
