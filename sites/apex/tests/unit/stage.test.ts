@@ -1,7 +1,7 @@
 // The stage's rules (src/lib/stage.ts): pure functions, no DOM. The look is held by the browser tests (tests/e2e/stage.spec.ts).
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
-import { approach, SIGN, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, TILE_PITCH, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
+import { approach, SIGN, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
 import { gelAt, skyAt } from "../../src/lib/sky.ts";
 import { stageCss } from "../../src/lib/stage-css.ts";
 

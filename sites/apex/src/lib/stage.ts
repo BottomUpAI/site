@@ -31,7 +31,7 @@ export type Part = {
   flip?: boolean;
   /** Which edge or the middle of the opening it keeps its x from (default: the middle). */
   ax?: Anchor;
-  /** How deep it stands in the light: 0 far .. 3 near (see lib/depth-light.ts: each depth has its own light). */
+  /** How deep it stands in the light: 0 far .. 3 near. */
   depth: 0 | 1 | 2 | 3;
 };
 
