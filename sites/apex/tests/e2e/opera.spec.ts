@@ -554,8 +554,9 @@ test.describe("Act II's layers in the stills", () => {
       expect(await z("doubterH")).toEqual({ z: "27", shown: true });
       expect((await z("doubter"))!.z).toBe("26");
       await at(7.2); // the Sweeper speaks
-      expect(await z("sweeper")).toEqual({ z: "14", shown: true });
-      expect(Number((await z("doorframe"))!.z)).toBeLessThanOrEqual(14);
+      const her = (await z("sweeper"))!;
+      expect(her.shown).toBe(true);
+      for (const id of ["doorframe", "doorleaf", "windowframe"]) expect(Number((await z(id))!.z), `${id} is behind the Sweeper`).toBeLessThan(Number(her.z));
     });
     test(`${width}x${height}: the Warden is lit enough to be seen speaking in the dark (the dark board's opacity)`, async ({ page }) => {
       await page.setViewportSize({ width, height });
