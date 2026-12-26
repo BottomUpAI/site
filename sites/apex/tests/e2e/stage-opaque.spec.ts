@@ -6,13 +6,13 @@ import { HOURS, openAt } from "./stage-light-lib.ts";
 // clouds) at every hour, the board is drawn alone: once "bare" (the light taken off it: no opacity, filter or blend, only its own picture) on magenta, to find
 // where its body is; then as it is, on magenta and on green. Inside its body (less a 3 px rim) the last two must be one picture: no colour behind may show
 // through. A board turned half clear, or a veil that lets the next board show, fails here. The light is part of a board (in its subtree, or a filter on it);
-// layers over the whole stage are taken off, as they never reveal what stands behind a board.
+// the ship's lit ports (lamps with a glow) and layers over the whole stage are taken off, as they never reveal what stands behind a board.
 test.skip(process.env["LOOK"] !== "chart", "the stage is the chart look's");
 test.setTimeout(600_000);
 
 const BOARDS = ["#r-far-a", "#r-swell", "#r-chop-c", "#r-ship-swell", "#r-far-b", "#r-chop-b", "#r-breaker-a", "#r-breaker-b", "#r-foam", "#coast", ".far-ship.f0", ".far-ship.f1", "#b-ship", "#cloud0", "#cloud1", "#cloud2", "#cloud3", "#cloud4"];
 const RIM = 3;
-const OVER = "#stage .skies,#stage .flash,#stage .glow,#stage .frame,#stage .sign,#stage .pause,#stage .warm,#stage .gel";
+const OVER = "#stage .port,#stage .skies,#stage .flash,#stage .glow,#stage .frame,#stage .sign,#stage .pause,#stage .warm,#stage .gel";
 type Img = { data: Buffer; w: number; h: number };
 
 async function alone(page: Page, sel: string, bg: string, bare = false): Promise<Img> {
