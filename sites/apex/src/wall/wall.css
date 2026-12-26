@@ -39,7 +39,7 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 /* the ◆ turn round the machine-made wall: its rail keeps the site's colours on the site's own paper */
 .wall .turn { margin-bottom: 0; --gutter: 8.5rem; }
 .wall .turn:has(> .rail) { max-width: none; margin-left: 0; }
-.wall .turn > .rail .label { display: inline-block; padding: 0 4px; background: var(--color-bg); border-radius: 2px; }
+.wall .turn > .rail .label { width: fit-content; padding: 0 4px; background: var(--color-bg); border-radius: 2px; }
 .wall .turn > .said { min-width: 0; }
 
 /* shared object chrome */

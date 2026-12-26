@@ -44,9 +44,9 @@
       "budgets": { "html": 200, "js": 3, "total": 380 }
     },
     {
-      "name": "builds: one 640 px picture (about 25 KB) for each of Akmon's finished builds, as a lazy image the page counts (3 builds, 77 KB of images at Dec 24, and the 2.1 KB cards script for the ◆ card); 150 KB of images leaves room for about five more, and the total 335 for the same (with the chart look on, measured Dec 24: the budget follows the build that ships)",
+      "name": "builds: the wall (src/wall, docs/builds-wall.md), every thing drawn at build time as inline SVG so every link and fact is in the HTML with no script. Made small first: each glyph outline once in a shared sprite and lettering as <use> (glyph data only for the characters lettered), gradients, patterns and repeated shapes drawn once in the sprite, leading zeros dropped. Measured Dec 25, 2026 on the production build (50 things): html 380.6 KB (81 KB gzipped; the drawings are about 290 KB of it, the sprite 76), css 36.9 (wall.css and its generated layout rules, 14.2), js 6.1 counted (the cards script and the wall's 1.9 KB enhance script; the live drawings load later, only near the screen, as chunks the check does not follow because the bundler writes their import with backticks: live 6.6, art-games 38.9, art-things 25.2, art-tide 23.5, art-papers 17.3, 111.5 KB in all), fonts 161.6, images 95.0 counted (the sign at 600 px and the frame at 640 px; the browser may pick the 900 px sign or the 960/1200 px frame, and the painted boards set in CSS, 108.8 KB, are not counted) and 680.3 in all. Fixtures build: html 155.2. html 420 leaves room for about two more drawn builds; images and fonts as before",
       "match": "^builds/index\\.html$",
-      "budgets": { "js": 3, "images": 150, "total": 343, "css": 32, "fonts": 200 }
+      "budgets": { "html": 420, "css": 38, "js": 8, "fonts": 200, "images": 150, "total": 720 }
     },
     {
       "name": "the research room (/research/ and each study): the chart frame plus research.css (9 KB, the log sheets, the stamp and the chart), and the 2.1 KB cards script the agent turn uses. Measured Dec 25 with three studies: html 6.7 to 20.5, css 30.7, js 2.1, fonts 161.6, total 201 to 215. A study adds one page of about 15 KB of html and no css",

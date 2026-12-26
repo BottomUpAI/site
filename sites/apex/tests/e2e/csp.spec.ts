@@ -14,9 +14,11 @@ const CARDS = new Set(["/", "/about/", "/timeline/", "/council/", "/builds/", "/
 const LIVE = new Set(["/", "/council/"]);
 const live = (path: string) => LIVE.has(path) || isAgent(path);
 const cards = (path: string) => CARDS.has(path) || isAgent(path) || path.startsWith("/research/");
-const scriptsOn = (path: string) => (live(path) ? 2 : cards(path) ? 1 : 0);
+// /builds/ has the cards script and the wall's own (src/wall/enhance.js: the touch rule, the middle band, the live drawings).
+const WALL = new Set(["/builds/"]);
+const scriptsOn = (path: string) => (live(path) || WALL.has(path) ? 2 : cards(path) ? 1 : 0);
 for (const { name, path, status } of PAGES) {
-  test(`${name}: no CSP violations and ${live(path) ? "only the live and cards scripts" : cards(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
+  test(`${name}: no CSP violations and ${live(path) ? "only the live and cards scripts" : WALL.has(path) ? "only the wall's and the cards scripts" : cards(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
     const violations: string[] = [];
     page.on("console", (msg) => {
       if (/Content.Security.Policy/i.test(msg.text())) violations.push(msg.text());

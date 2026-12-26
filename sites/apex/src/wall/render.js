@@ -140,16 +140,19 @@ function counter(drawers, ctx) {
 
 // site: a gradient, pattern or clip that two pictures draw alike is drawn once, in the sprite, and both refer to it there
 const DEF = /<(linearGradient|radialGradient|pattern|clipPath|mask|filter) id="([^"]+)"([^>]*>[\s\S]*?<\/\1>)/g;
-function dedupe(parts) {
-  const sprite = []; let n = 0;
+// `shared` is the sprite's own defs (named by core.js `shared`, which the browser's redrawn pictures use by name): a picture's
+// def drawn alike is dropped for it, and the shared one keeps its name
+function dedupe(parts, shared) {
+  const sprite = [], known = new Map(); let n = 0;
+  for (const m of shared.matchAll(DEF)) known.set(m[1] + m[3], m[2]);
   for (let pass = 0; pass < 4; pass++) {
     const count = new Map();
     for (const p of parts) for (const m of p.matchAll(DEF)) { const k = m[1] + m[3]; count.set(k, (count.get(k) || 0) + 1); }
     const fresh = new Map(), rename = new Map();
-    for (const [k, c] of count) if (c > 1) fresh.set(k, 'w-d' + (++n));
+    for (const [k, c] of count) if (known.has(k)) fresh.set(k, known.get(k)); else if (c > 1) fresh.set(k, 'w-d' + (++n));
     if (!fresh.size) break;
     parts = parts.map((p) => p.replace(DEF, (all, tag, id, rest) => { const nid = fresh.get(tag + rest); if (!nid) return all; rename.set(id, nid); return ''; }));
-    for (const [k, nid] of fresh) { const tag = k.match(/^\w+/)[0]; sprite.push(`<${tag} id="${nid}"${k.slice(tag.length)}`); }
+    for (const [k, nid] of fresh) { if (known.has(k)) continue; const tag = k.match(/^\w+/)[0]; sprite.push(`<${tag} id="${nid}"${k.slice(tag.length)}`); }
     const ref = (s) => s.replace(/(url\(#|href="#)([^)"]+)/g, (all, pre, id) => (rename.has(id) ? pre + rename.get(id) : all));
     parts = parts.map(ref); for (let i = 0; i < sprite.length; i++) sprite[i] = ref(sprite[i]);
   }
@@ -168,6 +171,10 @@ function shareShapes(parts) {
   for (const [e, c] of count) if (c > 1) { const id = 'w-s' + (++n); ids.set(e, id); sprite += e.replace(/^<(\w+)/, `<$1 id="${id}"`); }
   return { parts: parts.map((p) => p.replace(SHAPE, (e, i) => (ids.has(e) && !inClip(p, i) ? `<use href="#${ids.get(e)}"/>` : e))), sprite };
 }
+
+// site: numbers in the drawings' geometry lose their leading zero (0.5 -> .5, -0.5 -> -.5): the same drawing, in fewer bytes
+const GEOM = /\s(d|transform|patternTransform|points|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|offset|opacity|stroke-width|stroke-opacity|fill-opacity|stop-opacity|stroke-dasharray)="([^"]*)"/g;
+const trimZeros = (html) => html.replace(GEOM, (all, k, v) => ` ${k}="${v.replace(/(^|[^\d.])0\.(?=\d)/g, '$1.')}"`);
 
 /** The sign: the painted board, lettered with the page's heading. */
 const signOf = (heading, pics) => `<h1 class="signboard"><span class="board"><img src="${attr(pics.sign.src)}" srcset="${attr(pics.sign.srcset)}" sizes="${pics.sign.sizes}" width="${pics.sign.w}" height="${pics.sign.h}" alt="" fetchpriority="high" decoding="async"></span><svg viewBox="0 0 600 100" aria-hidden="true" focusable="false">${letters(heading, 'sign', 46, { x: 300, y: 62, anchor: 'middle', fill: PAL.parchment, stroke: PAL.ink, sw: 2.5, track: 2, maxW: 440 })}</svg><span class="sr">${esc(heading)}</span></h1>`;
@@ -190,8 +197,8 @@ export function renderWall(wall, { pics, now = Date.now(), heading = 'Builds', o
   const sign = signOf(heading, pics);
   const upper = (P.L.length ? section('big', 'Large things', P.L, 'L', ctx) : '') + (P.M.length ? section('hooks', 'Things on hooks', P.M, 'M', ctx) : '');
   const lower = (P.S.length ? section('shelf', 'Things on the shelf', P.S, 'S', ctx) : '') + (P.drawers.length ? counter(P.drawers, ctx) : '');
-  const d = dedupe([upper, lower]), sh = shareShapes(d.parts), [up, low] = sh.parts;
-  const defs = `<svg class="wall-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${glyphDefs(used)}${takeShared()}${d.sprite}${sh.sprite}</defs></svg>`;
+  const kit = trimZeros(takeShared()), d = dedupe([upper, lower].map(trimZeros), kit), sh = shareShapes(d.parts), [up, low] = sh.parts;
+  const defs = `<svg class="wall-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${glyphDefs(used)}${kit}${d.sprite}${sh.sprite}</defs></svg>`;
   useGlyphs(glyphs, null);
   return { defs, sign, upper: up, lower: low, plan: P, html: defs + sign + up + low };
 }
