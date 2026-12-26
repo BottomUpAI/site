@@ -1,3 +1,4 @@
+import "./opera-hook";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -5,9 +6,6 @@ import { expect, test, type Page } from "@playwright/test";
 // every speaker whole and with a face while a card is down, at the four widths; the end of the play (curtain, house lights, a last card, and then rest).
 const PATH = "/opera/the-hydra-of-the-rookery-stair/";
 const SIZES = [[390, 844], [820, 1180], [1180, 820], [1440, 900]] as const;
-type Pose = number[] | null;
-type Hook = { S: { t: number; playing: boolean; held: boolean }; go(t: number): void; END: number; CARDS: { id: string; in: number; out: number }[]; T: { running: boolean; cv?: number; pc: Record<string, { pose: Pose }> } };
-declare global { interface Window { __opera: Hook; __raf: number } }
 
 const open = async (page: Page, w: number, h: number) => {
   const bad: string[] = [];

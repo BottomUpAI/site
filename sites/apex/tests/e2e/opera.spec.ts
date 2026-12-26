@@ -1,3 +1,4 @@
+import "./opera-hook";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { PLAYS } from "./pages";
@@ -6,8 +7,6 @@ import { PLAYS } from "./pages";
 // the first play the door lets in (src/opera/gate.mjs): the tests follow the pieces, not a name written here
 const PATH = PLAYS[0]!;
 const SLUG = PATH.split("/")[2]!;
-type Hook = { S: { t: number; playing: boolean; held: boolean; sound: boolean }; go(t: number): void; END: number; STILLS: number[]; T: { running: boolean } };
-declare global { interface Window { __opera: Hook; __counts: { raf: number; muts: number; ctx: number } } }
 
 /** Counts what the page asks of the browser: frames, DOM changes, audio contexts. */
 const watch = async (page: Page) => {
