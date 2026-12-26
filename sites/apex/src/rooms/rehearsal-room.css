@@ -4,7 +4,7 @@
    around ignores the reader's scheme. Only the learning overview links this file. Nothing here moves; print is plain paper (screen only). */
 @media screen {
 :root {
-  --brass: #c9a452; --brass-hi: #e9d08e; --brass-lo: #9a7a35; --cream: #f6efde; --cream-edge: #dccfae; --on-dark: #efe6d0;
+  --brass: #c9a452; --brass-hi: #e9d08e; --brass-lo: #9a7a35; --cream: #f6efde;
 }
 html[data-look="chart"]:root {
   background:
@@ -14,7 +14,7 @@ html[data-look="chart"]:root {
 }
 html[data-look="chart"] body { background: none; }
 main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
-main > :is(h1, h2) { color: var(--on-dark); border-color: var(--brass-lo); }
+main > :is(h1, h2) { color: #efe6d0; border-color: var(--brass-lo); }
 
 /* a sheet of paper in the room: light ground, dark ink, the light scheme's tokens (and the cards' light ramp) whatever the reader's scheme */
 .paper {
@@ -23,7 +23,7 @@ main > :is(h1, h2) { color: var(--on-dark); border-color: var(--brass-lo); }
   --color-link: #1f4e8c; --color-link-visited: #5a3d8a; --color-focus: #1f4e8c;
   --g-missed: #d1532f; --g-learning: #bfe1ee; --g-rebuilt: #4aa3c2; --g-settled: #086f91; --g-overdue: #b9b2a6; --g-good: #2f87a8; --g-easy: #086f91; --g-axis: #ddd3bd;
   --chart-brass: #b08d4a;
-  color: var(--color-fg); background: var(--cream); border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge);
+  color: var(--color-fg); background: var(--cream); border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px #dccfae;
 }
 .rh-words, .rh-subjects, .rh-score { box-sizing: border-box; padding: var(--space-3); }
 .rh-words { max-width: var(--measure); }
@@ -80,7 +80,6 @@ main > :is(h1, h2) { color: var(--on-dark); border-color: var(--brass-lo); }
 /* enlarged text on a phone: a table may be wider than its sheet, and scrolls inside it rather than past the page */
 .rh-subjects { overflow-x: auto; }
 .rh-subjects td:first-child a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.rh-subjects .hb-door { margin: var(--space-3) 0 0; }
 
 /* ---- the charts: scores pinned under a brass picture rail ---- */
 .rh-charts {
