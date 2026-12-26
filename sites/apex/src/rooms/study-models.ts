@@ -22,9 +22,10 @@ export function studyModels(only?: string): Models {
     if (t.kind !== "paper") continue;
     const slug = studyOf(t);
     if (only && slug !== only) continue;
-    const A = ART[artFor(slug, t)];
+    let A = ART[artFor(slug, t)];
     let body: string;
-    try { body = A.draw(t, X); } catch { body = ART["spec-generic"].draw(t, X); }
+    // a drawing that fails gives way to the folio, in the folio's own frame (not the failed drawing's: a wide paper's would stretch it)
+    try { body = A.draw(t, X); } catch { A = ART["spec-generic"]; body = A.draw(t, X); }
     // no filters in the room: the paper grain (feTurbulence) goes, the drawing's own paint stays
     body = body.replace(/<filter\b[\s\S]*?<\/filter>/g, "").replace(/ filter="url\(#[^)]*\)"/g, "");
     const [w, h] = A.view;
