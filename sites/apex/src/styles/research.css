@@ -29,7 +29,7 @@
 .rs-q a:focus-visible::after { outline: 3px solid var(--color-link); outline-offset: 2px; border-radius: 6px; }
 .rs-ans { margin: 0 0 var(--space-2); }
 .rs-bears { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0; font-size: var(--step--1); }
-.rs-bears > span:last-child { flex: 1 1 14rem; min-width: 0; }
+.rs-bears > span:last-child:not(.rs-stamp) { flex: 1 1 14rem; min-width: 0; }
 
 /* the stamp: words in a frame; the frame's style says the kind (double, dashed, solid) */
 .rs-stamp { display: inline-block; padding: 0.15rem 0.5rem; color: var(--rs-stamp, #8a3b1e); border: 2px solid currentColor; border-radius: 3px; transform: rotate(-1.5deg); font-weight: 600; }
