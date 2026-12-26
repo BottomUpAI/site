@@ -47,3 +47,18 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(r.violations).toEqual([]);
   });
 }
+
+test("at 390 the host reads as a link and breaks only between its labels, never inside one", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await serveLive(page, FIXTURE_NOW);
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const hosts = page.locator(".bp-host");
+  expect(await hosts.count()).toBeGreaterThan(0);
+  for (const h of await hosts.all()) {
+    expect(await h.evaluate((e) => getComputedStyle(e).textDecorationLine)).toContain("underline");
+    // each label (fixture-one, .build, ...) sits on one line
+    expect(await h.locator("> span").evaluateAll((els) => els.map((e) => e.getClientRects().length))).toEqual(expect.arrayContaining([1]));
+    expect(await h.locator("> span").evaluateAll((els) => els.every((e) => e.getClientRects().length === 1))).toBe(true);
+    expect(await h.evaluate((e) => e.textContent)).toMatch(/^[a-z0-9.-]+$/);
+  }
+});
