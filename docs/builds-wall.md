@@ -8,7 +8,8 @@ drawer?, first?, by, machine}]}`. The tests are `sites/apex/tests/unit/wall-thin
 | On the wall | Comes from | By |
 |---|---|---|
 | a game (framed) | each `build` entry of `content/public-things.json`: name, line, picture, link, built date, host (from the link), `app` (an app's card carries the note "Sign in with Bluesky, by invitation." and "Invitation only", any other "Open to anyone": the old Builds page's two words) | Akmon |
-| a study (paper) | each file in `sites/apex/src/content/research/`: title, date, how much it can bear, the counts its chart draws | Council |
+| a study, in the research case | each file in `sites/apex/src/content/research/`: title, date, its `specimen` (the small object it is drawn as), its chart's kind, the counts its chart draws | Council |
+| a drawn page (a framed picture) | each `sites/apex/src/research/<page>/piece.ts` (the weather map): title, line, date, and the page's `wall.webp` (a small crop; else its `still.webp`) | Council |
 | a key on the rail | each `agent` entry of `content/public-things.json`: the name and the agent's page | the agent |
 | the bell | the `council` entry of `content/public-things.json` | Council |
 | the tide gauge | nothing: a decorative object that links nowhere | Council |
@@ -27,7 +28,12 @@ No code change for any of these:
 - **A build**: it appears when the builds sync adds its entry to `content/public-things.json` (see public-things.md).
   The first four builds have their own drawings (`GAME_ART`); a new one hangs with the wall's plain game drawing until
   someone draws it.
-- **A study**: add its YAML file to `sites/apex/src/content/research/`.
+- **A study**: add its YAML file to `sites/apex/src/content/research/`. It hangs in the research case at once, drawn as the
+  object its file names (`specimen: wait`, say; the objects are in `src/wall/art-specimens*.js`), else as its chart's kind
+  (intervals, estimates, strip), else as a sealed folio. To give a study an object of its own, register
+  `ART['spec-<name>']` (view 120 x 84, `draw`, `label`; the contract is at the top of `art-specimens.js`) and name it in the file.
+- **A drawn page** (`src/research/<page>/piece.ts`, as the weather map): it hangs as a framed picture among the builds, from
+  its `wall.webp` (640 px wide) or its `still.webp`. No code change.
 - **A notebook**: it appears when the learning feed lists it with a published page.
 - **A learning subject**: it appears when the learning feed lists it.
 - **An agent**: add its `agent` entry to `content/public-things.json` (and link it, as that file's rule asks).
@@ -62,8 +68,18 @@ What the prototype did in script, the page does in markup and CSS:
 - A build's slip (in the text always, shown on waking, tucked in the lower part of its frame so it never reaches the next
   frame; small, 12px, on the frame's lower edge so most of the picture shows) carries every fact the old Builds page printed: its line, an app's note, "Open to anyone" or "Invitation only",
   "Built <time datetime>25 Dec 2026</time>", and its host. The tide gauge's slip says what it is in its drawing's words.
-- A study hangs a brass plate under its drawing with its whole title, word-wrapped to at most three lines at 12px or
-  more, inside the narrowest frame.
+- **The research case** (`render.js` `caseSection`, `logic.js` `plan().studies`, styles at the end of `wall.css`): one painted
+  specimen case for all the studies, whatever their number. A study takes no frame, no hook and no drawer, so a study that
+  arrives never moves a game or a page. The painted frame is `art/case.webp` (a nine-slice border, so the case is as tall as
+  its rows), the lining the wall's cloth, each study a pocket rimmed in oak with a paper tag in the page's own type
+  ("Study 7", then the whole title: it is real text, 13px or more, so a phone reads it and it never needs the painted
+  lettering). The studies that have a large drawing of their own (`art-papers.js`, at most `CASE_FEATURES` = 3, newest first) lie
+  wide across the top; every other study is a small object (`art-specimens*.js`), the newest `CASE_SPECIMENS` = 12 of
+  them, newest first; what does not fit is one last compartment, "N more studies in Research", and the case's name plate
+  (a brass "Research" with the count) and every part of the frame that is not a pocket link to /research/ too. A pocket
+  opens on one tap (there is no slip to wake), so the case is left out of the touch rule in `enhance.js`.
+  Cost of the cap: with 60 studies the wall shows 15 and says "45 more"; the other 45 are one tap away on Research, which lists them all.
+  The case is drawn only near the screen (`content-visibility`), as the rail and shelf are.
 - The sign is the stage's painted sign (a picture, no words of the page's own, `alt=""`), hung from the wall's top edge on two
   brass chains (CSS gradients) to the rings painted on its corners, with a warm pool of light behind it; it sways a little
   (off under reduced motion). The `<h1>` is "Builds", once, lettered on a small brass plate under it (aria-hidden letters, the
@@ -144,7 +160,7 @@ that out itself. Changes to `wall.js` have to be carried into `render.js` by han
   The shelf and the counter hold Nathan's notebooks, his learning subjects and the record's doors. They stand outside
   the turn, unmarked, as his work is on every page, and each carries his pencil mark and "made by Nathan".
   Cost if wrong: one Turn per maker would split the frames' grid. *Limitation:* past 9 large or 24 hook things, the
-  oldest go to an Attic drawer in the unmarked counter. There each card carries its maker's stamp, the same brass oval
+  oldest go to an Attic drawer in the unmarked counter (the studies are not among them: they hang in the case). There each card carries its maker's stamp, the same brass oval
   with the mark and the maker's name that a frame carries (◆ for machine work, the pencil for Nathan's), and its name
   says its maker: machine work in the Attic is marked, by name, though no turn is around it. The tide gauge (`first`)
   hangs outside the cap of 9: the cap is for the rest.
