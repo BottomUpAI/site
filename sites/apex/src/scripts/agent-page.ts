@@ -31,6 +31,8 @@ export function draw(doc: Document, s: PageSpec, snaps: Snaps, now: Date): void 
     const el = doc.getElementById(id);
     if (el) el.innerHTML = html;
   }
+  // the feeds have settled: a hero still not reported may now fold its empty reading column (agent-page.css)
+  doc.getElementById("ap-hero")?.setAttribute("data-drawn", "");
 }
 
 if (root && spec) {

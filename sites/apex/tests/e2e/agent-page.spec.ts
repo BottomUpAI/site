@@ -84,6 +84,17 @@ test("the fixtures fill every block, with one source-and-time line", async ({ pa
 
 const LATER = new Date("2026-12-21T16:35:00Z");
 
+test("not reported with its reading column still full (the hoist, the scale), Rook's dial keeps its visible name beside it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, {});
+  await expect(page.locator("#ap-hero")).toHaveAttribute("data-drawn", "");
+  await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "missing");
+  await expect(page.locator("#ap-hero .stage-read .name")).toBeVisible();
+  await expect(page.locator("#ap-hero .stage-read .name")).toHaveText("Nodes ready");
+  const [obj, read] = await Promise.all([page.locator("#ap-hero .stage-object").boundingBox(), page.locator("#ap-hero .stage-read").boundingBox()]);
+  expect(read!.x).toBeGreaterThanOrEqual(obj!.x + obj!.width);
+});
+
 test("a stale feed fades, says so, and the line gives the age", async ({ page }) => {
   await open(page, rookSnaps(NOW), LATER);
   await expect(page.locator("#ap-hero figure.inst")).toHaveAttribute("data-state", "stale");
@@ -263,17 +274,45 @@ test.describe("postern", () => {
     await expect(fold).toContainText("Runs handed over a day");
     expect(errors).toEqual([]);
   });
-  test("not reported, the hero is the door alone, centred: no name hanging beside it in an empty half", async ({ page }) => {
+  // The static shell ships every hero as "missing": it keeps its two columns, so a page whose feed answers does not jump on load. Only once
+  // the feeds have settled (agent-page.ts marks #ap-hero drawn) and the dial is still not reported does it stand alone, centred, its name over it.
+  test("not reported, the hero is the door alone, centred, once the feed has said nothing; never on the static first paint", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.clock.setFixedTime(NOW);
     await serve(page, withCounts(undefined));
-    await page.goto("/agents/postern/", { waitUntil: "networkidle" });
-    await expect(page.locator("#ap-hero .stage-read")).toBeHidden();
-    const [fig, obj] = await Promise.all([page.locator("#ap-hero figure.inst").boundingBox(), page.locator("#ap-hero .stage-object").boundingBox()]);
-    expect(Math.abs(obj!.x + obj!.width / 2 - (fig!.x + fig!.width / 2))).toBeLessThan(4);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route("**/live/v1/*.json", async (route) => { await gate; await route.fallback(); });
+    await page.goto("/agents/postern/", { waitUntil: "load" });
+    const hero = page.locator("#ap-hero");
+    const boxes = async () => {
+      const [fig, obj, name] = await Promise.all([hero.locator("figure.inst"), hero.locator(".stage-object"), hero.locator(".stage-read .name")].map((l) => l.boundingBox()));
+      return { fig: fig!, obj: obj!, name: name! };
+    };
+    // the static first paint: two columns, the name beside the dial
+    await expect(hero.locator("figure.inst")).toHaveAttribute("data-state", "missing");
+    expect(await hero.getAttribute("data-drawn")).toBeNull();
+    await expect(hero.locator(".stage-read .name")).toBeVisible();
+    let b = await boxes();
+    expect(b.name.x).toBeGreaterThanOrEqual(b.obj.x + b.obj.width);
+    // the feeds settle with nothing for the dial: now it stands alone, centred, and keeps its visible name, over it
+    release();
+    await expect(hero).toHaveAttribute("data-drawn", "");
+    await expect(hero.locator(".stage-read .name")).toBeVisible();
+    await expect(hero.locator(".stage-read .name")).toHaveText("Waiting on him");
+    b = await boxes();
+    expect(Math.abs(b.obj.x + b.obj.width / 2 - (b.fig.x + b.fig.width / 2))).toBeLessThan(4);
+    expect(Math.abs(b.name.x + b.name.width / 2 - (b.fig.x + b.fig.width / 2))).toBeLessThan(4);
+    expect(b.name.y + b.name.height).toBeLessThanOrEqual(b.obj.y);
+  });
+  test("with live counts the hero keeps its two columns from the first paint to the drawn page", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.setFixedTime(NOW);
     await serve(page, withCounts(FIXTURE_COUNTS));
-    await page.reload({ waitUntil: "networkidle" });
-    await expect(page.locator("#ap-hero .stage-read .name")).toBeVisible();
+    await page.goto("/agents/postern/", { waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero")).toHaveAttribute("data-drawn", "");
+    const [obj, name] = await Promise.all([page.locator("#ap-hero .stage-object").boundingBox(), page.locator("#ap-hero .stage-read .name").boundingBox()]);
+    expect(name!.x).toBeGreaterThanOrEqual(obj!.x + obj!.width);
   });
   test("with counts: the dial says 2, and the fold no longer lists it", async ({ page }) => {
     await page.clock.setFixedTime(NOW);
