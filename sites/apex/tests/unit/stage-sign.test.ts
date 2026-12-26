@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
-import { BODY_W, CLOUDS, COAST, EYES, GULL_Y, PARTS, SET_H, SIGN, STAGE_H, TAB, beastPoses, cloudShare, cloudX, openingW, signSway } from "../../src/lib/stage.ts";
+import { BODY_W, bodyAt, CLOUDS, COAST, EYES, GULL_Y, PARTS, SET_H, SIGN, STAGE_H, TAB, beastPoses, cloudShare, cloudX, openingW, signSway } from "../../src/lib/stage.ts";
 import { stageCss } from "../../src/lib/stage-css.ts";
 
 const man = JSON.parse(readFileSync(new URL("../../src/stage/art/manifest.json", import.meta.url), "utf8")) as Record<string, { w: number; h: number }>;
@@ -89,8 +89,8 @@ describe("the lead hangs free", () => {
   test("clear of the sun and the moon at the highest the year takes them (June noon, 73 degrees), and the gull's flight, up or down", () => {
     // the sun in December is lower still; in June it climbs to y 72 above the floor: its disc is 14 u wide
     const b = bob(100);
-    const sunBottom = STAGE_H - (72 + BODY_W.sun / 2);
-    expect(sunBottom).toBeGreaterThan(SIGN.top + SH - 6); // the disc may stand behind the sign's foot in midsummer, never over the lead's rope
+    const sunBottom = STAGE_H - (bodyAt({ x: 195, alt: 73 }).y + BODY_W.sun / 2);
+    expect(sunBottom).toBeGreaterThan(SIGN.top + SH + 1); // bodyAt keeps the disc below the sign's foot at every hour (tests/unit/stage.test.ts)
     const gullTop = SET_H - GULL_Y - 2; // flaps 2 u
     expect(gullTop).toBeGreaterThan(b.y1 + slack);
   });

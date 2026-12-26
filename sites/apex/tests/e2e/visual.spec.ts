@@ -34,7 +34,7 @@ for (const colorScheme of ["light", "dark"] as const) {
             // the stage is at rest and every picture on it is in (a sky board fades in once its picture has decoded)
             await expect(page.locator("#stage")).toHaveClass(/\bstill\b/, { timeout: 20_000 });
             await page.waitForFunction(() => {
-              const sky = [...document.querySelectorAll<HTMLImageElement>("img.sky")].filter((i) => Number(getComputedStyle(i).opacity) > 0);
+              const sky = [...document.querySelectorAll<HTMLElement>("div.sky")].filter((d) => Number(getComputedStyle(d).opacity) > 0).map((d) => d.querySelector<HTMLImageElement>("img.t0")!);
               return sky.length >= 1 && sky.every((i) => i.naturalWidth > 1) && [...document.images].every((i) => i.complete);
             });
             // decoded, and two frames drawn, so no board is caught between rasters

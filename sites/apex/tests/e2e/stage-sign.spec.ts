@@ -255,7 +255,7 @@ for (const width of [320, 820, 1440, 2560])
     const check = async (tag: string) => {
       const { bob, others, su } = await snap();
       for (const o of others) {
-        if (o.name === "sun" || o.name === "moon") continue; // behind the sign; a disc may rise behind its foot in midsummer (tests/unit/stage-sign.test.ts)
+        if (o.name === "sun" || o.name === "moon") continue; // kept clear of the sign by bodyAt (tests/unit/stage.test.ts)
         const m = 0.2 * su;
         const hit = bob.l < o.box.r + m && o.box.l < bob.r + m && bob.t < o.box.b + m && o.box.t < bob.b + m;
         expect(hit, `${tag}: the lead and ${o.name}`).toBe(false);
