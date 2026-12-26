@@ -8,8 +8,8 @@ import { FALL, CUTS, SWITCH } from "../../src/opera/pieces/put-out-by-his-own-ha
 import { stageNoise } from "../../src/opera/engine/noise.js";
 
 type Pose = number[] | null;
-type Frame = { P: Record<string, Pose>; E: Record<string, number> & { lights: [number, number, number][]; glows: unknown[] } };
-const F = frame as (t: number, o?: { cut?: string; still?: boolean }) => Frame;
+type Frame = { P: Record<string, Pose>; E: { dim: number; lights: [number, number, number][]; glows: unknown[] } & Record<string, number> };
+const F = frame as unknown as (t: number, o?: { cut?: string; still?: boolean }) => Frame;
 const C = CARDS as { id: string; in: number; out: number }[];
 const cuts = Object.keys(CUTS) as (keyof typeof CUTS)[];
 const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")) as Record<string, unknown>;
@@ -66,7 +66,7 @@ test("no pops: a board never jumps more than it could move in a frame (50 units 
 test("nothing appears or vanishes in plain sight: only in the dark, behind the curtain, past a wing or off the top", () => {
   const bad: string[] = [];
   for (const cut of cuts) {
-    const v = CUTS[cut].view; let prev = F(0, { cut });
+    const v = CUTS[cut].view as [number, number, number, number]; let prev = F(0, { cut });
     for (let t = 0.02; t <= END; t += 0.02) {
       const f = F(t, { cut });
       for (const id of Object.keys(f.P)) {
@@ -111,7 +111,7 @@ test("the candle goes out when the cone comes down; the dark follows and the smo
 });
 
 test("the shutters: three, shut one at a time, the right-hand first, and none opened again", () => {
-  const sh = (t: number) => PEEP.map((_: number, i: number) => F(t).P["shutter" + i]![1]);
+  const sh = (t: number) => PEEP.map((_: number, i: number) => F(t).P["shutter" + i]![1]!);
   expect(sh(29)).toEqual([1315, 1315, 1315]);
   expect(sh(30.5)[2]! < 1315 && sh(30.5)[1] === 1315 && sh(30.5)[0] === 1315).toBe(true);
   for (const t of [35, 46, 52, 58]) expect(sh(t)).toEqual([1235, 1235, 1235]);

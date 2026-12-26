@@ -77,14 +77,14 @@ describe("a withdrawal cannot slip past the yes", () => {
   });
   test("an entry's impossible date is not a date", () => {
     const r = base(); r.from[0].entry.date = "2026-02-30";
-    expect(judge(r, "plays-fine", TODAY).why).toMatch(/no real date/);
+    expect((judge(r, "plays-fine", TODAY) as { why?: string }).why).toMatch(/no real date/);
   });
 });
 
 test("a half-made record is left out, not a broken build: no adapted or drawn office, no credits list, a credit with no name", () => {
   const rec = JSON.parse(JSON.stringify(survey(FIX, TODAY).find((p) => p.slug === "plays-fine")!.record));
-  expect(judge({ ...rec, adapted: {} }, "plays-fine", TODAY).why).toBe("no adapted.office");
-  expect(judge({ ...rec, drawn: undefined }, "plays-fine", TODAY).why).toBe("no drawn.office");
+  expect((judge({ ...rec, adapted: {} }, "plays-fine", TODAY) as { why?: string }).why).toBe("no adapted.office");
+  expect((judge({ ...rec, drawn: undefined }, "plays-fine", TODAY) as { why?: string }).why).toBe("no drawn.office");
   expect(judge({ ...rec, credits: undefined }, "plays-fine", TODAY).ok).toBe(false);
   expect(judge({ ...rec, credits: [{ line: "no name" }] }, "plays-fine", TODAY).ok).toBe(false);
 });
