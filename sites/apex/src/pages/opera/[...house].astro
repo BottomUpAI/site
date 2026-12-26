@@ -9,7 +9,6 @@ import { AGENTS } from "../../lib/agent-data.ts";
 import { agentPagesOn, LIVE_AGENTS } from "../../lib/agent-pages.mjs";
 import { houseOpen, pieces, type Credit } from "../../lib/opera.ts";
 import curtain from "../../opera/house/curtain.webp?url";
-import footlights from "../../opera/house/footlights.webp?url";
 import "../../styles/credits.css";
 import "../../styles/opera-house.css";
 
@@ -70,7 +69,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
         <p class="oh-by">Drawn by {tonight.drawn.office}</p>
         <p class="oh-play"><a class="oh-button" href={`/opera/${tonight.slug}/`}>Play<span class="oh-sr"> {tonight.title}</span></a></p>
       </article>
-      <img class="oh-foot" src={footlights} width="640" height="62" alt="" decoding="async" />
+      <div class="oh-foot" aria-hidden="true"></div>
     </div>
   </div>
   <nav class="oh-pieces" aria-label="Pieces">
