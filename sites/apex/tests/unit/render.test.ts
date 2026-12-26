@@ -12,7 +12,7 @@ import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Home from "../../src/components/Home.astro";
 import { latestLine } from "../../src/lib/lines";
 import { arrowTarget } from "../../src/scripts/roving";
-import { hideStaleLine, https, load, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday, settleAgents } from "../../src/scripts/render";
+import { hideStaleLine, https, load, shaped, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday, settleAgents } from "../../src/scripts/render";
 
 const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
@@ -774,9 +774,33 @@ describe("load", () => {
     expect(await load("council", respond(good))).toBeUndefined();
     const hung = ((_: string, init: RequestInit) =>
       new Promise((_resolve, reject) => init.signal!.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))))) as unknown as typeof fetch;
-    expect(await load("today", hung, 20)).toBeUndefined();
-    expect(await load("today", (async () => Promise.reject(new TypeError("Failed to fetch"))) as unknown as typeof fetch)).toBeUndefined();
+    expect(await load("today", hung, 20, shaped, [])).toBeUndefined();
+    expect(await load("today", (async () => Promise.reject(new TypeError("Failed to fetch"))) as unknown as typeof fetch, 5000, shaped, [])).toBeUndefined();
     for (const spy of logs) expect(spy).not.toHaveBeenCalled();
+  });
+
+  // The bad order that left a slot empty for the whole visit: the first request fails (a dropped connection, a 5xx, a hang past the limit) and nothing asks again.
+  test("load asks again after a failed, hung or 5xx fetch, and gives up after the last wait", async () => {
+    const good = JSON.stringify(fixture("today"));
+    const hang = (init: RequestInit) => new Promise<Response>((_ok, reject) => init.signal!.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+    const steps: ((init: RequestInit) => Promise<Response>)[] = [() => Promise.reject(new TypeError("Load failed")), async () => new Response("", { status: 503 }), hang, async () => new Response(good)];
+    let n = 0;
+    const flaky = ((_: string, init: RequestInit) => steps[n++]!(init)) as unknown as typeof fetch;
+    expect(await load("today", flaky, 20, shaped, [1, 1, 1])).toEqual(fixture("today"));
+    expect(n).toBe(4);
+    n = 0;
+    expect(await load("today", flaky, 20, shaped, [1, 1])).toBeUndefined();
+    expect(n).toBe(3);
+  });
+
+  test("load does not ask twice about an answer: a 404, a bad body or a wrong shape", async () => {
+    let n = 0;
+    const count = (res: () => Response) => (async () => (n++, res())) as unknown as typeof fetch;
+    for (const res of [() => new Response("", { status: 404 }), () => new Response("<html>"), () => new Response(JSON.stringify({ ...fixture("today"), version: 2 }))]) {
+      n = 0;
+      expect(await load("today", count(res), 20, shaped, [1, 1])).toBeUndefined();
+      expect(n).toBe(1);
+    }
   });
 
   test("load fetches the feed's file, uncached, and returns a good snapshot", async () => {

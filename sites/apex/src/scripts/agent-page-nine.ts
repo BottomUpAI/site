@@ -42,7 +42,7 @@ export async function draw(doc: Document, s: NineSpec, snaps: Snaps, now: Date):
 if (root && spec) {
   const feeds = [...new Set(spec.instruments.flatMap((i) => (NINE_FEED_OF[i.metric] ? [NINE_FEED_OF[i.metric]!] : [])))] as FeedName[];
   if (feeds.length > 0) {
-    Promise.all(feeds.map((feed) => load(feed, fetch, 5000, (_feed, v) => v).catch(() => undefined)))
+    Promise.all(feeds.map((feed) => load(feed, fetch, 5000, (_feed, v) => v, [1000]).catch(() => undefined)))
       .then((got) => draw(document, spec, Object.fromEntries(feeds.map((f, i) => [f, got[i]])), new Date()))
       .catch(() => undefined);
   }

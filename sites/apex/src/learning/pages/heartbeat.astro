@@ -255,6 +255,8 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
     };
     reduce.addEventListener("change", honor);
     honor();
+    // A replay nobody sees costs a frame's work sixty times a second: when the bar leaves the screen it pauses (Resume picks it up). (A hidden tab's frames the browser already stops.)
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => e && !e.isIntersecting && playing && stop()).observe(bar);
     bar.hidden = false;
     show();
   }

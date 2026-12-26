@@ -3,11 +3,11 @@ import { defineConfig, devices } from "@playwright/test";
 // The specs read the look from here: the builds they test are LOOK=chart (package.json). `LOOK= npx playwright test` tests an off build.
 process.env["LOOK"] ??= "chart";
 
-const SAFARI = /(sweep|cards)\.spec\.ts/;
+const SAFARI = /(sweep|cards|live-retry)\.spec\.ts/;
 const REST = /builds-rest\.spec\.ts/;   // also runs in the iPhone project: Safari is where a repaint at rest costs most
 // A WebKit that is not Playwright's own (no root: the WPE build); unset in CI.
 const WEBKIT = process.env["WEBKIT_EXECUTABLE_PATH"] ? { launchOptions: { executablePath: process.env["WEBKIT_EXECUTABLE_PATH"] } } : {};
-const TOUCH = /touch|every card/;
+const TOUCH = /touch|every card|retry/;
 const PORT = Number(process.env["PORT"] ?? 4321);
 
 export default defineConfig({
