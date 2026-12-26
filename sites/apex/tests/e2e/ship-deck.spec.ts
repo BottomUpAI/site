@@ -41,7 +41,9 @@ test.describe("chart look", () => {
     for (let i = 0; i < 20; i++) {
       const fore = page.locator(".deck-go a[rel='next']");
       if ((await fore.count()) === 0) break;
-      await Promise.all([page.waitForURL(/\/agents\//), fore.click()]);
+      // the very page the link names: every page here is under /agents/, so waiting for that returned at once, and a busy machine counted the links of a page still arriving
+      const next = new URL((await fore.getAttribute("href"))!, page.url()).href;
+      await Promise.all([page.waitForURL(next, { waitUntil: "domcontentloaded" }), fore.click()]);
       seen.push(new URL(page.url()).pathname.split("/")[2]!);
     }
     expect(seen).toHaveLength(HANDLES.length);
