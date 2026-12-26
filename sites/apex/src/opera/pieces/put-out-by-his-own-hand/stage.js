@@ -27,7 +27,7 @@ export function seg(k, t) {
 }
 /** The tables, in the plate's own x (a 1060 is "off, behind the right wing"); `tab` maps them to the cut. */
 /** How dark the house is: with the candle, and after it. Holes are cut where a flame (or the moon) lights it. */
-export const DIM = 0.4, DARK = 0.9;
+export const DIM = 0.4, DARK = 0.72;
 /** A mask that is clear where a flame lights the dark (at [x, y] on the plate, out to r) and opaque elsewhere: one soft hole for each lamp; none when its light is out. `B`: the board it is cut in, { x0, y0, w, h } in plate units. */
 export const holes = (ls, B) => ls.filter(([, r]) => r > 1).map(([a, r]) => `radial-gradient(ellipse ${((r / B.w) * 100).toFixed(2)}% ${((r / B.h) * 100).toFixed(2)}% at ${(((a[0] - B.x0) / B.w) * 100).toFixed(2)}% ${(((a[1] - B.y0) / B.h) * 100).toFixed(2)}%,transparent 0,rgba(0,0,0,.25) 35%,rgba(0,0,0,.7) 70%,#000 100%)`).join(',') || 'linear-gradient(#000,#000)';
 export const lerp2 = (a, b, f) => [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];

@@ -558,6 +558,18 @@ test.describe("Act II's layers in the stills", () => {
       expect(await z("sweeper")).toEqual({ z: "14", shown: true });
       expect(Number((await z("doorframe"))!.z)).toBeLessThanOrEqual(14);
     });
+    test(`${width}x${height}: the Warden is lit enough to be seen speaking in the dark (the dark board's opacity)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(PATH, { waitUntil: "networkidle" });
+      await begin(page);
+      // c9 (the borrowed candle) and Act II's d4, d5: the darkest hours of the play; at 0.9 the Warden was a ghost with no face
+      for (const t of [54, 96, 99]) {
+        await page.evaluate((x) => { window.__opera.go(x); }, t);
+        const dim = await page.evaluate(() => Number(getComputedStyle(document.querySelector('.op-set [data-id="dim"]')!).opacity));
+        expect(dim, `at ${t}s`).toBeLessThanOrEqual(0.75);
+        expect(await page.evaluate(() => { const e = document.querySelector('.op-set [data-id="warden"]') as HTMLElement; return e && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0; }), `the Warden at ${t}s`).toBe(true);
+      }
+    });
   }
 });
 
