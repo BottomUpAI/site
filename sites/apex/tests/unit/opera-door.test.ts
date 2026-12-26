@@ -23,6 +23,9 @@ describe("each way of being left out says so", () => {
     ["bad-slug", /no usable slug/],
     ["slug-differs", /is not the folder's name/],
     ["no-record", /no record\.json/],
+    ["no-scene", /no scene\.js/],
+    ["no-script", /no script\.json/],
+    ["withdrawn-undated", /has no real date/],
   ])("%s", (slug, pattern) => {
     expect(why(slug)).toMatch(pattern);
   });
@@ -46,7 +49,42 @@ test("an answer is a yes only when it is exactly 'yes' (no 'Yes', no true), and 
   for (const v of ["Yes", true]) expect(judge({ ...rec, consent: [{ ...rec.consent[0], answer: v }] }, "plays-fine", TODAY).ok, String(v)).toBe(false);
 });
 
-test("the real first piece plays, and today's date is not what holds it back", () => {
-  const mine = survey(undefined, "2999-01-01").find((p) => p.slug === "put-out-by-his-own-hand");
-  expect(mine?.ok, mine?.why).toBe(true);
+test("every real piece whose record says publish plays, and today's date is not what holds it back", () => {
+  const real = survey(undefined, "2999-01-01").filter((p) => p.record?.publish === "yes");
+  expect(real.length).toBeGreaterThan(0);
+  for (const p of real) expect(p.ok, `${p.slug}: ${p.why}`).toBe(true);
+});
+
+describe("a withdrawal cannot slip past the yes", () => {
+  const base = () => JSON.parse(JSON.stringify(survey(FIX, TODAY).find((p) => p.slug === "plays-fine")!.record));
+  const withWord = (c: Record<string, unknown>) => { const r = base(); r.consent.push({ agent: "postern", kept: "a fixture", ...c }); return judge(r, "plays-fine", TODAY); };
+  test("a later withdrawal by the agent's name in another case, or with spaces, still counts", () => {
+    for (const agent of ["Postern", " postern ", "POSTERN"]) expect(withWord({ agent, answer: "withdrawn", on: "2026-12-05" }).ok, agent).toBe(false);
+  });
+  test("a yes given as 'Postern' is still Postern's yes", () => {
+    const r = base(); r.consent[0].agent = "Postern";
+    expect(judge(r, "plays-fine", TODAY).ok).toBe(true);
+  });
+  test("a word with a malformed, empty, missing or impossible date leaves the piece out, whatever the word", () => {
+    for (const on of ["2026-12-5", "", undefined, "2026-02-30", "2026-13-01", "26 December 2026", 20261205]) {
+      expect(withWord({ answer: "withdrawn", on }).ok, String(on)).toBe(false);
+      expect(withWord({ answer: "yes", on }).ok, `yes ${String(on)}`).toBe(false);
+    }
+  });
+  test("a no on the very day of the yes stands over it; a no before it does not", () => {
+    expect(withWord({ answer: "no", on: "2026-12-01" }).ok).toBe(false);
+    expect(withWord({ answer: "no", on: "2026-11-20" }).ok).toBe(true);
+  });
+  test("an entry's impossible date is not a date", () => {
+    const r = base(); r.from[0].entry.date = "2026-02-30";
+    expect(judge(r, "plays-fine", TODAY).why).toMatch(/no real date/);
+  });
+});
+
+test("a half-made record is left out, not a broken build: no adapted or drawn office, no credits list, a credit with no name", () => {
+  const rec = JSON.parse(JSON.stringify(survey(FIX, TODAY).find((p) => p.slug === "plays-fine")!.record));
+  expect(judge({ ...rec, adapted: {} }, "plays-fine", TODAY).why).toBe("no adapted.office");
+  expect(judge({ ...rec, drawn: undefined }, "plays-fine", TODAY).why).toBe("no drawn.office");
+  expect(judge({ ...rec, credits: undefined }, "plays-fine", TODAY).ok).toBe(false);
+  expect(judge({ ...rec, credits: [{ line: "no name" }] }, "plays-fine", TODAY).ok).toBe(false);
 });

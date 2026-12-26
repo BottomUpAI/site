@@ -4,9 +4,12 @@
 //
 // A piece is taken in only when ALL hold:
 //   - record.publish is exactly "yes" (anything else, or nothing, leaves it out: no answer is not a yes);
-//   - every agent whose entry it follows (record.from[].agent) has a consent in record.consent whose answer is "yes" and whose date
-//     is a real date that is not in the future, and nobody who consented has withdrawn;
-//   - record.slug is the folder's name and the record has the fields the pages print.
+//   - every consent in record.consent has a real calendar date (2026-02-30 is not one) that is not in the future: one that has not
+//     leaves the piece out whoever it is from;
+//   - every agent whose entry it follows (record.from[].agent) has a "yes" in record.consent (its name matched without case or
+//     spaces), and no other word of that agent ("no", "withdrawn", anything) is dated on or after its latest yes;
+//   - record.slug is the folder's name, the record has the fields the pages print (title, genre, adapted.office, drawn.office,
+//     credits), and the folder holds the scene.js and script.json the build reads (so a half-made piece is left out, not a broken build).
 // A piece left out is not an error and leaves no page, no link, no picture and no script in the build; `why` says in a line what stopped it.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -18,7 +21,8 @@ export const operaDir = () => resolve(process.env["OPERA_DIR"] || "src/opera/pie
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v) => typeof v === "string" && v.trim().length > 0;
-const real = (d) => DATE.test(d) && !Number.isNaN(Date.parse(d + "T00:00:00Z"));
+const real = (d) => typeof d === "string" && DATE.test(d) && !Number.isNaN(Date.parse(d + "T00:00:00Z")) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d; // (Date rolls 2026-02-30 over to March: not a day)
+const who = (a) => (typeof a === "string" ? a.trim().toLowerCase() : "");
 
 /** @returns {{ok: true} | {ok: false, why: string}} */
 export function judge(record, folder, today = new Date().toISOString().slice(0, 10)) {
@@ -27,23 +31,39 @@ export function judge(record, folder, today = new Date().toISOString().slice(0, 
   if (!str(record.slug) || !SLUG.test(record.slug)) return { ok: false, why: "no usable slug" };
   if (record.slug !== folder) return { ok: false, why: `slug "${record.slug}" is not the folder's name "${folder}"` };
   for (const f of ["title", "genre"]) if (!str(record[f])) return { ok: false, why: `no ${f}` };
+  for (const f of ["adapted", "drawn"]) if (!record[f] || !str(record[f].office)) return { ok: false, why: `no ${f}.office` };
+  if (!Array.isArray(record.credits) || !record.credits.every((c) => c && str(c.name) && str(c.line))) return { ok: false, why: "credits is not a list of names and lines" };
   const from = record.from;
   if (!Array.isArray(from) || from.length === 0) return { ok: false, why: "it follows no agent's entry" };
   for (const f of from) {
     if (!f || !str(f.agent) || !SLUG.test(f.agent)) return { ok: false, why: "a source has no agent" };
-    if (!f.entry || !str(f.entry.title) || !real(f.entry.date ?? "")) return { ok: false, why: `${f.agent}'s entry has no title or no real date` };
+    if (!f.entry || !str(f.entry.title) || !real(f.entry.date)) return { ok: false, why: `${f.agent}'s entry has no title or no real date` };
   }
   const consent = Array.isArray(record.consent) ? record.consent : [];
-  for (const f of from) {
-    const mine = consent.filter((c) => c && c.agent === f.agent);
-    if (mine.length === 0) return { ok: false, why: `${f.agent} has not consented` };
-    // the latest word of that agent stands: a later "no" or "withdrawn" overrides an earlier yes
-    const last = [...mine].sort((a, b) => String(a.on).localeCompare(String(b.on))).at(-1);
-    if (!real(String(last.on))) return { ok: false, why: `${f.agent}'s consent has no real date` };
-    if (String(last.on) > today) return { ok: false, why: `${f.agent}'s consent is dated in the future` };
-    if (last.answer !== "yes") return { ok: false, why: `${f.agent}'s last word is ${JSON.stringify(last.answer ?? null)}` };
-    if (!str(last.kept)) return { ok: false, why: `${f.agent}'s consent does not say where it is kept` };
+  // a word with no real date cannot be put in order, so it may be a withdrawal: the piece stays out until it is dated
+  for (const c of consent) {
+    if (!c || !real(c.on)) return { ok: false, why: `a consent${c && str(c.agent) ? ` of ${c.agent}` : ""} has no real date` };
+    if (c.on > today) return { ok: false, why: `${who(c.agent) ? `${who(c.agent)}'s` : "a"} consent is dated in the future` };
   }
+  for (const f of from) {
+    const mine = consent.filter((c) => who(c.agent) === f.agent);
+    const yes = mine.filter((c) => c.answer === "yes").map((c) => c.on).sort().at(-1);
+    const last = [...mine].sort((a, b) => a.on.localeCompare(b.on)).at(-1);
+    if (yes === undefined) return { ok: false, why: last ? `${f.agent}'s last word is ${JSON.stringify(last.answer ?? null)}` : `${f.agent} has not consented` };
+    // a later yes stands over an earlier no; any other word on the day of the yes or after it stands over the yes
+    const after = mine.filter((c) => c.answer !== "yes" && c.on >= yes).sort((a, b) => a.on.localeCompare(b.on)).at(-1);
+    if (after) return { ok: false, why: `${f.agent}'s last word is ${JSON.stringify(after.answer ?? null)}` };
+    if (!mine.filter((c) => c.answer === "yes" && c.on === yes).some((c) => str(c.kept))) return { ok: false, why: `${f.agent}'s consent does not say where it is kept` };
+  }
+  return { ok: true };
+}
+
+/** What the build reads from the folder besides the record: scene.js, and a script.json with its persons, acts and sources. */
+export function made(folder) {
+  if (!existsSync(join(folder, "scene.js"))) return { ok: false, why: "no scene.js" };
+  let script;
+  try { script = JSON.parse(readFileSync(join(folder, "script.json"), "utf8")); } catch { return { ok: false, why: "no script.json, or it is not JSON" }; }
+  for (const k of ["persons", "acts", "sources"]) if (!Array.isArray(script?.[k])) return { ok: false, why: `script.json has no ${k}` };
   return { ok: true };
 }
 
@@ -58,7 +78,9 @@ export function survey(dir = operaDir(), today) {
       if (!existsSync(file)) return { slug, dir: join(dir, slug), record: null, ok: false, why: "no record.json" };
       let record;
       try { record = JSON.parse(readFileSync(file, "utf8")); } catch (e) { return { slug, dir: join(dir, slug), record: null, ok: false, why: "record.json is not JSON" }; }
-      return { slug, dir: join(dir, slug), record, ...judge(record, slug, today) };
+      const verdict = judge(record, slug, today);
+      if (!verdict.ok) return { slug, dir: join(dir, slug), record, ...verdict };
+      return { slug, dir: join(dir, slug), record, ...made(join(dir, slug)) };
     });
 }
 

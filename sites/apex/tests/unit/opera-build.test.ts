@@ -10,8 +10,18 @@ import { describe, expect, test } from "vitest";
 const site = fileURLToPath(new URL("../..", import.meta.url));
 const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
 const FIX = fileURLToPath(new URL("../fixtures/opera", import.meta.url));
-const LEFT_OUT = readdirSync(FIX).filter((d) => d !== "plays-fine");
-const markOf = (slug: string) => /MARK-[A-Z]+-[0-9a-f]+/.exec(readFileSync(join(FIX, slug, "scene.js"), "utf8"))![0];
+// a piece is a folder with a record or a scene of its own; open/, closed/ and solo/ are folders of pieces for the house's tests, not pieces
+const isPiece = (d: string) => ["record.json", "scene.js"].some((f) => existsSync(join(FIX, d, f)));
+const LEFT_OUT = readdirSync(FIX).filter((d) => d !== "plays-fine" && isPiece(d));
+const markOf = (slug: string) => {
+  const file = ["scene.js", "record.json"].map((f) => join(FIX, slug, f)).find((f) => existsSync(f))!;
+  return /MARK-[A-Z]+-[0-9a-f]+/.exec(readFileSync(file, "utf8"))![0];
+};
+test("the fixtures hold pieces left out for every reason, each with its own marker", () => {
+  expect(LEFT_OUT.length).toBeGreaterThanOrEqual(13);
+  expect(LEFT_OUT).not.toContain("open");
+  expect(new Set(LEFT_OUT.map(markOf)).size).toBe(LEFT_OUT.length);
+});
 
 const FIXTURES = {
   LINES_DIR: fileURLToPath(new URL("../fixtures/lines", import.meta.url)),
@@ -23,7 +33,7 @@ const FIXTURES = {
 };
 const build = (operaDir: string): string => {
   const out = mkdtempSync(join(tmpdir(), "apex-opera-"));
-  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, ...FIXTURES, OPERA_DIR: operaDir } });
+  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, ...FIXTURES, LOOK: "chart", AGENT_PAGES: "1", COUNCIL_PAGE: "1", OPERA_DIR: operaDir } });
   expect(run.status, run.stdout + run.stderr).toBe(0);
   return out;
 };
@@ -50,14 +60,18 @@ describe("builds", { timeout: 400_000 }, () => {
       const hits = files.filter((f) => readFileSync(f).includes(mark));
       expect(hits.map((f) => f.slice(out.length)), `${slug}: ${mark} appears in`).toEqual([]);
     }
-    expect(readdirSync(join(out, "opera"))).toEqual(["plays-fine"]);
+    expect(readdirSync(join(out, "opera")).sort()).toEqual(["index.html", "plays-fine"]);
+    // the agent's page (built here, as the footer is) links the piece that plays
+    expect(readFileSync(join(out, "agents", "postern", "index.html"), "utf8")).toContain("/opera/plays-fine/");
   });
 
   test("with no piece the door lets in there is no /opera/ page at all, and no piece's string anywhere", () => {
     const only = mkdtempSync(join(tmpdir(), "apex-opera-none-"));
     for (const slug of LEFT_OUT) { mkdirSync(join(only, slug)); cpSync(join(FIX, slug), join(only, slug), { recursive: true }); }
     const out = build(only);
-    expect(existsSync(join(out, "opera", "plays-fine"))).toBe(false);
+    expect(existsSync(join(out, "opera")), "an /opera/ folder").toBe(false);
+    expect(existsSync(join(out, "agents", "postern", "index.html")), "the agent pages are in this build").toBe(true);
+    expect(walk(out).filter((f) => f.endsWith(".html") && /href="(https:\/\/bottomuplabs\.ai)?\/opera\//.test(readFileSync(f, "utf8"))).map((f) => f.slice(out.length)), "a link to the house").toEqual([]);
     for (const f of walk(out)) for (const slug of LEFT_OUT) expect(readFileSync(f).includes(markOf(slug)), `${slug} in ${f.slice(out.length)}`).toBe(false);
   });
 });
