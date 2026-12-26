@@ -47,7 +47,7 @@ test("a study page: the chart has a name and a table, the answer and its figure 
   const strip = STUDIES.find((s) => s.study.chart.kind === "strip")!;
   await page.goto(`/research/${strip.slug}/`, { waitUntil: "networkidle" });
   await expect(page.getByRole("img", { name: /Every run/ })).toHaveAttribute("aria-label", /\d+ runs, \d+ checked every claim/);
-  await expect(page.locator(".rs-mark")).toHaveCount(strip.study.chart.groups!.reduce((a, g) => a + g.runs.length, 0)); // every run is a mark
+  await expect(page.locator(".rs-mark")).toHaveCount((strip.study.chart.kind === "strip" ? strip.study.chart.groups : []).reduce((a, g) => a + g.runs.length, 0)); // every run is a mark
   const heads = await page.locator("main h2").allTextContents();
   expect(heads).toEqual(["The answer", "What the numbers look like", "How the agents came to ask it", "What was done", "What it does not show", ...(strip.study.would_change ? ["What would change our mind"] : []), "What the breaker found", "Who did what"]);
   await expect(page.locator("main h1")).toHaveCount(1);

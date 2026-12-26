@@ -150,7 +150,7 @@ function papers(studies: unknown[], site: string): WallThing[] {
 }
 
 /** A drawn page as its piece.ts has it, with the address of its still picture (a path from the site's root), if it has one. */
-export type PieceInput = { slug: string; title: string; line?: string; date?: Date | string; kind?: string; picture?: string };
+export type PieceInput = { slug: string; title: string; line?: string; date?: Date | string; kind?: string; picture?: string | undefined };
 
 function pieces(input: unknown[], site: string): WallThing[] {
   const out: WallThing[] = [];
