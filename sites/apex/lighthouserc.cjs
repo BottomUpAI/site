@@ -6,7 +6,7 @@ module.exports = {
     collect: {
       startServerCommand: "node ../../packages/site-tools/serve.mjs",
       startServerReadyPattern: "serving dist/",
-      url: [`${BASE}/`, `${BASE}/about/`, `${BASE}/404.html`, `${BASE}/opera/put-out-by-his-own-hand/`],
+      url: [`${BASE}/`, `${BASE}/about/`, `${BASE}/404.html`, `${BASE}/opera/`, `${BASE}/opera/put-out-by-his-own-hand/`],
       numberOfRuns: 3,
       settings: { preset: "desktop" },
     },
