@@ -23,8 +23,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .of-stage { left: 50%; bottom: calc(var(--fw) * 0.075); width: var(--fw); height: calc(var(--fw) * 0.6917); margin-left: calc(var(--fw) / -2); container-type: inline-size; z-index: 3; }
 .of-facade { left: 0; top: 0; width: 100%; height: 100%; }
 /* the name on the signboard is set, not painted */
-.of-sign { left: 29.5%; width: 41%; top: 49.6%; height: 7.6%; margin: 0; padding: 0; border: 0; display: grid; place-items: center; text-align: center; white-space: nowrap; overflow: hidden;
-  font: 600 4.5cqw/1 var(--font-display, var(--font-body)); letter-spacing: 0.1em; text-transform: uppercase; color: #f0d9a0; text-shadow: 0 1px 0 #2a0b10, 0 0 0.5cqw rgba(255, 210, 120, 0.35); }
+.of-sign { left: 29.5%; width: 41%; top: 49.6%; height: 7.6%; margin: 0; padding: 0; border: 0; display: grid; place-items: center; text-align: center; white-space: nowrap;
+  font: 600 4.4cqw/1 var(--font-display, var(--font-body)); letter-spacing: 0.1em; text-transform: uppercase; color: #f0d9a0; text-shadow: 0 1px 0 #2a0b10, 0 0 0.5cqw rgba(255, 210, 120, 0.35); }
 html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-bottom: 0; }
 /* the doorway's light on the steps and the quay */
 .of-spill { left: 24%; width: 52%; top: 78%; height: 48%; background: radial-gradient(closest-side, rgba(255, 200, 110, 0.42), rgba(255, 170, 70, 0.14) 50%, transparent); pointer-events: none; }
@@ -40,7 +40,7 @@ html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-b
 .oh-lit { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
 .oh-lit .of-lamp { display: none; position: absolute; }
 @media (min-width: 52rem) { .oh-lit .of-lamp { display: block; bottom: 0.5rem; left: -5.2rem; width: 3.2rem; } .oh-lit .of-lamp-r { left: auto; right: -5.2rem; } }
-.of-street > .turn { max-width: 60rem; margin-inline: auto; padding-top: var(--space-4); }
+.of-street > .turn { max-width: none; margin-top: var(--space-4); }
 .of-street .turn { --voice: #7d93b3; --voice-text: #a9bad3; }
 .oh-pieces { list-style: none; margin: 0 auto; padding: 0; width: fit-content; max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-3);
   border: solid transparent; border-width: 4.5rem 3.2rem 3.5rem; border-image: url("../opera/house/front/hoarding.webp") 72 62 56 62 fill / 4.5rem 3.2rem 3.5rem 3.2rem stretch;
@@ -70,7 +70,8 @@ html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-b
 
 /* the back of a programme: cream paper hung on the wall; short lines, the long notes folded; two columns when the paper is wide */
 main:has(.oh-programme) { padding-bottom: var(--space-6); }
-main > .turn:has(.oh-programme) { max-width: 60rem; margin-inline: auto; margin-top: var(--space-5); --voice: #7d93b3; --voice-text: #a9bad3; }
+main > .turn:has(.oh-programme) { margin-top: var(--space-5); --voice: #7d93b3; --voice-text: #a9bad3; }
+@media (max-width: 55.99rem) { main.page > .turn:has(.oh-programme) { padding-right: 0; } } /* a sheet of paper ends on the right line (credits.css evens words on the middle) */
 .oh-programme { box-sizing: border-box; padding: var(--space-4) var(--space-4) var(--space-3); color: #2b2418; background: var(--cream, #f6efde); border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge, #dccfae), inset 0 0 0 7px var(--cream, #f6efde), inset 0 0 0 8px var(--brass, #c9a452); --color-link: #7a1f1f; }
 .oh-programme .cr-lead { margin: 0 auto var(--space-3); }
 .oh-programme .oh-by { text-align: center; margin-block: 0.15rem; }
@@ -101,6 +102,6 @@ span.cr-name { text-decoration: none; }
   .of-in { display: none; }
   .oh-programme .cr-more:not([open]) .cr-line { display: block; }
   .of { margin: 0; width: auto; }
-  .of-street > .turn { padding-top: 0; }
+  .of-street > .turn { margin-top: 0; }
   h1.of-sign { position: static; }
 }

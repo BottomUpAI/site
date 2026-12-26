@@ -47,12 +47,21 @@ test("an open house: one h1, the bill of the latest piece, one way in, a row of 
   expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent).toContain("Second Fixture: adapted by the fixture chair; drawn by the fixture hands.");
   // the painted boards are named and their painter credited once
   expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent!.match(/image model/g)).toHaveLength(1);
-  expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent).toContain("The curtains, the valance, the footlights, the rope, the pulley and the hand");
+  expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent).toContain("the curtains, the valance, the footlights, the rope, the pulley and the hand");
   // the season is on the wall, tonight's first; every bill has its own way in
   expect([...d.querySelectorAll(".oh-pieces .oh-button")].map((a) => a.getAttribute("href"))).toEqual(["/opera/second-fixture/", "/opera/first-fixture/"]);
   expect([...d.querySelectorAll(".of-in")].map((a) => a.getAttribute("href"))).toEqual(["/opera/second-fixture/"]);
   expect([...d.querySelectorAll("script")].filter((x) => !x.getAttribute("src"))).toHaveLength(0);
   expect(d.querySelectorAll("main .turn")).toHaveLength(2);
+});
+
+test("the front: pictures that say nothing are hidden from readers, the door is a link with the piece's name, a credit with a role has the short line first and the whole note folded", () => {
+  const d = dom(join(open, "opera", "index.html"));
+  for (const i of d.querySelectorAll(".of img")) expect(i.getAttribute("alt"), i.getAttribute("src")!).toBe("");
+  expect(d.querySelector(".of-in")!.textContent).toContain("Second Fixture");
+  expect(d.querySelectorAll(".oh-bill")).toHaveLength(2);
+  const real = dom(join(solo, "opera", "index.html"));
+  expect(real.querySelectorAll(".cr-more")).toHaveLength(0); // fixtures' credits have no role: the line is the short line
 });
 
 test("the entry's own link is shown only when the record has one; the journal links to the agent's page", () => {
