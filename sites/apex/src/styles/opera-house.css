@@ -28,7 +28,9 @@ html[data-look="chart"] body { overflow-x: clip; }
 .of-sign svg { display: block; width: 100%; height: 100%; }
 html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-bottom: 0; }
 /* a small bill pinned in each glazed case by the door (too far off to read; the playbills proper are on the hoarding below) */
-.of-case { left: 29.2%; width: 5.4%; top: 66.2%; height: 18%; z-index: 1; background: linear-gradient(#7a1f1f 0 9%, transparent 9% 14%, rgba(60, 40, 20, 0.55) 14% 17%, transparent 17% 26%, rgba(60, 40, 20, 0.4) 26% 28%, transparent 28% 34%, rgba(60, 40, 20, 0.4) 34% 36%, transparent 36% 62%, rgba(60, 40, 20, 0.4) 62% 64%, transparent 64%), #e7d9b4; box-shadow: 0 0 0.6cqw rgba(255, 200, 120, 0.5); opacity: 0.92; }
+.of-case { left: 29.2%; width: 5.4%; top: 66.2%; height: 18%; z-index: 1; box-sizing: border-box; padding: 2.2cqw 0.3cqw 0; overflow: hidden; background: linear-gradient(#7a1f1f 0 9%, transparent 9% 88%, rgba(60, 40, 20, 0.45) 88% 89.5%, transparent 89.5% 92%, rgba(60, 40, 20, 0.45) 92% 93%, transparent 93%), #e7d9b4; box-shadow: 0 0 0.6cqw rgba(255, 200, 120, 0.5); opacity: 0.92; }
+.of-case b { position: static; display: block; color: #3a2413; font: 700 0.68cqw/1.35 var(--font-display, var(--font-body)); text-align: center; text-transform: uppercase; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.of-case i { position: static; display: block; font-weight: 400; text-transform: none; }
 .of-case-r { left: 65.4%; }
 /* the doorway's light on the steps and the quay */
 .of-spill { left: 24%; width: 52%; top: 78%; height: 48%; background: radial-gradient(closest-side, rgba(255, 200, 110, 0.42), rgba(255, 170, 70, 0.14) 50%, transparent); pointer-events: none; }

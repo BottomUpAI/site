@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 process.env["LOOK"] ??= "chart";
 
 const SAFARI = /(sweep|cards|live-retry|home-open|opera)\.spec\.ts/;
-const REST = /(builds|model-room)-rest\.spec\.ts/;   // also runs in the iPhone project: Safari is where a repaint at rest costs most
+const REST = /(builds|learning|model-room)-rest\.spec\.ts/;   // also runs in the iPhone project: Safari is where a repaint at rest costs most
 // A WebKit that is not Playwright's own (no root: the WPE build); unset in CI. It applies to both WebKit projects and every spec they match (docs/opera.md).
 const WEBKIT = process.env["WEBKIT_EXECUTABLE_PATH"] ? { launchOptions: { executablePath: process.env["WEBKIT_EXECUTABLE_PATH"] } } : {};
 const TOUCH = /touch|every card|retry/;

@@ -7,7 +7,7 @@
 //   - every consent in record.consent has a real calendar date (2026-02-30 is not one) that is not in the future and not before the
 //     entry it answers for, and names (as a string) an agent whose entry the piece follows: one that does not leaves the piece out,
 //     since a word that cannot be put in order or put to anyone may be a withdrawal;
-//   - record.opened, if given, is a real date; from[].entry.url, if given, is https;
+//   - record.opened, if given, is a real date; from[].entry.url, if given, is https; from[].entry.text, if given, is a list of paragraphs;
 //   - every agent whose entry it follows (record.from[].agent) has a "yes" in record.consent (its name matched without case or
 //     spaces), and no other word of that agent ("no", "withdrawn", anything) is dated on or after its latest yes;
 //   - record.slug is the folder's name, the record has the fields the pages print (title, genre, adapted.office, drawn.office,
@@ -41,6 +41,7 @@ export function judge(record, folder, today = new Date().toISOString().slice(0, 
     if (!f || !str(f.agent) || !SLUG.test(f.agent)) return { ok: false, why: "a source has no agent" };
     if (!f.entry || !str(f.entry.title) || !real(f.entry.date)) return { ok: false, why: `${f.agent}'s entry has no title or no real date` };
     if (f.entry.url !== undefined && !(typeof f.entry.url === "string" && /^https:\/\/[^\s/]+/.test(f.entry.url))) return { ok: false, why: `${f.agent}'s entry url is not https` };
+    if (f.entry.text !== undefined && !(Array.isArray(f.entry.text) && f.entry.text.length > 0 && f.entry.text.every(str))) return { ok: false, why: `${f.agent}'s entry text is not a list of paragraphs` };
   }
   if (record.opened !== undefined && !real(record.opened)) return { ok: false, why: "opened is not a real date" };
   const agents = new Set(from.map((f) => f.agent));

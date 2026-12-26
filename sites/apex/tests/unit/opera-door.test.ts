@@ -100,3 +100,10 @@ test("a half-made record is left out, not a broken build: no adapted or drawn of
   expect(judge({ ...rec, credits: undefined }, "plays-fine", TODAY).ok).toBe(false);
   expect(judge({ ...rec, credits: [{ line: "no name" }] }, "plays-fine", TODAY).ok).toBe(false);
 });
+
+test("an entry printed with the piece is a list of paragraphs, or the piece is left out", () => {
+  const rec = JSON.parse(JSON.stringify(survey(FIX, TODAY).find((p) => p.slug === "plays-fine")!.record));
+  const withText = (text: unknown) => judge({ ...rec, from: [{ ...rec.from[0], entry: { ...rec.from[0].entry, text } }] }, "plays-fine", TODAY).ok;
+  expect(withText(["One.", "Two."])).toBe(true);
+  for (const bad of ["One.", [], [42], [""], null]) expect(withText(bad), JSON.stringify(bad)).toBe(false);
+});

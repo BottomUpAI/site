@@ -1,6 +1,8 @@
 ---
-// The learning window, on top: one chart, a few figures, a row per subject.
+// The learning window, on top: the five figures, a row per subject, two charts.
 // Everything else is a door. The words are Nathan's (the holes) or labels.
+// The page is the rehearsal room (src/rooms/rehearsal-room.css): the figures are the sheets on a row of music stands, the subjects
+// the part list, the charts scores pinned to the wall; every word and number is on cream paper.
 import { getEntry, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import GraspChart from "../../components/learning/GraspChart.astro";
@@ -11,9 +13,9 @@ import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPat
 import { words } from "../../lib/learning-words";
 import { chartLook } from "@bottomuplabs/ui/nav";
 import "../../styles/learning.css";
+import "../../rooms/room.css";
+import "../../rooms/rehearsal-room.css";
 
-// The plates (the chart room's wrappers) exist only with LOOK=chart; without it the page is the markup it was.
-const Plate = chartLook() ? "div" : Fragment;
 const L = loadLearning();
 const entry = await getEntry("learning", "window");
 const w = words(entry, "Learning: cards, reviews and notebooks, day by day.");
@@ -22,49 +24,40 @@ const t = L?.feed.totals;
 const rows = (L?.subjects ?? []).map((s) => ({ s, cards: L?.cardsOf((c) => c.subject === s.id) ?? [] }));
 const live = (cards: Card[]) => cards.filter((c) => !c.suspended).length;
 const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended).length));
+// The figures in the order they are read. On a phone they share two stands (one row): the first two, whose labels are long, and the rest.
+const figures: [number, string][] = t
+  ? [
+      [t.settled, `settled, of ${fmt(t.cards_reviewed)} cards`],
+      [t.missed_then_settled, "missed, then settled"],
+      [t.reviews, "reviews"],
+      [t.days_drilled, "days with reviews"],
+      [t.notebooks_complete, "notebooks finished"],
+    ]
+  : [];
+const half = Math.floor(figures.length / 2);
+const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.length);
 ---
 
 <Base title="Learning · Bottom-Up Labs" description={w.description} path="/learning/">
   <h1>Learning</h1>
-  {Words && <div class="prose"><Words /></div>}
+  {Words && <div class="prose paper rh-words"><Words /></div>}
   {
     L && t ? (
       <>
-        <Plate {...(chartLook() ? { class: "lw-plate" } : {})}>
-        <section class="lw-figures lw" aria-label="Figures">
-          <div><b>{fmt(t.settled)}</b><span>settled, of {fmt(t.cards_reviewed)} cards</span></div>
-          <div><b>{fmt(t.missed_then_settled)}</b><span>missed, then settled</span></div>
-          <div><b>{fmt(t.reviews)}</b><span>reviews</span></div>
-          <div><b>{fmt(t.days_drilled)}</b><span>days with reviews</span></div>
-          <div><b>{fmt(t.notebooks_complete)}</b><span>notebooks finished</span></div>
+        <section class="rh-stands lw wide" aria-label="Figures">
+          {stands.map((g) => (
+            <div class="rh-half">
+              <div class="rh-desk">
+                {g.map(([n, label]) => (
+                  <div class="rh-stand"><p class="rh-sheet"><b>{fmt(n)}</b><span>{label}</span></p></div>
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
 
-        {chartLook() && (
-          <>
-            <p class="lw-eyebrow">Every card: days to its next review</p>
-            <Threads L={L} />
-          </>
-        )}
-
-        <p class="lw-eyebrow">Every card, by state at each day's end</p>
-        <GraspChart grasp={L.grasp()} days={L.days} label="Every card" />
-        <ul class="lw-key lw">
-          {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
-        </ul>
-        <p class="lw rule">
-          Settled: passed a review that came {L.feed.rules.settled_days} or more days after the one before, with no miss since. Rebuilt: passed after a miss.
-          Overdue: more than {L.feed.rules.settled_days} days past its review. From Anki's review history through {shortDay(L.feed.through ?? "", true)}.
-        </p>
-
-        </Plate>
-
-        <a class="hb-door lw" href="/learning/heartbeat/">
-          <Raster L={L} cards={L.cardsOf((c) => !c.suspended && c.first !== undefined).sort((a, b) => (a.first ?? "").localeCompare(b.first ?? ""))} label="Every card" small />
-          <span><b>Heartbeat</b> Every review, card by card, and a replay of the record</span>
-        </a>
-
         <h2>Subjects</h2>
-        <Plate {...(chartLook() ? { class: "lw-plate lw-subjects" } : {})}>
+        <div class="rh-subjects paper wide">
         <table class="lw-table lw subjects">
           <thead>
             <tr>
@@ -87,10 +80,34 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
             ))}
           </tbody>
         </table>
-        </Plate>
+        <a class="hb-door lw" href="/learning/heartbeat/">
+          <Raster L={L} cards={L.cardsOf((c) => !c.suspended && c.first !== undefined).sort((a, b) => (a.first ?? "").localeCompare(b.first ?? ""))} label="Every card" small />
+          <span><b>Heartbeat</b> Every review, card by card, and a replay of the record</span>
+        </a>
+        </div>
+
+        <div class="rh-charts wide">
+          {chartLook() && (
+            <div class="rh-score paper">
+              <p class="lw-eyebrow">Every card: days to its next review</p>
+              <Threads L={L} />
+            </div>
+          )}
+          <div class="rh-score paper">
+            <p class="lw-eyebrow">Every card, by state at each day's end</p>
+            <GraspChart grasp={L.grasp()} days={L.days} label="Every card" />
+            <ul class="lw-key lw">
+              {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+            </ul>
+            <p class="lw rule">
+              Settled: passed a review that came {L.feed.rules.settled_days} or more days after the one before, with no miss since. Rebuilt: passed after a miss.
+              Overdue: more than {L.feed.rules.settled_days} days past its review. From Anki's review history through {shortDay(L.feed.through ?? "", true)}.
+            </p>
+          </div>
+        </div>
       </>
     ) : (
-      <p class="lw">No learning feed in this build.</p>
+      <p class="lw rh-words paper">No learning feed in this build.</p>
     )
   }
 </Base>
@@ -110,7 +127,7 @@ const scale = Math.max(1, ...rows.map((r) => r.cards.filter((c) => !c.suspended)
     align-items: center;
     gap: var(--space-3);
     width: fit-content;
-    margin: var(--space-3) 0;
+    margin: var(--space-3) 0 0;
     color: inherit;
     text-decoration: none;
   }

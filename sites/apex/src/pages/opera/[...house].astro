@@ -62,7 +62,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
           <span class="oh-sr">Opera House</span>
         </h1>
         <i class="of-spill"></i>
-        <i class="of-case" aria-hidden="true"></i><i class="of-case of-case-r" aria-hidden="true"></i>
+        <div class="of-case" aria-hidden="true"><b>{tonight.title}</b></div><div class="of-case of-case-r" aria-hidden="true"><b>{tonight.alt ? <><i>or</i> {tonight.alt}</> : tonight.title}</b></div>
         <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
         <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
       </div>
@@ -83,11 +83,11 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
                   {r.alt && <p class="oh-alt">or, {r.alt}</p>}
                   <p class="oh-genre">{r.genre}</p>
                   <p class="oh-rule" aria-hidden="true">◆</p>
-                  {r.from.map((f) => (
+                  {r.from.map((f, j) => (
                     <p class="oh-from">
                       After an entry in {pageOf(f.agent) ? <a href={pageOf(f.agent)}>{nameOf(f.agent)}’s journal</a> : <>{nameOf(f.agent)}’s journal</>}
                       <br />
-                      <cite>{f.entry.url ? <a href={f.entry.url}>{f.entry.title}</a> : f.entry.title}</cite>,{" "}
+                      <cite>{f.entry.url ? <a href={f.entry.url}>{f.entry.title}</a> : f.entry.text ? <a href={`/opera/${r.slug}/#entry${j === 0 ? "" : `-${j + 1}`}`}>{f.entry.title}</a> : f.entry.title}</cite>,{" "}
                       <time datetime={f.entry.date}>{day(f.entry.date)}</time>
                     </p>
                   ))}

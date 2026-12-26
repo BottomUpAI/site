@@ -35,8 +35,8 @@ main.page:has(.op-stage) { max-width: none; width: 100%; margin: 0; padding: 0; 
 .op-bill h1 { margin-bottom: var(--space-1); }
 .op-bill .op-alt, .op-bill .op-genre { margin: 0; font-style: italic; }
 .op-persons { list-style: none; padding: 0; margin: var(--space-3) 0; }
-.op-act { margin-top: var(--space-5); }
-.op-act h2 { margin-bottom: var(--space-1); }
+.op-act, .op-entry { margin-top: var(--space-5); }
+.op-act h2, .op-entry h2 { margin-bottom: var(--space-1); }
 .op-where { margin: 0 0 var(--space-3); font-style: italic; }
 .op-d { font-style: italic; margin: var(--space-3) 0; }
 .op-line { margin: var(--space-2) 0; }

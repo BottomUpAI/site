@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "date": "2026-12-25",
+  "mathacademy": {
+    "xp": 11,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Integrating Exponential Functions Using Linear Substitution",
+        "xp": 11
+      }
+    ]
+  }
+}

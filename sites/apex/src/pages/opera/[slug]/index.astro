@@ -76,6 +76,13 @@ const stillFor = (c: (typeof CUTS)[number]) => still[c] ?? first;
           </section>
         ))
       }
+      {r.from.map((f, i) => f.entry.text && (
+        <section class="op-entry" id={i === 0 ? "entry" : `entry-${i + 1}`}>
+          <h2>{nameOf(f.agent)}’s entry</h2>
+          <p><cite>{f.entry.title}</cite>, <time datetime={f.entry.date}>{day(f.entry.date)}</time></p>
+          {f.entry.text.map((p) => <p>{p}</p>)}
+        </section>
+      ))}
       <section class="op-credits-src" data-credits>
         <h2>Credits</h2>
         {r.from.map((f) => <p>After the entry of {nameOf(f.agent)}, “{f.entry.title}” ({day(f.entry.date)}).</p>)}

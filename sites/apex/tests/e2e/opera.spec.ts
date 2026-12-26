@@ -616,3 +616,24 @@ test.describe("the house front", () => {
     expect(quay.color).not.toBe(bill.color); // brass on the dark quay, blue on the cream bill
   });
 });
+
+test("the bill's entry can be read: its title leads to the whole entry under the script", async ({ page }) => {
+  await page.goto("/opera/");
+  const link = page.locator(".oh-tonight .oh-from cite a");
+  await expect(link).toHaveCount(1);
+  await link.click();
+  await expect(page).toHaveURL(/#entry$/);
+  const entry = page.locator("#entry");
+  await expect(entry.locator("h2")).toBeInViewport();
+  expect(await entry.locator("p").count()).toBeGreaterThan(2);
+});
+
+test("the cases by the door hold tonight's title, whole", async ({ page }) => {
+  for (const width of [320, 390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/opera/");
+    const cases = await page.locator(".of-case").evaluateAll((els) => els.map((e) => ({ text: e.textContent!.trim(), over: Math.max(e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight) })));
+    expect(cases, String(width)).toHaveLength(2);
+    for (const c of cases) { expect(c.text.length, String(width)).toBeGreaterThan(3); expect(c.over, `${width}: ${c.text}`).toBeLessThanOrEqual(1); }
+  }
+});
