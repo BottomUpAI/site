@@ -19,7 +19,7 @@ describe("depth light", () => {
       expect(v[3]).toBe(0); expect(v[8]).toBe(0); expect(v[13]).toBe(0); // alpha does not feed colour
     }
   });
-  test("slight by day: a mid-grey board moves by less than a tenth in any channel from noon to the afternoon, at any depth", () => {
+  test("slight by day: a mid-grey board moves by less than 0.16 in any channel from noon to the afternoon, at any depth", () => {
     for (const m of [8 * 60, 12 * 60, 15 * 60 + 31]) for (const id of ids.filter((i) => i !== "foam-lit" && i !== "cloud" && i !== "sky")) {
       const o = apply(matrixFor(id, at(m)), [0.5, 0.5, 0.5]);
       for (const c of o) expect(Math.abs(c - 0.5), `${id} at ${m}`).toBeLessThan(0.16);

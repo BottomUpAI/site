@@ -12,7 +12,7 @@ test.setTimeout(600_000);
 
 const BOARDS = ["#r-far-a", "#r-swell", "#r-chop-c", "#r-ship-swell", "#r-far-b", "#r-chop-b", "#r-breaker-a", "#r-breaker-b", "#r-foam", "#coast", ".far-ship.f0", ".far-ship.f1", "#b-ship", "#b-wake", "#b-bow", "#cloud0", "#cloud1", "#cloud2", "#cloud3", "#cloud4"];
 const RIM = 3;
-const OVER = "#stage .port,#stage .skies,#stage .flash,#stage .glow,#stage .frame,#stage .sign,#stage .pause,#stage .warm,#stage .gel";
+const OVER = "#stage .port,#stage .skies,#stage .flash,#stage .glow,#stage .frame,#stage .sign,#stage .pause";
 type Img = { data: Buffer; w: number; h: number };
 
 async function alone(page: Page, sel: string, bg: string, bare = false): Promise<Img> {
