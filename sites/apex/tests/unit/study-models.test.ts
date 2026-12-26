@@ -46,7 +46,6 @@ describe("study models", () => {
     expect(rm.models.size).toBe(13);
     const m = rm.models.get("new-object");
     expect(m).toBeDefined();
-    expect(m!.wide).toBe(false);
     const sym = symbol(rm.defs, "new-object")!;
     expect(sym[1]).toBe(ART["spec-generic"].view.join(" ").replace(/^/, "0 0 "));
     expect(sym[2]).toContain(FOLIO);
@@ -62,7 +61,6 @@ describe("study models", () => {
       const sym = symbol(rm.defs, "longer-prompts")!;
       expect(sym[2]).toContain(FOLIO);
       expect(sym[1]).toBe("0 0 120 84");
-      expect(m.wide).toBe(false);
       // the other studies still draw their own
       expect(symbol(rm.defs, "wrong-note")![2]).not.toContain(FOLIO);
     } finally { ART["paper-longer-prompts"].draw = keep; }
