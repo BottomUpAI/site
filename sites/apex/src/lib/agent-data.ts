@@ -108,3 +108,6 @@ export const AGENTS: Agent[] = parseAgents(agentsRaw, METRICS);
 export function agentOf(handle: string): Agent | undefined {
   return AGENTS.find((a) => a.handle === handle);
 }
+
+/** An agent's display name (AGENTS), the same on the opera house page and each play page; its handle if it has none. */
+export const nameOf = (h: string): string => AGENTS.find((a) => a.handle === h)?.name ?? h;

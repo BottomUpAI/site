@@ -469,3 +469,94 @@ test("touch: a tap on the stage holds the play, a swipe or a cancelled touch doe
     await expect(hold(page)).toHaveText("Go on");
   }
 });
+
+// round 2: the one rule for running, drawing and sounding (src/opera/player/run.js), a failed load, and the Act II layers
+test.describe("the one rule", () => {
+  const playing = (page: Page) => page.evaluate(() => window.__opera.S.playing);
+  const state = (page: Page) => page.evaluate(() => (window.__opera as unknown as { audio: () => string }).audio());
+  const outOfSight = (page: Page) => page.evaluate(() => { document.querySelector("#play")!.scrollIntoView(); window.scrollBy(0, 2000); });
+  test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1280, height: 800 }); await page.goto(PATH, { waitUntil: "networkidle" }); await begin(page); });
+
+  test("Again with Sound pressed is heard", async ({ page }) => {
+    await page.evaluate(() => window.__opera.go(window.__opera.END - 0.2));
+    await expect(hold(page)).toHaveText("Again", { timeout: 6000 });
+    await page.getByRole("button", { name: "Sound" }).click();
+    await expect.poll(() => state(page)).toBe("suspended");
+    await hold(page).click();
+    await expect.poll(() => playing(page)).toBe(true);
+    await expect.poll(() => state(page)).toBe("running");
+  });
+
+  test("Credits opened while playing and closed out of view: stopped while out, and it goes on when seen again", async ({ page }) => {
+    await page.evaluate(() => window.__opera.go(30));
+    await page.getByRole("button", { name: "Credits" }).click();
+    await outOfSight(page);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    expect(await playing(page)).toBe(false);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => playing(page)).toBe(true);
+    await expect(hold(page)).toHaveText("Hold");
+  });
+
+  test("Back after the end, out of view, goes on when seen again", async ({ page }) => {
+    await page.evaluate(() => window.__opera.go(window.__opera.END - 0.2));
+    await expect(hold(page)).toHaveText("Again", { timeout: 6000 });
+    await outOfSight(page);
+    await page.waitForTimeout(300);
+    await page.locator(".op-bar button").nth(0).evaluate((b: HTMLElement) => b.click());
+    expect(await playing(page)).toBe(false);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => playing(page)).toBe(true);
+  });
+
+  test("Again pressed out of sight does not play unseen, nor sound", async ({ page }) => {
+    await page.getByRole("button", { name: "Sound" }).click();
+    await page.evaluate(() => window.__opera.go(window.__opera.END - 0.2));
+    await expect(hold(page)).toHaveText("Again", { timeout: 6000 });
+    await outOfSight(page);
+    await page.waitForTimeout(300);
+    await hold(page).evaluate((b: HTMLElement) => b.click());
+    await page.waitForTimeout(300);
+    expect(await playing(page)).toBe(false);
+    await expect.poll(() => state(page)).toBe("suspended");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => playing(page)).toBe(true);
+    await expect.poll(() => state(page)).toBe("running");
+  });
+});
+
+test("a board that fails to load is a failed start: Begin again, and one status line says so", async ({ page }) => {
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  let fail = true;
+  await page.route(/\/_astro\/.*\.webp$/, (r) => (fail ? r.abort() : r.continue()));
+  const b = page.getByRole("button", { name: "Begin" });
+  await b.click();
+  await expect(page.locator(".op-bar [role=status]")).toHaveText("The stage did not load. Press Begin to try again.", { timeout: 30_000 });
+  await expect(b).not.toHaveAttribute("aria-disabled");
+  await expect(page.locator(".op-stage")).not.toHaveAttribute("aria-busy");
+  await expect(page.locator(".op-set .th")).toHaveCount(0);
+  fail = false;
+  await b.click();
+  await page.waitForFunction(() => window.__opera);
+  await expect(page.locator(".op-bar [role=status]")).toHaveText("");
+});
+
+test.describe("Act II's layers in the stills", () => {
+  test.use({ reducedMotion: "reduce" });
+  for (const [width, height] of [[390, 844], [820, 1180], [1440, 900]] as const) {
+    test(`${width}x${height}: the Doubter has his head and the Sweeper stands in front of the door`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(PATH, { waitUntil: "networkidle" });
+      await begin(page);
+      const at = (u: number) => page.evaluate((t) => { window.__opera.go(t); }, 70 + u);
+      const z = (id: string) => page.evaluate((i) => { const e = document.querySelector(`.op-set [data-id="${i}"]`) as HTMLElement | null; return e ? { z: getComputedStyle(e).zIndex, shown: getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0 } : null; }, id);
+      await at(60); // the Doubter is on
+      expect(await z("doubterH")).toEqual({ z: "27", shown: true });
+      expect((await z("doubter"))!.z).toBe("26");
+      await at(7.2); // the Sweeper speaks
+      expect(await z("sweeper")).toEqual({ z: "14", shown: true });
+      expect(Number((await z("doorframe"))!.z)).toBeLessThanOrEqual(14);
+    });
+  }
+});

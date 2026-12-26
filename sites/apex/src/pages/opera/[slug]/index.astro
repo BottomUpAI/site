@@ -8,7 +8,8 @@ import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import posters from "virtual:opera/posters";
 import Base from "../../../layouts/Base.astro";
-import { nameOf, PAINTINGS, pieces } from "../../../lib/opera";
+import { nameOf } from "../../../lib/agent-data";
+import { PAINTINGS, pieces } from "../../../lib/opera";
 import "../../../opera/player/page.css";
 
 export function getStaticPaths() {
