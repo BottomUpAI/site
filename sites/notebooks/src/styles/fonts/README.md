@@ -1,0 +1,2 @@
+`playfair-display-sc-latin-700-normal.woff2`: Playfair Display SC, bold, Latin, from `@fontsource/playfair-display-sc` 6.0.0, unchanged (SIL OFL 1.1, the licence beside it). It letters the spines of the shelf (`shelf.css`).
+It is a file here and not a package because the online build did not find the package's font from a stylesheet imported with `?url`, and left the page asking for a file that was not there.

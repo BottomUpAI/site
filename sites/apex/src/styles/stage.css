@@ -47,6 +47,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 .stage.ready #sun { transition: transform 58s linear; }
 .stage.ready #moon { transition: transform 58s linear, opacity 8s linear; }
 .stage.still #sun, .stage.still #moon, .stage.still .sky { transition: none; }
+.stage.resizing #sun, .stage.resizing #moon { transition: none !important; } /* a new window size is not the passing of time (stage.ts, measure) */
 .phase { position: absolute; inset: 0; width: 100%; height: 100%; }
 .phase path { fill: #0b1220; opacity: 0.86; }
 #sun { opacity: var(--glow); }

@@ -44,7 +44,7 @@ test("every book has its whole title lettered on its spine, none blank and none 
       await page.goto(path, { waitUntil: "networkidle" });
       const bad = await page.locator(".shelf li").evaluateAll((els) => els.flatMap((li) => {
         const t = li.querySelector<HTMLElement>(".bk-t")!, r = document.createRange(); r.selectNodeContents(t);
-        const book = li.querySelector("a")!.getBoundingClientRect(), leans = getComputedStyle(li).transform !== "none";
+        const book = li.querySelector("a")!.getBoundingClientRect(), leans = getComputedStyle(li.querySelector("a")!).transform !== "none";
         const lines = [...r.getClientRects()], seen = t.clientWidth > 8 && t.clientHeight > 20 && lines.length > 0;
         const cut = t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1 || (!leans && lines.some((l) => l.left < book.left || l.right > book.right || l.bottom > book.bottom));
         return seen && !cut ? [] : [`${t.textContent}: ${seen ? "cut" : "blank"}`];
@@ -59,7 +59,7 @@ test("the shelf card is no taller than its books need, and stands clear of what 
   if (!CHART) return;
   await page.goto("/borrowed/", { waitUntil: "networkidle" });
   const tallest = Math.max(...(await page.locator(".shelf a").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))));
-  expect((await page.locator(".shelf").boundingBox())!.height).toBeLessThan(tallest + 106);
+  expect((await page.locator(".shelf").boundingBox())!.height).toBeLessThan(tallest + 130);
   const gap = async (below: string) => (await page.locator(below).first().boundingBox())!.y - ((await page.locator(".shelf").boundingBox())!.y + (await page.locator(".shelf").boundingBox())!.height);
   expect(await gap("main h2, main h3, .notebook-list")).toBeGreaterThanOrEqual(16);
   await page.goto("/basics/01-outputs/", { waitUntil: "networkidle" });

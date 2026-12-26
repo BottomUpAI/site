@@ -119,8 +119,8 @@ test.describe("playing", () => {
     await expect(hold(page)).toBeFocused();
     await expect(page.locator(".op-bar button")).toHaveText(["Back", "Hold", "Sound", "Credits"]);
     await expect(page.locator(".op-stage .th")).toHaveAttribute("aria-hidden", "true");
-    await page.waitForTimeout(2500);
-    expect(await clock(page)).toBeGreaterThan(1.5);
+    // The play counts drawn frames, so a busy machine plays it slowly: wait for the clock, not for a time.
+    await expect.poll(() => clock(page), { timeout: 20_000 }).toBeGreaterThan(1.5);
     await page.waitForFunction(() => document.querySelector(".op-poster") === null);
     expect(bad).toEqual([]);
   });
@@ -135,8 +135,7 @@ test.describe("playing", () => {
     expect(await clock(page)).toBe(t0);
     await hold(page).click();
     await expect(hold(page)).toHaveText("Hold");
-    await page.waitForTimeout(700);
-    expect(await clock(page)).toBeGreaterThan(t0 + 0.4);
+    await expect.poll(() => clock(page), { timeout: 10_000 }).toBeGreaterThan(t0 + 0.4);
     await page.locator(".op-set").click({ position: { x: 200, y: 300 } });
     await expect(hold(page)).toHaveText("Go on");
     await page.locator(".op-set").click({ position: { x: 200, y: 300 } });
@@ -240,6 +239,19 @@ test.describe("keyboard", () => {
     await expect(hold(page)).toBeFocused();
     await page.keyboard.press("Space");
     await expect(hold(page)).toHaveText("Go on");
+  });
+  test("closing the credits does not take the focus back from a reader who has already moved on", async ({ page }) => {
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    await begin(page);
+    await page.getByRole("button", { name: "Credits" }).click();
+    const now = await page.evaluate(async () => {
+      document.querySelector<HTMLDialogElement>("dialog.op-credits")!.close();
+      const first = document.activeElement?.textContent; // the browser has given it back already
+      document.querySelector<HTMLElement>(".op-bar button:nth-of-type(2)")!.focus();
+      await new Promise((ok) => setTimeout(ok, 200)); // the dialog's close event comes after
+      return [first, document.activeElement?.textContent];
+    });
+    expect(now).toEqual(["Credits", "Hold"]);
   });
   test("the play waits behind the credits and goes on after", async ({ page }) => {
     await page.goto(PATH, { waitUntil: "networkidle" });

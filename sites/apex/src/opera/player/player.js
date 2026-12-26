@@ -74,7 +74,7 @@ export async function begin({ root, begin: beginBtn, piece }) {
   // the credits, in a dialog; the play waits behind them
   const dlg = el('dialog', 'op-credits'), h = el('h2', '', 'Credits'), body = el('div'), form = el('form'), close = button('Close'); dlg.setAttribute('aria-labelledby', 'op-credits-h'); h.id = 'op-credits-h'; form.method = 'dialog'; form.append(close); dlg.append(h, body, form); root.append(dlg);
   cred.onclick = () => { const src = root.ownerDocument.querySelector('[data-credits]').cloneNode(true); src.querySelector('h2')?.remove(); body.replaceChildren(...src.childNodes); dlg.showModal(); apply(); };
-  dlg.onclose = () => { apply(); cred.focus(); };
+  dlg.onclose = () => { apply(); if (document.activeElement === document.body) cred.focus(); }; // (the browser gives the focus back as the dialog closes; this event comes later, when the reader may have moved on)
   close.onclick = () => dlg.close();
 
   // a play nobody sees waits: scrolled out of sight (under 5 percent of the stage showing) it pauses as Hold does, and goes on by itself when it is back; a hold stays a hold
