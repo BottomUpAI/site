@@ -180,7 +180,7 @@ export function startStage(win: Window): Stage | undefined {
     // the light by depth: each board's colour matrix for the hour (only what changed is written: a write costs the board a new raster)
     const hr = hourOf(sky);
     for (const [id, v] of Object.entries(lightValues(hr))) {
-      const m = (matrices[id] ??= document.querySelector(`#lf-${id} feColorMatrix`));
+      const m = id in matrices ? matrices[id] : (matrices[id] = document.querySelector(`#lf-${id} feColorMatrix`));
       if (m && m.getAttribute("values") !== v) m.setAttribute("values", v);
     }
     root.style.setProperty("--foot", footlight(hr).toFixed(3));

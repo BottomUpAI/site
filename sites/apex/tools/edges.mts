@@ -1,7 +1,8 @@
 // usage: node tools/edges.mts <baseURL> [widths=390,1440] : the colour step (OKLab dE x100) across each shared edge of the sea, at the seven hours; prints the table and the weakest pair
 import { chromium } from "@playwright/test";
 import { EDGES, HOURS, measureEdges, openAt } from "../tests/e2e/stage-light-lib.ts";
-const [base, ws = "390,1440"] = process.argv.slice(2);
+const base = process.argv[2] ?? "";
+const ws = process.argv[3] ?? "390,1440";
 const b = await chromium.launch();
 for (const w of ws.split(",").map(Number)) {
   console.log(`\n${w} px   ` + HOURS.join("  "));

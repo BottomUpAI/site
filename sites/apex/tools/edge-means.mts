@@ -2,7 +2,7 @@
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { EDGES, openAt } from "../tests/e2e/stage-light-lib.ts";
-const [base] = process.argv.slice(2);
+const base = process.argv[2] ?? "";
 const b = await chromium.launch();
 const out: Record<string, { up: number[]; dn: number[] }[]> = {};
 for (const w of [390, 1440]) {

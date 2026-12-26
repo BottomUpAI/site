@@ -15,7 +15,7 @@ const score = () => {
     let mn = 99;
     for (const h of hours) {
       const sum = (key: "up" | "dn") => [0, 1, 2].map((c) => (means[name]![0]![key][c]! + means[name]![1]![key][c]!) / 2);
-      for (const B of BOARDS) if (tw[B.id] !== undefined) B.tw = tw[B.id];
+      for (const B of BOARDS) if (tw[B.id] !== undefined) (B as { tw?: number }).tw = tw[B.id]!;
       const up = apply(matrixFor(ROWS[k]!, h), sum("up")), dn = apply(matrixFor(ROWS[k + 1]!, h), sum("dn"));
       const a = oklab(...(up as [number, number, number])), b = oklab(...(dn as [number, number, number]));
       mn = Math.min(mn, 100 * Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));

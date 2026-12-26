@@ -51,7 +51,7 @@ const copies = (r: (typeof ROWS)[number]) => Array.from({ length: ROW_COPIES }, 
 const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${copies(r)}<i class="fill"></i></div>${r.id === "foam" ? `<div class="lit"><div class="strip">${copies(r)}</div></div>` : ""}</div>`;
 // the light's filters: one colour matrix per board, written here for the afternoon (the first paint) and by the clock after (scripts/stage.ts)
 const lf = lightValues(hourOf(skyAt(new Date(Date.UTC(2026, 11, 25, 20, 30)))));
-const filters = Object.entries(lf).map(([id, v]) => `<filter id="lf-${id}" color-interpolation-filters="sRGB" x="-5%" y="-10%" width="110%" height="120%"><feColorMatrix type="matrix" values="${v}"/></filter>`).join("");
+const filters = Object.entries(lf).map(([id, v]) => `<filter id="lf-${id}" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="-3000" y="-3000" width="9000" height="9000"><feColorMatrix type="matrix" values="${v}"/></filter>`).join("");
 const kids = PARTS.filter((p) => p.id !== "ship");
 const ports = Array.from({ length: PORT.n }, (_, i) => `<i class="port n${i}"></i>`).join("");
 const MOON_R = 11;
