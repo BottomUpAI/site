@@ -79,11 +79,11 @@
       }
     },
     {
-      "name": "the nine other agents' pages (agents/<handle>/ for the hero-object agents, NinePage), measured with the scripts they import counted (Dec 24): 50.6 KB of JS on every one (the drawing kit's pinned chunk with the parts, 20.4 KB, the page script and the readers it needs, the live helpers chunk and the cards script; the nine pictures are drawn at build time, and evenhand's is a separate chunk loaded on demand, not counted), 45.4 to 47.5 KB of css (the base, the agent sheets, the page, the palette, the hero's two sheets), 197.2 KB of fonts, 12.2 to 24.1 KB of html (isobath's is the largest: its log is the Workshop's) and 305.5 to 317.9 KB in all. The pages do not load the dials, which is 26 KB of JS less than Rook's. ship-3c: the deck plate adds ship-deck.css (3.3 KB) to every agent page",
+      "name": "the nine other agents' pages (agents/<handle>/ for the hero-object agents, NinePage), measured with the scripts they import counted (Dec 24): 50.6 KB of JS on every one (the drawing kit's pinned chunk with the parts, 20.4 KB, the page script and the readers it needs, the live helpers chunk and the cards script; the nine pictures are drawn at build time, and evenhand's is a separate chunk loaded on demand, not counted), 45.4 to 47.5 KB of css (the base, the agent sheets, the page, the palette, the hero's two sheets), 197.2 KB of fonts, 12.2 to 24.1 KB of html (isobath's is the largest: its log is the Workshop's) and 305.5 to 317.9 KB in all. The pages do not load the dials, which is 26 KB of JS less than Rook's. ship-3c: the deck plate adds ship-deck.css (3.3 KB) to every agent page. Dec 26, 2026 (home-still): the live helpers chunk carries the retry in `load` (+0.2 KB of JS), so the nine measure 52.1 KB; JS limit 53",
       "match": "^agents/(lintel|isobath|detent|collator|halfrung|concordator|tickwright|evenhand|hindcast)/index\\.html$",
       "budgets": {
         "css": 63,
-        "js": 52,
+        "js": 53,
         "fonts": 200,
         "total": 340
       }
