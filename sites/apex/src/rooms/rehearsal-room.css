@@ -1,0 +1,102 @@
+/* The rehearsal room (/learning/): the viewport is a room, the house's navy-and-gold damask under one warm lamp. The counts are the
+   sheets on a row of music stands standing on the floorboards, where a player could sit; the subjects are the part list; the charts are
+   scores pinned under a picture rail. Every word and number is HTML on cream paper with dark ink in every scheme (.paper); the room
+   around ignores the reader's scheme. Only the learning overview links this file. Nothing here moves; print is plain paper (screen only). */
+@media screen {
+:root {
+  --brass: #c9a452; --brass-hi: #e9d08e; --brass-lo: #9a7a35; --cream: #f6efde; --cream-edge: #dccfae; --on-dark: #efe6d0;
+}
+html[data-look="chart"]:root {
+  background:
+    radial-gradient(70rem 40rem at 50% 6rem, rgba(243, 199, 107, 0.16), transparent 70%),
+    linear-gradient(rgba(13, 22, 32, 0.62), rgba(13, 22, 32, 0.74)),
+    #1a222d url("./art/paper.webp") 0 0 / 256px;
+}
+html[data-look="chart"] body { background: none; }
+main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
+main > :is(h1, h2) { color: var(--on-dark); border-color: var(--brass-lo); }
+
+/* a sheet of paper in the room: light ground, dark ink, the light scheme's tokens (and the cards' light ramp) whatever the reader's scheme */
+.paper {
+  color-scheme: light;
+  --color-bg: var(--cream); --color-fg: #1d1b18; --color-muted: #554f46; --color-rule: #ddd3bd;
+  --color-link: #1f4e8c; --color-link-visited: #5a3d8a; --color-focus: #1f4e8c;
+  --g-missed: #d1532f; --g-learning: #bfe1ee; --g-rebuilt: #4aa3c2; --g-settled: #086f91; --g-overdue: #b9b2a6; --g-good: #2f87a8; --g-easy: #086f91; --g-axis: #ddd3bd;
+  --chart-brass: #b08d4a;
+  color: var(--color-fg); background: var(--cream); border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge);
+}
+.rh-words, .rh-subjects, .rh-score { box-sizing: border-box; padding: var(--space-3); }
+.rh-words { max-width: var(--measure); }
+.rh-words > :first-child { margin-top: 0; }
+.rh-words > :last-child { margin-bottom: 0; }
+
+/* ---- the stands: one row on the floorboards. Each stand is the painting, cut in nine (border-image): its crown, its side scrolls and its
+   ledge, column and feet keep their size; only the sheet between them grows, so long words or large text make a taller sheet, never a
+   spill. The slices are in the painting's pixels (640 square); the widths follow the stand's own width (cqw). On a phone the five counts
+   share two stands, so the words keep their size and the row stays one row; from 40rem every count has its own stand. ---- */
+.rh-stands {
+  /* as many stands abreast as the width holds at the text's size: all of them at any width, fewer rows only when the text is enlarged */
+  position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--stand-min)), 1fr)); gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-4); padding: 0 var(--space-2) 0.5rem; --stand-min: 7rem; --side: 13cqw;
+}
+/* the floor: boards running back to the wall, darker where they meet it, a skirting board along the join */
+.rh-stands::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 2.6rem; border-radius: 2px;
+  background:
+    linear-gradient(#0e0a06 0 3px, #5a3d22 3px 5px, transparent 5px),
+    linear-gradient(rgba(14, 10, 6, 0.72), rgba(14, 10, 6, 0.18) 70%, rgba(14, 10, 6, 0.35)),
+    repeating-linear-gradient(90deg, transparent 0 9rem, rgba(20, 12, 4, 0.5) 9rem calc(9rem + 1px)),
+    #7a4f28 url("../stage/art/plywood-s.webp") 0 0 / 160px;
+  box-shadow: 0 10px 18px -10px #000;
+}
+.rh-half, .rh-stand { position: relative; display: flex; flex-direction: column; container-type: inline-size; }
+/* a soft shadow on the boards where the feet stand */
+.rh-half::before, .rh-stand::before {
+  content: ""; position: absolute; left: 14%; right: 14%; bottom: -0.45rem; height: 1rem;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+}
+.rh-desk, .rh-sheet { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; margin: 0; text-align: center; color: #1d1b18; }
+/* the stand (on a phone the desk that holds a half of the counts, from 40rem each count's sheet) */
+.rh-desk, .rh-sheet {
+  box-sizing: border-box; min-height: 100cqw; padding: 0.3rem 0.1rem; background: var(--cream) padding-box;
+  border: solid transparent; border-width: 11.875cqw var(--side) 59.06cqw var(--side); border-image: url("./art/stand.webp") 76 124 378 119 stretch;
+}
+.rh-stand b { display: block; font: 600 var(--step-2)/1 var(--font-body); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.rh-stand span { display: block; font: 500 0.75rem/1.2 var(--font-ui); color: #3d3529; overflow-wrap: anywhere; }
+@media (max-width: 39.99rem) {
+  .rh-desk .rh-sheet { min-height: 0; padding: 0; border: 0; background: none; }
+  .rh-stand::before { content: none; }
+}
+@media (min-width: 40rem) {
+  .rh-stands { column-gap: var(--space-4); padding: 0 var(--space-3) 1.1rem; --stand-min: 6.5rem; --side: 19cqw; }
+  .rh-half, .rh-desk { display: contents; }
+  .rh-half::before { content: none; }
+  .rh-stand b { font-size: var(--step-1); }
+  .rh-stand span { font-size: 0.6875rem; text-wrap: balance; overflow-wrap: normal; }
+}
+
+/* ---- the subjects: the part list, on paper, the heartbeat's door at its foot ---- */
+.rh-subjects .lw-table { margin: 0; }
+/* enlarged text on a phone: a table may be wider than its sheet, and scrolls inside it rather than past the page */
+.rh-subjects { overflow-x: auto; }
+.rh-subjects td:first-child a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.rh-subjects .hb-door { margin: var(--space-3) 0 0; }
+
+/* ---- the charts: scores pinned under a brass picture rail ---- */
+.rh-charts {
+  display: grid; gap: var(--space-4); margin-top: var(--space-5); padding-top: var(--space-4);
+  background: linear-gradient(var(--brass-hi), var(--brass) 45%, var(--brass-lo)) 0 0 / 100% 6px no-repeat;
+}
+.rh-score { position: relative; padding-top: var(--space-4); }
+.rh-score::before, .rh-score::after {
+  content: ""; position: absolute; top: 0.55rem; width: 0.7rem; height: 0.7rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: 0 1px 2px #0008;
+}
+.rh-score::before { left: 0.6rem; }
+.rh-score::after { right: 0.6rem; }
+.rh-score .rule { margin-bottom: 0; }
+/* the charts' labels scale with them: one score above the other, each at least as wide as the page drew it before (side by side they
+   would draw their labels smaller); the threads, nearly square, stop at 40rem in the middle of their sheet, so a wide window does not
+   make them a screen tall */
+.rh-score .th { max-width: 40rem; margin-inline: auto; }
+}
