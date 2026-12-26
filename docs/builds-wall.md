@@ -110,6 +110,9 @@ Changes to the copied drawings, each marked `site:`:
 - A book's width comes from sections plus exercises, because the site's feed has no cell count.
 - The four games' kit of defs is shared.
 - The labels include the build's line and note.
+- The three studies' drawings letter nothing under 11px in the narrowest frame: the titles squeezed onto the ledger's
+  head, the dossier's label and the tray's card (under 5px, and on the brass plate whole) and the ledger's row numbers
+  are gone; the sums 216 and 224 are lettered larger.
 
 **Keeping in sync.** The prototype is the place to design a drawing. To bring a change across, copy the changed
 `src/*.js` over its counterpart here, then put back the import and export lines and every `site:` change (`git diff`

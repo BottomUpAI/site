@@ -41,8 +41,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
       let sh = `<rect x="22" y="24" width="292" height="160" fill="${PAL.ink}" opacity=".32" transform="translate(2.4 2.6)" class="pw-sd"/>`
         + `<rect x="22" y="24" width="292" height="160" fill="url(#${u}p)" stroke="${PAL.ink}" stroke-width="1" filter="url(#${u}g)"/>`
         + `<path d="M302 184L314 184L314 173Q308 180 302 184Z" fill="#c9b386" stroke="${PAL.ink}" stroke-width=".6" opacity=".9"/>`;
-      // heading
-      sh += letters(t.title, 'sign', 12, { x: 34, y: 47, fill: PAL.ink, track: .3, maxW: 110 });
+      // site: no heading lettered on the sheet: squeezed to fit, the title came out under 5px, and the brass plate under the board carries it whole
       // rules: navy row lines, oxblood margin, ink block dividers (six readings-blocks of two readers; double rule between clean and planted)
       const { x0, x1, y0, rows, rh, cols } = W, cw = (x1 - x0) / cols, yb = y0 + rows * rh;
       let rl = ''; for (let i = 0; i <= rows; i++) rl += `M30 ${f(y0 + i * rh)}H${x1 + 2}`;
@@ -57,14 +56,13 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
       let hd = ''; for (let b = 0; b < 6; b++) { const cx = x0 + (b * 2 + 1) * cw; if (b % 3 === 0) { hd += `<circle cx="${f(cx)}" cy="${y0 - 4.5}" r="1" fill="${PAL.ink}" opacity=".5"/>`; continue; }
         hd += `<rect x="${f(cx - 4)}" y="${y0 - 7}" width="8" height="5" fill="${PAL.parchment}" stroke="${PAL.ink}" stroke-width=".45"/><path d="M${f(cx - 2.6)} ${y0 - 5.3}H${f(cx + 2.6)}M${f(cx - 2.6)} ${y0 - 3.6}H${f(cx + (b % 3 === 1 ? 1 : 2.6))}" stroke="${PAL.ink}" stroke-width=".35"/>`; }
       sh += hd;
-      // row numbers 1..18 (the study's eighteen functions)
-      for (let i = 0; i < rows; i++) sh += letters(String(i + 1), 'ital', 5.2, { x: x0 - 6, y: f(y0 + i * rh + rh * .78), anchor: 'end', fill: PAL.sepia });
+      // site: the row numbers 1..18 are gone (5px at most on the page, never readable); the eighteen ruled rows still count the functions
       // 216 ticks, every one right
       let tk = ''; for (let i = 0; i < rows; i++) for (let c = 0; c < cols; c++) tk += tickD(x0 + (c + .5) * cw + (r() - .5) * 2, y0 + (i + .5) * rh, 4.4, r);
       sh += `<path d="${tk}" fill="none" stroke="${PAL.ink}" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" opacity=".88"/>`;
-      // the foot: summed, double-ruled
-      sh += `<path d="M240 ${f(yb + 3)}H294M240 ${f(yb + 13.4)}H294M240 ${f(yb + 15.2)}H294" stroke="${PAL.ink}" stroke-width=".6"/>`
-        + letters('216', 'sign', 9.5, { x: 292, y: f(yb + 11.6), anchor: 'end', fill: PAL.ink, track: .6 });
+      // the foot: summed, double-ruled (site: the sum lettered at 13.5, 11px or more in the narrowest frame, was 9.5)
+      sh += `<path d="M240 ${f(yb + 1.5)}H294M240 ${f(yb + 15)}H294M240 ${f(yb + 16.8)}H294" stroke="${PAL.ink}" stroke-width=".6"/>`
+        + letters('216', 'sign', 13.5, { x: 292, y: f(yb + 13), anchor: 'end', fill: PAL.ink, track: .6 });
       s += `<g class="pw-sh">${sh}</g>`;
       // the clip: a brass plate with a rolled lever, riveted to the board, its shadow down-right on the sheet
       s += `<path d="M132 11H210V32Q171 38 132 32Z" fill="${PAL.ink}" opacity=".38" transform="translate(2.5 3)"/>`
@@ -99,11 +97,12 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
       s += `<rect x="${D.x}" y="${D.y}" width="${D.w - 4}" height="${D.h}" rx="2.5" fill="url(#${u}m)" stroke="${PAL.ink}" stroke-width="1.3" filter="url(#${u}g)"/>`
         + `<path d="M${D.x + D.w - 4} ${D.y + 4}V${D.y + D.h - 2}H${D.x + 3}" fill="none" stroke="url(#${u}h)" stroke-width="6" opacity=".6"/>`
         + `<path d="M${D.x + 3} ${D.y + D.h - 3}V${D.y + 3}H${D.x + D.w - 7}" fill="none" stroke="#f0dca8" stroke-width=".9" opacity=".7"/>`;
-      // the pasted title label and the docket number (its 224 counted runs)
+      // the pasted label and the docket number (its 224 counted runs)
+      // site: the label is left blank (the title squeezed onto it was under 5px; the brass plate carries it whole), and the
+      // docket number is lettered at 13.5, 11px or more in the narrowest frame (was 9)
       s += `<rect x="28" y="40" width="114" height="30" fill="${PAL.ink}" opacity=".3" transform="translate(1.4 1.6)"/><rect x="28" y="40" width="114" height="30" fill="${PAL.parchment}" stroke="${PAL.ink}" stroke-width=".9"/>`
         + `<rect x="31" y="43" width="108" height="24" fill="none" stroke="${PAL.sepia}" stroke-width=".6"/>`
-        + letters(t.title, 'ital', 15, { x: 85, y: 60, anchor: 'middle', fill: PAL.ink, maxW: 98 })
-        + `<path d="M28 31H62" stroke="${PAL.sepia}" stroke-width=".5"/>` + letters('224', 'ital', 9, { x: 30, y: 29.5, fill: PAL.ink });
+        + `<path d="M28 33H66" stroke="${PAL.sepia}" stroke-width=".5"/>` + letters('224', 'ital', 13.5, { x: 30, y: 31, fill: PAL.ink });
       // the navy tape: round the cover top to bottom, cut through under the seal; the loose ends lie apart
       const tx = 158;
       s += `<path d="M${tx - 4} ${D.y}V112M${tx + 4} ${D.y}V112" stroke="${PAL.ink}" stroke-width=".7"/><rect x="${tx - 4}" y="${D.y}" width="8" height="94" fill="${PAL.navy}"/>`
@@ -203,12 +202,12 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
         return `<g class="pl-${P.key}">${o}</g>`;
       };
       for (const P of PILES) s += pile(P);
-      // the front lip, with a brass card-holder and the study's name on its card
+      // the front lip, with a brass card-holder and its card (site: the card is blank: the study's name squeezed onto it was
+      // under 4px; the brass plate under the tray carries it whole)
       s += `<path d="M8 152H326V188H8Z" fill="url(#${u}o)" stroke="${PAL.ink}" stroke-width="1.3"/>` + woodGrain(r, 10, 324, 155, 186, 3, '#1c1108', .6)
         + `<path d="M10 154H324" stroke="#a87a4a" stroke-width="1" opacity=".6"/><path d="M10 187H325V154" fill="none" stroke="url(#${u}h)" stroke-width="3.5"/>`
         + `<rect x="114" y="158" width="110" height="24" rx="2" fill="${PAL.ink}" opacity=".38" transform="translate(1.6 1.8)"/><rect x="114" y="158" width="110" height="24" rx="2" fill="url(#${u}b)" stroke="${PAL.ink}" stroke-width="1"/>`
         + `<rect x="119" y="161.5" width="100" height="17" fill="${PAL.parchment}" stroke="${PAL.ink}" stroke-width=".6" filter="url(#${u}g)"/><rect x="119" y="161.5" width="100" height="3" fill="${PAL.ink}" opacity=".22"/>`
-        + letters(t.title, 'ital', 12, { x: 169, y: 174.6, anchor: 'middle', fill: PAL.ink, maxW: 92 })
         + pinHead(116.8, 170, u + 'b', 1.4) + pinHead(221.2, 170, u + 'b', 1.4);
       return s;
     },
