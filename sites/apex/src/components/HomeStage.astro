@@ -48,9 +48,7 @@ const part = (p: (typeof PARTS)[number]) => `<div class="p" id="b-${p.id}" data-
 /** A wave row: three copies side by side, the outer two mirrored so the water runs on. */
 const copies = (r: (typeof ROWS)[number]) => Array.from({ length: ROW_COPIES }, (_, k) => pic(r.art, 125, `rw c${k}${k % 2 ? "" : " fl"}`)).join("");
 /** The front row also carries a lit copy of its crests (the footlights, light on the board's own paint: see lib/depth-light.ts). */
-const row = (r: (typeof ROWS)[number]) => r.id === "foam"
-  ? `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="body"><div class="strip">${copies(r)}<i class="fill"></i></div></div><div class="lit"><div class="strip">${copies(r)}</div></div></div>`
-  : `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${copies(r)}<i class="fill"></i></div></div>`;
+const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="body"><div class="strip">${copies(r)}<i class="fill"></i></div></div>${r.id === "foam" ? `<div class="lit"><div class="strip">${copies(r)}</div></div>` : ""}</div>`;
 // the light's filters: one colour matrix per board, written here for the afternoon (the first paint) and by the clock after (scripts/stage.ts)
 const lf = lightValues(hourOf(skyAt(new Date(Date.UTC(2026, 11, 25, 20, 30)))));
 const filters = Object.entries(lf).map(([id, v]) => `<filter id="lf-${id}" color-interpolation-filters="sRGB" x="-5%" y="-10%" width="110%" height="120%"><feColorMatrix type="matrix" values="${v}"/></filter>`).join("");
@@ -93,7 +91,6 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       <Fragment set:html={kids.map(part).join("")} />
       <div class="p eyes" id="b-eyes" data-depth="3"><Fragment set:html={pic(EYES.art, EYES.w, "pi", true)} /></div>
     </div>
-    <svg class="lf" aria-hidden="true" focusable="false"><defs set:html={filters} /></svg>
     <div class="glow" aria-hidden="true">{[-1, 0, 1].flatMap(() => LAMPS.map(() => <i></i>))}</div>
     {/* the sign: the site's name painted on a board that hangs by two wires from behind the valance. The h1 is the real name (read, searched, and shown if the picture is not) */}
     <div class="sign" id="sign">
@@ -119,4 +116,5 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
     </div>
     <p class="wake-read" id="wake-read"></p>
   </div>
+  <svg class="lf" aria-hidden="true" focusable="false"><defs set:html={filters} /></svg>
 </section>

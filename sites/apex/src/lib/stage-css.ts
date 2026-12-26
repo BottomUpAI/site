@@ -28,8 +28,8 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   out.push(`@container (min-width: 641px){${ROWS.map((r) => `#r-${r.id} .strip{left:${U(-r.off)}}`).join("")}}`);
   out.push(`.fill{height:100%}`);
   // each wave row is lit by its own colour matrix (lib/depth-light.ts; the filters are in HomeStage.astro)
-  // (the front row carries it on its body, so the footlights' lit copy beside it is not lit twice)
-  out.push(ROWS.map((r) => `${r.id === "foam" ? "#r-foam>.body" : `#r-${r.id}`}{filter:url(#lf-${r.id})}`).join(""));
+  // (on the row's body, a child that stays still: the row itself is restyled every frame by the script, and a filter reference re-resolved each time costs style time; it also keeps the footlights' lit copy beside it from being lit twice)
+  out.push(ROWS.map((r) => `#r-${r.id}>.body{filter:url(#lf-${r.id})}`).join(""));
   out.push(`#coast{z-index:${COAST.z};left:${U(COAST.x)};bottom:${U(COAST.y)};width:${U(COAST.w)}${COAST.mirror ? ";transform:scaleX(-1)" : ""}}`);
   FAR_SHIPS.forEach((f, i) => out.push(`.far-ship.f${i}{z-index:9;left:calc(${f.x * 100}% - var(--su) * ${f.w / 2});bottom:${U(FAR_SHIP_Y)};width:${U(f.w)}${f.flip ? ";transform:scaleX(-1)" : ""}}`));
   // the hung boards: each in its own plane (a fixed order), with its wire and ring as its own children at the same depth
