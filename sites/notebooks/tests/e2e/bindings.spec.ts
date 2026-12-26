@@ -111,3 +111,34 @@ test("text at 200%: every title is still whole", async ({ page }) => {
     expect(cut, `${width}`).toEqual([]);
   }
 });
+
+test("every book has a head and a foot compartment worth tooling, and its title whole in its piece", async ({ page }) => {
+  test.skip(!CHART);
+  for (const width of [390, 820, 1180]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/basics/"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      const rows = await page.locator(".shelf li").evaluateAll((els) => els.map((li) => {
+        const h = (q: string) => li.querySelector(q)!.getBoundingClientRect().height;
+        const pn = li.querySelector<HTMLElement>(".pn")!, span = li.querySelector(".bk-t span")!.getBoundingClientRect(), p = pn.getBoundingClientRect();
+        return { title: li.querySelector(".bk-t span")!.textContent, head: h(".cp.t:not(.x)"), foot: h(".cp.b:not(.x)"), bk: h(".bk"), whole: span.top >= p.top - 0.5 && span.bottom <= p.bottom + 0.5 && span.left >= p.left - 0.5 && span.right <= p.right + 0.5 };
+      }));
+      expect(rows.filter((r) => r.head < 38 || r.foot < 38).map((r) => `${r.title}: ${r.head}/${r.foot}`), `${path} at ${width}: compartments`).toEqual([]);
+      expect(Math.min(...rows.map((r) => r.bk)), "the shortest book").toBeGreaterThanOrEqual(230);
+      expect(rows.filter((r) => !r.whole).map((r) => r.title), `${path} at ${width}: titles inside their pieces`).toEqual([]);
+    }
+  }
+});
+
+test("the legend's swatches are each a piece of its binding and differ; every book carries a mark that it opens", async ({ page }) => {
+  test.skip(!CHART);
+  await page.goto("/", { waitUntil: "networkidle" });
+  const sw = await page.locator(".shelf figcaption span:not(.hint)").evaluateAll((els) => els.map((e) => getComputedStyle(e, "::before").backgroundImage));
+  expect(sw.length).toBeGreaterThan(1);
+  expect(new Set(sw).size, "swatches differ").toBe(sw.length);
+  const tabs = await page.locator(".shelf li:not(.out) .mk").evaluateAll((els) => els.map((e) => getComputedStyle(e, "::before").clipPath));
+  expect(tabs.every((c) => c !== "none")).toBe(true);
+  const foot = await page.locator(".shelf .foot").boundingBox(), cap = await page.locator(".shelf figcaption").boundingBox(), shelf = await page.locator(".shelf").boundingBox();
+  expect(shelf!.y + shelf!.height - (cap!.y + cap!.height), "no empty band under the legend").toBeLessThan(60);
+  expect(foot).not.toBeNull();
+});
