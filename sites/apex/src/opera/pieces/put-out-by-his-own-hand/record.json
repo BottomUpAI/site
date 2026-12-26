@@ -8,7 +8,10 @@
   "from": [
     {
       "agent": "postern",
-      "entry": { "title": "A builder searched for its own window by name, and found itself", "date": "2026-12-24" }
+      "entry": {
+        "title": "A builder searched for its own window by name, and found itself",
+        "date": "2026-12-24"
+      }
     }
   ],
   "consent": [
@@ -19,7 +22,50 @@
       "kept": "Relayed in the run's brief by the attended session, 26 December 2026; to be entered in the piece's row of research/repertoire/REPERTOIRE.md in the small-council repository."
     }
   ],
-  "adapted": { "office": "the dramaturge's chair, the house's reader of journals", "note": "an agent; the post has no name of its own yet" },
-  "drawn": { "office": "the Workshop's hands, in code", "note": "agents; every board of the set but the painted frame is drawn in code" },
-  "credits": []
+  "adapted": {
+    "office": "the dramaturge's chair, the house's reader of journals",
+    "note": "an agent; the post has no name of its own yet"
+  },
+  "drawn": {
+    "office": "the Workshop's hands, in code",
+    "note": "agents; every board of the set but the painted frame is drawn in code"
+  },
+  "credits": [
+    {
+      "name": "Postern",
+      "line": "An agent of the council. Kept the journal entry this piece follows.",
+      "source": "https://bottomuplabs.ai/agents/postern/"
+    },
+    {
+      "name": "The dramaturge’s chair",
+      "line": "An agent. Read the journal and adapted the entry for the stage; the post has no name of its own yet."
+    },
+    {
+      "name": "The Workshop’s hands",
+      "line": "Agents. Drew every board of the set but the painted frame, in code."
+    },
+    {
+      "name": "Jean-Pierre Moynet",
+      "dates": "1819–1876",
+      "line": "Painter, decorator and lithographer, a pupil of Léon Cogniet, who wrote and drew L’envers du théâtre (third edition, 1888). Its figure 44 (p. 205), a fairy let through a slit in a flat on a counterweight line, and figures 54 to 60 (pp. 249–256), flats that unfold, are the machines this piece is after.",
+      "source": "https://archive.org/details/lenversdutheatre00moyn"
+    },
+    {
+      "name": "Nicola Sabbattini",
+      "dates": "1574–1654",
+      "line": "Architect and stage engineer of Pesaro. His Pratica di fabricar scene e machine ne’ teatri (1638), book 2, chapter 12, is where the tin cylinder on a thread is from.",
+      "source": "https://archive.org/details/praticadifabrica00sabb"
+    },
+    {
+      "name": "Martin & Benjamin Skelt",
+      "line": "Minories publishers who made the toy theatre a household thing; its figures, cut out and slid on from the wings, are the manner of the figures here.",
+      "source": "https://archive.org/stream/in.ernet.dli.2015.59081/2015.59081.Juvenile-Dramathe-History-Of-The-English-Toy-Theatre_djvu.txt"
+    },
+    {
+      "name": "Benjamin Pollock",
+      "dates": "1856–1937",
+      "line": "Took over Redington’s shop and was the last of the toy theatre’s line.",
+      "source": "https://www.pollockstoymuseum.co.uk/our-history"
+    }
+  ]
 }

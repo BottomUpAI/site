@@ -1,0 +1,104 @@
+// The opera house's front page and its links, built from fixture pieces (OPERA_DIR): open with two pieces (one whose entry has an
+// address, one without), and shut with a piece the door leaves out. Plus the real record's credits and the footer rule.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Window } from "happy-dom";
+import { chartMap, chartNav } from "@bottomuplabs/ui/nav";
+import { beforeAll, expect, test } from "vitest";
+import { pieces } from "../../src/lib/opera";
+
+const site = fileURLToPath(new URL("../..", import.meta.url));
+const fx = (n: string) => fileURLToPath(new URL(`../fixtures/opera/${n}`, import.meta.url));
+const ASTRO = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
+const build = (dir: string) => {
+  const out = mkdtempSync(join(tmpdir(), "apex-opera-"));
+  const run = spawnSync(ASTRO, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, LOOK: "chart", AGENT_PAGES: "1", COUNCIL_PAGE: "1", OPERA_DIR: dir, HOME_MONTH: "2026-12" } });
+  expect(run.status, run.stdout + run.stderr).toBe(0);
+  return out;
+};
+const dom = (file: string) => { const w = new Window(); w.document.documentElement.innerHTML = readFileSync(file, "utf8"); return w.document as unknown as Document; };
+const hrefs = (d: Document) => [...d.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+
+let open = "";
+let shut = "";
+let solo = "";
+beforeAll(() => { open = build(fx("open")); shut = build(fx("closed")); solo = build(fx("solo")); }, 400_000);
+
+test("an open house: one h1, the bill of the latest piece, one way in, a row of every piece", () => {
+  const d = dom(join(open, "opera", "index.html"));
+  expect(d.querySelectorAll("h1")).toHaveLength(1);
+  expect(d.querySelector("h1")!.textContent).toBe("Opera House");
+  const bill = d.querySelector(".oh-bill")!;
+  expect(bill.querySelector("h2")!.textContent).toBe("Second Fixture");
+  expect([...bill.querySelectorAll("a")].filter((a) => a.getAttribute("href")!.startsWith("/opera/"))).toHaveLength(1);
+  expect(bill.querySelector(".oh-button")!.getAttribute("href")).toBe("/opera/second-fixture/");
+  expect(bill.textContent).toContain("Adapted by the fixture chair");
+  expect(bill.textContent).toContain("Drawn by the fixture hands");
+  expect([...d.querySelectorAll(".oh-pieces a")].map((a) => a.getAttribute("href"))).toEqual(["/opera/first-fixture/", "/opera/second-fixture/"]);
+  expect([...d.querySelectorAll("script")].filter((x) => !x.getAttribute("src"))).toHaveLength(0);
+  expect(d.querySelectorAll("main .turn")).toHaveLength(1);
+});
+
+test("the entry's own link is shown only when the record has one; the journal links to the agent's page", () => {
+  const d = dom(join(open, "opera", "index.html"));
+  expect(hrefs(d)).toContain("https://example.org/entry");
+  expect(hrefs(d)).toContain("/agents/rook/");
+  // credits: a source is a link, no source is plain text
+  expect(hrefs(d)).toContain("https://example.org/maker");
+  expect([...d.querySelectorAll("span.cr-name")].map((x) => x.textContent)).toContain("No Page Maker");
+  const plain = dom(join(solo, "opera", "index.html"));
+  expect(plain.querySelector(".oh-from cite")!.textContent).toContain("An entry of postern");
+  expect(plain.querySelector(".oh-from cite a")).toBeNull();
+  expect(hrefs(plain).filter((h) => h?.startsWith("https://example.org/entry"))).toEqual([]);
+  expect(hrefs(plain)).toContain("/agents/postern/");
+});
+
+test("agents' pages link each of their pieces by its title, and an agent with none has no link", () => {
+  expect(hrefs(dom(join(open, "agents", "postern", "index.html")))).toContain("/opera/first-fixture/");
+  expect(hrefs(dom(join(open, "agents", "rook", "index.html")))).toContain("/opera/second-fixture/");
+  const pl = dom(join(open, "agents", "postern", "index.html")).querySelector(".ap-pieces a")!;
+  expect(pl.textContent).toBe("First Fixture");
+  expect(hrefs(dom(join(open, "agents", "postern", "index.html"))).filter((h) => h?.startsWith("/opera/"))).toEqual(["/opera/first-fixture/"]);
+  expect(hrefs(dom(join(open, "agents", "akmon", "index.html"))).filter((h) => h?.startsWith("/opera/"))).toEqual([]);
+  expect(hrefs(dom(join(open, "agents", "lintel", "index.html"))).filter((h) => h?.startsWith("/opera/"))).toEqual([]);
+});
+
+test("the footer lists Opera when the house is open, and the header never does", () => {
+  const d = dom(join(open, "credits", "index.html"));
+  expect([...d.querySelectorAll(".site-foot a")].map((a) => a.textContent)).toContain("Opera");
+  expect([...d.querySelectorAll(".site-nav a")].map((a) => a.textContent)).not.toContain("Opera");
+});
+
+test("a shut house has no page, no footer link, no agent link and no picture", () => {
+  expect(existsSync(join(shut, "opera"))).toBe(false);
+  const d = dom(join(shut, "credits", "index.html"));
+  expect([...d.querySelectorAll(".site-foot a")].map((a) => a.textContent)).not.toContain("Opera");
+  expect(hrefs(dom(join(shut, "agents", "postern", "index.html"))).filter((h) => h?.startsWith("/opera/"))).toEqual([]);
+  expect(readFileSync(join(shut, "credits", "index.html"), "utf8")).not.toContain("bottomuplabs.ai/opera/");
+});
+
+test("the footer's map: Opera is in Watch; the apex drops it when the house is shut, other hosts keep it; the header has none", () => {
+  const labels = (apex: boolean, opera: boolean) => chartMap(apex, true, true, opera).flatMap((g) => g.links.map((l) => l.label));
+  expect(labels(true, true)).toContain("Opera");
+  expect(labels(true, false)).not.toContain("Opera");
+  expect(labels(false, false)).toContain("Opera");
+  expect(chartMap(true, true, true, true).find((g) => g.heading === "Watch")!.links.map((l) => l.label)).toContain("Opera");
+  expect(chartMap(true, true, true, true).flatMap((g) => g.links).find((l) => l.label === "Opera")!.href).toBe("https://bottomuplabs.ai/opera/");
+  for (const apex of [true, false]) expect(chartNav([{ label: "Blog", href: "/" }], apex).map((i) => i.label)).not.toContain("Opera");
+});
+
+test("Credits: every credit of every real piece names a maker and a line, and a source is an https address", () => {
+  const real = pieces();
+  expect(real.length).toBeGreaterThan(0);
+  for (const { record } of real) {
+    expect(record.credits.length).toBeGreaterThan(0);
+    for (const c of record.credits) {
+      expect(c.name.trim(), c.name).not.toBe("");
+      expect(c.line.trim(), c.name).not.toBe("");
+      if (c.source !== undefined) expect(c.source, c.name).toMatch(/^https:\/\/[^\s]+$/);
+    }
+  }
+});

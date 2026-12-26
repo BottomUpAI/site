@@ -9,10 +9,11 @@
 //   - record.slug is the folder's name and the record has the fields the pages print.
 // A piece left out is not an error and leaves no page, no link, no picture and no script in the build; `why` says in a line what stopped it.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
-/** The folder the pieces live in; OPERA_DIR swaps in another (the tests' fixtures). */
-export const operaDir = () => process.env["OPERA_DIR"] || new URL("./pieces/", import.meta.url).pathname;
+/** The folder the pieces live in; OPERA_DIR swaps in another (the tests' fixtures). Relative to the site's folder (where astro and the tests run),
+ *  not to this file: in a build this file is bundled into a chunk under dist/, where `import.meta.url` no longer points at src/. */
+export const operaDir = () => resolve(process.env["OPERA_DIR"] || "src/opera/pieces");
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

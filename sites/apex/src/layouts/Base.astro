@@ -2,6 +2,7 @@
 // The apex site's pages: the shared layout with this site's navigation.
 import SharedBase from "@bottomuplabs/ui/Base.astro";
 import type { NavItem, Room } from "@bottomuplabs/ui/nav";
+import { houseOpen } from "../lib/opera.ts";
 import { hasFeed } from "../lib/learning-feed.mjs";
 import { apexRoom, chartLook } from "@bottomuplabs/ui/nav";
 
@@ -31,4 +32,4 @@ const plate = room === undefined ? apexRoom(Astro.url.pathname) : room || undefi
 const HOME: NavItem = { label: "Bottom-Up Labs", href: "/" };
 ---
 
-<SharedBase {...rest} home={HOME} nav={NAV} {...(plate ? { room: plate } : {})}><slot name="head" slot="head" /><slot /></SharedBase>
+<SharedBase {...rest} opera={houseOpen()} home={HOME} nav={NAV} {...(plate ? { room: plate } : {})}><slot name="head" slot="head" /><slot /></SharedBase>

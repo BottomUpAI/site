@@ -9,6 +9,7 @@ import Cards from "@bottomuplabs/ui/Cards.astro";
 import * as D from "@bottomuplabs/ui/agents/draw";
 import Base from "../../layouts/Base.astro";
 import DeckPlate from "../../components/DeckPlate.astro";
+import PiecesOf from "../PiecesOf.astro";
 import { chartLook } from "@bottomuplabs/ui/nav";
 import deckCss from "../../styles/ship-deck.css?url";
 import { compose, emptyReadings, notLiveFold, PLANS, type PageSpec } from "../../lib/agent-page-compose.ts";
@@ -76,6 +77,7 @@ const EMBLEM = {
     </div>
     <div id="ap-asof" set:html={c.asof} />
     <Fragment set:html={fold} />
+    <PiecesOf handle={agent.handle} />
   </div>
   <Cards />
   <script>
