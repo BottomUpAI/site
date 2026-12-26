@@ -41,3 +41,17 @@ test("the weather map's sheets: the officials named on them and the one printer'
   const data = group("What the weather map is drawn from").map((p) => p.n);
   expect(data).toEqual(["National Weather Service", "NOAA Aviation Weather Center", "US Census Bureau", "Mike Bostock", "Natural Earth", "Open-Meteo"]);
 });
+
+test("the shelf's bindings: each maker from a source, the doubtful left out, and the typeface that letters the spines", () => {
+  const group = (h: string) => GROUPS.find((g) => g.h === h)!;
+  const bindings = group("The bindings on the notebook shelf");
+  expect(bindings.sub).toContain("1840 to 1910");
+  const names = bindings.people.map((p) => p.n);
+  for (const n of ["Archibald Leighton", "Joseph Zaehnsdorf & Joseph William Zaehnsdorf", "Thomas James Cobden-Sanderson", "The Doves Bindery", "Robert Riviere"]) expect(names).toContain(n);
+  // unverified or doubtful in the research notes: not credited
+  for (const n of ["Walter Crane", "Will Bradley", "Owen Jones", "Francis Bedford", "Louis Bouland", "Edward Bayntun"]) expect(names.join(" ")).not.toContain(n);
+  expect(bindings.people.find((p) => p.n === "Robert Riviere")!.l).toContain("deficient in originality");
+  const letters = group("Letters");
+  expect(letters.sub).toMatch(/^Five typefaces/);
+  expect(letters.people.map((p) => p.l).join(" ")).toContain("Playfair Display SC");
+});
