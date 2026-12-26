@@ -39,11 +39,11 @@ for (const { name, path } of PAGES) {
   });
 }
 
-// Dates in the timeline are short and must never break across lines.
+// Dates in the timeline (its own page, /timeline/) are short and must never break across lines.
 for (const width of [320, 1280]) {
-  test(`about: timeline dates stay on one line at ${width}px`, async ({ page }) => {
+  test(`timeline: dates stay on one line at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/about/", { waitUntil: "networkidle" });
+    await page.goto("/timeline/", { waitUntil: "networkidle" });
     const lines = await page.locator(".timeline time").evaluateAll((times) =>
       // Count the text's line boxes: the element itself stretches to its grid row.
       times.map((t) => {

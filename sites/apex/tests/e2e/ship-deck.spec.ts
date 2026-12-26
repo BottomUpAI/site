@@ -99,26 +99,6 @@ test.describe("chart look", () => {
     expect(r.violations).toEqual([]);
   });
 
-  test("/about/: a flag for each entry, each a link to its entry, and the page does not move when tapped", async ({ page }) => {
-    await page.goto("/about/");
-    const flags = page.locator(".course a");
-    const n = await page.locator(".timeline li").count();
-    expect(n).toBeGreaterThan(0);
-    await expect(flags).toHaveCount(n);
-    for (let i = 0; i < n; i++) {
-      const href = (await flags.nth(i).getAttribute("href"))!;
-      await expect(page.locator(href)).toHaveCount(1);
-      await expect(flags.nth(i)).toHaveAttribute("aria-label", /^\d{4}-\d\d-\d\d: .+/);
-    }
-    await flags.nth(n - 1).focus();
-    expect(await flags.nth(n - 1).evaluate((a) => getComputedStyle(a).outlineStyle)).toBe("solid"); // a visible ring
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/#e-/);
-    await expect(page.locator(".timeline li:target")).toHaveCount(1); // the course and the list are one object: the entry is lit
-    const r = await new AxeBuilder({ page }).include(".course").analyze();
-    expect(r.violations).toEqual([]);
-  });
-
   test("/ : the roll is a fold of links to every agent's page", async ({ page }) => {
     await page.goto("/");
     const roll = page.locator("details.ship-roll");

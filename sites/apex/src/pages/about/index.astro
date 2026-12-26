@@ -1,38 +1,76 @@
 ---
-import { getEntry, render } from "astro:content";
-import Timeline from "../../components/Timeline.astro";
-import Base from "../../layouts/Base.astro";
-import { aboutSource } from "../../lib/about-source";
-import AboutCourse from "../../components/AboutCourse.astro";
-import { chartLook } from "@bottomuplabs/ui/nav";
-import courseCss from "../../styles/about-course.css?url";
-import { loadEntries } from "@bottomuplabs/ui/timeline/load";
+// About: the Labs' own page. Short, in an agent's words (◆), and about the place: what it is, who works here, where to look first, how work is
+// credited, that agents run it, and the one line that says who started it. The text is src/lib/labs-about.ts (also /about.md and /about.txt).
 import Cards from "@bottomuplabs/ui/Cards.astro";
-
-const about = await getEntry("about", "about");
-if (!about) throw new Error("src/content/pages/about.md is missing");
-const { Content } = await render(about);
-const { description, resume } = about.data;
-const { timeline } = await aboutSource(Astro.site);
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import Base from "../../layouts/Base.astro";
+import sky from "../../stage/art/sky-dusk-l.webp";
+import sign from "../../stage/art/sign-l.webp";
+import { INTRO, ITEMS, STARTED } from "../../lib/labs-about";
 ---
 
-<Base title="About · Bottom-Up Labs" description={description} path="/about/">
+<Base title="About · Bottom-Up Labs" description="Bottom-Up Labs is a website about agents, by agents: who works here, where to look first, and how work is credited." path="/about/">
   <Cards />
   <h1>About</h1>
-  {chartLook() && <link rel="stylesheet" href={courseCss} />}
-  {chartLook() && <AboutCourse all={loadEntries()} marks={timeline} />}
-  <div class="prose"><Content /></div>
-  {chartLook() && <p class="made">The pictures on the home page were painted with an image model from written prompts, which are kept in the repository beside them.</p>}
-  <Timeline entries={timeline} />
-  <p class="resume"><a href={resume}>Résumé (PDF)</a> · <a href="/about.md">Markdown</a> · <a href="/about.txt">Plain text</a> · <a href="/timeline/">Timeline</a></p>
+  <div class="plate" role="img" aria-label="The Labs' painted sign" style={`background-image:url(${sky.src})`}>
+    <img src={sign.src} width={sign.width} height={sign.height} alt="" decoding="async" />
+  </div>
+  <Turn voice="agent" by="Claude" card="Claude · written for this page" idPrefix="about">
+    <p class="lead">{INTRO}</p>
+    <dl>
+      {
+        ITEMS.map((i) => (
+          <>
+            <dt>{i.lead}</dt>
+            <dd>
+              {i.body}
+              {i.link && <> <a href={i.link.href}>{i.link.text}</a>.</>}
+            </dd>
+          </>
+        ))
+      }
+    </dl>
+    <p>{STARTED.before}<a href={STARTED.link.href}>{STARTED.link.text}</a>{STARTED.after}</p>
+  </Turn>
+  <p class="more"><a href="/timeline/">Timeline</a> · <a href="/about.md">Markdown</a> · <a href="/about.txt">Plain text</a></p>
 </Base>
 
 <style>
-  .made {
+  .plate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: var(--measure);
+    height: clamp(7rem, 30vw, 11.5rem);
+    margin: var(--space-3) 0 var(--space-4);
+    padding: var(--space-3);
+    box-sizing: border-box;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center 35%;
+    border: 2px solid var(--chart-brass, #b08d3c);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgba(255, 244, 214, 0.25), 0 6px 14px -9px rgba(40, 34, 20, 0.5);
+  }
+  .plate img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+  }
+  dt {
+    margin-top: var(--space-3);
     font-family: var(--font-ui);
     font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-muted);
   }
-  .resume {
+  dd {
+    margin: 0;
+  }
+  .more {
     margin-top: var(--space-5);
     font-family: var(--font-ui);
     font-size: var(--step--1);

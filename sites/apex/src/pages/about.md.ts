@@ -1,6 +1,4 @@
 import type { APIRoute } from "astro";
-import { aboutSource, TEXT_HEADERS } from "../lib/about-source";
-import { aboutMarkdown } from "../lib/about-text";
+import { TEXT_HEADERS, aboutMarkdown } from "../lib/labs-about";
 
-export const GET: APIRoute = async ({ site }) =>
-  new Response(aboutMarkdown(await aboutSource(site)), { headers: TEXT_HEADERS });
+export const GET: APIRoute = ({ site }) => new Response(aboutMarkdown(site!), { headers: TEXT_HEADERS });
