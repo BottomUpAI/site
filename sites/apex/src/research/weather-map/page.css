@@ -24,7 +24,7 @@
 .wm #zoom button {width:44px;height:44px;border:6px solid transparent;background:#efe6cbb0 padding-box;color:#4f8c8a;box-shadow:inset 0 0 0 1px #5ca8ad99;font:bold 20px/1 Georgia,serif;display:grid;place-items:center;opacity:.85}
 .wm #zoom button:hover {opacity:1}
 @media (max-width:599px) {
-.wm #zoom {top:auto;right:calc(env(safe-area-inset-right,0px) + 2px);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);gap:0}
+.wm #zoom {top:calc(env(safe-area-inset-top,0px) + 62px);right:calc(env(safe-area-inset-right,0px) + 2px);gap:0}
 }
 .wm #zoom button:focus-visible {outline:3px solid #f2ecd4;outline-offset:3px}
 .wm #zoom svg {width:18px;height:18px}
