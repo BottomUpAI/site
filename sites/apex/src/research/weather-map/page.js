@@ -1225,6 +1225,7 @@ function freshness(meta, nowMs) {
     const n = meta.failed.length, list = n <= 5 ? ` (${meta.failed.join(', ')})` : '';
     parts.push(`${n === 1 ? 'one station' : n + ' stations'} did not answer${list} and ${n === 1 ? 'is' : 'are'} starred`);
   }
+  if (!meta.saved && Number.isFinite(good) && nowMs - good >= 48 * 3600000) parts.push('the feed has stopped, and this sheet is old'); 
   return { line: parts.join('; ') + '.', stale: failedRun || nowMs - t > FRESH_STALE_H * 3600000 };
 }
 
