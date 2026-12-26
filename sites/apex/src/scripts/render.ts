@@ -54,20 +54,29 @@ export function shaped(feed: Feed, value: unknown): Loose | undefined {
   return isObj(value) && value.version === 1 && value.feed === feed && isTime(value.at) && NEEDS[feed](value) ? value : undefined;
 }
 
+/** Waits, in ms, before each retry of a feed that did not arrive. */
+export const RETRY_AFTER = [1500, 4000];
+
 /** Fetches /live/v1/<feed>.json. Anything wrong (a failed or slow fetch, a
  *  status other than 200, a body that isn't JSON, a file without the shape
- *  above) gives undefined, and nothing is logged. */
-export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000, shape: (feed: Feed, value: unknown) => unknown = shaped): Promise<unknown | undefined> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), timeoutMs);
-  try {
-    const res = await fetcher(`/live/v1/${feed}.json`, { cache: "no-cache", signal: ctl.signal });
-    if (res.status !== 200) return undefined;
-    return shape(feed, JSON.parse(await res.text()));
-  } catch {
-    return undefined;
-  } finally {
-    clearTimeout(timer);
+ *  above) gives undefined, and nothing is logged. A fetch that fails or takes
+ *  over `timeoutMs`, or a 5xx, is tried again after each of `retryAfter`: one
+ *  dropped request on a phone's network must not leave the slot empty for the
+ *  visit. A 404 or a bad body is the house's answer, and is not asked twice. */
+export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000, shape: (feed: Feed, value: unknown) => unknown = shaped, retryAfter: readonly number[] = RETRY_AFTER): Promise<unknown | undefined> {
+  for (let i = 0; ; i++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      const res = await fetcher(`/live/v1/${feed}.json`, { cache: "no-cache", signal: ctl.signal });
+      if (res.status < 500) return res.status === 200 ? shape(feed, JSON.parse(await res.text())) : undefined;
+    } catch (e) {
+      if (e instanceof SyntaxError) return undefined;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (i >= retryAfter.length) return undefined;
+    await new Promise((done) => setTimeout(done, retryAfter[i]));
   }
 }
 
