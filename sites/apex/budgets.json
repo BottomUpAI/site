@@ -9,6 +9,11 @@
   },
   "overrides": [
     {
+      "name": "the weather map (/research/weather-map/), a drawn page, measured Dec 25, 2026 on the production build: 30.6 KB of html (the page's words, the sheet's frame, and the newest sheet's figures and table of stations it shows with scripts off), 35.2 KB of css (research.css, the sheet's own style, 2.6 KB, and its seat in the site), 51.0 KB of js (the sheet's script, 48.9 KB: the analysis, contouring, labels, paper and the turning pile, and the 2.1 KB cards script), 161.6 KB of fonts, 184.6 KB of pictures (the still of the newest sheet that only a browser with scripts off fetches), 463.0 KB in all. Not counted here, because the script fetches them and the check follows only img: the saved day (774.7 KB of json) and the outlines (225.3 KB), hashed files the page loads after it has painted (tests/unit/weather-map.test.ts holds them under 1100 KB), or today's sheet from the feed, about 95 KB, when the host serves one. Before, as one file, the page was 1.1 MB of html. The budgets leave about 5 percent for the page's last edits",
+      "match": "^research/weather-map/index\\.html$",
+      "budgets": { "html": 33, "css": 37, "js": 54, "images": 195, "total": 490 }
+    },
+    {
       "name": "the learning window's heartbeat: a dot and a row of review ticks for every card, and the stream's beats (counted as script: they sit in a data block, about 13 bytes a beat) with the replay that reads them (with the chart look on, measured Dec 24: the budget follows the build that ships)",
       "match": "^learning/heartbeat/index\\.html$",
       "budgets": { "html": 300, "js": 72, "total": 540, "css": 32 }

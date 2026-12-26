@@ -2,7 +2,7 @@
 // facts (src/research/weather-map/facts.ts); the table of stations it shows with scripts off is the saved day's own reports,
 // worked out again here; the shipped script asks nothing of any host but this site, and reads the feed only from FEED. The
 // prototype's notes are private: with WEATHER_MAP_SOURCES naming its folder, every quote is found in them; CI skips that part.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { WEATHER_MAP_FACTS as F } from "../../src/research/weather-map/facts";
@@ -100,6 +100,9 @@ describe("what the page loads and asks", () => {
     expect(js).toContain('import GEO from "./geo.json?url"');
     expect(read("page.html")).not.toMatch(/<script|application\/json/);
     expect(existsSync(new URL("still.webp", dir))).toBe(true);
+    // budgets.json counts what the page's html loads; these two the script fetches, so they are held here
+    const kb = (["day.json", "geo.json"] as const).reduce((n, f) => n + statSync(new URL(f, dir)).size, 0) / 1024;
+    expect(kb).toBeLessThan(1100);
   });
   test("every rule of the sheet's style is scoped under .wm, and nothing styles html or body", () => {
     const sels = [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "").matchAll(/([^{}@]+)\{[^{}]*\}/g)].flatMap((m) => m[1]!.split(",").map((s) => s.trim()));

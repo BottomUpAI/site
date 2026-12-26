@@ -109,7 +109,8 @@ ${code}
 `);
 
 // ---- the markup ----
-const body = one(/<body>([\s\S]*?)<script/, "<body>").trim();
+// its buttons get type="button", as the site's markup check asks (they sit in no form; nothing else changes)
+const body = one(/<body>([\s\S]*?)<script/, "<body>").trim().replace(/<button(?![^>]*\btype=)/g, '<button type="button"');
 if (!body.startsWith('<div id="desk">')) throw new Error("ingest: the page's markup no longer starts with #desk");
 writeFileSync(join(SRC, "page.html"), body + "\n");
 
