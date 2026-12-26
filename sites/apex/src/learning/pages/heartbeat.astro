@@ -255,6 +255,10 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
     };
     reduce.addEventListener("change", honor);
     honor();
+    // A replay nobody sees costs a frame's work sixty times a second: when the dots leave the screen or the tab is hidden it pauses (Resume picks it up).
+    const away = () => playing && stop();
+    new IntersectionObserver(([e]) => e && !e.isIntersecting && away()).observe(bar);
+    document.addEventListener("visibilitychange", () => document.hidden && away());
     bar.hidden = false;
     show();
   }

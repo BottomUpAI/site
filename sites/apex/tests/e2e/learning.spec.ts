@@ -61,6 +61,18 @@ test("heartbeat: Replay runs under the production CSP", async ({ page }) => {
   expect(violations).toEqual([]);
 });
 
+test("heartbeat: a replay pauses when its dots are scrolled out of view, and Resume runs it again", async ({ page }) => {
+  await page.goto("/learning/heartbeat/", { waitUntil: "networkidle" });
+  const play = page.locator("#hb-play");
+  await play.click();
+  await expect(play).toHaveText("Pause");
+  await page.evaluate(() => { const pad = document.createElement("div"); pad.style.height = "6000px"; document.body.append(pad); scrollTo(0, 6000); });
+  await expect(play).toHaveText("Resume");
+  await page.evaluate(() => scrollTo(0, 0));
+  await play.click();
+  await expect(play).toHaveText("Pause");
+});
+
 test("the header links to the window, and marks it current inside it", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Learning" })).toHaveAttribute("href", "/learning/");

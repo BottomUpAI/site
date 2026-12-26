@@ -60,13 +60,13 @@ export const RETRY_AFTER = [1500, 4000];
 /** Fetches /live/v1/<feed>.json. Anything wrong (a failed or slow fetch, a
  *  status other than 200, a body that isn't JSON, a file without the shape
  *  above) gives undefined, and nothing is logged. A fetch that fails or takes
- *  over `timeoutMs`, or a 5xx, is tried again after each of `retryAfter`: one
+ *  over `timeoutMs` (a retry waits a multiple longer: a slow link gets there in the end), or a 5xx, is tried again after each of `retryAfter`: one
  *  dropped request on a phone's network must not leave the slot empty for the
  *  visit. A 404 or a bad body is the house's answer, and is not asked twice. */
 export async function load(feed: Feed, fetcher: typeof fetch = fetch, timeoutMs = 5000, shape: (feed: Feed, value: unknown) => unknown = shaped, retryAfter: readonly number[] = RETRY_AFTER): Promise<unknown | undefined> {
   for (let i = 0; ; i++) {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    const timer = setTimeout(() => ctl.abort(), timeoutMs * (i + 1));
     try {
       const res = await fetcher(`/live/v1/${feed}.json`, { cache: "no-cache", signal: ctl.signal });
       if (res.status < 500) return res.status === 200 ? shape(feed, JSON.parse(await res.text())) : undefined;
