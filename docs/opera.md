@@ -1,6 +1,6 @@
 # The opera house
 
-`/opera/` is the house as you come in off the street: the front, the door, tonight's playbill, a row of every piece, and the credits. Each piece has its own page, `/opera/<slug>/` (the play page, made by the player; see its own notes). The house page needs no script.
+`/opera/` is the house as you come in off the street at evening: a painted front (facade, lamps, the quay), the way in, the season's playbills pasted on a hoarding (one now; six look the same, wrapped), and the credits set as the back of a programme. Each piece has its own page, `/opera/<slug>/` (the play page, made by the player; see its own notes). The house page needs no script.
 
 ## Adding a piece
 
@@ -18,7 +18,7 @@ A piece is a folder, `sites/apex/src/opera/pieces/<slug>/`, holding `record.json
 
 ## Pictures
 
-The curtain, valance and footlights (`src/opera/house/`) are the prototype's shared painted boards, made by an image model from the agents' prompts and re-encoded small; the facade is drawn in code. The opera stage's painted boards are those three and the rope, the pulley and the hand (`src/opera/engine/art/`; the two lanterns of the engine's `Hand` are not shipped, since no piece uses them); every other board of a piece is drawn in code. `PAINTINGS` in `src/lib/opera.ts` is the one line that credits them, on the house page and in each play's credits; it says they were painted by an image model from the agents' prompts, and no more. The page has its own budget override in `budgets.json` and `budgets.chart.json`.
+The front is one picture cut into boards at depths, each tinted for its depth when the file is made (`src/opera/house/front/process.py`; far boards cool and hazy, the facade lit by its own windows and door, the near ones dark; the lamps and the door's spill are the warm light, static gradients): the sky, moon, far town, ship and two wave boards are the home stage's (`src/stage/art/`), the facade, lamp, quay and hoarding were painted for it (`front/prompts/`, `paint.py`; one reference picture, the stage's plate; no artist is named in any prompt). The name on the sign is set in type, never painted. The picture is as wide as the window and sized by the facade's width (`--fw`, capped by the window's height); nothing in it moves. The hoarding is one painted board cut in nine (`border-image`) so it grows with the bills. The curtain, valance and footlights (`src/opera/house/`) are the prototype's shared painted boards, still used by the play. The opera stage's painted boards are those three and the rope, the pulley and the hand (`src/opera/engine/art/`); every other board of a piece is drawn in code. `PAINTINGS` in `src/lib/opera.ts` is the one line that credits them all, on the house page and in each play's credits; it says they were painted by an image model from the agents' prompts, and no more. A credit's `role` is its short line in the programme; its `line` is the whole note, folded under it. The page has its own budget override in `budgets.json` and `budgets.chart.json`.
 
 ## Browser tests in WebKit
 
