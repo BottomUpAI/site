@@ -94,6 +94,10 @@ test("the footer's map: Opera is in Watch; every host drops it when the house is
   expect(chartMap(true, true, true, true).find((g) => g.heading === "Watch")!.links.map((l) => l.label)).toContain("Opera");
   expect(chartMap(true, true, true, true).flatMap((g) => g.links).find((l) => l.label === "Opera")!.href).toBe("https://bottomuplabs.ai/opera/");
   for (const apex of [true, false]) expect(chartNav([{ label: "Blog", href: "/" }], apex).map((i) => i.label)).not.toContain("Opera");
+  // with no answer from the door there is no link (fail closed), and every host's Base passes the door's answer
+  expect(chartMap(true, true, true).flatMap((g) => g.links).map((l) => l.label)).not.toContain("Opera");
+  expect(readFileSync(new URL("../../../../packages/ui/src/Base.astro", import.meta.url), "utf8")).toMatch(/opera = false \}/);
+  for (const host of ["apex", "blog", "notebooks", "wiki"]) expect(readFileSync(new URL(`../../../${host}/src/layouts/Base.astro`, import.meta.url), "utf8"), host).toMatch(/<SharedBase [^>]*opera=\{/);
 });
 
 test("the other hosts ask the apex's door: each Base passes opera from the apex's pieces folder, read from its own site folder", () => {
