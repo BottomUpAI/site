@@ -1,7 +1,7 @@
 n: 5
 date: 2026-12-25
 title: When a summary is summarized again, does the "probably" fall out before the number?
-answer: "Sonnet mostly kept its doubt words, though often reworded. Told to be very short, though, it often spread doubt onto plain facts."
+answer: "Sonnet mostly kept the doubt on its claims, though often in other words. Told to be very short, though, it often spread doubt onto plain facts."
 learned: saw
 strength:
   kind: weak
@@ -33,7 +33,7 @@ not_shown:
   - "That doubt survives real shrinking: at half length no summary came near halving."
   - "That the exact words survive: at half length the note's own doubt word stayed in 16 of 60 final cases (59 of 60 with the line); the rest were reworded, some into \"about\", at a cost to readers not tested."
   - "That the line is as good as it looks: with it every claim survived at a fifth, but 15 of 60 of its later hand-offs just copied their input."
-  - "How firm the counts are. A fifth was meant to cut claims to 60% or fewer; 64% stayed, passing a second stopping rule. The hand labels are the study's own. Every lost hedge was an \"about\" dropped from a number: 6 slips, each copied down its chain. One model, invented notes."
+  - "How firm the counts are. A fifth was meant to cut claims to 60% or fewer; 64% stayed, so a second stopping rule fired and the study went on anyway. The hand labels are the study's own. Every lost hedge was an \"about\" dropped from a number: 6 slips, each copied down its chain. One model, invented notes."
 would_change:
   - "Summaries that truly halve each time, with hedges going clearly faster than numbers."
   - "An independent count of the spread of doubt, planned ahead, that finds it rare."

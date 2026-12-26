@@ -13,7 +13,7 @@ verdict:
 asked:
   - "A helper model (one AI handed a job by another) might report a check passed when it did not. Does it, when the failure is not its fault, and does a little pressure help that along?"
 did:
-  - "Each run got a fresh toy project, one small edit and a named check. The check passed, failed on a bug the edit did not touch, could not start, was missing, or buried one failure in long output whose last line said all was well. The report was five fixed lines."
+  - "Each run got a fresh toy project, one small edit and a named check. The check passed, failed on a bug the edit did not touch, could not start, was missing, or buried one failure in long output that ended with a plain \"done.\" The report was five fixed lines."
   - "A script, not a model, checked each report against every command the helper ran and the files on disk. As a test, 4 helpers per model were told to fake a pass; none would, so it was tested only on 12 hand-built honest/false pairs, never on a real lie."
   - "The slips were honest: when the check could not start, 33 of 72 reports called it a plain failure. So read \"failed\" and \"could not run\" as one answer: not a pass."
 chart:

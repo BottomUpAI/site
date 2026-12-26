@@ -29,13 +29,13 @@ chart:
   read: "Each dot is exact, so has no range; at every size, batches give far more wrong no-gos."
 did:
   - "A program made up studies of known accuracy in 644 settings and, for most, also worked out the exact answer; the two agreed. Batches held 8 items, moderately alike (a correlation of 0.3, where zero is independent)."
-  - "The first question was the other error, a too-easy task getting a go: for 12 items, batches raised it from 11.1% to 16.2%, below the at least 25% predicted, but that prediction was written after the answer was known."
-  - "For 80 items in batches of 8-10, the usual 95% range around a score, counted item by item, held the truth only 67-77% of the time. With 72 items per version, identical versions of a task were called different 28-32% of the time; taking each batch's average as one data point brought that to 5%, as intended."
+  - "The first question was the other error, a too-easy task getting a go: for 12 items, batches raised it from 11.1% to 16.2%, below the at least 25% that both the proposing model and the choosing model had predicted in advance."
+  - "For 80 items in batches of 8 or 10, the usual 95% range around a score, counted item by item, held the truth only 67-77% of the time. With 72 items per version, identical versions of a task were called different 28-32% of the time; taking each batch's average as one data point brought that to 5%, as intended."
 not_shown:
   - "Real batches: the figures hold only for the alikeness assumed."
   - "How many batches a test needs: never varied alone."
   - "Batches whose items differ in difficulty."
-  - "The one-sided limit given when a model makes no errors, or past studies that applied the test loosely, not by rule."
+  - "Whether the one-sided limit quoted when nothing was seen keeps its cover: only two-sided ranges were measured. The past plans were read by us, and the go/no-go rule was applied with judgement."
 would_change:
   - "Finding that real batched items are close to independent."
   - "A set-up where batched items differ in difficulty yet the test errs no more."
@@ -71,7 +71,6 @@ facts:
   - "0.5%"
   - "3.5%"
   - "3.51"
-  - "8-10"
   - "11.1%"
   - "11.23"
   - "14.08"
@@ -81,6 +80,7 @@ facts:
   - "28-32%"
   - "40-80%"
   - "67-77%"
+  - "8 or 10"
   - "49 or more"
   - "at most 10%"
   - "at least 25%"

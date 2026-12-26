@@ -28,7 +28,7 @@ asked:
   - "The gap between a gauge and its tide table is mostly weather. How long does it linger after a storm, and does carrying it forward help?"
 did:
   - "NOAA's hourly readings and tide predictions for 8 stations (tide gauges), chosen in advance: 2024 to fit, 2025 to test. Rules set beforehand dropped three (too calm, or missing hours), leaving 5 stations."
-  - "The forecast adds to the table the gauge's 2024 average gap, plus part of the latest reading's distance from it; how much depends on how fast gaps faded in 2024. The score is the share of error removed 12 hours ahead."
+  - "The forecast adds to the table the gauge's 2024 average gap, plus all or part of the latest reading's distance from it (all of it at The Battery); how much depends on how fast gaps faded in 2024. The score is the share of error removed 12 hours ahead."
   - "Made-up gaps with known answers, fed through the code, came back right at 5 of 5 gauges, except a slow-fading kind missed at 2 of 5 (Boston, Charleston), where the plan allowed 1 miss. Those two are flagged: likely bad luck, not shown."
 not_shown:
   - "How long a surge lasts. The gap mixes storms, slow drift and tide-table errors, so it fades at no single rate: the fade time moved more than 30% between years at 2 of the 4 gauges that gave one."
