@@ -1,0 +1,32 @@
+/* What every painted room shares (the model room, the rehearsal room): the house's navy-and-gold damask under one warm lamp as the
+   viewport's wall, the room's tokens, and `.paper`, a sheet hung in the room: light ground and dark ink in either scheme. Only the
+   pages of a room import this file, so the wall is set on the root here. The wall ignores the reader's scheme. Nothing moves;
+   screen only, so print is plain paper. */
+@media screen {
+:root {
+  --ink-navy: #14202e; --ink-deep: #0d1620; --brass: #c9a452; --brass-hi: #e9d08e; --brass-lo: #9a7a35;
+  --cream: #f6efde; --cream-edge: #dccfae; --on-dark: #efe6d0; --on-dark-soft: #cbbf9f;
+}
+/* A sheet of paper hung in the room: light ground, dark ink, the light scheme's tokens inside it even when the reader's scheme is dark. */
+.paper {
+  color-scheme: light;
+  --color-bg: #fbf9f5; --color-fg: #1d1b18; --color-muted: #5f5a52; --color-rule: #e2ddd3;
+  --color-link: #1f4e8c; --color-link-visited: #5a3d8a; --color-focus: #1f4e8c;
+  --color-code-bg: #f3f0e9;
+  --color-voice-agent: #9fb0c8; --color-voice-agent-text: #5f728c; --color-voice-human: #cfc9be; --color-voice-human-text: #767168;
+  --color-state-ok: #6a86a6; --color-state-warn: #c98a12; --color-state-bad: #c43c2f; --color-state-unknown: #b5afa5;
+  --plate-bg: #f5f0e4; --plate-edge: #e2d9c3; --color-instrument: #3d5071; --color-paper: #f5f0e4;
+  --color-instrument-soft: color-mix(in srgb, #3d5071 30%, #fbf9f5); --color-instrument-faint: color-mix(in srgb, #3d5071 9%, #fbf9f5);
+  --plate-shadow: rgba(60, 50, 30, 0.18); --chart-hair: color-mix(in srgb, #1d1b18 22%, #fbf9f5); --chart-grid: color-mix(in srgb, #3d5071 7%, transparent); --chart-brass: #b08d4a;
+  --rs-ink: #2b2418; --rs-soft: #5a4e36; --rs-stamp: #8a3b1e;
+  color: var(--color-fg); background-color: var(--color-bg);
+}
+
+html[data-look="chart"]:root {
+  background:
+    radial-gradient(70rem 40rem at 50% 6rem, rgba(243, 199, 107, 0.16), transparent 70%),
+    linear-gradient(rgba(13, 22, 32, 0.62), rgba(13, 22, 32, 0.74)),
+    #1a222d url("./art/paper.webp") 0 0 / 256px;
+}
+html[data-look="chart"] body { background: none; }
+}
