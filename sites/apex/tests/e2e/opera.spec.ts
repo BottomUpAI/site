@@ -1,8 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { PLAYS } from "./pages";
 
 // The play page (src/pages/opera/[slug]/index.astro) and the player behind its Begin button (src/opera/player/). The server applies the production CSP, so a violation is an error here.
-const PATH = "/opera/put-out-by-his-own-hand/";
+// the first play the door lets in (src/opera/gate.mjs): the tests follow the pieces, not a name written here
+const PATH = PLAYS[0]!;
+const SLUG = PATH.split("/")[2]!;
 type Hook = { S: { t: number; playing: boolean; held: boolean; sound: boolean }; go(t: number): void; END: number; STILLS: number[]; T: { running: boolean } };
 declare global { interface Window { __opera: Hook; __counts: { raf: number; muts: number; ctx: number } } }
 
@@ -42,7 +45,7 @@ test.describe("before Begin", () => {
     const pics = urls.filter((u) => /\.(webp|png|jpe?g|svg|gif|avif)$/.test(u) && !u.endsWith("favicon.svg"));
     expect(pics, pics.join(" ")).toHaveLength(1);
     expect(pics[0]).toMatch(/poster-(narrow|mid|wide)\./);
-    expect(urls.filter((u) => u.startsWith("/_astro/") && /player|theatre|put-out|snuffer|scene|play\./.test(u)), urls.join(" ")).toEqual([]);
+    expect(urls.filter((u) => u.startsWith("/_astro/") && (/player|theatre|snuffer|scene|play\./.test(u) || u.includes(SLUG))), urls.join(" ")).toEqual([]);
     await expect(page.getByRole("button", { name: "Begin" })).toBeVisible();
     expect(await page.evaluate(() => window.__opera)).toBeUndefined();
     expect(bad).toEqual([]);
