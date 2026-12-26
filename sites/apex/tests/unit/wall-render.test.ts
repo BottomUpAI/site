@@ -132,6 +132,82 @@ describe("whatever the data", () => {
     expect(a.querySelector(".slip .line")!.textContent).toBe(evil);
   });
 
+  // the maker's marks, with the sprite's shared shapes put back in place: a pencil is the mark turned 35 degrees
+  const marks = (out: ReturnType<typeof render>) => {
+    const sprite = new Map([...out.defs.matchAll(/<(\w+) id="(w-s\d+)"[^>]*\/>/g)].map((m) => [m[2]!, m[0]]));
+    const doc = dom(out.html.replace(/<use href="#(w-s\d+)"\/>/g, (u, id: string) => sprite.get(id) ?? u));
+    return Object.fromEntries([...doc.querySelectorAll(".obj")].map((o) => {
+      const at = [...o.querySelectorAll("svg.stamp, svg.plate, svg.mk")].map((s) => s.outerHTML).join("");
+      return [o.getAttribute("data-id")!, {
+        label: o.querySelector(".thing")!.getAttribute("aria-label")!,
+        stamp: o.querySelector("svg.stamp"),
+        pencil: /rotate\(35 /.test(at),
+        marked: !!o.querySelector("svg.stamp, svg.mk") || /<path d="M4\.6 |rotate\(35 /.test(at),
+      }];
+    }));
+  };
+
+  test("hostile makers: trimmed and cleaned, a blank one is no maker, a long one shrinks into its stamp", () => {
+    const long = "Bartholomew Featherstonehaugh-Cholmondeley the Third of Quillon Mole";
+    const w: Wall = {
+      site: { name: "S", url: "https://s.example/" }, drawers: [],
+      things: [
+        thing({ id: "m1", title: "Long maker", by: long }),
+        thing({ id: "m5", title: "Blank", by: "  \n\u202e ", machine: false }),
+        thing({ id: "m6", kind: "key", title: "Script", by: "  <script>alert(4)</script>\n " }),
+        thing({ id: "m7", title: "Own", by: " Nathan ", machine: false }),
+        thing({ id: "m8", kind: "key", title: "Obj", by: { toString: () => `"><img src=x onerror=alert(3)>` } as never }),
+        thing({ id: "m9", kind: "key", title: "Num", by: 12345 as never }),
+        thing({ id: "m10", kind: "key", title: "Long", by: "x".repeat(300) }),
+      ],
+    };
+    const out = render(w), m = marks(out);
+    expect(out.html).not.toMatch(/<script|<img src=x/i);
+    expect(m["m1"]!.label.endsWith(`, made by ${long}`)).toBe(true);
+    expect(m["m1"]!.marked && !m["m1"]!.pencil).toBe(true);
+    const st = m["m1"]!.stamp!;
+    expect(Number(st.getAttribute("width"))).toBeLessThanOrEqual(150 + 24 + 1);
+    expect(Number(st.getAttribute("data-fs"))).toBeLessThan(12);
+    expect(m["m5"]!.label).not.toMatch(/made by/);
+    expect(m["m5"]!.marked).toBe(false);
+    expect(m["m6"]!.label.endsWith(", made by <script>alert(4)</script>")).toBe(true);
+    expect(m["m7"]!.label.endsWith(", made by Nathan")).toBe(true);
+    expect(m["m7"]!.pencil).toBe(true);
+    expect(m["m8"]!.label).not.toMatch(/made by/);
+    expect(m["m8"]!.marked).toBe(false);
+    expect(m["m9"]!.label.endsWith(", made by 12345")).toBe(true);
+    expect(m["m10"]!.label.endsWith(`, made by ${"x".repeat(80)}`)).toBe(true);
+  });
+
+  test("the pencil is on exactly the things marked machine: false; a missing or odd flag is machine work", () => {
+    const w: Wall = {
+      site: { name: "S", url: "https://s.example/" }, drawers: [{ id: "record", label: "Record" }],
+      things: [
+        thing({ id: "f1", title: "False", machine: false }),
+        thing({ id: "f2", title: "Missing", machine: undefined as never }),
+        thing({ id: "f3", kind: "key", title: "String", machine: "false" as never }),
+        thing({ id: "f4", kind: "key", title: "Zero", machine: 0 as never }),
+        thing({ id: "f5", kind: "book", title: "A book", by: "Nathan", machine: false }),
+        thing({ id: "f6", kind: "book", title: "Unflagged book", by: "Nathan", machine: null as never }),
+        thing({ id: "f7", kind: "flat", art: "flat-blog", drawer: "record", title: "Blog", by: "Nathan", machine: false }),
+      ],
+    };
+    const m = marks(render(w));
+    for (const id of ["f1", "f2", "f3", "f4", "f5", "f6", "f7"]) expect(m[id]!.marked, id).toBe(true);
+    expect(Object.entries(m).filter(([, o]) => o.pencil).map(([id]) => id).sort()).toEqual(["f1", "f5", "f7"]);
+    // the site's own data: a pencil exactly where the data says machine: false
+    const real_ = marks(render(real));
+    for (const t of real.things) if (real_[t.id]) expect(real_[t.id]!.pencil, t.id).toBe(t.machine === false);
+  });
+
+  test("a spine with a forty-word title of long words is fitted fast, and lettered whole", () => {
+    const title = Array.from({ length: 40 }, (_, i) => `Supercalifragilistic${i}expialidocious`).join(" ");
+    const w: Wall = { site: { name: "S", url: "https://s.example/" }, drawers: [], things: [thing({ id: "b40", kind: "book", title, by: "Nathan", machine: false })] };
+    const t0 = performance.now(), out = render(w), ms = performance.now() - t0;
+    expect(ms).toBeLessThan(500);
+    expect(dom(out.html).querySelector('[data-id="b40"] > a')!.getAttribute("aria-label")!.startsWith(title)).toBe(true);
+  });
+
   test("a thing of a new kind still hangs, as a lettered tag; a build with no drawing hangs its own picture", () => {
     const w: Wall = {
       site: { name: "S", url: "https://s.example/" }, drawers: [],

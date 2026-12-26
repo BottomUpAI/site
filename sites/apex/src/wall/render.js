@@ -9,7 +9,7 @@
 // The page adds no words of its own: the names, lines and notes are the data's; the sr-only headings and the labels are
 // the prototype's. No script is needed to reach or read any link or any fact.
 import { GLYPHS } from './glyphs.js';
-import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, madeBy, named, joinS, shared, takeShared, useGlyphs, glyphDefs } from './core.js';
+import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, makerOf, madeBy, named, joinS, shared, takeShared, useGlyphs, glyphDefs } from './core.js';
 import { tideAt, extremes } from './tide.js';
 import { plan, rowsFor } from './logic.js';
 import './art-games.js';
@@ -40,8 +40,9 @@ const artOf = (t, tier) => ART[t.art] || ART[t.kind] || ART['generic-' + tier];
 const pictureOf = (t, tier) => (tier === 'L' && !ART[t.art] && !ART[t.kind] && typeof t.facts?.picture === 'string' && /^\/[^/]/.test(t.facts.picture) ? t.facts.picture : null);
 
 const r1 = (n) => Math.round(n * 10) / 10;
-// the maker's mark: a lozenge for machine work (as the site marks it, ◆), a pencil for Nathan's own
-const markOf = (t) => (t && t.by ? { by: String(t.by), machine: t.machine === true } : null);
+// the maker's mark: a lozenge for machine work (as the site marks it, ◆), a pencil for Nathan's own. Only an explicit machine:false earns the pencil;
+// a missing or odd flag is taken as machine work
+const markOf = (t) => { const by = makerOf(t); return by ? { by, machine: t.machine !== false } : null; };
 const mark = (mk, x, y, fill, stroke) => (mk.machine ? `<path d="M${r1(x)} ${r1(y - 4.2)}L${r1(x + 2.8)} ${r1(y)}L${r1(x)} ${r1(y + 4.2)}L${r1(x - 2.8)} ${r1(y)}Z"` : `<path d="M${r1(x - 1.3)} ${r1(y - 4.6)}L${r1(x + 1.3)} ${r1(y - 4.6)}L${r1(x + 1.3)} ${r1(y + 2.2)}L${r1(x)} ${r1(y + 4.6)}L${r1(x - 1.3)} ${r1(y + 2.2)}Z" transform="rotate(35 ${r1(x)} ${r1(y)})"`)
   + ` fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width=".7"` : ''}/>`;
 // site: one brass gradient in the sprite for every plate and stamp (the prototype drew one per plate)
@@ -54,15 +55,15 @@ const plateSvg = (title, size = 13, maxW = 400, mk = null) => {
   const txt = lines.map((l, i) => letters(l, 'sign', fs, { x: pl + lw / 2, y: h / 2 + fs * .35 + (lines.length - 1) * fs * (i - .5) * 1.1, anchor: 'middle', fill: PAL.ink, track: .4 })).join('');
   return `<svg class="plate" data-fs="${r1(fs)}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="2" fill="url(#${brass()})" stroke="${PAL.ink}" stroke-opacity=".7"/>${mk ? mark(mk, 4.6, h / 2, PAL.ink) : `<circle cx="3.5" cy="${h / 2}" r="1.2" fill="${PAL.brassLo}"/>`}<circle cx="${w - 3.5}" cy="${h / 2}" r="1.2" fill="${PAL.brassLo}"/>${txt}</svg>`; };
 // a large thing's stamp: a small oval of brass on the frame, the mark and the maker's name
-const stampSvg = (mk) => { const fs = 12, lw = Math.ceil(measure(mk.by, 'sign', fs, .4)), w = lw + 24, h = 20;
-  return `<svg class="stamp" data-fs="${fs}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><rect x=".6" y=".6" width="${w - 1.2}" height="${h - 1.2}" rx="${h / 2 - .6}" fill="url(#${brass()})" stroke="${PAL.ink}" stroke-opacity=".75"/>${mark(mk, 10, h / 2, PAL.ink)}${letters(mk.by, 'sign', fs, { x: 17, y: h / 2 + fs * .35, fill: PAL.ink, track: .4 })}</svg>`; };
+const stampSvg = (mk, maxW = 150) => { const fs = Math.min(12, 12 * maxW / measure(mk.by, 'sign', 12, .4)), lw = Math.ceil(measure(mk.by, 'sign', fs, .4)), w = lw + 24, h = 20;
+  return `<svg class="stamp" data-fs="${r1(fs)}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><rect x=".6" y=".6" width="${w - 1.2}" height="${h - 1.2}" rx="${h / 2 - .6}" fill="url(#${brass()})" stroke="${PAL.ink}" stroke-opacity=".75"/>${mark(mk, 10, h / 2, PAL.ink)}${letters(mk.by, 'sign', fs, { x: 17, y: h / 2 + fs * .35, fill: PAL.ink, track: .4 })}</svg>`; };
 // the label: name (site: with the build's one line and note), what the drawing shows, and the maker
 const labelOf = (t, A, X) => { let s = ''; try { s = (A && A.label && A.label(t, X)) || ''; } catch { s = ''; } return joinS(named(t), s) + madeBy(t); };
 const attr = (s) => esc(s).replace(/'/g, '&#39;');
 const safeId = (s) => String(s).replace(/[^a-z0-9_-]/gi, '-');
 
 /** What the browser needs to wake a thing's drawing (enhance.js, live.js): only the fields the drawings read. */
-const liveData = (t) => JSON.stringify({ id: t.id, kind: t.kind, title: t.title, art: t.art, by: t.by, machine: t.machine, facts: t.facts || {} });
+const liveData = (t) => JSON.stringify({ id: t.id, kind: t.kind, title: t.title, art: t.art, by: makerOf(t), machine: t.machine, facts: t.facts || {} });
 // a drawing whose picture depends on the time (the sky, the supper, the booth's clock, the tide) is drawn again in the browser
 const ids = (s) => s.replace(/\b(id="|url\(#|href="#)[a-z0-9-]*?\d+/gi, '$1');
 const clocked = (A, t, X, now) => { try { const a = A.draw(t, { ...X, now: () => now }); const b = A.draw(t, { ...X, now: () => now + 5.3 * 36e5 }); return ids(a) !== ids(b); } catch { return false; } };

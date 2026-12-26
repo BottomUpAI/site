@@ -18,7 +18,9 @@ const takeShared = () => { const out = [...SHARED.values()].join(''); SHARED.cle
 const joinS = (...parts) => parts.filter(Boolean).map(String).reduce((a, b) => (a ? a + (/[.!?:]$/.test(a) ? ' ' : '. ') + b : b), '');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const r1 = (n) => Math.round(n * 10) / 10;
-const madeBy = (t) => (t && t.by ? ', made by ' + t.by : '');   // the maker, said at the end of every label
+// the maker's name, as data gives it: any value made a string, controls and direction marks dropped, spaces closed up, held to 80 letters; blank is no maker
+const makerOf = (t) => (t && t.by != null && typeof t.by !== 'object' ? String(t.by) : t && Array.isArray(t.by) ? t.by.join(', ') : '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
+const madeBy = (t) => { const by = makerOf(t); return by ? ', made by ' + by : ''; };   // the maker, said at the end of every label
 // the label's first part: the name, and (site) the one line and the note a build carries on the Builds page
 const named = (t) => { const f = (t && t.facts) || {}, rest = joinS(f.line, f.note); return t.title + (rest ? (f.line ? ': ' : '. ') + rest : ''); };
 
@@ -79,4 +81,4 @@ function relPath(d) {
   return out;
 }
 
-export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, madeBy, named, useGlyphs, glyphTokens, glyphId, glyphDefs, measure, letters };
+export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, useGlyphs, glyphTokens, glyphId, glyphDefs, measure, letters };
