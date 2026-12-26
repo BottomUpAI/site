@@ -1,5 +1,5 @@
 {
-  "_comment": "The build without LOOK=chart. Dec 26, 2026: the bindings' sheet, fonts and pictures are linked only by the shelf, which is drawn only with LOOK=chart, so these limits did not change (see budgets.chart.json, where bindings 2 raised css to 110 and total to 320).",
+  "_comment": "The build without LOOK=chart. Dec 26, 2026: the bindings' sheet, fonts and pictures are linked only by the shelf, which is drawn only with LOOK=chart, so these limits did not change (see budgets.chart.json, where bindings 2 raised css to 110 and total to 335).",
   "default": {
     "html": 30,
     "css": 33,

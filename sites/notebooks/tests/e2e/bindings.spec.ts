@@ -145,30 +145,31 @@ test("the legend's swatches are each a piece of its binding and differ; every bo
 });
 
 // The fullest title each size of book is built to hold, in every design (the fixtures use three designs, and short titles): whole inside its piece.
-const WORDS = ["modules", "index", "sentences", "pointers", "arithmetic", "traversal", "the", "a", "to", "of", "write", "ends", "from", "two", "results", "building", "trained", "MLP"];
-const fullest = (step: number, thick: number) => {
+// Title Case, as real titles are: capitals are wider than the small capitals lowercase letters become.
+const WORDS = ["Modules", "Index", "Sentences", "Pointers", "Arithmetic", "Traversal", "The", "A", "To", "Of", "Write", "Ends", "From", "Two", "Results", "Building", "Trained", "MLP", "WGSL"];
+const fullest = (step: number, thick: number, numbered: boolean) => {
   const holds = [0, 1, 2, 2, 3][thick]!;
   let best = "", t = "";
-  for (let i = 0; i < 40; i++) { t = (t ? t + " " : "") + WORDS[(i * 5) % WORDS.length]!; if (linesOf(t, step, false) <= holds) best = t; else if (best) { t = best; if (i > 30) break; } }
+  for (let i = 0; i < 40; i++) { t = (t ? t + " " : "") + WORDS[(i * 5) % WORDS.length]!; if (linesOf(t, step, numbered) <= holds) best = t; else if (best) { t = best; if (i > 30) break; } }
   return best;
 };
-for (const zoom of ["100%", "200%"])
-  test(`the fullest title each size of book is built to hold stays whole in its piece, in every design, text at ${zoom}`, async ({ page }) => {
+for (const [zoom, numbered] of [["100%", false], ["200%", false], ["100%", true], ["200%", true]] as const)
+  test(`the fullest title each size of book is built to hold stays whole in its piece, in every design, text at ${zoom}${numbered ? ", numbered" : ""}`, async ({ page }) => {
     test.skip(!CHART);
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 1180, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto(numbered ? "/basics/" : "/", { waitUntil: "networkidle" });
     await page.addStyleTag({ content: `html{font-size:${zoom}}` });
     const cases: { cls: string; title: string }[] = [];
-    for (let d = 0; d < 14; d++) for (let w = 1; w <= 4; w++) for (const h of [1, 5, 10]) cases.push({ cls: `d${d} r0 done h${h} w${w}`, title: fullest(h, w) });
+    for (let d = 0; d < 14; d++) for (let w = 1; w <= 4; w++) for (const h of [1, 5, 10]) cases.push({ cls: `d${d} r0 done h${h} w${w}`, title: fullest(h, w, numbered) });
     const bad = await page.evaluate((cases) => {
       const ul = document.querySelector(".shelf ul")!, from = ul.querySelector("li")!;
       ul.innerHTML = "";
       const out: string[] = [];
-      for (const c of cases) { const li = from.cloneNode(true) as HTMLElement; li.className = c.cls; li.querySelector(".bk-t span")!.textContent = c.title; li.querySelector("i")?.remove(); ul.append(li); }
+      for (const c of cases) { const li = from.cloneNode(true) as HTMLElement; li.className = c.cls; li.querySelector(".bk-t span")!.textContent = c.title; ul.append(li); }
       for (const li of ul.querySelectorAll("li")) {
         const sp = li.querySelector(".bk-t span")!.getBoundingClientRect(), pn = li.querySelector(".pn")!.getBoundingClientRect(), pad = 8.5 * parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
-        if (sp.top < pn.top + pad || sp.bottom > pn.bottom - pad || sp.left < pn.left - 0.5 || sp.right > pn.right + 0.5) out.push(`${li.className}: ${li.textContent}`);
+        if (sp.top < pn.top + pad || sp.bottom > pn.bottom - pad || sp.left < pn.left - 0.5 || sp.right > pn.right + 0.5) out.push(`${li.className}: ${li.querySelector(".bk-t span")!.textContent}`);
       }
       return out;
     }, cases);

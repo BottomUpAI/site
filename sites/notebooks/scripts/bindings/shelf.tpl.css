@@ -17,7 +17,6 @@
 /*DESIGNS*/
 /*SIZES*/
 .shelf li:nth-child(4n+1){--gs:.88}.shelf li:nth-child(4n+3){--gs:.94}.shelf li:nth-child(7n+2){--gs:.8}   /* hand-tooled gold is never quite the same strength twice */
-.shelf li.d4:is(.w1,.w2){--pm:3px}
 .shelf .r0{--w:.25}.shelf .r1{--w:.6}.shelf .r2{--w:1}
 
 /* the case: ink-navy back, timber stiles, a brass fillet, a plank under every row */
