@@ -231,12 +231,13 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
   box-shadow: 0 0 0 3px #4a3220, 0 0 0 4px rgba(0, 0, 0, .6); }
 .wall .specs .fr { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 6px 4px; transition: none; }
 .wall .specs .thing:is(:hover, :focus-visible) .fr { transform: none; }
-.wall .specs svg.art { width: 100%; height: auto; max-width: 340px; transition: transform .4s var(--wake); filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .5)); }
+.wall .specs svg.art { width: 100%; height: auto; max-width: 340px; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .5)); }
 .wall .specs li:not(.wide) svg.art { max-width: 190px; }
-.wall .specs .thing:is(:hover, :focus-visible) svg.art { transform: translateY(-3px); }
 .wall .specs .tag { display: block; margin: 0 6px 6px; padding: 4px 8px 5px; background: #efe3c4; color: var(--ink); border-radius: 1px; box-shadow: 0 2px 3px rgba(0, 0, 0, .5); border-bottom: 2px solid #b58a3c; font: 400 .875rem/1.28 var(--font-body, Georgia, serif); }
 .wall .specs .tn { display: block; font: 600 .8125rem/1.4 var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: #6a4a2c; }
-.wall .specs .thing:is(:hover, :focus-visible) .tt { text-decoration: underline; text-underline-offset: 2px; }
+/* under a pointer a study's label only brightens: nothing on the board moves and no line comes and goes */
+.wall .specs .tag { transition: background-color .25s; }
+.wall .specs .thing:is(:hover, :focus-visible) .tag { background-color: #fff8e4; }
 .wall .specs .thing:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 4px; }
 @container wall-case (max-width: 560px) { .wall .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-inline: 2px; } .wall .specs > li.wide { grid-column: auto; } .wall .specs .tag { font-size: .8125rem; margin: 0 4px 4px; padding: 3px 6px 4px; } }
 .wall .specs .tt { overflow-wrap: anywhere; }

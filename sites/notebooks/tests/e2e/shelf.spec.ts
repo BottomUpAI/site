@@ -35,21 +35,31 @@ test("320px: no sideways scroll with the shelf; reduced motion draws no transiti
   if (CHART) expect(await page.locator(".shelf a").first().evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
 });
 
-test("a spine letters a title only whole, never cut short", async ({ page }) => {
+// Nathan, Dec 26: "looks like the binding titles have disappeared from the books". Short books had been left blank.
+test("every book has its whole title lettered on its spine, none blank and none cut", async ({ page }) => {
   if (!CHART) return;
-  for (const path of ["/", "/basics/", "/basics/01-outputs/"]) {
-    await page.goto(path, { waitUntil: "networkidle" });
-    const cut = await page.locator(".shelf .bk-t:not(.sr)").evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
-    expect(cut, path).toEqual([]);
-    // A spine's link still carries its title.
-    await expect(page.locator(".shelf a").first()).toHaveAccessibleName(/^\w.*·/);
+  for (const width of [1180, 390]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const path of ["/", "/basics/", "/basics/01-outputs/"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      const bad = await page.locator(".shelf li").evaluateAll((els) => els.flatMap((li) => {
+        const t = li.querySelector<HTMLElement>(".bk-t")!, r = document.createRange(); r.selectNodeContents(t);
+        const book = li.querySelector("a")!.getBoundingClientRect(), leans = getComputedStyle(li).transform !== "none";
+        const lines = [...r.getClientRects()], seen = t.clientWidth > 8 && t.clientHeight > 20 && lines.length > 0;
+        const cut = t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1 || (!leans && lines.some((l) => l.left < book.left || l.right > book.right || l.bottom > book.bottom));
+        return seen && !cut ? [] : [`${t.textContent}: ${seen ? "cut" : "blank"}`];
+      }));
+      expect(bad, `${path} at ${width}`).toEqual([]);
+      await expect(page.locator(".shelf a").first()).toHaveAccessibleName(/^\w.*·/);
+    }
   }
 });
 
 test("the shelf card is no taller than its books need, and stands clear of what follows", async ({ page }) => {
   if (!CHART) return;
   await page.goto("/borrowed/", { waitUntil: "networkidle" });
-  expect((await page.locator(".shelf").boundingBox())!.height).toBeLessThan(150);
+  const tallest = Math.max(...(await page.locator(".shelf a").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))));
+  expect((await page.locator(".shelf").boundingBox())!.height).toBeLessThan(tallest + 106);
   const gap = async (below: string) => (await page.locator(below).first().boundingBox())!.y - ((await page.locator(".shelf").boundingBox())!.y + (await page.locator(".shelf").boundingBox())!.height);
   expect(await gap("main h2, main h3, .notebook-list")).toBeGreaterThanOrEqual(16);
   await page.goto("/basics/01-outputs/", { waitUntil: "networkidle" });

@@ -100,3 +100,17 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(await axe(), "the still view").toEqual([]);
   });
 }
+
+// Nathan, Dec 26: "it looks like the lower left corner might not be aligned correctly". It was drawn 260 px to the right of its button.
+test("both turned corners are drawn in the corners of the desk, over their own buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto("/research/weather-map/");
+  await page.locator("#back").click();
+  await expect(page.locator("#fwd")).toBeVisible();
+  await page.evaluate(() => (window as unknown as { __wp: { zoomAt(x: number, y: number, s: number): void } }).__wp.zoomAt(400, 300, 2));
+  const at = await page.evaluate(() => {
+    const box = (q: string) => document.querySelector(q)!.getBoundingClientRect(), d = box("#desk");
+    return { left: [box("#fwd").left - d.left, box("#fwd svg").left - d.left], right: [d.right - box("#back").right, d.right - box("#back svg").right] };
+  });
+  for (const v of [...at.left, ...at.right]) expect(Math.abs(v)).toBeLessThan(2);
+});

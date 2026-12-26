@@ -14,7 +14,24 @@ export const thicknessOf = (sections: number) => (sections <= 2 ? 1 : sections <
 /** The next book in a series: the first one not complete, else none. */
 export const litOf = (books: { id: string; status: string }[]) => books.find((b) => b.status !== "complete")?.id;
 
-/** Whether a title can be lettered whole up a spine of this height step (44px at 1, 24px a step more), less the book's
- *  padding and edge, and its number when it has one. A title that would be cut short is not lettered at all: "Ma…" names nothing. */
-export const titleFits = (title: string, step: number, numbered: boolean) =>
-  title.length * 6.6 <= 20 + 24 * step - 15 - (numbered ? 15 : 0);
+/** Lines a title takes up a spine of this height step (168px at 1, 16px a step more, less the padding, the edge and the
+ *  number), wrapped at its spaces: about 6.8px a letter. */
+export function linesOf(title: string, step: number, numbered: boolean): number {
+  const room = Math.floor((152 + 16 * step - 15 - (numbered ? 15 : 0)) / 6.8);
+  let lines = 1, at = 0;
+  for (const w of title.split(/\s+/)) {
+    if (at > 0 && at + 1 + w.length > room) { lines++; at = w.length; } else at += (at > 0 ? 1 : 0) + w.length;
+  }
+  return lines;
+}
+
+/** Lines each thickness holds. */
+const HOLDS = [0, 1, 2, 2, 3];
+
+/** A book's height step and thickness. Every book carries its whole title: one too small for it is made thicker, then taller. */
+export function sizeOf(title: string, cells: number, sections: number, numbered: boolean): { step: number; thick: number } {
+  const thick = thicknessOf(sections);
+  for (let step = stepOf(cells); step <= 10; step++)
+    for (let t = thick; t <= 4; t++) if (linesOf(title, step, numbered) <= HOLDS[t]!) return { step, thick: t };
+  return { step: 10, thick: 4 };
+}

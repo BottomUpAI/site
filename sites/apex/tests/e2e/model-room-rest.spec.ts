@@ -36,9 +36,13 @@ for (const c of cases) {
     test.use({ viewport: c.viewport, hasTouch: c.touch, isMobile: c.touch });
     for (const path of ["/research/", "/research/longer-prompts/"]) {
       test(`${path} at rest: no frames, timers, mutations or running animations (top, then scrolled to the end)`, async ({ page }) => {
+        test.setTimeout(150_000);
         await page.addInitScript(COUNT);
         await page.goto(path, { waitUntil: "load" });
         await page.waitForLoadState("networkidle");
+        // Counting starts once a frame has been drawn: with no graphics chip the first page a WebKit draws takes 15 s or more, and until
+        // then a page that never rests would count no frames either. Asked for with the real function, so it is not counted.
+        await page.evaluate(() => new Promise<void>((drawn) => { (window as unknown as { __real: { raf: typeof requestAnimationFrame } }).__real.raf(() => drawn()); }));
         const top = await observe(page);
         await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
         const end = await observe(page);
@@ -49,10 +53,11 @@ for (const c of cases) {
           expect(r.mutations, "DOM mutations").toBe(0);
           expect(r.running, "running animations").toEqual([]);
         }
-        // the control: the counters do count (a frame and a timer asked for during the window are seen)
-        const control = observe(page);
-        await page.evaluate(() => { requestAnimationFrame(() => {}); setTimeout(() => {}, 10); });
-        const k = await control;
+        // the control: the counters do count (one frame and one timer, waited for however long the machine takes over them)
+        const k = await page.evaluate(() => new Promise<{ raf: number; timers: number }>((done) => {
+          const w = window as unknown as { __n: { raf: number; timers: number }; __real: { st: typeof setTimeout } }, a = { ...w.__n };
+          requestAnimationFrame(() => { setTimeout(() => { w.__real.st(() => done({ raf: w.__n.raf - a.raf, timers: w.__n.timers - a.timers }), 0); }, 10); });
+        }));
         expect(k.raf).toBeGreaterThanOrEqual(1);
         expect(k.timers).toBeGreaterThanOrEqual(1);
       });
