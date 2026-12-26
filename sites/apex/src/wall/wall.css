@@ -226,7 +226,8 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .specs { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 6px 8px; }
 .wall .specs > li { display: flex; min-width: 0; }
 .wall .specs > li.wide { grid-column: span 2; }
-.wall .specs .thing { position: relative; z-index: 2; display: flex; flex-direction: column; width: 100%; text-decoration: none; background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .22) 7px, transparent 17px), rgba(8, 14, 24, .38); /* the pocket's shade: a gradient, not a blurred inset shadow */
+.wall .specs .thing { position: relative; z-index: 2; display: flex; flex-direction: column; width: 100%; text-decoration: none; background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .22) 7px, transparent 17px), linear-gradient(90deg, rgba(0, 0, 0, .3), transparent 7px calc(100% - 7px), rgba(0, 0, 0, .3)),
+    linear-gradient(0deg, rgba(255, 200, 120, .07), transparent 3px), rgba(8, 14, 24, .38); /* the pocket's shade (top, sides and a warm line below): gradients, not a blurred inset shadow */
   box-shadow: 0 0 0 3px #4a3220, 0 0 0 4px rgba(0, 0, 0, .6); }
 .wall .specs .fr { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 6px 4px; transition: none; }
 .wall .specs .thing:is(:hover, :focus-visible) .fr { transform: none; }

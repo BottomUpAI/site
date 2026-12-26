@@ -6,7 +6,9 @@ import { expect, test, type Page } from "@playwright/test";
 // The counts are wrapped in before the page's own script, and the real timers are kept for the test's own waiting.
 const WINDOW_MS = 3000;
 // Measured on the fixed page: 0 of each at rest. The old page ran 180 animation frames, 360 mutations and 2 infinite CSS animations (sway, breathe) in the same window.
-const MAX = { raf: 3, timers: 3, mutations: 3, running: 0 };
+// The limit on changes is 12, not 3: a clock that is on screen is redrawn once a minute (the gauge's minute, the booth's hands each 15 s) and one of those may fall in the
+// window; each writes a handful of things. Timers are counted only when they are a tick (under 5 s): those minute jobs are not ticks, and one that repaints is caught by the changes.
+const MAX = { raf: 3, timers: 3, mutations: 12, running: 0 };
 
 const COUNT = () => {
   const w = window as unknown as Record<string, unknown>;
@@ -15,8 +17,8 @@ const COUNT = () => {
   const real = { raf: window.requestAnimationFrame.bind(window), si: window.setInterval.bind(window), st: window.setTimeout.bind(window) };
   w["__real"] = real;
   window.requestAnimationFrame = (cb) => real.raf((t) => { n.raf++; cb(t); });
-  window.setInterval = ((cb: TimerHandler, ms?: number, ...a: unknown[]) => real.si(typeof cb === "function" ? (...x: unknown[]) => { n.timers++; (cb as (...x: unknown[]) => void)(...x); } : cb, ms, ...a)) as typeof setInterval;
-  window.setTimeout = ((cb: TimerHandler, ms?: number, ...a: unknown[]) => real.st(typeof cb === "function" ? (...x: unknown[]) => { n.timers++; (cb as (...x: unknown[]) => void)(...x); } : cb, ms, ...a)) as typeof setTimeout;
+  window.setInterval = ((cb: TimerHandler, ms?: number, ...a: unknown[]) => real.si(typeof cb === "function" ? (...x: unknown[]) => { if ((ms ?? 0) < 5000) n.timers++; (cb as (...x: unknown[]) => void)(...x); } : cb, ms, ...a)) as typeof setInterval;
+  window.setTimeout = ((cb: TimerHandler, ms?: number, ...a: unknown[]) => real.st(typeof cb === "function" ? (...x: unknown[]) => { if ((ms ?? 0) < 5000) n.timers++; (cb as (...x: unknown[]) => void)(...x); } : cb, ms, ...a)) as typeof setTimeout;
 };
 
 
@@ -96,6 +98,7 @@ for (const c of cases) {
       await page.locator('.wall [data-id="tide"] > .thing').focus();
       const r = await observe(page);
       expect(r.raf).toBe(0);
+      expect(r.mutations).toBeLessThanOrEqual(MAX.mutations);
       expect(r.running).toEqual([]);
     });
   });

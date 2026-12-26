@@ -161,7 +161,7 @@ Measured in real WebKit with no graphics chip (iPhone 13, 3x; `tools/` of the wa
 
 - **Live drawings** (`live.js`): a drawing's `X.tick` runs only while the drawing is awake (hover, focus or a tap) and on screen; when the
   middle band wakes one on a touch screen it moves for three seconds (`BAND_MS`) and rests. A tick that returns `true` gets one more frame
-  (a needle still settling, a bell still swinging); no tick means no animation frame requested at all. `X.every` (the tide's minute) runs only
+  (a needle still settling, a bell still swinging, the booth's door easing back); frames are asked for only while some drawing is awake or settling, none at rest. `X.every` (the tide's minute) runs only
   while its drawing is on screen, and once more when it returns. Every drawing's `live()` is given its own `X.every`, so a drawing
   needs nothing to take part.
 - **The tide gauge** still tells the real tide: its water and hand are written only when they would move a visible step (half a unit, half a

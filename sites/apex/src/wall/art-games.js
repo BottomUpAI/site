@@ -29,7 +29,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
     return `<pattern id="${id}" width="${S}" height="${S}" patternUnits="userSpaceOnUse">${pth(d[0], '#4d3a1f', '', 0, 'opacity=".55"')}${pth(d[1], '#5a4426', '', 0, 'opacity=".35"')}</pattern>`; };
   // slow ambient motion is written to the picture 24 times a second (a film's rate): each write re-lays the page's layers, and a drift of a
   // few units a second looks the same at 24 as at 60 (on a mid phone this is the difference between a smooth wall and a halting one)
-  const tick24 = (X, svg, fn) => { let acc = 0, slot = -1; X.tick(svg, (dt, t) => { acc += dt; const k = Math.floor(t * 24); if (k === slot) return; slot = k; fn(acc, t); acc = 0; }); };   // every picture writes on the same frames (the shared clock's t), so the frames between stay idle
+  const tick24 = (X, svg, fn) => { let acc = 0, slot = -1, busy = false; X.tick(svg, (dt, t) => { acc += dt; const k = Math.floor(t * 24); if (k === slot) return busy; slot = k; busy = !!fn(acc, t); acc = 0; return busy; }); };   // site: what fn returns (true: not done, as live.js's tick) is passed on   // every picture writes on the same frames (the shared clock's t), so the frames between stay idle
   // the screen-reader words, kept true: the shell writes them once at load
   const relabel = (a, t, words) => { if (!a) return; const v = labelFor(t, words); /* site: the whole label, as the page's (core.js labelFor) */ if (a.getAttribute('aria-label') !== v) a.setAttribute('aria-label', v); };
   const grain = (n, x0, x1, y0, y1, col, op, seed) => { const r = rng(seed); let d = ''; for (let i = 0; i < n; i++) { const y = y0 + r() * (y1 - y0), x = x0 + r() * (x1 - x0), w = 10 + r() * 40; d += `M${f(x)},${f(y)}q${f(w / 2)},${f(r() * 2 - 1)} ${f(w)},0`; } return pth(d, 'none', col, .5, `opacity="${op}"`); };
@@ -341,14 +341,16 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
         // hands only ever go forward: when the local clock is set back (autumn), they stand still until the time catches up, as a clock is set back by stopping it
         const total = shown = Math.max(shown, day * 1440 + m);
         hh.style.transform = `rotate(${f((total - base) / 2)}deg)`; mh.style.transform = `rotate(${f((total - base) * 6)}deg)`; relabel(a, t, boothLabel(t, n)); });
-      let o = .3, att = false, wait = 0;
+      let o = .3, att = false, settle = false;
       const setDoor = () => { door.setAttribute('transform', `translate(168 0) scale(${f((1 - o) * 1000) / 1000} 1) translate(-168 0)`); shade.setAttribute('opacity', f((.15 + o * .5) * 100) / 100); doll.setAttribute('transform', `translate(${f(-Math.max(0, o - .4) * 8)} 0)`); };
       tick24(X, svg, (dt, tm) => {
-        if (att) { o += (0 - o) * Math.min(1, dt * 2.6); wait = 0; } else { wait += dt; if (wait > 3) o = Math.min(.82, o + dt / 45); }
+        // site: it used to creep open for ever while unwatched; now, let go, it eases back to the pose it was drawn in and then nothing ticks (live.js)
+        if (att) { o += (0 - o) * Math.min(1, dt * 2.6); settle = true; } else if (settle) { o += (.3 - o) * Math.min(1, dt * 2.6); if (Math.abs(o - .3) < .004) { o = .3; settle = false; } }
         setDoor(); const fk = 1 + Math.sin(tm * 2.3) * .04 + Math.sin(tm * 5.1) * .02; fl.setAttribute('transform', `translate(59 76) scale(${f(fk * 100) / 100}) translate(-59 -76)`); glow.setAttribute('opacity', f((.74 + Math.sin(tm * 1.9) * .05) * 100) / 100);
+        return !att && settle;
       });
       const dw = svg.querySelector('.doorw');
-      return { attend(on) { att = on; if (!on) { o = .3; setDoor(); } /* site: nothing ticks once it is let go, so the door goes back to the pose it was drawn in (it used to creep open) */ if (X.reduced) dw.style.transform = on ? 'scale(1.42,1)' : ''; } };
+      return { attend(on) { att = on; if (X.reduced) dw.style.transform = on ? 'scale(1.42,1)' : ''; } };
     },
     label: (t) => boothLabel(t, null)   // site: the thing only; live() says whether the shift is on
   };

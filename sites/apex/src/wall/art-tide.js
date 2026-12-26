@@ -200,11 +200,12 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
         const d = ((s.ang - (ang % 360)) % 360 + 540) % 360 - 180; if (first || Math.abs(d) >= .5) { ang += d; q('hand').style.transform = `rotate(${ang.toFixed(2)}deg)`; }
         if (s.rising !== rise) { rise = s.rising; q('arrow').style.transform = `rotate(${rise ? 0 : 180}deg)`; }
         first = false;
-        q('night').setAttribute('opacity', (s.night * 0.5).toFixed(2));
-        q('glow').setAttribute('opacity', lit); q('refl').setAttribute('opacity', lit * 0.85); q('sheen').setAttribute('opacity', lit ? 0 : 0.7);
+        // site: a write that changes nothing is still a change to the page (a repaint, a record for anything watching), so only a change is written
+        const put = (k, v) => { const e = q(k); if (e.getAttribute('opacity') !== String(v)) e.setAttribute('opacity', v); };
+        put('night', (s.night * 0.5).toFixed(2)); put('glow', lit); put('refl', lit * 0.85); put('sheen', lit ? 0 : 0.7);
         q('glass').style.fill = lit ? P.lamp : '#3b4a52';
         cross(slots.hi, s.nextHigh ? hhmm(s.nextHigh.t) : '', YHI); cross(slots.lo, s.nextLow ? hhmm(s.nextLow.t) : '', YLO);
-        a.setAttribute('aria-label', labelFor(t, words(s))); // site: the whole label, as the page's (core.js labelFor)
+        const label = labelFor(t, words(s)); if (a.getAttribute('aria-label') !== label) a.setAttribute('aria-label', label); // site: the whole label, as the page's (core.js labelFor)
       };
       X.every(60e3, upd);
       const w1 = q('w1'), w2 = q('w2'), w3 = q('w3'), bob = q('bob'), refl = q('refl');

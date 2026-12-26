@@ -51,7 +51,7 @@ function start(wall) {
       const pt = lastPT === 'touch' && performance.now() - downT < 1500 ? 'touch' : 'pointerType' in e && e.pointerType ? e.pointerType : lastPT;   // WebKit's click after a tap says 'mouse': the finger that went down just before is the truth
       if (pt !== 'touch' || e.detail === 0 || (focusAtDown === a && !a.wallTapFocus)) return;
       e.preventDefault();
-      if (!a.matches('a[href]')) { if (bandOn && bandOn !== a) attend(bandOn, false); if (held && held !== a) attend(held, false); attend(a, true); return; }   // a picture: a tap wakes it, no more
+      if (!a.matches('a[href]')) { if (bandOn && bandOn !== a) attend(bandOn, false); if (held && held !== a) attend(held, false); attend(a, true, true); return; }   // a picture: a tap wakes it, no more (its drawing moves a few seconds, as when the band wakes it)
       if (held && held !== a) attend(held, false);
       if (bandOn && bandOn !== a) attend(bandOn, false);
       attend(a, true); a.wallArmed = true; held = a; say('Tap again to open');

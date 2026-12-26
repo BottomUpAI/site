@@ -19,7 +19,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // A tick that returns true says it is not done (a needle still settling) and gets another frame.
 const BAND_MS = 3000;
 const st = new Map(); let raf = 0, last = 0;       // node -> { vis, fn, run, until, busy, ons }
-const io = new IntersectionObserver((es) => es.forEach((e) => { const k = st.get(e.target); if (!k) return; k.vis = e.isIntersecting; if (k.vis) k.ons.forEach((f) => f()); wakeLoop(); }), { rootMargin: '80px' });
+const catchUp = (k) => k.ons.forEach((f) => { try { f(); } catch (e) { console.warn(e); } });
+const io = new IntersectionObserver((es) => es.forEach((e) => { const k = st.get(e.target); if (!k) return; k.vis = e.isIntersecting; if (k.vis) catchUp(k); wakeLoop(); }), { rootMargin: '80px' });
 const watch = (node) => { let k = st.get(node); if (!k) { k = { vis: false, fn: null, run: false, until: 0, busy: false, ons: [] }; st.set(node, k); io.observe(node); } return k; };
 const live = (k, t) => k.vis && (k.run && (!k.until || t < k.until) || k.busy);
 function loop(t) {
@@ -28,7 +29,7 @@ function loop(t) {
   if (any && !document.hidden) raf = requestAnimationFrame(loop);
 }
 function wakeLoop() { if (!raf && !reduced && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-document.addEventListener('visibilitychange', wakeLoop);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) st.forEach((k) => k.vis && catchUp(k)); wakeLoop(); });
 const tick = (node, fn) => { if (reduced) return; watch(node).fn = fn; };
 /** A drawing is awake (`on`) or not; `band` is the page's middle band doing it (a few seconds), not a hand or a finger. */
 const awake = (node, on, band) => {
@@ -40,8 +41,8 @@ const awake = (node, on, band) => {
 const every = (ms, fn, node) => {
   fn(); const k = watch(node); let stale = false;
   const go = () => { stale = false; fn(); };
-  k.ons.push(() => stale && !document.hidden && go());
-  setInterval(() => { if (document.hidden) return; if (k.vis) go(); else stale = true; }, ms);
+  k.ons.push(() => stale && go());
+  setInterval(() => { if (k.vis && !document.hidden) go(); else stale = true; }, ms);
 };
 const X = { PAL, letters, measure, rng, hash, uid, esc, reduced, tideAt, extremes, tick, now: () => Date.now(), IMG: () => ({}) };
 
@@ -55,5 +56,5 @@ export async function wake(li, register) {
   if (li.hasAttribute('data-clock')) {
     try { svg.innerHTML = A.draw(t, X); } catch (e) { console.warn('wall: could not redraw', t.id, e); }   // the build's picture stays
   }
-  try { const L = A.live(svg, t, { ...X, every: (ms, fn) => every(ms, fn, svg) }, a); register(a, (on, band) => { if (L && L.attend) L.attend(on); awake(svg, on, band); }); } catch (e) { console.warn('wall: live failed for', t.id, e); }
+  let was = false; try { const L = A.live(svg, t, { ...X, every: (ms, fn) => every(ms, fn, svg) }, a); register(a, (on, band) => { if (L && L.attend && on !== was) L.attend(on); was = on; awake(svg, on, band); }); } catch (e) { console.warn('wall: live failed for', t.id, e); }
 }
