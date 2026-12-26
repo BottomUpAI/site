@@ -1,6 +1,6 @@
 // usage: node cap.mjs <url> <out-prefix> [--cpu 4] [--wk] [--w 390] [--secs 9] ; Chromium, slow 4G (1.6 Mbps down, 150 ms), CPU throttled.
 // Writes <out>.json {requests:[{url,type,prio,start,resp,end,bytes,wire}], frames:[{t,file}], marks} and <out>-f<ms>.jpg frames at 0.5 s steps.
-import { chromium, devices } from "/home/council/work/home-open/site/node_modules/playwright/index.mjs";
+import { chromium, devices } from "@playwright/test";
 import { writeFileSync } from "node:fs";
 const a = process.argv.slice(2); const url = a[0], out = a[1];
 const opt = (k, d) => { const i = a.indexOf(k); return i < 0 ? d : a[i + 1]; };
