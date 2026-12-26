@@ -57,3 +57,16 @@ test("(retry) touch: one feed that never answers does not hold the ship's plaque
   await expect(page.locator("#p-inc.on")).toBeAttached({ timeout: 12_000 });
   await expect(page.locator("#agents-hours > .cell").first()).toBeVisible();
 });
+
+// The wall's drawings come by script files of their own. One dropped request left every drawing still for the whole visit (the page kept the failed
+// load and never asked again): seen twice in Safari's engine on a busy machine as a gauge with no reading.
+for (const file of ["live", "art-tide"]) {
+  test(`(retry) touch: the wall's tide gauge gets its reading when the first request for ${file}.js is dropped`, async ({ page }) => {
+    test.setTimeout(Math.max(test.info().timeout, 60_000));
+    let asked = 0;
+    await page.route(new RegExp(`/_astro/${file}\\.[\\w-]+\\.js`), (route) => (++asked === 1 ? route.abort("connectionreset") : route.fallback()));
+    await page.goto("/builds/", { waitUntil: "load" });
+    await expect(page.locator('.wall [data-id="tide"] > .thing')).toHaveAttribute("aria-label", /rising|falling/, { timeout: 30_000 });
+    expect(asked, "it was dropped once and asked for again").toBeGreaterThan(1);
+  });
+}

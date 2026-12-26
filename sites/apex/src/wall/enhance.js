@@ -9,6 +9,8 @@
 //   - on a touch screen, of the things on screen, the one nearest the middle (inside the middle band) wakes
 //   - the live drawings (live.js), loaded only after the page has loaded and the browser is idle, and then only once a
 //     drawing that has one comes near the screen (the first screen is drawn without them)
+import { again } from './again.js';
+
 const wall = document.querySelector('[data-wall]');
 if (wall) start(wall);
 
@@ -92,7 +94,7 @@ function start(wall) {
     const near = es.filter((e) => e.isIntersecting).map((e) => e.target);
     if (!near.length) return;
     near.forEach((li) => io.unobserve(li));
-    (mod ||= import('./live.js')).then((m) => Promise.all(near.map((li) => m.wake(li, (a, fn) => { hooks.set(a, fn); if (a.classList.contains('on')) fn(true, a.wallBand === true); }))))
+    (mod ||= again(() => import('./live.js'))).then((m) => Promise.all(near.map((li) => m.wake(li, (a, fn) => { hooks.set(a, fn); if (a.classList.contains('on')) fn(true, a.wallBand === true); }))))
       .catch((e) => console.warn('wall: live drawings did not load', e));
   }, { rootMargin: '200px' });
   // not with the first frame: after the page's load, when the browser is idle. A drawing in a section drawn only near the
