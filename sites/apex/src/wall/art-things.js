@@ -99,6 +99,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
         else if (st === 'suggestive') d = amp * (13 * Math.sin(ph * 1.7) * Math.cos(ph * .61) + 1.2 * Math.sin(ph * 11)); // wandering, never settling
         else d = amp * 4 * Math.sin(ph * 5.5) * Math.exp(-((ph % 3.2) * .9));                                      // the loose needle rocks where it lies
         n.setAttribute('transform', st === 'void' ? base + ` rotate(${f(d)} 0 -48)` : `rotate(${f(stanceAngle[st] + d)} ${CX} ${CY})`);
+        return true;   // site: the loop gives another frame only while the needle moves (live.js)
       });
       return { attend(on) { want = on ? 1 : 0; if (on) ph = 0; } };
     },
@@ -259,6 +260,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
         if (still) return; w += (-30 * th - 3.4 * w) * dt; th += w * dt; pw += (-48 * (ph + th * .7) - 4 * pw) * dt; ph += pw * dt;
         b.setAttribute('transform', `rotate(${f(th)} 42 19)`); rp.setAttribute('transform', `rotate(${f(ph)} 42 87)`);
         if (Math.abs(th) < .02 && Math.abs(w) < .05 && Math.abs(ph) < .02 && Math.abs(pw) < .05) still = true;
+        return !still;   // site: another frame only while it swings (live.js)
       });
       let armed = true;
       return { attend(on) { if (on && armed) { w += 70; still = false; armed = false; } if (!on) armed = true; } };

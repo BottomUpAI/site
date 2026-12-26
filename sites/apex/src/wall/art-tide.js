@@ -193,7 +193,7 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
     live(svg, t, X, a) {
       stillShadow(svg, a);
       const q = (k) => svg.querySelector(`[data-k="${k}"]`), P = X.PAL;
-      let ang = state(X.now()).ang, slots = { hi: [q('thi'), q('thi2'), 0, ''], lo: [q('tlo'), q('tlo2'), 0, ''] };
+      let ang = state(X.now()).ang, wyW = NaN, rise = null, first = true, slots = { hi: [q('thi'), q('thi2'), 0, ''], lo: [q('tlo'), q('tlo2'), 0, ''] };
       const cross = (sl, txt, y) => { // the old time fades out as the new one fades in
         if (txt === sl[3]) return; const first = sl[3] === ''; sl[3] = txt;
         if (first) return; const nx = 1 - sl[2];
@@ -202,9 +202,12 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
       };
       const upd = () => {
         const s = state(X.now()), lit = s.night > 0.3 ? 1 : 0;
-        q('water').style.transform = `translateY(${Y(s.h).toFixed(2)}px)`;
-        let d = ((s.ang - (ang % 360)) % 360 + 540) % 360 - 180; ang += d; q('hand').style.transform = `rotate(${ang.toFixed(2)}deg)`;
-        q('arrow').style.transform = `rotate(${s.rising ? 0 : 180}deg)`;
+        // site: each of these moves a layer by a slow transition, a repaint for seconds; the tide changes by a fraction of a unit in a minute,
+        // so water and hand are written only when they would have moved a visible step (half a unit, a half degree): the real tide, in fewer repaints
+        const wy = Y(s.h); if (first || Math.abs(wy - wyW) >= .5) { wyW = wy; q('water').style.transform = `translateY(${wy.toFixed(2)}px)`; }
+        const d = ((s.ang - (ang % 360)) % 360 + 540) % 360 - 180; if (first || Math.abs(d) >= .5) { ang += d; q('hand').style.transform = `rotate(${ang.toFixed(2)}deg)`; }
+        if (s.rising !== rise) { rise = s.rising; q('arrow').style.transform = `rotate(${rise ? 0 : 180}deg)`; }
+        first = false;
         q('night').setAttribute('opacity', (s.night * 0.5).toFixed(2));
         q('glow').setAttribute('opacity', lit); q('refl').setAttribute('opacity', lit * 0.85); q('sheen').setAttribute('opacity', lit ? 0 : 0.7);
         q('glass').style.fill = lit ? P.lamp : '#3b4a52';
@@ -220,7 +223,7 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
         bob.setAttribute('transform', `translate(0 ${(Math.sin(tt * 0.83) * 0.7 + Math.sin(tt * 0.37) * 0.4).toFixed(2)})`);
         refl.setAttribute('transform', `translate(${(Math.sin(tt * 1.3) * 0.8).toFixed(2)} 0)`);
       });
-      return {};
+      return {};   // the swell drifts only while the gauge is awake (live.js runs the tick then): at rest it is still
     },
     // site: the build's label names the thing only; live() adds the level and the next waters, with the browser's time
     label() { return 'Tide at Humboldt Bay'; },

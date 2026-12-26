@@ -26,12 +26,14 @@ function start(wall) {
     const dx = l < m ? m - l : l + w > W - m ? W - m - l - w : 0;
     p.style.setProperty('--px', Math.ceil(dx) + 'px');
   };
-  const attend = (a, on) => {
+  // `band`: it is the middle band that wakes it, not a hand or a finger; a live drawing then moves for a few seconds only (live.js)
+  const attend = (a, on, band = false) => {
     if (on && a.closest('.tS')) clampPlate(a);
-    if (a.classList.contains('on') === on) return;
-    a.classList.toggle('on', on);
+    const was = a.classList.contains('on'), by = on && band && (!was || a.wallBand === true);
+    if (was === on && !!a.wallBand === by) return;
+    a.wallBand = by; a.classList.toggle('on', on);
     if (!on) { a.wallArmed = false; if (held === a) held = null; if (bandOn === a) bandOn = null; }
-    const h = hooks.get(a); if (h) try { h(on); } catch (e) { console.warn(e); }
+    const h = hooks.get(a); if (h) try { h(on, by); } catch (e) { console.warn(e); }
   };
   const things = [...wall.querySelectorAll('.thing:not(.tier.case .thing)')];   // the research case's links open at once: their names are on their tags
   // the rail, the shelf and the counter are drawn only near the screen (content-visibility, wall.css); asking where a thing
@@ -75,7 +77,7 @@ function start(wall) {
       if (held && best && best !== held) attend(held, false);
       if (best === bandOn) return;
       if (bandOn && bandOn !== held) attend(bandOn, false);
-      bandOn = best; if (best) attend(best, true);
+      bandOn = best; if (best) attend(best, true, true);
     };
     const later = () => { if (!q) q = requestAnimationFrame(band); };
     addEventListener('scroll', later, { passive: true }); addEventListener('resize', later); if (touch) setTimeout(later, 400);
@@ -89,7 +91,7 @@ function start(wall) {
     const near = es.filter((e) => e.isIntersecting).map((e) => e.target);
     if (!near.length) return;
     near.forEach((li) => io.unobserve(li));
-    (mod ||= import('./live.js')).then((m) => Promise.all(near.map((li) => m.wake(li, (a, fn) => { hooks.set(a, fn); if (a.classList.contains('on')) fn(true); }))))
+    (mod ||= import('./live.js')).then((m) => Promise.all(near.map((li) => m.wake(li, (a, fn) => { hooks.set(a, fn); if (a.classList.contains('on')) fn(true, a.wallBand === true); }))))
       .catch((e) => console.warn('wall: live drawings did not load', e));
   }, { rootMargin: '200px' });
   // not with the first frame: after the page's load, when the browser is idle. A drawing in a section drawn only near the
