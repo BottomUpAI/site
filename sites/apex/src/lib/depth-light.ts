@@ -61,6 +61,8 @@ const DUSK: RGB = [6, 9, 32];
 export type Light = {
   /** One tint per wave row (ROWS order, far to near). */
   rows: RGBA[];
+  /** The same where a far row meets the one in front: a shade darker, so the far boards read as boards (the near ones have their own painted foam). */
+  crests: RGBA[];
   /** The night over the painted sky (under the sun, the moon and the clouds). */
   dome: RGBA;
   /** The sky board (over the sun and clouds, under the far sea): the horizon's haze or glow, fading upward. */
@@ -119,10 +121,12 @@ export function lightAt(alt: number, morning: boolean): Light {
   T[0] = Math.min(T[0]!, L_MAX);
   for (let i = 1; i <= n; i++) T[i] = Math.max(L_MIN, Math.min(T[i]!, T[i - 1]! - st[i]!)); // and nothing past the top of the range
   const rows = tints.map((t, i) => over(t, nudge(seen[i]!, T[i]!)));
+  const crests = rows.map((c, i) => (i <= 4 ? over(c, lay(DUSK, (0.22 - 0.06 * night) * (1 - 0.15 * i))) : c));
   const sky = over(lay(air, haze * 0.1 * (1 - night)), lay(g.rgb, g.a * 0.62));
   const lift = 1 - 0.5 * night;
   return {
     rows,
+    crests,
     sky,
     dome: lay([4, 12, 40], night * 0.5),
     town: [+(1.04 - 0.16 * dusk - 0.36 * night).toFixed(3), +(1.05 - 0.35 * night).toFixed(3)],
@@ -144,6 +148,6 @@ export function lightVars(alt: number, morning: boolean): Record<string, string>
   const l = lightAt(alt, morning);
   const f = ([b, s]: [number, number]) => `brightness(${b}) saturate(${s})`;
   const v: Record<string, string> = { "--l-sky": css(l.sky), "--l-dome": css(l.dome), "--f-town": f(l.town), "--f-ship": f(l.ship), "--f-beast": f(l.beast), "--halo": css(l.halo), "--rim": css(l.rim), "--foot": String(l.foot), "--cloud-o": String(l.cloud) };
-  l.rows.forEach((c, i) => (v[`--l${i}`] = css(c)));
+  l.rows.forEach((c, i) => ((v[`--l${i}`] = css(c)), i <= 4 && (v[`--c${i}`] = css(l.crests[i]!))));
   return v;
 }

@@ -36,7 +36,7 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   ROWS.forEach((r, i) => {
     const lo = i < ROWS.length - 1 ? Math.max(0, ROWS[i + 1]!.top - 7) : 0;
     const base = `var(--l${i})`;
-    out.push(`#r-${r.id}::after{height:${r.top + 1 - lo}em;background:linear-gradient(to top,${lo ? `transparent,${base} 6em` : base},${base} ${Math.max(6, r.top - 1 - lo)}em,transparent ${r.top + 1 - lo}em)}`);
+    out.push(`#r-${r.id}::after{height:${r.top + 1 - lo}em;background:linear-gradient(to top,${lo ? `transparent,${base} 6em` : base},${base} ${Math.max(6, r.top - 6.5 - lo)}em,${i <= 4 ? `var(--c${i})` : base} ${r.top - 1 - lo}em,transparent ${r.top + 1 - lo}em)}`);
   });
   out.push(`.bt{left:0;right:0;pointer-events:none}`);
   const sh2 = h(ship.art, ship.w);
