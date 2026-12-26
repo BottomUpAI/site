@@ -77,6 +77,8 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       </div>
       {FAR_SHIPS.map((_f, i) => <div class={`far-ship wide f${i}`} data-depth="0" set:html={pic("ship", 12)} />)}
       <Fragment set:html={ROWS.map(row).join("")} />
+      {/* the light by depth (lib/depth-light.ts): the night over the sky, and the sky's glow over the sun and the clouds; each wave row carries its own batten (its ::after, /stage-boards.css) */}
+      <i class="bt k"></i><i class="bt s"></i>
       <div class="p" id="b-ship" data-depth="2">
         <Fragment set:html={pic("ship", 34, "pi")} />
         <Fragment set:html={ports} />
@@ -84,9 +86,6 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       <Fragment set:html={kids.map(part).join("")} />
       <div class="p eyes" id="b-eyes" data-depth="3"><Fragment set:html={pic(EYES.art, EYES.w, "pi", true)} /></div>
     </div>
-    <div class="warm" aria-hidden="true"></div>
-    <div class="warm m" aria-hidden="true"></div>
-    <div class="gel" id="gel" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true">{[-2, -1, 0, 1, 2].flatMap(() => LAMPS.map(() => <i></i>))}</div>
     {/* the sign: the site's name painted on a board that hangs by two wires from behind the valance. The h1 is the real name (read, searched, and shown if the picture is not) */}
     <div class="sign" id="sign">

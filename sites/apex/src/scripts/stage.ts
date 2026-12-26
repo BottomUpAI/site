@@ -3,6 +3,7 @@
 // scene.ts. Nothing is invented here: the kraken rises for an open incident the feed reported fresh, and for nothing else.
 import { CLOUDS, DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, signSway, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
 import type { Sky } from "../lib/sky.ts";
+import { lightVars } from "../lib/depth-light.ts";
 
 const KEY = "stage-paused";
 const $ = (id: string) => document.getElementById(id);
@@ -169,7 +170,7 @@ export function startStage(win: Window): Stage | undefined {
   const root = $("scene")!;
   const setSky = (sky: Sky) => {
     lastSky = sky;
-    for (const [k, v] of Object.entries(sky.vars)) root.style.setProperty(k, v);
+    for (const [k, v] of Object.entries({ ...sky.vars, ...lightVars(sky.alt, sky.hourAngle < 0) })) root.style.setProperty(k, v);
     // The dusk and the night come over the day's backdrop as the sun goes down: each stands at its share (a fade of a few degrees), and is fetched only when its share is above nothing.
     const mix = skyMix(sky.alt);
     for (const [k, v] of [["sky-dusk", mix.dusk], ["sky-night", mix.night]] as const) {

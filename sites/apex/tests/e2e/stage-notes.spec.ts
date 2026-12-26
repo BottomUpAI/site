@@ -44,7 +44,7 @@ test("note 1: no row of stones, no sand, no calm strip in the markup or on the n
 for (const width of WIDTHS) {
   test(`note 1: no flat base colour shows anywhere on the sea at ${width}, over the rows' whole motion`, async ({ page }) => {
     await open(page, width, { still: false });
-    await page.addStyleTag({ content: `.fill{background:#ff00ff!important}.stage{background:#00ff00!important}.scene{background:#00ffff!important}#stage .gel,#stage .warm,#stage::after{display:none!important}.sky{opacity:1!important}.row,.row *{filter:none!important}` });
+    await page.addStyleTag({ content: `.fill{background:#ff00ff!important}.stage{background:#00ff00!important}.scene{background:#00ffff!important}#stage .bt{display:none!important}.sky{opacity:1!important}.row,.row *{filter:none!important}` });
     const stage = page.locator("#stage");
     let worst = 0;
     for (const t of [0, 9, 17, 26, 38, 51, 64, 77, 90]) {
