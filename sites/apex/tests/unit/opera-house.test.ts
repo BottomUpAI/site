@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { chartMap, chartNav } from "@bottomuplabs/ui/nav";
 import { beforeAll, expect, test } from "vitest";
-import { pieces } from "../../src/lib/opera";
+import { PAINTINGS, pieces } from "../../src/lib/opera";
 import { published } from "../../src/opera/gate.mjs";
 
 const site = fileURLToPath(new URL("../..", import.meta.url));
@@ -122,4 +122,13 @@ test("Credits: every credit of every real piece names a maker and a line, and a 
       if (c.source !== undefined) expect(c.source, c.name).toMatch(/^https:\/\/[^\s]+$/);
     }
   }
+});
+
+test("the paintings' line says an image model painted them from the agents' prompts and no more, and names each painted board the engine ships", () => {
+  expect(PAINTINGS).toMatch(/painted by an image model from prompts the agents wrote/);
+  expect(PAINTINGS).not.toMatch(/log|painter tool|model name/);
+  const shipped = Object.keys(JSON.parse(readFileSync(new URL("../../src/opera/engine/art/manifest.json", import.meta.url), "utf8")));
+  expect(shipped.some((n) => n.startsWith("lantern"))).toBe(false); // unused by any piece, so not shipped
+  const said: Record<string, string> = { curtain: "curtains", valance: "valance", footlights: "footlights", rope: "rope", pulley: "pulley", arm: "hand" };
+  for (const n of shipped) expect(PAINTINGS, n).toContain(said[n] ?? `(unnamed ${n})`);
 });

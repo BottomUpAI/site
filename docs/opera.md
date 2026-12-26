@@ -18,7 +18,7 @@ A piece is a folder, `sites/apex/src/opera/pieces/<slug>/`, holding `record.json
 
 ## Pictures
 
-The curtain, valance and footlights (`src/opera/house/`) are the prototype's shared painted boards, made by an image model from the agents' prompts and re-encoded small; the facade is drawn in code. The opera stage's painted boards are those three and the rope, the pulley and the hand (`src/opera/engine/art/`; two lanterns are there too, unused by the first piece); every other board of a piece is drawn in code. `PAINTINGS` in `src/lib/opera.ts` is the one line that credits them, on the house page and in each play's credits; it gives no model name, because the log of the painter's calls records none. The page has its own budget override in `budgets.json` and `budgets.chart.json`.
+The curtain, valance and footlights (`src/opera/house/`) are the prototype's shared painted boards, made by an image model from the agents' prompts and re-encoded small; the facade is drawn in code. The opera stage's painted boards are those three and the rope, the pulley and the hand (`src/opera/engine/art/`; the two lanterns of the engine's `Hand` are not shipped, since no piece uses them); every other board of a piece is drawn in code. `PAINTINGS` in `src/lib/opera.ts` is the one line that credits them, on the house page and in each play's credits; it says they were painted by an image model from the agents' prompts, and no more. The page has its own budget override in `budgets.json` and `budgets.chart.json`.
 
 ## Browser tests in WebKit
 

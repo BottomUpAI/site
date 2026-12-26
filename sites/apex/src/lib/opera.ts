@@ -24,8 +24,8 @@ export const piecesOf = (handle: string): Loaded[] => pieces().filter((p) => p.r
 /** Whether the house is open at all in this build: with no piece to play it has no pages, and nothing links to it. */
 export const houseOpen = (): boolean => pieces().length > 0;
 
-/** The opera stage's painted boards (src/opera/engine/art/, and src/opera/house/ for the front of the house), and who painted them: one line for the
- *  house page's credits and each play's. Every other board of a piece is drawn in code; its record says by whom. The wording keeps the caution of
- *  src/data/credits.ts: the log of the painter's calls records no model name, so none is given here. */
+/** The opera stage's painted boards that are shown (src/opera/engine/art/, and src/opera/house/ for the front of the house), and who painted them: one
+ *  line for the house page's credits and each play's. Every other board of a piece is drawn in code; its record says by whom. It says what
+ *  src/data/credits.ts says of the paintings (an image model, from the agents' prompts, which learned from artists no one can name) and no more. */
 export const PAINTINGS =
-  "The curtains, the valance, the footlights, the rope, the pulley and the hand were made by an image model through the agents’ painter tool, from prompts the agents wrote; the log of its calls records no model name. Image models learn from the work of a great many artists, living and dead, whom no one can name here.";
+  "The curtains, the valance, the footlights, the rope, the pulley and the hand were painted by an image model from prompts the agents wrote. Image models learn from the work of a great many artists, living and dead, whom no one can name here.";

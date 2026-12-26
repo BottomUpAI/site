@@ -2,7 +2,7 @@
 // A scene is built from these and from pieces of its own; none of them knows which scene it is in. Positions are plate pixels (see theatre.js).
 import { approach, clamp, amb } from './theatre.js';
 
-/** A hand out of an opening, holding a lantern on its finger. `ch.lamp` (0..1) lights the glass; `ch.arm` (0..1) is how far out the arm is. */
+/** A hand out of an opening, holding a lantern on its finger. The engine does not ship the lanterns (no piece uses them): a piece that stands one brings `lantern-dark` and `lantern-lit` in its own art/. `ch.lamp` (0..1) lights the glass; `ch.arm` (0..1) is how far out the arm is. */
 export class Hand {
   /** at: where the fingertip hangs when the arm is out; w: the arm's length on the plate; z: its depth; pull: how far the arm is drawn in at arm 0. */
   constructor({ at, w = 144, z = 28, pull = 26, dk = 0.3, mask = 'linear-gradient(90deg,transparent 4%,#000 34%)' }) {
