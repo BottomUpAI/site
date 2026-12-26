@@ -67,3 +67,48 @@ test("the header links to the window, and marks it current inside it", async ({ 
   await page.goto("/learning/widgets/");
   await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Learning" })).toHaveAttribute("aria-current", "true");
 });
+
+test("heartbeat: the words name no hue the page does not draw (a pass is the cards' cool hue, cyan in the chart room)", async ({ page }) => {
+  await page.goto("/learning/heartbeat/");
+  const intro = page.locator("p.lw.rule").first();
+  await expect(intro).toContainText("for a pass");
+  await expect(intro).not.toContainText("green");
+});
+
+test("card: the prompt's inline code is code, with no backticks left in the text", async ({ page }) => {
+  await page.goto("/learning/card/1001/");
+  const front = page.locator("pre.front");
+  await expect(front).not.toContainText("`");
+  await expect(front.locator("code")).toHaveText("make_one_0(xs)");
+});
+
+test("card: the settled line is drawn dashed in brass, and the strip's labels stay readable on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learning/card/1001/");
+  const rule = page.locator(".strip line.strip-rule");
+  await expect(rule).toHaveCount(1);
+  const [dash, stroke, axis] = await rule.evaluate((el) => {
+    const axisLine = el.parentElement!.querySelector("line:not(.strip-rule)")!;
+    return [getComputedStyle(el).strokeDasharray, getComputedStyle(el).stroke, getComputedStyle(axisLine).stroke];
+  });
+  expect(dash).not.toBe("none");
+  expect(stroke).not.toBe(axis);
+  const heights = await page.locator(".strip svg text").evaluateAll((els) => els.map((t) => t.getBoundingClientRect().height));
+  for (const h of heights) expect(h).toBeGreaterThanOrEqual(9);
+});
+
+test("subject: a notebook's status is its own line under the title, and its bar is level with the title's first line", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/learning/widgets/");
+    const row = page.locator("table.lw-table tbody tr").filter({ has: page.locator(".status") }).first();
+    const status = row.locator(".status");
+    await expect(status).toHaveText("in progress");
+    const title = await row.locator("td:first-child a").evaluate((a) => [...a.getClientRects()].map((r) => ({ top: r.top, bottom: r.bottom })));
+    const s = (await status.boundingBox())!;
+    expect(s.y).toBeGreaterThanOrEqual(title.at(-1)!.bottom - 1);
+    const bar = (await row.locator(".barcell svg").boundingBox())!;
+    const firstLine = title[0]!;
+    expect(Math.abs(bar.y + bar.height / 2 - (firstLine.top + firstLine.bottom) / 2)).toBeLessThan(6);
+  }
+});
