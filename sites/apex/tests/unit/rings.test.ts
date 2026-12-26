@@ -33,3 +33,14 @@ test("the whole drawing fits its radius, however many entries", () => {
   expect(layout(many).radius).toBeLessThanOrEqual(180.0001);
   expect(layout([]).arcs).toEqual([]);
 });
+
+test("a year with no entry still has its ring, so the rings count the years without a gap (as the grid does)", () => {
+  const { rings, arcs } = layout([e("a", { year: 2020, month: 3 }), e("b", { year: 2023, month: 5 })]);
+  expect(rings.map((r) => [r.year, r.lanes])).toEqual([[2020, 1], [2021, 0], [2022, 0], [2023, 1]]);
+  expect(arcs.map((a) => a.year)).toEqual([2020, 2023]);
+  for (let i = 1; i < rings.length; i++) expect(rings[i]!.r0).toBeGreaterThan(rings[i - 1]!.r1);
+});
+
+test("a long run of mostly empty years still fits the radius", () => {
+  expect(layout([e("a", { year: 1990 }), e("b", { year: 2026, month: 1 })]).radius).toBeLessThanOrEqual(180.0001);
+});
