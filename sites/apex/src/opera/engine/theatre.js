@@ -86,6 +86,7 @@ export class Theatre {
     this.ropes = scene.ropes ?? []; this.drawRopes(); this.drawStars(); scene.start?.(this); this.step(0);
   }
   add(p) {
+    if (p.z !== undefined && !Number.isInteger(p.z)) throw new Error(`${p.id}: layer ${p.z} is not a whole number (a browser would drop it)`);
     const par = p.parent ? this.pc[p.parent] : null, into = p.clip ? this.lc : { el: this.world, dims: WORLD }, e = el('div', `pc ${p.cls ?? ''}`, par ? par.el : into.el, `z-index:${p.z ?? 20}`);
     if (p.css) e.style.cssText += ';' + p.css;
     const i = p.art ? this.img(p.art, e) : document.createElement('i'); if (!p.art) e.append(i); if (p.flip) i.style.transform = 'scaleX(-1)'; if (p.flipy) i.style.transform = 'scaleY(-1)'; if (p.mask) i.style.cssText += `;-webkit-mask-image:${p.mask};mask-image:${p.mask}`;

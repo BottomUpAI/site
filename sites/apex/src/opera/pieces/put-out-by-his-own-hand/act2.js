@@ -48,7 +48,8 @@ const lay = (L) => { const l = LAY[L.name], X = (x) => xOf(L, x), fs = L.fl, A =
 /** The tables of the walkers, x in this cut. */
 const walkers = {};
 const tabs2 = (L) => (walkers[L.name] ??= (() => {
-  const l = lay(L), off = L.view[1] + 60 * L.fs, offL = L.view[0] - 66, SA = l.A + 150 * L.fl, W = (x) => x;
+  const l = lay(L), off = L.view[1] + 60 * L.fs, offL = L.view[0] - 66, SA = l.A + 150 * L.fl, W = (x) => x,
+    out = Math.max(0, Math.min(90 * L.fl, l.DX - 42 * L.fl - (l.A + 115))); // the Sweeper's step out of the door: as far as the wall's edge allows, so he is never behind it when he speaks
   return {
     // the Warden: on with the borrowed candle after the drop, to the right of the platform; across to the left of the cabins; later the tag
     W: [[0, off, 0, 0, 1], [23.0, off, 0, 0, 1], [26.0, SA, 0, 0, 1, 'l'], [26.3, SA, 0, 0, 1], [38.5, SA, 0, 0, 1], [40.8, l.ws, 0, 0, 1, 'l'], [41.2, l.ws, 0, 0, 1], [79.0, l.ws, 0, 0, 1], [80.0, l.ws, 0, 0, -1], [84.0, off, 0, 0, -1, 'l'],
@@ -56,7 +57,7 @@ const tabs2 = (L) => (walkers[L.name] ??= (() => {
     // the House-hand: on from the right to stand by the platform, off again in the dark
     H: [[0, off, 0, 0, 1], [8.5, off, 0, 0, 1], [11.6, l.HX, 0, 0, 1, 'l'], [11.9, l.HX, 0, 0, 1], [21.0, l.HX, 0, 0, 1], [21.3, l.HX, 0, 0, -1], [24.0, off, 0, 0, -1, 'l'], [200, off, 0, 0, -1]],
     // the Sweeper: in the doorway sweeping, steps out to speak, goes back in
-    S: [[0, l.DX, 0, 0, 1], [4.6, l.DX, 0, 0, 1], [5.6, l.DX - 90 * L.fl, 0, 0, 1, 'l'], [13.0, l.DX - 90 * L.fl, 0, 0, 1], [13.1, l.DX - 90 * L.fl, 0, 0, -1], [14.3, l.DX, 0, 0, -1, 'l'], [200, l.DX, 0, 0, -1]],
+    S: [[0, l.DX, 0, 0, 1], [4.6, l.DX, 0, 0, 1], [5.6, l.DX - out, 0, 0, 1, 'l'], [13.0, l.DX - out, 0, 0, 1], [13.1, l.DX - out, 0, 0, -1], [14.3, l.DX, 0, 0, -1, 'l'], [200, l.DX, 0, 0, -1]],
     // the Doubter: on from the right to the edge of the cabins; away again after his nod
     D: [[0, off, 0, 0, 1], [43.5, off, 0, 0, 1], [46.5, l.ds, 0, 0, 1, 'l'], [76.0, l.ds, 0, 0, 1], [76.2, l.ds, 0, 0, -1], [79.5, off, 0, 0, -1, 'l'], [200, off, 0, 0, -1]],
   };
@@ -90,8 +91,8 @@ export function boards2(cut) {
     J('easelT', 'easel-tall', [l.EX, FEET], 170 * fs, 20, { pin: [0.5, 1] }), J('ladder', 'ladder', [l.A + XF, FEET], 70 * fs, 2, { clip: true, pin: [0.5, 1] }),
     
     J('doorframe', 'doorframe', door, dw, 13, { pin: [0.5, 1] }), J('doorleaf', 'doorleaf', hinge, 100 * fs, 15, { pin: [0, 0.5] }), J('bucket', 'bucket', [l.DX + 70 * fs, FEET - 40 * fs], 64 * fs, 14, { pin: [0.5, 0] }),
-    J('sweeper', 'sweeper', [l.DX, FEET], 100, 14.5, { pin: [0.5, 1] }), J('broom', 'broom', [l.DX, FEET], 36, 14.6, { pin: [0.5, 0.3] }),
-    J('doubter', 'doubter', [L.view[1] + 60 * L.fs, FEET], 105, 26, { pin: [0.5, 1] }), J('doubterH', 'doubter-head', [L.view[1] + 60 * L.fs, FEET], 64, 26.5, { pin: [0.5, 0.94] }),
+    J('sweeper', 'sweeper', [l.DX, FEET], 100, 14, { pin: [0.5, 1] }), J('broom', 'broom', [l.DX, FEET], 36, 14, { pin: [0.5, 0.3] }),
+    J('doubter', 'doubter', [L.view[1] + 60 * L.fs, FEET], 105, 26, { pin: [0.5, 1] }), J('doubterH', 'doubter-head', [L.view[1] + 60 * L.fs, FEET], 64, 27, { pin: [0.5, 0.94] }),
     J('barrel', 'barrel', [0, 0], 90, 30, { pin: [0.5, 1] }), J('thread', null, [0, 0], 10, 31, { cord: 1, pin: [0, 0.5], h: 2, css: 'background:#b9b2a0' }), J('tin', 'tin', [l.tag[0], 0], 70 * l.tag[1], 31, { pin: [0.5, 0] }),
     J('glowT', null, [0, 0], 420, 47, { pin: [0.5, 0.5], h: 420, css: 'mix-blend-mode:screen;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,176,84,.85),rgba(255,176,84,.34) 45%,rgba(255,176,84,0))' }),
   ];

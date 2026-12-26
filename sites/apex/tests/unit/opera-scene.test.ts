@@ -3,7 +3,7 @@
 // source, and opera-script.test.ts holds the cards to it).
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import snuffer, { DROP, CARDS, STILLS, CUES, END, FEET, CLIP, PEEP, seg, fall, frame, cardAt, backTo } from "../../src/opera/pieces/put-out-by-his-own-hand/snuffer.js";
+import snuffer, { boards, DROP, CARDS, STILLS, CUES, END, FEET, CLIP, PEEP, seg, fall, frame, cardAt, backTo } from "../../src/opera/pieces/put-out-by-his-own-hand/snuffer.js";
 import { FALL, CUTS, SWITCH } from "../../src/opera/pieces/put-out-by-his-own-hand/stage.js";
 import { stageNoise } from "../../src/opera/engine/noise.js";
 
@@ -195,4 +195,25 @@ test("seg eases between keys and walks evenly on a walk key", () => {
   expect(seg(k, 3).v[0]).toBe(15);
   expect(seg(k, 3).walk).toBe(false);
   expect(seg(k, 9).v[0]).toBe(20);
+});
+
+// (ported from the prototype, small-council 437ae991: z-index 26.5 is dropped by a browser, and the board falls to the back)
+const B = boards as unknown as (cut: string) => { id: string; z: number; at: number[]; w: number }[];
+test("every board has a whole layer (the Doubter played a night without a head)", () => {
+  for (const cut of cuts) for (const b of B(cut)) expect(Number.isInteger(b.z), `${cut}: ${b.id} at ${b.z}`).toBe(true);
+});
+test("a head is in front of its own body, and the Sweeper and his broom are in front of the doorway he stands in", () => {
+  for (const cut of cuts) {
+    const bs = B(cut), over = (a: string, b: string) => { const i = bs.findIndex((x) => x.id === a), j = bs.findIndex((x) => x.id === b); expect(i >= 0 && j >= 0, `${a} and ${b} are boards`).toBe(true); expect(bs[i]!.z > bs[j]!.z || (bs[i]!.z === bs[j]!.z && i > j), `${cut}: ${a} over ${b}`).toBe(true); };
+    over("doubterH", "doubter"); over("apprenticeH", "apprentice"); over("sweeper", "doorframe"); over("broom", "sweeper");
+  }
+});
+test("the Sweeper is clear of the stone wall whenever a line of his is up, in every cut", () => {
+  const script = json("../../src/opera/pieces/put-out-by-his-own-hand/script.json") as { acts: { items: { id?: string; who?: string }[] }[] };
+  const ids = new Set(script.acts.flatMap((a) => a.items).filter((l) => l.who === "sweeper").map((l) => l.id));
+  const his = C.filter((c) => ids.has(c.id)); expect(his.length).toBeGreaterThan(0);
+  for (const cut of cuts) {
+    const wall = B(cut).find((b) => b.id === "flat")!, edge = wall.at[0]! + wall.w / 2;
+    for (const c of his) { const x = F((c.in + c.out) / 2, { cut }).P["sweeper"]![0]!; expect(x >= edge + 20, `${cut} ${c.id}: his face at ${Math.round(x)}, the wall's edge at ${Math.round(edge)}`).toBe(true); }
+  }
 });
