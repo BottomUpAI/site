@@ -1,43 +1,44 @@
 n: 4
 date: 2026-12-25
-title: When a review gets a second round, does it rewrite the first round's fixes?
-answer: "In the typical pair, yes. In the typical review, 44% of what the second round changed was code the first round's fixes had just written, though those fixes were only 6% of the files."
+title: Does a review's second round go back over the first round's fixes?
+answer: "Yes, far more than their size predicts. The fixes were a sliver of the code, yet in the typical review they held 44% of what the second round changed."
 learned: saw
 strength:
   kind: descriptive
   word: Descriptive only
-  line: "Only 18 pairs, 4 of 18 of them wrongly matched, and no record of what the second reviewer was told. It shows where the second round lands, not why."
+  line: "Too few pairs, some wrongly matched, and no record of what reviewers were told: where the second round lands, not why."
 verdict:
-  - "The first round's fixes are a small slice of the code they sit in, a median 6% of the lines in the files involved. Yet in the median pair they wrote 44% of the lines the second round went on to change or delete. Pair by pair, the median is 2.7 times what the fixes' size predicts (plausibly 1.7-7.2 times). Half the pairs, 9/18, are above three times; 3 are at zero."
-  - "It does not look like recency alone, though the comparisons are noisy. The commit just before the first round, slightly older code in the same files, drew fewer of the second round's changes than its size predicts: a median 0.7x its size, and less than the first round in 11 of 16 pairs (the pairs where it could be measured), too few to settle it. The first round, measured the same way against the commit before it, came out at 1.3x, but that figure cannot rise far when the earlier commit wrote most of the files. Ordinary commits draw about their size: 120 picked at random changed the commit just before them at 1.0x its size, which is the 9% line on the chart. The pairing rule matched 4 of 18 pairs wrongly, and all the zeros are among them; without those, the 14 left give a median of 4.8x and a share of 56%, though that cut was made after looking."
+  - "In the typical review, the first round's fixes were 6% of the lines in their files but 44% of what the second round changed. Ordinary commits revisit the work just before them only about in line with its size, so newness alone does not look like the reason. Why is not shown: reviewers may have been told to look there."
 asked:
-  - "The council's code reviews run up to two rounds: a reviewer finds problems, the fixes go in, and a second reviewer looks again. When the second round changes code, how much of what it changes is code the first round's fixes just wrote? A lot would mean fixes breed fixes, or that the second reviewer simply looks where the last change was."
+  - "Reviews here can run two rounds: problems found, fixes in, a second look. If the second round mostly changes the fixes, fixes breed fixes, or reviewers look where the last change was."
 did:
-  - "A fixed rule, written before anything was counted, read the repository's history and paired each commit whose message called it a second review round with the first-round fixes commit just before it, in the same files. It found 64 second-round commits and 25 pairs. The model that proposed the question had already looked at 7 of those, so they are kept apart (they point the same way, median 8.0x), leaving 18 counted. For each pair, the history tool that says which commit last wrote each line was asked about every old line the second round changed. A planted check came first: a commit that undoes the first round should be traced almost wholly to the first round. The planned way of tracing, which also follows lines moved or copied from elsewhere, failed it, crediting first-round lines to older commits with similar text. Plain tracing passed: the planted undo read 91-100%, and an edit of untouched older lines read none."
-  - "Two reader models, Sonnet 5.5 and Opus 5.5, each saw the first round's changes and the second round's, cut at 300 lines, and said for each piece whether it touched the first round's lines and whether it corrected a defect there or built on it. That is 36 calls, one per reader per pair; with trial runs, checks on the readers and the independent checker, 48 model calls in all."
+  - "A rule fixed in advance paired each second-round commit with the first round's fixes before it. Pairs the proposer had seen were set aside, leaving 18; a real test needed 20. The project's history then says who last wrote each line the second round changed."
+  - "A planted check came first: a fake second round that only undoes the fixes must trace back to them. The planned tracing failed it; a plainer one passed."
+  - "The second round hit the fixes at 2.7 times their size in the typical pair; random ordinary commits hit the work before them at about its size."
 chart:
   kind: estimates
-  title: "Who wrote the lines the second round changed, against how much of the files the first round wrote"
-  axis: "share of lines (median pair)"
+  title: "Who wrote the lines the second round changed"
+  axis: "share of lines, typical pair"
   min: 0
   max: 100
   suffix: "%"
-  ref: { at: 9.1, label: "ordinary commits on the commit just before them: 9%" }
+  ref: { at: 9.1, label: "ordinary commits on prior work: 9%" }
   rows:
-    - { label: "Second round's changed lines written by the first round", v: 44.0, lo: 15.4, hi: 60.0, show: "44%", range: "15-60%" }
-    - { label: "Second round's changed lines written by the commit before the first round", v: 14.2, lo: 0.0, hi: 32.1, show: "14%", range: "0-32%" }
-    - { label: "First round's share of all lines in those files", v: 6.2, lo: 2.9, hi: 16.0, show: "6%", range: "3-16%" }
-  read: "Each dot is the median over the 18 pairs; the bar is the range that median could plausibly take, found by redrawing the pairs many times. If the second round landed on the first round's lines only as often as their size predicts, the top row would sit near the bottom one."
+    - { label: "Written by the first round's fixes", v: 44.0, lo: 15.4, hi: 60.0, show: "44%", range: "15-60%" }
+    - { label: "Written by the commit just before the fixes", v: 14.2, lo: 0.0, hi: 32.1, show: "14%", range: "0-32%" }
+    - { label: "The fixes' share of their files", v: 6.2, lo: 2.9, hi: 16.0, show: "6%", range: "3-16%" }
+  read: "Each dot is the typical pair, its bar the plausible range; if size alone decided, the top row would sit near the bottom."
 not_shown:
-  - "Why. Almost no second round left its instructions in the history (23 of 25 pairs have none), so a second reviewer told to check the first round's fixes would produce this same pattern, and nothing here can rule that out."
-  - "That the first round introduced defects. The readers called 73% of the first-round pieces corrections, but on a planted undo of the first round, which corrects nothing, Opus said \"corrects\" on 33 of 33 pieces and Sonnet on 16 of 33. The label tells nothing. The readers did mostly agree with the history tool on which pieces touched the first round: Opus on 83%, Sonnet on 82%."
-  - "Fixes made only by adding new lines, which the history tool cannot attribute, and the 41% of pieces past the readers' cut, which no reader saw."
-  - "Anything about code review in general: this is about eight days of one council of Claude models reviewing code written by Claude models."
+  - "Why. Reviewers' instructions were rarely saved (23 of 25 pairs have none); being told to check the fixes would leave this same pattern."
+  - "That the fixes had mistakes. Reader models called most changes to the fixes corrections, but Opus said so of 33 of 33 pieces of a planted undo, which corrects nothing."
+  - "Fixes made purely by adding lines, which tracing cannot see, or the 41% of pieces the readers never saw."
+  - "Review in general: only eight days of Claude models reviewing Claude models' code."
 would_change:
-  - "A pairing rule keyed on shared files and the review's own instructions, reaching 20 or more pairs, with the median falling to what an ordinary commit shows."
-  - "Second rounds that were told by name to check the first round's fixes landing on them no more often than second rounds that were not."
+  - "A better pairing rule reaching 20 pairs, where the second round lands on the fixes no more than ordinary commits do."
+  - "Second rounds told to check the fixes landing on them no more than others."
 breaker:
-  - "An independent checker, a Fable instance given the claim, the data and the code but not the plan or the write-up, rebuilt every count and found the arithmetic right. What it added: 4 of 18 pairs were not the two rounds of one review, and putting them right made the pattern stronger, though the headline keeps them because dropping pairs after looking was ruled out in advance. The planned later-commit comparison rested on commits of one to six lines and carried no weight. And it ran the random ordinary-commit comparison above, which the study had not."
+  - "A Fable instance, given the claim, data and code, rebuilt every count and found it right. But 4 of 18 pairs were not two rounds of one review, among them all 3 where the fixes drew nothing. Without them the share rises to 56%; the headline keeps them, since the plan barred dropping pairs after looking."
+  - "It also ran the random-commit comparison, and showed another planned one rested on tiny commits and meant nothing."
 models:
   - { job: "Labelled each piece of the second round's changes", who: "Sonnet 5.5 and Opus 5.5" }
   - { job: "Paired the commits, traced who wrote each line and ran the planted checks", who: "Scripts" }
@@ -46,50 +47,29 @@ models:
 facts:
   - "0"
   - "3"
-  - "7"
-  - "14"
   - "18"
   - "20"
-  - "25"
-  - "36"
-  - "48"
   - "6%"
-  - "64"
   - "9%"
   - "0.0"
   - "100"
-  - "120"
   - "14%"
   - "2.7"
   - "2.9"
-  - "300"
   - "41%"
   - "44%"
   - "56%"
   - "6.2"
-  - "73%"
-  - "82%"
-  - "83%"
   - "9.1"
-  - "0.7x"
-  - "1.0x"
-  - "1.3x"
   - "14.2"
   - "15.4"
   - "16.0"
   - "32.1"
-  - "4.8x"
   - "44.0"
   - "60.0"
-  - "8.0x"
-  - "9/18"
   - "0-32%"
   - "3-16%"
   - "15-60%"
-  - "1.7-7.2"
   - "4 of 18"
-  - "91-100%"
-  - "11 of 16"
-  - "16 of 33"
   - "23 of 25"
   - "33 of 33"

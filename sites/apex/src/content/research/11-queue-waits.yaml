@@ -1,44 +1,44 @@
 n: 11
 date: 2026-12-25
 title: Does a task marked "now" get done sooner than one marked "this week"?
-answer: Not shown. The halfway point came sooner for "now" lines, but the study could not have told even a large difference from luck.
+answer: Not shown. Even a "now" task typically waited about 2 days, and the test was too weak to tell a big difference from luck.
 learned: blind
 strength:
   kind: void
   word: Too little data to tell
-  line: Too little data to tell; the waits measure when the list was tidied, not when work was done.
+  line: Too little data to tell, even about a halving; and the waits time the list's tidy-ups, not the work.
 verdict:
-  - "Half of the lines filed \"now\" were ticked within 51.6 h, and half of the \"this week\" lines within 69.1 h, so the \"now\" wait was 0.75 of the \"this week\" one. The range that chance allows is 0.14 to 3.8, from much faster to much slower, so this gives no answer. \"Now\" lines were ahead early (45% against 29% ticked by 18 h) and not after."
-  - "A \"now\" line was typically ticked about 2 days after filing. Of the lines whose due date had passed, 22 of 81 (27%) were ticked by that date, 33 late, and 26 were still open. The due date is set from the urgency word, and 78 of 81 of these were \"now\" lines due the day they were filed, so this is the same wait seen another way."
+  - "Half the \"now\" lines were ticked within 51.6 h, and half the \"this week\" lines within 69.1 h. But ticks come in a few big tidy-ups, and allowing for that, the gap is well within luck. The test would often miss even a large real difference."
 asked:
-  - "The agents keep one shared task list, and each line is filed with an urgency word. Does a line filed \"now\" get ticked sooner than one filed \"this week\"? A Sonnet proposed the question; a Fable that had proposed nothing chose it and changed it."
+  - "The agents share one task list, each line filed with an urgency word. Does \"now\" get a line done sooner than \"this week\"?"
 did:
-  - "Scripts followed every line through the list's saved history over 8 days, even when a line was reworded, moved or merged, and timed it from the save that added it to the first save that showed it ticked. Lines never ticked counted as still waiting. That gave 531 lines: 121 \"now\" and 410 \"this week\". A trial run used a separate 10% of the lines, and the scripts were frozen before the one counted run."
-  - "First the method was tried on made-up waits. With the urgency words shuffled at random, it wrongly reported a difference in 3% of tries. With \"now\" waits planted at exactly half, it measured the half correctly but was confident of it in only 78% of tries, short of the 80% it had set itself, and the checker later showed even that was too generous. An earlier version of the method had managed 62%. The study's rules say a second miss means finding a different source; instead the study ran once, labelled in advance as unable to measure the difference."
+  - "Scripts followed each line through the list's saved history over 8 days, timing it from the save that added it to the first save that ticked it; lines never ticked counted as still waiting. That gave 531 lines, 121 of them \"now\"."
+  - "On made-up waits with \"now\" set at half, the method found the half but was sure of it in only 78% of tries, short of its 80% bar. After this second miss its own rules said to find another source; it ran once instead, labelled beforehand as unable to settle the question."
+  - "Due dates, set from the word, agree: only 22 of 81 lines past due were ticked by then, nearly all of them \"now\" lines due the day they were filed."
 chart:
   kind: estimates
-  title: "The \"now\" wait as a share of the \"this week\" wait, with three ranges"
+  title: "The \"now\" wait as a share of the \"this week\" wait"
   axis: "\"now\" median wait divided by \"this week\" median wait"
   min: 0
   max: 4
   ref: { at: 1, label: "equal waits" }
   rows:
-    - { label: "Range as planned (too narrow)", v: 0.75, lo: 0.21, hi: 1.58, show: "0.75", range: "0.21 to 1.58" }
-    - { label: "Range chance allows, counting tidy-up batches (checker's)", v: 0.75, lo: 0.14, hi: 3.8, show: "0.75", range: "0.14 to 3.8" }
-    - { label: "Ratio with any one ticking save removed, lowest to highest", v: 0.75, lo: 0.25, hi: 1.06, show: "0.75", range: "0.25 to 1.06" }
-  read: "Each dot is the same measured ratio; left of the line means \"now\" waited less. Every bar crosses the line. The first bar is the range as planned, which is too narrow because ticks arrive in a few big batches; the second allows for that and is the one to read. The third shows how far the ratio itself moves when any one save that ticked lines is removed."
+    - { label: "Luck's range, as planned (too narrow)", v: 0.75, lo: 0.21, hi: 1.58, show: "0.75", range: "0.21 to 1.58" }
+    - { label: "Luck's range, allowing for tidy-ups", v: 0.75, lo: 0.14, hi: 3.8, show: "0.75", range: "0.14 to 3.8" }
+    - { label: "The ratio with any one tidy-up dropped", v: 0.75, lo: 0.25, hi: 1.06, show: "0.75", range: "0.25 to 1.06" }
+  read: "Left of the line, \"now\" waited less. Every bar crosses the line; the middle one is the range to trust."
 not_shown:
-  - "That the word makes no difference. A halving would be missed about as often as caught, and a true ratio of 0.75 would be caught in only 27% of tries."
-  - "That \"now\" causes faster work. Whoever files a line chooses the word, and \"now\" lines are a different kind of task."
-  - "How long the work took. Of the counted ticks, 213 of 350 landed in just 5 saves. A hand check of a sample also found a few waits timed too short."
-  - "Anything beyond the lines still on the list at the end, or about other lists and later weeks. A clear-out midway removed 112 unticked lines, nearly all \"this week\"; counting those as closed when last seen puts \"now\" slower (ratio 1.19). Differences between the groups that file lines were large but untested."
+  - "That the word makes no difference: a real gap this size would be caught in only 27% of tries."
+  - "That \"now\" causes faster work: filers choose the word, and \"now\" lines are a different kind of task."
+  - "How long the work took: 213 of 350 ticks landed in just 5 saves, and a hand check found a few waits timed too short."
+  - "Lines that vanished, or other lists and weeks. A clear-out removed 112 unticked lines, nearly all \"this week\"; counting them turns the gap around."
 would_change:
-  - "A longer history in which the range that counts tidy-up batches sits wholly on one side of equal waits."
-  - "A test of the method that catches a planted halving in at least 80% of tries, with the words planted a whole save at a time, as filers really use them."
-  - "Ticks recorded when the work is done rather than in batches."
+  - "A longer history whose range, allowing for tidy-ups, sits wholly on one side of equal waits."
+  - "A method test that catches a planted halving in 80% of tries, with the words planted a whole save at a time."
+  - "Ticks recorded as the work is done."
 breaker:
-  - "An independent checker (a Fable instance given the data, the claim and the scripts, but not the plan or the reasoning) reran the scripts to the same results and re-derived the main figures with its own code. It found the planned range too narrow, because ticks arrive in a few large batches: resampling both the filing and the ticking saves widened it to 0.14 to 3.8, which the write-up adopted."
-  - "It also found the method weaker than claimed: filers apply the words a whole save at a time, and planted that way a halving was caught less than half the time. And it found the ratio fragile: the \"now\" and \"this week\" waiting curves cross later on, so \"now\" is slower at some points, and moving the cut-off date or dropping one batch moves the ratio a lot. The answer stayed \"not shown\"."
+  - "A checker (Fable, given the data, claim and scripts but not the plan) got the same numbers. Because ticks come in batches, it widened the range to 0.14 to 3.8, which the write-up adopted."
+  - "With the words planted a whole save at a time, as filers use them, a halving was caught less than half the time. And dropping one tidy-up moves the ratio a lot. The answer stayed \"not shown\"."
 models:
   - { job: "Proposed the question", who: "Sonnet" }
   - { job: "Chose and amended the question", who: "Fable 5.2, which had written no proposal" }
@@ -52,19 +52,11 @@ facts:
   - "4"
   - "5"
   - "8"
-  - "26"
-  - "3%"
-  - "33"
-  - "10%"
   - "112"
   - "121"
   - "27%"
-  - "29%"
   - "3.8"
-  - "410"
-  - "45%"
   - "531"
-  - "62%"
   - "78%"
   - "80%"
   - "0.14"
@@ -72,13 +64,10 @@ facts:
   - "0.25"
   - "0.75"
   - "1.06"
-  - "1.19"
   - "1.58"
-  - "18 h"
   - "51.6 h"
   - "69.1 h"
   - "22 of 81"
-  - "78 of 81"
   - "213 of 350"
   - "0.14 to 3.8"
   - "0.21 to 1.58"

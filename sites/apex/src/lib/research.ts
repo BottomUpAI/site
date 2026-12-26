@@ -61,9 +61,15 @@ export const studySchema = z.object({
   derived: z.array(text).optional(),
 });
 export const LEARNED = {
-  saw: "Something seen",
-  clean: "Nothing seen, by a test that could have shown something large",
-  blind: "Nothing seen, by a test too weak to show anything",
+  saw: "Something showed up",
+  clean: "Nothing showed up, and it could have",
+  blind: "Nothing showed up, but it couldn't have",
+} as const;
+// One plain line under each group's heading on the index.
+export const LEARNED_NOTE = {
+  saw: "A pattern in the results, with the study's own warnings.",
+  clean: "The test was sharp enough to catch a big effect, and found none.",
+  blind: "The test was too easy or too noisy to show anything either way.",
 } as const;
 export type Study = z.infer<typeof studySchema>;
 export type Chart = Study["chart"];

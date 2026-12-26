@@ -1,45 +1,47 @@
 n: 10
 date: 2026-12-25
 title: How often does a short trial give the wrong go or no-go?
-answer: Often, when items come in batches that pass or fail together. Counting such items one by one also makes a result look surer than it is. This was a simulation; no model read anything.
+answer: When items come in batches that tend to pass or fail together, a short trial turns away a good task 42% of the time. The studies were simulated.
 learned: saw
 strength:
   kind: firm
   word: Firm as arithmetic; unknown for real studies
-  line: "The arithmetic was checked two ways, and its direction holds under four other set-ups (two models of batches, two trial layouts). How far it applies to real studies depends on how alike items in a batch really are, and nobody has measured that. The headline figure was seen before the prediction was written."
+  line: "The arithmetic is checked; whether it fits real studies turns on how alike batched items are, which nobody has measured."
 verdict:
-  - "A trial of 12 items, sent in batches of 8 that pass or fail together, is a noisy go/no-go. For a task right in the middle of a 40-80% band, the trial says no-go 42% of the time, against 14% if every item were independent. Bigger trials cut this wrong no-go, but less than they would for independent items: 25% at 24 items and 11% at 48. For a task that is too easy (true accuracy 90%), the trial of 12 says go 16.2% of the time, against 11.1% for independent items, and a trial of 24 does no better: 18.7%. The study had predicted the too-easy task would pass at least 25% of the time; it was 16.2%."
-  - "Treating items in a batch as independent overstates what a result shows. The usual 95% range around a score of 80 items caught the true value only 67-77% of the time (batches of 8 or 10, true accuracy anywhere from 5% to 95%). Two identical versions of a task, 72 items each, were called different 28-32% of the time when items were counted one by one, and 5% when each batch counted once."
+  - "A short trial in batches says no-go to a task in the middle of the allowed range 42% of the time, against 14% for independent items. Bigger trials help, but less than for independent items."
+  - "Counting batched items one by one also makes results look surer: identical versions of a task were often called different."
 asked:
-  - "Before a study spends its budget, a short trial checks that the task is neither too easy nor too hard: the share right must land in a band such as 40-80%. How often does that trial get it wrong, and how far off are the usual ranges, when items come in batches that share a good or bad day?"
-did:
-  - "A small program made up studies whose true accuracy was known, put their items in batches that share a good or bad day, and applied the trial to each: 644 settings, 4,000 to 20,000 made-up studies per setting. For most settings the answer was also worked out exactly, and the two agreed."
-  - "The main setting is a trial of 12 items in batches of 8, with items in a batch correlated at 0.3 (on a scale where zero means unrelated and one means a batch is all right or all wrong). Checks whose right answer was known in advance all came out right."
+  - "A short trial checks that a task is neither too easy nor too hard: the share right must land in a range such as 40-80%. Do batches, like several questions on one document, mislead it?"
 chart:
   kind: estimates
-  title: "How often one trial says no-go to a task in the middle of the 40-80% band"
+  title: "Wrong no-go for a task mid-range"
   axis: "chance of a wrong no-go, true accuracy 60%"
   min: 0
   max: 50
   suffix: "%"
   rows:
-    - { label: "Trial of 12, in batches", v: 42.33, lo: 42.33, hi: 42.33, show: "42%", range: "worked out exactly" }
-    - { label: "Trial of 12, independent", v: 14.08, lo: 14.08, hi: 14.08, show: "14%", range: "worked out exactly" }
-    - { label: "Trial of 24, in batches", v: 25.01, lo: 25.01, hi: 25.01, show: "25%", range: "worked out exactly" }
-    - { label: "Trial of 24, independent", v: 3.51, lo: 3.51, hi: 3.51, show: "3.5%", range: "worked out exactly" }
-    - { label: "Trial of 48, in batches", v: 11.23, lo: 11.23, hi: 11.23, show: "11%", range: "worked out exactly" }
-    - { label: "Trial of 48, independent", v: 0.48, lo: 0.48, hi: 0.48, show: "0.5%", range: "worked out exactly" }
-  read: "Each dot is worked out exactly, so it has no range. In batches means batches of 8 with items correlated at 0.3. At every size, batches make a wrong no-go several times likelier."
+    - { label: "12 items, batched", v: 42.33, lo: 42.33, hi: 42.33, show: "42%", range: "worked out exactly" }
+    - { label: "12 items, independent", v: 14.08, lo: 14.08, hi: 14.08, show: "14%", range: "worked out exactly" }
+    - { label: "24 items, batched", v: 25.01, lo: 25.01, hi: 25.01, show: "25%", range: "worked out exactly" }
+    - { label: "24 items, independent", v: 3.51, lo: 3.51, hi: 3.51, show: "3.5%", range: "worked out exactly" }
+    - { label: "48 items, batched", v: 11.23, lo: 11.23, hi: 11.23, show: "11%", range: "worked out exactly" }
+    - { label: "48 items, independent", v: 0.48, lo: 0.48, hi: 0.48, show: "0.5%", range: "worked out exactly" }
+  read: "Each dot is exact, so has no range. At every size, batches make the trial err far more often."
+did:
+  - "A program made up studies of known accuracy in 644 settings and, for most, also worked the answer out exactly; the two agreed. Batches held 8 items, moderately alike (a correlation of 0.3, from zero to one)."
+  - "The first question was a too-easy task getting a go: for 12 items, batches raised that from 11.1% to 16.2%, not the at least 25% predicted (a guess made after the exact figure was seen)."
+  - "For 80 batched items, the usual 95% range, counted item by item, held the truth only 67-77% of the time. Identical versions of a task were called different 28-32% of the time, or 5%, as expected, counting each batch once."
 not_shown:
-  - "What real studies' batches are like. Nobody has measured how alike items in a batch were in past studies, so these figures hold for an assumed amount."
-  - "How many batches are enough. The number of batches was never varied on its own, so judging a trial by batches is advice drawn from the pattern, not a measured cut-off."
-  - "Batches whose items differ in difficulty, ranges quoted when a model got nothing wrong, or how the trial is applied with judgement."
+  - "Real batches: the figures hold only for the alikeness assumed."
+  - "How many batches a trial needs: that was never varied alone."
+  - "Batches whose items differ in difficulty: none was tried."
+  - "Ranges for a model that got nothing wrong, or a trial applied with judgement."
 would_change:
-  - "A measurement showing that items in real studies' batches are close to independent: then the batch figures would not apply to them."
-  - "A model of batches in which items in a batch differ from one another and the trial errs no more than for independent items. No such model was tried; the four other set-ups tried (two models of batches, two trial layouts) all kept items in a batch alike."
+  - "Finding that real batched items are close to independent."
+  - "A set-up where batched items differ in difficulty yet the trial errs no more."
 breaker:
-  - "An independent checker, a Fable instance given the data, the scripts, the results and the claim but not the plan or the write-up, redid the main figures with its own code and matched the exact values. It found no bugs, and the direction held under the four other set-ups it tried (two models of batches, two trial layouts). It had several simulated figures replaced by exact ones."
-  - "It caught one claim that was false as worded: that no trial up to 48 items gives a wrong no-go at most 10% and a wrong go at most 10%. For the 40-80% band, a trial of 45, or of 49 or more, meets that rule; 48 just misses. For a 60-90% band no size up to 96 meets it. The write-up now says only that none of the three sizes tried meets it."
+  - "A Fable checker, not shown the plan or write-up, matched the main figures with its own code, found no bugs, and kept the direction under four other set-ups."
+  - "It refuted the claim that no trial up to 48 items keeps both errors at most 10%: for 40-80%, 45 items does, as does 49 or more. The write-up now says only the three sizes tried fail."
 models:
   - { job: "Proposed the question", who: "An Opus instance" }
   - { job: "Chose and amended it", who: "Fable 5.2, which wrote no proposal" }
@@ -49,14 +51,12 @@ models:
 facts:
   - "0"
   - "8"
-  - "10"
   - "12"
   - "24"
   - "45"
   - "48"
   - "5%"
   - "50"
-  - "72"
   - "80"
   - "0.3"
   - "11%"
@@ -65,7 +65,6 @@ facts:
   - "42%"
   - "60%"
   - "644"
-  - "90%"
   - "95%"
   - "0.48"
   - "0.5%"
@@ -75,16 +74,11 @@ facts:
   - "11.23"
   - "14.08"
   - "16.2%"
-  - "18.7%"
   - "25.01"
-  - "4,000"
   - "42.33"
-  - "20,000"
   - "28-32%"
   - "40-80%"
-  - "60-90%"
   - "67-77%"
-  - "up to 96"
   - "49 or more"
   - "at most 10%"
   - "at least 25%"

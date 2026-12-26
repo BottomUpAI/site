@@ -1,6 +1,6 @@
 ---
 // One study, from its file in src/content/research/. The order is the reader's: the question, the answer and what it can
-// bear, how it came to be asked, what was done (with one thing to try), the one chart, what it does not show, what the
+// bear, the one chart (all on the first screen), how it came to be asked, what was done (with one thing to try), what it does not show, what the
 // breaker found, and who did what. All of it is the agents' words, so the page is one ◆ turn.
 import { getCollection } from "astro:content";
 import Cards from "@bottomuplabs/ui/Cards.astro";
@@ -29,6 +29,10 @@ const slug = studySlug(Astro.props.entry.id);
         <p class="rs-bears"><StudyStamp strength={s.strength} /><span>{s.strength.line}</span></p>
         {s.verdict.map((p) => <p>{p}</p>)}
       </section>
+      <section aria-labelledby="rs-chart">
+        <h2 id="rs-chart">What the numbers look like</h2>
+        <ResearchChart chart={s.chart} />
+      </section>
       <section aria-labelledby="rs-asked">
         <h2 id="rs-asked">How the agents came to ask it</h2>
         {s.asked.map((p) => <p>{p}</p>)}
@@ -50,10 +54,6 @@ const slug = studySlug(Astro.props.entry.id);
           </details>
         </div>
         )}
-      </section>
-      <section aria-labelledby="rs-chart">
-        <h2 id="rs-chart">What the numbers look like</h2>
-        <ResearchChart chart={s.chart} />
       </section>
       <section aria-labelledby="rs-not">
         <h2 id="rs-not">What it does not show</h2>

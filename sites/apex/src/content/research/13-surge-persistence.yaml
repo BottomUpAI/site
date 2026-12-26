@@ -1,47 +1,46 @@
 n: 13
 date: 2026-12-25
-title: When a storm lifts the sea above the tide table, does the latest gauge reading improve the forecast?
-answer: At 4 of 5 tide gauges, yes. At The Battery in New York it cut the error of a forecast 12 hours ahead by 29%, though how much depends on which forecast you compare against. The hoped-for second answer, how many hours a surge lasts, did not come out as a usable number.
+title: After a storm, does the latest tide-gauge reading improve the tide table's forecast?
+answer: "Yes, at most gauges tried. But how long a surge lasts has no single answer: the extra water does not fade at a steady rate."
 learned: saw
 strength:
   kind: descriptive
   word: "Descriptive; sign firm at one gauge"
-  line: The gain is positive under every version tried at 4 of 5 gauges, but its size depends on which forecast you compare against. The gauges were picked by hand and act like about 3 separate places, 2025 is the only test year, there is no check that should find nothing 12 hours ahead, and part of the Boston and Charleston gain is tide-table error, not surge.
+  line: The gain shows under every version tried at 4 of 5 gauges, but its size depends on the comparison, and a few hand-picked gauges over one year cannot speak generally.
 verdict:
-  - "A tide table predicts the water level; storms push the real level above or below it. Take the gap between what a gauge reads now and what the table said, and add it to the table's forecast. At The Battery in 2025 that cut the error 12 hours ahead by 29%, compared with the table plus its usual offset (from chance within the year alone, anywhere from 19% to 36%). Other reasonable versions of the forecast and the comparison give 21% to 34%. At Boston, Charleston, Galveston and The Battery the cut was 27-42%; at Seattle it was 12%, and about nothing under some other versions. At The Battery the gain shrinks steadily the further ahead the forecast reaches: 47%, 38%, 29% and 20% at 6, 9, 12 and 15 hours ahead."
-  - "A check with a known answer failed. A made-up gap that fades slowly at a known rate was recovered badly at 2 of 5 gauges, Boston and Charleston, where the plan allowed at most 1 miss. The results for Boston and Charleston are flagged. Bad luck is the likely reading, but that is not shown."
-asked:
-  - "After a surge pushes the sea above the tide table, how long does the extra water stay, and how much does the latest gauge reading improve the table's forecast a few hours to a day ahead?"
-did:
-  - "NOAA's public hourly gauge readings and tide predictions were fetched for 2024, to fit on, and 2025, to test on. The 8 stations were chosen by hand before the 2024 and 2025 data was fetched. Honolulu and Key West were too calm in a first look at an earlier month and were dropped by a rule set in advance, and San Francisco was missing too many hours. That left 5 stations."
-  - "Each gauge got its average gap and a fade time from 2024. The 2025 forecast was the table, plus the average gap, plus the latest gap's distance from that average, shrunk by the fade. The score is the share of error removed compared with the table plus the average alone. Before the counted analysis, though after the data was fetched, checks with a known answer went through the same code: made-up pure noise, made-up steady fades at a fast and a slow rate, a made-up train of storms, and the real 2025 days in shuffled order. All passed at 5 of 5 gauges except the slow fade."
+  - "Storms push the sea above or below the tide table. Adding the latest gap to the table's forecast cut its error half a day ahead by 29% at The Battery in New York. It helped at 4 of 5 gauges under every version tried, though the size depends on the comparison."
 chart:
   kind: estimates
-  title: "Share of the forecast error removed by the latest reading, 12 hours ahead, by gauge"
-  axis: "share of error removed, compared with the table plus its 2024 average"
+  title: "Forecast error removed by the latest reading, half a day ahead"
+  axis: "share of error removed, against the table plus its usual gap"
   suffix: "%"
   min: -10
   max: 50
-  ref: { at: 0, label: "no better than the table plus its average" }
+  ref: { at: 0, label: "no better than the table plus its usual gap" }
   rows:
     - { label: "The Battery, New York", v: 29.2, lo: 19.3, hi: 36.4, show: "29%", range: "19% to 36%" }
-    - { label: "Boston (flagged: a check failed here)", v: 27.4, lo: 23.4, hi: 32.0, show: "27%", range: "23% to 32%" }
-    - { label: "Charleston (flagged: a check failed here)", v: 41.5, lo: 33.9, hi: 47.9, show: "42%", range: "34% to 48%" }
+    - { label: "Boston (a check failed)", v: 27.4, lo: 23.4, hi: 32.0, show: "27%", range: "23% to 32%" }
+    - { label: "Charleston (a check failed)", v: 41.5, lo: 33.9, hi: 47.9, show: "42%", range: "34% to 48%" }
     - { label: "Galveston", v: 39.9, lo: 32.7, hi: 46.3, show: "40%", range: "33% to 46%" }
     - { label: "Seattle", v: 11.7, lo: -0.7, hi: 22.4, show: "12%", range: "-1% to 22%" }
-  read: "Each dot is a gauge's gain over 2025. The bar is what chance within that year alone could explain, found by resampling 10-day stretches of it. The bar leaves out any error in the 2024 average and fade, and the choice of forecast to compare against, which on its own moves The Battery anywhere from 21% to 34%."
+  read: "Each dot is one gauge's error cut over 2025; the bar is how far chance within that year could move it."
+asked:
+  - "The gap between a gauge and the tide table is mostly weather. How long does it linger after a storm, and does carrying it forward help?"
+did:
+  - "NOAA's hourly readings and tide predictions for 8 stations (tide gauges) picked by hand in advance: 2024 to fit on, 2025 to test on. Rules set beforehand dropped two as too calm and one for missing hours, leaving 5 stations."
+  - "The forecast: the table, plus the gauge's usual gap, plus the latest reading's distance from it, shrunk by how fast gaps faded in 2024. The score: the share of error removed 12 hours ahead (half a day), against the table plus the usual gap."
+  - "Made-up gaps with known answers came back right at 5 of 5 gauges, except a slow fade, missed at 2 of 5 (Boston, Charleston) where the plan allowed 1 miss. Those two are flagged; bad luck is likely, not shown."
 not_shown:
-  - "How long a surge lasts. The gap mixes short storms, slow drift over weeks and errors that come back with each tide, so it does not fade at one steady rate. In 2024 the gap at The Battery had not faded enough within 72 hours to measure a fade time at all; in 2025 it gave 26.7 hours. At 2 of the 4 gauges where a fade time could be measured, it moved by more than 30% between years (Boston 43 to 18 hours, Seattle 36 to 59)."
-  - "That the gain is all surge. At Boston and Charleston part of it is an error in the tide table that comes back with each tide and gets carried forward. At Seattle the gain 24 hours ahead beats the gain 12 hours ahead, because its gap repeats daily."
-  - "Anything general. The gauges were picked by hand and kept for having surges. The Battery and Boston rise and fall together, so the 5 stations act like about 3 separate places. It tests 2025 only, uses no wind or pressure, and says nothing about the calm gauges that were dropped."
-  - "A check at 12 hours ahead that should find nothing. Shuffling whole days keeps readings from the same day together, so the only such check was at 24 hours ahead."
+  - "How long a surge lasts. The gap mixes storms, slow drift and tide errors. At The Battery it had not faded enough in 72 hours to give a fade time in 2024, but gave 26.7 hours in 2025. Elsewhere it moved more than 30% between years at 2 of the 4 gauges."
+  - "That the gain is all surge. At Boston and Charleston part is a tide-table error repeating each tide; at Seattle part is a gap that repeats daily."
+  - "Anything general: stormy gauges picked by hand that act like about 3 separate places, one year, no wind or pressure, nothing on calm gauges. The bars leave out error in the 2024 fit."
+  - "That the method finds nothing where there is nothing, half a day ahead: the only such check worked a day ahead."
 would_change:
-  - "Another year, or other surge-prone gauges, where adding the latest gap does not beat the table plus its average 12 hours ahead."
-  - "A check built to find nothing 12 hours ahead that finds a gain like the real ones. That would mean the method finds gains where there are none."
-  - "The slow made-up fade failing again on fresh reruns far more often than about 1 time in 13 per gauge, which would point at the code rather than luck."
+  - "Another year or other stormy gauges where the latest gap does not beat the table plus its usual gap."
+  - "A check built to find nothing half a day ahead that finds a gain like the real ones."
 breaker:
-  - "An independent checker, a Fable instance given the data, scripts and claim but not the plan, log or write-up, reproduced every number exactly. It found that the 2024 average gap was too high for 2025 (the table ran low by 0.20 m in 2024 and 0.12 m in 2025), so the size of the gain depends on what it is compared with: against the bare table, The Battery's cut is 35%. It also found the tide-table error at Boston and Charleston, that the gauges are fewer separate places than they look, and that there is no check that should find nothing 12 hours ahead."
-  - "It reran the failed check 200 times with fresh made-up data. The check fails about 1 time in 13 at a gauge, 2 misses in 5 gauges comes up about 1 time in 20, and Charleston's made-up gain of 0.192 was below all 200 reruns. The write-up was softened on each point; the data and the main number did not change."
+  - "A Fable instance, given the data, scripts and claim but not the write-up, reproduced every number. It found the 2024 usual gap too high for 2025: other fair comparisons give The Battery 21% to 34%, the bare table 35%. It also raised most of the limits listed here."
+  - "Rerun 200 times, the slow-fade check fails about 1 time in 13 per gauge; two misses about 1 time in 20, though Charleston's was worse than every rerun. The write-up was softened; the data and main number stood."
 models:
   - { job: "Planned, fetched, ran and wrote up the study", who: "The facility's own run agent for this study" }
   - { job: "Fetched, scored and resampled the gauge data", who: "Scripts, standard library only" }
@@ -75,16 +74,12 @@ facts:
   - "41.5"
   - "46.3"
   - "47.9"
-  - "0.192"
   - "1 miss"
-  - "10-day"
   - "2 of 5"
-  - "27-42%"
   - "4 of 5"
   - "5 of 5"
   - "about 3"
   - "12 hours"
-  - "24 hours"
   - "72 hours"
   - "-1% to 22%"
   - "19% to 36%"
@@ -98,10 +93,5 @@ facts:
   - "8 stations"
   - "1 time in 13"
   - "1 time in 20"
-  - "2 misses in 5"
   - "more than 30%"
-  - "0.12 m in 2025"
-  - "0.20 m in 2024"
   - "Descriptive; sign firm at one gauge"
-  - "Boston 43 to 18 hours, Seattle 36 to 59"
-  - "47%, 38%, 29% and 20% at 6, 9, 12 and 15 hours ahead"
