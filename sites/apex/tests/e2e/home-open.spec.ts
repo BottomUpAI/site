@@ -196,6 +196,9 @@ test("(touch) with reduced motion, or the stage paused, the stage is whole at on
   await p2.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true);
   expect(await p2.evaluate(() => getComputedStyle(document.querySelector(".lights")!).transitionDuration)).toBe("0s");
   expect(await look(p2)).toMatchObject({ set: "visible", tiles: "1", tab: "1", sign: "1" });
+  // paused means still: the sun and the moon do not glide, and the script's limits (not the style's fallbacks) are in charge
+  expect(await p2.evaluate(() => ["#sun", "#moon"].map((s) => getComputedStyle(document.querySelector(s)!).transitionDuration))).toEqual(["0s", "0s"]);
+  expect(await p2.evaluate(() => [document.getElementById("stage")!.classList.contains("scripted"), getComputedStyle(document.querySelector(".tiles")!).animationName])).toEqual([true, "none"]);
 });
 
 test("without script the stage is whole at once, as it always was: no dark board, every picture drawn from the markup", async ({ browser }) => {
@@ -218,7 +221,8 @@ test("if the script never comes, the style opens the stage by itself (the failsa
   await page.waitForFunction(
     () => {
       const q = (s: string) => getComputedStyle(document.querySelector(s)!);
-      return q(".lights").opacity === "0" && q(".set").visibility === "visible" && q(".tiles.v").opacity === "1" && q(".tab.l").opacity === "1" && q(".sign").opacity === "1" && q(".pause").opacity !== "";
+      // (the pause button is hidden without script, so it is not asked here)
+      return q(".lights").opacity === "0" && q(".set").visibility === "visible" && q(".tiles.v").opacity === "1" && q(".tab.l").opacity === "1" && q(".sign").opacity === "1" && !document.getElementById("stage")!.classList.contains("scripted");
     },
     undefined,
     { timeout: 30_000 },
