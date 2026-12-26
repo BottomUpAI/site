@@ -74,7 +74,7 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
 <section class="scene" id="scene" aria-labelledby="name">
   <div class="stage" id="stage" >
     <div class="skies" aria-hidden="true">
-      {/* each backdrop is its own width wide, then again mirrored, then again, 12 u of each melting into the next: a wide opening shows more sky and not a bigger one */}
+      {/* each backdrop is its own width wide, then again, then again (never beside its own mirror image), 12 u of each melting into the next: a wide opening shows more sky and not a bigger one */}
       {SKIES.map((k) => <div class="sky" id={k}>{[0, 1, 2].map((i) => <img class={`sk t${i}`} src={k === "sky-day" ? url(k, "s") : BLANK} {...(k === "sky-day" ? { srcset: skySet(k) } : { "data-srcset": skySet(k) })} sizes="(max-width: 600px) 40vw, 100vw" width={dim(k).w} height={dim(k).h} alt="" decoding="async" />)}</div>)}
     </div>
     <div class="flash" id="flash" aria-hidden="true"></div>
