@@ -357,15 +357,23 @@ describe("where things hang", () => {
 describe("the studies' numbers are the studies' own (src/content/research)", () => {
   const files = Object.fromEntries(realStudies.map((s) => [s.file.replace(/^\d+-|\.yaml$/g, ""), { text: readFileSync(new URL(`../../src/content/research/${s.file}`, import.meta.url), "utf8"), data: s.data as Record<string, any> }]));
   const out = render(real), doc = dom(out.html);
-  const labelOf = (slug: string) => doc.querySelector(`[data-id="study-${slug}"] .thing`)!.getAttribute("aria-label")!;
+  // the three drawn studies alone, so they hang in the case's top row however many studies come after them
+  const three = ["wrong-note", "arguing-note", "longer-prompts"], only = render(wallFrom({ studies: realStudies.filter((s) => three.some((k) => s.file.endsWith(`-${k}.yaml`))) })), onlyDoc = dom(only.html);
+  const labelIn = (d: Document, slug: string) => d.querySelector(`[data-id="study-${slug}"] .thing`)?.getAttribute("aria-label");
+  const labelOf = (slug: string) => labelIn(onlyDoc, slug)!;
   const numbers = (s: string) => [...s.matchAll(/\b\d+\b/g)].map((m) => Number(m[0]));
 
   test("every number a study's drawing says is in its file", () => {
+    let seen = 0;
     for (const [slug, f] of Object.entries(files)) {
-      const words = labelOf(slug).replace(f.data["title"], "");
+      const label = labelIn(doc, slug);
+      if (!label) continue; // counted in the case's last compartment, not drawn
+      seen++;
+      const words = label.replace(f.data["title"], "");
       const inFile = new Set(numbers(f.text));
       for (const n of numbers(words)) expect(inFile.has(n), `${slug}: ${n}`).toBe(true);
     }
+    expect(seen).toBeGreaterThan(0);
   });
 
   test("the counts the drawings draw follow the charts", () => {
