@@ -170,7 +170,13 @@ export function startStage(win: Window): Stage | undefined {
     S.su = Math.min(stage.clientWidth / 100, 6.4);
     S.W = openingW(stage.clientWidth, S.su);
     pose();
-    if (lastSky) setSky(lastSky);
+    if (!lastSky) return;
+    // The sun and the moon glide for a minute to each minute's place; to their place in a window of another size they go at once, or they would stand
+    // for that minute where the old window had them, out of sight in a narrower one.
+    stage.classList.add("resizing");
+    setSky(lastSky);
+    void sun.offsetWidth; // the new place is taken with no glide before the glide is given back
+    stage.classList.remove("resizing");
   };
   new IntersectionObserver((e) => {
     S.visible = e[0]!.isIntersecting;
