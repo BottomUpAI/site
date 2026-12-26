@@ -94,7 +94,7 @@ main:has(.rs-group) > .turn { max-width: none; }
 /* ---- a study: the write-up is one sheet of paper; the room shows round it ---- */
 .rs-study-sheet {
   box-sizing: border-box; padding: var(--space-4) var(--space-4) var(--space-5); border-radius: 2px;
-  box-shadow: 0 24px 40px -24px #000e, inset 0 0 0 1px var(--cream-edge); font-size: 1.0625rem;
+  box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px var(--cream-edge); /* no blurred shadow: it cost half the scroll work on a phone with no graphics chip */ font-size: 1.0625rem;
 }
 .rs-study-sheet > section:first-child { margin-top: 0; }
 .rs-study-sheet .rs-slip, .rs-study-sheet .rs-fig { --rs-ink: #2b2418; --rs-soft: #5a4e36; --rs-stamp: #8a3b1e; }
