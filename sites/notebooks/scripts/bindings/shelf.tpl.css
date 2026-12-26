@@ -13,9 +13,6 @@
   --b-fil:none;
   --b-raised:linear-gradient(to bottom,var(--gl) 0 1px,rgba(0,0,0,.5) 1px 2px,rgba(255,255,255,.16) 3px,rgba(255,255,255,.26) 4px,rgba(0,0,0,.1) 5.5px,rgba(0,0,0,.5) 7px 8px,var(--gl) 8px 9px);
 }
-.shelf .d0,.shelf .d2,.shelf .d3,.shelf .d5,.shelf .d6,.shelf .d9,.shelf .d10,.shelf .d11,.shelf .d12{--gl:#cfa94f}
-.shelf .d1,.shelf .d13{--gl:#d09550}
-.shelf .d4,.shelf .d7,.shelf .d8{--gl:#d8c78e}
 .shelf{--cs:16px;--ks:7px}
 /*DESIGNS*/
 /*SIZES*/
@@ -56,7 +53,7 @@
   background:var(--roll) 0 0/auto 6px repeat-x,var(--roll) 0 100%/auto 6px repeat-x,linear-gradient(var(--gl),var(--gl)) 2px 0/1px 100% no-repeat,linear-gradient(var(--gl),var(--gl)) calc(100% - 2px) 0/1px 100% no-repeat}
 /* the title: a gilt rim in a shape, the piece in it a little pressed into the leather; a small tool before and after it where there is room */
 .shelf .bk-t{position:relative;z-index:1;flex:0 1 auto;min-height:0;max-height:calc(100% - 88px);margin:4px var(--pm,2px);padding:1.5px;box-sizing:border-box;display:flex;writing-mode:vertical-rl;text-align:center;background:var(--gilt);clip-path:var(--shape)}
-.shelf .pn{flex:1 1 auto;min-height:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:2px;padding:7px 1px;font-weight:400;clip-path:var(--shape);
+.shelf .pn{flex:1 1 auto;min-height:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:2px;padding:9px 1px;font-weight:400;clip-path:var(--shape);
   background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,240,210,.05) 18%,transparent 44%,rgba(0,0,0,.08) 80%,rgba(0,0,0,.26)),var(--piece);
   box-shadow:var(--ruleshadow,)inset 1px 2px 3px rgba(0,0,0,.75),inset -1px -1px 2px rgba(255,235,200,.16)}
 .shelf .pn::before,.shelf .pn::after{content:"";flex:0 100000 8px;width:14px;height:8px;min-height:0;background:var(--end) 50% 50%/14px 8px no-repeat;opacity:var(--gs,1)}

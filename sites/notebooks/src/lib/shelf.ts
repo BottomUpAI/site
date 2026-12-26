@@ -17,7 +17,7 @@ export const litOf = (books: { id: string; status: string }[]) => books.find((b)
 /** Lines a title takes up a spine of this height step (232px at 1, 16px a step more, less the two compartments, the piece's margins and its
  *  padding, and a numbered book's number), wrapped at its spaces and after its hyphens: about 7.6px a letter (small capitals in the display face). */
 export function linesOf(title: string, step: number, numbered: boolean): number {
-  const room = Math.floor((216 + 16 * step - 108 - (numbered ? 30 : 0)) / 7.6);
+  const room = Math.floor((216 + 16 * step - 114 - (numbered ? 30 : 0)) / 7.6);
   let lines = 1, at = 0;
   for (const w of title.split(/\s+|(?<=-)/).filter(Boolean)) {
     const over = Math.ceil(w.length / room) - 1;   // a word longer than a line is broken across lines

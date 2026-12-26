@@ -53,14 +53,10 @@ CORNER = {
 }
 # ---- all-over small tools (semis, diaper, fans, fleurons, pointillé), each a repeating tile
 ALLOVER = {
- "semis": (f"<circle cx='2' cy='2' r='.8' {F}/><circle cx='6' cy='6' r='.8' {F}/><path d='M6 .8v2.400M4.800 2h2.400' stroke-width='.6'/>", 8, 8),
- "diaper": (f"<path d='M5 .5L9.500 5 5 9.500.5 5z' stroke-width='.7'/><circle cx='5' cy='5' r='1' {F}/>", 10, 10),
  "fans": ("<path d='M0 6a5 5 0 0 1 10 0M2.500 6a2.500 2.500 0 0 1 5 0M-5 12a5 5 0 0 1 10 0M5 12a5 5 0 0 1 10 0M-2.500 12a2.500 2.500 0 0 1 5 0M7.500 12a2.500 2.500 0 0 1 5 0' stroke-width='.8'/>", 10, 12),
  "rays": (f"<path d='M3 7a3 3 0 0 1 6 0z' {F}/><path d='M6 3.400V1.200M3 4.200L1.600 2.600M9 4.200l1.400-1.600' stroke-width='.8'/><path d='M9 15a3 3 0 0 1 6 0zM-3 15a3 3 0 0 1 6 0z' {F}/><path d='M12 11.400V9.200M9 12.200L7.600 10.600M15 12.200l1.400-1.600M0 11.400V9.200M-3 12.200l-1.400-1.600M3 12.200l1.400-1.600' stroke-width='.8'/>", 12, 16),
  "stars": (f"<path d='M2.500 .5l.6 1.900 1.900.6-1.900.6-.6 1.900-.6-1.900-1.900-.6 1.900-.6z' {F}/><circle cx='7' cy='7' r='.8' {F}/>", 9, 9),
  "strap": (f"<path d='M7 .8L13.200 7 7 13.200.8 7zM0 7h14M7 0v14' stroke-width='.7'/><circle cx='7' cy='7' r='1.300' {F}/>", 14, 14),
- "lat": (f"<path d='M0 0L8 8M8 0L0 8' stroke-width='.6'/><circle cx='4' cy='4' r='.7' {F}/>", 8, 8),
- "chev": ("<path d='M0 5L4 1.500 8 5' stroke-width='.9'/>", 8, 6),
  "pt": (f"<circle cx='2' cy='2' r='.9' {F}/><circle cx='5' cy='5' r='.6' {F}/>", 6, 6),
 }
 # ---- rolls: a band of small repeated tools between two fillets, 8 x 6 (a roll runs along a band)
@@ -140,7 +136,7 @@ DESIGNS = [
  dict(n="rays", cloth="#6a1f26", piece="#2e0a0e", g="r", grain="rib", band="fil", shape="point", cs="sun", kc="fan", ao="rays", roll="tooth", ends="bar"),
  dict(n="arrays", cloth="#6d4326", piece="#173024", g="y", grain="calf", band="raised", shape="tablet", rule=1, cs="cell", kc="loz", roll="cells", fill="cells", fc=("#7c2b2c", "#1f4a35", "#d9cfae"), ends="dots"),
  dict(n="cnns", cloth="#17505a", piece="#062a31", g="y", grain="morocco", band="fil", shape="notch", cs="window", kc="fret", ao="strap", roll="fret", ends="bar"),
- dict(n="tensors", cloth="#6b5a4c", piece="#17141f", g="p", grain="marble", band="fil", shape="tablet", rule=1, cs="lattice", kc="dots", roll="bead", ends="dots", onlay=1, pm=7),
+ dict(n="tensors", cloth="#6b5a4c", piece="#17141f", g="p", grain="marble", band="fil", shape="tablet", rule=1, cs="lattice", kc="dots", roll="bead", ends="dots", pm=4),
  dict(n="arena", cloth="#d9cfae", piece="#5c1f21", g="y", grain="vellum", band="raised", shape="round", rule=1, cs="flower", kc="tendril", roll="leaf", vine=1, ends="leaf", pm=6, bwx=8),
  dict(n="s0", cloth="#59592e", piece="#222210", g="y", grain="sand", band="fil", shape="round", rule=1, cs="quatre", kc="tendril", roll="leaf", vine=1, ends="leaf", pm=6, bwx=8),
  dict(n="s1", cloth="#4b2b4b", piece="#2a1229", g="p", grain="rib", band="fil", shape="cartouche", cs="star", kc="star", ao="stars", roll="twist", ends="diamond"),
@@ -160,13 +156,13 @@ def design_css():
     for i, d in enumerate(DESIGNS):
         g, gold = d["g"], GOLD[d["g"]][0]
         v = {"cloth": d["cloth"], "piece": d["piece"], "gilt": f"var(--g-{g})", "gl": gold, "shape": SHAPES[d["shape"]]}
-        v["ruleshadow"] = f"inset 0 0 0 2px {d['piece']},inset 0 0 0 3px color-mix(in srgb,{gold} 60%,transparent)," if d.get("rule") else ""
+        v["ruleshadow"] = f"inset 0 0 0 2px {d['piece']},inset 0 0 0 3px rgba({','.join(str(int(gold[k:k+2], 16)) for k in (1, 3, 5))},.6)," if d.get("rule") else ""
         gr = d["grain"]
         v["grain"] = {"rib": RIB, "bead": BEAD, "diaper": DIAPER, "marble": 'url("./art/marble.webp") 50% 0/100% 100% no-repeat'}.get(gr) or reg("gr-" + gr, GRAINS.get(gr, ""))
-        v["band"] = f"var(--b-{d['band']})" + (";--x2:block" if d["band"] == "raised" else "")
+        v["band"] = f"var(--b-{d['band']})"
+        if d["band"] == "raised": v["x2"] = "block"
         if d.get("pm"): v["pm"] = f"{d['pm']}px"
         if d.get("bwx"): v["bwx"] = f"{d['bwx']}px"
-        if d.get("onlay"): v["onlay"] = "linear-gradient(var(--piece),var(--piece)) 50% 50%/76% 100% no-repeat"
         # the compartment: centre tool, a darker disc behind it, four corner pieces, an all-over small tool
         cs, kc, ao, rl, en = d.get("cs"), d.get("kc"), d.get("ao"), d["roll"], d["ends"]
         layers, only = [], []

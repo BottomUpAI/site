@@ -28,7 +28,7 @@ const size = (at: number) => { const { step, thick, tight } = sized[at]!; return
 // a book leans only on a neighbour of its own series that is at least as tall: else it would lean on air, or cover a title
 const leans = (at: number) => !numbered && current === undefined && (at === 4 || at === 11) && at + 1 < notebooks.length && notebooks[at + 1]!.subject === notebooks[at]!.subject && sized[at + 1]!.step >= sized[at]!.step;
 if (on && notebooks.length > TIPS) throw new Error(`The shelf's tip rules (styles/shelf.css) cover ${TIPS} books; raise TIPS in scripts/bindings/gen_css.py and lib/shelf.ts.`);
-for (const n of notebooks) if (on && sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered).tight && n.title.length > 150) throw new Error(`The title of ${n.id} is too long for any spine (${n.title.length} letters; 150 at most).`);
+for (const n of notebooks) if (on && sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered).tight && n.title.length > 120) throw new Error(`The title of ${n.id} is too long for any spine (${n.title.length} letters; 120 at most).`);
 const tip = (n: Notebook) =>
   [n.title, n.subjectTitle, n.completed !== undefined ? `Completed ${n.completed}` : STATUS_LABEL[n.status], `${n.cells.length} cells`].join(" · ");
 ---
@@ -67,7 +67,7 @@ const tip = (n: Notebook) =>
         <div class="foot">
           {subjects.length > 1 && (
             <figcaption>
-              <span class="hint">Tap a book to open it.</span>
+              <span class="hint">Pick a book to open it.</span>
               {subjects.map((id) => (
                 <span class={`d${designOf(id)}`}>{notebooks.find((n) => n.subject === id)!.subjectTitle}</span>
               ))}

@@ -1,6 +1,7 @@
 // The bindings (Dec 26, 2026): what a reader can check on the books themselves. LOOK=chart only.
 import { expect, test } from "@playwright/test";
 import { measure } from "./contrast";
+import { linesOf } from "../../src/lib/shelf.ts";
 
 const CHART = process.env["LOOK"] === "chart";
 const PAGES = ["/", "/basics/", "/basics/01-outputs/"];
@@ -142,3 +143,34 @@ test("the legend's swatches are each a piece of its binding and differ; every bo
   expect(shelf!.y + shelf!.height - (cap!.y + cap!.height), "no empty band under the legend").toBeLessThan(60);
   expect(foot).not.toBeNull();
 });
+
+// The fullest title each size of book is built to hold, in every design (the fixtures use three designs, and short titles): whole inside its piece.
+const WORDS = ["modules", "index", "sentences", "pointers", "arithmetic", "traversal", "the", "a", "to", "of", "write", "ends", "from", "two", "results", "building", "trained", "MLP"];
+const fullest = (step: number, thick: number) => {
+  const holds = [0, 1, 2, 2, 3][thick]!;
+  let best = "", t = "";
+  for (let i = 0; i < 40; i++) { t = (t ? t + " " : "") + WORDS[(i * 5) % WORDS.length]!; if (linesOf(t, step, false) <= holds) best = t; else if (best) { t = best; if (i > 30) break; } }
+  return best;
+};
+for (const zoom of ["100%", "200%"])
+  test(`the fullest title each size of book is built to hold stays whole in its piece, in every design, text at ${zoom}`, async ({ page }) => {
+    test.skip(!CHART);
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1180, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.addStyleTag({ content: `html{font-size:${zoom}}` });
+    const cases: { cls: string; title: string }[] = [];
+    for (let d = 0; d < 14; d++) for (let w = 1; w <= 4; w++) for (const h of [1, 5, 10]) cases.push({ cls: `d${d} r0 done h${h} w${w}`, title: fullest(h, w) });
+    const bad = await page.evaluate((cases) => {
+      const ul = document.querySelector(".shelf ul")!, from = ul.querySelector("li")!;
+      ul.innerHTML = "";
+      const out: string[] = [];
+      for (const c of cases) { const li = from.cloneNode(true) as HTMLElement; li.className = c.cls; li.querySelector(".bk-t span")!.textContent = c.title; li.querySelector("i")?.remove(); ul.append(li); }
+      for (const li of ul.querySelectorAll("li")) {
+        const sp = li.querySelector(".bk-t span")!.getBoundingClientRect(), pn = li.querySelector(".pn")!.getBoundingClientRect(), pad = 8.5 * parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+        if (sp.top < pn.top + pad || sp.bottom > pn.bottom - pad || sp.left < pn.left - 0.5 || sp.right > pn.right + 0.5) out.push(`${li.className}: ${li.textContent}`);
+      }
+      return out;
+    }, cases);
+    expect(bad).toEqual([]);
+  });
