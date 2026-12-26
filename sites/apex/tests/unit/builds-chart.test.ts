@@ -1,4 +1,4 @@
-// The builds shelf in the chart look: the porthole is drawn in CSS (no image, nothing remote), the bob is off
+// The builds porthole (home's builds band) in the chart look: the porthole is drawn in CSS (no image, nothing remote), the bob is off
 // under reduced motion, the lamp is a shape, and the component adds no field a build entry does not have.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
@@ -42,9 +42,9 @@ describe("BuildPorthole.astro", () => {
 });
 
 describe("the page", () => {
-  test("the porthole shelf is only in the chart branch, first picture eager", () => {
-    expect(page).toMatch(/chart \? \(/);
-    expect(page).toMatch(/eager=\{i === 0\}/);
-    expect(page).toMatch(/class="builds"/);
+  // /builds/ is the wall now (src/wall, tests/unit/wall-render.test.ts); the porthole stays for home's builds band.
+  test("the page is the wall, drawn at build time from loadWallThings(), in the chart look or not", () => {
+    expect(page).toMatch(/renderWall\(loadWallThings\(\)/);
+    expect(page).not.toMatch(/BuildPorthole|chartLook/);
   });
 });

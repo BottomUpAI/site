@@ -15,6 +15,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
+import { councilPageOn } from "./council-page.mjs";
 import { feedPath } from "./learning-feed.mjs";
 import { publicThingsPath } from "./public-things.ts";
 import { studySlug } from "./research.ts";
@@ -61,7 +62,8 @@ const TIDE_STATION = "9418767";
 
 // Loosely typed inputs: the loader must survive any of these fields missing or of the wrong type.
 type Loose = Record<string, unknown>;
-export type WallInput = { things?: unknown; studies?: unknown; feed?: unknown };
+/** `council: false` leaves the bell off: a build without the council page (COUNCIL_PAGE) links to it nowhere. */
+export type WallInput = { things?: unknown; studies?: unknown; feed?: unknown; council?: boolean };
 
 const isObj = (v: unknown): v is Loose => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.trim() !== "" ? v : undefined);
@@ -216,7 +218,7 @@ export function wallFrom(input: WallInput): Wall {
   };
   const council = byId.get("council");
   const councilUrl = https(council?.["url"]);
-  const bell: WallThing[] = council && councilUrl
+  const bell: WallThing[] = input.council !== false && council && councilUrl
     ? [{ id: "council", kind: "tool", art: "bell", title: str(council["name"]) ?? "Council", url: councilUrl, date: null, facts: {}, by: "Council", machine: true }]
     : [];
   const record: WallThing[] = [];
@@ -257,5 +259,5 @@ export function readStudies(dir = researchDir()): StudyFile[] {
 export function loadWallThings(): Wall {
   const path = feedPath();
   const feed = existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as unknown) : undefined;
-  return wallFrom({ things: loadPublicThings(publicThingsPath()), studies: readStudies(), feed });
+  return wallFrom({ things: loadPublicThings(publicThingsPath()), studies: readStudies(), feed, council: councilPageOn() });
 }
