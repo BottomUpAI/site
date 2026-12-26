@@ -9,7 +9,7 @@
 // The page adds no words of its own: the names, lines and notes are the data's; the sr-only headings and the labels are
 // the prototype's. No script is needed to reach or read any link or any fact.
 import { GLYPHS } from './glyphs.js';
-import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, makerOf, madeBy, named, joinS, dayText, labelFor, shared, takeShared, useGlyphs, glyphDefs } from './core.js';
+import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, makerOf, madeBy, named, joinS, dayText, labelFor, shared, takeShared, useGlyphs, lettering, glyphDefs } from './core.js';
 import { tideAt, extremes } from './tide.js';
 import { plan, rowsFor } from './logic.js';
 import './art-games.js';
@@ -17,13 +17,8 @@ import './art-things.js';
 import './art-papers.js';
 import './art-tide.js';
 
-// site: two characters Nathan's notebook titles use that the lettering's outlines lack (a backtick and an asterisk:
-// "What is `torch.nn` *really*?"), drawn here so a title is lettered as he wrote it rather than with '?' in their place
-const EXTRA = {
-  sign: { '*': [250, 'M105 -215L145 -215L145 -365L105 -365ZM180 -235L200 -270L70 -345L50 -310ZM200 -310L180 -345L50 -270L70 -235Z'], '`': [210, 'M50 -410L120 -410L165 -300L135 -300Z'] },
-  ital: { '*': [250, 'M112 -215L138 -215L138 -365L112 -365ZM183 -241L196 -264L67 -339L54 -316ZM196 -316L183 -339L54 -264L67 -241Z'], '`': [200, 'M70 -410L118 -410L150 -300L130 -300Z'] },
-};
-export const FONTS = Object.fromEntries(Object.entries(GLYPHS).map(([k, f]) => [k, { ...f, g: { ...EXTRA[k], ...f.g } }]));
+// site: the table holds every character the font draws that a title may hold (tools/glyphs.py); core.js `fit` handles the rest.
+export const FONTS = GLYPHS;
 
 /** The X the drawings are given at build: the time is the build's; nothing ticks. */
 export const buildX = (now) => ({
@@ -85,6 +80,7 @@ const clocked = (A, t, X, now) => { try { const a = A.draw(t, { ...X, now: () =>
  */
 function hang(t, tier, ctx, opts = {}) {
   const { X, pics, now } = ctx;
+  lettering(t.id + ' (' + t.title + ')');
   let A = artOf(t, tier), body;
   const picture = pictureOf(t, tier);
   if (picture) A = { view: [340, 200], label: null };
@@ -179,6 +175,7 @@ function counter(drawers, ctx) {
   const row = drawers.map((d, i) => {
     const id = 'dr-' + safeId(d.id) + '-' + i, n = d.items.length;
     const items = d.items.map((t) => { try { return cardFor(t, d.attic, ctx); } catch (e) { console.warn(e); return ''; } }).join('');
+    lettering('drawer ' + d.label);
     return `<details class="drawer" id="${id}"><summary class="pull"><span class="sr">${esc(d.label)}, ${n} ${n === 1 ? 'thing' : 'things'}</span><span class="front" aria-hidden="true"><svg viewBox="0 0 100 33" aria-hidden="true" focusable="false">${letters(d.label, 'sign', 21, { x: 50, y: 23, anchor: 'middle', fill: PAL.parchment, stroke: PAL.ink, sw: 2.2, maxW: 94 })}</svg><svg class="cue" viewBox="0 0 20 12" aria-hidden="true" focusable="false"><path d="M3 3l7 6 7-6" fill="none" stroke="${PAL.brassHi}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg><svg class="cnt" viewBox="0 0 60 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="58" height="30" rx="3" fill="${PAL.brass}" stroke="${PAL.ink}" stroke-width="1.6"/><rect x="4" y="4" width="52" height="24" rx="1.5" fill="${PAL.paper}" stroke="${PAL.brassLo}"/>${letters(String(n), 'sign', 26, { x: 30, y: 22.5, anchor: 'middle', fill: PAL.ink, maxW: 48 })}</svg></span></summary><div class="tray"><ul class="${d.id === 'record' ? 'flatlay' : 'cards'}">${items}</ul></div></details>`;
   }).join('');
   // one warm lamp over the lower half: a still pool of light (wall.css lets it breathe, only without reduced motion)
@@ -234,16 +231,23 @@ const signOf = (heading, pics) => `<div class="hang"><i class="chain l"></i><i c
  *   upper  the large things and the things on hooks (machine-made: the page wraps them in one ◆ turn)
  *   lower  the shelf and the counter with its drawers (Nathan's notebooks, learning and record; unmarked, as his are)
  * `pics` are the painted boards' built addresses ({frame, sign}: {src, srcset, sizes, w, h}); `now` the build's time (ms).
- * `onChar(font, ch)` (optional) is told every character lettered.
+ * `onChar(font, ch)` (optional) is told every character lettered. `onFallback({ about, ch, cp, font })` (optional) is told of
+ * each character the font lacks (once per thing); without it the build warns on the console.
  * @typedef {{ src: string, srcset: string, sizes: string, w: number, h: number }} Pic
  * @param {{ site: { name: string, url: string }, drawers: { id: string, label: string }[], things: object[] }} wall
- * @param {{ pics: { frame: Pic, sign: Pic }, now?: number, heading?: string, onChar?: ((font: string, ch: string) => void) | null, glyphs?: object }} opts
+ * @param {{ pics: { frame: Pic, sign: Pic }, now?: number, heading?: string, onChar?: ((font: string, ch: string) => void) | null, onFallback?: ((f: { about: string, ch: string, cp: string, font: string }) => void) | null, glyphs?: object }} opts
  */
-export function renderWall(wall, { pics, now = Date.now(), heading = 'Builds', onChar = null, glyphs = FONTS } = {}) {
+export function renderWall(wall, { pics, now = Date.now(), heading = 'Builds', onChar = null, onFallback = null, glyphs = FONTS } = {}) {
   // every glyph lettered goes in the sprite once; the figures and the colon always do, for the times the browser letters
   const used = new Set();
   for (const font of ['sign', 'ital']) for (const ch of '0123456789:') used.add(font + ch);
-  useGlyphs(glyphs, (font, ch) => { used.add(font + ch); if (onChar) onChar(font, ch); }); resetUid();
+  // a character the font lacks is lettered as a fallback (core.js `fit`); say so once per thing and character, never fail
+  const told = new Set(), miss = (font, ch, about) => {
+    const k = about + '\u0000' + ch; if (told.has(k)) return; told.add(k);
+    const cp = 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+    if (onFallback) onFallback({ about, ch, cp, font }); else console.warn(`wall: ${about || 'lettering'} has ${JSON.stringify(ch)} (${cp}), which the font lacks: lettered as a fallback`);
+  };
+  useGlyphs(glyphs, (font, ch) => { used.add(font + ch); if (onChar) onChar(font, ch); }, miss); resetUid();
   const X = buildX(now), P = plan(wall), ctx = { X, pics, now, eager: 1 };
   const sign = signOf(heading, pics);
   const upper = (P.L.length ? section('big', 'Large things', P.L, 'L', ctx) : '') + (P.M.length ? section('hooks', 'Things on hooks', P.M, 'M', ctx) : '');
