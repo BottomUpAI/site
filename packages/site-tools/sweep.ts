@@ -141,6 +141,12 @@ function install() {
           const e = document.elementFromPoint(x, y);
           if (e === document.body || e === document.documentElement || e?.tagName === "MAIN") return { x, y };
         }
+      // A page with no margin (the builds wall fills the window): any ground that is not a control, a mark or a card.
+      for (let y = innerHeight - 4; y > 4; y -= 8)
+        for (let x = 4; x < innerWidth; x += 8) {
+          const e = document.elementFromPoint(x, y);
+          if (e && !e.closest(`a, button, input, select, textarea, summary, label, [tabindex], ${CARD}, ${MARK}`)) return { x, y };
+        }
       return null;
     },
     open() {
@@ -229,7 +235,18 @@ export function textProblems(): string[] {
   };
   // One text hides the other under a sticky or fixed header of its own (cells that scroll under a sticky column): not text over text.
   // Any other text that covers a text hides it from the reader, and is a fault.
+  // A solid label over a surface the reader drags (data-lid: the weather map's date over the map) is a lid of the same kind: what
+  // slides under it comes out with a drag. Only while its ground is opaque, so nothing shows through its words.
+  const solid = (s: CSSStyleDeclaration) => {
+    const alpha = s.backgroundColor.match(/[\d.]+/g);
+    return s.backgroundImage !== "none" || (!!alpha && (alpha.length < 4 || +alpha[3]! > 0.9));
+  };
+  const lidded = (a: { el: Element }, b: { el: Element }) => {
+    const lid = a.el.closest("[data-lid]") ?? b.el.closest("[data-lid]");
+    return !!lid && lid.contains(a.el) !== lid.contains(b.el) && solid(getComputedStyle(lid));
+  };
   const occluded = (a: { el: Element }, b: { el: Element }, x: number, y: number) => {
+    if (lidded(a, b)) return true;
     // elementsFromPoint sees only the window: bring the spot into it (the boxes were measured at the first scroll).
     const top = y + y0;
     if (top - scrollY < 0 || top - scrollY >= innerHeight) scrollTo({ top: top - innerHeight / 2, behavior: "instant" });
@@ -239,8 +256,7 @@ export function textProblems(): string[] {
     if (ia < 0 || ib < 0) return false;
     const upper = stack[Math.min(ia, ib)]!;
     const s = getComputedStyle(upper);
-    const alpha = s.backgroundColor.match(/[\d.]+/g);
-    return /sticky|fixed/.test(s.position) && (s.backgroundImage !== "none" || (!!alpha && (alpha.length < 4 || +alpha[3]! > 0.9)));
+    return /sticky|fixed/.test(s.position) && solid(s);
   };
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;

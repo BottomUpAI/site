@@ -29,7 +29,7 @@
 .wm #zoom button:focus-visible {outline:3px solid #f2ecd4;outline-offset:3px}
 .wm #zoom svg {width:18px;height:18px}
 .wm #ribbon {position:absolute;top:0;left:max(14px,env(safe-area-inset-left,0px));width:11px;height:34px;background:#c9584a;opacity:.9;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);box-shadow:0 0 3px #0006;z-index:4;pointer-events:none}
-.wm #cap {display:none;position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);max-width:calc(100% - 56px);box-sizing:border-box;padding:1px 7px 2px;background:#efe6cb99;color:#4f8c8a;font:italic 9.5px/1.25 Georgia,serif;text-align:center;pointer-events:none;border-radius:2px}
+.wm #cap {display:none;position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);max-width:calc(100% - 56px);box-sizing:border-box;padding:1px 7px 2px;background:#efe6cb;color:#4f8c8a;font:italic 9.5px/1.25 Georgia,serif;text-align:center;pointer-events:none;border-radius:2px}
 .wm #cap b {display:block;font-weight:normal;color:#b8483c;font-size:10.5px;white-space:nowrap}
 .wm #cap[data-stale="1"] {color:#b8483c}
 @media (max-width:599px) {

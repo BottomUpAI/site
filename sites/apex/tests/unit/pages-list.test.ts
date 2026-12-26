@@ -3,7 +3,7 @@
 import { expect, test } from "vitest";
 import { PAGES } from "../e2e/pages";
 
-test("home, the weather map, the council page and the agent page are the pages with a script", () => {
+test("home, the weather map, the council page and the agent pages are the pages with a script", () => {
   expect(PAGES.filter((p) => p.script).map((p) => p.name)).toEqual(["home", "research page (weather map)", "council", ...PAGES.filter((p) => p.name.startsWith("agent page (")).map((p) => p.name)]);
   expect(PAGES.filter((p) => p.name.startsWith("agent page (")).map((p) => p.script)).not.toContain(undefined);
 });
