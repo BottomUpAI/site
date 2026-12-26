@@ -20,8 +20,8 @@ export const PAGES: PageCase[] = [
   { name: "builds", path: "/builds/", status: 200 },
   { name: "credits", path: "/credits/", status: 200 },
   ...researchPages(),
-  // a drawn page, not a study; no baseline yet: its first pictures are rendered in CI's container (weather-map.spec.ts tests it here)
-  { name: "research page (weather map)", path: "/research/weather-map/", status: 200, script: true, visual: false },
+  // a drawn page, not a study (weather-map.spec.ts tests it)
+  { name: "research page (weather map)", path: "/research/weather-map/", status: 200, script: true },
   { name: "council", path: "/council/", status: 200, script: true },
   { name: "agent page (rook)", path: "/agents/rook/", status: 200, script: true },
   { name: "agent page (postern)", path: "/agents/postern/", status: 200, script: true },
