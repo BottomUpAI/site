@@ -67,7 +67,10 @@
 .bp-log, .bp-host { font: 400 0.75rem/1.4 var(--font-mono); letter-spacing: 0.03em; color: var(--bp-ink-soft); }
 .bp-log { margin-top: 0.15rem; padding-top: 0.35rem; border-top: 1px dashed var(--bp-paper-edge); font-variant-numeric: tabular-nums; }
 .bp-log::before { content: "\2693\FE0E\00a0"; } /* an anchor, as a log's margin mark */
-.bp-host { overflow-wrap: anywhere; }
+/* the host is the tag's link too (the name's target covers the tag): it reads as one, underlined; it breaks only between its labels */
+.bp-host { color: var(--bp-ink); text-decoration: underline; text-decoration-color: var(--bp-ink-soft); text-underline-offset: 3px; }
+.bp-host > span { display: inline-block; overflow-wrap: anywhere; text-decoration: inherit; }
+.bp:hover .bp-host { text-decoration-thickness: 2px; }
 
 /* ---- the hold: a dark floor, planks, a lantern's pool of light; a slight tilt of the tags, portholes off the line ---- */
 .bp-shelf:not(.bp-compact) {

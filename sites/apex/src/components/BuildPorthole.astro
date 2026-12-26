@@ -18,6 +18,8 @@ const day = (iso: string | undefined): string | undefined => {
 const built = day(build.built);
 let host: string | undefined;
 try { host = new URL(build.url).host; } catch { host = undefined; }
+// the host breaks between its labels (before a dot), never inside one ("fixture-" / "one.build...")
+const labels = host?.split(".").map((l, i) => (i ? `.${l}` : l)) ?? [];
 ---
 
 <li class:list={["bp", compact && "bp-compact"]} data-access={invite ? "invitation" : "open"}>
@@ -32,6 +34,6 @@ try { host = new URL(build.url).host; } catch { host = undefined; }
     {!compact && build.line !== undefined && <span class="bp-line">{build.line}</span>}
     {!compact && invite && <span class="bp-note">Sign in with Bluesky, by invitation.</span>}
     {!compact && built !== undefined && <span class="bp-log">Built <time datetime={build.built}>{built}</time></span>}
-    {!compact && host !== undefined && <span class="bp-host">{host}</span>}
+    {!compact && host !== undefined && <span class="bp-host">{labels.map((l, i) => <>{i > 0 && <wbr />}<span>{l}</span></>)}</span>}
   </span>
 </li>

@@ -263,6 +263,18 @@ test.describe("postern", () => {
     await expect(fold).toContainText("Runs handed over a day");
     expect(errors).toEqual([]);
   });
+  test("not reported, the hero is the door alone, centred: no name hanging beside it in an empty half", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.setFixedTime(NOW);
+    await serve(page, withCounts(undefined));
+    await page.goto("/agents/postern/", { waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero .stage-read")).toBeHidden();
+    const [fig, obj] = await Promise.all([page.locator("#ap-hero figure.inst").boundingBox(), page.locator("#ap-hero .stage-object").boundingBox()]);
+    expect(Math.abs(obj!.x + obj!.width / 2 - (fig!.x + fig!.width / 2))).toBeLessThan(4);
+    await serve(page, withCounts(FIXTURE_COUNTS));
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.locator("#ap-hero .stage-read .name")).toBeVisible();
+  });
   test("with counts: the dial says 2, and the fold no longer lists it", async ({ page }) => {
     await page.clock.setFixedTime(NOW);
     await serve(page, withCounts(FIXTURE_COUNTS));

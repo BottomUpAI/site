@@ -42,6 +42,11 @@
 .agentpage .stage { margin: 0 0 var(--space-4); }
 .agentpage .stage .heroline { margin-top: var(--space-3); }
 .agentpage .stage .part.compact { margin: var(--space-2) 0 0; padding: 0; border: 0; }
+/* the hero not reported: the dial says so itself; its name alone beside it reads as a cut-off line, so it goes, and a
+   reading column left with nothing in it folds away (the object stands alone, centred, not beside an empty half) */
+.agentpage .inst.hero[data-state="missing"] .stage-read > header { display: none; }
+.agentpage .inst.hero[data-state="missing"]:not(:has(.stage-read > :not(header, .read-body:empty))) { grid-template-columns: minmax(0, 30rem); justify-content: center; }
+.agentpage .inst.hero[data-state="missing"] .stage-read:not(:has(> :not(header, .read-body:empty))) { display: none; }
 
 /* ---- the book ---- */
 .book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--paper); border: 1px solid var(--hair); border-radius: 2px; margin: 0 0 var(--space-3); box-shadow: 0 22px 30px -26px var(--plate-shadow); }
