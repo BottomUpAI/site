@@ -14,18 +14,37 @@ const fileOf = (key) => (key.startsWith('game-') ? 'games' : key.startsWith('pap
 
 useGlyphs(WIDTHS); resetUid('c');           // the browser's ids are its own (c…), never the build's
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ticks = new Map(); let raf = 0, last = 0;
-const io = new IntersectionObserver((es) => es.forEach((e) => { const k = ticks.get(e.target); if (k) k.vis = e.isIntersecting; wakeLoop(); }), { rootMargin: '80px' });
+// One page at rest costs close to nothing (a repaint of a drawing costs many frames of a phone with no graphics chip): a drawing's
+// ticks run only while it is awake (hover, focus, a tap), or for a few seconds after the middle band woke it, and never off screen.
+// A tick that returns true says it is not done (a needle still settling) and gets another frame.
+const BAND_MS = 3000;
+const st = new Map(); let raf = 0, last = 0;       // node -> { vis, fn, run, until, busy, ons }
+const catchUp = (k) => k.ons.forEach((f) => { try { f(); } catch (e) { console.warn(e); } });
+const io = new IntersectionObserver((es) => es.forEach((e) => { const k = st.get(e.target); if (!k) return; k.vis = e.isIntersecting; if (k.vis) catchUp(k); wakeLoop(); }), { rootMargin: '80px' });
+const watch = (node) => { let k = st.get(node); if (!k) { k = { vis: false, fn: null, run: false, until: 0, busy: false, ons: [] }; st.set(node, k); io.observe(node); } return k; };
+const live = (k, t) => k.vis && (k.run && (!k.until || t < k.until) || k.busy);
 function loop(t) {
   raf = 0; const dt = Math.min(0.1, (t - last) / 1000); last = t; let any = false;
-  for (const k of ticks.values()) if (k.vis) { any = true; try { k.fn(dt, t / 1000); } catch (e) { console.warn(e); } }
+  for (const k of st.values()) if (k.fn && live(k, t)) { any = true; try { k.busy = !!k.fn(dt, t / 1000); } catch (e) { k.busy = false; console.warn(e); } }
   if (any && !document.hidden) raf = requestAnimationFrame(loop);
 }
 function wakeLoop() { if (!raf && !reduced && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-document.addEventListener('visibilitychange', wakeLoop);
-const tick = (node, fn) => { if (reduced) return; ticks.set(node, { fn, vis: false }); io.observe(node); };
-const every = (ms, fn) => { fn(); const id = setInterval(() => !document.hidden && fn(), ms); return () => clearInterval(id); };
-const X = { PAL, letters, measure, rng, hash, uid, esc, reduced, tideAt, extremes, tick, every, now: () => Date.now(), IMG: () => ({}) };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) st.forEach((k) => k.vis && catchUp(k)); wakeLoop(); });
+const tick = (node, fn) => { if (reduced) return; watch(node).fn = fn; };
+/** A drawing is awake (`on`) or not; `band` is the page's middle band doing it (a few seconds), not a hand or a finger. */
+const awake = (node, on, band) => {
+  const k = st.get(node); if (!k) return; k.run = on; k.until = on && band ? performance.now() + BAND_MS : 0;
+  if (!on) k.busy = true;      // one more look, so a needle let go mid-swing settles
+  wakeLoop();
+};
+// a slow job (a clock redrawn each minute) runs only while its drawing is on screen, and once when it comes back
+const every = (ms, fn, node) => {
+  fn(); const k = watch(node); let stale = false;
+  const go = () => { stale = false; fn(); };
+  k.ons.push(() => stale && go());
+  setInterval(() => { if (k.vis && !document.hidden) go(); else stale = true; }, ms);
+};
+const X = { PAL, letters, measure, rng, hash, uid, esc, reduced, tideAt, extremes, tick, now: () => Date.now(), IMG: () => ({}) };
 
 /** Wake one thing's drawing (li[data-art]); `register(a, attend)` hands its attend(on) to the page's waking. */
 export async function wake(li, register) {
@@ -37,5 +56,5 @@ export async function wake(li, register) {
   if (li.hasAttribute('data-clock')) {
     try { svg.innerHTML = A.draw(t, X); } catch (e) { console.warn('wall: could not redraw', t.id, e); }   // the build's picture stays
   }
-  try { const L = A.live(svg, t, X, a); if (L && L.attend) register(a, (on) => L.attend(on)); } catch (e) { console.warn('wall: live failed for', t.id, e); }
+  let was = false; try { const L = A.live(svg, t, { ...X, every: (ms, fn) => every(ms, fn, svg) }, a); register(a, (on, band) => { if (L && L.attend && on !== was) L.attend(on); was = on; awake(svg, on, band); }); } catch (e) { console.warn('wall: live failed for', t.id, e); }
 }

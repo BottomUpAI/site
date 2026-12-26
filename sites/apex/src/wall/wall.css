@@ -44,7 +44,8 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
     linear-gradient(90deg, #7a5818, var(--brassHi) 50%, #7a5818) 50% 7px / 3px 7px repeat-y; }
 .chain.l { left: 8.9%; } .chain.r { left: 91.1%; }
 .nameplate { margin: 6px 0 0; line-height: 0; font-size: 1rem; }
-.nameplate .plate { display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .6)); }
+/* the plates, stamps and badges are rectangles, so their shadow is a box-shadow (a blurred copy of the box), not a filter that draws the lettered plate again */
+.nameplate .plate { display: block; border-radius: 2px; box-shadow: 0 3px 6px rgba(0, 0, 0, .6); }
 
 /* the ◆ turn round the machine-made wall: its mark is a small brass plate in the wall's corner (the rail is the plate; its card is
    the card the site's marks all have), and takes no room beside the things */
@@ -65,7 +66,7 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .thing:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 3px; border-radius: 5px; }
 .wall .thing .fr { display: block; transition: transform .5s var(--wake), box-shadow .5s; }
 .wall .thing:is(:hover, :focus-visible, .on) .fr { transform: translateY(-4px); }
-.wall .plate { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); transition: opacity .4s, transform .5s; }
+.wall .plate { display: block; border-radius: 2px; box-shadow: 0 2px 4px rgba(0, 0, 0, .6); transition: opacity .4s, transform .5s; }
 /* the build's own words and facts (its one line, an app's note, who may use it, the day built, the host): in the text
    always, shown as a slip of paper tucked in the lower frame when it wakes (so it never reaches the next frame down) */
 .wall .slip { position: absolute; left: 50%; top: 100%; z-index: 7; width: max-content; max-width: min(300px, 90%); margin-top: 4px; padding: 5px 9px;
@@ -102,7 +103,7 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .tL .fr.bare svg.art { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); transition: filter .5s; }
 .wall .tL .thing:is(:hover, :focus-visible, .on) .fr.bare svg.art { filter: drop-shadow(0 18px 14px rgba(0, 0, 0, .55)); }
 /* the maker's stamp (large things: on the frame's top rail; frameless: the lower corner); a mark alone on cards and flats */
-.wall .stamp { position: absolute; top: calc(7.8% - 10px); right: 12%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); pointer-events: none; }
+.wall .stamp { position: absolute; top: calc(7.8% - 10px); right: 12%; border-radius: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .6); pointer-events: none; }
 .wall .fr.bare .stamp { top: auto; bottom: -16px; right: 3%; }
 .wall .mk { position: absolute; right: 7px; bottom: 7px; pointer-events: none; }
 .wall .tC .mk { right: auto; left: 8px; bottom: 6px; }
@@ -171,7 +172,7 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
   border: solid #3a2716; border-width: 0 7px 3px; border-radius: 0 0 6px 6px; box-shadow: inset 0 16px 14px -6px rgba(0, 0, 0, .9), inset 0 -3px 6px rgba(0, 0, 0, .5); }
 .wall .drawer:not([open]) > .tray { display: none; }
 .wall .tray .obj { flex: 0 0 auto; }
-/* one warm lamp over the lower half: a still pool of light that breathes a little, never under reduced motion. Its layer
+/* one warm lamp over the lower half: a still pool of light. Its layer
    is only the pool (the same light as a box 900px taller with the pool in its lower 80%) */
 .wall .lamp { position: absolute; left: 0; right: 0; bottom: 0; top: calc(20% - 720px); pointer-events: none; z-index: 4; opacity: .9;
   background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 200, 120, .16), rgba(255, 170, 80, .06) 55%, transparent 98%); }
@@ -188,13 +189,15 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 
 @media (min-width: 760px) { .wall { font-size: 16px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .hang { animation: wall-sway 9s ease-in-out infinite; }
-  .wall .lamp { animation: wall-breathe 7s ease-in-out infinite; }
+  .hang { animation: wall-sway 4s ease-in-out both; }
   .wall .drawer[open] > .tray ul { animation: wall-drop .45s var(--wake) both; }
   .wall .drawer[open] .tray .obj { animation: wall-rise .6s var(--wake) .12s both; }
 }
-@keyframes wall-sway { 0%, 100% { transform: rotate(-.35deg); } 50% { transform: rotate(.35deg); } }
-@keyframes wall-breathe { 0%, 100% { opacity: .84; } 40% { opacity: .95; } 70% { opacity: .88; } }
+/* the sign swings in as the page opens and comes to rest (the whole swing is the first four seconds). Any animation left running makes a phone with
+   no graphics chip redo its whole screen sixty times a second, about a second of its CPU for every second, however small the thing that moves
+   (measured on the page's own header too): so nothing here moves for ever. The lamp's breathing (an opacity of .84 to .95 on a pool of light
+   whose own strength is .16) is the same, and rests at its middle, .9. */
+@keyframes wall-sway { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-.35deg); } 30% { transform: rotate(.26deg); } 50% { transform: rotate(-.17deg); } 70% { transform: rotate(.09deg); } 85% { transform: rotate(-.03deg); } }
 @keyframes wall-drop { from { transform: translateY(-40px); } to { transform: none; } }
 @keyframes wall-rise { from { transform: translateY(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
@@ -202,3 +205,38 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
   .wall :is(.ky-h, .ky-turn, .ky-f, .ky-f1, .ky-f2, .ky-f1 *, .ky-f2 *, .bk-tip, .bk-hd, .pull .front, .pull .front svg.cue) { transition: none !important; }
 }
 @media (forced-colors: active) { .chain { forced-color-adjust: none; } .wall .thing:focus-visible, .wall .pull:focus-visible { outline-color: Highlight; } }
+
+/* the research case: one specimen case for all the studies (render.js caseSection). The painted frame (art/case.webp) is a nine-slice
+   border, so the case is as tall as its rows need; the lining is the wall's cloth; each study is a pocket rimmed in oak with a paper
+   tag in the page's own type. The name plate opens Research, and so does anything of the case that is not a pocket. */
+.wall .tier.case { position: relative; z-index: 1; container: wall-case / inline-size; padding: 46px 6px 44px; margin-bottom: -44px; content-visibility: auto; contain-intrinsic-size: auto 1000px; } /* drawn (and its boards fetched) only near the screen, as the rail and shelf are */
+.wall .specase { --b: clamp(22px, 4.4cqw, 40px); position: relative; width: min(100%, 1180px); margin: 0 auto; padding: 22px calc(var(--b) * .35) calc(var(--b) * .35);
+  border: var(--b) solid transparent; border-image: url("./art/case.webp") 56 / var(--b) stretch; background: #1b2c44 url("./art/cloth.webp") 0 0 / 128px; background-clip: padding-box;
+  filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .55)); }
+.wall .specase::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse 80% 60% at 50% 105%, rgba(255, 190, 100, .20), transparent 70%), linear-gradient(115deg, rgba(255, 255, 255, .07) 0 18%, transparent 18.5% 24%, rgba(255, 255, 255, .04) 24.5% 28%, transparent 28.5%); }
+.wall .casename { display: flex; align-items: center; justify-content: center; gap: 8px; margin: calc(-1 * var(--b) - 38px) auto 18px; width: max-content; max-width: 100%; text-decoration: none; }
+.wall .casename::after { content: ""; position: absolute; inset: calc(-1 * var(--b)); z-index: 1; }
+.wall .casename:focus-visible { outline: none; }
+.wall .casename:focus-visible::after { outline: 3px solid var(--brassHi); outline-offset: -3px; }
+.wall .casename svg { position: relative; z-index: 3; display: block; border-radius: 2px; box-shadow: 0 3px 6px rgba(0, 0, 0, .6); }
+.wall .casename svg.cnt { border-radius: 3px; }
+.wall .casename svg.plate { width: auto; height: 38px; }
+.wall .casename svg.cnt { height: 30px; width: auto; }
+.wall .specs { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 6px 8px; }
+.wall .specs > li { display: flex; min-width: 0; }
+.wall .specs > li.wide { grid-column: span 2; }
+.wall .specs .thing { position: relative; z-index: 2; display: flex; flex-direction: column; width: 100%; text-decoration: none; background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .22) 7px, transparent 17px), linear-gradient(90deg, rgba(0, 0, 0, .3), transparent 7px calc(100% - 7px), rgba(0, 0, 0, .3)),
+    linear-gradient(0deg, rgba(255, 200, 120, .07), transparent 3px), rgba(8, 14, 24, .38); /* the pocket's shade (top, sides and a warm line below): gradients, not a blurred inset shadow */
+  box-shadow: 0 0 0 3px #4a3220, 0 0 0 4px rgba(0, 0, 0, .6); }
+.wall .specs .fr { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 6px 4px; transition: none; }
+.wall .specs .thing:is(:hover, :focus-visible) .fr { transform: none; }
+.wall .specs svg.art { width: 100%; height: auto; max-width: 340px; transition: transform .4s var(--wake); filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .5)); }
+.wall .specs li:not(.wide) svg.art { max-width: 190px; }
+.wall .specs .thing:is(:hover, :focus-visible) svg.art { transform: translateY(-3px); }
+.wall .specs .tag { display: block; margin: 0 6px 6px; padding: 4px 8px 5px; background: #efe3c4; color: var(--ink); border-radius: 1px; box-shadow: 0 2px 3px rgba(0, 0, 0, .5); border-bottom: 2px solid #b58a3c; font: 400 .875rem/1.28 var(--font-body, Georgia, serif); }
+.wall .specs .tn { display: block; font: 600 .8125rem/1.4 var(--font-mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: #6a4a2c; }
+.wall .specs .thing:is(:hover, :focus-visible) .tt { text-decoration: underline; text-underline-offset: 2px; }
+.wall .specs .thing:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 4px; }
+@container wall-case (max-width: 560px) { .wall .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-inline: 2px; } .wall .specs > li.wide { grid-column: auto; } .wall .specs .tag { font-size: .8125rem; margin: 0 4px 4px; padding: 3px 6px 4px; } }
+.wall .specs .tt { overflow-wrap: anywhere; }

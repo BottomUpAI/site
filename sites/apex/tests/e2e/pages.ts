@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
+import type { Study } from "../../src/lib/research";
 
 // Every page the browser tests visit.
 export type PageCase = {
@@ -43,7 +44,7 @@ export function researchStudies() {
   const dir = new URL("../../src/content/research/", import.meta.url);
   return readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort().map((f) => ({
     slug: f.replace(/\.yaml$/, "").replace(/^\d+-/, ""),
-    study: parse(readFileSync(new URL(f, dir), "utf8")) as { n: number; strength: { word: string }; chart: { kind: string; groups?: { runs: unknown[] }[] } },
+    study: parse(readFileSync(new URL(f, dir), "utf8")) as Study,
   }));
 }
 function researchPages(): PageCase[] {

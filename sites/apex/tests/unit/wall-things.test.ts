@@ -1,8 +1,10 @@
 // The /builds/ wall's data (src/lib/wall-things.ts): every fact the Builds page shows survives onto the wall, a new
 // build, study, notebook or agent hangs itself, Nathan's notebook titles are copied verbatim, and hostile or partial data
 // never throws.
-import { readFileSync } from "node:fs";
-import { describe, expect, test } from "vitest";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, test } from "vitest";
 import { builds, loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
 import { APP_NOTE, GAME_ART, loadWallThings, readStudies, wallFrom, type Wall } from "../../src/lib/wall-things";
 
@@ -144,5 +146,82 @@ describe("hostile and partial data", () => {
     expect(of(w, "book")).toEqual([]);
     expect(of(w, "card")).toEqual([]);
     expect(of(w, "game").length).toBe(of(real, "game").length);
+  });
+});
+
+// sixty studies, as YAML files in a temp dir (RESEARCH_DIR), read the way the build reads them
+const KINDS = ["intervals", "estimates", "strip", "none"] as const;
+const TITLES = [
+  (i: number) => `Does "quoted" ${i} matter? It's 'odd' & <b>bold</b>`,
+  (i: number) => `A long question ${i}: ` + "word ".repeat(30).trim().slice(0, 100) + " ends?",
+  (i: number) => `Ünïcödé ${i} — dashes, colons: and #hashes {braces} [brackets] 100%?`,
+  (i: number) => `Plain question number ${i}?`,
+];
+const yamlOf = (i: number) => {
+  const kind = KINDS[i % 4]!, title = TITLES[i % 4]!(i), date = `2026-${String(1 + (i % 12)).padStart(2, "0")}-${String(1 + (i % 27)).padStart(2, "0")}`;
+  const chart = kind === "intervals" ? { kind, rows: [{ label: "a", n: 4 + i, k: 1 }, { label: "b", n: 6, k: 2 }] }
+    : kind === "strip" ? { kind, groups: [{ label: "g", runs: [[1, 2], [2, 2], [0, 2]] }] }
+    : kind === "estimates" ? { kind, rows: [{ label: "a", n: 5 }] } : undefined;
+  const specimen = i % 5 === 0 ? "report" : i % 5 === 1 ? "no-such-object" : undefined;
+  return { n: i + 1, date, title, strength: { kind: ["ceiling", "weak", "suggestive"][i % 3], word: "Word" }, ...(chart ? { chart } : {}), ...(specimen ? { specimen } : {}) };
+};
+const yamlText = (o: Record<string, unknown>) => JSON.stringify(o); // JSON is YAML
+
+describe("sixty study files read from a directory", () => {
+  const dir = mkdtempSync(join(tmpdir(), "wall-studies-"));
+  const N = 60;
+  for (let i = 0; i < N; i++) writeFileSync(join(dir, `${String(i + 1).padStart(2, "0")}-study-${i}.yaml`), yamlText(yamlOf(i)));
+  mkdirSync(join(dir, "sub"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const files = readStudies(dir), w = wallFrom({ things: realThings, studies: files, feed: realFeed });
+  const papers = of(w, "paper");
+
+  test("every file hangs one paper, in the order of its number, with unique ids and its own page", () => {
+    sound(w);
+    expect(files.length).toBe(N);
+    expect(papers.length).toBe(N);
+    expect(papers.map((p) => p.id)).toEqual(Array.from({ length: N }, (_, i) => `study-study-${i}`));
+    for (const [i, p] of papers.entries()) expect([p.url, p.title, p.facts["n"]]).toEqual([`https://bottomuplabs.ai/research/study-${i}/`, yamlOf(i).title, i + 1]);
+  });
+
+  test("the specimen and chart facts are carried, with the counts of the chart's rows and runs", () => {
+    for (const [i, p] of papers.entries()) {
+      const y = yamlOf(i);
+      expect(p.facts["specimen"], p.id).toBe(y.specimen);
+      expect(p.facts["chart"], p.id).toBe(y.chart?.kind);
+      if (y.chart?.kind === "intervals") expect([p.facts["rows"], p.facts["runs"]], p.id).toEqual([2, 4 + i + 6]);
+      if (y.chart?.kind === "strip") expect([p.facts["rows"], p.facts["runs"]], p.id).toEqual([1, 3]);
+      expect(Object.keys(p.facts).includes("specimen") === (y.specimen !== undefined), p.id).toBe(true);
+    }
+  });
+
+  test("the same directory gives the same wall, and the rest of the wall does not move", () => {
+    expect(wallFrom({ things: realThings, studies: readStudies(dir), feed: realFeed })).toEqual(w);
+    const without = wallFrom({ things: realThings, feed: realFeed });
+    expect(w.things.filter((t) => t.kind !== "paper")).toEqual(without.things);
+  });
+
+  test("RESEARCH_DIR names the directory the build reads", () => {
+    const old = process.env["RESEARCH_DIR"];
+    process.env["RESEARCH_DIR"] = dir;
+    try { expect(readStudies().length).toBe(N); } finally { if (old === undefined) delete process.env["RESEARCH_DIR"]; else process.env["RESEARCH_DIR"] = old; }
+  });
+});
+
+describe("the drawn pages hang as pieces", () => {
+  const pieces = [{ slug: "weather-map", title: "The weather map", line: "Where the weather went.", date: "2026-12-20", picture: "/x/still.webp" }];
+  test("a piece has its url, its picture, its line and its date, and is the Council's work", () => {
+    const w = wallFrom({ pieces });
+    sound(w);
+    expect(w.things.find((t) => t.id === "piece-weather-map")).toMatchObject({
+      kind: "piece", title: "The weather map", url: "https://bottomuplabs.ai/research/weather-map/", date: "2026-12-20", by: "Council", machine: true,
+      facts: { line: "Where the weather went.", picture: "/x/still.webp" },
+    });
+  });
+  test("a piece with a bad slug, no title, or a picture that is not a path from the root is left off or loses its picture", () => {
+    const w = wallFrom({ pieces: [...pieces, { slug: "Bad Slug", title: "T" }, { slug: "a/b", title: "T" }, { slug: "no-title" }, { slug: "blank", title: "  " }, null, 4, { slug: "ext", title: "Ext", picture: "https://evil.example/x.webp" }] });
+    sound(w);
+    expect(of(w, "piece").map((t) => t.id)).toEqual(["piece-weather-map", "piece-ext"]);
+    expect(of(w, "piece")[1]!.facts["picture"]).toBeUndefined();
   });
 });

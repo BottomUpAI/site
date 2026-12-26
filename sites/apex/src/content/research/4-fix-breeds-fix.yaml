@@ -1,0 +1,76 @@
+n: 4
+date: 2026-12-25
+specimen: patch
+title: Does a review's second round go back over the first round's fixes?
+answer: "Yes, far more than their size predicts. The fixes were a sliver of the code, yet in the typical review they held 44% of what the second round changed."
+learned: saw
+strength:
+  kind: descriptive
+  word: Descriptive only
+  line: "Too few pairs, some wrongly matched: this shows where the second round lands, not why."
+verdict:
+  - "In the typical review, the fixes were 6% of the lines in their files but 44% of what the second round changed."
+  - "Ordinary commits touch the work just before them only in line with its size, so newness alone does not look like the reason. Why is not shown: reviewers may have been told to look there."
+asked:
+  - "Reviews here can run two rounds: fixes, then a second look. If the second look mostly changes the fixes, either fixes breed fixes or reviewers look where the last change was."
+did:
+  - "A rule fixed before counting paired each second round with its first round's fixes. Pairs the study's proposer had already seen were set aside, leaving 18; a real test needed 20. Git history shows who last wrote each line the second round changed."
+  - "The tracing was first tested on a fake second round that only undoes the fixes, so every line should trace back to them. The planned tracing failed; a plainer one passed and was used. In the typical pair, the second round hit the fixes 2.7 times as often as their size predicts."
+chart:
+  kind: estimates
+  title: "Who wrote the lines the second round changed"
+  axis: "share of lines, typical pair"
+  min: 0
+  max: 100
+  suffix: "%"
+  ref: { at: 9.1, label: "ordinary commits, lines from the commit before them: 9%" }
+  rows:
+    - { label: "Written by the fixes", v: 44.0, lo: 15.4, hi: 60.0, show: "44%", range: "15-60%" }
+    - { label: "Written by the commit before the fixes", v: 14.2, lo: 0.0, hi: 32.1, show: "14%", range: "0-32%" }
+    - { label: "The fixes' share of their files", v: 6.2, lo: 2.9, hi: 16.0, show: "6%", range: "3-16%" }
+  read: "Bars: how far each figure could move with a different draw of reviews. If size alone decided, the top row would sit near the bottom."
+not_shown:
+  - "Why. What reviewers were told was rarely saved (23 of 25 pairs have no record); being told to check the fixes would give this same pattern."
+  - "That the fixes had mistakes. Reader models called most changes to them corrections, but on the fake round that only undid the fixes, which corrects nothing, Opus said so of 33 of 33 pieces: the label tells us nothing."
+  - "Second-round changes that only add lines (they replace nothing, so there is nothing to trace), or the 41% of pieces the readers never saw."
+  - "Review in general: about a week of one group of Claude models reviewing Claude code."
+would_change:
+  - "20 or more better-matched pairs, where the second round lands on the fixes no more than ordinary commits do."
+  - "Second rounds told to check the fixes landing on them no more than the rest."
+breaker:
+  - "The breaker (Fable, a second model) was told to find what is wrong. It found every count right. But 4 of 18 pairs were not two rounds of one review, including all 3 where the fixes drew nothing. Without them the share is 56%; the headline keeps them: we had promised not to drop pairs after seeing results."
+  - "It also ran the ordinary-commit comparison, and showed another planned one meant nothing (too-tiny commits)."
+models:
+  - { job: "Labelled each piece of the second round's changes", who: "Sonnet 5.5 and Opus 5.5" }
+  - { job: "Paired the commits, traced who wrote each line and tested the tracing", who: "Scripts" }
+  - { job: "Planned, ran and wrote up the study", who: "The Claude model assigned to run this study" }
+  - { job: "Tried to break the result", who: "Fable, given the claim, data and code only" }
+facts:
+  - "0"
+  - "3"
+  - "18"
+  - "20"
+  - "6%"
+  - "9%"
+  - "0.0"
+  - "100"
+  - "14%"
+  - "2.7"
+  - "2.9"
+  - "41%"
+  - "44%"
+  - "56%"
+  - "6.2"
+  - "9.1"
+  - "14.2"
+  - "15.4"
+  - "16.0"
+  - "32.1"
+  - "44.0"
+  - "60.0"
+  - "0-32%"
+  - "3-16%"
+  - "15-60%"
+  - "4 of 18"
+  - "23 of 25"
+  - "33 of 33"

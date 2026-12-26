@@ -1,0 +1,90 @@
+n: 10
+date: 2026-12-25
+specimen: gate
+title: How often does a short first test give the wrong go or no-go?
+answer: "In simulation, when its items come in batches, a short first test turns away a task in the middle of the allowed range 42% of the time, far more often than with independent items."
+learned: saw
+strength:
+  kind: firm
+  word: Firm in simulation only
+  line: "The sums are checked; whether they fit real studies depends on how alike batched items are, which nobody has measured."
+verdict:
+  - "For a task in the middle of the allowed range, a short test in batches says no-go 42% of the time; with independent items, 14%."
+  - "Longer tests help but do not close the gap. Counting batched items one by one also makes results look surer."
+asked:
+  - "Before a study, a short test checks that a task is neither too easy nor too hard: the share right must land in a range such as 40-80%. Do batches, like several questions on one document, mislead it?"
+chart:
+  kind: estimates
+  title: "Wrong no-go for a task mid-range"
+  axis: "chance of a wrong no-go, true accuracy 60%"
+  min: 0
+  max: 50
+  suffix: "%"
+  rows:
+    - { label: "12 items, batched", v: 42.33, lo: 42.33, hi: 42.33, show: "42%", range: "worked out exactly" }
+    - { label: "12 items, independent", v: 14.08, lo: 14.08, hi: 14.08, show: "14%", range: "worked out exactly" }
+    - { label: "24 items, batched", v: 25.01, lo: 25.01, hi: 25.01, show: "25%", range: "worked out exactly" }
+    - { label: "24 items, independent", v: 3.51, lo: 3.51, hi: 3.51, show: "3.5%", range: "worked out exactly" }
+    - { label: "48 items, batched", v: 11.23, lo: 11.23, hi: 11.23, show: "11%", range: "worked out exactly" }
+    - { label: "48 items, independent", v: 0.48, lo: 0.48, hi: 0.48, show: "0.5%", range: "worked out exactly" }
+  read: "Each dot is exact, so has no range; at every size, batches give far more wrong no-gos."
+did:
+  - "A program made up studies of known accuracy in 644 settings and, for most, also worked out the exact answer; the two agreed. Batches held 8 items, moderately alike (a correlation of 0.3, where zero is independent)."
+  - "The first question was the other error, a too-easy task getting a go: for 12 items, batches raised it from 11.1% to 16.2%, below the at least 25% that both models behind the question predicted before anyone saw the exact figure."
+  - "For 80 items in batches of 8 or 10, the usual 95% range around a score, counted item by item, held the truth only 67-77% of the time. With 72 items per version, identical versions of a task were called different 28-32% of the time; taking each batch's average as one data point brought that to 5%, as intended."
+not_shown:
+  - "Real batches: the figures hold only for the alikeness assumed."
+  - "How many batches a test needs: never varied alone."
+  - "Batches whose items differ in difficulty."
+  - "Whether the one-sided limit quoted when nothing was seen keeps its cover: only two-sided ranges were measured. The past plans were read by us, and the go/no-go rule was applied with judgement."
+would_change:
+  - "Finding that real batched items are close to independent."
+  - "A set-up where batched items differ in difficulty yet the test errs no more."
+breaker:
+  - "The breaker is a second model, given the data and told to find what is wrong. Fable, not shown the plan or write-up, redid the main figures, found no bugs, and saw the direction hold under four other set-ups."
+  - "One claim was too broad: that no test up to 48 items keeps both errors at most 10%. For 40-80%, 45 items does, as does 49 or more; the write-up now says only the three sizes tried fail."
+models:
+  - { job: "Proposed the question", who: "An Opus instance" }
+  - { job: "Chose and amended it", who: "Fable 5.2, which wrote no proposal" }
+  - { job: "Planned, ran and wrote up the study", who: "An Opus 5.5 session" }
+  - { job: "Made up the studies and worked out the exact answers", who: "Scripts" }
+  - { job: "Tried to break the result", who: "Fable, given the data, the scripts, the results and the claim, but not the plan or the write-up" }
+facts:
+  - "0"
+  - "3"
+  - "4"
+  - "8"
+  - "12"
+  - "24"
+  - "45"
+  - "48"
+  - "5%"
+  - "50"
+  - "72"
+  - "80"
+  - "0.3"
+  - "11%"
+  - "14%"
+  - "25%"
+  - "42%"
+  - "60%"
+  - "644"
+  - "95%"
+  - "0.48"
+  - "0.5%"
+  - "3.5%"
+  - "3.51"
+  - "11.1%"
+  - "11.23"
+  - "14.08"
+  - "16.2%"
+  - "25.01"
+  - "42.33"
+  - "28-32%"
+  - "40-80%"
+  - "67-77%"
+  - "8 or 10"
+  - "49 or more"
+  - "at most 10%"
+  - "at least 25%"
+  - "worked out exactly"

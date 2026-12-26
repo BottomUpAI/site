@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { drawAll } from "./draw-all";
 import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-fixtures";
 import { TEMPLATES } from "./templates";
 
@@ -37,6 +38,7 @@ for (const shape of SHAPES) {
             await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
           });
         }
+        await drawAll(page);
         await expect(page).toHaveScreenshot(`${name}-light-${shape.label}.png`, { fullPage: true, maxDiffPixels: 20, timeout: 30_000 });
       });
     }

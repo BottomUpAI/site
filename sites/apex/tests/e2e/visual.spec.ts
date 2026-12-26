@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { drawAll } from "./draw-all";
 import { PAGES } from "./pages";
 import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-fixtures";
 
@@ -43,6 +44,7 @@ for (const colorScheme of ["light", "dark"] as const) {
               await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
             });
           }
+          await drawAll(page);
           await expect(page).toHaveScreenshot(`${name}-${colorScheme}-${viewport.label}.png`, {
             fullPage: true,
             // An absolute count, not a share of the page: on a tall page a share
