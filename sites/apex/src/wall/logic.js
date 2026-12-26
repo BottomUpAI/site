@@ -14,8 +14,10 @@ function plan(data, caps = CAPS) {
   });
   const attic = [];
   for (const k of ['L', 'M', 'S']) {
+    // a `first` thing (the decorative tide gauge) hangs first and outside the cap: the cap is for the rest
     const sorted = tiers[k].sort((a, b) => (b.t.first ? 1 : 0) - (a.t.first ? 1 : 0) || dateOf(b.t).localeCompare(dateOf(a.t)) || a.i - b.i).map((x) => x.t);
-    tiers[k] = sorted.slice(0, caps[k]); attic.push(...sorted.slice(caps[k]));
+    const firsts = sorted.filter((t) => t.first), rest = sorted.filter((t) => !t.first);
+    tiers[k] = [...firsts, ...rest.slice(0, caps[k])]; attic.push(...rest.slice(caps[k]));
   }
   const out = [...drawers.values()]; if (attic.length) out.push({ id: 'attic', label: 'Attic', items: attic, attic: true });
   return { L: tiers.L, M: tiers.M, S: tiers.S, drawers: out.filter((d) => d.items.length) };
