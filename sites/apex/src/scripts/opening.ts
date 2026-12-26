@@ -1,7 +1,7 @@
 // How home's stage opens (HomeStage.astro; the holds are in stage.css, "the opening"): the house first, then the set.
 // The title card stands first: the valance, the footlights and the curtains drawn across, on a dark stage, and the sign lowered on its wires. When
 // the set behind it is in (its pictures decoded, and the stage's own script has set the sun and the sky by the clock), the lights come up
-// over it and the curtains draw back. Nothing here moves a board: it adds classes to #stage (dressed, hung, up), and the style does the rest, by
+// over it and the curtains draw back. Nothing here moves a board: it adds classes to #stage (dressed, draped, hung, up), and the style does the rest, by
 // transitions. Reduced motion, a paused stage, and a page without script have no opening: the stage is whole at once (the style holds
 // nothing then). If this script never runs, the style opens the stage by itself after a while (stage.css).
 const PAUSED = "stage-paused"; // the stage's own pause mark (stage.ts)
@@ -22,18 +22,14 @@ export function openStage(doc: Document, win: Window): void {
     paused = win.localStorage.getItem(PAUSED) === "1";
   } catch {}
   if (paused || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    stage.classList.add("now", "dressed", "hung", "up");
+    stage.classList.add("now", "dressed", "draped", "hung", "up");
     return;
   }
-  // the house: the valance, the footlights and the curtains (the curtain is a background of the style's: its picture is asked for by the same address); then the sign
-  const cloth = [...stage.querySelectorAll<HTMLImageElement>(".tiles img")].map(decoded);
+  // the house, piece by piece as each comes: the valance and the footlights, the curtains (a background of the style's: its picture is asked for by the same address), the sign
+  const decodedAll = (sel: string) => Promise.all([...stage.querySelectorAll<HTMLImageElement>(sel)].map(decoded));
   const tab = /url\(["']?([^"')]+)/.exec(win.getComputedStyle(stage.querySelector(".tab")!).backgroundImage)?.[1];
-  if (tab) {
-    const img = new Image();
-    img.src = tab;
-    cloth.push(decoded(img));
-  }
-  const board = [...stage.querySelectorAll<HTMLImageElement>("#sign img")].map(decoded);
+  const cloth = new Image();
+  if (tab) cloth.src = tab;
   // the set: when the stage's script has stood the sun and the sky (it adds `ready`), and the boards that stand have their pictures. The boards that hang
   // (the sun, the clouds) are asked for last; those that are not in by then are flown in on their wires when they come (see `late` below), none popped in.
   const inView = (i: HTMLImageElement) => !i.dataset["srcset"] && i.getClientRects().length > 0 && !i.closest("#sky-dusk, #sky-night");
@@ -49,11 +45,10 @@ export function openStage(doc: Document, win: Window): void {
       stage.classList.add(name);
       return win.performance.now();
     });
-  const dressed = cue("dressed", Promise.all(cloth));
-  const hung = cue("hung", Promise.all(board));
+  const house = [cue("dressed", decodedAll(".tiles img")), cue("draped", tab ? decoded(cloth) : Promise.resolve()), cue("hung", decodedAll("#sign img"))];
   const lit = within(ready, SET_MS);
-  void Promise.all([dressed, hung, lit]).then(([a, b]) => {
-    const wait = Math.max(0, BEAT_MS - (win.performance.now() - Math.max(a as number, b as number)));
+  void Promise.all([...house, lit]).then((done) => {
+    const wait = Math.max(0, BEAT_MS - (win.performance.now() - Math.max(...(done.slice(0, 3) as number[]))));
     win.setTimeout(() => {
       // a board whose picture is not in yet stands out of sight (a hung one above the stage, any other clear) until it is, then comes in: the hung ones lowered, the rest as a fade
       const late = seen().filter((i) => !i.complete);
