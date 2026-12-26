@@ -5,7 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, test } from "vitest";
 import { studyModels } from "../../src/rooms/study-models";
-import { ART } from "../../src/wall/core.js";
+import { ART as WALL_ART } from "../../src/wall/core.js";
+
+// the wall's plain-JS kit, typed as far as this test uses it
+const ART = WALL_ART as Record<string, { view: [number, number]; draw: (t: unknown, x: unknown) => string }>;
 
 const REAL = "src/content/research";
 const FOLIO = '<circle cx="60" cy="43" r="7.5"'; // the wax seal: only the folio draws it
@@ -47,13 +50,13 @@ describe("study models", () => {
     const m = rm.models.get("new-object");
     expect(m).toBeDefined();
     const sym = symbol(rm.defs, "new-object")!;
-    expect(sym[1]).toBe(ART["spec-generic"].view.join(" ").replace(/^/, "0 0 "));
+    expect(sym[1]).toBe(`0 0 ${ART["spec-generic"]!.view.join(" ")}`);
     expect(sym[2]).toContain(FOLIO);
   });
 
   test("a study whose drawing throws hangs the folio, in the folio's frame", () => {
-    const keep = ART["paper-longer-prompts"].draw;
-    ART["paper-longer-prompts"].draw = () => { throw new Error("broken drawing"); };
+    const keep = ART["paper-longer-prompts"]!.draw;
+    ART["paper-longer-prompts"]!.draw = () => { throw new Error("broken drawing"); };
     try {
       const rm = studyModels();
       const m = rm.models.get("longer-prompts")!;
@@ -63,6 +66,6 @@ describe("study models", () => {
       expect(sym[1]).toBe("0 0 120 84");
       // the other studies still draw their own
       expect(symbol(rm.defs, "wrong-note")![2]).not.toContain(FOLIO);
-    } finally { ART["paper-longer-prompts"].draw = keep; }
+    } finally { ART["paper-longer-prompts"]!.draw = keep; }
   });
 });
