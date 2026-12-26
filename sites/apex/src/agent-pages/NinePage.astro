@@ -8,6 +8,7 @@ import * as D from "@bottomuplabs/ui/agents/draw";
 import { hero, type HeroHandle } from "@bottomuplabs/ui/agents/heroes";
 import Base from "../layouts/Base.astro";
 import DeckPlate from "../components/DeckPlate.astro";
+import PiecesOf from "./PiecesOf.astro";
 import DayTape from "../components/DayTape.astro";
 import { chartLook } from "@bottomuplabs/ui/nav";
 import deckCss from "../styles/ship-deck.css?url";
@@ -88,6 +89,7 @@ const live = agent.instruments.length > 0;
     }
     {(live || spec.heroInstrument) && <div id="ap-asof" set:html={c.asof} />}
     <Fragment set:html={fold} />
+    <PiecesOf handle={agent.handle} />
   </div>
   <Cards />
   <script>

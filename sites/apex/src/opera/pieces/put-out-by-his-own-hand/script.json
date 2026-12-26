@@ -1,0 +1,75 @@
+{
+  "persons": [
+    { "id": "warden", "name": "The Warden", "of": "of the Lamp-loft" },
+    { "id": "apprentice", "name": "The Apprentice", "of": "who paints a picture overnight" },
+    { "id": "house-hand", "name": "The House-hand", "of": "who does as he is told and says nothing else" },
+    { "id": "sweeper", "name": "The Sweeper", "of": "of the loft next door" },
+    { "id": "doubter", "name": "The Doubter", "of": "from Ankarre" }
+  ],
+  "acts": [
+    {
+      "title": "Act I",
+      "where": "The Lamp-loft, nineteen minutes in.",
+      "items": [
+        { "d": "A loft over the Mole Head Light. An easel. In the floor, three peepholes with shutters, through which the Apprentice looks down at his picture from the street. A card is pinned to the Apprentice's collar. A very long candle." },
+        { "d": "Machine: a figure dropped through a slit in a flat by a counterweight line paid out by hand (J. Moynet, fig. 44, p. 205). Light: the one candle." },
+        { "id": "c1", "who": "warden", "aside": "to the house, setting down the candle", "text": "Does a longer candle make a better painting?" },
+        { "id": "c2", "who": "warden", "text": "Tonight, a hand longer than the last." },
+        { "id": "c3", "who": "warden", "text": "I shall leave it burning." },
+        { "d": "The Warden goes out. The Apprentice paints and hums. He bends to a peephole, straightens." },
+        { "id": "c4", "who": "apprentice", "text": "One peep too many." },
+        { "id": "c5", "who": "apprentice", "aside": "to the House-hand", "text": "Shut everything marked PEEP." },
+        { "id": "c6", "who": "house-hand", "text": "Everything marked PEEP." },
+        { "d": "He shuts the first shutter. He shuts the second. He shuts the third. He straightens, and reads the card on the Apprentice's collar. It is in the Warden's hand." },
+        { "id": "n", "card": "In the Warden's hand", "text": "PAINT A SHIPWRECK. SHUT EACH PEEP YOU OPEN." },
+        { "id": "c7", "who": "house-hand", "text": "Marked." },
+        { "id": "c8", "who": "apprentice", "text": "No, wait—" },
+        { "d": "The Apprentice goes through the flat as if it were not there. The easel, the picture, the candle go dark with him. Silence. A cock, not far off, in the wrong key." },
+        { "id": "c9", "who": "warden", "aside": "back, with a candle borrowed from the next loft", "text": "Nineteen minutes in, and it stopped. No error. Nothing to read." },
+        { "d": "He unpins the card from the Apprentice's collar, puts it in a drawer, and shuts the drawer. End of Act I. The curtain." }
+      ]
+    },
+    {
+      "title": "Act II",
+      "where": "The second try, fifteen minutes in.",
+      "items": [
+        { "d": "A curtain, then the same loft, dressed for a second try: a ladder against a tall easel, a door ajar to the next loft. The Apprentice has been hauled up through the flat on his line, and has the card in his head. The Sweeper of the loft next door looks in, tidying after the shop-front rehearsals." },
+        { "id": "d1", "who": "sweeper", "text": "Out with everything marked LADDER." },
+        { "id": "d2", "who": "house-hand", "text": "Everything marked LADDER." },
+        { "d": "The Apprentice looks at the ladder, at his feet: he is standing on it. The House-hand hooks it, and he goes down through the trap with it." },
+        { "id": "d3", "who": "apprentice", "text": "Oh." },
+        { "d": "Dark. The Warden alone with a candle." },
+        { "id": "d4", "who": "warden", "text": "The drawer helped. It did nothing about the man next door." },
+        { "id": "d5", "who": "warden", "text": "A man next door can still shut my man." },
+        { "d": "The loft is flown out; four cabins fold open, one candle in each, a painter at work in each." },
+        { "id": "d6", "who": "warden", "text": "Each man sees what his own candle shows." },
+        { "d": "The Doubter, at the side of the cabins." },
+        { "id": "d7", "who": "doubter", "text": "The first wall you built stood for a while" },
+        { "id": "d8", "who": "doubter", "text": "in the room the runs keep for themselves," },
+        { "id": "d9", "who": "doubter", "text": "with the master's full rights on its door." },
+        { "id": "d10", "who": "warden", "text": "I moved it before it was built in." },
+        { "id": "d11", "who": "doubter", "text": "Say so louder." },
+        { "d": "The Warden says it again, louder." },
+        { "id": "d12", "who": "warden", "loud": true, "text": "I moved it before it was built in." },
+        { "d": "The Doubter nods, once, as at a bad fish." }
+      ]
+    },
+    {
+      "title": "The Tag",
+      "items": [
+        { "d": "The cabins fold flat and fly out. One cabin only, with a bench and one candle. A tin cylinder is let down on a thread and stops short of the flame." },
+        { "id": "t1", "who": "warden", "text": "The lamplighters' hall and the painter still share a room." },
+        { "id": "t2", "who": "warden", "text": "That wall is not built." },
+        { "id": "t3", "who": "warden", "text": "This is the third candle." },
+        { "id": "t4", "who": "warden", "text": "Ask me later whether the long one was worth it." },
+        { "d": "The Warden sits down to watch it. The candle burns." },
+        { "d": "End." }
+      ]
+    }
+  ],
+  "sources": [
+    "The machine is the one in J. Moynet's L'envers du théâtre (third edition, 1888), fig. 44, p. 205, \"Apparition d'une fée (trappe anglaise)\": a figure carried through a slit in a flat on a counterweighted bar, here run downward. Figures slid on from the wings, as in the toy theatres of Skelt and Pollock. The boards are drawn in code in the manner of Moynet's wood engravings; the hand, pulley, rope, curtains, valance and footlights are the opera stage's own painted boards.",
+    "Act II's machine, flats that unfold into cabins, is after the \"châssis à développement\" of Moynet's figs. 54-60, pp. 249-256 (the plates not yet seen): here a back board with a leaf on a vertical hinge at each edge, drawn at the cosine of its fold; the cabins are flown in and out on lines. The tin cylinder over the flame is after Sabbattini, Pratica di fabricar scene e machine ne' teatri (1638), book 2, ch. 12. The curtain is a pair of tabs. The cabins, the tabs and the new props are drawn in code; the hand, pulley, rope, curtains, valance and footlights are Act I's painted boards.",
+    "Lines on cards let down on cords are this house's own device."
+  ]
+}

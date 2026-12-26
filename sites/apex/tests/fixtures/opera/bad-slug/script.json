@@ -1,0 +1,27 @@
+{
+  "persons": [
+    {
+      "id": "one",
+      "name": "The One",
+      "of": "who speaks"
+    }
+  ],
+  "acts": [
+    {
+      "title": "Act I",
+      "items": [
+        {
+          "d": "A stage direction MARK-BADSLUG-a2f6."
+        },
+        {
+          "id": "a1",
+          "who": "one",
+          "text": "A line MARK-BADSLUG-a2f6."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "A source MARK-BADSLUG-a2f6."
+  ]
+}

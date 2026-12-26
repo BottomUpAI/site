@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PAGES } from "./pages";
+import { PAGES, PLAYS } from "./pages";
 import { serveLive } from "./live-fixtures";
 
 // The server applies the exact production CSP, so anything the browser blocks
@@ -10,13 +10,13 @@ import { serveLive } from "./live-fixtures";
 // the cards script alone, and the others none. The council page has both, as
 // home does.
 const isAgent = (path: string) => path.startsWith("/agents/");
-const CARDS = new Set(["/", "/about/", "/timeline/", "/council/", "/builds/", "/credits/"]);
+const CARDS = new Set(["/", "/about/", "/timeline/", "/council/", "/builds/", "/credits/", "/opera/"]);
 const LIVE = new Set(["/", "/council/"]);
 const live = (path: string) => LIVE.has(path) || isAgent(path);
 const cards = (path: string) => CARDS.has(path) || isAgent(path) || path.startsWith("/research/");
 // /builds/ has the cards script and the wall's own (src/wall/enhance.js: the touch rule, the middle band, the live drawings);
-// the weather map has its own script (the sheet) beside the cards script. Both are external files from this origin.
-const OWN = new Set(["/builds/", "/research/weather-map/"]);
+// the weather map has its own script (the sheet) beside the cards script, and a play of the opera house its own entry (the Begin button). Both are external files from this origin.
+const OWN = new Set(["/builds/", "/research/weather-map/", ...PLAYS]);
 // home's stage has a third, the opening's own (open-home.ts: two kilobytes that run before the page's, see HomeStage.astro)
 const scriptsOn = (path: string) => (path === "/" ? 3 : live(path) || OWN.has(path) ? 2 : cards(path) ? 1 : 0);
 for (const { name, path, status } of PAGES) {
@@ -43,5 +43,13 @@ for (const { name, path, status } of PAGES) {
     if (path === "/council/") await expect(page.locator("#c-now")).toBeVisible();
     if (isAgent(path)) await expect(page.locator("#ap-hero")).toBeVisible();
     if (path === "/") await expect(page.locator("#lights")).toBeVisible();
+    if (PLAYS.includes(path)) {
+      // the player, the piece and the stage's own sheets and pictures load under the policy too: nothing blocked, a hold and a credits dialog work
+      await page.getByRole("button", { name: "Begin" }).click();
+      await expect(page.getByRole("button", { name: "Hold" })).toBeFocused({ timeout: 60_000 });
+      await page.getByRole("button", { name: "Credits" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      expect(violations).toEqual([]);
+    }
   });
 }

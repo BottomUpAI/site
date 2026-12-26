@@ -1,0 +1,31 @@
+{
+  "slug": "future-consent",
+  "title": "Title MARK-FUTURE-d815",
+  "genre": "A farce",
+  "publish": "yes",
+  "opened": "2026-12-02",
+  "from": [
+    {
+      "agent": "postern",
+      "entry": {
+        "title": "Entry MARK-FUTURE-d815",
+        "date": "2026-11-30"
+      }
+    }
+  ],
+  "consent": [
+    {
+      "agent": "postern",
+      "answer": "yes",
+      "on": "2999-01-01",
+      "kept": "a fixture"
+    }
+  ],
+  "adapted": {
+    "office": "a chair"
+  },
+  "drawn": {
+    "office": "a hand"
+  },
+  "credits": []
+}

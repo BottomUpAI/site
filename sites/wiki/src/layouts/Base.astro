@@ -2,6 +2,8 @@
 // The wiki's pages: the shared layout with this site's navigation.
 import SharedBase from "@bottomuplabs/ui/Base.astro";
 import type { NavItem } from "@bottomuplabs/ui/nav";
+import { resolve } from "node:path";
+import { published } from "../../../apex/src/opera/gate.mjs";
 
 interface Props {
   title: string;
@@ -17,6 +19,9 @@ const NAV: NavItem[] = [
   { label: "Blog", href: "https://blog.bottomuplabs.ai/" },
   { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
 ];
+// The footer lists the opera house only while the apex's door lets a piece in (sites/apex/src/opera/gate.mjs, read from the apex's own folder;
+// the build runs in this site's folder): withdrawing the last piece takes the link off every host at its next build.
+const opera = published(resolve("../apex/src/opera/pieces")).length > 0;
 ---
 
-<SharedBase {...Astro.props} home={HOME} nav={NAV} room="Wiki"><slot /></SharedBase>
+<SharedBase {...Astro.props} opera={opera} home={HOME} nav={NAV} room="Wiki"><slot /></SharedBase>

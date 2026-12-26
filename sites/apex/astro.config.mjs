@@ -9,6 +9,7 @@ import { contentDirs } from "./src/lib/content-dirs.mjs";
 import { AGENT_PAGE_FILE, agentPagesOn, liveNine, NINE_PAGE_DIR } from "./src/lib/agent-pages.mjs";
 import { COUNCIL_PAGE_FILE, councilPageOn } from "./src/lib/council-page.mjs";
 import { hasFeed } from "./src/lib/learning-feed.mjs";
+import { operaPlugin } from "./src/opera/plugin.mjs";
 
 const config = siteConfig({
   site: "https://bottomuplabs.ai",
@@ -30,6 +31,8 @@ const config = siteConfig({
 const KIT = /packages\/ui\/src\/agents\/(?:defs|text|parts|palette)\.ts$|packages\/ui\/src\/agents\/palette\.json$/;
 config.vite = {
   ...config.vite,
+  // The opera house: the player reads the pieces the door lets in from a virtual module (src/opera/plugin.mjs).
+  plugins: [...(config.vite?.plugins ?? []), operaPlugin()],
   // True only in a chart-room build (LOOK=chart): the bundler drops what is behind it otherwise (home's scene chunk), so a build without the switch ships the same script as before.
   define: { ...config.vite?.define, __CHART__: JSON.stringify(process.env["LOOK"] === "chart") },
   build: { ...config.vite?.build, assetsInlineLimit: 0, rolldownOptions: { output: { codeSplitting: { groups: [{ name: "agents-kit", test: KIT }] } } } },

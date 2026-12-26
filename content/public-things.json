@@ -44,6 +44,20 @@
       "by": "agent"
     },
     {
+      "id": "opera",
+      "kind": "page",
+      "name": "Opera House",
+      "url": "https://bottomuplabs.ai/opera/",
+      "by": "agent"
+    },
+    {
+      "id": "opera-put-out-by-his-own-hand",
+      "kind": "page",
+      "name": "Put Out by His Own Hand",
+      "url": "https://bottomuplabs.ai/opera/put-out-by-his-own-hand/",
+      "by": "agent"
+    },
+    {
       "id": "blog",
       "kind": "site",
       "name": "Blog",
