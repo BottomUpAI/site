@@ -111,6 +111,21 @@ test.describe("1. every study shows its model", () => {
   }
 });
 
+// A study's model stands beside the reading column when there is room (main's content is at most 61rem), inside the head otherwise;
+// it never covers the title or the sheet, and never pushes the page sideways.
+for (const [width, beside] of [[1920, true], [1440, true], [1180, true], [1000, false], [820, false], [390, false]] as const) {
+  test(`1. ${width}px: a study's model ${beside ? "beside the column" : "in the head"}, over nothing`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(ONE, { waitUntil: "networkidle" });
+    const r = await page.evaluate(() => {
+      const t = document.querySelector(".rm-head h1")!.getBoundingClientRect(), m = document.querySelector(".rm-study-model")!.getBoundingClientRect(), s = document.querySelector(".rs-study-sheet")!.getBoundingClientRect();
+      const over = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      return { besides: m.left >= s.right, title: over(m, t), sheet: over(m, s), inView: m.left >= 0 && m.right <= innerWidth, sw: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect(r).toEqual({ besides: beside, title: false, sheet: false, inView: true, sw: 0 });
+  });
+}
+
 for (const width of [390, 1440]) {
   test.describe(`2. ${width}px`, () => {
     test.use({ viewport: { width, height: 844 } });
