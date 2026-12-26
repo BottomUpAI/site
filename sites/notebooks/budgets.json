@@ -1,12 +1,12 @@
 {
-  "_comment": "The build without LOOK=chart. Dec 26, 2026: the bindings' sheet, fonts and pictures are linked only by the shelf, which is drawn only with LOOK=chart, so these limits did not change (see budgets.chart.json, where bindings 2 raised css to 110 and total to 335).",
+  "_comment": "What `npm run verify` (CI) holds the build to. `npm run build` always sets LOOK=chart, so these are the limits of the build that ships, the same as budgets.chart.json, where they are explained: the bindings raised css to 110 (81 KB is the shelf's generated sheet, about 9 KB compressed), fonts to 190 (the spines' lettering, 25 KB) and total to 335.",
   "default": {
-    "html": 30,
-    "css": 33,
+    "html": 40,
+    "css": 110,
     "js": 0,
-    "fonts": 170,
+    "fonts": 190,
     "images": 100,
-    "total": 250
+    "total": 335
   },
   "overrides": [
     {
