@@ -492,7 +492,7 @@ test("the research case: each study is a link to its own page whose tag holds it
     expect(title.length).toBeGreaterThan(8);
     expect(await a.getAttribute("aria-label")).toContain(title);
     expect(await a.getAttribute("aria-label")).toContain((await a.locator(".tn").textContent())!);
-    expect(await a.locator(".tt").evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.getBoundingClientRect().width > 60)).toBe(true);
+    expect(await a.locator(".tag").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.right <= b.right + 1 && t.bottom <= b.bottom + 1 && b.width > 60; })).toBe(true);
   }
   const plate = page.locator(".wall .casename");
   expect(await plate.getAttribute("href")).toMatch(RESEARCH);

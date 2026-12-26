@@ -33,7 +33,7 @@ function start(wall) {
     if (!on) { a.wallArmed = false; if (held === a) held = null; if (bandOn === a) bandOn = null; }
     const h = hooks.get(a); if (h) try { h(on); } catch (e) { console.warn(e); }
   };
-  const things = [...wall.querySelectorAll('.tier:not(.case) .thing')];   // the research case's links open at once: their names are on their tags
+  const things = [...wall.querySelectorAll('.thing:not(.tier.case .thing)')];   // the research case's links open at once: their names are on their tags
   // the rail, the shelf and the counter are drawn only near the screen (content-visibility, wall.css); asking where a thing
   // in one is would draw it at once, and fetch its painted board, so a section's own box is asked first
   const LAZY = '.tier.hooks, .tier.shelf, .drawers';

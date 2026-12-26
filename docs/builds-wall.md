@@ -72,7 +72,7 @@ What the prototype did in script, the page does in markup and CSS:
   specimen case for all the studies, whatever their number. A study takes no frame, no hook and no drawer, so a study that
   arrives never moves a game or a page. The painted frame is `art/case.webp` (a nine-slice border, so the case is as tall as
   its rows), the lining the wall's cloth, each study a pocket rimmed in oak with a paper tag in the page's own type
-  ("Study 7", then the whole title: it is real text, 13px or more, so a phone reads it and it never needs the painted
+  ("Study 7", then the whole title: it is real text, 13px or more throughout, so a phone reads it and it never needs the painted
   lettering). The studies that have a large drawing of their own (`art-papers.js`, at most `CASE_FEATURES` = 3, newest first) lie
   wide across the top; every other study is a small object (`art-specimens*.js`), the newest `CASE_SPECIMENS` = 12 of
   them, each group in study order; the studies not shown are one compartment standing in the gap

@@ -466,7 +466,10 @@ describe("the research case, whatever the number of studies", () => {
     // the small ones read as a numbered series, oldest first (they are the newest of all, the gap being the compartment before them)
     const small = shown.filter((l) => !l.classList.contains("wide")).map((l) => byId.get(l.getAttribute("data-id")!)!);
     const dates = small.map((t) => t.date ?? "");
-    // (the small ones read in study order)
+    const ns = small.map((t) => Number(t.facts["n"]));
+    expect(ns).toEqual([...ns].sort((a, b) => a - b));
+    const kids = [...cs.querySelectorAll("ul.specs > li")]; const mi = kids.findIndex((l) => l.classList.contains("more"));
+    if (mi >= 0) expect(kids.slice(0, mi).every((l) => l.classList.contains("wide")) && kids.slice(mi + 1).every((l) => !l.classList.contains("wide"))).toBe(true);
     // the rest are exactly the ones the compartment counts: the oldest
     const left = papers60.filter((t) => !doc60.querySelector(`[data-id="${t.id}"]`));
     expect(left.length).toBe(45);
@@ -607,4 +610,8 @@ describe("a study whose drawing fails still hangs (review round 1)", () => {
     expect(li.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(100);
     delete (ART as Record<string, unknown>)["spec-boom"];
   });
+});
+
+test("every study file names an object that is drawn", () => {
+  for (const s of realStudies) { const o = (s.data as { specimen?: string }).specimen; if (o) expect((ART as Record<string, unknown>)["spec-" + o], s.file).toBeDefined(); }
 });
