@@ -44,6 +44,8 @@ export type Wall = { site: { name: string; url: string }; drawers: { id: string;
 
 /** What the Builds page prints under a build that is an app (it has a guest list). */
 export const APP_NOTE = "Sign in with Bluesky, by invitation.";
+/** The Builds page's words for who may use a build: its only words of its own, read from the entry's `app` flag. */
+export const ACCESS = { open: "Open to anyone", invite: "Invitation only" };
 export const SITE = { name: "Bottom-Up Labs", url: "https://bottomuplabs.ai/" };
 export const DRAWERS = [
   { id: "learning", label: "Learning" },
@@ -94,7 +96,8 @@ function games(things: Loose[]): WallThing[] {
     const id = str(t["id"]), title = str(t["name"]), url = https(t["url"]);
     if (!id || !title || !url) continue;
     const app = t["app"] === true;
-    const facts: Facts = { open: !app, app };
+    // the Builds page's facts: who may use it (its two words of its own, from `app`), and the host it is served from
+    const facts: Facts = { open: !app, app, access: app ? ACCESS.invite : ACCESS.open, host: new URL(url).host };
     const line = str(t["line"]), picture = str(t["picture"]);
     if (line) facts["line"] = line;
     if (picture) facts["picture"] = picture;

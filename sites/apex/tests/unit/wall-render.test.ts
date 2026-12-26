@@ -4,10 +4,11 @@
 // (the layout rules, the browser's glyph widths) are current.
 import { readFileSync } from "node:fs";
 import { Window } from "happy-dom";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
 import { readStudies, wallFrom, type Wall } from "../../src/lib/wall-things";
-import { renderWall } from "../../src/wall/render.js";
+import { evenRows, renderWall } from "../../src/wall/render.js";
+import { plan } from "../../src/wall/logic.js";
 import { layoutCss } from "../../src/wall/layout-css.mjs";
 import { widthsModule } from "../../src/wall/glyphs-live.mjs";
 
@@ -17,7 +18,7 @@ const realStudies = readStudies(new URL("../../src/content/research/", import.me
 const real = wallFrom({ things: realThings, studies: realStudies, feed: realFeed });
 
 const PICS = {
-  frame: { src: "/f-640.webp", srcset: "/f-640.webp 640w, /f-1200.webp 1200w", sizes: "94vw", w: 1200, h: 800 },
+  frame: { src: "/f-640.webp", srcset: "/f-640.webp 640w, /f-960.webp 960w", sizes: "94vw", w: 960, h: 640 },
   sign: { src: "/s-600.webp", srcset: "/s-600.webp 600w", sizes: "86vw", w: 900, h: 600 },
 };
 const NOW = Date.UTC(2026, 11, 25, 20);
@@ -56,9 +57,13 @@ describe("the wall from the site's own data", () => {
     }
   });
 
-  test("the headings: the sign is the <h1> Builds, then the prototype's sections in order", () => {
+  test("the headings: the sign is the <h1> Builds (lettered, aria-hidden, with the site's name), then the prototype's sections in order", () => {
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelector("h1")!.textContent).toBe("Builds");
+    expect(doc.querySelector("h1 svg")!.getAttribute("aria-hidden")).toBe("true");
+    // the sign letters "Bottom-Up Labs": the B, the hyphen and the L are in its drawing, and no second heading is
+    const sign = doc.querySelector("h1 svg")!.innerHTML;
+    for (const ch of "BU-L") expect(sign, ch).toContain(`#_s${ch.codePointAt(0)}"`);
     expect([...doc.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["Large things", "Things on hooks", "Things on the shelf", "The counter, with drawers"]);
   });
 
@@ -67,7 +72,10 @@ describe("the wall from the site's own data", () => {
       const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!;
       const label = a.getAttribute("aria-label")!;
       expect(label.startsWith(t.title), t.id).toBe(true);
-      expect(label.endsWith(`, made by ${t.by}`), t.id).toBe(true);
+      expect(label.endsWith(`, made by ${t.by}`) || label.endsWith(`. Made by ${t.by}`), t.id).toBe(true);
+      // the name once; never ", made by" after a full stop
+      expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
+      expect(label, t.id).not.toMatch(/[.!?], made by/);
       if (typeof t.facts["line"] === "string") {
         expect(label).toContain(t.facts["line"]);
         expect(a.querySelector(".slip .line")!.textContent).toBe(t.facts["line"]);
@@ -79,10 +87,42 @@ describe("the wall from the site's own data", () => {
     }
   });
 
+  test("a build's facts, as the Builds page had them: access, built date (a <time>), host, line, note, in its slip and its name", () => {
+    const games = real.things.filter((t) => t.kind === "game");
+    expect(games.length).toBeGreaterThan(0);
+    for (const t of games) {
+      const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!, label = a.getAttribute("aria-label")!, slip = a.querySelector(".slip")!;
+      const access = t.facts["app"] === true ? "Invitation only" : "Open to anyone", host = new URL(t.url!).host;
+      expect(slip.querySelector(".access")!.textContent).toBe(access);
+      expect(slip.querySelector(".host")!.textContent).toBe(host);
+      expect(label).toContain(access);
+      expect(label).toContain(host);
+      if (t.date) {
+        const time = slip.querySelector(".log time")!;
+        expect(time.getAttribute("datetime")).toBe(t.date);
+        expect(slip.querySelector(".log")!.textContent).toMatch(/^Built \d{1,2} [A-Z][a-z]{2} \d{4}$/);
+        expect(label).toContain(slip.querySelector(".log")!.textContent!);
+      }
+    }
+  });
+
+  test("the studies: no title said twice in a label; each paper carries a brass plate with its whole title on at most three lines, at 12px or more", () => {
+    for (const t of real.things.filter((x) => x.kind === "paper")) {
+      const o = doc.querySelector(`[data-id="${t.id}"]`)!, plate = o.querySelector("svg.plate")!;
+      expect(plate, t.id).not.toBeNull();
+      expect(Number(plate.getAttribute("data-lines"))).toBeLessThanOrEqual(3);
+      expect(Number(plate.getAttribute("data-fs"))).toBeGreaterThanOrEqual(12);
+      expect(Number(plate.getAttribute("width"))).toBeLessThanOrEqual(280 + 15);
+      // the drawing is still there, whole
+      expect(o.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(2000);
+    }
+  });
+
   test("Nathan's notebooks: titles verbatim, his mark, and outside the machine-made half", () => {
     const books = real.things.filter((t) => t.kind === "book");
     expect(books.length).toBeGreaterThan(0);
     for (const b of books) {
+      // (a notebook's label: its title, the drawing's words, its maker)
       expect(out.lower).toContain(`data-id="${b.id}"`);
       expect(out.upper).not.toContain(`data-id="${b.id}"`);
       expect(doc.querySelector(`[data-id="${b.id}"] > a`)!.getAttribute("aria-label")).toBe(`${b.title}${/[.!?:]$/.test(b.title) ? " " : ". "}A notebook, made by Nathan`);
@@ -98,7 +138,21 @@ describe("the wall from the site's own data", () => {
     expect(new Set(defs).size).toBe(defs.length);
   });
 
-  test("the same data gives the same markup", () => expect(render(real).html).toBe(out.html));
+  test("the same data gives the same markup, whatever the clock says; no label claims anything of the present", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.UTC(2027, 5, 1, 3, 17));
+      const a = render(real).html;
+      vi.setSystemTime(Date.UTC(2026, 0, 9, 14, 2));
+      expect(render(real).html).toBe(a);
+      expect(a).toBe(out.html);
+    } finally { vi.useRealTimers(); }
+    for (const a of doc.querySelectorAll(".thing")) expect(a.getAttribute("aria-label")!, a.parentElement!.getAttribute("data-id")!).not.toMatch(/\b(now|today|ago|rising|falling|high water|low water)\b/i);
+  });
+
+  test("a non-link (the tide gauge) says what it is on its slip, in its drawing's words", () => {
+    expect(doc.querySelector('[data-id="tide"] .slip')!.textContent).toBe("Tide at Humboldt Bay");
+  });
 
   test("the pictures: the sign first and eager, frames lazy after the first, each with its size", () => {
     const imgs = [...doc.querySelectorAll("img")];
@@ -226,6 +280,67 @@ describe("whatever the data", () => {
     const out = render({ site: { name: "S", url: "https://s.example/" }, drawers: [], things: [] });
     expect(out.sign).toContain("<h1");
     expect(out.upper + out.lower).toBe("");
+  });
+});
+
+describe("where things hang", () => {
+  const many = (kind: string, n: number, extra: Partial<Wall["things"][number]> = {}) => Array.from({ length: n }, (_, i) => thing({ id: `${kind}-${i}`, kind: kind as never, title: `${kind} ${i}`, date: `2026-12-${String(1 + i).padStart(2, "0")}`, ...extra }));
+  const tide = thing({ id: "tide", kind: "tool", art: "tide", title: "Tide gauge", url: null, tier: "L", first: true, by: "Council" });
+
+  test("the tide gauge (first) hangs first and outside the cap of nine large things", () => {
+    const P = plan({ site: { name: "S", url: "https://s.example/" }, drawers: [], things: [tide, ...many("game", 12)] });
+    expect(P.L.map((t: { id: string }) => t.id)[0]).toBe("tide");
+    expect(P.L.length).toBe(10);
+    expect(P.drawers.find((d: { id: string }) => d.id === "attic")!.items.length).toBe(3);
+  });
+
+  test("an attic card keeps its maker's stamp: machine work below the turn is still marked, by name", () => {
+    const w: Wall = { site: { name: "S", url: "https://s.example/" }, drawers: [], things: many("game", 11) };
+    const doc = dom(render(w).html);
+    const attic = [...doc.querySelectorAll("details.drawer .obj")];
+    expect(attic.length).toBe(2);
+    for (const o of attic) expect(o.querySelector("svg.stamp"), o.getAttribute("data-id")!).not.toBeNull();
+  });
+
+  test("the shelf hangs in even rows: fifteen books never leave one alone on its plank", () => {
+    const ws = [36, 40, 34, 44, 38, 33, 42, 36, 47, 35, 39, 34, 41, 37, 45];
+    for (const W of [360, 380, 724, 1440]) {
+      const rows = evenRows(ws, W);
+      expect(rows.reduce((a, b) => a + b, 0)).toBe(15);
+      if (rows.length > 1) expect(Math.min(...rows), String(W)).toBeGreaterThan(1);
+      expect(Math.max(...rows) - Math.min(...rows), String(W)).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe("the studies' numbers are the studies' own (src/content/research)", () => {
+  const files = Object.fromEntries(realStudies.map((s) => [s.file.replace(/^\d+-|\.yaml$/g, ""), { text: readFileSync(new URL(`../../src/content/research/${s.file}`, import.meta.url), "utf8"), data: s.data as Record<string, any> }]));
+  const out = render(real), doc = dom(out.html);
+  const labelOf = (slug: string) => doc.querySelector(`[data-id="study-${slug}"] .thing`)!.getAttribute("aria-label")!;
+  const numbers = (s: string) => [...s.matchAll(/\b\d+\b/g)].map((m) => Number(m[0]));
+
+  test("every number a study's drawing says is in its file", () => {
+    for (const [slug, f] of Object.entries(files)) {
+      const words = labelOf(slug).replace(f.data["title"], "");
+      const inFile = new Set(numbers(f.text));
+      for (const n of numbers(words)) expect(inFile.has(n), `${slug}: ${n}`).toBe(true);
+    }
+  });
+
+  test("the counts the drawings draw follow the charts", () => {
+    const wrong = files["wrong-note"]!.data["chart"], arg = files["arguing-note"]!.data["chart"], lp = files["longer-prompts"]!.data["chart"];
+    // the ledger: 18 functions read 12 ways is every verdict the chart counts
+    expect(wrong.rows.reduce((a: number, r: { n: number }) => a + r.n, 0)).toBe(216);
+    expect(labelOf("wrong-note")).toMatch(/216 verdicts, 18 functions read 12 ways/);
+    // the dossier: told the true line, 8 of 12 found
+    const told = arg.rows.find((r: { label: string }) => /true note/.test(r.label));
+    expect(`${told.k} of ${told.n}`).toBe("8 of 12");
+    expect(files["arguing-note"]!.text).toMatch(/224 counted/);
+    // the tray: each pile's runs, and the runs that checked every claim
+    const piles = lp.groups.map((g: { runs: [number, number][] }) => [g.runs.length, g.runs.filter(([k, n]) => k === n).length]);
+    expect(piles).toEqual([[80, 26], [20, 1], [10, 2]]);
+    expect(labelOf("longer-prompts")).toMatch(/110 run slips.*80 runs, 26 checked.*20 runs, 1 checked.*10 runs, 2\./);
+    expect(real.things.find((t) => t.id === "study-longer-prompts")!.facts["runs"]).toBe(110);
   });
 });
 

@@ -1,5 +1,5 @@
 /* The builds wall (render.js makes the markup). The prototype's page styles (research/prototypes/cabinet/src/page.html
-   and extra.css), scoped to .wall and set in the site's page: what the prototype woke with script (the class `on`) wakes
+   and its extra.css), scoped to .wall and set in the site's page: what the prototype woke with script (the class `on`) wakes
    here on :hover and :focus-visible too, and the class stays for touch (enhance.js). The drawers are <details>. */
 @import "./wall-layout.css";
 
@@ -49,11 +49,14 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .thing .fr { display: block; transition: transform .5s var(--wake), box-shadow .5s; }
 .wall .thing:is(:hover, :focus-visible, .on) .fr { transform: translateY(-4px); }
 .wall .plate { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); transition: opacity .4s, transform .5s; }
-/* the build's own words (its one line, an app's note): in the text always, shown as a slip of paper when it wakes */
+/* the build's own words and facts (its one line, an app's note, who may use it, the day built, the host): in the text
+   always, shown as a slip of paper tucked in the lower frame when it wakes (so it never reaches the next frame down) */
 .wall .slip { position: absolute; left: 50%; top: 100%; z-index: 7; width: max-content; max-width: min(300px, 90%); margin-top: 4px; padding: 5px 9px;
   transform: translate(-50%, -4px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s var(--wake);
   background: #efe3c4; color: #14202e; font: 400 .8125rem/1.35 var(--font-ui, system-ui), sans-serif; text-align: center; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); border-radius: 1px; }
-.wall .slip .line, .wall .slip .note { display: block; }
+.wall .slip > span { display: block; }
+.wall .slip .access, .wall .slip .log, .wall .slip .host { font-size: .75rem; }
+.wall .tL .slip { top: auto; bottom: 17%; margin-top: 0; }
 .wall .slip .note { margin-top: 2px; font-family: var(--font-mono, monospace); font-size: .75rem; letter-spacing: .03em; }
 .wall .thing:is(:hover, :focus-visible, .on) .slip { opacity: 1; transform: translate(-50%, 0); }
 
@@ -70,6 +73,8 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .tL .fr.bare svg.art { left: 0; top: 0; width: 100%; height: 100%; }
 .wall .tL .frimg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wall .tL .plate { margin: -14px auto 0; position: relative; }
+/* a frameless thing's plate (a study's: its whole title) hangs clear of the stamp under its lower corner */
+.wall .tL .fr.bare + .plate { margin-top: 20px; }
 /* frameless things cast their own shape's shadow, not a box's */
 .wall .tL .fr.bare, .wall .tL .thing:is(:hover, :focus-visible, .on) .fr.bare { box-shadow: none; }
 .wall .tL .fr.bare svg.art { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); transition: filter .5s; }
@@ -79,12 +84,16 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .fr.bare .stamp { top: auto; bottom: -16px; right: 3%; }
 .wall .mk { position: absolute; right: 7px; bottom: 7px; pointer-events: none; }
 .wall .tC .mk { right: auto; left: 8px; bottom: 6px; }
+/* an attic card keeps its maker's stamp, as a frame does */
+.wall .tC .stamp { top: auto; right: auto; left: 6px; bottom: 4px; }
 
-/* things on hooks: even rows, each on its own length of rail (wall-layout.css) */
+/* things on hooks and on the shelf: even rows, each on its own length of rail or plank (wall-layout.css sets the width of
+   ul.rail and ul.plank, a rule that outranks this one) */
 .wall .tier.hooks { container: wall-hooks / inline-size; }
+.wall .tier.shelf { container: wall-shelf / inline-size; }
 .wall .tier.hooks ul, .wall .tier.shelf ul { width: fit-content; max-width: 100%; margin: 0 auto; }
 .wall .tier.hooks ul { display: flex; flex-wrap: wrap; justify-content: center; background: url("./art/rail.webp") center top / 1500px var(--rowM) repeat-y; }
-.wall .tier.hooks li.brk { display: none; flex-basis: 100%; height: 0; }
+.wall .tier.hooks li.brk, .wall .tier.shelf li.brk { display: none; flex-basis: 100%; height: 0; }
 .wall .tM { width: 88px; height: var(--rowM); display: flex; justify-content: center; }
 .wall .tM .thing { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
 .wall .tM .plate { margin-top: 2px; }
@@ -123,13 +132,15 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
    front, which stays where it was pressed (page order is visual order: the front, then its tray). A closed tray is
    display:none, so nothing in it is a tab stop */
 .wall .counter { margin-top: 48px; padding-top: 44px; position: relative; border-radius: 6px; box-shadow: 0 18px 30px rgba(0, 0, 0, .5);
-  background: url("./art/slab.webp") center top / 100% 44px no-repeat, linear-gradient(#2b1b0f, #1d120a); }
+  background: linear-gradient(#2b1b0f, #1d120a); }
 .wall .drawers { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; padding: 12px 10px 16px; position: relative; z-index: 5; }
 .wall .drawer { flex: 1 1 300px; max-width: 560px; }
 .wall .pull { display: block; position: relative; z-index: 1; cursor: pointer; list-style: none; border-radius: 3px; }
 .wall .pull::-webkit-details-marker { display: none; }
 .wall .pull .front { display: block; position: relative; aspect-ratio: 620 / 150; background: url("./art/drawer.webp") center / 100% 100% no-repeat; transition: transform .55s var(--wake), filter .5s; }
 .wall .pull .front svg { position: absolute; left: 5%; top: 30%; width: 29%; height: 40%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); }
+.wall .pull .front svg.cue { left: auto; right: 6%; top: 40%; width: 5%; height: 20%; transition: transform .4s var(--wake); }
+.wall .drawer[open] .pull .front svg.cue { transform: rotate(180deg); }
 .wall .pull .front svg.cnt { left: 50%; top: 2%; width: min(22%, 92px); height: 34%; transform: translateX(-50%); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 .wall .pull:is(:hover, :focus-visible) .front { filter: brightness(1.15); }
 .wall .drawer[open] .pull .front { transform: translateY(4px) scale(1.03); filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .6)); }
@@ -143,9 +154,15 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .lamp { position: absolute; left: 0; right: 0; bottom: 0; top: calc(20% - 720px); pointer-events: none; z-index: 4; opacity: .9;
   background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 200, 120, .16), rgba(255, 170, 80, .06) 55%, transparent 98%); }
 
-/* the lower half is drawn when it nears the screen (its size held, so nothing moves when it is) */
-.wall .tier.shelf > ul { content-visibility: auto; contain-intrinsic-size: auto var(--rowS); }
-.wall .drawers { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+/* the rail, the shelf and the counter are drawn when they near the screen, so a phone fetches their painted boards (rail,
+   plank, slab, drawer fronts) only then. What is skipped is the section's insides; each section reaches 10px past the
+   wall's column at the sides and well above its first row, so a risen plate, a turned tag or a focus ring is never cut
+   at its edge (a section's paint is clipped to its padding box) */
+.wall .tier.hooks, .wall .tier.shelf { content-visibility: auto; margin-inline: -10px; padding-inline: 10px; margin-top: -34px; padding-top: 60px; }
+.wall .tier.hooks { contain-intrinsic-size: auto calc(2 * var(--rowM) + 60px); }
+.wall .tier.shelf { contain-intrinsic-size: auto calc(2 * var(--rowS) + 60px); }
+.wall .drawers { content-visibility: auto; contain-intrinsic-size: auto 160px; padding-top: 56px; margin-top: -44px; }
+.wall .drawers::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 44px; background: url("./art/slab.webp") center top / 100% 44px no-repeat; border-radius: 6px 6px 0 0; }
 
 @media (min-width: 760px) { .wall { font-size: 16px; } }
 @media (prefers-reduced-motion: no-preference) {

@@ -1,5 +1,5 @@
 // art-games.js: the four games, each its own idea in small, in a painted frame (L tier, view 340x200). (copied from the wall prototype; site: ES module, changes marked `site:`, see docs/builds-wall.md)
-import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measure, shared } from './core.js';
+import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, letters, measure, shared } from './core.js';
 (() => {
   const P = PAL, D2R = Math.PI / 180, n360 = (x) => ((x % 360) + 360) % 360, f = (n) => Math.round(n * 10) / 10;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -37,7 +37,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
   // few units a second looks the same at 24 as at 60 (on a mid phone this is the difference between a smooth wall and a halting one)
   const tick24 = (X, svg, fn) => { let acc = 0, slot = -1; X.tick(svg, (dt, t) => { acc += dt; const k = Math.floor(t * 24); if (k === slot) return; slot = k; fn(acc, t); acc = 0; }); };   // every picture writes on the same frames (the shared clock's t), so the frames between stay idle
   // the screen-reader words, kept true: the shell writes them once at load
-  const relabel = (a, t, words) => { if (!a) return; const v = joinS(named(t), words) + madeBy(t); /* site: the name, line and note, as the page's label has them */ if (a.getAttribute('aria-label') !== v) a.setAttribute('aria-label', v); };
+  const relabel = (a, t, words) => { if (!a) return; const v = labelFor(t, words); /* site: the whole label, as the page's (core.js labelFor) */ if (a.getAttribute('aria-label') !== v) a.setAttribute('aria-label', v); };
   const grain = (n, x0, x1, y0, y1, col, op, seed) => { const r = rng(seed); let d = ''; for (let i = 0; i < n; i++) { const y = y0 + r() * (y1 - y0), x = x0 + r() * (x1 - x0), w = 10 + r() * 40; d += `M${f(x)},${f(y)}q${f(w / 2)},${f(r() * 2 - 1)} ${f(w)},0`; } return pth(d, 'none', col, .5, `opacity="${op}"`); };
 
   // ================= the sky: low-precision ephemeris =================
@@ -151,10 +151,12 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
       });
       return { attend(on) { att = on; } };
     },
-    label: () => skyLabel(Date.now())
+    // site: the build's label names the thing only; live() adds what the sky shows today, with the browser's time
+    label: () => SKY
   };
+  const SKY = 'A music box whose paper roll is punched from the sky';
   function skyLabel(now) { const ms = new Date(new Date(now).setHours(12, 0, 0, 0)).getTime();
-      return `A music box whose paper roll is punched from the sky: today the Moon is in ${SIGNS[sign(moonLon(ms))]}, the Sun in ${SIGNS[sign(geoLon('su', ms))]}, Mercury in ${SIGNS[sign(geoLon('me', ms))]}, Venus in ${SIGNS[sign(geoLon('ve', ms))]}, Mars in ${SIGNS[sign(geoLon('ma', ms))]}`; }
+      return `${SKY}: today the Moon is in ${SIGNS[sign(moonLon(ms))]}, the Sun in ${SIGNS[sign(geoLon('su', ms))]}, Mercury in ${SIGNS[sign(geoLon('me', ms))]}, Venus in ${SIGNS[sign(geoLon('ve', ms))]}, Mars in ${SIGNS[sign(geoLon('ma', ms))]}`; }
 
   // ================= the long supper: whale falls under a bell jar =================
   // one real day is seven whale-years. A whale lands each noon in New York. Feast (scavengers) for the first two years or so,
@@ -208,8 +210,9 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
     return out.map((w) => { const [cx, fy, s, dir] = SPOTS[((w.id % 4) + 4) % 4], y = fy - (w.fall || 0) * 170, rot = (w.fall || 0) * 14 * dir, fog = 1 - (1 - s) * .5;
       return `<g transform="translate(${f(cx)} ${f(y)}) rotate(${f(rot)}) scale(${f(s * dir * 100) / 100} ${f(s * 100) / 100}) translate(-67 0)" opacity="${f(fog * 100) / 100}"><g clip-path="url(#FLOOR)">${whale(w.Y, w.id, w.drop)}</g></g>`; }).join('').replace(/url\(#HATCH\)/g, `url(#${hatch})`);
   }
+  const SUPPER = 'A bell jar of sea floor';
   const supperLabel = (ms) => { const F = falls(ms), h = Math.floor(F.age), Y = F.age / 24 * 7, st = Y < 2.5 ? 'a feast for scavengers' : 'becoming a garden';
-    return `A bell jar of sea floor: the newest whale landed at noon New York time, ${h} hour${h === 1 ? '' : 's'} ago, and is ${st}; the older ones are gardens and reefs` + (F.desc ? '; the next whale is sinking now' : ''); };
+    return `${SUPPER}: the newest whale landed at noon New York time, ${h} hour${h === 1 ? '' : 's'} ago, and is ${st}; the older ones are gardens and reefs` + (F.desc ? '; the next whale is sinking now' : ''); };
 
   ART['game-supper'] = {
     view: [340, 200],
@@ -268,7 +271,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
       let on = false;
       return { attend(o) { on = o; glow.setAttribute('opacity', o ? 1 : .75); spill.setAttribute('opacity', o ? 1 : .7); glow.style.opacity = o ? 1 : .75; spill.style.opacity = o ? 1 : .7; if (X.reduced) flame.style.transform = o ? 'scale(1.25,1.35)' : ''; } };
     },
-    label: () => supperLabel(Date.now())
+    label: () => SUPPER   // site: the thing only; live() says how old the newest whale is
   };
 
   // ================= booth six: a camera obscura's ground glass, and the night clock =================
@@ -356,9 +359,9 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
       const dw = svg.querySelector('.doorw');
       return { attend(on) { att = on; if (X.reduced) dw.style.transform = on ? 'scale(1.42,1)' : ''; } };
     },
-    label: (t) => boothLabel(t, new Date())
+    label: (t) => boothLabel(t, null)   // site: the thing only; live() says whether the shift is on
   };
-  function boothLabel(t, n) { const h = n.getHours(); return `A camera obscura looking into a gaslit booth with a door, and a clock whose night shift, midnight to six, is marked in red; ${h < 6 ? 'the shift is on now' : 'the shift is off now'}${t.facts && t.facts.open === false ? '. Locked: by invitation only' : ''}`; }
+  function boothLabel(t, n) { const h = n ? n.getHours() : -1; return `A camera obscura looking into a gaslit booth with a door, and a clock whose night shift, midnight to six, is marked in red${n ? (h < 6 ? '; the shift is on now' : '; the shift is off now') : ''}${t.facts && t.facts.open === false ? '. Locked: by invitation only' : ''}`; }
 
   // ================= night shift at the relay: three creatures in a locked cabinet =================
   // their rules: the coil creeps toward the glass only while nobody is looking, and holds still while watched;

@@ -23,6 +23,19 @@ const makerOf = (t) => (t && t.by != null && typeof t.by !== 'object' ? String(t
 const madeBy = (t) => { const by = makerOf(t); return by ? ', made by ' + by : ''; };   // the maker, said at the end of every label
 // the label's first part: the name, and (site) the one line and the note a build carries on the Builds page
 const named = (t) => { const f = (t && t.facts) || {}, rest = joinS(f.line, f.note); return t.title + (rest ? (f.line ? ': ' : '. ') + rest : ''); };
+// site: a build's facts as the Builds page printed them: who may use it, the day it was built, its host
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayText = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m && MONTHS[+m[2] - 1] ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : ''; };
+const buildFacts = (t) => { const f = (t && t.facts) || {}, d = typeof f.access === 'string' ? dayText(t.date) : '';
+  return [typeof f.access === 'string' ? f.access : '', d ? 'Built ' + d : '', typeof f.host === 'string' ? f.host : '']; };
+// site: a thing's whole label, the same at build and when a live drawing rewrites it: the name (with a build's line, note
+// and facts), what the drawing shows (its own words, the name not said twice) and the maker, joined as one sentence
+const labelFor = (t, words) => {
+  let w = String(words || ''); const ti = String(t.title);
+  if (ti && w.startsWith(ti)) w = w.slice(ti.length).replace(/^[\s:.,;]+/, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+  const s = joinS(named(t), ...buildFacts(t), w), by = makerOf(t);
+  return by ? s + (/[.!?]$/.test(s) ? ' Made by ' : ', made by ') + by : s;
+};
 
 // ---- lettering as paths. fonts: 'sign' (heavy display) and 'ital' (light italic). Text is never set in a live font.
 // site: the outlines are given, not imported: the build has them all (glyphs.js), the browser only those its live pictures
@@ -81,4 +94,4 @@ function relPath(d) {
   return out;
 }
 
-export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, useGlyphs, glyphTokens, glyphId, glyphDefs, measure, letters };
+export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, dayText, labelFor, useGlyphs, glyphTokens, glyphId, glyphDefs, measure, letters };

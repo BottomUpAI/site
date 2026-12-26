@@ -1,5 +1,5 @@
 // art-tide.js: the tide gauge (a quay wall with a tide staff and a tide dial, driven by src/tide.js) and the five flat things in the record drawer. (copied from the wall prototype; site: ES module, changes marked `site:`, see docs/builds-wall.md)
-import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measure, shared } from './core.js';
+import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, letters, measure, shared } from './core.js';
 import { tideAt, extremes } from './tide.js';
 (() => {
   // ---------------------------------------------------------------- the tide gauge
@@ -209,7 +209,7 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
         q('glow').setAttribute('opacity', lit); q('refl').setAttribute('opacity', lit * 0.85); q('sheen').setAttribute('opacity', lit ? 0 : 0.7);
         q('glass').style.fill = lit ? P.lamp : '#3b4a52';
         cross(slots.hi, s.nextHigh ? hhmm(s.nextHigh.t) : '', YHI); cross(slots.lo, s.nextLow ? hhmm(s.nextLow.t) : '', YLO);
-        a.setAttribute('aria-label', joinS(named(t), words(s)) + madeBy(t)); // site: as the page's label
+        a.setAttribute('aria-label', labelFor(t, words(s))); // site: the whole label, as the page's (core.js labelFor)
       };
       X.every(60e3, upd);
       const w1 = q('w1'), w2 = q('w2'), w3 = q('w3'), bob = q('bob'), refl = q('refl');
@@ -222,7 +222,8 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
       });
       return {};
     },
-    label() { return words(state(Date.now())); },
+    // site: the build's label names the thing only; live() adds the level and the next waters, with the browser's time
+    label() { return 'Tide at Humboldt Bay'; },
   };
 
   // ---------------------------------------------------------------- flat things, seen from above on the drawer's felt

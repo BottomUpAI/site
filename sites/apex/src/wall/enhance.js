@@ -1,12 +1,14 @@
 // enhance.js: the builds wall's script, small and deferred (the page works without it: every link is in the markup and
 // waking is CSS). From the prototype's wall.js, it adds only what CSS cannot do:
-//   - touch: a finger has no hover, so the first tap on a thing wakes it and a second opens it (always two taps, even when
+//   - touch: a finger has no hover, so the first tap on a link wakes it and a second opens it (always two taps, even when
 //     the middle band has already woken it), said out of sight to a screen reader; a tap elsewhere sleeps it, and so does
 //     scrolling it off the screen, the band moving on, or leaving the page. A click, a pen, Enter, and a screen reader's
-//     activation (a click with no pointer, or on the thing that already had focus) open at once.
+//     activation (a click with no pointer, or on the thing that already had focus) open at once. A thing that links
+//     nowhere (the tide gauge) only wakes: nothing is armed and nothing is said.
 //   - a shelf thing's plate, risen as it wakes, is moved in to stay on a narrow screen
 //   - on a touch screen, of the things on screen, the one nearest the middle (inside the middle band) wakes
-//   - the live drawings (live.js), loaded only once a drawing that has one comes near the screen
+//   - the live drawings (live.js), loaded only after the page has loaded and the browser is idle, and then only once a
+//     drawing that has one comes near the screen (the first screen is drawn without them)
 const wall = document.querySelector('[data-wall]');
 if (wall) start(wall);
 
@@ -43,6 +45,7 @@ function start(wall) {
       const pt = 'pointerType' in e && e.pointerType ? e.pointerType : lastPT;
       if (pt !== 'touch' || e.detail === 0 || (focusAtDown === a && !a.wallTapFocus)) return;
       e.preventDefault();
+      if (!a.matches('a[href]')) { if (bandOn && bandOn !== a) attend(bandOn, false); if (held && held !== a) attend(held, false); attend(a, true); return; }   // a picture: a tap wakes it, no more
       if (held && held !== a) attend(held, false);
       if (bandOn && bandOn !== a) attend(bandOn, false);
       attend(a, true); a.wallArmed = true; held = a; say('Tap again to open');
@@ -83,5 +86,8 @@ function start(wall) {
     (mod ||= import('./live.js')).then((m) => Promise.all(near.map((li) => m.wake(li, (a, fn) => { hooks.set(a, fn); if (a.classList.contains('on')) fn(true); }))))
       .catch((e) => console.warn('wall: live drawings did not load', e));
   }, { rootMargin: '200px' });
-  lives.forEach((li) => io.observe(li));
+  // not with the first frame: after the page's load, when the browser is idle
+  const go = () => lives.forEach((li) => io.observe(li));
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 200));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 }
