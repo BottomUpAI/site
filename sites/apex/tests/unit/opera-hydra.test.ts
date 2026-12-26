@@ -83,7 +83,7 @@ describe("every speaker whole, and with a face", () => {
           const { P } = F(t, { cut }), body = l.who === "keeper" ? P["keeper"] : P["doubter"], head = l.who === "keeper" ? P["keeperHead"] : P["doubterH"];
           const at = `${cut} ${c.id} ${t.toFixed(2)}`;
           expect(body && head, `${at}: on stage`).toBeTruthy();
-          const half = l.who === "keeper" ? (HM.keeper.w * body![3]!) / 2 : L.dHalf; // (the Doubter's board has margins: his own measure of his width)
+          const half = l.who === "keeper" ? (HM.keeper.w * body![3]! * 0.7) / 2 : L.dHalf; // (the boards have margins: the Keeper's body is about seven tenths of his board, and the Doubter has his own measure of his width)
           expect(body![0]! - half, `${at}: left edge`).toBeGreaterThanOrEqual(L.v0 - 1);
           expect(body![0]! + half, `${at}: right edge`).toBeLessThanOrEqual(L.v1 + 1);
           expect(Math.abs(body![1]! - FEET), `${at}: on the floor`).toBeLessThan(8);

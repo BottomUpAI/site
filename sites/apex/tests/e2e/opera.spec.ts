@@ -617,9 +617,9 @@ test.describe("the house front", () => {
   });
 });
 
-test("the bill's entry can be read: its title leads to the whole entry under the script", async ({ page }) => {
+test("the bill's entry can be read: its title leads to the whole entry under the script (for a bill whose entry is printed: a piece whose agent would have a machine's name shown prints none, and its title is plain)", async ({ page }) => {
   await page.goto("/opera/");
-  const link = page.locator(".oh-tonight .oh-from cite a");
+  const link = page.locator(".oh-bill .oh-from cite a");
   await expect(link).toHaveCount(1);
   await link.click();
   await expect(page).toHaveURL(/#entry$/);
