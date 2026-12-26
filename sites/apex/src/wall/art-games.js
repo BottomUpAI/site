@@ -348,7 +348,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
         setDoor(); const fk = 1 + Math.sin(tm * 2.3) * .04 + Math.sin(tm * 5.1) * .02; fl.setAttribute('transform', `translate(59 76) scale(${f(fk * 100) / 100}) translate(-59 -76)`); glow.setAttribute('opacity', f((.74 + Math.sin(tm * 1.9) * .05) * 100) / 100);
       });
       const dw = svg.querySelector('.doorw');
-      return { attend(on) { att = on; if (X.reduced) dw.style.transform = on ? 'scale(1.42,1)' : ''; } };
+      return { attend(on) { att = on; if (!on) { o = .3; setDoor(); } /* site: nothing ticks once it is let go, so the door goes back to the pose it was drawn in (it used to creep open) */ if (X.reduced) dw.style.transform = on ? 'scale(1.42,1)' : ''; } };
     },
     label: (t) => boothLabel(t, null)   // site: the thing only; live() says whether the shift is on
   };

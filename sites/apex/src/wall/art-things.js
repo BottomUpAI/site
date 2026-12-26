@@ -98,7 +98,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, letters, measu
         else if (st === 'suggestive') d = amp * (13 * Math.sin(ph * 1.7) * Math.cos(ph * .61) + 1.2 * Math.sin(ph * 11)); // wandering, never settling
         else d = amp * 4 * Math.sin(ph * 5.5) * Math.exp(-((ph % 3.2) * .9));                                      // the loose needle rocks where it lies
         n.setAttribute('transform', st === 'void' ? base + ` rotate(${f(d)} 0 -48)` : `rotate(${f(stanceAngle[st] + d)} ${CX} ${CY})`);
-        return true;   // site: the loop gives another frame only while the needle moves (live.js)
+        return !want;   // site: while it is let go the needle gets frames until it has settled (live.js); while awake the loop's own rule runs it
       });
       return { attend(on) { want = on ? 1 : 0; if (on) ph = 0; } };
     },

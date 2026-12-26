@@ -21,13 +21,14 @@ const COUNT = () => {
 
 
 // Wait for the page to be still: the sign's one swing done, the middle band's three seconds over, the live file loaded. Judged by
-// counts (four looks, 400 ms apart, with no new frame and no running animation), not by a fixed sleep.
+// counts (four looks, 400 ms apart, with no new frame, no change to the page and no running animation), not by a fixed sleep.
 const settle = (page: Page) => page.evaluate(() => new Promise<void>((done) => {
   const w = window as unknown as { __n: { raf: number; timers: number }; __real: { st: typeof setTimeout } };
-  let quiet = 0, last = -1, looks = 0;
+  let quiet = 0, last = -1, looks = 0, changed = 0;
+  new MutationObserver((l) => { changed += l.length; }).observe(document.documentElement, { attributes: true, childList: true, characterData: true, subtree: true });
   const look = () => {
-    const busy = w.__n.raf !== last || document.getAnimations().some((a) => a.playState === "running");
-    last = w.__n.raf; quiet = busy ? 0 : quiet + 1;
+    const busy = w.__n.raf !== last || changed > 0 || document.getAnimations().some((a) => a.playState === "running");
+    last = w.__n.raf; changed = 0; quiet = busy ? 0 : quiet + 1;
     // a page that never rests stops being waited for after 10 s, so the count that follows fails the test with its numbers
     if (quiet >= 4 || ++looks > 25) done(); else w.__real.st(look, 400);
   };
@@ -53,7 +54,12 @@ const rests = (r: Awaited<ReturnType<typeof observe>>) => {
   expect(r.running, "running animations").toHaveLength(MAX.running);
 };
 
-const open = async (page: Page) => { await page.addInitScript(COUNT); await page.goto("/builds/", { waitUntil: "load" }); await page.waitForLoadState("networkidle"); };
+// The live drawings wake after the page's load, when the browser is idle (up to 2 s), then load their file; the gauge says so by putting the
+// level and the next waters into its name. Until then nothing has run, so quiet alone would prove nothing on a slow machine.
+const open = async (page: Page) => {
+  await page.addInitScript(COUNT); await page.goto("/builds/", { waitUntil: "load" }); await page.waitForLoadState("networkidle");
+  await expect(page.locator('.wall [data-id="tide"] > .thing')).toHaveAttribute("aria-label", /rising|falling/, { timeout: 20_000 });
+};
 
 const cases = [
   { name: "phone", viewport: { width: 390, height: 844 }, touch: true },
@@ -106,6 +112,7 @@ test.describe("the gauge's ticks are alive only while it is awake", () => {
     await g.hover();
     const awake = await observe(page, 1000);
     expect(awake.raf, "animation frames while hovered").toBeGreaterThan(5);
+    expect(awake.mutations, "changes while hovered: the ticks draw something").toBeGreaterThan(5);
     await page.mouse.move(2, 2);
     await settle(page);
     rests(await observe(page));

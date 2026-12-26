@@ -165,7 +165,10 @@ Measured in real WebKit with no graphics chip (iPhone 13, 3x; `tools/` of the wa
   while its drawing is on screen, and once more when it returns. Every drawing's `live()` is given its own `X.every`, so a drawing
   needs nothing to take part.
 - **The tide gauge** still tells the real tide: its water and hand are written only when they would move a visible step (half a unit, half a
-  degree, so a few times an hour, each a slow CSS transition), its times and arrow when they change. Its swell drifts only while it is awake.
+  degree: the hand turns about half a degree a minute, so about once every minute or two while it is on screen, each a three-second slow CSS transition), its times and arrow when they change, all once a minute and only on screen. Its swell drifts only while it is awake.
+- **Cost of that, for the live drawings** (the gauge's swell; the games' ambient motion: flames, snow, a shark, a creeping door, a swinging
+  arm, a rolling paper): they moved whenever they were on screen; now only while awake, so at rest each stands in the pose it was drawn in
+  (or where a hand left it; the booth's door goes back to its drawn pose when let go). The needle and the bell still settle after a touch.
 - **The sign** swings in once (`wall-sway`, four seconds, `both`) and rests; **the lamp** does not breathe. Cost of both: a visitor who
   watched the old wall for a minute saw them move for ever. A drawing's movement under reduced motion is as it was: none.
 - **The middle band** is worked out 120 ms after a scroll pauses, not on every frame of it (it asks every thing where it is).

@@ -33,7 +33,7 @@ const tick = (node, fn) => { if (reduced) return; watch(node).fn = fn; };
 /** A drawing is awake (`on`) or not; `band` is the page's middle band doing it (a few seconds), not a hand or a finger. */
 const awake = (node, on, band) => {
   const k = st.get(node); if (!k) return; k.run = on; k.until = on && band ? performance.now() + BAND_MS : 0;
-  if (k.fn) node.style.willChange = on ? 'transform' : '';   // a layer of its own only while it moves: a layer left standing is painted again on every scroll
+  if (!on) k.busy = true;      // one more look, so a needle let go mid-swing settles
   wakeLoop();
 };
 // a slow job (a clock redrawn each minute) runs only while its drawing is on screen, and once when it comes back
