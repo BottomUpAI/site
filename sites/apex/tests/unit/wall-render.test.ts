@@ -122,6 +122,17 @@ describe("the wall from the site's own data", () => {
     }
   });
 
+  test("the studies' drawings letter nothing under 11px in the narrowest frame (288px for a 340-wide drawing)", () => {
+    const papers = real.things.filter((x) => x.kind === "paper");
+    expect(papers.length).toBeGreaterThan(0);
+    for (const t of papers) {
+      const art = doc.querySelector(`[data-id="${t.id}"] svg.art`)!;
+      const w = Number(art.getAttribute("viewBox")!.split(" ")[2]);
+      const sizes = [...art.innerHTML.matchAll(/<g transform="translate\([^)]*\) scale\(([\d.]+)\)"[^>]*><use /g)].map((m) => Number(m[1]) * 500 * 288 / w);
+      for (const px of sizes) expect(px, t.id).toBeGreaterThanOrEqual(11);
+    }
+  });
+
   test("Nathan's notebooks: titles verbatim, his mark, and outside the machine-made half", () => {
     const books = real.things.filter((t) => t.kind === "book");
     expect(books.length).toBeGreaterThan(0);
