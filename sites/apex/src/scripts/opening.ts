@@ -5,10 +5,12 @@
 // transitions. Reduced motion, a paused stage, and a page without script have no opening: the stage is whole at once (the style holds
 // nothing then). If this script never runs, the style opens the stage by itself after a while (stage.css).
 const PAUSED = "stage-paused"; // the stage's own pause mark (stage.ts)
+const OFF = "stage-opening"; // "off" in local storage: no opening at all (the tests' hand: it has no control on the page)
+const PLAYED = "stage-opened"; // in session storage once the opening has been played: the next time home is shown in the tab, it is played short
 const HOUSE_MS = 4500; // the longest the title card waits for its pictures
 const SET_MS = 7500; // the longest the lights wait for the set
 const LATE_MS = 9000; // the longest a board that came after the lights is kept waiting
-const BEAT_MS = 800; // the title card is seen this long before the curtains go, when the set came later
+const BEAT_MS = 800; // the title card is seen this long before the lights come up, when the set came later (not when the opening is played short)
 
 const quiet = (p: Promise<unknown>) => p.catch(() => undefined);
 const within = (p: Promise<unknown>, ms: number) => Promise.race([quiet(p), new Promise((r) => setTimeout(r, ms))]);
@@ -18,9 +20,13 @@ export function openStage(doc: Document, win: Window): void {
   const stage = doc.getElementById("stage");
   if (!stage) return;
   let paused = false;
+  let played = false;
   try {
-    paused = win.localStorage.getItem(PAUSED) === "1";
+    paused = win.localStorage.getItem(PAUSED) === "1" || win.localStorage.getItem(OFF) === "off";
+    played = win.sessionStorage.getItem(PLAYED) === "1";
+    win.sessionStorage.setItem(PLAYED, "1");
   } catch {}
+  if (played) stage.classList.add("quick");
   if (paused || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.classList.add("now", "dressed", "draped", "hung", "up");
     return;
@@ -48,7 +54,7 @@ export function openStage(doc: Document, win: Window): void {
   const house = [cue("dressed", decodedAll(".tiles img")), cue("draped", tab ? decoded(cloth) : Promise.resolve()), cue("hung", decodedAll("#sign img"))];
   const lit = within(ready, SET_MS);
   void Promise.all([...house, lit]).then((done) => {
-    const wait = Math.max(0, BEAT_MS - (win.performance.now() - Math.max(...(done.slice(0, 3) as number[]))));
+    const wait = Math.max(0, (stage.classList.contains("quick") ? 0 : BEAT_MS) - (win.performance.now() - Math.max(...(done.slice(0, 3) as number[]))));
     win.setTimeout(() => {
       // a board whose picture is not in yet stands out of sight (a hung one above the stage, any other clear) until it is, then comes in: the hung ones lowered, the rest as a fade
       const late = seen().filter((i) => !i.complete);

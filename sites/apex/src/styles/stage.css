@@ -26,12 +26,12 @@ html[data-look="chart"] body { overflow-x: clip; }
 .set img { display: block; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
 .skies { overflow: hidden; }
 .sky { position: absolute; inset: 0; }
-/* a backdrop is as wide as a narrow set (100 u); a wide opening is given the same board again, then again, 12 u of each melting into the next, all three turned about alike: the board's painted cumulus (at its right edge) falls under the left curtain on a phone, and no board ever meets its own mirror image (where one did, a cumulus and its twin made one symmetrical mushroom of a cloud). The later two hang at other heights of the board (it is taller than the stage), so a cloud is not seen again at the same height. A turned board's mask is turned with it: "to left" fades its left edge on screen */
+/* a backdrop is as wide as a narrow set (100 u); a wide opening is given the same board again, then again, 12 u of each melting into the next, all three turned about alike: the board's painted cumulus (at its right edge) falls under the left curtain on a phone, and no board ever meets its own mirror image (where one did, a cumulus and its twin made one symmetrical mushroom of a cloud). The later two hang a little higher and lower on the board (10% and 40%, against 30%: it is taller than the stage), so a cloud is not seen again at the same height; further apart, the horizon behind the crests moves past the floor tests/e2e/stage-light.spec.ts holds. A turned board's mask is turned with it: "to left" fades its left edge on screen */
 .sk { position: absolute; top: 0; height: 100%; width: calc(var(--su) * 100); max-width: none; object-fit: cover; object-position: 50% 30%; }
 .sk.t0 { left: 0; transform: scaleX(-1); }
 .sk.t1, .sk.t2 { transform: scaleX(-1); -webkit-mask-image: linear-gradient(to left, transparent, #000 12%); mask-image: linear-gradient(to left, transparent, #000 12%); }
-.sk.t1 { left: calc(var(--su) * 88); object-position: 50% 0%; }
-.sk.t2 { left: calc(var(--su) * 176); object-position: 50% 100%; }
+.sk.t1 { left: calc(var(--su) * 88); object-position: 50% 10%; }
+.sk.t2 { left: calc(var(--su) * 176); object-position: 50% 40%; }
 @container (max-width: 640px) { .sk.t1, .sk.t2 { display: none; } }
 /* the three backdrops stand one over another: the dusk and the night come over the day's as the sun goes down, a fade a few degrees long and never a swap */
 #sky-dusk { opacity: var(--sky-dusk, 0); }
@@ -163,6 +163,9 @@ html[data-look="chart"] #intro { margin-top: var(--space-4); }
   .stage.up ~ .plaques li.on:not(.old), .stage.up ~ .scene-wake { opacity: 1; }
   .stage.up ~ .plaques li.on.old { opacity: 0.8; }
   .stage:not(.up) ~ .plaques li.on, .stage:not(.up) ~ .scene-wake { animation: cue 1.4s 10s forwards; }
+  /* seen already in this tab: the same, short */
+  .stage.quick .lights { transition: opacity 0.5s ease; }
+  .stage.quick :is(.tiles, .tab, .sign) { transition-duration: 0.3s; }
   .stage.now :is(.tiles, .tab, .sign, .pause, .lights), .stage.now ~ .plaques li, .stage.now ~ .scene-wake { transition: none; }
 }
 @keyframes cue { to { opacity: 1; } }
