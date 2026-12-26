@@ -5,7 +5,12 @@
 import { loadWallThings } from "../lib/wall-things.ts";
 import { buildX, drawnLarge, FONTS, specOf, studyOf } from "../wall/render.js";
 import { plan } from "../wall/logic.js";
-import { ART, glyphDefs, resetUid, takeShared, useGlyphs } from "../wall/core.js";
+import { ART as WALL_ART, glyphDefs, resetUid, takeShared, useGlyphs as useGlyphsJs } from "../wall/core.js";
+
+// the wall's plain-JS kit, typed as far as this file uses it
+type Art = { view: [number, number]; draw: (t: unknown, x: unknown) => string };
+const ART = WALL_ART as Record<string, Art> & { "spec-generic": Art };
+const useGlyphs = useGlyphsJs as (fonts: unknown, onChar: ((font: string, ch: string) => void) | null) => void;
 
 export type Model = { svg: string };
 export type Models = { defs: string; models: Map<string, Model>; pictures: Map<string, string> };
@@ -22,7 +27,7 @@ export function studyModels(only?: string): Models {
   for (const t of studies) {
     const slug = studyOf(t);
     if (only && slug !== only) continue;
-    let A = ART[large.has(t) ? `paper-${slug}` : specOf(t)], body: string;
+    let A = ART[large.has(t) ? `paper-${slug}` : specOf(t)] ?? ART["spec-generic"], body: string;
     try { body = A.draw(t, X); } catch { A = ART["spec-generic"]; body = A.draw(t, X); }
     // no filters in the room: the paper grain (feTurbulence) goes, the drawing's own paint stays
     body = body.replace(/<filter\b[\s\S]*?<\/filter>/g, "").replace(/ filter="url\(#[^)]*\)"/g, "");
