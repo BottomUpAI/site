@@ -82,8 +82,8 @@ What the prototype did in script, the page does in markup and CSS:
   Cost of the cap: with 60 studies the wall shows 15 and says "45 more"; the other 45 are one tap away on Research, which lists them all.
   The case is drawn only near the screen (`content-visibility`), as the rail and shelf are.
 - The sign is the stage's painted sign (a picture, no words of the page's own, `alt=""`), hung from the wall's top edge on two
-  brass chains (CSS gradients) to the rings painted on its corners, with a warm pool of light behind it; it sways a little
-  (off under reduced motion). The `<h1>` is "Builds", once, lettered on a small brass plate under it (aria-hidden letters, the
+  brass chains (CSS gradients) to the rings painted on its corners, with a warm pool of light behind it; it swings in once as the
+  page opens (four seconds, about a third of a degree) and comes to rest (no swing under reduced motion; see "A page at rest costs nothing"). The `<h1>` is "Builds", once, lettered on a small brass plate under it (aria-hidden letters, the
   words in a `.sr` span). There is no door plate and no band above: `/builds/` is built with `room={false}` and the wall starts
   at the header's lower edge.
 - Everything stands on one centre line, at every width. The ◆ turn's mark ("The Workshop") is a small brass plate in the
@@ -116,9 +116,9 @@ What the prototype did in script, the page does in markup and CSS:
 - A gradient, pattern or plain shape drawn the same way twice moves to the sprite once.
 - A drawing whose picture depends on the time (`data-clock`: the sky, the supper, the booth's clock, the tide) is drawn
   again in the browser with the browser's time, in the same box. Its live behaviour (`ART[key].live`) then runs on the
-  prototype's shared clock, only on screen, and never under reduced motion. The sign's sway and the lamp are CSS
-  animations, off under reduced motion. The prototype's lamp writes its opacity from script (ten times a second at
-  most); here no script touches it. Its smaller layer (only the pool of light) is taken.
+  prototype's shared clock, only on screen and only while the drawing is awake, and never under reduced motion (see
+  "A page at rest costs nothing" below). The prototype's lamp breathed (opacity .84 to .95, written from script); here the lamp
+  is a still pool of light at its middle, .9, and its layer is only the pool.
 - The WebKit tap rule is carried over: a click that says `pointerType: 'mouse'` within 1.5 s of a finger's pointerdown
   is a tap (real WebKit's click after a tap says 'mouse'), so it wakes first and opens second (a Chromium test
   dispatches exactly that).
@@ -152,6 +152,24 @@ shows them). Then run `node src/wall/glyphs-live.mjs` and `node src/wall/layout-
 `npx vitest run tests/unit/wall-render.test.ts`. A new drawing needs no change to `render.js`: register it in `ART`
 and name its key in the data (`GAME_ART`, or the study's slug). If its picture depends on the time, the renderer finds
 that out itself. Changes to `wall.js` have to be carried into `render.js` by hand.
+
+## A page at rest costs nothing
+
+Measured in real WebKit with no graphics chip (iPhone 13, 3x; `tools/` of the wall-light work, `cpu.mjs`): one animation left running, even a
+10 px box, costs about one CPU-second for every second, on any page, because the whole screen is redone each frame. The wall was drawing
+1 to 7 frames a second at rest for that reason. So the rule is that nothing moves for ever:
+
+- **Live drawings** (`live.js`): a drawing's `X.tick` runs only while the drawing is awake (hover, focus or a tap) and on screen; when the
+  middle band wakes one on a touch screen it moves for three seconds (`BAND_MS`) and rests. A tick that returns `true` gets one more frame
+  (a needle still settling, a bell still swinging); no tick means no animation frame requested at all. `X.every` (the tide's minute) runs only
+  while its drawing is on screen, and once more when it returns. Every drawing's `live()` is given its own `X.every`, so a drawing
+  needs nothing to take part.
+- **The tide gauge** still tells the real tide: its water and hand are written only when they would move a visible step (half a unit, half a
+  degree, so a few times an hour, each a slow CSS transition), its times and arrow when they change. Its swell drifts only while it is awake.
+- **The sign** swings in once (`wall-sway`, four seconds, `both`) and rests; **the lamp** does not breathe. Cost of both: a visitor who
+  watched the old wall for a minute saw them move for ever. A drawing's movement under reduced motion is as it was: none.
+- **The middle band** is worked out 120 ms after a scroll pauses, not on every frame of it (it asks every thing where it is).
+- The tests: `tests/e2e/builds-rest.spec.ts` counts frames asked for, timers fired and changes made at rest (never times anything).
 
 ## Rulings
 
