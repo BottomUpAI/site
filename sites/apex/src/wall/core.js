@@ -40,8 +40,36 @@ const labelFor = (t, words) => {
 // ---- lettering as paths. fonts: 'sign' (heavy display) and 'ital' (light italic). Text is never set in a live font.
 // site: the outlines are given, not imported: the build has them all (glyphs.js), the browser only those its live pictures
 // letter (glyphs-live.js). `seen` (build only) is told every character lettered, for the live set's check.
-let GLYPHS = null, seen = null; const _tok = {};
-const useGlyphs = (g, onChar = null) => { GLYPHS = g; seen = onChar; for (const k in _tok) delete _tok[k]; };
+let GLYPHS = null, seen = null, miss = null, about = ''; const _tok = {};
+const useGlyphs = (g, onChar = null, onMiss = null) => { GLYPHS = g; seen = onChar; miss = onMiss; about = ''; for (const k in _tok) delete _tok[k]; };
+/** Names what is being lettered (a thing's id, a drawer), so a fallback character is reported with it. Build only. */
+const lettering = (what) => { about = what ? String(what) : ''; };
+// site: the characters a title may hold are not all in the font, so a title is made to fit the table before it is lettered:
+//  - NFC first (e + combining acute is one é); every Unicode space (no-break, thin, ideographic...) is a plain space; the soft
+//    hyphen, zero-width characters, direction marks, variation selectors and other controls are dropped (they draw nothing);
+//  - a straight " becomes the font's “ or ” (opening after a space, bracket or dash, or at the start; closing otherwise),
+//    a straight ' becomes ‘ (opening) or ’ (apostrophe and closing): the painted look wants the curly forms;
+//  - a character the font lacks is drawn as its base letter when it is an accented letter (NFD, the mark lost), else as the
+//    font's square □ (U+25A1), the plain "missing" mark; either way the build is told (onMiss(font, char, about)) and warns.
+const SPACES = /[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000\t\r\n\u2028\u2029]/g, SILENT = /[\u00ad\u200b-\u200f\u2060-\u2064\u202a-\u202e\u2066-\u2069\ufe00-\ufe0f\ufeff\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/g;
+const OPEN_AFTER = /[\s(\[{<\u2014\u2013\u2018\u201c\u00ab\u2026\/-]/;
+const fit = (font, text) => {
+  const t = String(text).normalize('NFC').replace(SPACES, ' ').replace(SILENT, ''), g = GLYPHS[font].g; let out = '', prev = '';
+  for (let ch of t) {
+    if (ch === '"') ch = !prev || OPEN_AFTER.test(prev) ? '\u201c' : '\u201d';
+    else if (ch === "'") ch = !prev || /[\s(\[{\u2014\u2013\u201c]/.test(prev) ? '\u2018' : '\u2019';
+    prev = ch;
+    if (!g[ch]) {
+      const base = [...ch.normalize('NFD')][0];
+      if (/\p{M}/u.test(ch)) { if (miss) miss(font, ch, about); continue; }     // a bare combining mark: nothing to draw, but say so
+      const to = base !== ch && g[base] ? base : '\u25a1';
+      if (miss) miss(font, ch, about);
+      ch = g[to] ? to : '?';
+    }
+    out += ch;
+  }
+  return out;
+};
 const glyphKey = (font, ch) => (GLYPHS[font].g[ch] ? ch : '?');
 const glyphTokens = (font, ch) => {
   const k = font + ch; if (_tok[k]) return _tok[k];
@@ -49,7 +77,7 @@ const glyphTokens = (font, ch) => {
   g[1].replace(/([MLQCVHZ])([^MLQCVHZ]*)/g, (_, c, a) => { toks.push([c, (a.match(/-?\d+(?:\.\d+)?/g) || []).map(Number)]); });
   return (_tok[k] = { w: g[0], toks, key: glyphKey(font, ch), ink: g[1] !== '' });
 };
-const measure = (text, font, size, track = 0) => { let w = 0; for (const ch of String(text)) w += glyphTokens(font, ch).w + track; return (w - (text.length ? track : 0)) * size / 500; };
+const measure = (text, font, size, track = 0) => { text = fit(font, text); let w = 0; const n = [...text].length; for (const ch of text) w += glyphTokens(font, ch).w + track; return (w - (n ? track : 0)) * size / 500; };
 // site: a glyph is drawn once, in the page's sprite (render.js glyphDefs: <path id="_s65">, the outline in font units),
 // and a word is a <g> of <use>s placed in font units, so the same letter costs a few bytes each time, not its outline.
 const GID = { sign: '_s', ital: '_i' };
@@ -57,7 +85,7 @@ const glyphId = (font, ch) => GID[font] + ch.codePointAt(0);
 const r3 = (n) => Math.round(n * 1000) / 1000;
 // letters(text, font, size, {x, y (baseline), anchor: start|middle|end, fill, track, maxW, stroke, sw, opacity}) -> '<g ...><use .../>…</g>'
 const letters = (text, font, size, o = {}) => {
-  text = String(text); let tr = o.track || 0;
+  text = fit(font, text); let tr = o.track || 0;
   if (o.maxW) { const w = measure(text, font, size, tr); if (w > o.maxW) size *= o.maxW / w; }
   const s = size / 500, w = measure(text, font, size, tr), x = (o.x || 0) - (o.anchor === 'middle' ? w / 2 : o.anchor === 'end' ? w : 0), y = o.y || 0;
   let u = '', fu = 0;
@@ -94,4 +122,4 @@ function relPath(d) {
   return out;
 }
 
-export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, dayText, labelFor, useGlyphs, glyphTokens, glyphId, glyphDefs, measure, letters };
+export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, dayText, labelFor, useGlyphs, lettering, fit, glyphTokens, glyphId, glyphDefs, measure, letters };
