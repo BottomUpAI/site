@@ -11,7 +11,7 @@ const spokes = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 {
   all.length > 0 && (
     <>
-    <link rel="stylesheet" href={rollCss} />
+    <link rel="stylesheet" href={rollCss} fetchpriority="high" />
     <details class="ship-roll">
       <summary aria-label="The ship's compartments">
         <svg viewBox="-12 -12 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false">

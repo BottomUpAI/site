@@ -34,13 +34,13 @@ const dim = (n: string) => {
   return m;
 };
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
-/** A picture of a board, in two tiers (the browser picks by the width it is drawn at). `late` ones start blank: the script fills them in. */
-function pic(n: string, w: number, cls = "", late = false, first = false) {
+/** A picture of a board, in two tiers (the browser picks by the width it is drawn at). `late` ones start blank: the script fills them in. `pri`: the title card's pictures are asked for at high priority and the boards that hang (the sun, the clouds) at low, so the set's own boards come between (scripts/opening.ts). */
+function pic(n: string, w: number, cls = "", late = false, pri: "" | "high" | "low" = "") {
   const m = dim(n);
   const srcset = `${url(n, "s")} ${widths.get(`../stage/art/${n}-s.webp`)}w, ${url(n, "l")} ${widths.get(`../stage/art/${n}-l.webp`)}w`;
   // a phone is given the small tier even at 3x (the boards are painted rough, and the first screen stays light); a wide window gets the large one
   const sizes = `(max-width: 600px) ${Math.round(w * 0.4)}vw, min(${w}vw, ${w * 6.4}px)`;
-  const a = `${cls ? `class="${cls}" ` : ""}width="${m.w}" height="${m.h}" alt="" decoding="async" draggable="false"${first ? ' fetchpriority="high"' : ""}`;
+  const a = `${cls ? `class="${cls}" ` : ""}width="${m.w}" height="${m.h}" alt="" decoding="async" draggable="false"${pri ? ` fetchpriority="${pri}"` : ""}`;
   return late ? `<img ${a} src="${BLANK}" data-srcset="${srcset}" sizes="${sizes}">` : `<img ${a} src="${url(n, "s")}" srcset="${srcset}" sizes="${sizes}">`;
 }
 /** A board with a pin: an anchor of no size at the pin, the picture hung from it. */
@@ -58,26 +58,35 @@ const MOON_R = 11;
 const tiles = [0, 1, 2, 3, 4, 5, 6];
 const skySet = (k: string) => `${url(k, "s")} ${widths.get(`../stage/art/${k}-s.webp`)}w, ${url(k, "l")} ${widths.get(`../stage/art/${k}-l.webp`)}w`;
 /** What a hung board hangs by, as its own children (so it stands at its depth wherever it goes): the wire, ending in the ring, the one ring of them all. Placed by /stage-boards.css. */
-const rig = pic("ring", 2, "pi ring");
+const rig = pic("ring", 2, "pi ring", false, "low");
+/** What stands in the first picture (the title card: the house, the curtains and the sign) is asked for before any board of the set, and at high priority: the preloads come first in the page, and the markup below finds the same requests. */
+const tileSizes = "(max-width: 600px) 40vw, 600px";
+const tileSet = (n: string) => `${url(n, "s")} ${widths.get(`../stage/art/${n}-s.webp`)}w, ${url(n, "l")} ${widths.get(`../stage/art/${n}-l.webp`)}w`;
+const signSizes = `(max-width: 600px) ${Math.round(SIGN.w * 0.4)}vw, min(${SIGN.w}vw, ${SIGN.w * 6.4}px)`;
+const tabUrl = url("tab", "s");
 const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
 ---
 
+<link rel="preload" as="image" imagesrcset={tileSet(SIGN.art)} imagesizes={signSizes} fetchpriority="high" />
+<link rel="preload" as="image" imagesrcset={tileSet("valance")} imagesizes={tileSizes} fetchpriority="high" />
+<link rel="preload" as="image" imagesrcset={tileSet("footlights")} imagesizes={tileSizes} fetchpriority="high" />
+<link rel="preload" as="image" href={tabUrl} fetchpriority="high" />
 <section class="scene" id="scene" aria-labelledby="name">
   <div class="stage" id="stage" >
     <div class="skies" aria-hidden="true">
-      {/* each backdrop is its own width wide, then again mirrored, then again, 12 u of each melting into the next: a wide opening shows more sky and not a bigger one */}
+      {/* each backdrop is its own width wide, then again, then again (never beside its own mirror image), 12 u of each melting into the next: a wide opening shows more sky and not a bigger one */}
       {SKIES.map((k) => <div class="sky" id={k}>{[0, 1, 2].map((i) => <img class={`sk t${i}`} src={k === "sky-day" ? url(k, "s") : BLANK} {...(k === "sky-day" ? { srcset: skySet(k) } : { "data-srcset": skySet(k) })} sizes="(max-width: 600px) 40vw, 100vw" width={dim(k).w} height={dim(k).h} alt="" decoding="async" />)}</div>)}
     </div>
     <div class="flash" id="flash" aria-hidden="true"></div>
     <div class="set" aria-hidden="true">
-      <div class="hang" id="sun"><Fragment set:html={hung} /><div set:html={pic("sun", 14)} /></div>
+      <div class="hang" id="sun"><Fragment set:html={hung} /><div set:html={pic("sun", 14, "", false, "low")} /></div>
       <div class="hang" id="moon" hidden>
         <Fragment set:html={hung} />
-        <div set:html={pic("moon", 12)} />
+        <div set:html={pic("moon", 12, "", false, "low")} />
         <svg class="phase" viewBox={`${-MOON_R * 1.3} ${-MOON_R * 1.3} ${MOON_R * 2.6} ${MOON_R * 2.6}`} focusable="false"><path id="moon-dark" d={moonShadow(0.5, true, MOON_R)} /></svg>
       </div>
-      {CLOUDS.map((c, i) => <div class={`hang cloud${c.wide ? " wide" : ""}`} id={`cloud${i}`}><Fragment set:html={hung} /><div set:html={pic(c.art, c.w)} /></div>)}
-      <div class="hang gull" id="gull" hidden><Fragment set:html={hung} /><div set:html={pic("gull", 7)} /></div>
+      {CLOUDS.map((c, i) => <div class={`hang cloud${c.wide ? " wide" : ""}`} id={`cloud${i}`}><Fragment set:html={hung} /><div set:html={pic(c.art, c.w, "", false, "low")} /></div>)}
+      <div class="hang gull" id="gull" hidden><Fragment set:html={hung} /><div set:html={pic("gull", 7, "", false, "low")} /></div>
       <div class="coast" id="coast" data-depth="0">
         <div set:html={pic(COAST.art, COAST.w)} />
         <i class="windows"></i>
@@ -91,14 +100,15 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       <Fragment set:html={kids.map(part).join("")} />
       <div class="p eyes" id="b-eyes" data-depth="3"><Fragment set:html={pic(EYES.art, EYES.w, "pi", true)} /></div>
     </div>
+    <i class="lights" aria-hidden="true"></i>
     <div class="glow" aria-hidden="true">{[-1, 0, 1].flatMap(() => LAMPS.map(() => <i></i>))}</div>
     {/* the sign: the site's name painted on a board that hangs by two wires from behind the valance. The h1 is the real name (read, searched, and shown if the picture is not) */}
     <div class="sign" id="sign">
       <i class="wire l"></i><i class="wire r"></i>
-      <Fragment set:html={pic(SIGN.art, SIGN.w, "", false, true)} />
+      <Fragment set:html={pic(SIGN.art, SIGN.w, "", false, "high")} />
       <h1 id="name" class="vh">{name}</h1>
     </div>
-    <div class="frame" aria-hidden="true"><i class="wing l"></i><i class="wing r"></i><i class="tab l"></i><i class="tab r"></i><div class="tiles v">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("valance", "s")} srcset={`${url("valance", "s")} ${widths.get("../stage/art/valance-s.webp")}w, ${url("valance", "l")} ${widths.get("../stage/art/valance-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1505" height="200" />)}</div><div class="tiles f">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("footlights", "s")} srcset={`${url("footlights", "s")} ${widths.get("../stage/art/footlights-s.webp")}w, ${url("footlights", "l")} ${widths.get("../stage/art/footlights-l.webp")}w`} sizes="(max-width: 600px) 40vw, 600px" alt="" width="1515" height="145" />)}</div></div>
+    <div class="frame" aria-hidden="true"><i class="wing l"></i><i class="wing r"></i><i class="tab l"></i><i class="tab r"></i><div class="tiles v">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("valance", "s")} srcset={tileSet("valance")} sizes={tileSizes} alt="" width="1505" height="200" fetchpriority="high" />)}</div><div class="tiles f">{tiles.map((k) => <img class={k % 2 ? "flipx" : ""} src={url("footlights", "s")} srcset={tileSet("footlights")} sizes={tileSizes} alt="" width="1515" height="145" fetchpriority="high" />)}</div></div>
     <svg width="0" height="0" aria-hidden="true" focusable="false"><symbol id="sc-lamp" viewBox="-11 -9 22 26"><circle cx="0" cy="5" r="9" fill="#ffc86a" opacity=".3" /><path d="M0-8v8" stroke="#2b1d12" stroke-width=".8" /><rect x="-2.6" y="0" width="5.2" height="8" rx="1" fill="#ffc86a" stroke="#3a2819" stroke-width=".8" /></symbol></svg>
     <button class="pause" id="pause" type="button" hidden aria-pressed="false" aria-label="Pause the stage"><i></i></button>
   </div>
@@ -118,3 +128,8 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
   </div>
   <svg class="lf" aria-hidden="true" focusable="false"><defs set:html={filters} /></svg>
 </section>
+
+<!-- The opening has its own tiny script (not the page's): that one waits, before it may run, for the helper chunks of the whole page, which on a slow phone queue behind the fonts. -->
+<script>
+  import "../scripts/open-home.ts";
+</script>

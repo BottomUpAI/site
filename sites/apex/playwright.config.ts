@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 // The specs read the look from here: the builds they test are LOOK=chart (package.json). `LOOK= npx playwright test` tests an off build.
 process.env["LOOK"] ??= "chart";
 
-const SAFARI = /(sweep|cards|live-retry)\.spec\.ts/;
+const SAFARI = /(sweep|cards|live-retry|home-open)\.spec\.ts/;
 const REST = /builds-rest\.spec\.ts/;   // also runs in the iPhone project: Safari is where a repaint at rest costs most
 // A WebKit that is not Playwright's own (no root: the WPE build); unset in CI.
 const WEBKIT = process.env["WEBKIT_EXECUTABLE_PATH"] ? { launchOptions: { executablePath: process.env["WEBKIT_EXECUTABLE_PATH"] } } : {};
@@ -19,6 +19,9 @@ export default defineConfig({
   snapshotPathTemplate: "tests/e2e/__screenshots__/{arg}{ext}",
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // Home's stage opens with a title card and its lights coming up (src/scripts/opening.ts); the specs look at the set, so they are told to skip it
+    // (home-open.spec.ts takes this away, to test the opening itself).
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: "stage-opening", value: "off" }] }] },
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

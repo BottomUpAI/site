@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 import { siteConfig } from "@bottomuplabs/ui/config";
 import { remarkWikiLinks } from "@bottomuplabs/site-tools/wikilinks.mjs";
 import { buildStampIntegration } from "./src/lib/build-stamp.mjs";
+import { preloadHomeIntegration } from "./src/lib/preload-home.mjs";
 import { contentDirs } from "./src/lib/content-dirs.mjs";
 import { AGENT_PAGE_FILE, agentPagesOn, liveNine, NINE_PAGE_DIR } from "./src/lib/agent-pages.mjs";
 import { COUNCIL_PAGE_FILE, councilPageOn } from "./src/lib/council-page.mjs";
@@ -82,6 +83,6 @@ const agentPages = {
   },
 };
 // /build.json: the commit and time of this build, for the live-snapshot check.
-config.integrations = [...(config.integrations ?? []), buildStampIntegration(), learningWindow, councilPage, agentPages];
+config.integrations = [...(config.integrations ?? []), buildStampIntegration(), preloadHomeIntegration(), learningWindow, councilPage, agentPages];
 
 export default defineConfig(config);

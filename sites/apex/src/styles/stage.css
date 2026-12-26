@@ -26,11 +26,12 @@ html[data-look="chart"] body { overflow-x: clip; }
 .set img { display: block; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
 .skies { overflow: hidden; }
 .sky { position: absolute; inset: 0; }
-/* a backdrop is as wide as a narrow set (100 u); a wide opening is given the same board again, mirrored, 12 u of each melting into the next; the first is turned about, so the board's painted cumulus (at its right edge) falls under the left curtain on a phone, and on a wide window stands clear of the sign (it stood over the sign) */
+/* a backdrop is as wide as a narrow set (100 u); a wide opening is given the same board again, then again, 12 u of each melting into the next, all three turned about alike: the board's painted cumulus (at its right edge) falls under the left curtain on a phone, and no board ever meets its own mirror image (where one did, a cumulus and its twin made one symmetrical mushroom of a cloud). The later two hang a little higher and lower on the board (10% and 40%, against 30%: it is taller than the stage), so a cloud is not seen again at the same height; further apart, the horizon behind the crests moves past the floor tests/e2e/stage-light.spec.ts holds. A turned board's mask is turned with it: "to left" fades its left edge on screen */
 .sk { position: absolute; top: 0; height: 100%; width: calc(var(--su) * 100); max-width: none; object-fit: cover; object-position: 50% 30%; }
 .sk.t0 { left: 0; transform: scaleX(-1); }
-.sk.t1 { left: calc(var(--su) * 88); -webkit-mask-image: linear-gradient(to right, transparent, #000 12%); mask-image: linear-gradient(to right, transparent, #000 12%); }
-.sk.t2 { left: calc(var(--su) * 176); transform: scaleX(-1); -webkit-mask-image: linear-gradient(to left, transparent, #000 12%); mask-image: linear-gradient(to left, transparent, #000 12%); }
+.sk.t1, .sk.t2 { transform: scaleX(-1); -webkit-mask-image: linear-gradient(to left, transparent, #000 12%); mask-image: linear-gradient(to left, transparent, #000 12%); }
+.sk.t1 { left: calc(var(--su) * 88); object-position: 50% 10%; }
+.sk.t2 { left: calc(var(--su) * 176); object-position: 50% 40%; }
 @container (max-width: 640px) { .sk.t1, .sk.t2 { display: none; } }
 /* the three backdrops stand one over another: the dusk and the night come over the day's as the sun goes down, a fade a few degrees long and never a swap */
 #sky-dusk { opacity: var(--sky-dusk, 0); }
@@ -130,3 +131,46 @@ html[data-look="chart"] #intro { margin-top: var(--space-4); }
 .sign.nopic > img, .sign.nopic .wire { display: none; }
 .sign.nopic { height: auto; }
 .sign.nopic h1 { position: static; height: auto; margin: calc(var(--su) * 14) auto 0; clip-path: none; overflow: visible; white-space: normal; width: calc(var(--su) * 56); text-align: center; color: var(--ink); background: var(--cream-c) var(--cream) 0 0 / 128px; border: 3px solid var(--ink); padding: 0.4rem 0.55rem 0.5rem; box-shadow: 0 0 0 2px var(--brass), 4px 5px 0 rgba(8, 12, 20, 0.6); font: 800 max(1.25rem, calc(var(--su) * 6.2)) / 1.05 var(--font-display); }
+
+/* The opening (scripts/opening.ts). A reader with script and with motion is first shown the house on a dark stage: the valance and the footlights, the curtains at
+   the sides, and the sign flown in on its wires, each as its picture comes; the set stands behind a dark board (.lights). When the set is in, the script
+   adds `up` and the lights come up over it. (The curtains do not close: the sign hangs across the middle, and the curtains drawn across would hide it.)
+   All by transitions, one cue each: no board appears at once. Without script or with reduced motion none of this applies and the stage is whole.
+   If the script never comes, the animations at the foot of each hold open it after a while (the last at 12 s), unless the script has run (`scripted`). */
+.lights { inset: 0; z-index: 93; background: #0d1520; pointer-events: none; display: none; } /* over every board of the set (84 at most), under the lamps' glow (94), the sign (95) and the frame (96): the lamps burn through the dark */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .lights { display: block; transition: opacity 0.9s ease; }
+  .tiles, .tab { transition: opacity 0.9s ease; }
+  .sign { transition: opacity 0.9s ease, translate 1.6s cubic-bezier(0.3, 0.6, 0.3, 1); }
+  .pause { transition: opacity 1s ease 0.5s; }
+  /* the boards that hang come in last: one whose picture is not in when the lights come up is lifted out of sight (instantly, under the dark) and lowered on its wires when it is; any other board fades in */
+  .hang { transition: translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
+  .stage.ready:not(.still) #sun { transition: transform 58s linear, translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
+  .stage.ready:not(.still) #moon { transition: transform 58s linear, opacity 8s linear, translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
+  .set img, .skies img { transition: opacity 1s ease; }
+  .hang.wait { translate: 0 calc(var(--su) * -130); transition: none !important; }
+  .set img.wait, .skies img.wait { opacity: 0; transition: none; }
+  .stage.up .lights { opacity: 0; }
+  .stage:not(.dressed) .tiles { opacity: 0; animation: cue 0.9s 5s forwards; }
+  .stage:not(.draped) .tab { opacity: 0; animation: cue 0.9s 5s forwards; }
+  .stage:not(.hung) .sign { opacity: 0; translate: 0 -100%; animation: fly-in 1.6s 5s forwards; }
+  .stage:not(.up) .pause { opacity: 0; visibility: hidden; animation: cue 1s 10s forwards, shown 0s 10s forwards; } /* out of the tab order too, while it cannot be seen */
+  .stage:not(.up) .lights { animation: dark-lifts 0.9s 8s forwards; }
+  .stage:not(.up) :is(.set, .skies) { visibility: hidden; animation: shown 0s 8s forwards; } /* nothing of the set shows, in the first frames too, until the lights come up */
+  /* the plaques and the wake are boards too: they come out of the dark with the set, and one by one if their feed is late */
+  .plaques li, .scene-wake { opacity: 0; }
+  .plaques li.on, .scene-wake { transition: opacity 0.8s ease 0.1s; }
+  .stage.up ~ .plaques li.on:not(.old), .stage.up ~ .scene-wake { opacity: 1; }
+  .stage.up ~ .plaques li.on.old { opacity: 0.8; }
+  .stage:not(.up) ~ .plaques li.on, .stage:not(.up) ~ .scene-wake { animation: cue 0.8s 10s forwards; }
+  /* once the script runs its own limits (opening.ts) decide, counted from its start; the style's are only for a script that never comes */
+  .stage.scripted :is(.tiles, .tab, .sign, .pause, .lights, .set, .skies), .stage.scripted ~ .plaques li.on, .stage.scripted ~ .scene-wake { animation: none; }
+  /* seen already in this tab: the same, short */
+  .stage.quick .lights { transition: opacity 0.5s ease; }
+  .stage.quick :is(.tiles, .tab, .sign) { transition-duration: 0.3s; }
+  .stage.now :is(.tiles, .tab, .sign, .pause, .lights), .stage.now ~ .plaques li, .stage.now ~ .scene-wake { transition: none; }
+}
+@keyframes cue { to { opacity: 1; } }
+@keyframes fly-in { to { opacity: 1; translate: 0 0; } }
+@keyframes dark-lifts { to { opacity: 0; } }
+@keyframes shown { to { visibility: visible; } }

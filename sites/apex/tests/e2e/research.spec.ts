@@ -22,16 +22,17 @@ for (const width of [320, 360, 390, 430, 1280]) {
   });
 }
 
+// A test for each page, so the time it takes does not grow with every study.
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`both schemes: axe finds nothing, with the answer and the table open (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
-    for (const path of PATHS) {
+  for (const path of PATHS) {
+    test(`both schemes: axe finds nothing on ${path}, with the answer and the table open (${colorScheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
       await page.goto(path, { waitUntil: "networkidle" });
       for (const d of await page.locator("details").all()) await d.locator("summary").click();
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(r.violations, path).toEqual([]);
-    }
-  });
+    });
+  }
 }
 
 test("reduced motion: nothing animates or transitions on any research page", async ({ page }) => {
