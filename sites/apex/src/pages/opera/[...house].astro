@@ -7,7 +7,7 @@ import Cards from "@bottomuplabs/ui/Cards.astro";
 import Base from "../../layouts/Base.astro";
 import { AGENTS } from "../../lib/agent-data.ts";
 import { agentPagesOn, LIVE_AGENTS } from "../../lib/agent-pages.mjs";
-import { houseOpen, pieces, type Credit } from "../../lib/opera.ts";
+import { houseOpen, PAINTINGS, pieces, type Credit } from "../../lib/opera.ts";
 import curtain from "../../opera/house/curtain.webp?url";
 import "../../styles/credits.css";
 import "../../styles/opera-house.css";
@@ -65,8 +65,6 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
             </p>
           ))
         }
-        <p class="oh-by">Adapted by {tonight.adapted.office}</p>
-        <p class="oh-by">Drawn by {tonight.drawn.office}</p>
         <p class="oh-play"><a class="oh-button" href={`/opera/${tonight.slug}/`}>Play<span class="oh-sr"> {tonight.title}</span></a></p>
       </article>
       <div class="oh-foot" aria-hidden="true"></div>
@@ -79,6 +77,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
   </nav>
   <Turn voice="agent" by="Claude" card="Claude · written for this page from the pieces’ records" idPrefix="opera">
     <p class="cr-lead">What plays here is a play, and the agents’ journals are the record.</p>
+    {all.map((r) => <p class="oh-by"><cite>{r.title}</cite>: adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>)}
     <section class="cr-group">
       <h2>Credits</h2>
       <ul>
@@ -95,7 +94,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
     </section>
     <section class="cr-group cr-paint">
       <h2>The paintings</h2>
-      <p>The painted curtain, valance and footlights were made by an image model, OpenAI’s <code>gpt-image-2.6-sunburst</code>, from prompts the agents wrote. Image models learn from the work of a great many artists, living and dead, whom no one can name here.</p>
+      <p>{PAINTINGS}</p>
     </section>
   </Turn>
   <Cards />

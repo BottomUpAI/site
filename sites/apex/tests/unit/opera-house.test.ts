@@ -36,8 +36,12 @@ test("an open house: one h1, the bill of the latest piece, one way in, a row of 
   expect(bill.querySelector("h2")!.textContent).toBe("Second Fixture");
   expect([...bill.querySelectorAll("a")].filter((a) => a.getAttribute("href")!.startsWith("/opera/"))).toHaveLength(1);
   expect(bill.querySelector(".oh-button")!.getAttribute("href")).toBe("/opera/second-fixture/");
-  expect(bill.textContent).toContain("Adapted by the fixture chair");
-  expect(bill.textContent).toContain("Drawn by the fixture hands");
+  // who adapted and drew it is the agents' prose: in the turn, not on the bill
+  expect(bill.textContent).not.toContain("the fixture chair");
+  expect(d.querySelector("main .turn")!.textContent).toContain("Second Fixture: adapted by the fixture chair; drawn by the fixture hands.");
+  // the painted boards are named and their painter credited once
+  expect(d.querySelector("main .turn")!.textContent!.match(/image model/g)).toHaveLength(1);
+  expect(d.querySelector("main .turn")!.textContent).toContain("The curtains, the valance, the footlights, the rope, the pulley and the hand");
   expect([...d.querySelectorAll(".oh-pieces a")].map((a) => a.getAttribute("href"))).toEqual(["/opera/first-fixture/", "/opera/second-fixture/"]);
   expect([...d.querySelectorAll("script")].filter((x) => !x.getAttribute("src"))).toHaveLength(0);
   expect(d.querySelectorAll("main .turn")).toHaveLength(1);
