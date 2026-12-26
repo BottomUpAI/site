@@ -46,7 +46,7 @@ function start(wall) {
     a.addEventListener('click', (e) => {
       if (a.wallArmed) { a.wallArmed = false; if (held === a) held = null; return; }   // the second tap: the link opens
       // a mouse, a pen, Enter, or a screen reader's activation (no pointer, or on the thing that had focus not by a finger): it opens
-      const pt = 'pointerType' in e && e.pointerType ? e.pointerType : lastPT;
+      const pt = lastPT === 'touch' && performance.now() - downT < 1500 ? 'touch' : 'pointerType' in e && e.pointerType ? e.pointerType : lastPT;   // WebKit's click after a tap says 'mouse': the finger that went down just before is the truth
       if (pt !== 'touch' || e.detail === 0 || (focusAtDown === a && !a.wallTapFocus)) return;
       e.preventDefault();
       if (!a.matches('a[href]')) { if (bandOn && bandOn !== a) attend(bandOn, false); if (held && held !== a) attend(held, false); attend(a, true); return; }   // a picture: a tap wakes it, no more
