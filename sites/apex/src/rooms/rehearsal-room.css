@@ -97,5 +97,5 @@ main > :is(h1, h2) { color: #efe6d0; border-color: var(--brass-lo); }
 /* the charts' labels scale with them: one score above the other, each at least as wide as the page drew it before (side by side they
    would draw their labels smaller); the threads, nearly square, stop at 40rem in the middle of their sheet, so a wide window does not
    make them a screen tall */
-.rh-score .th { max-width: 40rem; margin-inline: auto; }
+.rh-score:has(> .th) > * { max-width: 40rem; margin-inline: auto; }
 }
