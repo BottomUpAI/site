@@ -182,9 +182,11 @@ export const specOf = (t) => {
   const named = t.facts && t.facts.specimen; if (named && !ART['spec-' + named] && !warned.has(t.id)) { warned.add(t.id); console.warn(`wall: study ${t.id} names an object (${named}) that is not drawn; its chart's object hangs instead`); }
   const o = t.facts && t.facts.specimen, c = t.facts && t.facts.chart; return ART['spec-' + o] ? 'spec-' + o : ART['spec-' + c] ? 'spec-' + c : 'spec-generic'; };
 export const studyOf = (t) => String(t.id).replace(/^study-/, '');
+// the studies the case draws large: the newest CASE_FEATURES that have a drawing of their own (the research page's stages choose the same way)
+export const drawnLarge = (studies) => studies.filter((t) => ART['paper-' + studyOf(t)]).slice(0, CASE_FEATURES);
 function caseSection(studies, site, ctx) {
   const byN = (a, b) => (Number(a.facts?.n) || 0) - (Number(b.facts?.n) || 0) || String(a.date).localeCompare(String(b.date));
-  const url = new URL('/research/', site).href, drawn = studies.filter((t) => ART['paper-' + studyOf(t)]).slice(0, CASE_FEATURES);
+  const url = new URL('/research/', site).href, drawn = drawnLarge(studies);
   const rest = studies.filter((t) => !drawn.includes(t)), shown = rest.slice(0, CASE_SPECIMENS), more = rest.length - shown.length;
   const hung = (t, art, wide) => { try { return hang({ ...t, art }, 'K', ctx, { wide }); } catch (e) { console.warn('wall: could not hang', t && t.id, e); return ''; } };
   // read as a numbered series, oldest first: the large drawings, then (when some are not shown) one compartment for the gap, then the newest
