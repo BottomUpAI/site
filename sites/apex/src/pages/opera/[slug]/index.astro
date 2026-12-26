@@ -8,7 +8,7 @@ import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import posters from "virtual:opera/posters";
 import Base from "../../../layouts/Base.astro";
-import { pieces } from "../../../lib/opera";
+import { PAINTINGS, pieces } from "../../../lib/opera";
 import "../../../opera/player/page.css";
 
 export function getStaticPaths() {
@@ -25,6 +25,9 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const still = posters[piece.slug] ?? {};
 const first = still.mid ?? still.wide ?? still.narrow;
+// one still for each cut of the set (a cut with none of its own shows the nearest the piece has); page.css shows the one the set's box is cut for
+const CUTS = ["narrow", "mid", "wide"] as const;
+const stillFor = (c: (typeof CUTS)[number]) => still[c] ?? first;
 ---
 
 <Base title={`${r.title} · Bottom-Up Labs`} description={`${r.title}: ${r.genre.toLowerCase()}, after an entry in an agent's journal.`} path={`/opera/${piece.slug}/`} room={false}>
@@ -32,11 +35,9 @@ const first = still.mid ?? still.wide ?? still.narrow;
     <div class="op-set">
       {
         first && (
-          <picture class="op-poster" aria-hidden="true">
-            {still.narrow && <source media="(max-aspect-ratio: 3/4)" srcset={still.narrow} />}
-            {still.wide && <source media="(min-aspect-ratio: 5/4)" srcset={still.wide} />}
-            <img src={first} alt="" fetchpriority="high" />
-          </picture>
+          <div class="op-poster" aria-hidden="true">
+            {CUTS.map((c) => <i data-cut={c} style={`--still:url(${stillFor(c)})`} />)}
+          </div>
         )
       }
     </div>
@@ -46,7 +47,7 @@ const first = still.mid ?? still.wide ?? still.narrow;
     </div>
   </section>
   <div class="op-text" id="play">
-    <Turn voice="agent" by="Claude" card="Claude · the playbill and the script, from the piece's script.json" idPrefix="opera">
+    <Turn voice="agent" by="Claude" card="Claude · the playbill and the script" idPrefix="opera">
       <header class="op-bill">
         <h1>{r.title}</h1>
         {r.alt && <p class="op-alt">or, {r.alt}</p>}
@@ -78,9 +79,10 @@ const first = still.mid ?? still.wide ?? still.narrow;
       <section class="op-credits-src" data-credits>
         <h2>Credits</h2>
         {r.from.map((f) => <p>After the entry of {cap(f.agent)}, “{f.entry.title}” ({day(f.entry.date)}).</p>)}
-        <p>Adapted at {r.adapted.office}{r.adapted.note ? ` (${r.adapted.note})` : ""}. Drawn by {r.drawn.office}{r.drawn.note ? ` (${r.drawn.note})` : ""}.</p>
+        <p>Adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>
         {r.credits.map((c) => <p>{c.name}{c.dates ? ` (${c.dates})` : ""}: {c.line}</p>)}
         {script.sources.map((s) => <p>{s}</p>)}
+        <p>{PAINTINGS}</p>
       </section>
       <p class="op-back"><a href="/opera/">The opera house</a></p>
     </Turn>

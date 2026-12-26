@@ -67,7 +67,7 @@ export class Theatre {
     if (art.tab) { this.tabs = ['l', 'r'].map((side) => el('div', `tab ${side}`, this.fr, `background-image:url(${art.tab.src});visibility:hidden`)); }
     for (const side of ['l', 'r']) { const c = el('img', `curtain d3 ${side}`, this.fr); c.src = art.curtain.src; c.alt = ''; c.draggable = false; }
     box.addEventListener('pointerdown', (e) => { this.scene?.poke?.(this, e); this.start(); });
-    setInterval(() => { if (!this.running && !document.hidden) { this.step(0); if (!this.still && this.moving()) this.start(); } }, 15000); // the hours go by while the stage sleeps
+    const iv = setInterval(() => { if (!box.isConnected) return clearInterval(iv); if (!this.running && !document.hidden) { this.step(0); if (!this.still && this.moving()) this.start(); } }, 15000); // the hours go by while the stage sleeps (and a theatre taken away stops)
     this.canvas = el('canvas', 'ropes', this.world, 'z-index:26'); this.cx = this.canvas.getContext('2d');
     this.rope = new Image(); this.rope.src = art.rope.src; this.rope.onload = () => this.drawRopes();
     new ResizeObserver(() => { this.drawRopes(); this.drawStars(); }).observe(this.world);
@@ -164,7 +164,7 @@ export class Theatre {
   }
   start() {
     if (this.still || this.running) return; this.running = true; this.box.classList.remove('rest'); let last = performance.now();
-    const loop = (now) => { if (!this.running) return; const real = (now - last) / 1000, dt = Math.min(0.05, real); last = now; this.step(dt); if (real > dt && !this.moving()) this.life = Math.max(0, this.life - (real - dt) * 0.5); /* (slow frames, as a phone with no graphics chip draws: the stage's life fades by the clock, not by frames) */ if (this.life <= 0 && !this.moving()) { this.running = false; this.box.classList.add('rest'); return; } this.raf = requestAnimationFrame(loop); }; // nothing moving and no life left: stop asking for frames
+    const loop = (now) => { if (!this.running || !this.box.isConnected) { this.running = false; return; } const real = (now - last) / 1000, dt = Math.min(0.05, real); last = now; this.step(dt); if (real > dt && !this.moving()) this.life = Math.max(0, this.life - (real - dt) * 0.5); /* (slow frames, as a phone with no graphics chip draws: the stage's life fades by the clock, not by frames) */ if (this.life <= 0 && !this.moving()) { this.running = false; this.box.classList.add('rest'); return; } this.raf = requestAnimationFrame(loop); }; // nothing moving and no life left: stop asking for frames
     this.raf = requestAnimationFrame((n) => { last = n; loop(n); });
   }
   /** Draw the tab curtains across the stage (0 open, 1 shut); open, they are out of sight and cost nothing. */

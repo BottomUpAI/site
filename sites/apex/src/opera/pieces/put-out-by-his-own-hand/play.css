@@ -18,8 +18,8 @@
 .op-set .th[data-cut=wide] .curtain{--vis:min(var(--w),5cqw)}
 @media (max-height:520px){.op-set .pg{font-size:16px;padding:8px 14px 10px}}
 .op-set .sky{display:none}
-.op-set /* the set is cut for the window (see CUTS in snuffer.js): the proscenium is thinner,.op-set the card hangs in its own band under the valance,.op-set and the plate's part that fills the frame is what is left */
-.th{--tv:min(6.5cqw,7cqh);--bb:min(5.5cqw,6cqh);--cb:96px;--tb:calc(var(--tv) + var(--cb));
+/* the set is cut for the window (see CUTS in stage.js): the proscenium is thinner, the card hangs in its own band under the valance, and the plate's part that fills the frame is what is left */
+.op-set .th{--tv:min(6.5cqw,7cqh);--bb:min(5.5cqw,6cqh);--cb:96px;--tb:calc(var(--tv) + var(--cb));
   --k:min(calc(100cqw / var(--vw)),calc((100cqh - var(--tb) - var(--bb)) / var(--vh)));--hp:calc(var(--k)*1536);
   --wl:calc(50cqw - var(--k)*var(--cx));--wt:calc(var(--tb) + (100cqh - var(--tb) - var(--bb)) / 2 - var(--k)*var(--cy))}
 .op-set .world{left:var(--wl);top:var(--wt)}

@@ -15,17 +15,30 @@ if (root instanceof HTMLElement && bar && nav) {
   begin.className = "op-begin";
   begin.textContent = "Begin";
   bar.prepend(begin);
+  // while the play loads the stage is busy and Begin looks pressed; a screen reader hears "Loading" once
+  const status = document.createElement("span");
+  status.className = "op-sr";
+  status.setAttribute("role", "status");
+  bar.append(status);
   begin.addEventListener("click", async () => {
     if (begin.getAttribute("aria-disabled")) return;
     begin.setAttribute("aria-disabled", "true");
+    root.setAttribute("aria-busy", "true");
+    status.textContent = "Loading";
     try {
       const load = loaders[root.dataset["opera"] ?? ""];
       if (!load) throw new Error("no such piece");
       const [player, piece] = await Promise.all([import("./player.js"), load()]);
       await player.begin({ root, begin, piece: piece.default });
     } catch (e) {
+      // what a failed start made is taken away (the theatre, the credits, the controls), so a second press starts clean
+      for (const x of root.querySelectorAll(".op-set > :not(.op-poster), dialog.op-credits, .op-bar > button:not(.op-begin)")) x.remove();
+      if (!begin.isConnected) bar.prepend(begin);
       begin.removeAttribute("aria-disabled");
       console.warn("the play did not start", e);
+    } finally {
+      root.removeAttribute("aria-busy");
+      status.textContent = "";
     }
   });
 }

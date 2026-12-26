@@ -32,4 +32,6 @@ export function stageNoise(kind) {
   }
 }
 /** Stop the sound at once (held, or sound turned off, or the credits open) and let it go on again: the context is suspended, so a crow already scheduled waits too. */
+/** Whether the sound is going: "none" before Sound is first pressed, else the context's state (for the tests). */
+export const stageNoiseState = () => ac?.state ?? 'none';
 export function stageNoiseHush(on) { if (!ac) return; if (on) ac.suspend(); else ac.resume(); }

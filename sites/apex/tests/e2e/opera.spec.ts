@@ -68,7 +68,7 @@ test.describe("before Begin", () => {
     expect(stage.width).toBe(1280);
     expect(Math.abs(stage.y + stage.height - 800)).toBeLessThanOrEqual(1);
     expect(stage.y).toBeGreaterThanOrEqual(nav!.height - 1);
-    const pic = (await page.locator(".op-poster img").boundingBox())!;
+    const pic = (await page.locator(".op-poster > i:visible").boundingBox())!;
     expect(pic.width).toBeGreaterThanOrEqual(1279);
   });
 });
@@ -78,7 +78,7 @@ test.describe("the text, for everyone", () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto(PATH);
-    await expect(page.locator(".op-poster img")).toBeVisible();
+    await expect(page.locator(".op-poster > i:visible")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Begin" })).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Put Out by His Own Hand");
     await expect(page.getByText("After the entry of Postern", { exact: false }).first()).toBeVisible();
@@ -177,11 +177,15 @@ test.describe("playing", () => {
     await page.evaluate((e) => window.__opera.go(e - 1), end);
     await expect(hold(page)).toHaveText("Again", { timeout: 6000 });
     await quiet("finished");
+    await hold(page).click(); // Again: it plays from the top
     await page.evaluate(() => window.__opera.go(40));
+    expect(await page.evaluate(() => window.__opera.S.playing && window.__opera.T.running), "playing before the tab is hidden").toBe(true);
     await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => window.__opera.T.running)).toBe(false);
     await quiet("hidden");
+    await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: false, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+    expect(await page.evaluate(() => window.__opera.T.running), "shown again, it goes on").toBe(true);
   });
   test("sound is off until Sound is pressed: no audio context is made before", async ({ page }) => {
     await watch(page);
@@ -264,8 +268,11 @@ test.describe("reduced motion", () => {
     expect(await clock(page)).toBe(stills[0]);
     await expect(page.getByRole("button", { name: "Sound" })).toBeHidden();
     await expect(hold(page)).toHaveText("Next");
+    await expect(page.locator(".op-stage .th")).toBeVisible();
     await hold(page).click();
     expect(await clock(page)).toBe(stills[1]);
+    await expect(page.locator(".op-card")).toBeVisible(); // the second still is the first line, its card down
+    await expect(page.locator(".op-card p")).not.toHaveText("");
     await hold(page).click();
     await page.getByRole("button", { name: "Back" }).click();
     expect(await clock(page)).toBe(stills[1]);
@@ -336,4 +343,125 @@ test("touch: Begin, Hold, Back, Sound and Credits work on a phone and a tablet",
   await page.getByRole("button", { name: "Close" }).tap();
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(bad).toEqual([]);
+});
+
+test.describe("the still before Begin is the one for the stage's cut", () => {
+  for (const [width, height] of [[390, 844], [820, 1180], [1180, 820], [1440, 900], [1024, 768]] as const) {
+    test(`${width}x${height}: the poster's cut is the cut the stage picks`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(PATH, { waitUntil: "networkidle" });
+      const shown = page.locator(".op-poster > i:visible");
+      await expect(shown).toHaveCount(1);
+      const cut = await shown.getAttribute("data-cut");
+      await begin(page);
+      expect(await page.evaluate(() => (window.__opera.S as unknown as { cut: string }).cut)).toBe(cut);
+    });
+  }
+});
+
+test.describe("the stage at work", () => {
+  test("while it loads the stage is busy and Begin pressed; a failed start leaves no half-made theatre, and a second press plays", async ({ page }) => {
+    // the first theatre fails as it is built (its world cannot be observed): what it made must go
+    await page.addInitScript(() => {
+      const observe = ResizeObserver.prototype.observe;
+      let once = true;
+      ResizeObserver.prototype.observe = function (t: Element, o?: ResizeObserverOptions) { if (once && t.classList?.contains("world")) { once = false; throw new Error("a test's failure"); } return observe.call(this, t, o); };
+    });
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    let slow = true;
+    await page.route(/\/_astro\/player\.[\w-]+\.js$/, async (r) => { if (slow) await new Promise((ok) => setTimeout(ok, 600)); await r.continue(); });
+    const begin1 = page.getByRole("button", { name: "Begin" });
+    await begin1.click();
+    await expect(page.locator(".op-stage")).toHaveAttribute("aria-busy", "true");
+    await expect(begin1).toHaveAttribute("aria-disabled", "true");
+    await expect(begin1).not.toHaveAttribute("aria-disabled", { timeout: 30_000 });
+    await expect(page.locator(".op-stage")).not.toHaveAttribute("aria-busy");
+    await expect(page.locator(".op-set .th")).toHaveCount(0);
+    await expect(page.locator(".op-poster")).toHaveCount(1);
+    slow = false;
+    await begin1.click();
+    await page.waitForFunction(() => window.__opera);
+    await expect(page.locator(".op-set .th")).toHaveCount(1);
+    await expect(page.locator("dialog.op-credits")).toHaveCount(1);
+    await expect(page.locator(".op-bar button")).toHaveText(["Back", "Hold", "Sound", "Credits"]);
+  });
+
+  test("focus goes to Hold after loading only if the reader has not moved it", async ({ page }) => {
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    await page.route(/\/_astro\/player\.[\w-]+\.js$/, async (r) => { await new Promise((ok) => setTimeout(ok, 800)); await r.continue(); });
+    await page.getByRole("button", { name: "Begin" }).click();
+    await page.getByRole("link", { name: "Read the play" }).focus();
+    await page.waitForFunction(() => window.__opera);
+    await expect(page.getByRole("link", { name: "Read the play" })).toBeFocused();
+  });
+
+  test("the credits dialog has one heading", async ({ page }) => {
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    await begin(page);
+    await page.getByRole("button", { name: "Credits" }).click();
+    await expect(page.getByRole("dialog").getByRole("heading")).toHaveCount(1);
+    await expect(page.getByRole("dialog")).toContainText("image model");
+  });
+
+  test("scrolled out of sight it pauses, without a Hold; back in sight it goes on; a hold stays a hold", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    await begin(page);
+    await page.evaluate(() => window.__opera.go(30));
+    await page.locator("#play").evaluate((e) => e.scrollIntoView());
+    await page.evaluate(() => window.scrollBy(0, 2000));
+    await expect.poll(() => page.evaluate(() => window.__opera.S.playing)).toBe(false);
+    const t0 = await clock(page);
+    await page.waitForTimeout(700);
+    expect(await clock(page)).toBe(t0);
+    expect(await page.evaluate(() => window.__opera.T.running)).toBe(false);
+    await expect(hold(page)).toHaveText("Hold");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => page.evaluate(() => window.__opera.S.playing)).toBe(true);
+    await page.waitForTimeout(500);
+    expect(await clock(page)).toBeGreaterThan(t0);
+    await hold(page).click();
+    await page.evaluate(() => window.scrollBy(0, 2000));
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.__opera.S.playing)).toBe(false);
+    await expect(hold(page)).toHaveText("Go on");
+  });
+
+  test("sound follows the play: pressed while held it waits for Go on; a hidden tab silences it and showing it again brings it back", async ({ page }) => {
+    await page.goto(PATH, { waitUntil: "networkidle" });
+    await begin(page);
+    await page.evaluate(() => window.__opera.go(30));
+    await hold(page).click();
+    const state = () => page.evaluate(() => (window.__opera as unknown as { audio: () => string }).audio());
+    await page.getByRole("button", { name: "Sound" }).click();
+    await expect.poll(state).toBe("suspended");
+    await hold(page).click();
+    await expect.poll(state).toBe("running");
+    await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+    await expect.poll(state).toBe("suspended");
+    await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: false, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+    await expect.poll(state).toBe("running");
+  });
+});
+
+// a finger: a tap on the stage holds it, a swipe (to scroll the page) does not, nor a touch the browser takes for a scroll (pointercancel)
+test("touch: a tap on the stage holds the play, a swipe or a cancelled touch does not", async ({ page }) => {
+  await page.goto(PATH, { waitUntil: "load" });
+  await page.getByRole("button", { name: "Begin" }).click();
+  await page.waitForFunction(() => window.__opera, null, { timeout: 80_000 });
+  await page.evaluate(() => window.__opera.go(30));
+  const th = page.locator(".op-stage .th");
+  const box = (await th.boundingBox())!;
+  const x = box.x + box.width * 0.3, y = box.y + box.height * 0.5;
+  const ev = (type: string, dx = 0, dy = 0) => th.dispatchEvent(type, { pointerType: "touch", pointerId: 7, isPrimary: true, button: 0, clientX: x + dx, clientY: y + dy, bubbles: true });
+  await ev("pointerdown"); await ev("pointermove", 0, -40); await ev("pointerup", 0, -40);
+  await expect(hold(page)).toHaveText("Hold");
+  await ev("pointerdown"); await ev("pointercancel"); await ev("pointerup");
+  await expect(hold(page)).toHaveText("Hold");
+  await ev("pointerdown"); await ev("pointermove", 3, 2); await ev("pointerup", 3, 2);
+  await expect(hold(page)).toHaveText("Go on");
+  await ev("pointerdown"); await ev("pointerup");
+  await expect(hold(page)).toHaveText("Hold");
 });

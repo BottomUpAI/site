@@ -3,7 +3,7 @@
 // the words are the page's own (each line in the text under the stage is read from there, so the cards and the text are one source). The stage is hidden from a screen reader.
 import { Theatre } from '../engine/theatre.js';
 import { sharedArt } from '../engine/art.js';
-import { stageNoise, stageNoiseOn, stageNoiseHush } from '../engine/noise.js';
+import { stageNoise, stageNoiseOn, stageNoiseHush, stageNoiseState } from '../engine/noise.js';
 import engineCss from '../engine/theatre.css?url';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -24,7 +24,7 @@ export async function begin({ root, begin: beginBtn, piece }) {
   const words = {};
   for (const e of root.ownerDocument.querySelectorAll('[data-line]')) words[e.dataset.line] = { who: e.dataset.who, text: e.querySelector('.op-say').textContent, note: 'card' in e.dataset, loud: 'loud' in e.dataset };
 
-  const S = { t: still ? STILLS[0] : 0, playing: !still, held: false, sound: false }; let beat = 0;
+  const S = { t: still ? STILLS[0] : 0, playing: !still, held: false, sound: false }; let beat = 0, out = false; // out: the stage scrolled out of sight
   const box0 = set.getBoundingClientRect(); S.cut = cutFor(box0.width / Math.max(1, box0.height));
   const T = new Theatre(set, art, { still, n: 1 });
   T.box.setAttribute('aria-hidden', 'true');
@@ -51,25 +51,42 @@ export async function begin({ root, begin: beginBtn, piece }) {
   const back = button('Back'), hold = button('Hold'), snd = button('Sound'), cred = button('Credits'); snd.setAttribute('aria-pressed', 'false'); cred.setAttribute('aria-haspopup', 'dialog');
   const label = () => { hold.textContent = still ? (beat === STILLS.length - 1 ? 'Again' : 'Next') : S.held ? 'Go on' : S.t >= END ? 'Again' : 'Hold'; };
   const go = (t) => { S.t = t; tf = ''; label(); T.step(0); if (!still) T.start(); };
-  const toggle = () => { if (still) { beat = beat === STILLS.length - 1 ? 0 : beat + 1; return go(STILLS[beat]); } if (S.t >= END) { S.held = false; S.playing = true; return go(0); } S.held = !S.held; S.playing = !S.held; if (S.sound) stageNoiseHush(S.held); label(); T.start(); };
-  back.onclick = () => { if (still) { beat = Math.max(0, beat - 1); return go(STILLS[beat]); } go(backTo(S.t, S.held)); if (!S.held) S.playing = true; T.start(); label(); }; // back one line: held stays held, running keeps running
+  const toggle = () => { if (still) { beat = beat === STILLS.length - 1 ? 0 : beat + 1; return go(STILLS[beat]); } if (S.t >= END) { S.held = false; S.playing = true; return go(0); } S.held = !S.held; S.playing = !S.held && !out; if (out && !S.held) paused = true; hush(); label(); T.start(); };
+  back.onclick = () => { if (still) { beat = Math.max(0, beat - 1); return go(STILLS[beat]); } go(backTo(S.t, S.held)); if (!S.held && !out) S.playing = true; T.start(); label(); }; // back one line: held stays held, running keeps running
   hold.onclick = toggle; card.onclick = () => { if (!still && S.t < END) toggle(); };
-  snd.onclick = async () => { S.sound = !S.sound; snd.setAttribute('aria-pressed', String(S.sound)); if (S.sound) { await stageNoiseOn(); stageNoiseHush(false); } else stageNoiseHush(true); };
-  T.scene.poke = (_, e) => { if (e.button === 0 && e.isPrimary && !still && S.t < END) toggle(); }; // one finger or the left button on the stage
+  snd.onclick = async () => { S.sound = !S.sound; snd.setAttribute('aria-pressed', String(S.sound)); if (S.sound) { await stageNoiseOn(); hush(); } else stageNoiseHush(true); };
+  // the left button on the stage holds or goes on at once; a finger only when it is lifted where it came down (a swipe to scroll is not a tap)
+  let tap = null; const far = (e) => Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10;
+  T.scene.poke = (_, e) => { if (!e.isPrimary || still || S.t >= END) return; if (e.pointerType === 'mouse') { if (e.button === 0) toggle(); } else tap = { id: e.pointerId, x: e.clientX, y: e.clientY }; };
+  T.box.addEventListener('pointermove', (e) => { if (tap && e.pointerId === tap.id && far(e)) tap = null; });
+  T.box.addEventListener('pointercancel', () => { tap = null; });
+  T.box.addEventListener('pointerup', (e) => { const ok = tap && e.pointerId === tap.id && !far(e); tap = null; if (ok && !still && S.t < END) toggle(); });
   const sceneTick = T.scene.tick.bind(T.scene); T.scene.tick = (Tt, dt) => { const p0 = S.t, was = S.playing; sceneTick(Tt, dt); if (S.t > p0) S.cue(p0, S.t); if (was && !S.playing) label(); };
-  document.addEventListener('visibilitychange', () => (document.hidden ? T.stop() : T.start())); // a hidden tab asks for no frames
+  // a hidden tab asks for no frames and makes no sound; shown again, the sound comes back only if it is on and the play is going
+  const hush = () => { if (S.sound) stageNoiseHush(!S.playing || S.held || document.hidden || out); };
+  document.addEventListener('visibilitychange', () => { if (!T.box.isConnected) return; hush(); if (document.hidden) T.stop(); else if (S.playing) T.start(); });
 
   // the credits, in a dialog; the play waits behind them
   const dlg = el('dialog', 'op-credits'), h = el('h2', '', 'Credits'), body = el('div'), form = el('form'), close = button('Close'); dlg.setAttribute('aria-labelledby', 'op-credits-h'); h.id = 'op-credits-h'; form.method = 'dialog'; form.append(close); dlg.append(h, body, form); root.append(dlg);
   let wasPlaying = false;
-  cred.onclick = () => { wasPlaying = S.playing; S.playing = false; stageNoiseHush(true); body.replaceChildren(...root.ownerDocument.querySelector('[data-credits]').cloneNode(true).childNodes); dlg.showModal(); };
-  dlg.onclose = () => { S.playing = wasPlaying && !S.held; if (S.sound && !S.held) stageNoiseHush(false); if (S.playing) T.start(); cred.focus(); };
+  cred.onclick = () => { wasPlaying = S.playing; S.playing = false; stageNoiseHush(true); const src = root.ownerDocument.querySelector('[data-credits]').cloneNode(true); src.querySelector('h2')?.remove(); body.replaceChildren(...src.childNodes); dlg.showModal(); };
+  dlg.onclose = () => { S.playing = wasPlaying && !S.held && !out; hush(); if (S.playing) T.start(); cred.focus(); };
   close.onclick = () => dlg.close();
 
+  // a play nobody sees waits: scrolled out of sight (under 5 percent of the stage showing) it pauses as Hold does, and goes on by itself when it is back; a hold stays a hold
+  let paused = false;
+  if (!still) new IntersectionObserver(([e]) => {
+    out = e.intersectionRatio < 0.05;
+    if (out && S.playing) { paused = true; S.playing = false; T.stop(); }
+    else if (!out && paused) { paused = false; if (!S.held && !dlg.open && S.t < END) { S.playing = true; T.start(); } }
+    hush();
+  }, { threshold: [0, 0.05, 0.1] }).observe(T.box);
+
   if (still) { snd.hidden = true; go(STILLS[0]); }
-  beginBtn.replaceWith(back, hold, snd, cred); label(); bar.removeAttribute('aria-busy');
+  const mine = [beginBtn, root.ownerDocument.body, null].includes(root.ownerDocument.activeElement); // focus goes to Hold only if the reader has not moved it while the play loaded
+  beginBtn.replaceWith(back, hold, snd, cred); label();
   if (!still) T.start();
   requestAnimationFrame(() => requestAnimationFrame(() => poster?.remove())); // the first frame is drawn under it before it goes
-  hold.focus();
-  globalThis.__opera = { T, S, go, END, STILLS, CARDS }; // for the tests and the memory tool
+  if (mine) hold.focus();
+  globalThis.__opera = { T, S, go, END, STILLS, CARDS, audio: stageNoiseState }; // for the tests and the memory tool
 }
