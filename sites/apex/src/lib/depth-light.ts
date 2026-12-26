@@ -17,7 +17,7 @@ export const BOARDS: readonly { id: string; z: number; tw?: number }[] = [
   { id: "breaker-a", z: 0.74, tw: 1.06 },
   { id: "breaker-b", z: 0.87, tw: 0.94 },
   { id: "foam", z: 1, tw: 1.06 },
-  { id: "town", z: 0.1 }, // the town on the far shore: seen through the same air as the far sea, but kept legible
+  { id: "town", z: 0.1, tw: 0.95 }, // the town on the far shore: seen through the same air as the far sea, but kept legible
   { id: "farship", z: 0.02 },
   { id: "ship", z: 0.6 },
   { id: "beast", z: 0.8 },
@@ -60,8 +60,8 @@ export function matrixFor(id: BoardId, h: Hour): Matrix {
   const isCloud = id === "cloud", isSky = id === "sky", isTown = id === "town";
   // air between: far boards take the sky's colour at the horizon, a little; more in the morning mist, less at noon
   const mist = (h.morning ? 0.05 : 0) * (1 - h.high);
-  let k = day * (0.15 * far ** 1.4 + mist * far) + h.night * (0.22 * far ** 1.2);
-  if (isTown) k *= 0.45;
+  let k = day * (0.11 * far ** 1.4 + mist * far) + h.night * (0.22 * far ** 1.2);
+  if (isTown) k *= 0.3;
   if (isCloud) k = day * 0.1 + h.night * 0.3;
   if (isSky) k = 0;
   const hazeC = mixRGB(h.haze, h.warm, clamp(h.warmA * 1.4) * 0.55 * day);
@@ -71,11 +71,11 @@ export function matrixFor(id: BoardId, h: Hour): Matrix {
   const gNight: RGB = isCloud || isSky ? [0.5, 0.58, 0.82] : [lerp(0.55, 0.36, z), lerp(0.64, 0.46, z), lerp(0.9, 0.74, z)];
   const g: RGB = mixRGB(gDay, gNight, h.night);
   // brightness: far lighter, near darker and richer; contrast the other way about
-  const dayB = isSky ? 1 : 1.05 - 0.11 * z + 0.02 * h.high * far;
+  const dayB = isSky ? 1 : 1.04 - 0.15 * z + 0.02 * h.high * far;
   const nightB = isCloud || isSky ? 1 : 1.18 - 0.2 * z;
   const b = lerp(dayB, nightB, h.night) * (board?.tw ?? 1);
-  const c = isSky ? 1 : lerp(1.0 - 0.1 * far + 0.07 * z, 1 - 0.05 * far + 0.04 * z, h.night);
-  const s = isSky ? 1 : lerp(0.9 + 0.2 * z, 0.8 + 0.15 * z, h.night);
+  const c = isSky ? 1 : lerp(1.02 - 0.07 * far + 0.07 * z, 1 - 0.05 * far + 0.04 * z, h.night);
+  const s = isSky ? 1 : lerp(1.14 + 0.14 * z + (isTown ? 0.1 : 0), 0.8 + 0.15 * z, h.night);
   // out = c * ((1-k) * diag(g*b) * Sat(s) * in + k * hazeC - .5) + .5
   const L = [0.2126, 0.7152, 0.0722];
   const m: Matrix = [];

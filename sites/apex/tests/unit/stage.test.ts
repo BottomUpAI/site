@@ -225,11 +225,11 @@ describe("the hour", () => {
       expect(worst.night).toBeLessThan(0.03);
     }
   });
-  test("the gels and the footlights lie under the sign and the plaques, so their text keeps its own contrast at every light", () => {
+  test("the footlights lie under the sign and the plaques, so their text keeps its own contrast at every light; no gel, veil or blend lies over the boards (stage-light-2)", () => {
     const css = readFileSync(new URL("../../src/styles/stage.css", import.meta.url), "utf8");
     const z = (sel: string) => Number(new RegExp(`${sel.replace(/[.]/g, "\\.")} \\{[^}]*z-index: (\\d+)`).exec(css)?.[1]);
-    expect(SIGN.z).toBeGreaterThan(z(".warm"));
-    expect(SIGN.z).toBeGreaterThan(z(".gel"));
+    expect(css).not.toMatch(/\.(warm|gel)\b|\.stage::after/); // the old overlays are gone: the light is each board's own (lib/depth-light.ts)
+    expect(css).not.toMatch(/mix-blend-mode:\s*(multiply|soft-light|color|overlay)/);
     expect(SIGN.z).toBeGreaterThan(z(".glow"));
     expect(SIGN.z).toBeGreaterThan(Math.max(...ROWS.map((r) => r.z + 1)));
     expect(SIGN.z).toBeLessThan(z(".frame")); // its wires start under the valance
