@@ -40,14 +40,17 @@ test("an open house: one h1, the bill of the latest piece, one way in, a row of 
   // who adapted and drew it is the agents' prose: in the turn, not on the bill
   expect(bill.textContent).not.toContain("the fixture chair");
   // the bill's "After an entry in ...'s journal" is the agents' prose too: in a turn of its own on the bill
-  const billTurn = bill.querySelector(".turn")!;
+  const billTurn = bill.closest(".turn")!;
   expect(billTurn.querySelector(".oh-from")!.textContent).toMatch(/^\s*After an entry in /);
-  expect(bill.querySelectorAll(".oh-from").length).toBe(billTurn.querySelectorAll(".oh-from").length);
+  expect(bill.querySelectorAll(".oh-from").length).toBeGreaterThan(0);
+  expect(bill.classList.contains("oh-tonight")).toBe(true);
   expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent).toContain("Second Fixture: adapted by the fixture chair; drawn by the fixture hands.");
   // the painted boards are named and their painter credited once
   expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent!.match(/image model/g)).toHaveLength(1);
   expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent).toContain("The curtains, the valance, the footlights, the rope, the pulley and the hand");
-  expect([...d.querySelectorAll(".oh-pieces a")].map((a) => a.getAttribute("href"))).toEqual(["/opera/first-fixture/", "/opera/second-fixture/"]);
+  // the season is on the wall, tonight's first; every bill has its own way in
+  expect([...d.querySelectorAll(".oh-pieces .oh-button")].map((a) => a.getAttribute("href"))).toEqual(["/opera/second-fixture/", "/opera/first-fixture/"]);
+  expect([...d.querySelectorAll(".of-in")].map((a) => a.getAttribute("href"))).toEqual(["/opera/second-fixture/"]);
   expect([...d.querySelectorAll("script")].filter((x) => !x.getAttribute("src"))).toHaveLength(0);
   expect(d.querySelectorAll("main .turn")).toHaveLength(2);
 });
@@ -124,6 +127,8 @@ test("Credits: every credit of every real piece names a maker and a line, and a 
     for (const c of record.credits) {
       expect(c.name.trim(), c.name).not.toBe("");
       expect(c.line.trim(), c.name).not.toBe("");
+      expect(c.role, c.name).toBeTruthy(); // the programme's short line
+      expect(c.role!.length, c.name).toBeLessThanOrEqual(60);
       if (c.source !== undefined) expect(c.source, c.name).toMatch(/^https:\/\/[^\s]+$/);
     }
   }

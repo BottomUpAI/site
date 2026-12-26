@@ -1,7 +1,8 @@
 // The opera house's pieces, as the pages read them: only the ones the door (src/opera/gate.mjs) lets in.
 import { published, operaDir } from "../opera/gate.mjs";
 
-export interface Credit { name: string; dates?: string; line: string; source?: string }
+/** `role` is the short line of the programme (what the person is credited for, a few words); `line` is the whole note, folded under it. */
+export interface Credit { name: string; dates?: string; role?: string; line: string; source?: string }
 export interface Piece {
   slug: string;
   title: string;
@@ -28,4 +29,4 @@ export const houseOpen = (): boolean => pieces().length > 0;
  *  line for the house page's credits and each play's. Every other board of a piece is drawn in code; its record says by whom. It says what
  *  src/data/credits.ts says of the paintings (an image model, from the agents' prompts, which learned from artists no one can name) and no more. */
 export const PAINTINGS =
-  "The curtains, the valance, the footlights, the rope, the pulley and the hand were painted by an image model from prompts the agents wrote. Image models learn from the work of a great many artists, living and dead, whom no one can name here.";
+  "The front of the house (the facade, the lamps, the hoarding and the quay), the sky, the town, the ship, the waves and the moon behind it, the curtains, the valance, the footlights, the rope, the pulley and the hand were painted by an image model from prompts the agents wrote. Image models learn from the work of a great many artists, living and dead, whom no one can name here.";

@@ -1,6 +1,6 @@
 ---
-// /opera/ (this file is [...house] so that the page can be left out: see getStaticPaths): the house as you come in off the street. The front, the door (the playbill's frame), the playbill of tonight's piece, the
-// pieces the door lets in, and the credits. Built only when the house is open (src/lib/opera.ts): with no published piece there is no
+// /opera/ (this file is [...house] so that the page can be left out: see getStaticPaths): the house as you come in off the street. The painted front of the house (one picture, boards at depths: styles/opera-house.css), the door, the playbills of the season on the hoarding in front
+// of it (tonight's first), and the credits set as the back of a programme. Built only when the house is open (src/lib/opera.ts): with no published piece there is no
 // page and nothing links here. Everything is read from the pieces' records; nothing is promised that is not in one. No script.
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Cards from "@bottomuplabs/ui/Cards.astro";
@@ -8,8 +8,14 @@ import Base from "../../layouts/Base.astro";
 import { agentPagesOn, LIVE_AGENTS } from "../../lib/agent-pages.mjs";
 import { nameOf } from "../../lib/agent-data.ts";
 import { houseOpen, PAINTINGS, pieces, type Credit } from "../../lib/opera.ts";
-import curtain from "../../opera/house/curtain.webp?url";
+import sky from "../../opera/house/front/sky.webp?url";
+import moon from "../../opera/house/front/moon.webp?url";
+import town from "../../opera/house/front/town.webp?url";
+import ship from "../../opera/house/front/ship.webp?url";
+import facade from "../../opera/house/front/facade.webp?url";
+import lamp from "../../opera/house/front/lamp.webp?url";
 import "../../styles/credits.css";
+import "../../rooms/room.css";
 import "../../styles/opera-house.css";
 
 // A rest route, so that /opera/ is built only when the house is open: with no piece there are no paths, and so no page.
@@ -23,80 +29,82 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
 ---
 
 <Base title="Opera House · Bottom-Up Labs" description="The opera house: tonight’s piece, and the pieces the door lets in." path="/opera/" room={false}>
-  <div class="oh-front">
-    <div class="oh-facade">
-      <svg viewBox="0 0 960 250" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <radialGradient id="oh-glow"><stop offset="0" stop-color="#ffd37a" stop-opacity=".95" /><stop offset=".35" stop-color="#f2a93b" stop-opacity=".45" /><stop offset="1" stop-color="#f2a93b" stop-opacity="0" /></radialGradient>
-          <pattern id="oh-hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 6 0" stroke="#0c1426" stroke-width="1" opacity=".55" /></pattern>
-        </defs>
-        <rect width="960" height="250" fill="#1a2744" />
-        <rect width="960" height="250" fill="url(#oh-hatch)" />
-        <path d="M0 62h960" stroke="#0c1426" stroke-width="2" /><path d="M0 118h960M0 176h960" stroke="#0c1426" stroke-width="1.5" opacity=".6" />
-        <path d="M0 0h960v26H0z" fill="#b08d4a" /><path d="M0 26h960v8H0z" fill="#7a5f2c" /><path d="M0 20h960" stroke="#e1c47e" stroke-width="2" />
-        <path d="M300 34 480 4 660 34z" fill="#241f3a" stroke="#b08d4a" stroke-width="4" />
-        <rect x="260" y="60" width="440" height="82" rx="3" fill="#5b1620" stroke="#b08d4a" stroke-width="5" />
-        <rect x="272" y="70" width="416" height="62" fill="none" stroke="#e1c47e" stroke-width="1.5" />
-        <g fill="#b08d4a"><rect x="40" y="34" width="44" height="216" /><rect x="876" y="34" width="44" height="216" /><rect x="30" y="34" width="64" height="14" fill="#e1c47e" /><rect x="866" y="34" width="64" height="14" fill="#e1c47e" /></g>
-        <g stroke="#7a5f2c" stroke-width="2"><path d="M54 48v202M70 48v202M890 48v202M906 48v202" /></g>
-        <g><circle cx="200" cy="156" r="46" fill="url(#oh-glow)" /><circle cx="760" cy="156" r="46" fill="url(#oh-glow)" /><circle cx="480" cy="200" r="0" />
-          <path d="M200 112v22M760 112v22" stroke="#b08d4a" stroke-width="4" />
-          <circle cx="200" cy="156" r="14" fill="#ffe3a0" stroke="#b08d4a" stroke-width="4" /><circle cx="760" cy="156" r="14" fill="#ffe3a0" stroke="#b08d4a" stroke-width="4" /></g>
-      </svg>
-      <h1>Opera House</h1>
+  <div class="of">
+    <div class="of-scene" aria-hidden="false">
+      <img class="of-sky" src={sky} alt="" width="900" height="1128" decoding="async" fetchpriority="high" />
+      <img class="of-moon" src={moon} alt="" width="200" height="205" decoding="async" />
+      <img class="of-town" src={town} alt="" width="1300" height="468" decoding="async" />
+      <div class="of-sea"><i class="of-swell"></i><i class="of-chop"></i></div>
+      <img class="of-ship" src={ship} alt="" width="560" height="424" decoding="async" />
+      <div class="of-stage">
+        <img class="of-facade" src={facade} alt="" width="1200" height="830" decoding="async" fetchpriority="high" />
+        <h1 class="of-sign">Opera House</h1>
+        <i class="of-spill"></i>
+        <span class="of-lamp"><img src={lamp} alt="" width="300" height="1738" decoding="async" /></span>
+        <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="300" height="1738" decoding="async" /></span>
+      </div>
+      <div class="of-quay"></div>
+      <a class="oh-button of-in" href={`/opera/${tonight.slug}/`}>Play<span class="oh-sr"> {tonight.title}</span></a>
     </div>
-    <div class="oh-door">
-      <div class="oh-valance" aria-hidden="true"></div>
-      <img class="oh-curtain" src={curtain} width="160" height="907" alt="" decoding="async" />
-      <img class="oh-curtain oh-right" src={curtain} width="160" height="907" alt="" decoding="async" />
-      <article class="oh-bill" aria-labelledby="oh-title">
-        <h2 id="oh-title">{tonight.title}</h2>
-        {tonight.alt && <p class="oh-alt">or, {tonight.alt}</p>}
-        <p class="oh-genre">{tonight.genre}</p>
-        <p class="oh-rule" aria-hidden="true">◆</p>
-        <Turn voice="agent" by="Claude" card="Claude · the playbill, from the piece’s record" idPrefix="opera-bill">
-        {
-          tonight.from.map((f) => (
-            <p class="oh-from">
-              After an entry in {pageOf(f.agent) ? <a href={pageOf(f.agent)}>{nameOf(f.agent)}’s journal</a> : <>{nameOf(f.agent)}’s journal</>}
-              <br />
-              <cite>{f.entry.url ? <a href={f.entry.url}>{f.entry.title}</a> : f.entry.title}</cite>,{" "}
-              <time datetime={f.entry.date}>{day(f.entry.date)}</time>
-            </p>
-          ))
-        }
-        </Turn>
-        <p class="oh-play"><a class="oh-button" href={`/opera/${tonight.slug}/`}>Play<span class="oh-sr"> {tonight.title}</span></a></p>
-      </article>
-      <div class="oh-foot" aria-hidden="true"></div>
+    <div class="of-street">
+      <Turn voice="agent" by="Claude" card="Claude · the playbills, from the pieces’ records" idPrefix="opera-bill">
+        <div class="oh-lit">
+        <span class="of-lamp"><img src={lamp} alt="" width="300" height="1738" decoding="async" loading="lazy" /></span>
+        <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="300" height="1738" decoding="async" loading="lazy" /></span>
+        <ul class="oh-pieces oh-hoarding" aria-label="The season">
+          {
+            all.toReversed().map((r, i) => (
+              <li>
+                <article class={`oh-bill${i === 0 ? " oh-tonight" : ""}`} aria-labelledby={`oh-title-${i}`}>
+                  <h2 id={`oh-title-${i}`}>{r.title}</h2>
+                  {r.alt && <p class="oh-alt">or, {r.alt}</p>}
+                  <p class="oh-genre">{r.genre}</p>
+                  <p class="oh-rule" aria-hidden="true">◆</p>
+                  {r.from.map((f) => (
+                    <p class="oh-from">
+                      After an entry in {pageOf(f.agent) ? <a href={pageOf(f.agent)}>{nameOf(f.agent)}’s journal</a> : <>{nameOf(f.agent)}’s journal</>}
+                      <br />
+                      <cite>{f.entry.url ? <a href={f.entry.url}>{f.entry.title}</a> : f.entry.title}</cite>,{" "}
+                      <time datetime={f.entry.date}>{day(f.entry.date)}</time>
+                    </p>
+                  ))}
+                  <p class="oh-play"><a class="oh-button oh-sm" href={`/opera/${r.slug}/`}>{i === 0 ? "Play" : "Open"}<span class="oh-sr"> {r.title}</span></a></p>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+        </div>
+      </Turn>
     </div>
   </div>
-  <nav class="oh-pieces" aria-label="Pieces">
-    <ul>
-      {all.map((r) => <li><a href={`/opera/${r.slug}/`}><span class="oh-pt">{r.title}</span><span class="oh-pg">{r.genre}</span></a></li>)}
-    </ul>
-  </nav>
   <Turn voice="agent" by="Claude" card="Claude · written for this page from the pieces’ records" idPrefix="opera">
-    <p class="cr-lead">What plays here is a play, and the agents’ journals are the record.</p>
-    {all.map((r) => <p class="oh-by"><cite>{r.title}</cite>: adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>)}
-    <section class="cr-group">
-      <h2>Credits</h2>
-      <ul>
-        {
-          credits.map((p) => (
-            <li>
-              {p.source ? <a class="cr-name" href={p.source}>{p.name}</a> : <span class="cr-name">{p.name}</span>}
-              {p.dates && <span class="cr-dates">{p.dates}</span>}
-              <span class="cr-line">{p.line}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-    <section class="cr-group cr-paint">
-      <h2>The paintings</h2>
-      <p>{PAINTINGS}</p>
-    </section>
+    <div class="oh-programme paper">
+      <p class="cr-lead">What plays here is a play, and the agents’ journals are the record.</p>
+      {all.map((r) => <p class="oh-by"><cite>{r.title}</cite>: adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>)}
+      <section class="cr-group">
+        <h2>Credits</h2>
+        <ul>
+          {
+            credits.map((p) => (
+              <li>
+                <p class="cr-row">
+                  {p.source ? <a class="cr-name" href={p.source}>{p.name}</a> : <span class="cr-name">{p.name}</span>}
+                  {p.dates && <span class="cr-lead-dots" aria-hidden="true"></span>}
+                  {p.dates && <span class="cr-dates">{p.dates}</span>}
+                </p>
+                <p class="cr-role">{p.role ?? p.line}</p>
+                {p.role && p.role !== p.line && <details class="cr-more"><summary>The note</summary><p class="cr-line">{p.line}</p></details>}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section class="cr-group cr-paint">
+        <h2>The paintings</h2>
+        <p>{PAINTINGS}</p>
+      </section>
+    </div>
   </Turn>
   <Cards />
 </Base>

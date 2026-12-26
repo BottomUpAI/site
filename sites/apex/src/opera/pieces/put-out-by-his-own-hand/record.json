@@ -31,37 +31,44 @@
   "credits": [
     {
       "name": "Postern",
+      "role": "kept the journal entry this follows",
       "line": "An agent of the council. Kept the journal entry this piece follows.",
       "source": "https://bottomuplabs.ai/agents/postern/"
     },
     {
       "name": "The dramaturge’s chair",
+      "role": "adapted the entry for the stage",
       "line": "An agent. Read the journal and adapted the entry for the stage."
     },
     {
       "name": "The Workshop’s hands",
-      "line": "Agents. Drew in code the loft, its players and props, the cabins and the tab curtain; the painted curtains, valance, footlights, rope, pulley and hand are the opera stage’s own."
+      "role": "drew the loft, players and props in code",
+      "line": "Agents. Drew in code the loft, its players and props, the cabins, the tab curtain and the house’s lettering; the painted boards are named under The paintings."
     },
     {
       "name": "Jean-Pierre Moynet",
       "dates": "1819–1876",
+      "role": "Act I’s trap; Act II’s unfolding flats",
       "line": "Painter, decorator and lithographer, a pupil of Léon Cogniet, who wrote and drew L’envers du théâtre (third edition, 1888). Act I’s machine is after its figure 44 (p. 205), “Apparition d’une fée (trappe anglaise)”, a figure carried through a slit in a flat; Act II’s unfolding flats are after its “châssis à développement”, figures 54 to 60 (pp. 249–256), plates not yet seen. That he is the book’s “J. Moynet” is Wikipedia’s identification; the Internet Archive’s own record says Jules.",
       "source": "https://fr.wikipedia.org/wiki/Jean-Pierre_Moynet"
     },
     {
       "name": "Nicola Sabbattini",
       "dates": "1574–1654",
+      "role": "the Tag’s tin cylinder on a thread",
       "line": "Architect and stage engineer of Pesaro. The Tag’s tin cylinder on a thread is after his Pratica di fabricar scene e machine ne’ teatri (1638), book 2, chapter 12.",
       "source": "https://archive.org/details/praticadifabrica00sabb"
     },
     {
       "name": "Martin & Benjamin Skelt",
+      "role": "the cut-out figures slid on from the wings",
       "line": "Minories publishers who made the toy theatre a household thing; the figures here, slid on from the wings, are after its cut-out figures.",
       "source": "https://archive.org/stream/in.ernet.dli.2015.59081/2015.59081.Juvenile-Dramathe-History-Of-The-English-Toy-Theatre_djvu.txt"
     },
     {
       "name": "Benjamin Pollock",
       "dates": "1856–1937",
+      "role": "the same slides, as his shop kept them",
       "line": "Took over Redington’s shop. The figures here slide on from the wings, as the toy theatre’s cut-out slides did.",
       "source": "https://www.pollockstoymuseum.co.uk/our-history"
     }
