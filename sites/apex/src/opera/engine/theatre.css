@@ -1,0 +1,32 @@
+/* The stage, scoped to .op-set; ported from the prototype page by one rule: every selector is under .op-set. */
+.op-set .th{container-type:size;position:absolute;inset:0;overflow:hidden;background:#0b1018;isolation:isolate;user-select:none;-webkit-user-select:none;--hp:min(calc(var(--hf,1)*100cqh),calc(var(--fit,1.33)*100cqw));--k:calc(var(--hp)/1536);--n:1}
+.op-set .pl{position:absolute;inset:0;background:linear-gradient(var(--top) 50%,var(--bot) 50%)}
+.op-set .pl{--pt:calc((100cqh - var(--hp))*.72);filter:var(--tint,none)}
+.op-set .pl b{position:absolute;left:0;right:0;top:calc(var(--pt) + var(--hp)*var(--bt));height:calc(var(--hp)*var(--bh));background:var(--pano) calc(50cqw + var(--hp)*var(--bx)) 0/auto 100% repeat-x;-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.op-set .pl u{position:absolute;left:0;right:0;top:0;height:calc(var(--pt) + var(--hp)*var(--sh,.5));background:var(--sky) center 40%/cover no-repeat;-webkit-mask-image:linear-gradient(#000 calc(100% - var(--hp)*.2),transparent);mask-image:linear-gradient(#000 calc(100% - var(--hp)*.2),transparent)}
+.op-set .pl i{position:absolute;left:calc(50cqw - var(--hp)/3);width:calc(var(--hp)*2/3);top:var(--pt);height:var(--hp);background:var(--img) 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+.op-set .sky{position:absolute;inset:0;background:linear-gradient(rgba(16,44,108,.55),rgba(16,44,108,0) 52%);mix-blend-mode:screen;opacity:var(--n)}
+.op-set .stars{position:absolute;inset:0;width:100%;height:100%;opacity:var(--n);mix-blend-mode:screen;pointer-events:none}
+.op-set .world{position:absolute;left:calc(50cqw - var(--k)*512);top:calc((100cqh - var(--hp))*.72);width:calc(var(--k)*1024);height:var(--hp);pointer-events:none}
+.op-set .pc{position:absolute;will-change:transform;filter:brightness(calc(1 - var(--n)*(var(--dk,0) + 1 - var(--lit,1))))}
+.op-set .pc>img{display:block;width:100%;height:100%}
+.op-set .pc .pc{filter:none}
+.op-set .pc.refl{opacity:.48;filter:brightness(calc(1 - var(--n)*.3)) blur(1px)}
+.op-set .pc.lt{filter:brightness(calc(1 - var(--n)*(var(--dk,0) + 1 - var(--lit,1)))) drop-shadow(calc(var(--k)*5) calc(var(--k)*6) calc(var(--k)*5) rgba(0,0,0,.55))}
+.op-set .rail{filter:brightness(calc((1 - var(--n)*(var(--dk,0) + 1 - var(--lit,1)))*var(--rq,1)))}
+.op-set .ropes{position:absolute;inset:0;width:100%;height:100%;filter:brightness(calc(1 - var(--n)*.12))}
+.op-set .lc{position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.op-set .light{position:absolute;pointer-events:none;opacity:0}
+.op-set .sh{animation:sh 4s ease-in-out infinite alternate}
+@keyframes sh{from{transform:translateX(calc(var(--k)*-7))}to{transform:translateX(calc(var(--k)*7))}}
+.op-set .frame{position:absolute;inset:0;z-index:50;pointer-events:none}
+.op-set .valance{position:absolute;left:0;right:0;top:0;height:min(13.25cqw,11.5cqh);background:center top/auto 100% repeat-x;z-index:3}
+.op-set .foot::after{content:'';position:absolute;left:0;right:0;top:-60%;bottom:0;mix-blend-mode:screen;opacity:var(--n);background:radial-gradient(ellipse 4.6% 34% at 6.2% 62%,rgba(255,226,160,.95),rgba(255,176,84,.5) 45%,transparent),radial-gradient(ellipse 4.6% 34% at 19.7% 62%,rgba(255,226,160,.95),rgba(255,176,84,.5) 45%,transparent),radial-gradient(ellipse 4.6% 34% at 34.3% 62%,rgba(255,226,160,.95),rgba(255,176,84,.5) 45%,transparent),radial-gradient(ellipse 4.6% 34% at 49.5% 62%,rgba(255,226,160,.95),rgba(255,176,84,.5) 45%,transparent),radial-gradient(ellipse 4.6% 34% at 62.5% 62%,rgba(255,226,160,.95),rgba(255,176,84,.5) 45%,transparent),radial-gradient(ellipse 4.6% 34% at 79.3% 62%,rgba(255,226,160,.95),rgba(255,176,84,.5) 45%,transparent),radial-gradient(ellipse 4.6% 34% at 93.7% 62%,rgba(255,226,160,.95),rgba(255,176,84,.5) 45%,transparent);background-size:calc(min(9.5cqw,8.2cqh)*10.29) 100%;background-position:center bottom;background-repeat:repeat-x}
+.op-set .foot{position:absolute;left:0;right:0;bottom:0;height:min(9.5cqw,8.2cqh);background:center bottom/auto 100% repeat-x;z-index:3}
+.op-set .curtain{position:absolute;top:0;height:100cqh;width:auto;z-index:2;--w:calc(100cqh*.1765);--vis:min(var(--w),22cqw)}
+.op-set .curtain.l{left:calc(var(--vis) - var(--w))}
+.op-set .curtain.r{right:calc(var(--vis) - var(--w));transform:scaleX(-1)}
+.op-set .d3{filter:brightness(calc(1 - var(--n)*.5))}
+.op-set .footglow{position:absolute;left:0;right:0;bottom:0;height:20%;z-index:1;background:linear-gradient(to top,rgba(255,170,80,.24),rgba(255,170,80,.06) 50%,rgba(255,170,80,0));opacity:calc(.3 + .7*var(--n));mix-blend-mode:screen}
+@media (prefers-reduced-motion:reduce){.op-set .sh{animation:none}}
+.op-set .rest .sh{animation-play-state:paused}

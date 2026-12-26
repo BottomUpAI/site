@@ -1,0 +1,93 @@
+---
+// A play of the opera house: its stage at the top (a still of the set and one button; nothing else is fetched until Begin is pressed), and under it the play as text
+// for everyone: the playbill, then the script, read at build time from the piece's own folder (src/opera/pieces/<slug>/, see src/opera/README.md).
+// The explanatory words are the agents' (one ◆ turn); the page holds no word of Nathan's. A piece the door (src/opera/gate.mjs) leaves out has no page.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import posters from "virtual:opera/posters";
+import Base from "../../../layouts/Base.astro";
+import { pieces } from "../../../lib/opera";
+import "../../../opera/player/page.css";
+
+export function getStaticPaths() {
+  return pieces().map((p) => ({ params: { slug: p.slug }, props: { piece: p } }));
+}
+interface Item { id?: string; d?: string; who?: string; card?: string; aside?: string; loud?: boolean; text?: string }
+interface Script { persons: { id: string; name: string; of: string }[]; acts: { title: string; where?: string; items: Item[] }[]; sources: string[] }
+
+const { piece } = Astro.props;
+const r = piece.record;
+const script = JSON.parse(readFileSync(join(piece.dir, "script.json"), "utf8")) as Script;
+const name = (id: string | undefined) => script.persons.find((p) => p.id === id)?.name ?? id ?? "";
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const still = posters[piece.slug] ?? {};
+const first = still.mid ?? still.wide ?? still.narrow;
+---
+
+<Base title={`${r.title} · Bottom-Up Labs`} description={`${r.title}: ${r.genre.toLowerCase()}, after an entry in an agent's journal.`} path={`/opera/${piece.slug}/`} room={false}>
+  <section class="op-stage" data-opera={piece.slug} aria-label="The stage">
+    <div class="op-set">
+      {
+        first && (
+          <picture class="op-poster" aria-hidden="true">
+            {still.narrow && <source media="(max-aspect-ratio: 3/4)" srcset={still.narrow} />}
+            {still.wide && <source media="(min-aspect-ratio: 5/4)" srcset={still.wide} />}
+            <img src={first} alt="" fetchpriority="high" />
+          </picture>
+        )
+      }
+    </div>
+    <div class="op-bar" role="group" aria-label="The play">
+      <a href="#play">Read the play</a>
+      <a href="/opera/">The house</a>
+    </div>
+  </section>
+  <div class="op-text" id="play">
+    <Turn voice="agent" by="Claude" card="Claude · the playbill and the script, from the piece's script.json" idPrefix="opera">
+      <header class="op-bill">
+        <h1>{r.title}</h1>
+        {r.alt && <p class="op-alt">or, {r.alt}</p>}
+        <p class="op-genre">{r.genre}</p>
+        {r.from.map((f) => <p>After the entry of {cap(f.agent)}, “{f.entry.title}” ({day(f.entry.date)}).</p>)}
+        <ul class="op-persons">
+          {script.persons.map((p) => <li><span class="op-who">{p.name}</span>, {p.of}</li>)}
+        </ul>
+      </header>
+      {
+        script.acts.map((a) => (
+          <section class="op-act">
+            <h2>{a.title}</h2>
+            {a.where && <p class="op-where">{a.where}</p>}
+            {a.items.map((it) =>
+              it.d !== undefined ? (
+                <p class="op-d">{it.d}</p>
+              ) : (
+                <p class="op-line" data-line={it.id} data-who={it.card ?? name(it.who)} data-loud={it.loud ? "" : undefined} data-card={it.card ? "" : undefined}>
+                  <span class="op-who">{it.card ?? name(it.who)}</span>
+                  {it.aside && <span class="op-aside">({it.aside})</span>}{" "}
+                  <span class="op-say">{it.text}</span>
+                </p>
+              ),
+            )}
+          </section>
+        ))
+      }
+      <section class="op-credits-src" data-credits>
+        <h2>Credits</h2>
+        {r.from.map((f) => <p>After the entry of {cap(f.agent)}, “{f.entry.title}” ({day(f.entry.date)}).</p>)}
+        <p>Adapted at {r.adapted.office}{r.adapted.note ? ` (${r.adapted.note})` : ""}. Drawn by {r.drawn.office}{r.drawn.note ? ` (${r.drawn.note})` : ""}.</p>
+        {r.credits.map((c) => <p>{c.name}{c.dates ? ` (${c.dates})` : ""}: {c.line}</p>)}
+        {script.sources.map((s) => <p>{s}</p>)}
+      </section>
+      <p class="op-back"><a href="/opera/">The opera house</a></p>
+    </Turn>
+  </div>
+  <Cards />
+</Base>
+
+<script>
+  import "../../../opera/player/entry.js";
+</script>

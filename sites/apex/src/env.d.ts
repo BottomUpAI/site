@@ -11,3 +11,13 @@ declare module "*.astro" {
   const Component: AstroComponentFactory;
   export default Component;
 }
+
+// The opera house's virtual modules (src/opera/plugin.mjs).
+declare module "virtual:opera" {
+  const loaders: Record<string, () => Promise<{ default: { scene: unknown; art: Record<string, string> } }>>;
+  export default loaders;
+}
+declare module "virtual:opera/posters" {
+  const posters: Record<string, { narrow?: string; mid?: string; wide?: string }>;
+  export default posters;
+}
