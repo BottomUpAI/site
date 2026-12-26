@@ -62,11 +62,10 @@ html[data-look="chart"] {
   background: repeating-linear-gradient(to bottom, var(--brass-ink) 0 0.32rem, #efe6cf 0.32rem 0.64rem);
 }
 /* the links' words, not their boxes, stand on the column's lines: the first word on the left line, the last on the right */
-/* the planks' seams fall in the gaps between the rooms, never through a word (on a phone the rooms are boxed plates and need none) */
-@media (min-width: 40rem) {
+/* the planks' seams fall in the gaps between the rooms, never through a word (on a phone, 640 and under, the rooms are boxed plates and need none) */
+@media (width > 40rem) {
   .site-nav ul { margin-inline: -0.7rem; }
-  .site-nav li { position: relative; }
-  .site-nav li + li::before { content: ""; position: absolute; inset-block: 0; left: -0.25rem; width: 1px; background: var(--timber-seam); }
+  .site-nav li + li { margin-left: -0.25rem; padding-left: 0.25rem; border-left: 1px solid var(--timber-seam); }
 }
 .site-nav ul a {
   display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.7rem; border: 1px solid transparent; border-radius: 4px; text-underline-offset: 0;
