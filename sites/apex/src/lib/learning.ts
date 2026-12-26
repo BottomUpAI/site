@@ -308,3 +308,43 @@ export const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** A page title the validator accepts: at most 70 characters. */
 export const clip = (title: string) => (title.length > 70 ? `${title.slice(0, 69).trimEnd()}…` : title);
+
+/**
+ * A card's Markdown text cut at its inline code (`x`): the code spans lose their backticks. The fence lines (```lang) are markup and go;
+ * what stands between them is code already, kept as written (a backtick in it is the code's own). A lone backtick stays text; one that
+ * opens a span the text was cut off in (the feed shortens long fronts) goes, and what follows it stays plain.
+ */
+export function codeSpans(text: string): { code: boolean; text: string }[] {
+  const out: { code: boolean; text: string }[] = [];
+  const push = (code: boolean, t: string) => {
+    const last = out.at(-1);
+    if (t === "") return;
+    if (last && !last.code && !code) last.text += t;
+    else out.push({ code, text: t });
+  };
+  const lines = text.split("\n");
+  let fenced = false;
+  let first = true;
+  lines.forEach((line, n) => {
+    if (/^```\w*$/.test(line.trim())) { fenced = !fenced; return; }
+    if (!first) push(false, "\n");
+    first = false;
+    if (fenced) return push(false, line);
+    const last = n === lines.length - 1;
+    for (let i = 0; i < line.length; ) {
+      const open = line.indexOf("`", i);
+      if (open < 0) { push(false, line.slice(i)); break; }
+      const close = line.indexOf("`", open + 1);
+      push(false, line.slice(i, open));
+      if (close > open + 1) { push(true, line.slice(open + 1, close)); i = close + 1; continue; }
+      // no closer: cut off at the text's end (no space after it, on its last line), the backtick goes; else it is a backtick
+      const cut = close < 0 && last && /\S/.test(line[open + 1] ?? "");
+      push(false, line.slice(cut ? open + 1 : open, close < 0 ? undefined : close));
+      i = close < 0 ? line.length : close;
+    }
+  });
+  if (out[0] && !out[0].code) out[0].text = out[0].text.trimStart();
+  const end = out.at(-1);
+  if (end && !end.code) end.text = end.text.trimEnd();
+  return out.filter((s) => s.text !== "");
+}

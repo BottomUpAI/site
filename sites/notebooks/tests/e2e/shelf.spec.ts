@@ -34,3 +34,24 @@ test("320px: no sideways scroll with the shelf; reduced motion draws no transiti
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   if (CHART) expect(await page.locator(".shelf a").first().evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
 });
+
+test("a spine letters a title only whole, never cut short", async ({ page }) => {
+  if (!CHART) return;
+  for (const path of ["/", "/basics/", "/basics/01-outputs/"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    const cut = await page.locator(".shelf .bk-t:not(.sr)").evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
+    expect(cut, path).toEqual([]);
+    // A spine's link still carries its title.
+    await expect(page.locator(".shelf a").first()).toHaveAccessibleName(/^\w.*·/);
+  }
+});
+
+test("the shelf card is no taller than its books need, and stands clear of what follows", async ({ page }) => {
+  if (!CHART) return;
+  await page.goto("/borrowed/", { waitUntil: "networkidle" });
+  expect((await page.locator(".shelf").boundingBox())!.height).toBeLessThan(150);
+  const gap = async (below: string) => (await page.locator(below).first().boundingBox())!.y - ((await page.locator(".shelf").boundingBox())!.y + (await page.locator(".shelf").boundingBox())!.height);
+  expect(await gap("main h2, main h3, .notebook-list")).toBeGreaterThanOrEqual(16);
+  await page.goto("/basics/01-outputs/", { waitUntil: "networkidle" });
+  expect(await gap(".neighbours")).toBeGreaterThanOrEqual(16);
+});

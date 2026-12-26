@@ -42,9 +42,7 @@ html[data-look="chart"] {
 .site-nav {
   position: relative;
   border-bottom: 0; padding-bottom: 9px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 7.5rem, var(--timber-seam) 0 calc(7.5rem + 1px)),
-    var(--timber);
+  background: var(--timber);
 }
 /* the brass rail along its foot, with a rivet every so often */
 .site-nav::after {
@@ -55,7 +53,7 @@ html[data-look="chart"] {
   border-top: 1px solid var(--brass-lo);
 }
 .site-nav nav { align-items: center; padding-block: var(--space-3); }
-.site-nav ul { font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; gap: var(--space-1) var(--space-2); }
+.site-nav ul { flex-wrap: wrap; font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; gap: var(--space-1) var(--space-2); }
 .site-nav .home { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 24px; font: 600 0.9375rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; }
 /* the tide staff, now a brass-capped gauge board bolted to the timber */
 .site-nav .home::before {
@@ -63,9 +61,12 @@ html[data-look="chart"] {
   border: 1px solid var(--brass-ink); box-shadow: 0 0 0 2px var(--brass-mid);
   background: repeating-linear-gradient(to bottom, var(--brass-ink) 0 0.32rem, #efe6cf 0.32rem 0.64rem);
 }
-.site-nav ul { flex-wrap: wrap; }
 /* the links' words, not their boxes, stand on the column's lines: the first word on the left line, the last on the right */
-@media (min-width: 40rem) { .site-nav ul { margin-inline: -0.7rem; } }
+/* the planks' seams fall in the gaps between the rooms, never through a word (on a phone, 640 and under, the rooms are boxed plates and need none) */
+@media (width > 40rem) {
+  .site-nav ul { margin-inline: -0.7rem; }
+  .site-nav li + li { margin-left: -0.25rem; padding-left: 0.25rem; border-left: 1px solid var(--timber-seam); }
+}
 .site-nav ul a {
   display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.7rem; border: 1px solid transparent; border-radius: 4px; text-underline-offset: 0;
 }
@@ -197,7 +198,9 @@ html[data-look="chart"] .day-record .figure { font: 600 var(--step-2)/1.1 var(--
 /* ---- blog: the days round this one (sites/blog/src/components/DayTide.astro) ---- */
   html[data-look="chart"] .daytide { margin: var(--space-5) 0 0; max-width: var(--measure); }
   html[data-look="chart"] .daytide figcaption { font: 500 0.75rem/1.2 var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: color-mix(in srgb, var(--color-fg) 78%, var(--color-bg)); margin-bottom: var(--space-2); }
-  html[data-look="chart"] .daytide .dt-scale { display: block; margin-top: 2px; color: var(--color-muted); }
+  /* two phrases that each hold together, so a narrow caption breaks only after the dot */
+  html[data-look="chart"] .daytide figcaption > span { white-space: nowrap; }
+  html[data-look="chart"] .daytide .dt-scale { color: var(--color-muted); }
   html[data-look="chart"] .daytide ol { list-style: none; margin: 0; padding: var(--space-2) var(--space-2) 0; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; background: var(--plate-bg); border: 1px solid var(--plate-edge); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.55); }
   html[data-look="chart"] .daytide li { display: block; min-width: 0; }
   html[data-look="chart"] .daytide ol { border-bottom: 1px solid var(--plate-edge); border-top: 3px solid var(--chart-brass); }

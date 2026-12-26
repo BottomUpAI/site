@@ -1,7 +1,7 @@
 // The climb's geometry (lib/climb.ts): XP added up, gaps as bands, flags raised when close, a pin.
 import { describe, expect, test } from "vitest";
 import type { Day } from "@bottomuplabs/ui/days";
-import { BOARD, climb, flagsOf } from "../../src/lib/climb.ts";
+import { BOARD, FLAG, climb, flagsOf } from "../../src/lib/climb.ts";
 
 const day = (date: string, xp?: number): Day => ({ version: 2, date, ...(xp === undefined ? { rowing: { km: 1 } } : { mathacademy: { xp, tasks: [] } }) }) as Day;
 const days = [day("2026-01-01", 10), day("2026-01-02", 30), day("2026-01-03"), day("2026-02-01", 60)];
@@ -34,6 +34,22 @@ describe("climb", () => {
     const c = climb(days, posts)!;
     expect(c.flags.map((f) => f.title)).toEqual(["A b", "C"]);
     expect(c.flags.map((f) => f.lift)).toEqual([0, 14]);
+  });
+
+  test("no flag reaches past the board's top edge, even close ones at the top of the line", () => {
+    const top = flagsOf(["2026-02-01", "2026-02-01", "2026-02-01", "2026-01-01"].map((date, i) => ({ date, title: String(i), url: `/${i}/` })));
+    const c = climb(days, top)!;
+    expect(c.flags.some((f) => f.y === BOARD.top)).toBe(true);
+    for (const f of c.flags) expect(f.y - FLAG - f.lift).toBeGreaterThanOrEqual(0);
+    // the three at the very top share the room above them in even steps: none stands on another
+    expect(c.flags.filter((f) => f.y === BOARD.top).map((f) => f.lift)).toEqual([0, 7.5, 15]);
+  });
+
+  test("four close flags at the top of the line never overprint: each stands on its own step", () => {
+    const four = flagsOf(["2026-02-01", "2026-02-01", "2026-02-01", "2026-02-01"].map((date, i) => ({ date, title: String(i), url: `/${i}/` })));
+    const lifts = climb(days, four)!.flags.map((f) => f.lift);
+    expect(lifts).toEqual([0, 5, 10, 15]);
+    expect(new Set(lifts).size).toBe(4);
   });
 
   test("a pin says what had been added up by the end of that day", () => {

@@ -7,7 +7,10 @@ import type { Day } from "@bottomuplabs/ui/days";
 export const flagsOf = (posts: { date: string; title: string; url: string }[]) =>
   posts.map(({ date, title, url }) => ({ date, title: title.replace(/[*_`]/g, ""), url }));
 
-export const BOARD = { w: 360, h: 200, left: 12, right: 348, base: 168, top: 30 };
+// `top` leaves room above the line's highest point for a flag (32 tall) raised one step (14), so no flag is cut by the board's edge.
+export const BOARD = { w: 360, h: 200, left: 12, right: 348, base: 168, top: 48 };
+/** How far a flag reaches above the point it stands on, unraised: pole and pennant (components/Climb.astro). */
+export const FLAG = 32;
 /** The fewest days with no record in a row that are drawn as a band. */
 export const GAP_FROM = 14;
 
@@ -78,6 +81,19 @@ export function climb(days: Day[], posts: { date: string; title: string; url: st
     const before = flags[i - 1];
     if (before !== undefined && fl.x - before.x < 14) fl.lift = Math.min(before.lift + 14, 42);
   });
+  // Never past the board's top edge: a run of close flags with too little room above them for full steps shares out the room it has,
+  // in even steps, so no two of them stand on the same spot.
+  for (let a = 0; a < flags.length; ) {
+    let b = a + 1;
+    while (b < flags.length && flags[b]!.x - flags[b - 1]!.x < 14) b++;
+    const run = flags.slice(a, b);
+    if (run.some((fl) => fl.lift > fl.y - FLAG - 1)) {
+      const room = Math.max(0, Math.min(42, ...run.map((fl) => fl.y - FLAG - 1)));
+      const step = Math.min(14, room / (run.length - 1));
+      run.forEach((fl, j) => (fl.lift = Math.round(j * step * 10) / 10));
+    }
+    a = b;
+  }
   const years: Climb["years"] = [];
   for (let y = Number(first.slice(0, 4)) + 1; `${y}-01-01` <= last; y++) years.push({ year: String(y), x: X(index(`${y}-01-01`)) });
   const pin =

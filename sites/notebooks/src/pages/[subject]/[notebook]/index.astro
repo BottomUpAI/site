@@ -157,6 +157,39 @@ const FONTS = [FONT_FILES.serif, FONT_FILES.ui, FONT_FILES.mono];
     overflow-wrap: normal;
   }
 
+  /* A line wider than its box scrolls; the box's right edge fades while more lies beyond it, and stops fading at the end. */
+  @property --fade-r {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes more {
+    0%,
+    92% {
+      --fade-r: 3rem;
+    }
+    100% {
+      --fade-r: 0px;
+    }
+  }
+
+  /* on screen only: paper does not scroll, so a fade there would only hide the line's end */
+  @media screen {
+    @supports (animation-timeline: scroll()) {
+      /* not on a box with the keyboard's focus: its ring stands outside the box, where the mask would cut it */
+      .output:not(:focus-visible),
+      .code-cell :global(pre.astro-code:not(:focus-visible)) {
+        /* Longhands: the minifier folds a shorthand and the timeline into one animation, which drops the timeline. */
+        animation-name: more;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(self inline);
+        mask-image: linear-gradient(270deg, #0000, #000 var(--fade-r));
+      }
+    }
+  }
+
   .output[data-stream="stderr"],
   .output[data-stream="error"] {
     color: var(--color-muted);

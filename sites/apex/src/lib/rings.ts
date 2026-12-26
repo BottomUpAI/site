@@ -27,10 +27,13 @@ export function layout(entries: Shown[], opts = { hub: 10, gap: 9, max: 180, lan
       segs.set(y, list);
     }
   }
-  const years = [...segs.keys()].sort((p, q) => p - q);
+  // every year from the first to the last has its ring, an empty one too: the rings count the years as the grid below does
+  const known = [...segs.keys()];
+  const first = Math.min(...known);
+  const years = Array.from({ length: Math.max(...known) - first + 1 }, (_, i) => first + i);
   const placed = years.map((y) => {
     const ends: number[] = [];
-    const arcs = segs.get(y)!.map((s) => {
+    const arcs = (segs.get(y) ?? []).map((s) => {
       let lane = ends.findIndex((x) => x <= s.from);
       if (lane < 0) lane = ends.length;
       ends[lane] = s.to;
@@ -38,13 +41,16 @@ export function layout(entries: Shown[], opts = { hub: 10, gap: 9, max: 180, lan
     });
     return { y, arcs, lanes: ends.length };
   });
-  const total = placed.reduce((n, p) => n + p.lanes, 0);
-  const lh = Math.max(0.5, Math.min(opts.lane, (opts.max - opts.hub - opts.gap * placed.length) / total));
+  // an empty year is drawn as thin as one lane, so its year label has the room a ring's label has
+  const total = placed.reduce((n, p) => n + Math.max(1, p.lanes), 0);
+  // a long run of years shares the room: the gaps take at most half of it
+  const gap = Math.min(opts.gap, (opts.max - opts.hub) / (2 * placed.length));
+  const lh = Math.max(0.5, Math.min(opts.lane, (opts.max - opts.hub - gap * placed.length) / Math.max(1, total)));
   let r = opts.hub;
   const rings = placed.map((p) => {
-    const ring = { year: p.y, lanes: p.lanes, r0: r, r1: r + p.lanes * lh };
-    r = ring.r1 + opts.gap;
+    const ring = { year: p.y, lanes: p.lanes, r0: r, r1: r + Math.max(1, p.lanes) * lh };
+    r = ring.r1 + gap;
     return ring;
   });
-  return { arcs: placed.flatMap((p) => p.arcs), rings, radius: r - opts.gap, lane: lh };
+  return { arcs: placed.flatMap((p) => p.arcs), rings, radius: r - gap, lane: lh };
 }

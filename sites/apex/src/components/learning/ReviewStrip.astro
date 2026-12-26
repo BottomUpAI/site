@@ -34,7 +34,7 @@ const ivlTicks = [0, settledDays, maxIvl];
 
 <figure class="lw strip">
   <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${reviews.length} reviews from ${shortDay(first)} to ${shortDay(through)}`}>
-    {ivlTicks.map((t) => <line class="lw-axis" x1={pad.l} x2={W - pad.r} y1={y(t) + S / 2} y2={y(t) + S / 2} stroke-dasharray={t === settledDays ? "3 3" : undefined} />)}
+    {ivlTicks.map((t) => <line class={t === settledDays ? "lw-axis strip-rule" : "lw-axis"} x1={pad.l} x2={W - pad.r} y1={y(t) + S / 2} y2={y(t) + S / 2} />)}
     {ivlTicks.map((t) => <text x={pad.l - 6} y={y(t) + S / 2 + 4} text-anchor="end">{`${fmt(t)}d`}</text>)}
     {marks.map(({ r, cx, cy }) => (
       <rect class={`g-${r.grade}`} x={cx.toFixed(1)} y={cy.toFixed(1)} width={S} height={S}>
@@ -58,5 +58,20 @@ const ivlTicks = [0, settledDays, maxIvl];
     display: block;
     width: 100%;
     height: auto;
+    overflow: visible;
+  }
+
+  /* the settled line: the threads' dashed brass rule */
+  .strip :global(.strip-rule) {
+    stroke: var(--chart-brass, #b88d33);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+
+  /* a phone draws the 640-unit strip at about half size: the labels keep a readable size */
+  @media (max-width: 36rem) {
+    .strip.strip svg text {
+      font-size: 20px;
+    }
   }
 </style>

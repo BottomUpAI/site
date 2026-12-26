@@ -2,10 +2,13 @@
 import Base from "../layouts/Base.astro";
 import Sheets from "../components/Sheets.astro";
 import PageList from "../components/PageList.astro";
+import { chartLook } from "@bottomuplabs/ui/nav";
 import { publishedPages, recentlyRevised } from "../lib/content.ts";
 
 const pages = await publishedPages();
 const recent = recentlyRevised(pages);
+// The list of every page has a heading whenever another listing (the recent five, the drawer) stands above it.
+const named = recent.length > 0 || chartLook();
 ---
 
 <Base title="Wiki · Bottom-Up Labs" description="Wiki · Bottom-Up Labs" path="/">
@@ -21,9 +24,10 @@ const recent = recentlyRevised(pages);
   }
   {
     pages.length > 0 && (
-      <div class:list={["all", { after: recent.length > 0 }]}>
+      <section class:list={["all", { after: recent.length > 0 }]} aria-labelledby={named ? "all-pages" : undefined}>
+        {named && <h2 id="all-pages">All pages</h2>}
         <PageList pages={pages} name="all" />
-      </div>
+      </section>
     )
   }
 </Base>

@@ -95,6 +95,15 @@ describe("the markup", () => {
     expect(doc.getElementById("wake-read")!.textContent).toBe("The wake is not reported.");
     expect(doc.getElementById("wake-svg")!.hasAttribute("role")).toBe(false);
   });
+  test("no feed: the brass window folds (class empty); a reading undoes it", async () => {
+    const doc = await scene();
+    paintFeeds(doc, {}, NOW);
+    expect(doc.getElementById("scene-wake")!.classList.contains("empty")).toBe(true);
+    const act = fixture("activity");
+    act.hours = [{ at: "2026-12-21T12:00:00Z", peak: 2 }, { at: "2026-12-21T13:00:00Z", peak: 3 }];
+    paintFeeds(doc, { activity: act, incidents: fixture("incidents") }, NOW);
+    expect(doc.getElementById("scene-wake")!.classList.contains("empty")).toBe(false);
+  });
 });
 
 describe("the page's words: no explaining captions", () => {

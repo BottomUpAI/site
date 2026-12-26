@@ -377,6 +377,25 @@ test("the deck plan keeps every name whole and clear of the rounded corner, at 3
   }
 });
 
+test("at 390 the deck plan's names are a readable size and each whole room is its link's target", async ({ page }) => {
+  test.skip(process.env["LOOK"] !== "chart", "the deck plan is the chart look's");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const rooms = await page.locator(".council-agents li").evaluateAll((lis) =>
+    lis.map((li) => {
+      const a = li.querySelector("a")!;
+      const r = li.getBoundingClientRect();
+      // the link is what a tap at the room's lower corner lands on
+      const hit = document.elementFromPoint(r.left + 4, r.bottom - 4);
+      return { name: a.textContent, px: parseFloat(getComputedStyle(a).fontSize), hit: hit === a || a.contains(hit) };
+    }),
+  );
+  for (const r of rooms) {
+    expect(r.px, r.name ?? "").toBeGreaterThanOrEqual(14);
+    expect(r.hit, r.name ?? "").toBe(true);
+  }
+});
+
 test("no layout shift while it draws", async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { cls: number }).cls = 0;
