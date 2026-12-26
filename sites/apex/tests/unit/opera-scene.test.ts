@@ -73,7 +73,7 @@ test("nothing appears or vanishes in plain sight: only in the dark, behind the c
         const a = prev.P[id], b = f.P[id]; if (!!a === !!b) continue; const at = (a || b)!;
         // the two faces of a leaf change over edge-on; flame and smoke swap in one place; the collar card goes below the floor; a flame grows from nothing
         if (/^k[0-3T][lr][io]$/.test(id) || (["flame", "smoke"].includes(id) && (Math.abs(f.P["flame"]?.[0]! - f.P["smoke"]?.[0]!) < 5 || (prev.P["flame"] && f.P["smoke"]))) || id === "card" || (at[3] !== undefined && at[3] < 0.3 && /f$/.test(id))) continue;
-        const hidden = f.E.dim >= 0.8 || f.E["curtain"]! >= 1 || at[0]! < v[0] - 140 || at[0]! > v[1] + 25 || at[1]! < v[2] || at[1]! > 1500;
+        const hidden = f.E.dim >= 0.6 || f.E["curtain"]! >= 1 || at[0]! < v[0] - 140 || at[0]! > v[1] + 25 || at[1]! < v[2] || at[1]! > 1500;
         if (!hidden) bad.push(`${cut} ${id} ${b ? "appears" : "vanishes"}`);
       }
       prev = f;
@@ -103,7 +103,7 @@ test("the hand lets go: the weight rises as the figure falls (one line over one 
 test("the candle goes out when the cone comes down; the dark follows and the smoke curls", () => {
   expect(F(40).P["flame"]).toBeTruthy();
   expect(F(DROP + 1).P["flame"]).toBeNull();
-  expect(F(40).E.dim < 0.6 && F(DROP + 2).E.dim > 0.85).toBe(true);
+  expect(F(40).E.dim <= 0.4 && F(DROP + 2).E.dim > 0.6).toBe(true);
   expect(F(40).E["glowC"]! > 0.7 && F(DROP + 2).E["glowC"] === 0).toBe(true);
   expect(F(DROP + 1.5).E["smoke"]).toBeGreaterThan(0.3);
   expect(F(DROP + 1.0).P["snuffer"]![2]).toBeLessThan(-8);

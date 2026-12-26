@@ -96,7 +96,9 @@ span.cr-name { text-decoration: none; }
 .cr-lead-dots { flex: 1 1 1rem; min-width: 1rem; align-self: end; border-bottom: 2px dotted #8a7b55; margin-bottom: 0.3em; }
 .cr-role { margin: 0; font-size: var(--step--1); font-style: italic; text-wrap: pretty; }
 .cr-more { margin: 0.1rem 0 0; font-size: var(--step--1); }
-.oh-by-all summary, .cr-more summary { cursor: pointer; display: inline-block; font: 500 0.68rem/1.6 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: #5a4e36; list-style-position: inside; padding: 0.15rem 0; }
+.oh-by-all summary, .cr-more summary { cursor: pointer; display: inline-block; list-style: none; font: 500 0.68rem/1.6 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: #5a4e36; padding: 0.15rem 0; }
+.oh-by-all summary::before, .cr-more summary::before { content: "▸ "; }
+.oh-by-all[open] summary::before, .cr-more[open] summary::before { content: "▾ "; }
 .cr-more summary:focus-visible { outline: 3px solid #1f4e8c; outline-offset: 2px; }
 .oh-programme .cr-more .cr-line { margin: 0.2rem 0 0.3rem; max-width: none; }
 .oh-programme .cr-paint { margin-top: var(--space-3); text-align: center; }
