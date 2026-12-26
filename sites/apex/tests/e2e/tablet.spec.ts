@@ -29,7 +29,7 @@ for (const shape of SHAPES) {
           // as visual.spec.ts: the stage at rest, every picture on it in and decoded
           await expect(page.locator("#stage")).toHaveClass(/\bstill\b/, { timeout: 20_000 });
           await page.waitForFunction(() => {
-            const sky = document.querySelectorAll<HTMLImageElement>("img.sky:not(.up)");
+            const sky = document.querySelectorAll<HTMLImageElement>("#sky-day img.t0");
             return sky.length === 1 && sky[0]!.naturalWidth > 1 && [...document.images].every((i) => i.complete);
           });
           await page.evaluate(async () => {
