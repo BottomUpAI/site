@@ -18,6 +18,12 @@ The door (`gate.mjs`) reads only the record. Two things it cannot check, and a p
 - the agent's answer is written down in the council's own `research/repertoire/` (its row in `REPERTOIRE.md`), where the consent's `kept` points;
 - the journal entry the piece follows is public.
 
+## How a play ends, and where its boards stand
+
+- **A play ends; it does not stop.** The curtain shuts, the house lights come up, the company takes a bow, and the curtain shuts for good on a card. The last picture is one nobody could take for a pause. The Put Out piece does this in `call.js`; a new piece does it its own way, but does it.
+- **What hangs on the back wall is behind everything.** A window, a hook, a picture: under every rope, flown board and player, and a test says so.
+- **A door has one side.** Whoever comes through it passes in front of the leaf on the way out, and it shuts over them only when they are back inside. Look at every entrance and exit at one-second steps before showing it.
+
 ## The player
 - `plugin.mjs` (in astro.config.mjs) gives `virtual:opera` (a lazy loader for each published piece), `virtual:opera/piece/<slug>` (its scene.js and the urls of the files in its `art/`, each imported by name with `?url`; no glob over the pieces folder) and `virtual:opera/posters`.
 - `engine/`: the theatre, parts, noise and its own boards (`engine/art/`: curtain, valance, footlights, rope, hand, pulley; the lanterns `parts.js`'s `Hand` names are not shipped, so a piece that stands a `Hand` brings `lantern-dark` and `lantern-lit` in its own `art/`), `theatre.css` (every rule under `.op-set`). `player/entry.js` is the only script before Begin; it adds the button. Begin fetches `player.js`, the engine, the piece and its pictures. Sound is off until its button is pressed (no AudioContext before). Reduced motion gets the stills with Next / Back. The stage is `aria-hidden`; the text is on the page.
