@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { FIXTURE_NOW, serveLive } from "./live-fixtures";
 
 // How home opens (src/scripts/opening.ts, stage.css "the opening", HomeStage.astro): the title card stands first (the valance, the footlights,
@@ -40,7 +40,6 @@ const opened = (page: Page) =>
     const q = (s: string) => getComputedStyle(document.querySelector(s)!);
     return document.getElementById("stage")!.classList.contains("up") && q(".lights").opacity === "0" && q(".sign").opacity === "1" && ["none", "0px"].includes(q(".sign").translate);
   });
-const slow = (ms: number) => (route: Route) => setTimeout(() => void route.continue().catch(() => undefined), ms);
 
 test("the scripts and the title card's four pictures are asked for before any board of the set, and at high priority; what hangs, last", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "the order of asking is read from Chromium's own record");
