@@ -42,10 +42,6 @@
 .agentpage .stage { margin: 0 0 var(--space-4); }
 .agentpage .stage .heroline { margin-top: var(--space-3); }
 .agentpage .stage .part.compact { margin: var(--space-2) 0 0; padding: 0; border: 0; }
-/* the hero not reported once the feeds have settled (agent-page.ts marks #ap-hero drawn; the static shell keeps its two columns): with
-   nothing but its name in its reading column, the object stands alone, centred, its name over it, not beside an empty half */
-.agentpage [data-drawn] > .inst.hero[data-state="missing"]:not(:has(.stage-read > :not(header, .read-body:empty))) { grid-template-columns: minmax(0, 30rem); justify-content: center; }
-.agentpage [data-drawn] > .inst.hero[data-state="missing"] .stage-read:not(:has(> :not(header, .read-body:empty))) { order: -1; align-items: center; }
 
 /* ---- the book ---- */
 .book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--paper); border: 1px solid var(--hair); border-radius: 2px; margin: 0 0 var(--space-3); box-shadow: 0 22px 30px -26px var(--plate-shadow); }
