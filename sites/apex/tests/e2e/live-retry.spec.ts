@@ -43,7 +43,7 @@ test("(retry) touch: a plaque the early draw called 'not reported' is corrected 
   await page.route("**/live/v1/systems.json", () => undefined); // never answered
   await page.goto("/", { waitUntil: "load" });
   await expect(page.locator("#p-work")).toContainText("not reported", { timeout: 12_000 }); // the draw at six seconds
-  await expect(page.locator("#p-work")).toContainText("at work", { timeout: 20_000 }); // drawn again when the third try answers, while `systems` is still being asked
+  await expect(page.locator("#p-work")).toContainText(/\d+ at work/, { timeout: 20_000 }); // drawn again when the third try answers, while `systems` is still being asked
   await expect(page.locator("#p-work")).not.toContainText("not reported");
 });
 
