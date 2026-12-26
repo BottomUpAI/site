@@ -1,0 +1,31 @@
+/* Made by tools/weather-map/ingest.mjs from the page's own style, scoped under .wm; do not edit here. */
+.wm #desk {position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:radial-gradient(ellipse at 50% 40%,#344a3f,#1d2823 80%)}
+.wm #desk:active {cursor:grabbing}
+.wm #desk {position:relative;inset:auto;height:86vh;height:86dvh}
+.wm #pan {position:absolute;left:0;top:0;width:1700px;height:1290px;transform-origin:0 0;will-change:transform}
+.wm #stack {position:absolute;inset:0}
+.wm .edge {position:absolute;inset:0;background:#d9d0b0;box-shadow:0 0 0 1px #b9ad86 inset,1px 2px 4px #0005}
+.wm .leaf {position:absolute;inset:0;background:#e6dfc3 var(--paper) center/100% 100%;box-shadow:0 2px 6px #0004;transform-origin:0 100%}
+.wm .leaf svg {display:block;mix-blend-mode:multiply}
+.wm button {border:0;padding:0;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;color:inherit;font:inherit}
+.wm button[hidden] {display:none}
+.wm .corner {position:absolute;bottom:env(safe-area-inset-bottom,0);width:96px;height:96px;z-index:5;touch-action:none}
+.wm .corner svg {position:absolute;bottom:0;width:260px;height:260px;overflow:visible;pointer-events:none;transform-origin:100% 100%}
+.wm #back {right:env(safe-area-inset-right,0)}
+.wm #back svg {right:0}
+.wm #fwd {left:env(safe-area-inset-left,0)}
+.wm #fwd svg {left:0;transform:scaleX(-1)}
+.wm .corner:focus-visible {outline:3px solid #f2ecd4;outline-offset:-10px;border-radius:6px}
+@media (prefers-reduced-motion:no-preference) {
+.wm:not(.turned) #back svg {animation:wm-breathe 7s ease-in-out 2s infinite}
+@keyframes wm-breathe {0%,78%,100%{transform:none}86%{transform:scale(1.14)}}
+}
+.wm #zoom {position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);display:flex;flex-direction:column;gap:6px}
+.wm #zoom button {width:44px;height:44px;background:#e8e1c6;color:#4f7d69;border:1.5px solid #4f7d69;box-shadow:0 0 0 2px #e8e1c6,0 0 0 3px #4f7d6988,1px 2px 5px #0006;font:bold 26px/1 Georgia,serif;display:grid;place-items:center}
+@media (max-width:599px) {
+.wm #zoom {top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);flex-direction:row;gap:8px}
+}
+.wm #zoom button:focus-visible {outline:3px solid #f2ecd4;outline-offset:3px}
+.wm #zoom svg {width:24px;height:24px}
+.wm #ribbon {position:absolute;top:0;left:max(22px,env(safe-area-inset-left,0px));width:20px;height:64px;background:#9b2d22;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 0 6px #0008;z-index:4;pointer-events:none}
+.wm #ribbon[hidden] {display:none}
