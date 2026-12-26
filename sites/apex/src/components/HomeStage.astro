@@ -10,6 +10,8 @@ import { join } from "node:path";
 import manifest from "../stage/art/manifest.json";
 import { CLOUDS, COAST, EYES, FAR_SHIPS, LAMPS, PARTS, PORT, ROWS, ROW_COPIES, SIGN, SKIES } from "../lib/stage.ts";
 import { moonShadow } from "../lib/stage.ts";
+import { hourOf, lightValues } from "../lib/depth-light.ts";
+import { skyAt } from "../lib/sky.ts";
 
 interface Props {
   /** The site's name, the one line on the sign (the h1 the picture stands for) (Nathan, Dec 25: no name and slogan). */
@@ -44,7 +46,12 @@ function pic(n: string, w: number, cls = "", late = false, first = false) {
 /** A board with a pin: an anchor of no size at the pin, the picture hung from it. */
 const part = (p: (typeof PARTS)[number]) => `<div class="p" id="b-${p.id}" data-depth="${p.depth}"${p.flip ? " data-flip" : ""}>${pic(p.art, p.w, "pi", p.late)}</div>`;
 /** A wave row: three copies side by side, the outer two mirrored so the water runs on. */
-const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${Array.from({ length: ROW_COPIES }, (_, k) => pic(r.art, 125, `rw c${k}${k % 2 ? "" : " fl"}`)).join("")}<i class="fill"></i></div></div>`;
+const copies = (r: (typeof ROWS)[number]) => Array.from({ length: ROW_COPIES }, (_, k) => pic(r.art, 125, `rw c${k}${k % 2 ? "" : " fl"}`)).join("");
+/** The front row also carries a lit copy of its crests (the footlights, light on the board's own paint: see lib/depth-light.ts). */
+const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${copies(r)}<i class="fill"></i></div>${r.id === "foam" ? `<div class="lit"><div class="strip">${copies(r)}</div></div>` : ""}</div>`;
+// the light's filters: one colour matrix per board, written here for the afternoon (the first paint) and by the clock after (scripts/stage.ts)
+const lf = lightValues(hourOf(skyAt(new Date(Date.UTC(2026, 11, 25, 20, 30)))));
+const filters = Object.entries(lf).map(([id, v]) => `<filter id="lf-${id}" color-interpolation-filters="sRGB" x="-5%" y="-10%" width="110%" height="120%"><feColorMatrix type="matrix" values="${v}"/></filter>`).join("");
 const kids = PARTS.filter((p) => p.id !== "ship");
 const ports = Array.from({ length: PORT.n }, (_, i) => `<i class="port n${i}"></i>`).join("");
 const MOON_R = 11;
@@ -84,9 +91,7 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       <Fragment set:html={kids.map(part).join("")} />
       <div class="p eyes" id="b-eyes" data-depth="3"><Fragment set:html={pic(EYES.art, EYES.w, "pi", true)} /></div>
     </div>
-    <div class="warm" aria-hidden="true"></div>
-    <div class="warm m" aria-hidden="true"></div>
-    <div class="gel" id="gel" aria-hidden="true"></div>
+    <svg class="lf" aria-hidden="true" focusable="false"><defs set:html={filters} /></svg>
     <div class="glow" aria-hidden="true">{[-2, -1, 0, 1, 2].flatMap(() => LAMPS.map(() => <i></i>))}</div>
     {/* the sign: the site's name painted on a board that hangs by two wires from behind the valance. The h1 is the real name (read, searched, and shown if the picture is not) */}
     <div class="sign" id="sign">
