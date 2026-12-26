@@ -35,10 +35,12 @@ if (root instanceof HTMLElement && bar && nav) {
       for (const x of root.querySelectorAll(".op-set > :not(.op-poster), dialog.op-credits, .op-bar > button:not(.op-begin)")) x.remove();
       if (!begin.isConnected) bar.prepend(begin);
       begin.removeAttribute("aria-disabled");
-      console.warn("the play did not start", e);
-    } finally {
       root.removeAttribute("aria-busy");
-      status.textContent = "";
+      status.textContent = "The stage did not load. Press Begin to try again.";
+      console.warn("the play did not start", e);
+      return;
     }
+    root.removeAttribute("aria-busy");
+    status.textContent = "";
   });
 }
