@@ -7,7 +7,7 @@ import { Window } from "happy-dom";
 import { describe, expect, test, vi } from "vitest";
 import { loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
 import { readStudies, wallFrom, type Wall } from "../../src/lib/wall-things";
-import { evenRows, renderWall } from "../../src/wall/render.js";
+import { CASE_FEATURES, CASE_SPECIMENS, evenRows, renderWall } from "../../src/wall/render.js";
 import { plan } from "../../src/wall/logic.js";
 import { layoutCss } from "../../src/wall/layout-css.mjs";
 import { widthsModule } from "../../src/wall/glyphs-live.mjs";
@@ -28,6 +28,7 @@ const dom = (html: string) => {
   window.document.body.innerHTML = `<main>${html}</main>`;
   return window.document as unknown as Document;
 };
+const caseOf = (d: Document) => d.querySelector("section.case")!;
 const thing = (over: Partial<Wall["things"][number]>): Wall["things"][number] => ({
   id: "x", kind: "game", title: "X", url: "https://x.example/", date: "2026-12-01", facts: {}, by: "Akmon", machine: true, ...over,
 });
@@ -65,7 +66,9 @@ describe("the wall from the site's own data", () => {
     expect(pic.getAttribute("alt")).toBe("");
     expect(doc.querySelectorAll(".hang .chain")).toHaveLength(2);
     expect(doc.querySelector(".hang")!.textContent).toBe("");
-    expect([...doc.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["Large things", "Things on hooks", "Things on the shelf", "The counter, with drawers"]);
+    // the research case hangs between the large things and the hooks, whenever there is a study
+    const hasStudy = real.things.some((t) => t.kind === "paper");
+    expect([...doc.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["Large things", ...(hasStudy ? ["The research case"] : []), "Things on hooks", "Things on the shelf", "The counter, with drawers"]);
   });
 
   test("each name says the maker, and a build's name carries its one line and, for an app, the note; both are in the text", () => {
@@ -107,24 +110,32 @@ describe("the wall from the site's own data", () => {
     }
   });
 
-  test("the studies: no title said twice in a label; each paper carries a brass plate with its whole title on at most three lines, at 12px or more", () => {
-    for (const t of real.things.filter((x) => x.kind === "paper")) {
-      const o = doc.querySelector(`[data-id="${t.id}"]`)!, plate = o.querySelector("svg.plate")!;
-      expect(plate, t.id).not.toBeNull();
-      expect(Number(plate.getAttribute("data-lines"))).toBeLessThanOrEqual(3);
-      expect(Number(plate.getAttribute("data-fs"))).toBeGreaterThanOrEqual(12);
-      // within the narrowest frame (288px at a 320px window)
-      expect(Number(plate.getAttribute("width"))).toBeLessThanOrEqual(250 + 20);
-      // the maker's lozenge (at x 4.6) has its own margin: every line of the title starts at 13 or later
-      const xs = [...plate.innerHTML.matchAll(/<g transform="translate\(([\d.]+) /g)].map((m) => Number(m[1]));
-      expect(Math.min(...xs), t.id).toBeGreaterThanOrEqual(13);
-      // the drawing is still there, whole
-      expect(o.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(2000);
+  test("the studies: each is a link to its page in the research case with its whole title as a readable tag, its title said once in its label; the rest are counted, not lost", () => {
+    const papers = real.things.filter((x) => x.kind === "paper"), cs = caseOf(doc);
+    expect(papers.length).toBeGreaterThan(0);
+    const shown = papers.filter((t) => doc.querySelector(`[data-id="${t.id}"]`));
+    const wide = cs.querySelectorAll("li.wide").length;
+    expect(wide).toBeLessThanOrEqual(CASE_FEATURES);
+    expect(shown.length).toBe(papers.length > wide + CASE_SPECIMENS ? wide + CASE_SPECIMENS : papers.length);
+    for (const t of shown) {
+      const o = doc.querySelector(`[data-id="${t.id}"]`)!, a = o.querySelector("a.thing")!, label = a.getAttribute("aria-label")!;
+      expect(cs.contains(o), t.id).toBe(true);
+      expect(a.getAttribute("href"), t.id).toBe(t.url);
+      expect(o.querySelector(".tag .tt")!.textContent, t.id).toBe(t.title);
+      expect(o.querySelector("svg.plate"), t.id).toBeNull();
+      expect(label.startsWith(t.title), t.id).toBe(true);
+      expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
+      expect(/(, made by|\. Made by) Council$/.test(label), t.id).toBe(true);
+      expect(o.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(300);
     }
+    const more = doc.querySelector("li.more");
+    expect(papers.length - shown.length).toBe(more ? Number(more.querySelector(".tn")!.textContent!.replace(/\D/g, "")) : 0);
+    expect(cs.querySelector("a.casename")!.getAttribute("href")).toBe("https://bottomuplabs.ai/research/");
+    expect(cs.querySelector("a.casename")!.getAttribute("aria-label")).toContain(`${papers.length} studies`);
   });
 
   test("the studies' drawings letter nothing under 11px in the narrowest frame (288px for a 340-wide drawing)", () => {
-    const papers = real.things.filter((x) => x.kind === "paper");
+    const papers = real.things.filter((x) => x.kind === "paper" && doc.querySelector(`[data-id="${x.id}"].wide`));
     expect(papers.length).toBeGreaterThan(0);
     let n = 0;
     for (const t of papers) {
@@ -153,7 +164,8 @@ describe("the wall from the site's own data", () => {
     const ids = [...out.html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
     for (const [, ref] of out.html.matchAll(/(?:url\(#|href="#)([^)"]+)/g)) expect(ids, ref).toContain(ref);
-    const defs = [...out.html.matchAll(/<(linearGradient|radialGradient|pattern) id="[^"]+"([\s\S]*?)<\/\1>/g)].map((m) => m[1]! + m[2]);
+    const defs = [...out.html.matchAll(/<(linearGradient|radialGradient|pattern) id="([^"]+)"([\s\S]*?)<\/\1>/g)].filter((m) => !/^w-(sp-)?brass$/.test(m[2]!)).map((m) => m[1]! + m[3]);
+    // (the sprite's own brass is named twice, by the shared defs and by the specimens' own; that is not a picture drawing it twice)
     expect(new Set(defs).size).toBe(defs.length);
   });
 
@@ -166,7 +178,12 @@ describe("the wall from the site's own data", () => {
       expect(render(real).html).toBe(a);
       expect(a).toBe(out.html);
     } finally { vi.useRealTimers(); }
-    for (const a of doc.querySelectorAll(".thing")) expect(a.getAttribute("aria-label")!, a.parentElement!.getAttribute("data-id")!).not.toMatch(/\b(now|today|ago|rising|falling|high water|low water)\b/i);
+    // the drawing's words, not a study's own title (which may be a question about "now")
+    const titles = new Map(real.things.map((t) => [t.id, t.title]));
+    for (const a of doc.querySelectorAll(".thing")) {
+      const id = a.parentElement!.getAttribute("data-id")!;
+      expect(a.getAttribute("aria-label")!.replace(titles.get(id) ?? "", ""), id).not.toMatch(/\b(now|today|ago|rising|falling|high water|low water)\b/i);
+    }
   });
 
   test("access is said once in words: an app's drawing does not add 'Locked'; a record door's name has a noun", () => {
