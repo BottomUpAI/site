@@ -88,12 +88,12 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .tC .stamp { top: auto; right: auto; left: 6px; bottom: 4px; }
 
 /* things on hooks and on the shelf: even rows, each on its own length of rail or plank (wall-layout.css sets the width of
-   ul.rail and ul.plank, a rule that outranks this one) */
+   ul.hooked and ul.plank, a rule that outranks this one, the base rules being :where()d) */
 .wall .tier.hooks { container: wall-hooks / inline-size; }
 .wall .tier.shelf { container: wall-shelf / inline-size; }
-.wall .tier.hooks ul, .wall .tier.shelf ul { width: fit-content; max-width: 100%; margin: 0 auto; }
+.wall :where(.tier.hooks, .tier.shelf) ul { width: fit-content; max-width: 100%; margin: 0 auto; }
 .wall .tier.hooks ul { display: flex; flex-wrap: wrap; justify-content: center; background: url("./art/rail.webp") center top / 1500px var(--rowM) repeat-y; }
-.wall .tier.hooks li.brk, .wall .tier.shelf li.brk { display: none; flex-basis: 100%; height: 0; }
+.wall :where(.tier.hooks, .tier.shelf) :where(li.brk) { display: none; flex-basis: 100%; height: 0; }
 .wall .tM { width: 88px; height: var(--rowM); display: flex; justify-content: center; }
 .wall .tM .thing { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
 .wall .tM .plate { margin-top: 2px; }
@@ -157,8 +157,8 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 /* the rail, the shelf and the counter are drawn when they near the screen, so a phone fetches their painted boards (rail,
    plank, slab, drawer fronts) only then. What is skipped is the section's insides; each section reaches 10px past the
    wall's column at the sides and well above its first row, so a risen plate, a turned tag or a focus ring is never cut
-   at its edge (a section's paint is clipped to its padding box) */
-.wall .tier.hooks, .wall .tier.shelf { content-visibility: auto; margin-inline: -10px; padding-inline: 10px; margin-top: -34px; padding-top: 60px; }
+   at its edge (a section's paint is clipped to its padding box); 12px below, for the last row's focus ring */
+.wall .tier.hooks, .wall .tier.shelf { content-visibility: auto; margin: -34px -10px -12px; padding: 60px 10px 12px; }
 .wall .tier.hooks { contain-intrinsic-size: auto calc(2 * var(--rowM) + 60px); }
 .wall .tier.shelf { contain-intrinsic-size: auto calc(2 * var(--rowS) + 60px); }
 .wall .drawers { content-visibility: auto; contain-intrinsic-size: auto 160px; padding-top: 56px; margin-top: -44px; }
@@ -177,6 +177,6 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 @keyframes wall-rise { from { transform: translateY(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .wall *, .wall *::before { transition-duration: .25s !important; transition-delay: 0s !important; }
-  .wall :is(.ky-h, .ky-turn, .ky-f, .ky-f1, .ky-f2, .ky-f1 *, .ky-f2 *, .bk-tip, .bk-hd, .pull .front) { transition: none !important; }
+  .wall :is(.ky-h, .ky-turn, .ky-f, .ky-f1, .ky-f2, .ky-f1 *, .ky-f2 *, .bk-tip, .bk-hd, .pull .front, .pull .front svg.cue) { transition: none !important; }
 }
 @media (forced-colors: active) { .wall .thing:focus-visible, .wall .pull:focus-visible { outline-color: Highlight; } }

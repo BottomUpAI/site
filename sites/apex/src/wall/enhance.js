@@ -34,6 +34,10 @@ function start(wall) {
     const h = hooks.get(a); if (h) try { h(on); } catch (e) { console.warn(e); }
   };
   const things = [...wall.querySelectorAll('.thing')];
+  // the rail, the shelf and the counter are drawn only near the screen (content-visibility, wall.css); asking where a thing
+  // in one is would draw it at once, and fetch its painted board, so a section's own box is asked first
+  const LAZY = '.tier.hooks, .tier.shelf, .drawers';
+  const lazyOf = new Map(things.map((a) => [a, a.closest(LAZY)]));
   for (const a of things) {
     a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') attend(a, true); });
     a.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') attend(a, false); });
@@ -58,10 +62,12 @@ function start(wall) {
     let q = 0;
     const band = () => {
       q = 0;
-      if (held) { const r = held.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) attend(held, false); }
+      if (held) { const r = held.getBoundingClientRect(); /* a held thing was tapped, so it is drawn already */ if (!r.width || r.bottom < 0 || r.top > innerHeight) attend(held, false); }
       if (!touch) return;
-      const mid = innerHeight / 2; let best = null, bd = innerHeight * .22;
+      const mid = innerHeight / 2; let best = null, bd = innerHeight * .22; const near = new Map();
       for (const a of things) {
+        const sec = lazyOf.get(a);
+        if (sec) { if (!near.has(sec)) { const s = sec.getBoundingClientRect(); near.set(sec, s.bottom >= 0 && s.top <= innerHeight); } if (!near.get(sec)) continue; }
         const r = a.getBoundingClientRect();
         if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;   // off screen, or in a shut drawer
         const d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) bd = d, best = a;
@@ -86,8 +92,15 @@ function start(wall) {
     (mod ||= import('./live.js')).then((m) => Promise.all(near.map((li) => m.wake(li, (a, fn) => { hooks.set(a, fn); if (a.classList.contains('on')) fn(true); }))))
       .catch((e) => console.warn('wall: live drawings did not load', e));
   }, { rootMargin: '200px' });
-  // not with the first frame: after the page's load, when the browser is idle
-  const go = () => lives.forEach((li) => io.observe(li));
+  // not with the first frame: after the page's load, when the browser is idle. A drawing in a section drawn only near the
+  // screen is watched once its section is near (watching it sooner would draw the section)
+  const go = () => {
+    const later = new Map();
+    lives.forEach((li) => { const sec = li.closest(LAZY); if (!sec) io.observe(li); else { if (!later.has(sec)) later.set(sec, []); later.get(sec).push(li); } });
+    if (!later.size) return;
+    const so = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; so.unobserve(e.target); later.get(e.target).forEach((li) => io.observe(li)); }), { rootMargin: '200px' });
+    later.forEach((_, sec) => so.observe(sec));
+  };
   const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 200));
   if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 }

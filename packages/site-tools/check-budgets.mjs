@@ -4,8 +4,11 @@
 // Sizes are uncompressed bytes on disk, so the real transfer is smaller.
 // Scripts count with the chunks they load: a page's <script src> and <link rel="modulepreload"> files, and every file those import
 // statically (`import ... from "./x.js"`, `import "./x.js"`, `export ... from "./x.js"`), each file once, so a bundler that splits
-// shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import("./x.js")` with a literal path counts too (a page that
-// loads a chunk after it starts still pays for it); one whose path is computed cannot be followed, and is not counted.
+// shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import("./x.js")` with a literal path counts too, in
+// any quotes, backticks included (a bundler writes `import(\`./x.js\`)`; a page that loads a chunk after it starts still pays for
+// it); one whose path is computed (a template with `${…}`) cannot be followed, and is not counted.
+// Images count each once: every <img src> and every picture a page's stylesheets set with url() (a painted board, a tile),
+// fonts aside, since a page that shows the rule fetches it.
 //
 //   node check-budgets.mjs <dir> [--config <file>]
 //
@@ -124,7 +127,7 @@ function importGraph(roots) {
     // a static import or export may follow a statement end, a block, a space or a closing block comment (`*/import"./x.js"`)
     const specs = [
       ...[...code.matchAll(/(?:^|[;}\s/])(?:import|export)\s*(?:[\w*${},\s]*?\s*from\s*)?["']([^"']+)["']/g)].map((m) => m[1]),
-      ...[...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]),
+      ...[...code.matchAll(/\bimport\(\s*(["'`])([^"'`$]+)\1\s*\)/g)].map((m) => m[2]),
     ];
     for (const spec of specs) {
       if (!spec.startsWith("./") && !spec.startsWith("../") && !spec.startsWith("/")) continue;
@@ -139,6 +142,7 @@ function measure(htmlPath, page) {
   const html = readFileSync(htmlPath, "utf8");
   const sizes = { html: Buffer.byteLength(html), css: 0, js: 0, fonts: 0, images: 0 };
   const fonts = new Set();
+  const images = new Set();
   for (const [, url] of html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) {
     if (!local(url)) continue;
     const cssBytes = size(url, page);
@@ -149,6 +153,10 @@ function measure(htmlPath, page) {
     for (const [, font] of css.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) {
       const path = fontPath(font, url.split(/[?#]/)[0]);
       if (path !== undefined) fonts.add(path);
+    }
+    for (const [, pic] of css.matchAll(/url\(\s*["']?([^"')]+?\.(?:webp|avif|png|jpe?g|gif|svg))(?:[?#][^"')]*)?["']?\s*\)/gi)) {
+      const path = fontPath(pic, url.split(/[?#]/)[0]);
+      if (path !== undefined) images.add(path);
     }
   }
   for (const font of fonts) sizes.fonts += size(font, page);
@@ -161,7 +169,6 @@ function measure(htmlPath, page) {
   for (const url of importGraph(scripts)) sizes.js += size(url, page);
   sizes.js += [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + (m[1]?.length ?? 0), 0);
   // each picture once, as scripts and fonts: a browser fetches a repeated one a single time
-  const images = new Set();
   for (const [, url] of html.matchAll(/<img\b[^>]*src="([^"]+)"/g)) if (local(url)) images.add(url.split(/[?#]/)[0]);
   for (const url of images) sizes.images += size(url, page);
   sizes.total = sizes.html + sizes.css + sizes.js + sizes.fonts + sizes.images;

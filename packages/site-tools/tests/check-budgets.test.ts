@@ -163,6 +163,34 @@ test("an import right after a block comment is followed, and a cycle of imports 
   expect(over.status).toBe(1);
 });
 
+test("a dynamic import written with backticks counts like one in quotes; a template with ${…} is computed and is not", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 5, fonts: 170, images: 100, total: 250 } });
+  const files = (code: string) => ({ "budgets.json": cfg, "dist/index.html": `<script type="module" src="/_astro/a.js"></script>`, "dist/_astro/a.js": code, "dist/_astro/live.js": `import(\`./art.js\`);${"y".repeat(1024)}`, "dist/_astro/art.js": "y".repeat(9 * 1024) });
+  // a.js -> live.js -> art.js, every one by backticks: 10 KB, over 5
+  const tick = run(site(files("const m=import(`./live.js`);")));
+  expect(tick.status, tick.out).toBe(1);
+  expect(tick.out).toMatch(/over budget: index\.html: js/);
+  const computed = run(site(files("const m=import(`./${name}.js`);")));
+  expect(computed.status, computed.out).toBe(0);
+});
+
+test("a picture a page's stylesheet sets with url() counts, each once, beside its <img>s; fonts stay fonts", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 0, fonts: 170, images: 100, total: 250 } });
+  const files = {
+    "budgets.json": cfg,
+    "dist/_astro/a.css": `.w{background:url("./board.webp") top/768px}.x{background:url(/_astro/board.webp?v=1)}.y{background-image:url('../tile.png')}@font-face{src:url(./f.woff2)}`,
+    "dist/_astro/board.webp": KB.repeat(60), "dist/tile.png": KB.repeat(30), "dist/_astro/f.woff2": KB.repeat(5), "dist/p.webp": KB.repeat(20),
+  };
+  // board once (60) + tile (30): 90, under 100
+  const css = run(site({ ...files, "dist/index.html": `<link rel="stylesheet" href="/_astro/a.css">` }));
+  expect(css.status, css.out).toBe(0);
+  expect(css.out).toMatch(/'90\.0'/);
+  // with a 20 KB <img> as well: 110, over
+  const both = run(site({ ...files, "dist/index.html": `<link rel="stylesheet" href="/_astro/a.css"><img src="/p.webp">` }));
+  expect(both.status).toBe(1);
+  expect(both.out).toMatch(/over budget: index\.html: images/);
+});
+
 test("a referenced file that isn't there fails, rather than counting as 0 bytes", () => {
   for (const html of [
     '<link rel="stylesheet" href="/gone.css">',

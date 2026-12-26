@@ -119,7 +119,7 @@ function hang(t, tier, ctx, opts = {}) {
   const paper = t.kind === 'paper' && tier === 'L';
   const stampIn = st || (opts.stamp && mk ? stampSvg(mk, 66) : '');
   const inner = (fr ? `<span class="fr">${svg}${frameImg}${stampIn}${tier === 'L' ? slip : ''}</span>` : `<span class="fr bare">${svg}${stampIn}${tier === 'L' ? slip : ''}</span>`)
-    + (paper ? plateSvg(t.title, 15, 280, mk, 3, 12) : plate ? plateSvg(t.title, tier === 'L' ? 15 : 12, tier === 'L' ? 280 : tier === 'M' ? 73 : 130, mk) : '')
+    + (paper ? plateSvg(t.title, 15, 250, mk, 3, 12) : plate ? plateSvg(t.title, tier === 'L' ? 15 : 12, tier === 'L' ? 280 : tier === 'M' ? 73 : 130, mk) : '')
     + (mk && !plate && !paper && !stampIn && tier !== 'L' ? `<svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${mark(mk, 6, 6, PAL.brassHi, PAL.ink)}</svg>` : '')
     + (tier === 'L' ? '' : slip);
   return `<li ${liAttrs}>${open}${inner}${close}</li>`;
@@ -130,7 +130,7 @@ function hang(t, tier, ctx, opts = {}) {
 export const HOOK = 88, HOOK_PERS = 17;
 // site: the shelf hangs in even rows too, by the same breaks: its books are of many widths, so the rows are worked out for
 // each step of SHELF px of the section's width (p steps), as few rows as fit, shared out so the widest is as narrow as it can be
-export const SHELF = 20, SHELF_PERS = 78, SHELF_GAP = 2;
+export const SHELF = 32, SHELF_PERS = 49, SHELF_GAP = 2;
 function hookRows(items) {
   const n = items.length, breaks = new Map(), widths = [];
   for (let p = 1; p <= HOOK_PERS; p++) {
@@ -166,7 +166,7 @@ function shelfRows(items) {
 const section = (cls, name, items, tier, ctx) => {
   const hung = items.map((t) => { try { return hang(t, tier, ctx); } catch (e) { console.warn('wall: could not hang', t && t.id, e); return ''; } }).filter(Boolean);
   const hid = `wall-h-${cls}`;
-  if (cls === 'hooks') { const r = hookRows(hung); return `<section class="tier hooks" aria-labelledby="${hid}"><h2 class="sr" id="${hid}">${name}</h2><ul class="rail" style="${r.style}">${r.html}</ul></section>`; }
+  if (cls === 'hooks') { const r = hookRows(hung); return `<section class="tier hooks" aria-labelledby="${hid}"><h2 class="sr" id="${hid}">${name}</h2><ul class="hooked" style="${r.style}">${r.html}</ul></section>`; }
   if (cls === 'shelf') { const r = shelfRows(hung); return `<section class="tier shelf" aria-labelledby="${hid}"><h2 class="sr" id="${hid}">${name}</h2><ul class="plank" style="${r.style}">${r.html}</ul></section>`; }
   return `<section class="tier ${cls}" aria-labelledby="${hid}"><h2 class="sr" id="${hid}">${name}</h2><ul${cls === 'big' ? ` data-n="${hung.length}"` : ''}>${hung.join('')}</ul></section>`;
 };

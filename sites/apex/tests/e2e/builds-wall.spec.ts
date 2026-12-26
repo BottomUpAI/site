@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
+import { readStudies, wallFrom, type Wall } from "../../src/lib/wall-things";
+import { colsFor, rowsFor } from "../../src/wall/logic.js";
+import { renderWall } from "../../src/wall/render.js";
 
 // /builds/, the wall (src/wall, docs/builds-wall.md): every thing a link with no script, no sideways scroll, axe clean in both
 // schemes, the touch rule (first tap wakes, second opens), the live drawings loaded only near the screen, never ticking under
@@ -210,3 +215,173 @@ test("the page does not shift as it loads and wakes (CLS under 0.02)", async ({ 
   for (let y = 0; y < 4000; y += 400) { await page.evaluate((y) => scrollTo(0, y), y); await page.waitForTimeout(50); }
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.02);
 });
+
+// ---- the old Builds page's facts, the wall's honesty about bytes, and its layout on the production's counts (Dec 25 review)
+
+test("every build keeps the old Builds page's facts in its slip and its name: access, built date, host, line, note; its picture is served", async ({ browser }) => {
+  for (const js of [false, true]) {
+    const ctx = await browser.newContext({ javaScriptEnabled: js });
+    const page = await ctx.newPage();
+    await page.goto("/builds/");
+    const games = page.locator(".wall .tL[data-kind=game]");
+    const n = await games.count();
+    expect(n).toBeGreaterThan(0);
+    for (let i = 0; i < n; i++) {
+      const a = games.nth(i).locator("a.thing"), slip = a.locator(".slip"), label = (await a.getAttribute("aria-label"))!;
+      const host = new URL((await a.getAttribute("href"))!).host;
+      const access = (await slip.locator(".access").textContent())!;
+      expect(access).toMatch(/^(Open to anyone|Invitation only)$/);
+      expect(await slip.locator(".log").textContent()).toMatch(/^Built \d{1,2} [A-Z][a-z]{2} \d{4}$/);
+      expect(await slip.locator(".log time").getAttribute("datetime")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(await slip.locator(".host").textContent()).toBe(host);
+      expect(await slip.locator(".line").textContent()).toMatch(/\S/);
+      if (access === "Invitation only") await expect(slip.locator(".note")).toHaveText("Sign in with Bluesky, by invitation.");
+      for (const s of [access, host, (await slip.locator(".log").textContent())!, (await slip.locator(".line").textContent())!]) expect(label).toContain(s);
+      // a build with no drawing hangs its own screenshot (lazy, sized as the old page had it), and the file is served
+      const pic = games.nth(i).locator("img.pic");
+      if (await pic.count()) {
+        await expect(pic).toHaveAttribute("loading", "lazy");
+        await expect(pic).toHaveAttribute("width", "640");
+        await expect(pic).toHaveAttribute("height", "336");
+        expect((await page.request.get((await pic.getAttribute("src"))!)).status()).toBe(200);
+      }
+    }
+    await ctx.close();
+  }
+});
+
+test("one h1 (Builds); the sign letters the site's name and is not read; a drawer front shows a cue", async ({ page }) => {
+  await page.goto("/builds/");
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1")).toHaveText("Builds");
+  expect(await page.locator(".signboard > svg").getAttribute("aria-hidden")).toBe("true");
+  await expect(page.locator(".wall .pull .front svg.cue").first()).toBeVisible();
+});
+
+test("on a phone at 3x the first screen fetches under about 450 KB of pictures, none of the boards below it, and the live drawings wait for the page's load", async ({ browser }) => {
+  // (a phone's screen is its own size: with the desktop device's 1920px screen, Chromium's preload scanner picks for that)
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const pics: { url: string; bytes: number }[] = [];
+  page.on("requestfinished", async (r) => { if (r.resourceType() === "image") pics.push({ url: r.url(), bytes: (await r.sizes()).responseBodySize }); });
+  await page.goto("/builds/", { waitUntil: "load" });
+  await page.waitForLoadState("networkidle"); await page.waitForTimeout(2500);
+  const total = pics.reduce((a, p) => a + p.bytes, 0);
+  expect(total, pics.map((p) => `${p.url.replace(/^.*\//, "")} ${p.bytes}`).join("\n")).toBeLessThan(450 * 1024);
+  expect(pics.filter((p) => /frame-1200|sign-900/.test(p.url)).map((p) => p.url)).toEqual([]);
+  for (const board of ["rail", "plank", "slab", "drawer", "cloth"]) expect(pics.some((p) => new RegExp(`/${board}\\.`).test(p.url)), board).toBe(false);
+  // the live chunks (if any loaded) began after the load event
+  const t = await page.evaluate(() => {
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+    return { load: nav.loadEventStart, live: performance.getEntriesByType("resource").filter((e) => /\/(live|art-)[^/]*\.js$/.test(e.name)).map((e) => e.startTime) };
+  });
+  for (const s of t.live) expect(s).toBeGreaterThanOrEqual(t.load);
+  await ctx.close();
+});
+
+test("at 390 a woken build's slip stays in its own frame, clear of the next one", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const lis = page.locator(".wall .tier.big li.obj");
+  const n = await lis.count();
+  for (let i = 0; i < n - 1; i++) {
+    const a = lis.nth(i).locator(".thing");
+    if (!(await a.locator(".slip").count())) continue;
+    await a.focus(); await expect(a.locator(".slip")).toHaveCSS("opacity", "1");
+    const slip = (await a.locator(".slip").boundingBox())!, next = (await lis.nth(i + 1).boundingBox())!;
+    expect(slip.y + slip.height, `slip ${i}`).toBeLessThanOrEqual(next.y);
+  }
+});
+
+test.describe("the tide gauge by touch", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+  test("a tap only wakes it: nothing armed, nothing said", async ({ page }) => {
+    await page.goto("/builds/", { waitUntil: "networkidle" });
+    const g = page.locator('.wall [data-id="tide"] > .thing');
+    await g.evaluate((e) => e.scrollIntoView({ block: "end" })); await page.waitForTimeout(400);
+    await g.tap(); await page.waitForTimeout(300);
+    expect(await g.evaluate((e) => [e.classList.contains("on"), !!(e as HTMLElement & { wallArmed?: boolean }).wallArmed])).toEqual([true, false]);
+    await expect(page.locator(".wall [aria-live]")).toHaveText("");
+    await expect(page.locator('.wall [data-id="tide"] .slip')).toHaveCSS("opacity", "1");
+  });
+});
+
+// The production's counts (8 large, 13 on hooks, 15 books), hung on the fixtures' page from the site's own data and the
+// page's own script, so the layout rules are tested on what ships.
+const prodLike = () => {
+  const things = loadPublicThings(new URL("../../../../content/public-things.json", import.meta.url).pathname);
+  const feed = JSON.parse(readFileSync(new URL("../../src/data/learning/feed.json", import.meta.url), "utf8"));
+  const real = wallFrom({ things, studies: readStudies(new URL("../../src/content/research/", import.meta.url).pathname), feed });
+  const to = (list: Wall["things"], n: number) => Array.from({ length: n }, (_, i) => ({ ...list[i % list.length]!, id: `${list[i % list.length]!.id}${i >= list.length ? `-x${i}` : ""}` }));
+  const of = (k: string) => real.things.filter((t) => t.kind === k && !t.drawer);
+  return { ...real, things: [...to(of("game"), 4), ...to(of("paper"), 3), ...of("tool").filter((t) => t.id === "tide"), ...to([...of("key"), ...of("tool").filter((t) => t.id !== "tide")], 13), ...to(of("book"), 15), ...real.things.filter((t) => t.drawer)] };
+};
+async function hangProdLike(page: Page) {
+  const pics = await page.evaluate(() => {
+    const p = (i: Element) => ({ src: i.getAttribute("src")!, srcset: i.getAttribute("srcset")!, sizes: i.getAttribute("sizes")!, w: +i.getAttribute("width")!, h: +i.getAttribute("height")! });
+    return { frame: p(document.querySelector(".wall img.frimg")!), sign: p(document.querySelector(".signboard img")!) };
+  });
+  const out = renderWall(prodLike(), { pics, now: Date.UTC(2026, 11, 25, 12) });
+  await page.evaluate(async (o) => {
+    document.querySelector(".wall-defs")!.outerHTML = o.defs;
+    document.querySelector(".wall .turn .said")!.innerHTML = o.upper;
+    document.querySelectorAll(".wall-in > section").forEach((e) => e.remove());
+    document.querySelector(".wall-in")!.insertAdjacentHTML("beforeend", o.lower);
+    const src = [...document.querySelectorAll<HTMLScriptElement>("script[src]")].find((s) => /index\.astro_astro_type_script/.test(s.src))!.src;
+    await import(src + "?again");
+  }, { defs: out.defs, upper: out.upper, lower: out.lower });
+  await page.waitForTimeout(300);
+}
+// the rows a list's items stand in (by their tops), counted
+const rowsOf = (page: Page, sel: string) => page.evaluate((sel) => {
+  const tops = [...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().top));
+  const m = new Map<number, number>(); for (const t of tops) m.set(t, (m.get(t) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
+}, sel);
+
+for (const width of [320, 390, 744, 820, 1440]) {
+  test(`the production's counts at ${width}: frame columns, even hook rows on a rail as wide as the first, even shelf rows, and no plate or focus ring clipped`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/builds/", { waitUntil: "networkidle" });
+    await hangProdLike(page);
+    await page.evaluate(() => document.querySelectorAll(".wall section").forEach((s) => s.scrollIntoView()));
+    expect(await page.locator(".wall .tL").count()).toBe(8);
+    expect(await page.locator(".wall .tM").count()).toBe(13);
+    expect(await page.locator(".wall .tS").count()).toBe(15);
+    // the frames: as many columns as colsFor gives the list's width
+    const big = await page.locator(".wall .tier.big ul").evaluate((u) => u.clientWidth - 12);
+    expect((await rowsOf(page, ".wall .tL"))[0]).toBe(colsFor(8, big));
+    // the hooks: rowsFor's even rows, the rail as wide as the first row
+    const hooksW = await page.locator(".wall .tier.hooks").evaluate((s) => parseFloat(getComputedStyle(s).width));
+    const want = rowsFor(13, 88, Math.min(17, Math.floor(hooksW / 88)) * 88);
+    if (width === 390) expect(want).toEqual([4, 3, 3, 3]);
+    if (width === 820) expect(want).toEqual([7, 6]);
+    expect(await rowsOf(page, ".wall .tM")).toEqual(want);
+    expect(await page.locator(".wall .tier.hooks ul").evaluate((u) => Math.round(u.getBoundingClientRect().width))).toBe(want[0]! * 88);
+    // the shelf: never a book alone on its plank, rows within two books of each other
+    const shelf = await rowsOf(page, ".wall .tS");
+    if (shelf.length > 1) { expect(Math.min(...shelf), String(shelf)).toBeGreaterThan(1); expect(Math.max(...shelf) - Math.min(...shelf)).toBeLessThanOrEqual(3); }
+    // every woken thing's plate and focus ring is inside the window and inside every ancestor that clips its paint
+    const bad = await page.evaluate(() => {
+      const st = document.head.appendChild(document.createElement("style")); st.textContent = ".wall .plate{transition:none!important}";
+      const W = document.documentElement.clientWidth, out: string[] = [];
+      const clips = (e: Element) => { const c = getComputedStyle(e); return c.overflowX !== "visible" || c.overflowY !== "visible" || c.contentVisibility === "auto" || /paint|strict|content/.test(c.contain); };
+      for (const a of document.querySelectorAll<HTMLElement>(".wall .tS .thing, .wall .tL .thing, .wall .tM .thing")) {
+        a.focus();
+        const id = a.closest(".obj")!.getAttribute("data-id"), p = a.querySelector("svg.plate"), r = a.getBoundingClientRect(), ring = { left: r.left - 5, right: r.right + 5, top: r.top - 5, bottom: r.bottom + 5 };
+        const boxes: [string, { left: number; right: number; top: number; bottom: number }][] = [["ring", ring]];
+        if (p && getComputedStyle(p).opacity !== "0") boxes.push(["plate", p.getBoundingClientRect()]);
+        for (const [what, b] of boxes) {
+          if (b.left < -0.5 || b.right > W + 0.5) out.push(`${id} ${what} off the window`);
+          for (let e = a.parentElement; e && e !== document.body; e = e.parentElement) if (clips(e)) {
+            const c = e.getBoundingClientRect();
+            if (b.left < c.left - 0.5 || b.right > c.right + 0.5 || b.top < c.top - 0.5 || b.bottom > c.bottom + 0.5) out.push(`${id} ${what} clipped by ${e.className}`);
+          }
+        }
+        if (p) { const pr = p.getBoundingClientRect(); if (Math.abs(pr.width - Number(p.getAttribute("width"))) > 1) out.push(`${id} plate scaled`); }
+      }
+      st.remove(); return out;
+    });
+    expect(bad).toEqual([]);
+  });
+}

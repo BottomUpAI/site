@@ -25,13 +25,13 @@ export function layoutCss() {
   // hooks: as many to a row as the section's width holds (p), the rail as wide as the first row, the row breaks for p
   for (let p = 1; p <= HOOK_PERS; p++) {
     const q = [`(min-width: ${p * HOOK}px)`, p < HOOK_PERS ? `(max-width: ${(p + 1) * HOOK - 0.02}px)` : ''].filter(Boolean).join(' and ');
-    css += `@container wall-hooks ${q} { .wall .tier.hooks ul.rail { width: var(--w${p}); } .wall .tier.hooks .brk[data-p~="${p}"] { display: block; } }\n`;
+    css += `@container wall-hooks ${q} { .wall .hooked { width: var(--w${p}); } .wall [data-p~="${p}"] { display: block; } }\n`;
   }
   // the shelf: for each step of the section's width (p steps of SHELF px), the plank as wide as its widest row, and the breaks
-  // render.js worked out for p (ul.plank outranks wall.css's base rule, whatever the order of the sheets)
+  // render.js worked out for p (these outrank wall.css's base rules, which are :where()d, whatever the order of the sheets)
   for (let p = 1; p <= SHELF_PERS; p++) {
     const q = [`(min-width: ${p * SHELF}px)`, p < SHELF_PERS ? `(max-width: ${(p + 1) * SHELF - 0.02}px)` : ''].filter(Boolean).join(' and ');
-    css += `@container wall-shelf ${q} { .wall .tier.shelf ul.plank { width: var(--s${p}); } .wall .tier.shelf .brk[data-s~="${p}"] { display: block; } }\n`;
+    css += `@container wall-shelf ${q} { .wall .plank { width: var(--s${p}); } .wall [data-s~="${p}"] { display: block; } }\n`;
   }
   return css;
 }

@@ -112,7 +112,8 @@ describe("the wall from the site's own data", () => {
       expect(plate, t.id).not.toBeNull();
       expect(Number(plate.getAttribute("data-lines"))).toBeLessThanOrEqual(3);
       expect(Number(plate.getAttribute("data-fs"))).toBeGreaterThanOrEqual(12);
-      expect(Number(plate.getAttribute("width"))).toBeLessThanOrEqual(280 + 15);
+      // within the narrowest frame (288px at a 320px window)
+      expect(Number(plate.getAttribute("width"))).toBeLessThanOrEqual(250 + 15);
       // the drawing is still there, whole
       expect(o.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(2000);
     }
