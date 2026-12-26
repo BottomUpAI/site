@@ -307,5 +307,5 @@ test("on a wide screen the builds band's word and its maker's label do not print
 // The glow of the lamps and the sun take no clicks: the menu's links stay clickable under the stage's frame.
 test("the stage takes no clicks but its one button", async ({ page }) => {
   await open(page, { width: 390, height: 844 });
-  for (const sel of [".glow", ".bt.s", ".bt.k", ".frame", ".set", ".flash"]) expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).pointerEvents), sel).toBe("none");
+  for (const sel of [".glow", ".gel", ".frame", ".set", ".flash"]) expect(await page.locator(sel).first().evaluate((e) => getComputedStyle(e).pointerEvents), sel).toBe("none");
 });

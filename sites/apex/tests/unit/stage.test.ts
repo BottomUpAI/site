@@ -225,13 +225,14 @@ describe("the hour", () => {
       expect(worst.night).toBeLessThan(0.03);
     }
   });
-  test("the light (the battens and the footlights) lies under the sign and the plaques, so their text keeps its own contrast at every light", () => {
+  test("the gels and the footlights lie under the sign and the plaques, so their text keeps its own contrast at every light", () => {
     const css = readFileSync(new URL("../../src/styles/stage.css", import.meta.url), "utf8");
     const z = (sel: string) => Number(new RegExp(`${sel.replace(/[.]/g, "\\.")} \\{[^}]*z-index: (\\d+)`).exec(css)?.[1]);
+    expect(SIGN.z).toBeGreaterThan(z(".warm"));
+    expect(SIGN.z).toBeGreaterThan(z(".gel"));
     expect(SIGN.z).toBeGreaterThan(z(".glow"));
     expect(SIGN.z).toBeGreaterThan(Math.max(...ROWS.map((r) => r.z + 1)));
     expect(SIGN.z).toBeLessThan(z(".frame")); // its wires start under the valance
-    expect(css).not.toMatch(/\.(warm|gel)\b/); // the old overlays are gone: no blend over the whole stage
     const val = (name: string) => new RegExp(`${name}: (#[0-9a-f]{6})`).exec(css)![1]!; // the title board's own ink and card, whatever the light
     const lum = (hex: string) => {
       const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));

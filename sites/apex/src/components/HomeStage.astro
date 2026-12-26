@@ -44,7 +44,7 @@ function pic(n: string, w: number, cls = "", late = false, first = false) {
 /** A board with a pin: an anchor of no size at the pin, the picture hung from it. */
 const part = (p: (typeof PARTS)[number]) => `<div class="p" id="b-${p.id}" data-depth="${p.depth}"${p.flip ? " data-flip" : ""}>${pic(p.art, p.w, "pi", p.late)}</div>`;
 /** A wave row: three copies side by side, the outer two mirrored so the water runs on. */
-const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${Array.from({ length: ROW_COPIES }, (_, k) => pic(r.art, 125, `rw c${k}${k % 2 ? "" : " fl"}`)).join("")}<i class="fill"></i></div><i class="rb"></i></div>`;
+const row = (r: (typeof ROWS)[number]) => `<div class="row" id="r-${r.id}" data-depth="${r.depth}"><div class="strip">${Array.from({ length: ROW_COPIES }, (_, k) => pic(r.art, 125, `rw c${k}${k % 2 ? "" : " fl"}`)).join("")}<i class="fill"></i></div></div>`;
 const kids = PARTS.filter((p) => p.id !== "ship");
 const ports = Array.from({ length: PORT.n }, (_, i) => `<i class="port n${i}"></i>`).join("");
 const MOON_R = 11;
@@ -77,15 +77,16 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       </div>
       {FAR_SHIPS.map((_f, i) => <div class={`far-ship wide f${i}`} data-depth="0" set:html={pic("ship", 12)} />)}
       <Fragment set:html={ROWS.map(row).join("")} />
-      {/* the light by depth (lib/depth-light.ts): the night over the sky, and the sky's glow over the sun and the clouds; each wave row carries its own batten (its ::after, /stage-boards.css) */}
-      <i class="bt k"></i><i class="bt s"></i>
       <div class="p" id="b-ship" data-depth="2">
         <Fragment set:html={pic("ship", 34, "pi")} />
-        <Fragment set:html={ports} /><i class="halo"></i>
+        <Fragment set:html={ports} />
       </div>
       <Fragment set:html={kids.map(part).join("")} />
       <div class="p eyes" id="b-eyes" data-depth="3"><Fragment set:html={pic(EYES.art, EYES.w, "pi", true)} /></div>
     </div>
+    <div class="warm" aria-hidden="true"></div>
+    <div class="warm m" aria-hidden="true"></div>
+    <div class="gel" id="gel" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true">{[-2, -1, 0, 1, 2].flatMap(() => LAMPS.map(() => <i></i>))}</div>
     {/* the sign: the site's name painted on a board that hangs by two wires from behind the valance. The h1 is the real name (read, searched, and shown if the picture is not) */}
     <div class="sign" id="sign">
