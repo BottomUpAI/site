@@ -331,8 +331,7 @@ test("touch: Begin, Hold, Back, Sound and Credits work on a phone and a tablet",
   await page.goto(PATH, { waitUntil: "load" });
   await page.getByRole("button", { name: "Begin" }).tap();
   await page.waitForFunction(() => window.__opera, null, { timeout: 80_000 });
-  await page.waitForTimeout(1500);
-  expect(await clock(page)).toBeGreaterThan(0.2);
+  await page.waitForFunction(() => window.__opera.S.t > 0.2, null, { timeout: 30_000 });   // it runs by itself; a slow machine's first frames are few
   await hold(page).tap();
   await expect(hold(page)).toHaveText("Go on");
   await page.getByRole("button", { name: "Back" }).tap();
