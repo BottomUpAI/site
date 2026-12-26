@@ -141,6 +141,12 @@ function install() {
           const e = document.elementFromPoint(x, y);
           if (e === document.body || e === document.documentElement || e?.tagName === "MAIN") return { x, y };
         }
+      // A page with no margin (the builds wall fills the window): any ground that is not a control, a mark or a card.
+      for (let y = innerHeight - 4; y > 4; y -= 8)
+        for (let x = 4; x < innerWidth; x += 8) {
+          const e = document.elementFromPoint(x, y);
+          if (e && !e.closest(`a, button, input, select, textarea, summary, label, [tabindex], ${CARD}, ${MARK}`)) return { x, y };
+        }
       return null;
     },
     open() {
