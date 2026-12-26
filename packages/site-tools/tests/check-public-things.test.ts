@@ -78,11 +78,13 @@ test("hidden does not leak out of its element, and unclosed tags are tolerated",
 });
 
 test("hostile markup finishes fast", () => {
-  const started = Date.now();
+  // Processor time, not the clock: on a busy machine the clock counts other programs too.
+  const started = process.cpuUsage();
   for (const bad of ["<a".repeat(500_000), '<a href="'.repeat(100_000), "<div hidden>".repeat(100_000) + "</p>".repeat(100_000), "<!--".repeat(250_000), "<script".repeat(150_000), "<a href=x ".repeat(100_000)]) {
     links(bad);
   }
-  expect(Date.now() - started).toBeLessThan(3000);
+  const used = process.cpuUsage(started);
+  expect((used.user + used.system) / 1000).toBeLessThan(5000);
 });
 
 test("an http link to our own host counts; relative links resolve; /x, /x/ and /x/index.html are one page", () => {

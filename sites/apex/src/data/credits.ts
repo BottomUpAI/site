@@ -1,0 +1,110 @@
+// /credits/: who made what this site looks at and builds from. Every person has a line from a source that was opened
+// (research/credits/ in the small-council repo keeps how each was found). Living people and firms: only what their own
+// page, package or licence says. Order inside a group is the order they enter the story.
+export interface Person { n: string; d?: string; l: string; s: string }
+export interface Group { h: string; sub?: string; people: Person[] }
+
+const IA = "https://archive.org/details/";
+const GM = IA + "trucsetdcors00moynuoft";
+const JM = IA + "lenversdutheatre00moyn";
+const SPEAIGHT = "https://archive.org/stream/in.ernet.dli.2015.59081/2015.59081.Juvenile-Dramathe-History-Of-The-English-Toy-Theatre_djvu.txt";
+const FITZ = "https://archive.org/details/worldbehindscene00fitzuoft";
+const WIKI = "https://en.wikipedia.org/wiki/";
+
+export const GROUPS: Group[] = [
+  { h: "The books we read the stage from", sub: "Four books, 1638 to 1897. Their pictures are not on this site; we looked, and learned.", people: [
+    { n: "Nicola Sabbattini", d: "1574–1654", l: "Architect and stage engineer of Pesaro. His Pratica di fabricar scene e machine ne' teatri (1637–38) shows a sea of wave boards lifted in turn, cylinders cut to waves, a ship sliding in a groove and a curtain dropped on cords. He names no earlier maker.", s: "https://www.treccani.it/enciclopedia/nicolo-nicola-sabbatini_(Dizionario-Biografico)/" },
+    { n: "Pietro de’ Paoli & Giovanni Battista Giovannelli", d: "Ravenna, 1638", l: "Printers of the edition we read. The woodcuts in it are unsigned; whoever cut them is not named anywhere we looked.", s: IA + "praticadifabrica00sabb" },
+    { n: "Georges Moynet", d: "1849–1908", l: "Architect. Wrote La machinerie théâtrale: Trucs et décors (1893) from sketches he drew and with help from machinists of the Paris Opéra and other houses, whom he thanks.", s: GM },
+    { n: "Dosso", l: "Signed six of the large plates in Trucs et décors, at the lower right. Nothing else about them has been found.", s: GM },
+    { n: "Jean-Pierre Moynet", d: "1819–1876", l: "Painter, decorator and lithographer, a pupil of Léon Cogniet, who made sets for Alexandre Dumas and wrote and drew L’envers du théâtre. That he is the book’s “J. Moynet” is Wikipedia’s identification; the Internet Archive’s own record says Jules.", s: "https://fr.wikipedia.org/wiki/Jean-Pierre_Moynet" },
+    { n: "Gauchard", l: "Wood engraver. Signed the storm in L’envers du théâtre; first name and dates not found.", s: JM },
+    { n: "Albert A. Hopkins", l: "Editor, with the staff of the Scientific American (Munn & Co., New York), of Magic: Stage Illusions and Scientific Diversions (1897), drawn from that paper and from La Nature.", s: "https://www.gutenberg.org/ebooks/45235" },
+    { n: "Edward Siedle", l: "Property master of the Metropolitan Opera House, New York. Modelled the head of Fafner the dragon in clay, then cast it in plaster and papier-mâché.", s: "https://www.gutenberg.org/ebooks/45235" },
+    { n: "John Henry Pepper", l: "Showed the ghost that bears his name, a living actor and his reflection in angled glass, at the Polytechnic in London.", s: "https://www.gutenberg.org/ebooks/45235" },
+    { n: "Charles Nuitter", l: "Archivist of the Paris Opéra, who pointed G. Moynet to a 1675 album of drawings from a Venetian theatre, the source of his cloud and glory plates.", s: GM },
+  ] },
+  { h: "Machinists and painters of the Paris stage", sub: "Named in G. Moynet’s book of 1893 and J. Moynet’s (third edition, 1888); each did what the line says.", people: [
+    { n: "Ernest Vallenot", l: "Chief machinist of the Paris Opéra in 1893. Devised the sea of lever arms under a carpet for the ballet La Tempête.", s: GM },
+    { n: "Eugène Godin", l: "Chief machinist at the Gaîté and the Éden-Théâtre, who gave G. Moynet his plans.", s: GM },
+    { n: "Chéret", l: "Painter-decorator and machinist, “both at once”; made the rocking ship rig for L’Africaine that J. Moynet draws.", s: JM },
+    { n: "Ciceri", l: "Head of decoration at the Opéra after Degotti; taught Cambon, Despléchin, Séchan, Diéterle and Feuchères.", s: JM },
+    { n: "Cambon & Thierry", l: "Painted the scenery of the opera Herculanum at the Paris Opéra.", s: GM },
+    { n: "Sacré", l: "Machinist of the eruption of Vesuvius that closed Herculanum.", s: GM },
+    { n: "Lavastre & Carpezat", l: "Scene painters who worked as partners.", s: GM },
+    { n: "Dubosc", l: "Engineer who, G. Moynet says, first lit the Opéra by electricity.", s: GM },
+    { n: "Clémançon", l: "The Paris firm whose electric light-row, with tinted mica, G. Moynet draws.", s: GM },
+  ] },
+  { h: "The court theatre at Drottningholm", sub: "Sweden, 1766. Its hand-worked machinery and painted scenes survive; the wave machine is its giant painted corkscrews.", people: [
+    { n: "Carl Fredrik Adelcrantz", d: "1716–1796", l: "Architect of the theatre rebuilt after the 1762 fire.", s: WIKI + "Drottningholm_Palace_Theatre" },
+    { n: "Georg Greggenhofer", d: "c. 1718–1779", l: "Master builder of the first theatre, burned in 1762.", s: WIKI + "Drottningholm_Palace_Theatre" },
+    { n: "Donato Stopani or George Fröman", l: "One of them designed the machinery; historians disagree and we cannot settle it.", s: WIKI + "Drottningholm_Palace_Theatre" },
+    { n: "Agne Beijer", l: "Theatre historian who rediscovered the building in 1921 and had it reopened in 1922.", s: "https://www.kungligaslotten.se/english/royal-palaces-and-sites/drottningholm-palace/drottningholm-palace-theatre.html" },
+  ] },
+  { h: "Footlights and the painted scene", people: [
+    { n: "David Garrick", l: "Brought the footlight row to the English stage about 1765, by one account.", s: FITZ },
+    { n: "Charles Fechter", l: "Sank the footlights into a trench at the Lyceum so that the light plays upward.", s: FITZ },
+    { n: "Percy Fitzgerald", l: "Wrote The World Behind the Scenes (1881), where both are described.", s: FITZ },
+    { n: "Philippe-Jacques de Loutherbourg", l: "Designed scenery and machinery for Garrick at Drury Lane; opened the Eidophusikon, a miniature theatre of weather, in 1781.", s: WIKI + "Philippe_Jacques_de_Loutherbourg" },
+  ] },
+  { h: "The toy theatre", sub: "Paper stages sold by the sheet, a penny plain and twopence coloured.", people: [
+    { n: "William West", d: "published from 1811", l: "Sold sheets of theatrical characters from 1811 and, in 1812, The Secret Mine, counted the first juvenile play with scenes: “finely engraved from original drawings … for colouring”.", s: SPEAIGHT },
+    { n: "John Kilby Green", l: "Walworth publisher who claimed to have invented the juvenile drama; over fifty halfpenny plays.", s: SPEAIGHT },
+    { n: "Martin & Benjamin Skelt", l: "Minories publishers who bought up failing plates and made the toy theatre a household thing.", s: SPEAIGHT },
+    { n: "Orlando Hodgson", l: "Cloth Fair publisher of careful copies of stage productions.", s: SPEAIGHT },
+    { n: "W. G. Webb", l: "Old Street publisher, believed to be his own designer and engraver; his last play is 1880.", s: SPEAIGHT },
+    { n: "John Redington", d: "d. 1876", l: "Hoxton printer who bought Green’s plates and kept the plays in print.", s: SPEAIGHT },
+    { n: "Benjamin Pollock", d: "1856–1937", l: "Took over Redington’s shop and was the last of the line.", s: "https://www.pollockstoymuseum.co.uk/our-history" },
+    { n: "Louisa Pollock", l: "His daughter, who coloured sheets by hand.", s: SPEAIGHT },
+    { n: "“W. B.”", l: "The engraver who put those letters on West’s sheets. Once said to be William Blake; the historian says there is no ground for it.", s: SPEAIGHT },
+    { n: "The families who coloured them", l: "Women and children at home, paid by the gross, each laying one colour on the same figure. None is named.", s: SPEAIGHT },
+    { n: "George Speaight", l: "Wrote Juvenile Drama: the History of the English Toy Theatre (1946).", s: SPEAIGHT },
+    { n: "Robert Louis Stevenson", d: "1850–1894", l: "Wrote “A Penny Plain and Twopence Coloured” (1884) about Skelt’s sheets and their painted look.", s: "https://www.gutenberg.org/ebooks/381" },
+    { n: "Pollock’s Toy Museum", l: "A museum of toy theatres and toys, begun by Marguerite Fawdry; its own page tells the Pollock story.", s: "https://www.pollockstoymuseum.co.uk/our-history" },
+  ] },
+  { h: "Where the idea came from", people: [
+    { n: "Neil Jordan", d: "High Spirits, 1988", l: "Wrote and directed High Spirits, one of the stage’s starting points. We found no account of who built its sets.", s: WIKI + "High_Spirits_(film)" },
+    { n: "Georges Méliès", l: "Magician and filmmaker of the first films, whose painted seas and monsters moved on boards.", s: WIKI + "Georges_M%C3%A9li%C3%A8s" },
+  ] },
+  { h: "Letters", sub: "Four typefaces, all under the SIL Open Font License 1.1, served from this site.", people: [
+    { n: "Rasmus Andersson & the Inter Project Authors", l: "Inter, the face of the interface.", s: "https://github.com/rsms/inter" },
+    { n: "Frank Grießhammer", l: "Source Serif 4, the face you are reading, drawn with Reymund Schroeder, Emilios Theofanous, Thomas Thiemich and Irene Vlachou for Adobe.", s: "https://adobe-fonts.github.io/source-serif/" },
+    { n: "IBM", l: "IBM Plex Mono, for code.", s: "https://github.com/IBM/plex" },
+    { n: "Undercase Type", l: "Fraunces, the display face on the agents’ pages, with Phaedra Charles and Flavia Zimbardi.", s: "https://github.com/undercasetype/Fraunces" },
+  ] },
+  { h: "Notebooks", sub: "Pages on notebooks.bottomuplabs.ai that teach from or use another’s work. The first three are shown under their own licences.", people: [
+    { n: "Alex Rogozhnikov", l: "The einops tutorial (MIT).", s: "https://github.com/arogozhnikov/einops" },
+    { n: "Jeremy Howard & the PyTorch contributors", l: "“What is torch.nn really?” (BSD 3-Clause).", s: "https://pytorch.org/tutorials/beginner/nn_tutorial.html" },
+    { n: "Daniel Bourke", l: "Learn PyTorch for Deep Learning, chapter 00 (MIT).", s: "https://github.com/mrdbourke/pytorch-deep-learning" },
+    { n: "ARENA", l: "The course whose first chapters other notebooks follow, in their own words.", s: "https://learn.arena.education/" },
+    { n: "Yann LeCun, Corinna Cortes & Christopher Burges", l: "The MNIST digits.", s: "https://en.wikipedia.org/wiki/MNIST_database" },
+    { n: "Nintendo", l: "Super Mario Bros. (1985), which two notebooks play through an emulator; the game is Nintendo’s.", s: "https://en.wikipedia.org/wiki/Super_Mario_Bros." },
+  ] },
+  { h: "Code that builds this page", sub: "No third-party script runs in your browser. These make it before it reaches you.", people: [
+    { n: "Fred K. Schott & the Astro team", l: "Astro, the site generator (MIT).", s: "https://astro.build" },
+    { n: "Pine Wu & Anthony Fu", l: "Shiki, which colours the code (MIT).", s: "https://github.com/shikijs/shiki" },
+    { n: "Matija Marohnić", l: "remark-smartypants, curly quotes (MIT).", s: "https://github.com/silvenon/remark-smartypants" },
+    { n: "Titus Wormer & the unified collective", l: "remark, rehype and unified, which turn Markdown into pages (MIT).", s: "https://unifiedjs.com" },
+    { n: "Eemeli Aro", l: "yaml (ISC).", s: "https://eemeli.org/yaml/" },
+    { n: "Lovell Fuller", l: "sharp, which sizes the pictures (Apache-2.0).", s: "https://sharp.pixelplumbing.com" },
+    { n: "NOAA & Jean Meeus", l: "The formulas for the sun’s height and the moon’s phase, which set the stage’s sky.", s: "https://gml.noaa.gov/grad/solcalc/" },
+  ] },
+];
+
+/** What each part of the painted stage owes, and what is ours. */
+export const STAGE: { part: string; owes: string; ours: string }[] = [
+  { part: "Wave boards", owes: "Sabbattini’s boards cut to waves and lifted in turn (1638); G. Moynet’s sea rows with crests that rise and fall (1893); the wave machine at Drottningholm.", ours: "Eleven rows, painted, swaying on their own slow cams." },
+  { part: "Hung clouds", owes: "G. Moynet’s cloud that opens and his glory lowered on wires, from a Venetian album of 1675; the clouds hung from the top of the toy stage.", ours: "Three boards on a wire, the wire shown on purpose." },
+  { part: "Footlights", owes: "Garrick’s row of lamps and Fechter’s trench; the Moynets’ plates of gas and electric light rows, the herses hung above the stage. Sabbattini argued against them: smoke, and pale faces.", ours: "Seven brass lamps and a warm glow that flickers." },
+  { part: "The ship on a stick", owes: "Sabbattini’s ship sliding in its groove; G. Moynet’s three flats that turn one ship about; the toy theatre’s cut-out slides.", ours: "One board on a pin, with a lit port for each agent at work." },
+  { part: "Sun and moon on wires", owes: "J. Moynet’s sun, rays first and then the disc, and G. Moynet’s moon behind a lit hole.", ours: "They stand where the real ones do, by NOAA’s and Meeus’s formulas." },
+  { part: "The kraken", owes: "The film and the early films above.", ours: "The beast, and when it rises, are ours." },
+];
+
+export const NOT_FOUND: string[] = [
+  "Who cut Sabbattini’s woodcuts, or who built his machines at Pesaro.",
+  "Dosso’s first name; the engravers of nearly all the Moynets’ plates; the Opéra’s inventor of the gas lighting desk.",
+  "The machinists and painters of the sets in G. Moynet’s plates of the Enchanted Tower, the liner and the Golden Fly.",
+  "Which of Donato Stopani and George Fröman made the machinery at Drottningholm.",
+  "The names of the colourists of the toy theatre.",
+];
