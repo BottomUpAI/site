@@ -9,7 +9,7 @@ import engineCss from '../engine/theatre.css?url';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const button = (label, cls = '') => { const b = el('button', cls, label); b.type = 'button'; return b; };
 const sheet = (href) => new Promise((ok) => { const l = el('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; document.head.append(l); }); // the stage's rules come with the stage, not with the page
-const decoded = (src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); };
+const loaded = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = src; }); // (fetched, not decoded: a decoded copy is held for as long as the page lives)
 
 export async function begin({ root, begin: beginBtn, piece }) {
   const { scene: make, end: END, cuts: CUTS, cutFor, cards: CARDS, stills: STILLS, cues: CUES, backTo, manifest, aliases = {}, marks = [] } = piece.scene;
@@ -19,7 +19,7 @@ export async function begin({ root, begin: beginBtn, piece }) {
   const art = sharedArt();
   for (const [n, m] of Object.entries(manifest)) art[n] = { ...m, src: piece.art[n] };
   for (const [n, a] of Object.entries(aliases)) art[n] = { ...art[a], ...(art[n] ?? {}) };
-  await Promise.all([...[engineCss, ...(piece.scene.css ?? [])].map(sheet), ...[...new Set(Object.values(art).map((a) => a.src))].map(decoded)]);
+  await Promise.all([...[engineCss, ...(piece.scene.css ?? [])].map(sheet), ...[...new Set(Object.values(art).map((a) => a.src))].map(loaded)]);
   // the words, read from the text on the page: one source for the cards and for the reader
   const words = {};
   for (const e of root.ownerDocument.querySelectorAll('[data-line]')) words[e.dataset.line] = { who: e.dataset.who, text: e.querySelector('.op-say').textContent, note: 'card' in e.dataset, loud: 'loud' in e.dataset };

@@ -1,0 +1,31 @@
+{
+  "slug": "another-name",
+  "title": "Title MARK-DIFFERS-7740",
+  "genre": "A farce",
+  "publish": "yes",
+  "opened": "2026-12-02",
+  "from": [
+    {
+      "agent": "postern",
+      "entry": {
+        "title": "Entry MARK-DIFFERS-7740",
+        "date": "2026-11-30"
+      }
+    }
+  ],
+  "consent": [
+    {
+      "agent": "postern",
+      "answer": "yes",
+      "on": "2026-12-01",
+      "kept": "a fixture"
+    }
+  ],
+  "adapted": {
+    "office": "a chair"
+  },
+  "drawn": {
+    "office": "a hand"
+  },
+  "credits": []
+}

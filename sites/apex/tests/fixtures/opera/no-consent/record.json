@@ -1,0 +1,24 @@
+{
+  "slug": "no-consent",
+  "title": "Title MARK-NOCONS-1b70",
+  "genre": "A farce",
+  "publish": "yes",
+  "opened": "2026-12-02",
+  "from": [
+    {
+      "agent": "postern",
+      "entry": {
+        "title": "Entry MARK-NOCONS-1b70",
+        "date": "2026-11-30"
+      }
+    }
+  ],
+  "consent": [],
+  "adapted": {
+    "office": "a chair"
+  },
+  "drawn": {
+    "office": "a hand"
+  },
+  "credits": []
+}

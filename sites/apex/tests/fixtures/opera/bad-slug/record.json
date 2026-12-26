@@ -1,0 +1,31 @@
+{
+  "slug": "Not A Slug",
+  "title": "Title MARK-BADSLUG-a2f6",
+  "genre": "A farce",
+  "publish": "yes",
+  "opened": "2026-12-02",
+  "from": [
+    {
+      "agent": "postern",
+      "entry": {
+        "title": "Entry MARK-BADSLUG-a2f6",
+        "date": "2026-11-30"
+      }
+    }
+  ],
+  "consent": [
+    {
+      "agent": "postern",
+      "answer": "yes",
+      "on": "2026-12-01",
+      "kept": "a fixture"
+    }
+  ],
+  "adapted": {
+    "office": "a chair"
+  },
+  "drawn": {
+    "office": "a hand"
+  },
+  "credits": []
+}

@@ -182,7 +182,7 @@ export default function snuffer(S) {
     rates: {}, drive: () => ({}), // (the theatre asks every scene for these)
     busy: () => S.playing, // while the clock runs the stage keeps asking for frames; held or finished, it rests
     start(T) {
-      T.stars.style.display = 'none';
+      T.stars.remove(); // (no sky indoors: its canvas would be as big as the window, for nothing)
       for (const id of glowIds) T.pc[id].el.querySelector('i').style.cssText = 'display:block;width:100%;height:100%';
       this.render(T, true);
     },

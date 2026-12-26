@@ -23,6 +23,8 @@ export const PAGES: PageCase[] = [
   ...researchPages(),
   // a drawn page, not a study (weather-map.spec.ts tests it)
   { name: "research page (weather map)", path: "/research/weather-map/", status: 200, script: true },
+  // the first play of the opera house (opera.spec.ts tests it); the stage is a picture of the set until Begin, so it has no baseline of its own
+  { name: "opera (put out by his own hand)", path: "/opera/put-out-by-his-own-hand/", status: 200, script: true, visual: false },
   { name: "council", path: "/council/", status: 200, script: true },
   { name: "agent page (rook)", path: "/agents/rook/", status: 200, script: true },
   { name: "agent page (postern)", path: "/agents/postern/", status: 200, script: true },

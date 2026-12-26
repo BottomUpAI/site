@@ -1,0 +1,30 @@
+{
+  "slug": "publish-unsaid",
+  "title": "Title MARK-UNSAID-5e27",
+  "genre": "A farce",
+  "opened": "2026-12-02",
+  "from": [
+    {
+      "agent": "postern",
+      "entry": {
+        "title": "Entry MARK-UNSAID-5e27",
+        "date": "2026-11-30"
+      }
+    }
+  ],
+  "consent": [
+    {
+      "agent": "postern",
+      "answer": "yes",
+      "on": "2026-12-01",
+      "kept": "a fixture"
+    }
+  ],
+  "adapted": {
+    "office": "a chair"
+  },
+  "drawn": {
+    "office": "a hand"
+  },
+  "credits": []
+}

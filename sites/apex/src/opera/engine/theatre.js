@@ -112,7 +112,8 @@ export class Theatre {
     const c = this.pc[id]; if (!c) return;
     if (!pose) { c.el.style.visibility = 'hidden'; c.pose = null; return; }
     c.el.style.visibility = ''; c.pose = pose;
-    c.el.style.transform = `translate(${px(pose[0])},${px(pose[1])}) rotate(${pose[2].toFixed(2)}deg)${pose[3] ? ` scale(${pose[3].toFixed(3)})` : ''}${pose[4] != null && pose[4] !== 1 ? ` scaleX(${pose[4].toFixed(3)})` : ''}${pose[5] != null && pose[5] !== 1 ? ` scaleY(${pose[5].toFixed(3)})` : ''}`; // pose[4]: a board turned on a vertical pin (1 facing as drawn, -1 turned about); pose[5]: one hung on a horizontal pin, swung (its height)
+    const tf = `translate(${px(pose[0])},${px(pose[1])}) rotate(${pose[2].toFixed(2)}deg)${pose[3] ? ` scale(${pose[3].toFixed(3)})` : ''}${pose[4] != null && pose[4] !== 1 ? ` scaleX(${pose[4].toFixed(3)})` : ''}${pose[5] != null && pose[5] !== 1 ? ` scaleY(${pose[5].toFixed(3)})` : ''}`; // pose[4]: a board turned on a vertical pin (1 facing as drawn, -1 turned about); pose[5]: one hung on a horizontal pin, swung (its height)
+    c.el.style.transform = tf;
   }
   /** Set a piece's rectangle outright (top-left x, y, size w, h, in plate pixels): for boards whose size follows the readings. */
   rect(id, x, y, w, h) { const c = this.pc[id], H = c.p.clip ? this.lc.dims[1] : 1536; Object.assign(c.el.style, { left: pct(x, 1024), top: pct(y, H), width: pct(w, 1024), height: pct(h, H) }); }
@@ -124,7 +125,7 @@ export class Theatre {
   hourTo(alt, sec = 1.6) { this.nTo = nightOf(alt); this.nRate = this.still ? 9 : 1 / sec; if (this.still) this.setNight(this.nTo); else if (this.nTo !== this.n) this.start(); }
   /** Lay each rope: pts is a measured path; drawn from the painted rope, one slice at a time along the curve. */
   drawRopes() {
-    const c = this.canvas, r = this.world.getBoundingClientRect(); if (!r.width || !this.rope.complete || !this.ropes) return;
+    const c = this.canvas, r = this.world.getBoundingClientRect(); if (!this.ropes?.length) { if (c.width > 1) c.width = c.height = 1; return; } if (!r.width || !this.rope.complete) return; // (a scene with no wing ropes holds no canvas: one of that size is tens of megabytes)
     const dpr = Math.min(2, devicePixelRatio || 1), s = (r.width * dpr) / 1024; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
     const x = this.cx, T = this.rope, TW = this.art.rope.w, TH = this.art.rope.h; x.setTransform(s, 0, 0, s, 0, 0);
     for (const rp of this.ropes) {
@@ -138,7 +139,7 @@ export class Theatre {
   }
   /** Small stars over the sky wherever the window shows sky (never over the tower); one still canvas. */
   drawStars() {
-    const c = this.stars, W = this.box.clientWidth, H = this.box.clientHeight; if (!W) return; const [cw, ct] = this.scene?.starsClear ?? [0.24, 0.2], hp = Math.min(H * (this.scene?.hf ?? 1), (this.scene?.fit ?? 1.33) * W), top = (H - hp) * 0.72, hor = top + hp * (this.scene?.starsTo ?? 0.5), dpr = Math.min(2, devicePixelRatio || 1);
+    const c = this.stars, W = this.box.clientWidth, H = this.box.clientHeight; if (!W || !c.isConnected) return; const [cw, ct] = this.scene?.starsClear ?? [0.24, 0.2], hp = Math.min(H * (this.scene?.hf ?? 1), (this.scene?.fit ?? 1.33) * W), top = (H - hp) * 0.72, hor = top + hp * (this.scene?.starsTo ?? 0.5), dpr = Math.min(2, devicePixelRatio || 1);
     c.width = W * dpr; c.height = H * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr); let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < Math.round((W * hor) / 9000); i++) {
       const px = rnd() * W, py = rnd() * hor * 0.92, r = 0.6 + rnd() * rnd() * 1.6;
