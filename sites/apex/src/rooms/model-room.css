@@ -93,6 +93,11 @@ main:has(.rs-group) > .turn { max-width: none; }
 .rm-model::after { right: 0; transform: scaleX(-1); }
 .rm-model .rm-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rm-model .rm-art { display: block; width: auto; height: 100%; max-width: 100%; }
+/* the curtains and the shelf are only paint: the whole card stays the link */
+.rm-model::before, .rm-model::after, .rs-sheet::before { pointer-events: none; }
+/* a page with no picture has no stage: no shelf and no cream card behind the words */
+.rs-sheet:not(:has(> .rm-model)) { --rm-h: 0rem; --rm-box: 0rem; }
+.rs-sheet:not(:has(> .rm-model))::before { display: none; }
 /* the bracket shelf the model stands on */
 .rm-model + * { position: relative; }
 .rs-sheet::before {
@@ -128,7 +133,9 @@ main:has(.rs-group) > .turn { max-width: none; }
   .rm-head { min-height: calc(var(--rm-box) + 3rem); padding-right: calc(var(--rm-w) + var(--space-4)); }
   .rm-study-model { position: absolute; top: var(--space-2); right: 0; margin: 0; }
 }
-@media (min-width: 68rem) { .rm-head { padding-right: 0; } .rm-study-model { right: auto; left: calc(100% + var(--space-4)); } }
+/* wide: the model stands beside the reading column, outside it. A container query, not a window one: text-only zoom doubles rem lengths but not window queries */
+main:has(.rm-head) { container-type: inline-size; }
+@container (min-width: 68rem) { .rm-head { padding-right: 0; } .rm-study-model { right: auto; left: calc(100% + var(--space-4)); } }
 @media (min-width: 40rem) and (max-width: 67.99rem) { .rm-head { --rm-box: 8.5rem; --rm-w: 12rem; } }
 @media (max-width: 47.99rem) and (min-width: 40rem) { .rm-head { --rm-box: 6.5rem; --rm-w: 9rem; } }
 @media (max-width: 47.99rem) {
