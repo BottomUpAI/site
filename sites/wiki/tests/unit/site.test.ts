@@ -130,6 +130,8 @@ describe("the fixture site", () => {
       ["/two-headings/", "Two-heading fixture page"],
     ]);
     expect(html.indexOf(recent)).toBeLessThan(html.indexOf(list(html, "all")));
+    // critique A5/B12: the list of every page under the recent five (and the drawer) had no heading; it has one now
+    expect(html).toMatch(/<section[^>]*aria-labelledby="all-pages"[^>]*>\s*<h2 id="all-pages"[^>]*>All pages<\/h2>\s*<ul\b[^>]*class="[^"]*\ball\b/);
     expect(page("index.html")).toContain("<title>Wiki · Bottom-Up Labs</title>");
   });
 

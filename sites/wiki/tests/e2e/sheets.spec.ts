@@ -18,6 +18,8 @@ test("a page: its beads, outside the reading column, and the same words as ever"
   await expect(page.locator("header .ruler svg")).toHaveAttribute("aria-label", /revision/);
   expect(await page.locator(".prose .ruler, .prose .sheets").count()).toBe(0);
   expect(await page.locator(".ruler .sh-this").count()).toBeGreaterThan(0);
+  // critique A20/B25: a lone dot sat centred under the ruler's axis for no reason a reader could see; the card draws nothing but its ruler
+  expect(await page.locator(".ruler").evaluate((r) => getComputedStyle(r, "::after").content)).toBe("none");
 });
 
 test("320px, no sideways scroll, with the drawer", async ({ page }) => {
