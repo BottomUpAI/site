@@ -11,17 +11,17 @@
       "title": "Act I",
       "items": [
         {
-          "d": "A stage direction MARK-PLAYS-3f9a."
+          "d": "A stage direction MARK-RTWOB-0a12."
         },
         {
           "id": "a1",
           "who": "one",
-          "text": "A line MARK-PLAYS-3f9a."
+          "text": "A line MARK-RTWOB-0a12."
         }
       ]
     }
   ],
   "sources": [
-    "A source MARK-PLAYS-3f9a."
+    "A source MARK-RTWOB-0a12."
   ]
 }
