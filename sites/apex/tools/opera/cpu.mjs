@@ -1,9 +1,11 @@
 // The play in real WebKit at an iPhone's and an iPad's sizes: it loads, Begin starts it, Hold / Back / Sound / Credits work, nothing is written to the console as an error, and at rest
 // (before Begin, held, finished, a hidden tab) the browser uses the CPU of a blank page. Needs a built site served and LD_LIBRARY_PATH=/tmp/wkstub.
 //   LD_LIBRARY_PATH=/tmp/wkstub node tools/opera/cpu.mjs [slug] [baseUrl=http://localhost:4321] [shotsDir]
+import { readdirSync } from "node:fs";
 import { launch, cpuMs, PROFILES } from "./webkit.mjs";
 
-const [slug = "put-out-by-his-own-hand", base = "http://localhost:4321", shots] = process.argv.slice(2);
+const [named, base = "http://localhost:4321", shots] = process.argv.slice(2);
+const slug = named || readdirSync("dist/opera", { withFileTypes: true }).find((d) => d.isDirectory())?.name; // the first play in the built site, unless one is named
 const browser = await launch();
 const SECONDS = 6;
 const rest = async (page) => { await page.waitForTimeout(3500); const c0 = cpuMs(process.pid); await page.waitForTimeout(SECONDS * 1000); return Math.round((cpuMs(process.pid) - c0) / SECONDS); };
@@ -51,7 +53,11 @@ for (const name of ["iphone", "ipad", "ipad-landscape"]) {
   await page.evaluate((e) => globalThis.__opera.go(e - 0.5), end);
   await page.waitForFunction(() => document.querySelectorAll(".op-bar button")[1].textContent === "Again", null, { timeout: 30_000 });
   row.finished = await rest(page);
-  await page.evaluate(() => { globalThis.__opera.go(40); Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  // the hidden row tests the listener: the play is going (not finished, not held) when the tab is hidden
+  await page.evaluate(() => { const o = globalThis.__opera; o.S.held = false; o.S.playing = true; o.go(40); });
+  ok(await page.evaluate(() => globalThis.__opera.T.running), "playing before the tab is hidden");
+  await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  ok(!(await page.evaluate(() => globalThis.__opera.T.running)), "a hidden tab stops the frames");
   row.hidden = await rest(page);
   row.errors = bad.length;
   if (bad.length) console.log("  console:", bad.slice(0, 3));
