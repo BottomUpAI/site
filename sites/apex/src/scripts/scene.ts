@@ -45,6 +45,8 @@ const plaque = (doc: Document, id: string, big: string, small: string, cls: stri
   p.querySelector("b")!.textContent = big;
   p.querySelector("span")!.textContent = small;
   p.classList.toggle("on", big !== "");
+  // a plaque with nothing to report is an empty frame, not a lit board
+  p.classList.toggle("none", small === "not reported");
   for (const c of ["old", "hot"]) p.classList.toggle(c, cls.includes(c));
 };
 
@@ -99,6 +101,7 @@ export function renderWake(doc: Document, snap: unknown, now: Date, council?: un
   const cols: Col[] = s ? hourReadings(s, now).slice(-24) : [];
   if (!s || cols.length < 2) return emptyWake(doc);
   wrap.hidden = false;
+  wrap.classList.remove("empty");
   const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 390);
   const cw = W / cols.length;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -194,13 +197,14 @@ export function renderWake(doc: Document, snap: unknown, now: Date, council?: un
 /** The hour the reader chose in the wake, kept across redraws (-1: none). */
 let wakeSel = -1;
 
-/** The cutaway keeps its room (nothing below moves) and says plainly when the house did not report: still water, no slider. */
+/** No hours to draw: the brass window folds away (an empty slab would be the page's biggest object) and the one line says plainly the house did not report; no slider. */
 function emptyWake(doc: Document): void {
   const svg = $(doc, "wake-svg") as SVGSVGElement | null;
   const read = $(doc, "wake-read");
   const wrap = $(doc, "scene-wake");
   if (!svg || !read || !wrap) return;
   wrap.hidden = false;
+  wrap.classList.add("empty");
   svg.replaceChildren();
   for (const a of ["role", "tabindex", "aria-label", "aria-orientation", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"]) svg.removeAttribute(a);
   svg.onpointerdown = svg.onpointermove = svg.onkeydown = null;
