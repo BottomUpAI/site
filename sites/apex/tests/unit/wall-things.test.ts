@@ -1,0 +1,148 @@
+// The /builds/ wall's data (src/lib/wall-things.ts): every fact the Builds page shows survives onto the wall, a new
+// build, study, notebook or agent hangs itself, Nathan's notebook titles are copied verbatim, and hostile or partial data
+// never throws.
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
+import { builds, loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
+import { APP_NOTE, GAME_ART, loadWallThings, readStudies, wallFrom, type Wall } from "../../src/lib/wall-things";
+
+const realThings = loadPublicThings(new URL("../../../../content/public-things.json", import.meta.url).pathname);
+const realFeed = JSON.parse(readFileSync(new URL("../../src/data/learning/feed.json", import.meta.url), "utf8"));
+const realStudies = readStudies(new URL("../../src/content/research/", import.meta.url).pathname);
+const real = wallFrom({ things: realThings, studies: realStudies, feed: realFeed });
+const of = (w: Wall, kind: string) => w.things.filter((t) => t.kind === kind);
+
+const sound = (w: Wall) => {
+  expect(new Set(w.things.map((t) => t.id)).size).toBe(w.things.length);
+  for (const t of w.things) {
+    if (t.id === "tide") expect(t.url).toBeNull();
+    else expect(new URL(String(t.url)).protocol).toBe("https:");
+    expect(typeof t.title).toBe("string");
+    expect(t.title.length).toBeGreaterThan(0);
+  }
+  expect(new URL(w.site.url).protocol).toBe("https:");
+};
+
+describe("the wall from the site's own data", () => {
+  test("ids are unique and every link is https", () => sound(real));
+
+  test("every fact on the Builds page survives: name, line, link, picture, the app note", () => {
+    const listed = builds(realThings);
+    const games = of(real, "game");
+    expect(games.map((g) => g.id)).toEqual(listed.map((b) => b.id));
+    for (const b of listed) {
+      const g = games.find((x) => x.id === b.id)!;
+      expect(g.title).toBe(b.name);
+      expect(g.url).toBe(b.url);
+      expect(g.facts["line"]).toBe(b.line);
+      expect(g.facts["picture"]).toBe(b.picture);
+      expect(g.date).toBe(b.built);
+      expect(g.facts["app"]).toBe(b.app === true);
+      expect(g.facts["note"]).toBe(b.app === true ? APP_NOTE : undefined);
+      expect([g.by, g.machine]).toEqual(["Akmon", true]);
+    }
+    expect(games.find((g) => g.id === "build-booth-six")?.title).toBe("Booth Six: a night-shift horror game starring your moots");
+    expect(APP_NOTE).toBe("Sign in with Bluesky, by invitation.");
+  });
+
+  test("the four first builds keep their drawings", () => {
+    for (const [id, art] of Object.entries(GAME_ART)) expect(real.things.find((t) => t.id === id)?.art).toBe(art);
+  });
+
+  test("studies: one paper each, with title, date, stance and the chart's counts", () => {
+    const papers = of(real, "paper");
+    expect(papers.length).toBe(realStudies.length);
+    const wrong = papers.find((p) => p.id === "study-wrong-note")!;
+    expect(wrong.url).toBe("https://bottomuplabs.ai/research/wrong-note/");
+    expect(wrong.date).toBe("2026-12-24");
+    expect(wrong.facts).toMatchObject({ stance: "ceiling", runs: 216, rows: 6 });
+    for (const p of papers) expect([p.by, p.machine]).toEqual(["Council", true]);
+  });
+
+  test("notebook titles are the feed's, verbatim; each published notebook is a book", () => {
+    const published = realFeed.notebooks.filter((n: { href?: string }) => n.href);
+    const bookList = of(real, "book");
+    expect(bookList.map((b) => b.title)).toEqual(published.map((n: { title: string }) => n.title));
+    expect(bookList.map((b) => b.url)).toEqual(published.map((n: { href: string }) => n.href));
+    const einops = bookList.find((b) => b.id === "nb-arena-preparation-einops-basics")!;
+    expect(einops.facts).toMatchObject({ topic: "ARENA Preparation", size: 14 });
+    expect(einops.date).toBe("2026-11-07");
+    for (const b of bookList) expect([b.by, b.machine]).toEqual(["Nathan", false]);
+  });
+
+  test("agents' keys, the bell, the tide gauge, the drawers", () => {
+    const agentsListed = realThings.filter((t) => t.kind === "agent");
+    expect(of(real, "key").map((k) => [k.title, k.url, k.by])).toEqual(agentsListed.map((a) => [a.name, a.url, a.name]));
+    expect(real.things.find((t) => t.id === "council")).toMatchObject({ kind: "tool", art: "bell", url: "https://bottomuplabs.ai/council/", by: "Council" });
+    expect(real.things.find((t) => t.id === "tide")).toMatchObject({ kind: "tool", art: "tide", url: null, tier: "L", first: true, by: "Council", machine: true });
+    expect(of(real, "card").map((c) => c.title)).toEqual(realFeed.subjects.map((s: { title: string }) => s.title));
+    expect(of(real, "card").every((c) => c.drawer === "learning" && c.by === "Nathan" && !c.machine)).toBe(true);
+    const doors = of(real, "flat");
+    expect(doors.every((d) => d.drawer === "record" && d.by === "Nathan")).toBe(true);
+    expect(doors.map((d) => d.id)).toEqual(["rec-blog", "rec-wiki", "rec-notebooks", "rec-days", "rec-timeline"].filter((id) => realThings.some((t) => `rec-${t.id}` === id)));
+    expect(real.drawers.map((d) => d.id)).toEqual(["learning", "record"]);
+  });
+
+  test("the same data gives the same wall", () => {
+    expect(wallFrom({ things: realThings, studies: realStudies, feed: realFeed })).toEqual(real);
+  });
+
+  test("loadWallThings reads the site's files (and the env overrides)", () => {
+    const w = loadWallThings();
+    sound(w);
+    expect(of(w, "game").length).toBeGreaterThan(0);
+  });
+});
+
+describe("a new thing hangs itself", () => {
+  const extra = {
+    things: [
+      ...realThings,
+      { id: "build-new-one", kind: "build", name: "A New One", url: "https://new-one.build.bitterbridge.net/", by: "agent", line: "New.", picture: "/builds/new-one.jpg", built: "2026-12-30", source: "builds" },
+      { id: "agent-newcomer", kind: "agent", name: "Newcomer", url: "https://bottomuplabs.ai/agents/newcomer/", by: "agent" },
+    ],
+    studies: [...realStudies, { file: "4-new-study.yaml", data: { n: 4, date: "2026-12-30", title: "A new question?", strength: { kind: "weak", word: "Weak" } } }],
+    feed: { ...realFeed, notebooks: [...realFeed.notebooks, { id: "rays/02-new", subject: "rays", title: "Rays 2: *exactly* this, ‘quoted’", sections: ["a"], exercises: [], href: "https://notebooks.bottomuplabs.ai/rays/02-new/" }] },
+  };
+  const w = wallFrom(extra);
+  test("build, agent, study and notebook appear", () => {
+    sound(w);
+    expect(w.things.find((t) => t.id === "build-new-one")).toMatchObject({ kind: "game", title: "A New One", date: "2026-12-30" });
+    expect(w.things.find((t) => t.id === "build-new-one")?.art).toBeUndefined();
+    expect(w.things.find((t) => t.id === "agent-newcomer")).toMatchObject({ kind: "key", title: "Newcomer", by: "Newcomer" });
+    expect(w.things.find((t) => t.id === "study-new-study")).toMatchObject({ kind: "paper", url: "https://bottomuplabs.ai/research/new-study/", facts: { stance: "weak", n: 4 } });
+    expect(w.things.find((t) => t.id === "nb-rays-02-new")).toMatchObject({ kind: "book", title: "Rays 2: *exactly* this, ‘quoted’", facts: { topic: "Rays", size: 1 } });
+    expect(w.things.length).toBe(real.things.length + 4);
+  });
+});
+
+describe("hostile and partial data", () => {
+  test("nothing at all", () => {
+    const w = wallFrom({});
+    sound(w);
+    expect(w.things.map((t) => t.id)).toEqual(["tide"]);
+  });
+
+  test("wrong types everywhere never throw, and bad entries are left off", () => {
+    const w = wallFrom({
+      things: [null, 3, "x", [], { kind: "build" }, { id: "build-x", kind: "build", name: "X", url: "http://x.example/" }, { id: "build-y", kind: "build", name: "Y", url: "javascript:alert(1)" },
+        { id: "build-z", kind: "build", name: "Z", url: "https://z.example/" }, { id: "build-z", kind: "build", name: "Z again", url: "https://z2.example/" },
+        { id: "agent-q", kind: "agent", url: "https://q.example/" }, { id: "council", kind: "page", url: 7 }, { id: "blog", kind: "site", name: "Blog", url: "https://blog.example/" }],
+      studies: [null, { file: "1-a.yaml" }, { file: "2-b.yaml", data: { title: 5 } }, { file: "3-c.yaml", data: { title: "C?", chart: { kind: "strip", groups: [null, { runs: "no" }] }, strength: "nope", date: "soon" } }],
+      feed: { subjects: "no", notebooks: [null, { id: "a/b", title: "T" }, { id: "a/c", title: "U", href: "https://n.example/a/c/", sections: "x" }], events: [null, { notebook: "a/c", event: "started", day: "bad" }] },
+    });
+    sound(w);
+    expect(w.things.map((t) => t.id)).toEqual(["build-z", "study-c", "tide", "nb-a-c", "rec-blog"]);
+    expect(w.things.find((t) => t.id === "build-z")).toMatchObject({ title: "Z", date: null, facts: { open: true, app: false } });
+    expect(w.things.find((t) => t.id === "study-c")).toMatchObject({ date: null, facts: { rows: 1, runs: 0 } });
+    expect(w.things.find((t) => t.id === "nb-a-c")).toMatchObject({ date: null, facts: { size: 0 } });
+  });
+
+  test("a feed that is not an object leaves off books and cards only", () => {
+    const w = wallFrom({ things: realThings, studies: realStudies, feed: "broken" });
+    sound(w);
+    expect(of(w, "book")).toEqual([]);
+    expect(of(w, "card")).toEqual([]);
+    expect(of(w, "game").length).toBe(of(real, "game").length);
+  });
+});
