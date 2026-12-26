@@ -10,24 +10,25 @@
   --sheen:linear-gradient(174deg,transparent 36%,rgba(255,252,232,.95) 50%,transparent 64%);
 }
 .shelf li{
-  --b-fil:linear-gradient(to bottom,transparent 0 1px,var(--gl) 1px 2.5px,transparent 2.5px 4.5px,var(--gl) 4.5px 6px,transparent 6px);
+  --b-fil:none;
   --b-raised:linear-gradient(to bottom,var(--gl) 0 1px,rgba(0,0,0,.5) 1px 2px,rgba(255,255,255,.16) 3px,rgba(255,255,255,.26) 4px,rgba(0,0,0,.1) 5.5px,rgba(0,0,0,.5) 7px 8px,var(--gl) 8px 9px);
 }
 .shelf .d0,.shelf .d2,.shelf .d3,.shelf .d5,.shelf .d6,.shelf .d9,.shelf .d10,.shelf .d11,.shelf .d12{--gl:#cfa94f}
 .shelf .d1,.shelf .d13{--gl:#d09550}
 .shelf .d4,.shelf .d7,.shelf .d8{--gl:#d8c78e}
+.shelf{--cs:16px;--ks:7px}
 /*DESIGNS*/
-.shelf .h1{--bh:168px}.shelf .h2{--bh:184px}.shelf .h3{--bh:200px}.shelf .h4{--bh:216px}.shelf .h5{--bh:232px}.shelf .h6{--bh:248px}.shelf .h7{--bh:264px}.shelf .h8{--bh:280px}.shelf .h9{--bh:296px}.shelf .h10{--bh:312px}
+/*SIZES*/
+.shelf li:nth-child(4n+1){--gs:.88}.shelf li:nth-child(4n+3){--gs:.94}.shelf li:nth-child(7n+2){--gs:.8}   /* hand-tooled gold is never quite the same strength twice */
 .shelf li.d4:is(.w1,.w2){--pm:3px}
-.shelf .w1{--bw:30px}.shelf .w2{--bw:42px}.shelf .w3{--bw:48px}.shelf .w4{--bw:58px}
 .shelf .r0{--w:.25}.shelf .r1{--w:.6}.shelf .r2{--w:1}
 
 /* the case: ink-navy back, timber stiles, a brass fillet, a plank under every row */
-.shelf{position:relative;margin:var(--space-5) 0 var(--space-4);padding:0 var(--space-3) 3.4rem;color:#efe6d0;
+.shelf{position:relative;margin:var(--space-5) 0 var(--space-4);padding:0 var(--space-3) var(--space-3);color:#efe6d0;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 11px) padding-box,linear-gradient(#1d2538,#161c2b) padding-box,url("./art/timber-v.webp") 0 0/54px 700px repeat border-box,#6f5230;background-origin:border-box;
   border:12px solid transparent;border-top:6px solid var(--chart-brass);border-radius:6px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 10px 24px rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.4)}
 .shelf ul{list-style:none;padding:var(--space-4) var(--space-3) 0;margin:0 calc(-1*var(--space-3));display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-4) 3px;overflow-x:clip}
-.shelf li{position:relative;flex:0 0 var(--bw);margin:0;padding-bottom:15px}
+.shelf li{position:relative;flex:0 0 calc(var(--bw0) + var(--bwx,0px));margin:0;padding-bottom:15px}
 .shelf li::after{content:"";pointer-events:none;position:absolute;z-index:0;left:-200vw;right:-200vw;bottom:0;height:19px;
   background:linear-gradient(rgba(255,226,160,.4) 0 1.5px,rgba(60,38,14,.1) 1.5px 8px,rgba(255,226,160,.3) 8px 9px,rgba(70,44,16,.2) 9px 17px,rgba(24,14,4,.62) 17px 19px),url("./art/timber.webp") 50% 0/700px 54px repeat-x,#7a5a30;box-shadow:0 3px 4px rgba(0,0,0,.45)}
 .shelf li.apart{margin-left:12px}
@@ -41,20 +42,29 @@
 .shelf li:not(.done) .bk::before{background:#e9dfc4;left:1px;right:1px;top:-4px;height:4px;clip-path:polygon(0 100%,0 40%,6% 0,14% 55%,23% 15%,31% 60%,40% 5%,52% 50%,61% 10%,72% 60%,83% 20%,92% 55%,100% 30%,100% 100%)}
 .shelf .bk::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(255,240,210,.06) 16%,transparent 42%,rgba(0,0,0,.12) 78%,rgba(0,0,0,.4))}
-.shelf .cp{position:relative;flex:1 1 0;min-height:13px}
-.shelf .cp.x{display:var(--x2,none);min-height:0;flex-grow:.3}
-.shelf .cp.t{background:linear-gradient(rgba(255,235,200,calc(var(--w)*.4)),transparent 80%),var(--band) 0 100%/100% 9px no-repeat,var(--onlay,none)}
-.shelf .cp.b{background:linear-gradient(to top,rgba(255,235,200,calc(var(--w)*.34)),transparent 80%),var(--band) 0 0/100% 9px no-repeat,var(--onlay,none)}
-.shelf .cp::before{content:"";position:absolute;background:var(--gilt);mask:var(--tool) 50% 50%/contain no-repeat;-webkit-mask:var(--tool) 50% 50%/contain no-repeat}
-.shelf .cp.t::before{inset:4px 5px 11px}.shelf .cp.b::before{inset:11px 5px 4px}
-.shelf .bk-t{position:relative;flex:0 1 auto;min-height:0;max-height:calc(100% - 38px);margin:4px var(--pm,3px);padding:5px 3px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-align:center;
-  background:var(--piece);border:1px solid var(--gl);box-shadow:inset 0 0 0 2px var(--piece),inset 0 0 0 3px color-mix(in srgb,var(--gl) 60%,transparent)}
-.shelf .bk-t::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,240,210,.05) 18%,transparent 44%,rgba(0,0,0,.08) 80%,rgba(0,0,0,.26))}
-.shelf .bk-t{z-index:1}
-.shelf .bk-t span{position:relative;z-index:1;display:block;min-height:0;text-wrap:balance;font:700 11.5px/1.3 "Playfair Display SC",Georgia,serif;letter-spacing:.02em;font-variant-numeric:lining-nums;overflow-wrap:anywhere;
+.shelf .fl{position:absolute;inset:0;pointer-events:none;background:var(--flg,none),var(--fl,none);opacity:var(--gs,1)}
+.shelf .cp{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.shelf .cp:not(.x){min-height:40px}
+.shelf .cp.t{flex-grow:var(--gt,1);background:linear-gradient(rgba(255,235,200,calc(var(--w)*.4)),transparent 80%),var(--band) 0 100%/100% 9px no-repeat,var(--fill,none)}
+.shelf .cp.b{flex-grow:var(--gb,1);background:linear-gradient(to top,rgba(255,235,200,calc(var(--w)*.34)),transparent 80%),var(--band) 0 0/100% 9px no-repeat,var(--fill,none)}
+.shelf .cp.x{display:var(--x2,none);flex:.5 1 0}
+.shelf :is(.h4,.h5,.h6,.h7,.h8,.h9,.h10) .cp.x{display:block}
+/* in a compartment: the tools (a centre tool, four corner pieces, an all-over small tool) and, over them, the rolls and fillets that frame it */
+.shelf .cp::before{content:"";position:absolute;inset:7px 3px;background:var(--cpb);opacity:var(--gs,1)}
+.shelf .cp.x::before{background:var(--cpx)}
+.shelf .cp::after{content:"";position:absolute;inset:0;opacity:var(--gs,1);
+  background:var(--roll) 0 0/auto 6px repeat-x,var(--roll) 0 100%/auto 6px repeat-x,linear-gradient(var(--gl),var(--gl)) 2px 0/1px 100% no-repeat,linear-gradient(var(--gl),var(--gl)) calc(100% - 2px) 0/1px 100% no-repeat}
+/* the title: a gilt rim in a shape, the piece in it a little pressed into the leather; a small tool before and after it where there is room */
+.shelf .bk-t{position:relative;z-index:1;flex:0 1 auto;min-height:0;max-height:calc(100% - 88px);margin:4px var(--pm,2px);padding:1.5px;box-sizing:border-box;display:flex;writing-mode:vertical-rl;text-align:center;background:var(--gilt);clip-path:var(--shape)}
+.shelf .pn{flex:1 1 auto;min-height:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:2px;padding:7px 1px;font-weight:400;clip-path:var(--shape);
+  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,240,210,.05) 18%,transparent 44%,rgba(0,0,0,.08) 80%,rgba(0,0,0,.26)),var(--piece);
+  box-shadow:var(--ruleshadow,)inset 1px 2px 3px rgba(0,0,0,.75),inset -1px -1px 2px rgba(255,235,200,.16)}
+.shelf .pn::before,.shelf .pn::after{content:"";flex:0 100000 8px;width:14px;height:8px;min-height:0;background:var(--end) 50% 50%/14px 8px no-repeat;opacity:var(--gs,1)}
+.shelf .bk-t span{flex:0 1 auto;position:relative;z-index:1;display:block;min-height:0;text-wrap:balance;font:700 11.5px/1.3 "Playfair Display SC",Georgia,serif;letter-spacing:.02em;font-variant-numeric:lining-nums;overflow-wrap:anywhere;
   color:transparent;background-image:var(--sheen),var(--gilt);background-size:100% 300%,auto;background-position:0 100%,0 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text}
 .shelf i{position:relative;flex:none;margin:0 3px 6px;padding:3px 0;text-align:center;font:700 12px/1 "Playfair Display SC",Georgia,serif;font-style:normal;background:var(--piece);border:1px solid var(--gl);color:var(--gl)}
 .shelf .mk{position:absolute;inset:0;pointer-events:none}
+.shelf li:not(.out) .mk::before{content:"";position:absolute;left:calc(50% - 4px);top:2px;width:8px;height:5px;background:var(--gilt);opacity:.8;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .shelf li.out .mk::before{content:"";position:absolute;left:30%;width:40%;top:-12px;height:14px;background:#efe8d6;box-shadow:0 1px 2px rgba(0,0,0,.4);transform:rotate(-2deg)}
 .shelf li.lit .mk::after{content:"";position:absolute;left:calc(50% - 4px);width:8px;top:100%;height:24px;background:linear-gradient(90deg,#5a1218,#9c2a31 50%,#5a1218);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
 .shelf li.out .bk{box-shadow:0 0 0 1px rgba(0,0,0,.4),0 6px 10px rgba(0,0,0,.5)}
@@ -63,13 +73,20 @@
 .shelf a:focus-visible .bk{outline:2px solid #f2dc92;outline-offset:3px}
 
 .shelf .tt .bk-t{overflow:hidden}.shelf .tt .bk-t span{font-size:9px;letter-spacing:0}
+.shelf .tt .pn::before,.shelf .tt .pn::after{display:none}
 /* legend and the reserved line */
-.shelf figcaption{display:flex;flex-wrap:wrap;gap:2px var(--space-3);padding-top:var(--space-3);font:400 .6875rem/1.4 var(--font-mono);color:#d9cfb6}
-.shelf figcaption span::before{content:"";display:inline-block;width:.7em;height:.7em;margin-right:.4em;background:var(--cloth);border:1px solid var(--gl);border-radius:2px}
-.shelf .tips{position:absolute;left:var(--space-3);right:var(--space-3);bottom:.6rem;font:400 .75rem/1.3 var(--font-mono);color:#efe6d0;font-variant-numeric:tabular-nums}
+/* the foot: the legend, and in the same place the line that names the book under the pointer (they never both show, so there is no empty band) */
+.shelf .foot{display:grid;padding-top:var(--space-3);min-height:2.6rem;align-content:start}
+.shelf .foot>*{grid-area:1/1;min-width:0}
+.shelf figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--space-3);font:400 .6875rem/1.4 var(--font-mono);color:#d9cfb6}
+.shelf figcaption .hint{flex:0 0 100%;color:#efe6d0}
+.shelf figcaption span:not(.hint)::before{content:"";display:inline-block;width:1.15rem;height:2.1rem;margin-right:.5em;vertical-align:middle;position:static;inset:auto;
+  background:var(--cpb),var(--fl,none),var(--fill,none),var(--grain),var(--cloth);border:1px solid var(--gl);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.shelf .tips{font:400 .75rem/1.3 var(--font-mono);color:#efe6d0;font-variant-numeric:tabular-nums;align-self:start}
 .shelf .tips>*{display:none}
 .shelf .tips>.out{display:block}
 .shelf:has(a:is(:hover,:focus-visible)) .tips>.out{display:none}
+.shelf:has(a:is(:hover,:focus-visible)) figcaption,.shelf:has(li.out) figcaption{visibility:hidden}
 /*HAS*/
 @media (prefers-reduced-motion:no-preference){
   .shelf .bk{transition:transform .5s ease-out}
@@ -81,15 +98,16 @@
   .shelf .bk{background:Canvas;border:1px solid CanvasText;border-radius:0}
   .shelf li.done .bk{border-top:4px solid CanvasText}.shelf li:not(.done) .bk{border-top:4px dashed CanvasText}
   .shelf a:focus-visible .bk{outline-color:Highlight}
-  .shelf .bk::before,.shelf .bk::after,.shelf .cp::before{display:none}
+  .shelf .bk::before,.shelf .bk::after,.shelf .cp::before,.shelf .cp::after,.shelf .fl,.shelf .pn::before,.shelf .pn::after,.shelf li:not(.out) .mk::before{display:none}
   .shelf .cp{background:none}
-  .shelf .bk-t{background:Canvas;border-color:CanvasText;box-shadow:none}
+  .shelf .bk-t{background:CanvasText;clip-path:none;padding:1px}
+  .shelf .pn{background:Canvas;box-shadow:none;clip-path:none}
   .shelf .bk-t span{color:CanvasText;-webkit-text-fill-color:CanvasText;background:none}
   .shelf i{background:Canvas;border-color:CanvasText;color:CanvasText}
   .shelf li.out .mk::before{background:Highlight;box-shadow:none}
   .shelf li.lit .mk::after{background:Highlight}
   .shelf figcaption,.shelf .tips{color:CanvasText}
-  .shelf figcaption span::before{background:CanvasText;border-color:CanvasText}
+  .shelf figcaption span:not(.hint)::before{background:CanvasText;border-color:CanvasText}
 }
 @media print{.shelf{display:none}}
 .shelf .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

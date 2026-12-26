@@ -50,9 +50,10 @@ const tip = (n: Notebook) =>
             >
               <a href={`/${n.id}/`} aria-current={n.id === current ? "page" : undefined}>
                 <span class="bk">
+                  <span class="fl" />
                   <span class="cp t x" />
                   <span class="cp t" />
-                  <span class="bk-t"><span>{n.title}</span></span>
+                  <span class="bk-t"><b class="pn"><span>{n.title}</span></b></span>
                   {numbered && <i>{at + 1}</i>}
                   <span class="cp b" />
                   <span class="cp b x" />
@@ -63,16 +64,19 @@ const tip = (n: Notebook) =>
             </li>
           ))}
         </ul>
-        <div class="tips" aria-hidden="true">
-          {notebooks.map((n) => <span class:list={{ out: n.id === current }}>{tip(n)}</span>)}
+        <div class="foot">
+          {subjects.length > 1 && (
+            <figcaption>
+              <span class="hint">Tap a book to open it.</span>
+              {subjects.map((id) => (
+                <span class={`d${designOf(id)}`}>{notebooks.find((n) => n.subject === id)!.subjectTitle}</span>
+              ))}
+            </figcaption>
+          )}
+          <div class="tips" aria-hidden="true">
+            {notebooks.map((n) => <span class:list={{ out: n.id === current }}>{tip(n)}</span>)}
+          </div>
         </div>
-        {subjects.length > 1 && (
-        <figcaption>
-          {subjects.map((id) => (
-            <span class={`d${designOf(id)}`}>{notebooks.find((n) => n.subject === id)!.subjectTitle}</span>
-          ))}
-        </figcaption>
-        )}
       </figure>
     </>
   )

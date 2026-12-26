@@ -25,7 +25,7 @@ for (const scheme of ["light", "dark"] as const)
         expect(rows.length).toBeGreaterThan(14);
         expect(rows.length).toBeGreaterThan(0);
         expect(rows.filter((r) => r.n <= 20).map((r) => r.title), "books whose letters were not found").toEqual([]);
-        expect(rows.filter((r) => r.min < 4.5).map((r) => `${r.title}: ${r.min.toFixed(2)}`), `${path} at ${width}, ${scheme}`).toEqual([]);
+        expect(rows.map((r, i) => ({ ...r, i })).filter((r) => r.min < 4.5).map((r) => `${r.title}${r.i >= rows.length - 14 ? ` (design ${r.i - (rows.length - 14)})` : ""}: ${r.min.toFixed(2)}`), `${path} at ${width}, ${scheme}`).toEqual([]);
       }
     }
   });
