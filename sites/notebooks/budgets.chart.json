@@ -1,11 +1,12 @@
 {
+  "_comment": "The budgets for a build with LOOK=chart (`npm run verify:chart`). Dec 26, 2026, the bindings, measured on the fixture build: the shelf's sheet is 20.3 KB of css (bindings drawn in css: nine cloth, leather and vellum grains and sixteen gilt tools as small inline svg masks, the bands, the lettering pieces, the case and the forty tip rules; 4.3 KB gzipped), so a page with the shelf is 44.3 to 46.0 KB of css (was under 32); fonts 186.7 KB (Playfair Display SC Bold, Latin, 25 KB, lettering the spines, on top of the 161.6 KB every page loads); images 20.9 KB (three painted sheets, shared by every book and shelf: a marbled paper strip, 8 KB, and the timber of the planks and the stiles, 6.5 KB each); total 261 to 270 KB. Limits: css 47, fonts 190, total 270.",
   "default": {
     "html": 40,
-    "css": 32,
+    "css": 47,
     "js": 0,
-    "fonts": 170,
+    "fonts": 190,
     "images": 100,
-    "total": 260
+    "total": 270
   },
   "overrides": [
     {
