@@ -300,6 +300,7 @@ export function textProblems(): string[] {
 export function sweepSpec(pages: { name: string; path: string }[], open: (page: Page, path: string) => Promise<void>, hasCards: string[] = []): void {
   for (const { name, path } of pages) {
     test(`${name}: every card opens whole, and no text is over text or cut off`, async ({ page, hasTouch }) => {
+      test.setTimeout(90_000);   // home has 52 cards to open at two widths: a limit for a stuck page, not for a busy machine
       const found: string[] = [];
       // [load width, the width after resizing]; a touch device keeps its own window.
       const plan = hasTouch ? [[page.viewportSize()!.width, 0]] : [[390, 320], [1280, 820]];

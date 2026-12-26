@@ -7,28 +7,26 @@ const CHART = process.env["LOOK"] === "chart";
 const PAGES = ["/", "/basics/", "/basics/01-outputs/"];
 // Three times the pixels, so a letter has a body to measure.
 test.use({ deviceScaleFactor: 3 });
+test.describe.configure({ mode: "parallel" });
 
-for (const scheme of ["light", "dark"] as const)
-  test(`gilt on its ground reads at 4.5 to 1 or better, on the pixels, ${scheme}`, async ({ page }) => {
+// One test for each page, width and scheme, so that they can run side by side.
+for (const scheme of ["light", "dark"] as const) for (const width of [1180, 390]) for (const path of PAGES)
+  test(`gilt on its ground reads at 4.5 to 1 or better, on the pixels, ${scheme}, ${width}px, ${path}`, async ({ page }) => {
     test.skip(!CHART);
-    test.setTimeout(240_000);   // two pictures of each page at three times the pixels, every binding, two widths
+    test.setTimeout(120_000);   // four pictures of the page at three times the pixels, every binding
     await page.emulateMedia({ colorScheme: scheme });
-    for (const width of [1180, 390]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const path of PAGES) {
-        await page.goto(path, { waitUntil: "networkidle" });
-        // Every binding there is, not only the three the fixtures use: a copy of the second book in each design.
-        await page.evaluate(() => {
-          const ul = document.querySelector(".shelf ul")!, from = ul.querySelectorAll("li")[1] ?? ul.querySelector("li")!;
-          for (let d = 0; d < 14; d++) { const c = from.cloneNode(true) as HTMLElement; c.className = c.className.replace(/\bd\d+\b/, `d${d}`).replace(/\blean\b|\bout\b|\blit\b/g, ""); ul.append(c); }
-        });
-        const rows = await measure(page);
-        expect(rows.length).toBeGreaterThan(14);
-        expect(rows.length).toBeGreaterThan(0);
-        expect(rows.filter((r) => r.n <= 20).map((r) => r.title), "books whose letters were not found").toEqual([]);
-        expect(rows.map((r, i) => ({ ...r, i })).filter((r) => r.min < 4.5).map((r) => `${r.title}${r.i >= rows.length - 14 ? ` (design ${r.i - (rows.length - 14)})` : ""}: ${r.min.toFixed(2)}`), `${path} at ${width}, ${scheme}`).toEqual([]);
-      }
-    }
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(path, { waitUntil: "networkidle" });
+    // Every binding there is, not only the three the fixtures use: a copy of the second book in each design.
+    await page.evaluate(() => {
+      const ul = document.querySelector(".shelf ul")!, from = ul.querySelectorAll("li")[1] ?? ul.querySelector("li")!;
+      for (let d = 0; d < 14; d++) { const c = from.cloneNode(true) as HTMLElement; c.className = c.className.replace(/\bd\d+\b/, `d${d}`).replace(/\blean\b|\bout\b|\blit\b/g, ""); ul.append(c); }
+    });
+    const rows = await measure(page);
+    expect(rows.length).toBeGreaterThan(14);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.filter((r) => r.n <= 20).map((r) => r.title), "books whose letters were not found").toEqual([]);
+    expect(rows.map((r, i) => ({ ...r, i })).filter((r) => r.min < 4.5).map((r) => `${r.title}${r.i >= rows.length - 14 ? ` (design ${r.i - (rows.length - 14)})` : ""}: ${r.min.toFixed(2)}`), `${path} at ${width}, ${scheme}`).toEqual([]);
   });
 
 test("a subject keeps one binding, and the subjects differ", async ({ page }) => {

@@ -119,8 +119,8 @@ test.describe("playing", () => {
     await expect(hold(page)).toBeFocused();
     await expect(page.locator(".op-bar button")).toHaveText(["Back", "Hold", "Sound", "Credits"]);
     await expect(page.locator(".op-stage .th")).toHaveAttribute("aria-hidden", "true");
-    await page.waitForTimeout(2500);
-    expect(await clock(page)).toBeGreaterThan(1.5);
+    // The play counts drawn frames, so a busy machine plays it slowly: wait for the clock, not for a time.
+    await expect.poll(() => clock(page), { timeout: 20_000 }).toBeGreaterThan(1.5);
     await page.waitForFunction(() => document.querySelector(".op-poster") === null);
     expect(bad).toEqual([]);
   });
@@ -135,8 +135,7 @@ test.describe("playing", () => {
     expect(await clock(page)).toBe(t0);
     await hold(page).click();
     await expect(hold(page)).toHaveText("Hold");
-    await page.waitForTimeout(700);
-    expect(await clock(page)).toBeGreaterThan(t0 + 0.4);
+    await expect.poll(() => clock(page), { timeout: 10_000 }).toBeGreaterThan(t0 + 0.4);
     await page.locator(".op-set").click({ position: { x: 200, y: 300 } });
     await expect(hold(page)).toHaveText("Go on");
     await page.locator(".op-set").click({ position: { x: 200, y: 300 } });
