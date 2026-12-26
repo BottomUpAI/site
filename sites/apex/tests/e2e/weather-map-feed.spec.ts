@@ -53,3 +53,21 @@ test("no file at the stand-in: the saved day, said to be saved, no error", async
   await expect(page.locator(".wm .leaf text.fresh").first()).toContainText("a saved day");
   expect(errors).toEqual([]);
 });
+
+test("a failed status read after the sheet: said so; a newer read than the sheet: the page asks for a reload", async ({ page }) => {
+  let status: Record<string, unknown> = {};
+  await page.route(`**${FEED}*`, async (route) => {
+    const name = new URL(route.request().url()).pathname.slice(FEED.length);
+    const res = await fetch(`${standin}${FEED}${name}`);
+    const body = name === "feed-status.json" ? JSON.stringify({ ...(await res.json() as object), ...status }) : Buffer.from(await res.arrayBuffer());
+    await route.fulfill({ status: res.status, contentType: "application/json", body });
+  });
+  const soon = new Date(Date.now() + 5 * 60e3).toISOString();
+  status = { ok: false, reason: "timeout", checkedAt: soon };
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  await expect(page.locator(".wm")).toHaveAttribute("data-ready", "1", { timeout: 30_000 });
+  await expect(page.locator("#cap")).toContainText("the last reading failed", { timeout: 10_000 });
+  status = { ok: true, checkedAt: soon, lastGoodAt: soon };
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator("#cap")).toContainText("a newer sheet has been read since; reload the page", { timeout: 10_000 });
+});
