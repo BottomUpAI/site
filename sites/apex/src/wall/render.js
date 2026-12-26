@@ -223,13 +223,14 @@ function shareShapes(parts) {
 const GEOM = /\s(d|transform|patternTransform|points|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|offset|opacity|stroke-width|stroke-opacity|fill-opacity|stop-opacity|stroke-dasharray)="([^"]*)"/g;
 const trimZeros = (html) => html.replace(GEOM, (all, k, v) => ` ${k}="${v.replace(/(^|[^\d.])0\.(?=\d)/g, '$1.')}"`);
 
-/** The sign: the painted board, lettered with the site's name (decorative); the <h1> is the page's heading, said once. */
-const signOf = (heading, pics, name) => `<h1 class="signboard"><span class="board"><img src="${attr(pics.sign.src)}" srcset="${attr(pics.sign.srcset)}" sizes="${pics.sign.sizes}" width="${pics.sign.w}" height="${pics.sign.h}" alt="" fetchpriority="high" decoding="async"></span><svg viewBox="0 0 600 100" aria-hidden="true" focusable="false">${letters(name, 'sign', 46, { x: 300, y: 62, anchor: 'middle', fill: PAL.parchment, stroke: PAL.ink, sw: 2.5, track: 2, maxW: 440 })}</svg><span class="sr">${esc(heading)}</span></h1>`;
+/** The sign: the stage's painted sign (the site's name, a picture: decoration) on two chains from the wall's top edge, and the page's heading,
+ *  "Builds", on a small brass plate under it. The <h1> says the section's name once; the plate's letters are not read. */
+const signOf = (heading, pics) => `<div class="hang"><i class="chain l"></i><i class="chain r"></i><img class="signpic" src="${attr(pics.sign.src)}" srcset="${attr(pics.sign.srcset)}" sizes="${pics.sign.sizes}" width="${pics.sign.w}" height="${pics.sign.h}" alt="" fetchpriority="high" decoding="async"></div><h1 class="nameplate">${plateSvg(heading, 20, 200)}<span class="sr">${esc(heading)}</span></h1>`;
 
 /**
  * The wall, as HTML pieces the page puts in its layout:
  *   defs   the shared sprite (one <svg> of gradients and patterns every picture refers to)
- *   sign   the <h1>, lettered on the painted sign
+ *   sign   the painted sign on its chains, and the <h1> on a brass plate
  *   upper  the large things and the things on hooks (machine-made: the page wraps them in one ◆ turn)
  *   lower  the shelf and the counter with its drawers (Nathan's notebooks, learning and record; unmarked, as his are)
  * `pics` are the painted boards' built addresses ({frame, sign}: {src, srcset, sizes, w, h}); `now` the build's time (ms).
@@ -244,7 +245,7 @@ export function renderWall(wall, { pics, now = Date.now(), heading = 'Builds', o
   for (const font of ['sign', 'ital']) for (const ch of '0123456789:') used.add(font + ch);
   useGlyphs(glyphs, (font, ch) => { used.add(font + ch); if (onChar) onChar(font, ch); }); resetUid();
   const X = buildX(now), P = plan(wall), ctx = { X, pics, now, eager: 1 };
-  const sign = signOf(heading, pics, (wall && wall.site && wall.site.name) || heading);
+  const sign = signOf(heading, pics);
   const upper = (P.L.length ? section('big', 'Large things', P.L, 'L', ctx) : '') + (P.M.length ? section('hooks', 'Things on hooks', P.M, 'M', ctx) : '');
   const lower = (P.S.length ? section('shelf', 'Things on the shelf', P.S, 'S', ctx) : '') + (P.drawers.length ? counter(P.drawers, ctx) : '');
   const kit = trimZeros(takeShared()), d = dedupe([upper, lower].map(trimZeros), kit), sh = shareShapes(d.parts), [up, low] = sh.parts;

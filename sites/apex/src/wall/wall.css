@@ -4,16 +4,16 @@
 @import "./wall-layout.css";
 
 html:has(.wall) { overflow-x: clip; }
-/* the wall runs from edge to edge of the window, under the site's header; its contents stand in a 1560px column. The page's
+/* the wall runs from edge to edge of the window and starts right under the site's header (no door plate, no padding); its contents stand in a 1560px column. The page's
    column (main.page) gives up its side margins for it, and the door plate keeps the column's left line */
-main.page:has(> .wall) { max-width: none; padding-inline: 0; }
+main.page:has(> .wall) { max-width: none; padding-inline: 0; padding-top: 0; }
 main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--page-outer)) / 2) + var(--page-pad)); }
 .wall {
   --ink: #14202e; --parch: #ead9b4; --brass: #b58a3c; --brassHi: #e2bd6a; --rowM: 178px; --rowS: 200px;
   --wake: cubic-bezier(.2, .7, .2, 1);
   position: relative;
   max-width: none;
-  margin-block: var(--space-4) calc(-1 * var(--space-6));
+  margin-block: 0 calc(-1 * var(--space-6));
   padding: 0 10px 28px;
   color: var(--parch);
   font: 15px/1.5 Georgia, "Times New Roman", serif;
@@ -30,16 +30,31 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall a { color: inherit; }
 .wall svg.art { display: block; overflow: visible; }
 
-/* the sign, lettered with the page's heading */
-.wall-sign { display: flex; justify-content: center; padding-top: 6px; }
-.signboard { position: relative; display: block; width: min(86%, 560px); aspect-ratio: 3 / 2; margin: 0; font-size: 1rem; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .5)); transform-origin: 50% 0; }
-.signboard .board, .signboard .board img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.signboard svg { position: absolute; left: 5%; width: 90%; top: 46.5%; }
+/* the sign: the stage's painted sign on two brass chains from the wall's top edge (under the header), lit by a warm pool of its own,
+   and the section's name, "Builds", on a small brass plate under it. Everything stands on the wall's one centre line. */
+.wall-sign { display: flex; flex-direction: column; align-items: center; }
+.hang { --p: clamp(34px, 7vw, 100px); position: relative; width: min(84%, 640px); margin: 0; padding-top: var(--p); transform-origin: 50% 0; }
+.hang::before { content: ""; position: absolute; z-index: -1; inset: 10% -22% -34%; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 56%, rgba(255, 196, 108, .3), rgba(255, 160, 70, .1) 55%, transparent 100%); }
+.signpic { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .55)); }
+/* a chain: brass links, one flat then one edge-on, as far as the ring on the sign's corner (6% down its picture) */
+.chain { position: absolute; top: 0; bottom: calc(100% - var(--p)); width: 9px; margin-left: -4.5px; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, .6));
+  background: radial-gradient(ellipse 3.6px 5.6px at 50% 50%, transparent 2.3px, #8a6420 2.6px, var(--brassHi) 3.4px, #7a5818 4.1px, transparent 4.5px) 0 0 / 9px 14px repeat-y,
+    linear-gradient(90deg, #7a5818, var(--brassHi) 50%, #7a5818) 50% 7px / 3px 7px repeat-y; }
+.chain.l { left: 8.9%; } .chain.r { left: 91.1%; }
+.nameplate { margin: 6px 0 0; line-height: 0; font-size: 1rem; }
+.nameplate .plate { display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .6)); }
 
-/* the ◆ turn round the machine-made wall: its rail keeps the site's colours on the site's own paper */
-.wall .turn { margin-bottom: 0; --gutter: 8.5rem; }
-.wall .turn:has(> .rail) { max-width: none; margin-left: 0; }
-.wall .turn > .rail .label { width: fit-content; padding: 0 4px; background: var(--color-bg); border-radius: 2px; }
+/* the ◆ turn round the machine-made wall: its mark is a small brass plate in the wall's corner (the rail is the plate; its card is
+   the card the site's marks all have), and takes no room beside the things */
+.wall .turn, .wall .turn:has(> .rail) { display: block; max-width: none; margin: 0; padding: 22px 0 0; }
+.wall .turn > .rail { position: absolute; top: 0; left: 14px; z-index: 8; width: fit-content; margin: 0; border: 0; }
+.wall .turn > .rail::before, .wall .turn > .rail::after { content: none; }
+.wall .turn > .rail .label { position: static; display: block; width: auto; max-width: none; margin: 0; padding: 1px 8px 2px; opacity: 1;
+  background: linear-gradient(180deg, var(--brassHi), var(--brass) 55%, #8f6a24); color: var(--ink); border-radius: 3px; text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(20, 32, 46, .55), 0 2px 3px rgba(0, 0, 0, .6); font-size: .6875rem; letter-spacing: .08em; }
+.wall .turn > .rail:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 2px; }
+.wall .turn > .card { top: 26px; left: 14px; right: auto; width: max-content; }
 .wall .turn > .said { min-width: 0; }
 
 /* shared object chrome */
@@ -168,7 +183,7 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 
 @media (min-width: 760px) { .wall { font-size: 16px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .signboard { animation: wall-sway 9s ease-in-out infinite; }
+  .hang { animation: wall-sway 9s ease-in-out infinite; }
   .wall .lamp { animation: wall-breathe 7s ease-in-out infinite; }
   .wall .drawer[open] > .tray ul { animation: wall-drop .45s var(--wake) both; }
   .wall .drawer[open] .tray .obj { animation: wall-rise .6s var(--wake) .12s both; }

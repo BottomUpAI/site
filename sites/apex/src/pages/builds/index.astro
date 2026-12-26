@@ -18,20 +18,20 @@ import { renderWall } from "../../wall/render.js";
 import "../../wall/wall.css";
 import frame640 from "../../wall/art/frame-640.webp?url";
 import frame960 from "../../wall/art/frame-960.webp?url";
-import sign600 from "../../wall/art/sign-600.webp?url";
-import sign900 from "../../wall/art/sign-900.webp?url";
+import signS from "../../stage/art/sign-s.webp?url";
+import signL from "../../stage/art/sign-l.webp?url";
 
 const pics = {
   // a frame is 300 to 480px wide (wall-layout.css): one column on a phone, two to four from 642px. The largest painted
-  // frame is 960px (a phone at 3x takes it, and no more); the sign on a phone (up to 700px) is the 600px board whatever
-  // the screen's density, so a phone's first screen stays under about 450 KB of pictures (builds-wall.spec.ts)
+  // frame is 960px (a phone at 3x takes it, and no more); the stage's painted sign (a phone takes its 760px picture at
+  // up to 2x; the 1516px one is for a wide screen), so a phone's first screen stays under about 450 KB of pictures (builds-wall.spec.ts)
   frame: { src: frame640, srcset: `${frame640} 640w, ${frame960} 960w`, sizes: "(min-width: 1003px) 480px, (min-width: 642px) 48vw, 94vw", w: 960, h: 640 },
-  sign: { src: sign600, srcset: `${sign600} 600w, ${sign900} 900w`, sizes: "(max-width: 700px) 200px, min(86vw, 560px)", w: 900, h: 600 },
+  sign: { src: signS, srcset: `${signS} 760w, ${signL} 1516w`, sizes: "(max-width: 700px) 84vw, min(60vw, 640px)", w: 1516, h: 501 },
 };
 const wall = renderWall(loadWallThings(), { pics, now: Date.now() });
 ---
 
-<Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/">
+<Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/" room={false}>
   {/* with scripts off a touch screen cannot wake a thing, so every slip shows (the CSP allows inline styles) */}
   <noscript slot="head"><style is:inline>.wall .thing .slip { opacity: 1; transform: translate(-50%, 0); }</style></noscript>
   <div class="wall" data-wall>

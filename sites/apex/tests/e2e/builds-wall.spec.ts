@@ -188,7 +188,7 @@ test("the live drawings load only near the screen; under reduced motion nothing 
   await page.goto("/builds/", { waitUntil: "networkidle" });
   // the gauge is the first large thing: drawn again with the browser's time once its file has loaded
   await expect.poll(() => loaded.some((u) => /live\./.test(u))).toBe(true);
-  expect(await page.locator(".signboard").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+  expect(await page.locator(".hang").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
   expect(await page.locator(".wall .lamp").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
   // a book tips out and a key's tag turns over at once (its children too); a drawer opens with nothing moving
   for (const sel of [".wall .tS .thing", ".wall .tM[data-kind=key] .thing"]) if (await page.locator(sel).count()) await page.locator(sel).first().focus();
@@ -250,11 +250,11 @@ test("every build keeps the old Builds page's facts in its slip and its name: ac
   }
 });
 
-test("one h1 (Builds); the sign letters the site's name and is not read; a drawer front shows a cue", async ({ page }) => {
+test("one h1 (Builds); the sign is a painted picture and not read, the plate letters the heading; a drawer front shows a cue", async ({ page }) => {
   await page.goto("/builds/");
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toHaveText("Builds");
-  expect(await page.locator(".signboard > svg").getAttribute("aria-hidden")).toBe("true");
+  expect(await page.locator(".nameplate > svg").getAttribute("aria-hidden")).toBe("true");
   await expect(page.locator(".wall .pull .front svg.cue").first()).toBeVisible();
 });
 
@@ -348,7 +348,7 @@ const prodLike = () => {
 async function hangProdLike(page: Page) {
   const pics = await page.evaluate(() => {
     const p = (i: Element) => ({ src: i.getAttribute("src")!, srcset: i.getAttribute("srcset")!, sizes: i.getAttribute("sizes")!, w: +i.getAttribute("width")!, h: +i.getAttribute("height")! });
-    return { frame: p(document.querySelector(".wall img.frimg")!), sign: p(document.querySelector(".signboard img")!) };
+    return { frame: p(document.querySelector(".wall img.frimg")!), sign: p(document.querySelector(".signpic")!) };
   });
   const out = renderWall(prodLike(), { pics, now: Date.UTC(2026, 11, 25, 12) });
   await page.evaluate(async (o) => {
