@@ -478,3 +478,63 @@ test("the wall meets the footer, and a build's host reads as a link and breaks o
     expect(await h.evaluate((e) => [...e.children].map((c) => c.nodeName))).toContain("WBR");
   }
 });
+
+// The research case: every study in one painted case, whatever their number (the 60-study wall is wall-render.test.ts's).
+const RESEARCH = /^https:\/\/[^/]+\/research\/$/;
+test("the research case: each study is a link to its own page whose tag holds its whole title, the plate and the frame open Research, and no game or page sits in a drawer", async ({ page }) => {
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const studies = readStudies(new URL("../../src/content/research/", import.meta.url).pathname);
+  const links = page.locator(".wall .tier.case .specs a.thing:not(.more a)");
+  expect(await links.count()).toBeGreaterThanOrEqual(Math.min(studies.length, 3));
+  for (const a of await links.all()) {
+    expect(await a.getAttribute("href")).toMatch(/^https:\/\/[^/]+\/research\/[a-z0-9-]+\/$/);
+    const title = (await a.locator(".tt").textContent())!;
+    expect(title.length).toBeGreaterThan(8);
+    expect(await a.getAttribute("aria-label")).toContain(title);
+    expect(await a.locator(".tt").evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.getBoundingClientRect().width > 60)).toBe(true);
+  }
+  const plate = page.locator(".wall .casename");
+  expect(await plate.getAttribute("href")).toMatch(RESEARCH);
+  // a click on the case's bare frame goes to Research too (the plate's link is stretched over everything that is not a study)
+  await page.locator(".wall .specase").scrollIntoViewIfNeeded();
+  const box = (await page.locator(".wall .specase").boundingBox())!;
+  await page.route(RESEARCH, (r) => r.fulfill({ body: "<html><body>research</body></html>", contentType: "text/html" }));
+  await page.mouse.click(box.x + 6, box.y + box.height / 2);
+  await page.waitForURL(RESEARCH);
+  await page.goBack();
+  // nothing the case holds is also in a drawer, and no build or drawn page is in the attic
+  expect(await page.locator(".wall .drawer .thing[href*='/research/']").count()).toBe(0);
+  expect(await page.locator('.wall .drawer[id^="dr-attic"]').count()).toBe(0);
+});
+
+for (const width of [390, 820, 1180, 1440]) {
+  test(`the research case at ${width}: inside the page, tags readable, studies in the order newest first, the builds above it`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/builds/", { waitUntil: "networkidle" });
+    const c = page.locator(".wall .specase");
+    await c.scrollIntoViewIfNeeded();
+    const [cb, wb] = [(await c.boundingBox())!, (await page.locator(".wall-in").boundingBox())!];
+    expect(cb.x).toBeGreaterThanOrEqual(0); expect(cb.x + cb.width).toBeLessThanOrEqual(width + 0.5); expect(cb.x + cb.width).toBeLessThanOrEqual(wb.x + wb.width + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    expect(await page.locator(".specs .tt").evaluateAll((es) => Math.min(...es.map((e) => parseFloat(getComputedStyle(e).fontSize))))).toBeGreaterThanOrEqual(13);
+    // every pocket's tag and picture stay inside it
+    expect(await page.locator(".specs .thing").evaluateAll((as) => as.filter((a) => { const r = a.getBoundingClientRect(); return [...a.children].some((k) => { const q = k.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1; }); }).length)).toBe(0);
+    const nums = await page.locator(".specs .tn").allTextContents();
+    const ns = nums.map((t) => Number(/Study (\d+)/.exec(t)?.[1] ?? NaN)).filter((n) => !Number.isNaN(n));
+    expect(ns.slice(3)).toEqual([...ns.slice(3)].sort((a, b) => b - a)); // after the large drawings: newest first
+    const above = await page.locator(".wall .tier.big").boundingBox();
+    expect(above!.y + above!.height).toBeLessThanOrEqual(cb.y + (await page.evaluate(() => scrollY)) + 1);
+  });
+}
+
+test("a tap on a study in the case opens it at once (the two-tap wake is for things that have a slip)", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const a = page.locator(".wall .specs a.thing").first();
+  await a.scrollIntoViewIfNeeded();
+  const href = (await a.getAttribute("href"))!;
+  await page.route("**/research/**", (r) => r.fulfill({ body: "<html><body>ok</body></html>", contentType: "text/html" }));
+  await Promise.all([page.waitForURL(href), a.tap()]);
+  await ctx.close();
+});
