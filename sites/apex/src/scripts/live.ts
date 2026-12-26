@@ -11,6 +11,9 @@ import { enableRoving, watchRoving } from "./roving.ts";
 const snaps: Partial<Record<string, unknown>> = {};
 // The chart room's ship (HomeStage.astro, only in a build with LOOK=chart) has its own chunk, loaded only when the page has the scene.
 const scene = __CHART__ && document.getElementById("scene") ? import("./scene.ts") : undefined;
+const paint = () => scene?.then((m) => m.paintFeeds(document, snaps, new Date())).catch(() => undefined);
+// The plaques and the wake wait for the feeds, but not for the slowest one for as long as its retries take: at six seconds they are drawn with what has come (and again, whole, when all have).
+const early = setTimeout(paint, 6000);
 Promise.all(
   FEEDS.map((feed) =>
     load(feed)
@@ -23,8 +26,9 @@ Promise.all(
       .catch(() => undefined),
   ),
 ).then(() => {
+  clearTimeout(early);
   settleAgents(document);
-  scene?.then((m) => m.paintFeeds(document, snaps, new Date())).catch(() => undefined);
+  paint();
 });
 
 // Each live slot is one row of marks with one Tab stop (roving.ts); render.ts

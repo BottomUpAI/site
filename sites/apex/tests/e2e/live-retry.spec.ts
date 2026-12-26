@@ -32,3 +32,13 @@ for (const [way, fail] of Object.entries(WAYS)) {
     expect(asked.size).toBe(5);
   });
 }
+
+test("(retry) touch: one feed that never answers does not hold the ship's plaques back for its retries", async ({ page }) => {
+  await page.clock.setFixedTime(FIXTURE_NOW);
+  await serveLive(page, FIXTURE_NOW);
+  await page.route("**/live/v1/systems.json", () => undefined); // never answered
+  await page.goto("/", { waitUntil: "load" });
+  // the plaque for the open incident is drawn from the incidents feed alone; the retries of `systems` take 28 s
+  await expect(page.locator("#p-inc.on")).toBeAttached({ timeout: 12_000 });
+  await expect(page.locator("#agents-hours > .cell").first()).toBeVisible();
+});

@@ -101,7 +101,7 @@ const BROKEN = {
 test.describe("404, html, truncated and hung feeds leave slots empty", () => {
   for (const [name, handler] of Object.entries(BROKEN)) {
     test(name, async ({ page }) => {
-      test.setTimeout(30_000);
+      test.setTimeout(60_000);
       const errors = watchErrors(page);
       let asked = 0;
       await page.route("**/live/v1/*.json", (route) => {
@@ -110,8 +110,8 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       });
       await open(page);
       await expect.poll(() => asked).toBe(5);
-      // Past the script's 5-second abort, so a hung fetch has given up.
-      await page.waitForTimeout(name === "hung" ? 6_000 : 500);
+      // Past the script's last try (5 s, then 10 s, then 10 s, with 1 s and 2 s between: 28 s), so a hung fetch has given up.
+      await page.waitForTimeout(name === "hung" ? 31_000 : 500);
       for (const id of SLOTS) {
         await expect(page.locator(`#${id}`)).toBeHidden();
         await expect(page.locator(`#${id} > *`)).toHaveCount(0);

@@ -207,7 +207,7 @@ test.describe("failures leave the page quiet", () => {
 
   for (const [name, handler] of Object.entries(BROKEN)) {
     test(`(d) ${name} JSON in every feed: nothing drawn, no error`, async ({ page }) => {
-      test.setTimeout(30_000);
+      test.setTimeout(60_000);
       const errors = watchErrors(page);
       let asked = 0;
       await page.clock.setFixedTime(NOW);
@@ -217,7 +217,7 @@ test.describe("failures leave the page quiet", () => {
       });
       await page.goto("/council/");
       await expect.poll(() => asked).toBe(3);
-      await page.waitForTimeout(name === "hung" ? 6_000 : 500);
+      await page.waitForTimeout(name === "hung" ? 31_000 : 500); // past the last try of `load` (28 s)
       expect(await visiblePanels(page)).toEqual([]);
       await expect(page.locator(".council")).toBeHidden();
       await agentsList(page);

@@ -222,17 +222,12 @@ export function startScene(doc: Document, win: Window, getSnaps: () => Partial<R
   stage = startStage(win);
   paintSky(doc, new Date());
   let ticks = 0;
-  // A hidden tab does not redraw the sky each minute; on coming back it redraws it, and judges the feeds again.
   win.setInterval(() => {
-    if (doc.hidden) return;
     const now = new Date();
     paintSky(doc, now);
     // Readings age while the page is open: every five minutes the feeds are judged again (fresh, old, or from another day).
     if (++ticks % 5 === 0) paintFeeds(doc, getSnaps(), now);
   }, 60000);
-  doc.addEventListener("visibilitychange", () => {
-    if (!doc.hidden) paintSky(doc, new Date()), paintFeeds(doc, getSnaps(), new Date());
-  });
   let w = doc.getElementById("wake-svg")?.getBoundingClientRect().width ?? 0;
   win.addEventListener("resize", () => {
     const n = doc.getElementById("wake-svg")?.getBoundingClientRect().width ?? 0;
