@@ -69,7 +69,7 @@ export const LEARNED = {
 export const LEARNED_NOTE = {
   saw: "A pattern in the results, with the study's own warnings.",
   clean: "The test was sharp enough to catch a big effect, and found none.",
-  blind: "The test was too easy or too noisy to show anything either way.",
+  blind: "The test was too easy, too noisy or failed its own checks, so it says little either way.",
 } as const;
 export type Study = z.infer<typeof studySchema>;
 export type Chart = Study["chart"];
