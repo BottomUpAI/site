@@ -1,0 +1,266 @@
+// The /builds/ wall's data: every thing that hangs on it, read at build time from the site's own data and nothing else.
+// The shape is the wall prototype's data file, {site, drawers, things[]}; docs/builds-wall.md says what feeds each kind
+// and what a person adds to hang a new thing (no code change: a build, study, notebook or agent hangs itself).
+//
+//   game  each build in the list of public things (content/public-things.json, PUBLIC_THINGS), Akmon's, machine-made
+//   paper each study in src/content/research/ (RESEARCH_DIR), the council's
+//   key   each agent entry in the list of public things, the agent's own
+//   book  each notebook in the learning feed (LEARNING_FEED) that has a published page, Nathan's: its title verbatim
+//   tool  the council's bell (the council page, if listed) and the tide gauge (decorative, links nowhere)
+//   card  the "learning" drawer: one per learning subject in the feed
+//   flat  the "record" drawer: the blog, wiki, notebooks, days and timeline doors that are in the list of public things
+//
+// Words are copied as the data has them, never shortened or reworded. An entry missing a field it needs (a name, an
+// https address) is left off the wall rather than failing the build; ids and order are stable for the same data.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { parse as parseYaml } from "yaml";
+import { councilPageOn } from "./council-page.mjs";
+import { feedPath } from "./learning-feed.mjs";
+import { publicThingsPath } from "./public-things.ts";
+import { studySlug } from "./research.ts";
+import { loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
+
+export type WallKind = "game" | "paper" | "key" | "book" | "tool" | "card" | "flat";
+export type Facts = Record<string, string | number | boolean>;
+export type WallThing = {
+  id: string;
+  kind: WallKind;
+  title: string;
+  /** Always https; null only for the tide gauge, which links nowhere. */
+  url: string | null;
+  /** YYYY-MM-DD, or null when the data has no date for it. */
+  date: string | null;
+  facts: Facts;
+  art?: string;
+  tier?: "L" | "M" | "S";
+  drawer?: string;
+  first?: boolean;
+  /** Whose the thing is, and whether a machine made it. */
+  by: string;
+  machine: boolean;
+};
+export type Wall = { site: { name: string; url: string }; drawers: { id: string; label: string }[]; things: WallThing[] };
+
+/** What the Builds page prints under a build that is an app (it has a guest list). */
+export const APP_NOTE = "Sign in with Bluesky, by invitation.";
+/** The Builds page's words for who may use a build: its only words of its own, read from the entry's `app` flag. */
+export const ACCESS = { open: "Open to anyone", invite: "Invitation only" };
+export const SITE = { name: "Bottom-Up Labs", url: "https://bottomuplabs.ai/" };
+export const DRAWERS = [
+  { id: "learning", label: "Learning" },
+  { id: "record", label: "The record" },
+];
+/** The prototype's drawings of the four first builds; a build not named here gets the wall's generic game drawing. */
+export const GAME_ART: Record<string, string> = {
+  "build-sky-played": "game-sky",
+  "build-long-supper": "game-supper",
+  "build-booth-six": "game-booth",
+  "build-relay-night-shift": "game-relay",
+};
+/** The record drawer's doors, by public-things id, in the order they lie. */
+export const RECORD_DOORS = ["blog", "wiki", "notebooks", "days", "timeline"];
+const TIDE_STATION = "9418767";
+
+// Loosely typed inputs: the loader must survive any of these fields missing or of the wrong type.
+type Loose = Record<string, unknown>;
+/** `council: false` leaves the bell off: a build without the council page (COUNCIL_PAGE) links to it nowhere. */
+export type WallInput = { things?: unknown; studies?: unknown; feed?: unknown; council?: boolean };
+
+const isObj = (v: unknown): v is Loose => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown): string | undefined => (typeof v === "string" && v.trim() !== "" ? v : undefined);
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const day = (v: unknown): string | null => {
+  if (v instanceof Date && !Number.isNaN(v.getTime())) return v.toISOString().slice(0, 10);
+  const s = str(v);
+  return s && DAY.test(s) ? s : null;
+};
+/** The address if it is https, written as URL writes it; else undefined. */
+const https = (v: unknown): string | undefined => {
+  const s = str(v);
+  if (!s) return undefined;
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" ? u.href : undefined;
+  } catch {
+    return undefined;
+  }
+};
+const join2 = (base: string, path: string) => new URL(path, base).href;
+
+function games(things: Loose[]): WallThing[] {
+  const out: WallThing[] = [];
+  for (const t of things) {
+    if (t["kind"] !== "build") continue;
+    const id = str(t["id"]), title = str(t["name"]), url = https(t["url"]);
+    if (!id || !title || !url) continue;
+    const app = t["app"] === true;
+    // the Builds page's facts: who may use it (its two words of its own, from `app`), and the host it is served from
+    const facts: Facts = { open: !app, app, access: app ? ACCESS.invite : ACCESS.open, host: new URL(url).host };
+    const line = str(t["line"]), picture = str(t["picture"]);
+    if (line) facts["line"] = line;
+    if (picture) facts["picture"] = picture;
+    if (app) facts["note"] = APP_NOTE;
+    const art = GAME_ART[id];
+    out.push({ id, kind: "game", title, url, date: day(t["built"]), facts, ...(art ? { art } : {}), by: "Akmon", machine: true });
+  }
+  return out;
+}
+
+/** A study as its file has it: { file, data }. */
+export type StudyFile = { file: string; data: unknown };
+
+function papers(studies: unknown[], site: string): WallThing[] {
+  const out: WallThing[] = [];
+  for (const s of studies) {
+    if (!isObj(s) || !str(s["file"]) || !isObj(s["data"])) continue;
+    const d = s["data"];
+    const slug = studySlug(String(s["file"]).replace(/\.ya?ml$/, ""));
+    const title = str(d["title"]);
+    if (!title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
+    const facts: Facts = {};
+    if (typeof d["n"] === "number") facts["n"] = d["n"];
+    const strength = isObj(d["strength"]) ? d["strength"] : {};
+    const stance = str(strength["kind"]), word = str(strength["word"]);
+    if (stance) facts["stance"] = stance;
+    if (word) facts["word"] = word;
+    // The counts the study's own chart draws: its rows (or arms) and the runs in them.
+    const chart = isObj(d["chart"]) ? d["chart"] : {};
+    if (chart["kind"] === "intervals") {
+      const rows = list(chart["rows"]).filter(isObj);
+      facts["rows"] = rows.length;
+      facts["runs"] = rows.reduce((a, r) => a + (typeof r["n"] === "number" ? r["n"] : 0), 0);
+    } else if (chart["kind"] === "strip") {
+      const groups = list(chart["groups"]).filter(isObj);
+      facts["rows"] = groups.length;
+      facts["runs"] = groups.reduce((a, g) => a + list(g["runs"]).length, 0);
+    }
+    out.push({
+      id: `study-${slug}`, kind: "paper", title, url: join2(site, `/research/${slug}/`), date: day(d["date"]), facts,
+      art: `paper-${slug}`, by: "Council", machine: true,
+    });
+  }
+  return out.sort((a, b) => Number(a.facts["n"] ?? Infinity) - Number(b.facts["n"] ?? Infinity) || a.id.localeCompare(b.id));
+}
+
+function keys(things: Loose[]): WallThing[] {
+  const out: WallThing[] = [];
+  for (const t of things) {
+    if (t["kind"] !== "agent") continue;
+    const id = str(t["id"]), title = str(t["name"]), url = https(t["url"]);
+    if (!id || !title || !url) continue;
+    out.push({ id, kind: "key", title, url, date: null, facts: {}, by: title, machine: true });
+  }
+  return out;
+}
+
+/** The day a notebook was finished, else started, from the feed's events (the last of each). */
+function notebookDays(feed: Loose): Map<string, { started?: string; finished?: string }> {
+  const days = new Map<string, { started?: string; finished?: string }>();
+  for (const e of list(feed["events"])) {
+    if (!isObj(e)) continue;
+    const nb = str(e["notebook"]), d = day(e["day"]), ev = e["event"];
+    if (!nb || !d || (ev !== "started" && ev !== "finished")) continue;
+    const at = days.get(nb) ?? {};
+    at[ev] = d;
+    days.set(nb, at);
+  }
+  return days;
+}
+
+function books(feed: Loose): WallThing[] {
+  const subjects = new Map<string, string>();
+  for (const s of list(feed["subjects"])) if (isObj(s) && str(s["id"]) && str(s["title"])) subjects.set(String(s["id"]), String(s["title"]));
+  const days = notebookDays(feed);
+  const seen = new Set<string>();
+  const out: WallThing[] = [];
+  for (const n of list(feed["notebooks"])) {
+    if (!isObj(n)) continue;
+    const nid = str(n["id"]), title = str(n["title"]), url = https(n["href"]);
+    if (!nid || !title || !url) continue; // a notebook with no published page has nowhere to open
+    const id = `nb-${nid.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const sections = list(n["sections"]).length, exercises = list(n["exercises"]).length;
+    const facts: Facts = { sections, exercises, size: sections + exercises };
+    const subject = str(n["subject"]);
+    const topic = subject ? subjects.get(subject) : undefined;
+    if (topic) facts["topic"] = topic;
+    const d = days.get(nid);
+    out.push({ id, kind: "book", title, url, date: d?.finished ?? d?.started ?? null, facts, by: "Nathan", machine: false });
+  }
+  return out;
+}
+
+function cards(feed: Loose, site: string): WallThing[] {
+  const out: WallThing[] = [];
+  const seen = new Set<string>();
+  for (const s of list(feed["subjects"])) {
+    if (!isObj(s)) continue;
+    const sid = str(s["id"]), title = str(s["title"]);
+    if (!sid || !title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(sid) || seen.has(sid)) continue;
+    seen.add(sid);
+    out.push({
+      id: `learn-${sid}`, kind: "card", drawer: "learning", title, url: join2(site, `/learning/${sid}/`), date: null,
+      facts: { notebooks: list(s["notebooks"]).length }, by: "Nathan", machine: false,
+    });
+  }
+  return out;
+}
+
+/** The wall from already-read data. Pure; tolerates any field missing. */
+export function wallFrom(input: WallInput): Wall {
+  const things = list(input.things).filter(isObj);
+  const byId = new Map(things.filter((t) => str(t["id"])).map((t) => [String(t["id"]), t]));
+  const site = https(byId.get("home")?.["url"]) ?? SITE.url;
+  const feed = isObj(input.feed) ? input.feed : undefined;
+  const tide: WallThing = {
+    id: "tide", kind: "tool", art: "tide", title: "Tide gauge", url: null, date: null, facts: { station: TIDE_STATION },
+    tier: "L", first: true, by: "Council", machine: true,
+  };
+  const council = byId.get("council");
+  const councilUrl = https(council?.["url"]);
+  const bell: WallThing[] = input.council !== false && council && councilUrl
+    ? [{ id: "council", kind: "tool", art: "bell", title: str(council["name"]) ?? "Council", url: councilUrl, date: null, facts: {}, by: "Council", machine: true }]
+    : [];
+  const record: WallThing[] = [];
+  for (const rid of RECORD_DOORS) {
+    const t = byId.get(rid);
+    const title = str(t?.["name"]), url = https(t?.["url"]);
+    if (!t || !title || !url) continue;
+    record.push({ id: `rec-${rid}`, kind: "flat", art: `flat-${rid}`, drawer: "record", title, url, date: null, facts: {}, by: "Nathan", machine: false });
+  }
+  const all = [
+    ...games(things),
+    ...papers(list(input.studies), site),
+    tide,
+    ...bell,
+    ...keys(things),
+    ...(feed ? books(feed) : []),
+    ...(feed ? cards(feed, site) : []),
+    ...record,
+  ];
+  // Ids are unique: a later thing with an id already used is left off (the first one keeps its place).
+  const seen = new Set<string>();
+  return { site: { name: SITE.name, url: site }, drawers: DRAWERS, things: all.filter((t) => !seen.has(t.id) && seen.add(t.id)) };
+}
+
+/** Where the studies are: RESEARCH_DIR overrides (tests). Builds run from sites/apex. */
+export const researchDir = () => resolve(process.env["RESEARCH_DIR"] || "src/content/research");
+
+/** Each study file, parsed, in file order. */
+export function readStudies(dir = researchDir()): StudyFile[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".yaml"))
+    .sort()
+    .map((file) => ({ file, data: parseYaml(readFileSync(join(dir, file), "utf8")) as unknown }));
+}
+
+/** The wall, read at build time from the list of public things, the studies and the learning feed (if this build has one). */
+export function loadWallThings(): Wall {
+  const path = feedPath();
+  const feed = existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as unknown) : undefined;
+  return wallFrom({ things: loadPublicThings(publicThingsPath()), studies: readStudies(), feed, council: councilPageOn() });
+}

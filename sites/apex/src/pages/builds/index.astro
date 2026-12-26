@@ -1,50 +1,56 @@
 ---
-// /builds/: what Akmon has built that is meant to be seen. One entry per build, from the list of
-// public things (content/public-things.json, whose build entries tools/builds/sync.mjs keeps): its name,
-// one line, a picture, the link. All of it is the build's own and machine-made, so the whole page is one
-// ◆ turn by Akmon; the page adds no words of its own. With LOOK=chart the shelf is the ship's hold:
-// each build a porthole with a paper tag (BuildPorthole.astro); without it, the plain list.
+// /builds/: the wall of everything made here (docs/builds-wall.md). Every thing hangs from loadWallThings() (the site's own
+// data: the builds of the list of public things, the studies, the agents, the learning feed's notebooks and subjects, the
+// record's doors), drawn at build time by src/wall/render.js (the wall prototype's drawings and its hang(), as HTML): every
+// thing is a real link, the drawers are <details>, waking is CSS, and the page needs no script to reach or read anything.
+// enhance.js (deferred, small) adds the touch rule and the middle band, and loads the live drawings (live.js) when one
+// nears the screen. The page adds no words of its own: names, lines and notes are the data's.
+//
+// Authorship (Ruling, docs/builds-wall.md): the large things and the things on hooks are machine-made (Akmon's builds, the
+// council's studies, bell and tide gauge, each agent's key), so they stand in one ◆ turn by the Workshop, and each says its
+// own maker on its stamp or plate and in its name; the shelf and the counter (Nathan's notebooks, his learning, the
+// record's doors) stand outside it, unmarked, as his are on every page.
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Base from "../../layouts/Base.astro";
-import BuildPorthole from "../../components/BuildPorthole.astro";
-import { loadBuilds } from "../../lib/public-things.ts";
-import "../../styles/builds.css";
-import chartCss from "../../styles/builds-chart.css?url";
-import { chartLook } from "@bottomuplabs/ui/nav";
-import agentsCss from "@bottomuplabs/ui/styles/agents.css?url";
+import { loadWallThings } from "../../lib/wall-things.ts";
+import { renderWall } from "../../wall/render.js";
+import "../../wall/wall.css";
+import frame640 from "../../wall/art/frame-640.webp?url";
+import frame960 from "../../wall/art/frame-960.webp?url";
+import signS from "../../stage/art/sign-s.webp?url";
+import signL from "../../stage/art/sign-l.webp?url";
 
-const items = loadBuilds();
-const chart = chartLook();
+const pics = {
+  // a frame is 300 to 480px wide (wall-layout.css): one column on a phone, two to four from 642px. The largest painted
+  // frame is 960px (a phone at 3x takes it, and no more); the stage's painted sign (a phone, at any density, takes its 760px picture: the slot
+  // is declared 250px; the 1516px one is for a wide screen), so a phone's first screen stays under about 450 KB of pictures (builds-wall.spec.ts)
+  frame: { src: frame640, srcset: `${frame640} 640w, ${frame960} 960w`, sizes: "(min-width: 1003px) 480px, (min-width: 642px) 48vw, 94vw", w: 960, h: 640 },
+  sign: { src: signS, srcset: `${signS} 760w, ${signL} 1516w`, sizes: "(max-width: 480px) 250px, (max-width: 700px) 84vw, min(84vw, 640px)", w: 1516, h: 501 },
+};
+const wall = renderWall(loadWallThings(), { pics, now: Date.now() });
 ---
 
-<Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/">
-  {chart && <link rel="stylesheet" href={agentsCss} />}
-  {chart && <link rel="stylesheet" href={chartCss} />}
-  <h1 class="builds-title">Builds</h1>
-  {
-    items.length > 0 && (
-      <Turn voice="agent" by="Akmon" card="Akmon · builds" idPrefix="builds">
-        {chart ? (
-          <ul class="bp-shelf">
-            {items.map((b, i) => <BuildPorthole build={b} eager={i === 0} />)}
-          </ul>
-        ) : (
-          <ul class="builds">
-            {items.map((b) => (
-              <li>
-                <a href={b.url}>
-                  <img src={b.picture} width="320" height="168" alt="" loading="lazy" decoding="async" />
-                  <span class="name">{b.name}</span>
-                </a>
-                <span class="line">{b.line}</span>
-                {b.app === true && <span class="note">Sign in with Bluesky, by invitation.</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Turn>
-    )
-  }
+<Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/" room={false}>
+  {/* with scripts off a touch screen cannot wake a thing, so every slip shows (the CSP allows inline styles) */}
+  <noscript slot="head"><style is:inline>.wall .thing .slip { opacity: 1; transform: translate(-50%, 0); }</style></noscript>
+  <div class="wall" data-wall>
+    <Fragment set:html={wall.defs} />
+    <div class="wall-in">
+      <div class="wall-sign"><Fragment set:html={wall.sign} /></div>
+      {
+        wall.upper && (
+          <Turn voice="agent" by="the Workshop" card="the Workshop · builds, studies and keys" idPrefix="builds">
+            <Fragment set:html={wall.upper} />
+          </Turn>
+        )
+      }
+      <Fragment set:html={wall.lower} />
+    </div>
+  </div>
   <Cards />
 </Base>
+
+<script>
+  import "../../wall/enhance.js";
+</script>

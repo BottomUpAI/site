@@ -51,6 +51,7 @@ const items = chart ? chartNav(nav, home.href === "/") : nav;
     {chart && <link rel="stylesheet" href={chartCss} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

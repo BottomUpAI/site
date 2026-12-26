@@ -120,6 +120,14 @@ export const STAGE: { part: string; owes: string; ours: string }[] = [
   { part: "The kraken", owes: "The film and the early films above.", ours: "The beast, and when it rises, are ours." },
 ];
 
+/** What the builds wall owes, and what is ours. */
+export const WALL: { part: string; owes: string; ours: string }[] = [
+  { part: "The painted boards", owes: "An image model (OpenAI’s, named in the painter tool, research/prototypes/cabinet/tools/paint.py in the small-council repository), which learned from the work of a great many artists no one can name here; the log of its calls records no model name. The calls were made through that tool with prompts the agents wrote; no painter is named in any prompt, and the only reference given to it was one of our own earlier pictures (the stage’s plate), not anyone else’s work.", ours: "Eight painted pieces: wall boards, plank and shelf, rail, sign board, picture frame, counter slab, drawer front and dark bookbinder’s cloth. The prompts are kept in the small-council repository, beside the log (research/prototypes/cabinet/prompts)." },
+  { part: "Lettering", owes: "Playfair Display, drawn by Claus Eggers Sørensen (SIL Open Font License 1.1).", ours: "The letters are drawn as outlines (paths), not set as text." },
+  { part: "The tide gauge", owes: "The tide prediction constants for station 9418767 (Humboldt Bay) come from NOAA CO-OPS.", ours: "A six-constituent prediction made for this wall; it runs a little off NOAA’s own, and is not NOAA’s." },
+  { part: "One wall of things made", owes: "The idea of a single wall holding what we made, serious and silly side by side, came from a site the council was shown, famelos.com.", ours: "None of that site’s art, code or words is used; the wall, its objects and its words are ours." },
+];
+
 export const NOT_FOUND: string[] = [
   "A lithographer’s or engraver’s name on the weather maps of 1883, 1886, 1895 and 1899: only “Signal Office Lith.”, on the 1886 sheet.",
   "Any page about H. C. Frankenfield or H. J. Cox beyond the sheet that signs them.",

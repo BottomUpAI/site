@@ -1,0 +1,204 @@
+/* The builds wall (render.js makes the markup). The prototype's page styles (research/prototypes/cabinet/src/page.html
+   and its extra.css), scoped to .wall and set in the site's page: what the prototype woke with script (the class `on`) wakes
+   here on :hover and :focus-visible too, and the class stays for touch (enhance.js). The drawers are <details>. */
+@import "./wall-layout.css";
+
+html:has(.wall) { overflow-x: clip; }
+/* the wall runs from edge to edge of the window and starts right under the site's header (no door plate, no padding); its contents
+   stand in a 1560px column. The page's column (main.page) gives up its side margins for it */
+main.page:has(> .wall) { max-width: none; padding-inline: 0; padding-block: 0; }
+main.page:has(> .wall) + .site-foot { margin-top: 0; }
+main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--page-outer)) / 2) + var(--page-pad)); }
+.wall {
+  --ink: #14202e; --parch: #ead9b4; --brass: #b58a3c; --brassHi: #e2bd6a; --rowM: 178px; --rowS: 200px;
+  --wake: cubic-bezier(.2, .7, .2, 1);
+  position: relative;
+  max-width: none;
+  margin-block: 0;
+  padding: 0 10px 28px;
+  color: var(--parch);
+  font: 15px/1.5 Georgia, "Times New Roman", serif;
+  background: #0c1624 url("./art/wall.webp") top center / 768px auto repeat;
+  color-scheme: dark;
+  isolation: isolate;
+}
+.wall::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse 70% 60% at 12% 0%, rgba(255, 200, 110, .22), transparent 70%), radial-gradient(ellipse 120% 90% at 50% 40%, transparent 40%, rgba(4, 8, 14, .65)); }
+.wall-in { position: relative; max-width: 1560px; margin: 0 auto; }
+.wall .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wall-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.wall ul { list-style: none; margin: 0; padding: 0; }
+.wall a { color: inherit; }
+.wall svg.art { display: block; overflow: visible; }
+
+/* the sign: the stage's painted sign on two brass chains from the wall's top edge (under the header), lit by a warm pool of its own,
+   and the section's name, "Builds", on a small brass plate under it. Everything stands on the wall's one centre line. */
+.wall-sign { display: flex; flex-direction: column; align-items: center; overflow-x: clip; clip-path: inset(0 0 -400px 0); } /* nothing above the wall's top edge (the sway moves the chains' tops) */
+.hang { --p: clamp(34px, 7vw, 100px); position: relative; width: min(84%, 640px); margin: 0; padding-top: var(--p); transform-origin: 50% 0; }
+.hang::before { content: ""; position: absolute; z-index: -1; inset: 10% -22% -34%; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 56%, rgba(255, 196, 108, .3), rgba(255, 160, 70, .1) 55%, transparent 100%); }
+.signpic { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .55)); }
+/* a chain: brass links, one flat then one edge-on, as far as the ring on the sign's corner (6% down its picture) */
+.chain { position: absolute; top: -4px; bottom: calc(100% - var(--p)); width: 9px; margin-left: -4.5px; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, .6));
+  background: radial-gradient(ellipse 3.6px 5.6px at 50% 50%, transparent 2.3px, #8a6420 2.6px, var(--brassHi) 3.4px, #7a5818 4.1px, transparent 4.5px) 0 0 / 9px 14px repeat-y,
+    linear-gradient(90deg, #7a5818, var(--brassHi) 50%, #7a5818) 50% 7px / 3px 7px repeat-y; }
+.chain.l { left: 8.9%; } .chain.r { left: 91.1%; }
+.nameplate { margin: 6px 0 0; line-height: 0; font-size: 1rem; }
+.nameplate .plate { display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .6)); }
+
+/* the ◆ turn round the machine-made wall: its mark is a small brass plate in the wall's corner (the rail is the plate; its card is
+   the card the site's marks all have), and takes no room beside the things */
+.wall .turn, .wall .turn:has(> .rail) { display: block; max-width: none; margin: 0; padding: 22px 0 0; }
+.wall .turn > .rail { position: absolute; top: 0; left: 14px; z-index: 6; width: fit-content; margin: 0; border: 0; }
+.wall .turn > .rail::before { content: none; }
+.wall .turn > .rail::after { content: ""; position: absolute; inset: -3px -4px; width: auto; } /* the touch target: 24px high */
+.wall .turn > .rail .label { position: static; display: block; width: auto; max-width: none; margin: 0; padding: 1px 8px 2px; opacity: 1;
+  background: linear-gradient(180deg, var(--brassHi), var(--brass) 55%, #8f6a24); color: var(--ink); border-radius: 3px; text-align: left;
+  box-shadow: inset 0 0 0 1px rgba(20, 32, 46, .55), 0 2px 3px rgba(0, 0, 0, .6); font-size: .6875rem; letter-spacing: .08em; }
+.wall .turn > .rail:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 2px; }
+.wall .turn > .card { top: 26px; left: 14px; right: auto; width: max-content; }
+.wall .turn > .said { min-width: 0; }
+
+/* shared object chrome */
+.wall .obj { position: relative; }
+.wall .thing { display: block; color: inherit; text-decoration: none; position: relative; outline: none; -webkit-tap-highlight-color: transparent; }
+.wall .thing:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 3px; border-radius: 5px; }
+.wall .thing .fr { display: block; transition: transform .5s var(--wake), box-shadow .5s; }
+.wall .thing:is(:hover, :focus-visible, .on) .fr { transform: translateY(-4px); }
+.wall .plate { display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); transition: opacity .4s, transform .5s; }
+/* the build's own words and facts (its one line, an app's note, who may use it, the day built, the host): in the text
+   always, shown as a slip of paper tucked in the lower frame when it wakes (so it never reaches the next frame down) */
+.wall .slip { position: absolute; left: 50%; top: 100%; z-index: 7; width: max-content; max-width: min(300px, 90%); margin-top: 4px; padding: 5px 9px;
+  transform: translate(-50%, -4px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .4s var(--wake);
+  background: #efe3c4; color: #14202e; font: 400 .8125rem/1.35 var(--font-ui, system-ui), sans-serif; text-align: center; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); border-radius: 1px; }
+.wall .slip > span { display: block; }
+/* small (12px) and low on the frame's lower edge, so most of the picture shows: the line, then access, day and host run on */
+.wall .tL .slip { top: auto; bottom: 3%; margin-top: 0; max-width: min(280px, 86%); padding: 3px 7px; font-size: .75rem; line-height: 1.3; }
+.wall .slip > :is(.access, .log, .host) { display: inline; font-size: .75rem; }
+.wall .slip > :is(.log, .host)::before { content: " · "; }
+/* the host reads as the link it is and breaks only between its labels (a hyphened label is one box), never inside one */
+.wall .slip .host { text-decoration: underline; text-underline-offset: 2px; }
+.wall .slip .host > span { display: inline-block; }
+.wall .slip .note { margin-top: 2px; font-family: var(--font-mono, monospace); font-size: .75rem; letter-spacing: .03em; }
+.wall .thing:is(:hover, :focus-visible, .on) .slip { opacity: 1; transform: translate(-50%, 0); }
+
+/* large things: frames on the wall, in balanced columns (wall-layout.css) */
+.wall .tier { position: relative; margin-top: 26px; }
+.wall .tier.big { container: wall-big / inline-size; }
+.wall .tier.big ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 30px; padding: 0 6px; }
+.wall .tier.big ul > li { width: calc((100% - (var(--cols, 1) - 1) * 30px) / var(--cols, 1)); }
+.wall .tL .fr { position: relative; aspect-ratio: 3 / 2; box-shadow: 0 14px 16px -4px rgba(0, 0, 0, .5); }
+.wall .tL .thing:is(:hover, :focus-visible, .on) .fr { box-shadow: 0 20px 22px -4px rgba(0, 0, 0, .6); }
+.wall .tL .fr :is(svg.art, .pic) { position: absolute; left: 10.56%; top: 15.63%; width: 78.76%; height: 67.56%; }
+.wall .tL .fr .pic { object-fit: cover; }
+.wall .tL .fr.bare { aspect-ratio: 340 / 200; }
+.wall .tL .fr.bare svg.art { left: 0; top: 0; width: 100%; height: 100%; }
+.wall .tL .frimg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wall .tL .plate { margin: -14px auto 0; position: relative; }
+/* a frameless thing's plate (a study's: its whole title) hangs clear of the stamp under its lower corner */
+.wall .tL .fr.bare + .plate { margin-top: 20px; }
+/* frameless things cast their own shape's shadow, not a box's */
+.wall .tL .fr.bare, .wall .tL .thing:is(:hover, :focus-visible, .on) .fr.bare { box-shadow: none; }
+.wall .tL .fr.bare svg.art { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .45)); transition: filter .5s; }
+.wall .tL .thing:is(:hover, :focus-visible, .on) .fr.bare svg.art { filter: drop-shadow(0 18px 14px rgba(0, 0, 0, .55)); }
+/* the maker's stamp (large things: on the frame's top rail; frameless: the lower corner); a mark alone on cards and flats */
+.wall .stamp { position: absolute; top: calc(7.8% - 10px); right: 12%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); pointer-events: none; }
+.wall .fr.bare .stamp { top: auto; bottom: -16px; right: 3%; }
+.wall .mk { position: absolute; right: 7px; bottom: 7px; pointer-events: none; }
+.wall .tC .mk { right: auto; left: 8px; bottom: 6px; }
+/* an attic card keeps its maker's stamp, as a frame does */
+.wall .tC .stamp { top: auto; right: auto; left: 6px; bottom: 4px; }
+
+/* things on hooks and on the shelf: even rows, each on its own length of rail or plank (wall-layout.css sets the width of
+   ul.hooked and ul.plank, a rule that outranks this one, the base rules being :where()d) */
+.wall .tier.hooks { container: wall-hooks / inline-size; }
+.wall .tier.shelf { container: wall-shelf / inline-size; }
+.wall :where(.tier.hooks, .tier.shelf) ul { width: fit-content; max-width: 100%; margin: 0 auto; }
+.wall .tier.hooks ul { display: flex; flex-wrap: wrap; justify-content: center; background: url("./art/rail.webp") center top / 1500px var(--rowM) repeat-y; }
+.wall :where(.tier.hooks, .tier.shelf) :where(li.brk) { display: none; flex-basis: 100%; height: 0; }
+.wall .tM { width: 88px; height: var(--rowM); display: flex; justify-content: center; }
+.wall .tM .thing { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.wall .tM .plate { margin-top: 2px; }
+.wall .tM svg.art { transform-origin: 50% 0; transition: transform .8s cubic-bezier(.3, .6, .3, 1); }
+.wall .tM .thing:is(:hover, :focus-visible, .on) svg.art { transform: rotate(-2deg); }
+
+/* things on the shelf: the plate shows above a book when it wakes */
+.wall .tier.shelf ul { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; column-gap: 2px; background: url("./art/plank.webp") center bottom / 1500px var(--rowS) repeat-y; }
+.wall .tS { height: var(--rowS); display: flex; align-items: flex-end; padding-bottom: 30px; }
+.wall .tS .plate { position: absolute; left: 50%; bottom: calc(100% - 26px); transform: translate(calc(-50% + var(--px, 0px)), 6px); opacity: 0; pointer-events: none; z-index: 6; }
+.wall .tS .thing:is(:hover, :focus-visible, .on) .plate { opacity: 1; transform: translate(calc(-50% + var(--px, 0px)), 0); }
+/* near the edge of a narrow screen a risen plate is moved in to stay on it (--px, set by enhance.js as it wakes) */
+.wall :is(.tS, .tM, .tL):has(.thing:is(:hover, :focus-visible, .on)) { z-index: 5; }
+
+/* the lower half answers: keys turn and show the back of the tag, books tip out (the prototype's extra.css) */
+.wall .ky-h { transform-origin: 42px 4px; transition: transform .7s cubic-bezier(.3, 1.7, .5, 1); }
+.wall .ky-turn { transform-origin: 42px 26px; transition: transform .8s cubic-bezier(.3, 1.8, .45, 1); }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-h { transform: rotate(2deg); }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-turn { transform: rotate(-13deg); }
+.wall .ky-f { transition: transform .44s ease-in-out .08s; }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-f { transform: scaleX(-1); }
+.wall .ky-f1, .wall .ky-f2 { transition: visibility 0s .3s; }
+.wall .ky-f2, .wall .thing:is(:hover, :focus-visible, .on) .ky-f1 { visibility: hidden; }
+.wall .thing:is(:hover, :focus-visible, .on) .ky-f2 { visibility: visible; }
+.wall .bk-tip { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.wall .thing:is(:hover, :focus-visible, .on) .bk-tip { transform: translateY(4px) scale(1.05, .95); }
+.wall .bk-hd { transform: scaleY(0); transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.wall .thing:is(:hover, :focus-visible, .on) .bk-hd { transform: scaleY(1); }
+/* an index card lifts off its shadow; a flat thing lifts off the felt (the prototype did these in script) */
+.wall .thing:is(:hover, :focus-visible, .on) .cd-c { transform: translate(0, -4px); }
+.wall .thing:is(:hover, :focus-visible, .on) .cd-sh { transform: translate(1.5px, 2px); opacity: .75; }
+.wall .thing:is(:hover, :focus-visible, .on) [data-k="sh"] { transform: translate(2.5px, 3.5px) scale(1.02); opacity: 1 !important; }
+.wall .thing:is(:hover, :focus-visible, .on) [data-k="bd"] { transform: translate(-1.5px, -2.5px); }
+
+/* the counter and its drawers: a drawer is <details>, its front the <summary>; open, its tray comes down from behind the
+   front, which stays where it was pressed (page order is visual order: the front, then its tray). A closed tray is
+   display:none, so nothing in it is a tab stop */
+.wall .counter { margin-top: 48px; padding-top: 44px; position: relative; border-radius: 6px; box-shadow: 0 18px 30px rgba(0, 0, 0, .5);
+  background: linear-gradient(#2b1b0f, #1d120a); }
+.wall .drawers { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: flex-start; padding: 12px 10px 16px; position: relative; z-index: 5; }
+.wall .drawer { flex: 1 1 300px; max-width: 560px; }
+.wall .pull { display: block; position: relative; z-index: 1; cursor: pointer; list-style: none; border-radius: 3px; }
+.wall .pull::-webkit-details-marker { display: none; }
+.wall .pull .front { display: block; position: relative; aspect-ratio: 620 / 150; background: url("./art/drawer.webp") center / 100% 100% no-repeat; transition: transform .55s var(--wake), filter .5s; }
+.wall .pull .front svg { position: absolute; left: 5%; top: 30%; width: 29%; height: 40%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); }
+.wall .pull .front svg.cue { left: auto; right: 6%; top: 40%; width: 5%; height: 20%; transition: transform .4s var(--wake); }
+.wall .drawer[open] .pull .front svg.cue { transform: rotate(180deg); }
+.wall .pull .front svg.cnt { left: 50%; top: 2%; width: min(22%, 92px); height: 34%; transform: translateX(-50%); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.wall .pull:is(:hover, :focus-visible) .front { filter: brightness(1.15); }
+.wall .drawer[open] .pull .front { transform: translateY(4px) scale(1.03); filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .6)); }
+.wall .pull:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 3px; }
+.wall .tray ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 1.5%; padding: 18px 14px 12px; background: #2a2118 url("./art/cloth.webp") center / 256px;
+  border: solid #3a2716; border-width: 0 7px 3px; border-radius: 0 0 6px 6px; box-shadow: inset 0 16px 14px -6px rgba(0, 0, 0, .9), inset 0 -3px 6px rgba(0, 0, 0, .5); }
+.wall .drawer:not([open]) > .tray { display: none; }
+.wall .tray .obj { flex: 0 0 auto; }
+/* one warm lamp over the lower half: a still pool of light that breathes a little, never under reduced motion. Its layer
+   is only the pool (the same light as a box 900px taller with the pool in its lower 80%) */
+.wall .lamp { position: absolute; left: 0; right: 0; bottom: 0; top: calc(20% - 720px); pointer-events: none; z-index: 4; opacity: .9;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 200, 120, .16), rgba(255, 170, 80, .06) 55%, transparent 98%); }
+
+/* the rail, the shelf and the counter are drawn when they near the screen, so a phone fetches their painted boards (rail,
+   plank, slab, drawer fronts) only then. What is skipped is the section's insides; each section reaches 10px past the
+   wall's column at the sides and well above its first row, so a risen plate, a turned tag or a focus ring is never cut
+   at its edge (a section's paint is clipped to its padding box); 12px below, for the last row's focus ring */
+.wall .tier.hooks, .wall .tier.shelf { content-visibility: auto; margin: -34px -10px -12px; padding: 60px 10px 12px; }
+.wall .tier.hooks { contain-intrinsic-size: auto calc(2 * var(--rowM) + 60px); }
+.wall .tier.shelf { contain-intrinsic-size: auto calc(2 * var(--rowS) + 60px); }
+.wall .drawers { content-visibility: auto; contain-intrinsic-size: auto 160px; padding-top: 56px; margin-top: -44px; }
+.wall .drawers::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 44px; background: url("./art/slab.webp") center top / 100% 44px no-repeat; border-radius: 6px 6px 0 0; }
+
+@media (min-width: 760px) { .wall { font-size: 16px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hang { animation: wall-sway 9s ease-in-out infinite; }
+  .wall .lamp { animation: wall-breathe 7s ease-in-out infinite; }
+  .wall .drawer[open] > .tray ul { animation: wall-drop .45s var(--wake) both; }
+  .wall .drawer[open] .tray .obj { animation: wall-rise .6s var(--wake) .12s both; }
+}
+@keyframes wall-sway { 0%, 100% { transform: rotate(-.35deg); } 50% { transform: rotate(.35deg); } }
+@keyframes wall-breathe { 0%, 100% { opacity: .84; } 40% { opacity: .95; } 70% { opacity: .88; } }
+@keyframes wall-drop { from { transform: translateY(-40px); } to { transform: none; } }
+@keyframes wall-rise { from { transform: translateY(-22px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .wall *, .wall *::before { transition-duration: .25s !important; transition-delay: 0s !important; }
+  .wall :is(.ky-h, .ky-turn, .ky-f, .ky-f1, .ky-f2, .ky-f1 *, .ky-f2 *, .bk-tip, .bk-hd, .pull .front, .pull .front svg.cue) { transition: none !important; }
+}
+@media (forced-colors: active) { .chain { forced-color-adjust: none; } .wall .thing:focus-visible, .wall .pull:focus-visible { outline-color: Highlight; } }
