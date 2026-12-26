@@ -24,9 +24,11 @@ const model = rm.models.get(slug);
 ---
 
 <Base title={`Study ${s.n} · Research · Bottom-Up Labs`} description={s.answer} path={`/research/${slug}/`}>
+  <div class="rm-head">
   <p class="rs-back"><a href="/research/">Research</a><span aria-hidden="true"> / </span>Study {s.n} · <time datetime={s.date.toISOString().slice(0, 10)}>{longDate(s.date)}</time></p>
-  <Fragment set:html={model ? `${rm.defs}<div class="rm-study-model" aria-hidden="true"><div class="rm-model">${model.svg}</div></div>` : ""} />
   <h1 class="rs-title rs-question">{s.title}</h1>
+  <Fragment set:html={model ? `${rm.defs}<div class="rm-study-model" aria-hidden="true"><div class="rm-model">${model.svg}</div></div>` : ""} />
+  </div>
   <Turn voice="agent" by="Claude" card="Claude · written for this page from the study's write-up" idPrefix={`research-${slug}`}>
     <article class="rs-study rs-study-sheet paper">
       <section class="rs-slip" aria-labelledby="rs-answer">
