@@ -529,6 +529,23 @@ for (const width of [390, 820, 1180, 1440]) {
   });
 }
 
+// Nathan, Dec 26: "a bit of twitchiness on the research board ... when we mouseover and away".
+test("under a pointer a study's label brightens and nothing else on the board changes", async ({ page }) => {
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const look = () => page.locator(".wall .specs a.thing").evaluateAll((as) => as.slice(0, 6).flatMap((a) => [a, ...a.querySelectorAll<Element>(".fr, svg.art, .tag, .tn, .tt")].map((e) => {
+    const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+    return [r.x, r.y + scrollY, r.width, r.height, c.transform, c.textDecorationLine, c.boxShadow, c.filter].join("|");
+  })));
+  const links = page.locator(".wall .specs a.thing"), paper = () => links.nth(4).locator(".tag").evaluate((e) => getComputedStyle(e).backgroundColor);
+  await links.nth(4).scrollIntoViewIfNeeded();
+  await page.mouse.move(1, 1);
+  const before = await look(), rest = await paper();
+  await links.nth(4).hover();
+  await expect.poll(paper).not.toBe(rest);
+  await page.waitForTimeout(500);
+  expect(await look()).toEqual(before);
+});
+
 test("a tap on a study in the case opens it at once (the two-tap wake is for things that have a slip)", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();

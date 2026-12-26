@@ -1,7 +1,7 @@
 // The shelf's measures (lib/shelf.ts): a book is as tall as its cells, as thick as its sections.
 import { describe, expect, test } from "vitest";
 import type { Cell } from "../../src/lib/notebook.ts";
-import { litOf, sectionsOf, stepOf, thicknessOf, titleFits } from "../../src/lib/shelf.ts";
+import { linesOf, litOf, sectionsOf, sizeOf, stepOf, thicknessOf } from "../../src/lib/shelf.ts";
 
 const md = (html: string): Cell => ({ kind: "markdown", html });
 const code: Cell = { kind: "code", number: 1, html: "", outputs: [] };
@@ -16,12 +16,17 @@ describe("shelf", () => {
     expect([1, 28, 29, 100, 272, 9999].map(stepOf)).toEqual([1, 1, 2, 4, 10, 10]);
   });
   test("thickness 1 to 4", () => expect([1, 2, 3, 4, 5, 7, 8, 30].map(thicknessOf)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]));
-  test("a spine letters its title only when the whole title fits", () => {
-    expect(titleFits("Every kind of output", 1, true)).toBe(false);
-    expect(titleFits("Every kind of output", 6, true)).toBe(true);
-    expect(titleFits("A long notebook", 4, false)).toBe(true);
-    expect(titleFits("A long notebook", 4, true)).toBe(false);
-    expect(titleFits("Markdown, start to finish", 3, false)).toBe(false);
+  test("a title wraps at its spaces", () => {
+    expect(linesOf("Rays", 1, false)).toBe(1);
+    expect(linesOf("Arrays 5: two pointers from the ends", 1, false)).toBe(2);
+    expect(linesOf("Arrays 5: two pointers from the ends", 10, false)).toBe(1);
+  });
+  test("a book is as big as its cells and sections say, or bigger when its title needs it, never smaller", () => {
+    expect(sizeOf("Rays", 100, 3, true)).toEqual({ step: 4, thick: 2 });
+    expect(sizeOf("Arrays 5: two pointers from the ends", 28, 1, false)).toEqual({ step: 1, thick: 2 });
+    const long = sizeOf("A notebook whose title goes on for rather longer than anyone would like to letter by hand", 1, 1, true);
+    expect(long.thick).toBe(4);
+    expect(linesOf("A notebook whose title goes on for rather longer than anyone would like to letter by hand", long.step, true)).toBeLessThanOrEqual(3);
   });
   test("the lit book is the first not complete", () => {
     expect(litOf([{ id: "a", status: "complete" }, { id: "b", status: "in-progress" }])).toBe("b");

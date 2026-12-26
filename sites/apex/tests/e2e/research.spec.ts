@@ -114,3 +114,24 @@ test("the answer and the table are disclosures with a triangle that turns", asyn
     expect((await mark()).t).not.toBe("none");
   }
 });
+
+// Nathan, Dec 26: "the blue circles are usually aligned... but not always. Sometimes they overlap one another."
+for (const width of [320, 390, 667, 820, 1180, 1440]) {
+  test(`the strip chart at ${width}: no two runs' marks touch, and none leaves its row`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/research/${STUDIES.find((s) => s.study.chart.kind === "strip")!.slug}/`);
+    const bad = await page.evaluate(() => {
+      const out: string[] = [];
+      document.querySelectorAll(".rs-plot").forEach((plot, row) => {
+        const p = plot.getBoundingClientRect(), m = [...plot.querySelectorAll(".rs-mark")].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width, h: r.height }; });
+        m.forEach((a, i) => {
+          if (a.x - a.d / 2 < p.left || a.x + a.d / 2 > p.right || a.y - a.d / 2 < p.top) out.push(`row ${row} mark ${i} is outside`);
+          if (a.d < 5 || Math.abs(a.d - a.h) > 0.5) out.push(`row ${row} mark ${i} is ${a.d} by ${a.h}`);
+          m.slice(i + 1).forEach((b, j) => { if (Math.hypot(a.x - b.x, a.y - b.y) < a.d) out.push(`row ${row} marks ${i} and ${i + 1 + j} overlap`); });
+        });
+      });
+      return out;
+    });
+    expect(bad).toEqual([]);
+  });
+}

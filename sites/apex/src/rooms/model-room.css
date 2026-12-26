@@ -1,0 +1,131 @@
+/* The model room (/research/ and each study): the viewport is a room, the house's navy-and-gold damask under one warm lamp; each
+   study is a small model stage on its own bracket shelf (the case's wood, the stage's valance, tabs and footlights, the wall's
+   cloth), its object the one the Builds wall's research case shows (study-models.ts); under it the study's card, cream paper,
+   dark ink. A study's write-up hangs as one sheet of cream paper, the model stage beside its title. Reading is on paper in
+   every scheme (.paper); the room around it ignores the reader's scheme. The wall, the tokens and `.paper` are in room.css, which
+   every room imports. Nothing here moves; print is plain paper (screen only). */
+@media screen {
+main { padding-bottom: var(--space-6); }
+main .rs-title, .rs-pages-title { color: var(--on-dark); }
+main .rs-back { color: var(--on-dark-soft); }
+main .rs-back a { color: var(--brass-hi); }
+main .turn { --voice: #7d93b3; --voice-text: #a9bad3; }
+/* focus on the dark wall is brass; the cream cards and .paper keep the ink-blue ring */
+main { --color-focus: var(--brass-hi); }
+.rs-sheet { --color-focus: #1f4e8c; }
+
+/* paper hung on the wall: the intro, a dropped study's line, the pages' line */
+.rs-intro, .rs-dropped, .rs-pages-intro {
+  max-width: var(--measure); box-sizing: border-box; padding: var(--space-3); color: #2b2418; background: var(--cream);
+  border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge);
+}
+.rs-intro p { margin: 0; }
+/* a turn's rail stands one rail-width in below 56rem: the paper still ends on the reading line */
+@media (max-width: 55.99rem) { .rs-intro, .rs-dropped, .rs-pages-intro { max-width: calc(var(--measure) - 1rem); } }
+.rs-intro p + p { margin-top: var(--space-2); }
+.rs-dropped { font-size: var(--step--1); }
+
+/* each group: a brass label over its row of shelves */
+.rs-gh {
+  display: inline-block; margin-top: var(--space-6); padding: 0.4rem 0.75rem; color: #1c1608; font-weight: 600;
+  background: linear-gradient(var(--brass-hi), var(--brass) 55%, var(--brass-lo)); border-radius: 2px; box-shadow: 0 2px 3px #0009;
+}
+.rs-gnote { color: var(--on-dark-soft); }
+
+/* the shelves: wide, so the models stand three abreast */
+main:has(.rs-group) > .turn { max-width: none; }
+@media (min-width: 56rem) { main:has(.rs-group) .turn:has(> .rail) { max-width: calc(var(--page-content) + var(--gutter)); } }
+.rs-sheets { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: var(--space-5) var(--space-4); }
+
+/* a study: the model on its bracket shelf, the card hung under it */
+.rs-sheet { display: flex; flex-direction: column; padding: 0; background: none; border: 0; box-shadow: none; }
+.rs-sheet > :not(.rm-model) { margin-inline: var(--space-3); }
+.rs-sheet::after {
+  /* the card: cream paper behind the words, from the shelf's edge down */
+  content: ""; position: absolute; z-index: -1; inset: var(--rm-h) 0.4rem 0; background: var(--cream); border-radius: 0 0 2px 2px;
+  box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge);
+}
+.rs-sheet { --rm-h: calc(var(--rm-box) + 0.9rem); --rm-box: 12.5rem; isolation: isolate; color: #2b2418; --rs-ink: #2b2418; --rs-soft: #5a4e36; --rs-stamp: #8a3b1e; --color-link: #1f4e8c; padding-bottom: var(--space-3); }
+.rs-tab { margin-top: var(--space-3); }
+
+/* the model stage: case wood round it, valance above, a tab at each side, footlights at its front, the cloth behind */
+.rm-model {
+  position: relative; box-sizing: border-box; height: var(--rm-box); margin: 0 0 0.9rem; overflow: hidden;
+  border: 12px solid transparent; border-image: url("../wall/art/case.webp") 56 / 12px stretch;
+  background:
+    url("../stage/art/valance-s.webp") 50% 0 / 100% auto no-repeat,
+    url("../stage/art/footlights-s.webp") 50% 100% / 100% auto no-repeat,
+    radial-gradient(80% 60% at 50% 100%, rgba(243, 199, 107, 0.3), transparent 70%),
+    #1b2c44 url("../wall/art/cloth.webp") 0 0 / 128px;
+  background-clip: padding-box;
+  display: flex; align-items: flex-end; justify-content: center; padding: 1.6rem 2.2rem 1.1rem;
+}
+.rm-model::before, .rm-model::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 2.1rem; background: url("../stage/art/tab-s.webp") 0 0 / 100% 100% no-repeat; z-index: 1;
+}
+.rm-model::before { left: 0; }
+.rm-model::after { right: 0; transform: scaleX(-1); }
+.rm-model .rm-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rm-model .rm-art { display: block; width: auto; height: 100%; max-width: 100%; }
+/* the curtains and the shelf are only paint: the whole card stays the link */
+.rm-model::before, .rm-model::after, .rs-sheet::before { pointer-events: none; }
+/* a page with no picture has no stage: no shelf and no cream card behind the words */
+.rs-sheet:not(:has(> .rm-model)) { --rm-h: 0rem; --rm-box: 0rem; }
+.rs-sheet:not(:has(> .rm-model))::before { display: none; }
+/* the bracket shelf the model stands on */
+.rm-model + * { position: relative; }
+.rs-sheet::before {
+  content: ""; position: absolute; left: -0.3rem; right: -0.3rem; top: var(--rm-box); height: 0.9rem; z-index: 1;
+  background: url("../wall/art/plank.webp") 50% 50% / auto 100%; border-radius: 1px; box-shadow: 0 6px 8px -4px #000b;
+}
+.rs-q a:focus-visible::after { outline-color: var(--brass-hi); }
+
+/* the pages that are not studies: plain cards */
+.rs-piece { --rs-ink: #2b2418; --rs-soft: #5a4e36; color: #2b2418; --color-link: #1f4e8c; }
+.rs-pages-intro { font-size: var(--step--1); }
+
+/* a phone: the model stands beside its question, smaller */
+@media (max-width: 40rem) {
+  .rs-sheet { --rm-box: 10rem; }
+  .rm-model { background-size: auto 1.7rem, auto 1.5rem, auto, 128px; background-repeat: repeat-x, repeat-x, no-repeat, repeat; padding: 1.5rem 1.9rem 0.9rem; }
+  .rm-model::before, .rm-model::after { width: 1.7rem; }
+}
+
+/* ---- a study: the write-up is one sheet of paper; the room shows round it ---- */
+.rs-study-sheet {
+  box-sizing: border-box; padding: var(--space-4) var(--space-4) var(--space-5); border-radius: 2px;
+  box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px var(--cream-edge); /* no blurred shadow: it cost half the scroll work on a phone with no graphics chip */ font-size: 1.0625rem;
+}
+.rs-study-sheet > section:first-child { margin-top: 0; }
+.rs-study-sheet .rs-slip, .rs-study-sheet .rs-fig { --rs-ink: #2b2418; --rs-soft: #5a4e36; --rs-stamp: #8a3b1e; }
+/* the model stands beside the title, at the right of the head (absolute, inside the head, which is as tall as the model); on a phone above it */
+.rm-head { position: relative; --rm-box: 11rem; --rm-w: 17rem; }
+.rm-study-model { width: min(100%, var(--rm-w)); margin: var(--space-2) 0 var(--space-3); }
+.rm-study-model .rm-model { margin: 0; }
+.rm-study-model::after { content: ""; display: block; height: 0.9rem; margin: 0 -0.3rem; background: url("../wall/art/plank.webp") 50% 50% / auto 100%; box-shadow: 0 6px 8px -4px #000b; }
+@media (min-width: 40rem) {
+  .rm-head { min-height: calc(var(--rm-box) + 3rem); padding-right: calc(var(--rm-w) + var(--space-4)); }
+  .rm-study-model { position: absolute; top: var(--space-2); right: 0; margin: 0; }
+}
+/* wide: the model stands beside the reading column, outside it. A container query, not a window one: text-only zoom doubles rem lengths but not window queries */
+main:has(.rm-head) { container-type: inline-size; }
+/* 54rem: the head (34.875rem) + the gap (1.5rem) + the model (17rem); main's content is at most 61rem, so 68rem never matched */
+@container (min-width: 54rem) { .rm-head { padding-right: 0; } .rm-study-model { right: auto; left: calc(100% + var(--space-4)); } }
+@media (min-width: 40rem) and (max-width: 67.99rem) { .rm-head { --rm-box: 8.5rem; --rm-w: 12rem; } }
+@media (max-width: 47.99rem) and (min-width: 40rem) { .rm-head { --rm-box: 6.5rem; --rm-w: 9rem; } }
+@media (max-width: 47.99rem) {
+  .rm-study-model .rm-model { padding: 1rem 1.1rem 0.6rem; border-width: 8px; border-image-width: 8px; background-size: auto 1.1rem, auto 1rem, auto, 96px; background-repeat: repeat-x, repeat-x, no-repeat, repeat; }
+  .rm-study-model .rm-model::before, .rm-study-model .rm-model::after { width: 1.1rem; }
+}
+@media (max-width: 39.99rem) { .rm-head { --rm-box: 7rem; --rm-w: 11rem; } }
+@media (max-width: 40rem) {
+  .rs-study-sheet { margin-inline: calc(-1 * var(--space-2)); padding: var(--space-3) var(--space-3) var(--space-4); }
+}
+/* the sprite of drawings takes no room */
+.rm-defs { position: absolute; }
+}
+@media print {
+  .rm-model, .rm-study-model, .rm-defs { display: none; }
+  /* plain paper in print in either scheme: research.css's dark-scheme ink (light, for a dark sheet) and the dark sheet must not print */
+  main :is(.rs-sheet, .rs-slip, .rs-fig) { --plate-bg: #fff; --plate-edge: #d8d2c4; --rs-ink: #1d1b18; --rs-soft: #4f4838; --rs-stamp: #8a3b1e; }
+}
