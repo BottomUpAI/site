@@ -178,10 +178,10 @@ const section = (cls, name, items, tier, ctx) => {
 // that says how many more there are and opens Research. The case's name plate opens Research too, and so does the rest of its frame.
 export const CASE_FEATURES = 3, CASE_SPECIMENS = 12;
 const warned = new Set();
-const specOf = (t) => {
+export const specOf = (t) => {
   const named = t.facts && t.facts.specimen; if (named && !ART['spec-' + named] && !warned.has(t.id)) { warned.add(t.id); console.warn(`wall: study ${t.id} names an object (${named}) that is not drawn; its chart's object hangs instead`); }
   const o = t.facts && t.facts.specimen, c = t.facts && t.facts.chart; return ART['spec-' + o] ? 'spec-' + o : ART['spec-' + c] ? 'spec-' + c : 'spec-generic'; };
-const studyOf = (t) => String(t.id).replace(/^study-/, '');
+export const studyOf = (t) => String(t.id).replace(/^study-/, '');
 function caseSection(studies, site, ctx) {
   const byN = (a, b) => (Number(a.facts?.n) || 0) - (Number(b.facts?.n) || 0) || String(a.date).localeCompare(String(b.date));
   const url = new URL('/research/', site).href, drawn = studies.filter((t) => ART['paper-' + studyOf(t)]).slice(0, CASE_FEATURES);

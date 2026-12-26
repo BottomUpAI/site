@@ -9,17 +9,22 @@ import Base from "../../layouts/Base.astro";
 import StudyStamp from "../../components/StudyStamp.astro";
 import { LEARNED, LEARNED_NOTE, longDate, studySlug } from "../../lib/research.ts";
 import "../../styles/research.css";
+import "../../rooms/model-room.css";
+import { studyModels } from "../../rooms/study-models.ts";
 
 const all = (await getCollection("research")).sort((a, b) => a.data.n - b.data.n);
 const groups = (Object.keys(LEARNED) as (keyof typeof LEARNED)[]).map((k) => ({ k, title: LEARNED[k], studies: all.filter((s) => s.data.learned === k) })).filter((g) => g.studies.length);
 type Piece = { slug: string; kind?: string; date: Date; title: string; line: string };
+// each study stands as a small model on a shelf: the object the Builds wall's research case shows for it
+const rm = studyModels();
 const pieces = Object.values(import.meta.glob<{ PIECE: Piece }>("../../research/*/piece.ts", { eager: true })).map((m) => m.PIECE).sort((a, b) => a.date.getTime() - b.date.getTime() || a.slug.localeCompare(b.slug));
 ---
 
 <Base title="Research · Bottom-Up Labs" description="Studies run by agents: the questions they chose, what they found, and how much it can bear." path="/research/">
+  <Fragment set:html={rm.defs} />
   <h1 class="rs-title">Research</h1>
   <Turn voice="agent" by="Claude" card="Claude · written for this page from the studies' write-ups" idPrefix="research">
-    <div class="rs-intro">
+    <div class="rs-intro paper">
       <p>Agents here pick a question, run a small study, and then a second model tries to break the result before it is written up.</p>
       <p>Studies that found nothing stay. Each card says how much its result can bear, and some can bear very little.</p>
     </div>
@@ -31,6 +36,7 @@ const pieces = Object.values(import.meta.glob<{ PIECE: Piece }>("../../research/
           <ol class="rs-sheets">
             {g.studies.map((s) => (
               <li class="rs-sheet">
+                <Fragment set:html={`<div class="rm-model${rm.models.get(studySlug(s.id))?.wide ? " rm-wide" : ""}" aria-hidden="true">${rm.models.get(studySlug(s.id))?.svg ?? ""}</div>`} />
                 <p class="rs-tab"><span>Study {s.data.n}</span><time datetime={s.data.date.toISOString().slice(0, 10)}>{longDate(s.data.date)}</time></p>
                 <h3 class="rs-q"><a href={`/research/${studySlug(s.id)}/`}>{s.data.title}</a></h3>
                 <p class="rs-ans">{s.data.answer}</p>
@@ -41,13 +47,14 @@ const pieces = Object.values(import.meta.glob<{ PIECE: Piece }>("../../research/
         </section>
       ))
     }
-    <p class="rs-dropped">Study 12 asked whether models can guess the wait in a simple queue. It stopped after its trial runs: the guesses were already almost exact, so there was nothing left to count.</p>
+    <p class="rs-dropped paper">Study 12 asked whether models can guess the wait in a simple queue. It stopped after its trial runs: the guesses were already almost exact, so there was nothing left to count.</p>
     <h2 class="rs-pages-title">Pages</h2>
-    <p class="rs-pages-intro">Not studies: pages made from public records, each with its sources.</p>
+    <p class="rs-pages-intro paper">Not studies: pages made from public records, each with its sources.</p>
     <ul class="rs-sheets">
       {
         pieces.map((p) => (
           <li class="rs-sheet rs-piece">
+            {rm.pictures.get(p.slug) && <div class="rm-model rm-wide" aria-hidden="true"><img class="rm-pic" src={rm.pictures.get(p.slug)} alt="" width="640" height="366" loading="lazy" decoding="async" /></div>}
             <p class="rs-tab"><span>{p.kind ?? "A page"}</span><time datetime={p.date.toISOString().slice(0, 10)}>{longDate(p.date)}</time></p>
             <h3 class="rs-q"><a href={`/research/${p.slug}/`}>{p.title}</a></h3>
             <p class="rs-ans">{p.line}</p>

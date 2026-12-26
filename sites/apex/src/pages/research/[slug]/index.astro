@@ -10,19 +10,25 @@ import ResearchChart from "../../../components/ResearchChart.astro";
 import StudyStamp from "../../../components/StudyStamp.astro";
 import { longDate, studySlug } from "../../../lib/research.ts";
 import "../../../styles/research.css";
+import "../../../rooms/model-room.css";
+import { studyModels } from "../../../rooms/study-models.ts";
 
 export async function getStaticPaths() {
   return (await getCollection("research")).map((entry) => ({ params: { slug: studySlug(entry.id) }, props: { entry } }));
 }
 const s = Astro.props.entry.data;
 const slug = studySlug(Astro.props.entry.id);
+// the study's own model, beside its title: the object the Builds wall's research case shows for it
+const rm = studyModels(slug);
+const model = rm.models.get(slug);
 ---
 
 <Base title={`Study ${s.n} · Research · Bottom-Up Labs`} description={s.answer} path={`/research/${slug}/`}>
   <p class="rs-back"><a href="/research/">Research</a><span aria-hidden="true"> / </span>Study {s.n} · <time datetime={s.date.toISOString().slice(0, 10)}>{longDate(s.date)}</time></p>
+  <Fragment set:html={model ? `${rm.defs}<div class="rm-study-model" aria-hidden="true"><div class="rm-model">${model.svg}</div></div>` : ""} />
   <h1 class="rs-title rs-question">{s.title}</h1>
   <Turn voice="agent" by="Claude" card="Claude · written for this page from the study's write-up" idPrefix={`research-${slug}`}>
-    <article class="rs-study">
+    <article class="rs-study rs-study-sheet paper">
       <section class="rs-slip" aria-labelledby="rs-answer">
         <h2 id="rs-answer">The answer</h2>
         <p class="rs-lead">{s.answer}</p>
