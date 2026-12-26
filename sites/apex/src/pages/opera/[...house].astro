@@ -36,7 +36,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
       <img class="of-town" src={town} alt="" width="1300" height="468" decoding="async" />
       <div class="of-sea"><i class="of-swell"></i><img class="of-ship" src={ship} alt="" width="560" height="424" decoding="async" /><i class="of-chop"></i></div>
       <div class="of-stage">
-        <img class="of-facade" src={facade} alt="" width="1100" height="761" decoding="async" fetchpriority="high" />
+        <img class="of-facade" src={facade} alt="" width="1100" height="761" decoding="sync" fetchpriority="high" />
         <h1 class="of-sign">
           <svg viewBox="-2 -2 133 18" aria-hidden="true" focusable="false">
             <defs>
