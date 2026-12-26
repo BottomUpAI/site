@@ -7,10 +7,9 @@ const FILES = ["../../src/styles/scene.css", "../../src/styles/builds-chart.css"
 const STAGE = "../../src/styles/stage.css";
 
 /** The css with the no-preference blocks (and their nested braces) cut out. */
-function outsideNoPreference(css: string): string {
+function outsideNoPreference(css: string, marker = "@media (prefers-reduced-motion: no-preference)"): string {
   let out = "";
   let i = 0;
-  const marker = "@media (prefers-reduced-motion: no-preference)";
   while (i < css.length) {
     const at = css.indexOf(marker, i);
     if (at < 0) return out + css.slice(i);
@@ -37,7 +36,10 @@ describe("reduced motion", () => {
 
   // The stage's sheet (stage.css) moves things by script, which stops itself under reduced motion; what its css animates is held here.
   describe("the stage's sheet", () => {
-    const css = readFileSync(new URL(STAGE, import.meta.url), "utf8");
+    const whole = readFileSync(new URL(STAGE, import.meta.url), "utf8");
+    // The opening (dark, held boards, lights up) lives in one block that needs scripting and no reduced-motion preference; with either missing the page is whole at once.
+    const OPENING = "@media (scripting: enabled) and (prefers-reduced-motion: no-preference)";
+    const css = outsideNoPreference(whole, OPENING);
     const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), body: m[2]! }));
     test("a transition only exists once the script has run (.stage.ready) and the script's .still turns each of them off", () => {
       const moving = rules.filter((r) => /transition\s*:(?!\s*none)/.test(r.body));
@@ -54,6 +56,12 @@ describe("reduced motion", () => {
       expect(rules.some((r) => r.sel === ".stage.still .glow i" && /animation:\s*none/.test(r.body))).toBe(true);
       const animated = rules.filter((r) => /(^|[;\s])animation\s*:(?!\s*none)/.test(r.body));
       expect(animated.map((r) => r.sel)).toEqual([".glow i"]);
+    });
+    test("the opening's holds and fades sit only in the scripting-and-no-preference block", () => {
+      expect(whole).toContain(OPENING);
+      const inside = whole.slice(whole.indexOf(OPENING));
+      expect(inside).toMatch(/\.stage:not\(\.up\)/);
+      expect(css).not.toMatch(/\.stage:not\(\.(up|dressed|draped|hung)\)/);
     });
     test("nothing in it is scroll- or hover-driven motion", () => {
       expect(css).not.toMatch(/scroll-behavior|animation-timeline|:hover/);
