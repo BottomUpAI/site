@@ -43,7 +43,7 @@ html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-b
 .of-street > .turn { max-width: none; margin-top: var(--space-4); }
 .of-street .turn { --voice: #7d93b3; --voice-text: #a9bad3; }
 .oh-pieces { list-style: none; margin: 0 auto; padding: 0; width: fit-content; max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-3);
-  border: solid transparent; border-width: 4.5rem 3.2rem 3.5rem; border-image: url("../opera/house/front/hoarding.webp") 72 62 56 62 fill / 4.5rem 3.2rem 3.5rem 3.2rem stretch;
+  border: solid transparent; border-width: 4.5rem 3.2rem 3.5rem; border-image: url("../opera/house/front/hoarding.webp") 59 51 46 51 fill / 4.5rem 3.2rem 3.5rem 3.2rem stretch;
   box-shadow: 0 1.6rem 1.4rem -1.2rem #000; box-sizing: border-box; }
 .oh-pieces li { flex: 0 1 17rem; min-width: 0; margin: 0; }
 .oh-pieces li:nth-child(odd) { transform: rotate(-0.6deg); }

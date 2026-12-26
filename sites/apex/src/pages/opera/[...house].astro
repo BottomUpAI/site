@@ -37,11 +37,11 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
       <div class="of-sea"><i class="of-swell"></i><i class="of-chop"></i></div>
       <img class="of-ship" src={ship} alt="" width="560" height="424" decoding="async" />
       <div class="of-stage">
-        <img class="of-facade" src={facade} alt="" width="1200" height="830" decoding="async" fetchpriority="high" />
+        <img class="of-facade" src={facade} alt="" width="1100" height="761" decoding="async" fetchpriority="high" />
         <h1 class="of-sign">Opera House</h1>
         <i class="of-spill"></i>
-        <span class="of-lamp"><img src={lamp} alt="" width="300" height="1738" decoding="async" /></span>
-        <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="300" height="1738" decoding="async" /></span>
+        <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
+        <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
       </div>
       <div class="of-quay"></div>
       <a class="oh-button of-in" href={`/opera/${tonight.slug}/`}>Play<span class="oh-sr"> {tonight.title}</span></a>
@@ -49,8 +49,8 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
     <div class="of-street">
       <Turn voice="agent" by="Claude" card="Claude · the playbills, from the pieces’ records" idPrefix="opera-bill">
         <div class="oh-lit">
-        <span class="of-lamp"><img src={lamp} alt="" width="300" height="1738" decoding="async" loading="lazy" /></span>
-        <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="300" height="1738" decoding="async" loading="lazy" /></span>
+        <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
+        <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
         <ul class="oh-pieces oh-hoarding" aria-label="The season">
           {
             all.toReversed().map((r, i) => (
