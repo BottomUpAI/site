@@ -42,16 +42,17 @@ describe("depth light", () => {
     const nearHi = apply(matrixFor("foam", h), [0.9, 0.9, 0.9]), nearLo = near;
     expect(lum(farHi) - lum(farLo)).toBeLessThan(lum(nearHi) - lum(nearLo)); // the far board's range is the shorter
   });
-  test("each row stands apart from the next: the same paint comes out a step darker, row by row, at every hour", () => {
+  test("each row is lit a little differently from the next, at every hour (the pictures' own steps are in tests/e2e/stage-light.spec.ts)", () => {
     for (let m = 0; m < 1440; m += 30) {
       const h = at(m);
-      let last = Infinity;
-      for (const id of ROWS) {
-        const l = apply(matrixFor(id, h), [0.5, 0.5, 0.5]).reduce((p, c) => p + c, 0) / 3;
-        if (h.night < 0.5) expect(l, `${id} at ${m}`).toBeLessThan(last - 0.002);
-        last = l;
+      for (let i = 1; i < ROWS.length; i++) {
+        const a = matrixFor(ROWS[i - 1]!, h), b = matrixFor(ROWS[i]!, h);
+        expect(Math.max(...a.map((v, k) => Math.abs(v - b[k]!))), `${ROWS[i]} at ${m}`).toBeGreaterThan(0.02);
       }
     }
+  });
+  test("the tweaks are slight: no row is made more than 6 % brighter or darker than its depth says", () => {
+    for (const b of BOARDS) expect(Math.abs((b.tw ?? 1) - 1)).toBeLessThanOrEqual(0.06 + 1e-9);
   });
   test("at night the far boards are silvered and the near ones deep", () => {
     const h = at(23 * 60);

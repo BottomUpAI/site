@@ -73,8 +73,10 @@ html[data-look="chart"] body { overflow-x: clip; }
 .skies { filter: url(#lf-sky); }
 .lf { position: absolute; width: 0; height: 0; }
 .row > .lit { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--su) * 6); overflow: hidden; opacity: var(--foot, 0.5); filter: url(#lf-foam-lit); -webkit-mask-image: linear-gradient(to bottom, #000, #000 calc(var(--su) * 1.6), transparent calc(var(--su) * 5.5)); mask-image: linear-gradient(to bottom, #000, #000 calc(var(--su) * 1.6), transparent calc(var(--su) * 5.5)); }
-.glow { left: 50%; top: 0; bottom: 0; width: calc(var(--su) * 100); margin-left: calc(var(--su) * -50); pointer-events: none; z-index: 94; mix-blend-mode: screen; }
+.glow { left: 50%; top: auto; bottom: 0; height: calc(var(--su) * 18); width: calc(var(--su) * 100); margin-left: calc(var(--su) * -50); pointer-events: none; z-index: 94; mix-blend-mode: screen; }
 .glow i { position: absolute; bottom: calc(var(--su) * 2); width: calc(var(--su) * 18); height: calc(var(--su) * 14); margin-left: calc(var(--su) * -9); border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 140, 0.9), rgba(255, 170, 70, 0.3) 55%, transparent 70%); animation: lamp 5s ease-in-out infinite alternate; }
+/* the lamps of the middle hundred u only are drawn on a phone (the others stand out of the opening): each animated lamp costs the page a style pass every frame */
+@container (max-width: 640px) { .glow i:nth-child(-n+7), .glow i:nth-child(n+15) { display: none; } }
 .glow i:nth-child(2n) { animation-duration: 7s; animation-delay: -2s; }
 .glow i:nth-child(3n) { animation-duration: 6s; animation-delay: -4s; }
 @keyframes lamp { to { opacity: 0.78; } }

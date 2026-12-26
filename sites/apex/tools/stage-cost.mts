@@ -6,7 +6,7 @@ import { serveLive } from "../tests/e2e/live-fixtures.ts";
 const [base, secs = "10", hhmm = "16:40", extra = ""] = process.argv.slice(2); // extra: CSS to add (to find what costs)
 const [hh, mm] = hhmm.split(":").map(Number) as [number, number];
 const b = await chromium.launch();
-for (const [w, h] of [[1180, 820], [390, 844]] as const) {
+for (const [w, h] of (process.env["ONLY390"] ? [[390, 844]] : [[1180, 820], [390, 844]]) as [number, number][]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } });
   const page = await ctx.newPage();
   const now = new Date(Date.UTC(2026, 11, 25, hh + 5, mm));

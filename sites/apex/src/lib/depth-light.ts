@@ -6,25 +6,25 @@
 // Everything is continuous in the sun's altitude, so over minutes nothing steps. Pure functions: tests/unit/depth-light.test.ts.
 import { gelAt, type Sky } from "./sky.ts";
 
-/** The boards, with how near each stands (0 far .. 1 near). Rows are named by their id in ROWS (lib/stage.ts). */
-export const BOARDS = [
+/** The boards, with how near each stands (0 far .. 1 near) and `tw`, a small brightness tweak of a wave row: the rows' own paint is near in tone at some crests (swell / chop-c, ship-swell / far-b ...), so the rows are given alternate +-6 % so that every crest keeps a step of colour from the row behind (found by tools/tune-rows.mts; checked in the picture by tests/e2e/stage-light.spec.ts). Rows are named by their id in ROWS (lib/stage.ts). */
+export const BOARDS: readonly { id: string; z: number; tw?: number }[] = [
   { id: "far-a", z: 0 },
-  { id: "swell", z: 0.12 },
-  { id: "chop-c", z: 0.25 },
-  { id: "ship-swell", z: 0.37 },
-  { id: "far-b", z: 0.5 },
-  { id: "chop-b", z: 0.62 },
-  { id: "breaker-a", z: 0.74 },
-  { id: "breaker-b", z: 0.87 },
-  { id: "foam", z: 1 },
+  { id: "swell", z: 0.12, tw: 1.06 },
+  { id: "chop-c", z: 0.25, tw: 0.94 },
+  { id: "ship-swell", z: 0.37, tw: 1.06 },
+  { id: "far-b", z: 0.5, tw: 0.94 },
+  { id: "chop-b", z: 0.62, tw: 1.02 },
+  { id: "breaker-a", z: 0.74, tw: 1.06 },
+  { id: "breaker-b", z: 0.87, tw: 0.94 },
+  { id: "foam", z: 1, tw: 1.06 },
   { id: "town", z: 0.1 }, // the town on the far shore: seen through the same air as the far sea, but kept legible
   { id: "farship", z: 0.02 },
   { id: "ship", z: 0.6 },
   { id: "beast", z: 0.8 },
   { id: "cloud", z: 0 }, // a cloud takes the sky's own colour
   { id: "sky", z: 0 }, // the backdrop: warmed and cooled by the hour like the rest
-] as const;
-export type BoardId = (typeof BOARDS)[number]["id"] | "foam-lit";
+];
+export type BoardId = string;
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -73,7 +73,7 @@ export function matrixFor(id: BoardId, h: Hour): Matrix {
   // brightness: far lighter, near darker and richer; contrast the other way about
   const dayB = isSky ? 1 : 1.05 - 0.11 * z + 0.02 * h.high * far;
   const nightB = isCloud || isSky ? 1 : 1.18 - 0.2 * z;
-  const b = lerp(dayB, nightB, h.night);
+  const b = lerp(dayB, nightB, h.night) * (board?.tw ?? 1);
   const c = isSky ? 1 : lerp(1.0 - 0.1 * far + 0.07 * z, 1 - 0.05 * far + 0.04 * z, h.night);
   const s = isSky ? 1 : lerp(0.9 + 0.2 * z, 0.8 + 0.15 * z, h.night);
   // out = c * ((1-k) * diag(g*b) * Sat(s) * in + k * hazeC - .5) + .5
