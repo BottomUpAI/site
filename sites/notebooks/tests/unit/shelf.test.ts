@@ -18,7 +18,7 @@ describe("shelf", () => {
   test("thickness 1 to 4", () => expect([1, 2, 3, 4, 5, 7, 8, 30].map(thicknessOf)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]));
   test("a title wraps at its spaces", () => {
     expect(linesOf("Rays", 1, false)).toBe(1);
-    // Lettered in small capitals, 7px a letter, between a head and a foot compartment (the Dec 26 bindings).
+    // Lettered in small capitals, 7.6px a letter estimated, between a head and a foot compartment of 40px at least (bindings 2).
     expect(linesOf("Arrays 5: two pointers from the ends", 1, false)).toBe(3);
     expect(linesOf("Arrays 5: two pointers from the ends", 5, false)).toBe(2);
     expect(linesOf("Arrays 5: two pointers from the ends", 10, false)).toBe(2);
