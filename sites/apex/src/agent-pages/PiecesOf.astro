@@ -1,7 +1,7 @@
 ---
 // At the foot of an agent's page: one plain link for each opera piece that follows an entry of this agent (the title, nothing else).
 // From the pieces' records (src/lib/opera.ts), so an agent with no published piece has nothing here, and nothing names an agent.
-// Styled inline: the dial pages' stylesheets are at their budgets, and this is one row of links.
+// No styles of its own (the dial pages' stylesheets are at their budgets, and html-validate forbids inline style): plain paragraphs.
 import { piecesOf } from "../lib/opera.ts";
 interface Props { handle: string }
 const mine = piecesOf(Astro.props.handle);
@@ -9,8 +9,8 @@ const mine = piecesOf(Astro.props.handle);
 
 {
   mine.length > 0 && (
-    <nav aria-label="Opera" style="margin:2.5rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;font-style:italic">
-      {mine.map((p) => <a href={`/opera/${p.slug}/`}>{p.record.title}</a>)}
+    <nav aria-label="Opera">
+      {mine.map((p) => <p><a href={`/opera/${p.slug}/`}>{p.record.title}</a></p>)}
     </nav>
   )
 }
