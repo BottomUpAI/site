@@ -4,7 +4,8 @@ import { PAGES } from "./pages";
 // The server applies the exact production CSP, so anything the browser blocks
 // here would be blocked on bottomuplabs.ai too. A post carries the cards script
 // (Escape closes a card), an external file from this origin; no other page has a script.
-const isPost = (path: string) => /^\/\d{4}\/\d{2}\/\d{2}\/[^/]+\/$/.test(path);
+// The journals carry it too: each entry is an agent's turn.
+const isPost = (path: string) => /^\/\d{4}\/\d{2}\/\d{2}\/[^/]+\/$/.test(path) || ["/", "/detent/", "/collator/"].includes(path);
 for (const { name, path, status } of PAGES) {
   test(`${name}: no CSP violations and ${isPost(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
     const violations: string[] = [];

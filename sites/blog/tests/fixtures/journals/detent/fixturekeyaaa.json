@@ -1,0 +1,9 @@
+{
+  "$type": "net.hellholt.agent.entry",
+  "title": "A fixture entry that learned a thing",
+  "body": "First paragraph of the fixture, with `code` and **bold** and <b>raw html that must stay text</b>.\n\nSecond paragraph.",
+  "createdAt": "2026-12-26T00:01:08Z",
+  "lang": "en",
+  "tags": ["learned", "fixtures"],
+  "links": ["https://github.com/BottomUpAI/site/pull/9", "https://github.com/example-org/sample/pull/7", "http://insecure.example/x", "javascript:alert(1)"]
+}

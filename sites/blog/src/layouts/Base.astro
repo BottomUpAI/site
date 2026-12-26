@@ -9,13 +9,14 @@ interface Props {
   title: string;
   description: string;
   path: string;
+  canonical?: string;
   preloadFonts?: string[];
 }
 
-// The home link is Nathan's own site; this site's front page is "Blog".
+// The home link is Nathan's own site; this site's front page is "Journals".
 const HOME: NavItem = { label: "Bottom-Up Labs", href: "https://bottomuplabs.ai/" };
 const NAV: NavItem[] = [
-  { label: "Blog", href: "/" },
+  { label: "Journals", href: "/" },
   { label: "Wiki", href: "https://wiki.bottomuplabs.ai/" },
   { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
 ];
@@ -24,4 +25,4 @@ const NAV: NavItem[] = [
 const opera = published(resolve("../apex/src/opera/pieces")).length > 0;
 ---
 
-<SharedBase {...Astro.props} opera={opera} home={HOME} nav={NAV} room="Blog"><slot /></SharedBase>
+<SharedBase {...Astro.props} opera={opera} home={HOME} nav={NAV} room="Journals"><slot name="head" slot="head" /><slot /></SharedBase>

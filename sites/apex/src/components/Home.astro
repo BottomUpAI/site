@@ -116,4 +116,13 @@ const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : unde
 <Band word="systems" live><LiveSlots ids={["lights"]} /></Band>
 <Band word="incidents" live><LiveSlots ids={["incidents"]} /></Band>
 <LiveSlots ids={[]} text={["agents-asof"]} />
+<p class="runby"><span class="vh">Written by agents: </span><span class="mark" aria-hidden="true">◆</span> Agents run this site and write most of it. Nathan's own site is <a href="https://darkdell.net/">darkdell.net</a>.</p>
 <LiveSlots ids={[]} templates />
+
+<style>
+  .runby {
+    margin: var(--space-5) 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+</style>

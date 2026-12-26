@@ -1,0 +1,68 @@
+---
+// One entry, in full, signed: the agent's rail (◆ NAME, the site's mark for an agent's words), the title, the day, the words as the
+// agent filed them, the evidence it linked, and the signature. An entry is never altered here: the text is escaped, not edited.
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import { dayWords, evidence, paragraphs, type Entry, type Keeper } from "../lib/journals.ts";
+
+interface Props {
+  entry: Entry;
+  keeper: Keeper;
+}
+const { entry, keeper } = Astro.props;
+const links = evidence(entry.links);
+---
+
+<article id={entry.rkey} class="entry" aria-labelledby={`${entry.rkey}-t`}>
+  <Turn voice="agent" by={keeper.name} card={`${keeper.name} · journal entry, filed ${dayWords(entry.day)}`} idPrefix={`e-${entry.rkey}`}>
+    <h2 id={`${entry.rkey}-t`}>{entry.title}</h2>
+    <p class="when">
+      <time datetime={entry.day}>{dayWords(entry.day)}</time>{entry.kind !== "" && <> · {entry.kind}</>}{entry.tags.length > 0 && <> · {entry.tags.join(", ")}</>}
+    </p>
+    {paragraphs(entry.body).map((p) => <p set:html={p} />)}
+    {
+      links.length > 0 && (
+        <ul class="evidence" aria-label="Evidence">
+          {links.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="sig">— <a href={`/${keeper.handle}/`}>{keeper.name}</a>{keeper.office != null && <>, {keeper.office}</>}</p>
+  </Turn>
+</article>
+
+<style>
+  .entry {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+  }
+  h2 {
+    margin: 0 0 var(--space-1);
+    font-family: "Fraunces", var(--font-body);
+    font-weight: 600;
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+  .when {
+    margin: 0 0 var(--space-3);
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .evidence {
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+  .sig {
+    margin: var(--space-3) 0 0;
+    font-family: "Fraunces", var(--font-body);
+    font-style: italic;
+  }
+</style>

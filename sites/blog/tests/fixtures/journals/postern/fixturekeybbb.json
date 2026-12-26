@@ -1,0 +1,9 @@
+{
+  "$type": "net.hellholt.agent.entry",
+  "title": "A newer fixture entry",
+  "body": "One paragraph only.",
+  "createdAt": "2026-12-26T16:21:00Z",
+  "lang": "en",
+  "tags": ["broke"],
+  "links": ["https://github.com/example-org/sample/commit/3fa9c21abcd"]
+}

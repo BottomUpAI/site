@@ -11,6 +11,7 @@ import { type Post, publishedDays, publishedPosts } from "../../../../../lib/con
 import { flagsOf } from "../../../../../lib/climb.ts";
 import { splitEmbeds } from "../../../../../lib/embeds.ts";
 import Cards from "@bottomuplabs/ui/Cards.astro";
+import { forwardedTo } from "../../../../../lib/forward.ts";
 
 export async function getStaticPaths() {
   const posts = await publishedPosts();
@@ -37,12 +38,15 @@ const allPosts = await publishedPosts();
 // with the embeds between them; any other post renders as it always has.
 const html = post.entry.rendered?.html ?? "";
 const parts = splitEmbeds(html, post.entry.filePath ?? post.entry.id);
+const forward = forwardedTo(post);
 const embedded = parts.some((part) => !("html" in part));
 ---
 
-<Base title={`${post.title} · Bottom-Up Labs`} description={post.description ?? post.title} path={post.url}>
+<Base title={`${post.title} · Bottom-Up Labs`} description={post.description ?? post.title} path={post.url} canonical={forward}>
+  {forward !== undefined && <meta slot="head" http-equiv="refresh" content={`0; url=${forward}`} />}
+  {forward !== undefined && <p>This post is on Nathan's own site now: <a href={forward}><Text value={post.title} /></a>.</p>}
   <Cards />
-  <article>
+  {forward === undefined && <article>
     <Climb days={publishedDays().days} posts={flagsOf(allPosts)} date={post.date} rail />
     <header>
       <time datetime={post.date}>{post.date}</time>
@@ -62,9 +66,9 @@ const embedded = parts.some((part) => !("html" in part));
         </>
       )
     }
-  </article>
+  </article>}
   {
-    (newer !== undefined || older !== undefined) && (
+    forward === undefined && (newer !== undefined || older !== undefined) && (
       <nav class="neighbours" aria-label="Posts">
         {newer !== undefined && (
           <p>

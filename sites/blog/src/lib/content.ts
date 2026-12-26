@@ -2,6 +2,7 @@ import { type CollectionEntry, getCollection } from "astro:content";
 import { type Days, loadDays } from "@bottomuplabs/ui/days";
 import { daysDir } from "./days-dir.ts";
 import { PostsError, frontMatterProblems, loadPostFiles } from "./posts.ts";
+import { forwardSetting, forwardedTo } from "./forward.ts";
 import { postsDir } from "./posts-dir.ts";
 
 export type Post = {
@@ -16,6 +17,12 @@ export type Post = {
   url: string;
   entry: CollectionEntry<"posts">;
 };
+
+/** The posts the site lists (front page, sitemap, days): the ones not forwarded elsewhere. A forwarded post keeps only its short page. */
+export async function listedPosts(): Promise<Post[]> {
+  const setting = forwardSetting();
+  return (await publishedPosts()).filter((p) => forwardedTo(p, setting) === undefined);
+}
 
 /**
  * The posts a build publishes, newest first. Drafts are included only in

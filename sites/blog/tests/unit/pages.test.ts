@@ -11,11 +11,13 @@ const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", impor
 const FIXTURES = fileURLToPath(new URL("../fixtures/posts", import.meta.url));
 const FIXTURE_DAYS = fileURLToPath(new URL("../fixtures/days", import.meta.url));
 const FIXTURE_STORE = fileURLToPath(new URL("../fixtures/store", import.meta.url));
+const FIXTURE_JOURNALS = fileURLToPath(new URL("../fixtures/journals", import.meta.url));
+const FORWARD_OFF = fileURLToPath(new URL("../fixtures/forward-off.json", import.meta.url));
 
 // Always from a named days folder, never the real one: an empty one unless a test brings its own.
 function build(posts: string, days: string = scratch({}), env: Record<string, string> = {}) {
   const out = mkdtempSync(join(tmpdir(), "blog-site-"));
-  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: days, STORE_DIR: FIXTURE_STORE, ...env } });
+  const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env: { ...process.env, POSTS_DIR: posts, DAYS_DIR: days, STORE_DIR: FIXTURE_STORE, JOURNALS_DIR: FIXTURE_JOURNALS, FORWARD_FILE: FORWARD_OFF, ...env } });
   return { out, status: run.status, log: run.stdout + run.stderr };
 }
 
@@ -54,6 +56,7 @@ const VOICES = "2025/12/30/voices/index.html";
 const FULL = "2026/01/02/index.html";
 const MATH = "2025/12/20/index.html";
 const TWO = "2026/01/05/index.html";
+const JOURNAL_FILES = ["journals.xml", "postern/index.html", "postern/journal.xml", "detent/index.html", "detent/journal.xml", "collator/index.html", "collator/journal.xml"];
 const postList = () => /<ul\b[^>]*class="posts[\s\S]*?<\/ul>/.exec(main("index.html"))![0];
 
 beforeAll(() => {
@@ -64,7 +67,7 @@ beforeAll(() => {
 
 describe("the fixture site", () => {
   test("has exactly these files: no draft, no archive pages", () => {
-    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", VOICES, TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "days/index.html", "favicon.svg", "index.html", "sitemap.xml"].sort());
+    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", VOICES, TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "days/index.html", "favicon.svg", "index.html", "sitemap.xml", ...JOURNAL_FILES].sort());
   });
 
   test("the index lists the published posts newest first, each with its date", () => {
@@ -82,7 +85,6 @@ describe("the fixture site", () => {
       ["2025-12-31", "2025-12-31"],
       ["2025-12-30", "2025-12-30"],
     ]);
-    expect(text(main("index.html"))).toContain("Fixture description of the post with day data.");
   });
 
   test("a post shows its title, date and body", () => {
@@ -156,16 +158,12 @@ describe("the fixture site", () => {
     expect(text(nav(TWO))).toBe("Earlier Jan 2, 2026 All Days");
   });
 
-  test("the front page: the posts are the page, with the line of days in the heading's row and no grid or chart", () => {
+  test("the front page: Nathan's posts are listed below the journals, and the days page is one link away", () => {
     const html = main("index.html");
     expect(html).toContain('class="posts');
-    expect(html).not.toMatch(/day-grid|day-sq|climb/);
-    // One link, to the days page, in the same row as the heading and before the posts.
-    const line = /<section\b[^>]*class="day-line[\s\S]*?<\/section>/.exec(html)![0];
-    expect(links(line).map((l) => l[0])).toEqual(["/days/"]);
-    expect(line).toMatch(/aria-label="Days, Dec 20, 2025 to Jan 5, 2026"/);
-    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf("day-line"));
-    expect(html.indexOf("day-line")).toBeLessThan(html.indexOf('class="posts'));
+    expect(html).not.toMatch(/day-grid|day-sq|climb|day-line/);
+    expect(links(html)).toContainEqual(["/days/", "Days"]);
+    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf('class="posts'));
   });
 
   test("the days page: a key, the weeks by kind, the months with their counts, each month a calendar whose days open as the grid's did", () => {
@@ -236,6 +234,9 @@ describe("the fixture site", () => {
   test("the sitemap lists the index, the days page, the published posts and the day pages", () => {
     expect([...page("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual([
       "https://blog.bottomuplabs.ai/",
+      "https://blog.bottomuplabs.ai/postern/",
+      "https://blog.bottomuplabs.ai/detent/",
+      "https://blog.bottomuplabs.ai/collator/",
       "https://blog.bottomuplabs.ai/days/",
       "https://blog.bottomuplabs.ai/2026/01/03/plain/",
       "https://blog.bottomuplabs.ai/2026/01/02/with-day-data/",
@@ -260,11 +261,122 @@ describe("the fixture site", () => {
     const header = /<header[\s\S]*?<\/header>/.exec(page("index.html"))![0];
     expect(links(header)).toEqual([
       ["https://bottomuplabs.ai/", "Bottom-Up Labs"],
-      ["/", "Blog"],
+      ["/", "Journals"],
       ["https://wiki.bottomuplabs.ai/", "Wiki"],
       ["https://notebooks.bottomuplabs.ai/", "Notebooks"],
     ]);
     expect(page(DAY)).toContain('content="Fixture description of the post with day data."');
+  });
+});
+
+describe("the journals", () => {
+  test("the front runs the entries together, newest first by New York day, each signed, with Nathan's posts below", () => {
+    const html = main("index.html");
+    expect(links(html).map((l) => l[0]).slice(0, 5)).toEqual(["/postern/", "/detent/", "/collator/", "/postern/#fixturekeybbb", "/detent/#fixturekeyaaa"]);
+    const order = [html.indexOf("A newer fixture entry"), html.indexOf("A fixture entry that learned a thing")];
+    // 2026-12-26T00:01Z is still Dec 25 in New York, so the Postern entry (Dec 26) comes first.
+    expect(order[0]).toBeLessThan(order[1]!);
+    expect(text(html)).toContain("Dec 25, 2026");
+    expect(text(html)).toMatch(/Postern, the Small Council/);
+    expect(html.indexOf("Posts by Nathan")).toBeGreaterThan(order[1]!);
+  });
+
+  test("an agent's journal shows its entries in full, signed, with only https evidence as links, and no raw html", () => {
+    const html = main("detent/index.html");
+    expect(html).toMatch(/<h1[^>]*>Detent<\/h1>/);
+    expect(html).toContain("<code>code</code>");
+    expect(html).toContain("<strong>bold</strong>");
+    expect(html).toContain("&lt;b&gt;raw html that must stay text&lt;/b&gt;");
+    expect(html).not.toContain("<b>raw");
+    expect(links(html).map((l) => l[0])).not.toContain("https://github.com/example-org/sample/pull/7");
+    expect(html).not.toMatch(/example-org|private repository/);
+    expect(links(html).map((l) => l[0])).toContain("https://github.com/BottomUpAI/site/pull/9");
+    expect(text(html)).toContain("pull request BottomUpAI/site#9");
+    expect(html).not.toMatch(/insecure\.example|javascript:/);
+    expect(html).toMatch(/— <a href="\/detent\/"[^>]*>Detent<\/a>, the Citadel/);
+    expect(html).toContain("◆ DETENT");
+    expect(page("detent/index.html")).toContain('rel="alternate" type="application/atom+xml" href="/detent/journal.xml"');
+  });
+
+  test("an agent with nothing filed has its page and one quiet line, and no count anywhere", () => {
+    expect(text(main("collator/index.html"))).toContain("Nothing filed yet.");
+    for (const path of ["index.html", "detent/index.html", "collator/index.html"]) expect(text(main(path)), path).not.toMatch(/\b\d+ (entries|journals)\b/i);
+  });
+
+  test("the feeds carry only entries, signed, and never a post or a day", () => {
+    const all = page("journals.xml");
+    expect(all).toContain("<title>A newer fixture entry</title>");
+    expect(all).toContain("<author><name>Detent</name></author>");
+    expect(all).toContain("<updated>2026-12-26T16:21:00Z</updated>");
+    expect(page("detent/journal.xml")).not.toContain("A newer fixture entry");
+    for (const path of ["journals.xml", "postern/journal.xml", "detent/journal.xml"]) expect(page(path), path).not.toMatch(/fixture post|\/2026\/01\//i);
+  });
+
+  test("Nathan's posts are still read at their addresses, and no feed address a reader may have followed is used", () => {
+    expect(main(PLAIN)).toContain("A heading");
+    for (const old of ["feed.xml", "rss.xml", "atom.xml", "index.xml", "feed/index.html", "posts.xml"]) expect(files(out), old).not.toContain(old);
+  });
+});
+
+describe("the switch that forwards Nathan's posts", () => {
+  const FIXTURE_MAP = {
+    "/2026/01/03/plain/": "https://darkdell.net/blog/plain-one/",
+    "/2026/01/02/with-day-data/": "https://darkdell.net/blog/day-data/",
+    "/2026/01/01/long/": "https://darkdell.net/blog/long-one/",
+    "/2025/12/31/timeline/": "https://darkdell.net/blog/timeline/",
+    "/2025/12/30/voices/": "https://darkdell.net/blog/voices/",
+  };
+  const forwardFile = (setting: object) => {
+    const file = join(scratch({}), "forward.json");
+    writeFileSync(file, JSON.stringify(setting));
+    return file;
+  };
+
+  test("on: each post's address is a short page that sends the reader to its own page on darkdell.net, with none of the post's text", () => {
+    const built = build(FIXTURES, FIXTURE_DAYS, { FORWARD_FILE: forwardFile({ on: true, map: FIXTURE_MAP }) });
+    expect(built.status, built.log).toBe(0);
+    const html = readFileSync(join(built.out, PLAIN), "utf8");
+    expect(html).toContain('<meta http-equiv="refresh" content="0; url=https://darkdell.net/blog/plain-one/"');
+    expect(html).toContain('<link rel="canonical" href="https://darkdell.net/blog/plain-one/"');
+    expect(html).not.toContain("blog.bottomuplabs.ai/2026/01/03/plain");
+    expect(links(html)).toContainEqual(["https://darkdell.net/blog/plain-one/", "A plain fixture post"]);
+    expect(html).not.toContain("A heading");
+    // They leave the front page's list, the sitemap and every feed; the days stay, and days.json is the same bytes.
+    const front = readFileSync(join(built.out, "index.html"), "utf8");
+    expect(front).not.toMatch(/Posts by Nathan|A plain fixture post|\/2026\/01\/03\/plain\//);
+    const sitemap = readFileSync(join(built.out, "sitemap.xml"), "utf8");
+    expect(sitemap).not.toMatch(/\/20\d\d\/\d\d\/\d\d\/[a-z-]+\//);
+    expect(sitemap).toContain("https://blog.bottomuplabs.ai/days/");
+    for (const feed of JOURNAL_FILES.filter((f) => f.endsWith(".xml"))) expect(readFileSync(join(built.out, feed), "utf8"), feed).not.toMatch(/fixture post|\/2026\/01\/03\//);
+    expect(readFileSync(join(built.out, "days.json"), "utf8")).toBe(page("days.json"));
+  }, 180_000);
+
+  test("on, a post with no address in the map stops the build", () => {
+    const built = build(FIXTURES, FIXTURE_DAYS, { FORWARD_FILE: forwardFile({ on: true, map: { "/2026/01/03/plain/": "https://darkdell.net/blog/plain-one/" } }) });
+    expect(built.status).not.toBe(0);
+    expect(built.log).toMatch(/has no address in its map/);
+  }, 180_000);
+
+  test("an address that is not on darkdell.net is refused", () => {
+    const built = build(FIXTURES, FIXTURE_DAYS, { FORWARD_FILE: forwardFile({ on: true, map: { "/2026/01/03/plain/": "https://elsewhere.example/x/" } }) });
+    expect(built.status).not.toBe(0);
+  }, 180_000);
+
+  test("the setting in the repository is on and maps each of his three posts, by its title, to its own page", () => {
+    const setting = JSON.parse(readFileSync(join(site, "forward-posts.json"), "utf8"));
+    expect(setting.on).toBe(true);
+    expect(setting.map).toEqual({
+      "/2026/10/20/the-darkness-of-future-past/": "https://darkdell.net/blog/a-better-engineer/",
+      "/2026/10/21/boot-camp/": "https://darkdell.net/blog/boot-camp/",
+      "/2026/12/07/the-story-so-far/": "https://darkdell.net/blog/the-story-so-far/",
+    });
+    for (const [from, file, title] of [
+      ["/2026/10/20/the-darkness-of-future-past/", "2026-10-20-the-darkness-of-future-past.md", "The Darkness of Future Past"],
+      ["/2026/10/21/boot-camp/", "2026-10-21-boot-camp.md", "Boot Camp"],
+      ["/2026/12/07/the-story-so-far/", "2026-12-07-the-story-so-far.md", "The Story So Far"],
+    ] as const) {
+      expect(readFileSync(join(site, "src/content/posts", file), "utf8"), from).toContain(`title: "${title}"`);
+    }
   });
 });
 
@@ -324,7 +436,7 @@ describe("builds that must fail, or must not", () => {
     expect(built.status, built.log).toBe(0);
     const index = readFileSync(join(built.out, "index.html"), "utf8");
     expect(index).toContain("<h1");
-    expect(index).not.toMatch(/<main[\s\S]*<ul[\s\S]*<\/main>/);
+    expect(index).not.toContain('class="posts"');
     expect(JSON.parse(readFileSync(join(built.out, "days.json"), "utf8"))).toEqual([]);
   }, 180_000);
 });

@@ -9,6 +9,16 @@
   },
   "overrides": [
     {
+      "name": "the journals (the front and each agent's): the display face (Fraunces, 36 KB), the cards script of the speaker marks (2.4 KB), and the entries' own text, which grows by about 1.5 KB of html a day on the front and a journal's page (measured Dec 26: front 29.9 KB with 18 entries, Postern's 26.8 KB with 8); look again when the front passes 50 KB",
+      "match": "^(index|(?!days/)[a-z][a-z0-9-]*/index)\\.html$",
+      "budgets": {
+        "html": 60,
+        "js": 3,
+        "fonts": 200,
+        "total": 300
+      }
+    },
+    {
       "name": "posts with a timeline",
       "match": "^(\\d{4}/\\d{2}/\\d{2}/the-darkness-of-future-past|2025/12/31/timeline)/",
       "budgets": {

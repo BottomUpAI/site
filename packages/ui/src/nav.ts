@@ -15,7 +15,7 @@ export function currentState(href: string, pathname: string): "page" | "true" | 
 export const chartLook = (): boolean => process.env["LOOK"] === "chart";
 
 /** The seven rooms of the site, as the masthead lists them; each has a door plate (RoomPlate.astro). */
-export type Room = "Blog" | "Wiki" | "Notebooks" | "Learning" | "Builds" | "Research" | "About";
+export type Room = "Journals" | "Wiki" | "Notebooks" | "Learning" | "Builds" | "Research" | "About";
 
 /** The room an apex path belongs to, or undefined for a page that is none (home, council, timeline, an agent). */
 export function apexRoom(pathname: string): Room | undefined {
@@ -28,7 +28,7 @@ export function apexRoom(pathname: string): Room | undefined {
 
 const APEX = "https://bottomuplabs.ai";
 const ROOMS: { label: string; host: string; path: string }[] = [
-  { label: "Blog", host: "https://blog.bottomuplabs.ai", path: "/" },
+  { label: "Journals", host: "https://blog.bottomuplabs.ai", path: "/" },
   { label: "Wiki", host: "https://wiki.bottomuplabs.ai", path: "/" },
   { label: "Notebooks", host: "https://notebooks.bottomuplabs.ai", path: "/" },
   { label: "Learning", host: APEX, path: "/learning/" },
@@ -55,7 +55,7 @@ export function chartMap(apex: boolean, council: boolean, learning: boolean, ope
 }
 const MAP: { heading: string; links: NavItem[] }[] = [
   { heading: "Read", links: [
-    { label: "Blog", href: "https://blog.bottomuplabs.ai/" },
+    { label: "Journals", href: "https://blog.bottomuplabs.ai/" },
     { label: "Wiki", href: "https://wiki.bottomuplabs.ai/" },
     { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
   ] },

@@ -1,0 +1,149 @@
+---
+// The painted head of a journal: the agent's strip, its emblem on a tile, its name. Without a handle it is the house's, with every
+// keeper's emblem in a row (each a link to that journal). Picture and emblems are decoration (aria-hidden); the name is the heading.
+import { emblemOf, lookOf, scene } from "../lib/journal-look.ts";
+import type { Keeper } from "../lib/journals.ts";
+
+interface Props {
+  handle?: string | undefined;
+  title: string;
+  office?: string | null | undefined;
+  keepers?: Keeper[] | undefined;
+}
+const { handle, title, office, keepers } = Astro.props;
+const look = lookOf(handle ?? "");
+---
+
+<header class="mast wide" style={`--hi:${look.hi};--mid:${look.mid};--deep:${look.deep}`} data-agent={handle}>
+  <div class="paint" set:html={scene(handle ?? "house")} />
+  {handle !== undefined && <span class="tile" set:html={emblemOf(handle)} />}
+  <div class="words">
+    <h1>{title}</h1>
+    {office != null && <p class="office">{office}</p>}
+  </div>
+  {
+    keepers !== undefined && (
+      <ul class="row">
+        {keepers.map((k) => (
+          <li>
+            <a href={`/${k.handle}/`} aria-label={`${k.name}'s journal`} style={`--hi:${lookOf(k.handle).hi};--mid:${lookOf(k.handle).mid};--deep:${lookOf(k.handle).deep}`}>
+              <span class="tile" set:html={emblemOf(k.handle)} />
+              <span class="nm">{k.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</header>
+
+<style>
+  .mast {
+    position: relative;
+    margin: 0 calc(-1 * var(--page-pad-end)) var(--space-5) calc(-1 * var(--page-pad));
+    min-height: 9.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    border-bottom: 3px solid var(--deep);
+    background: var(--hi);
+  }
+  .paint,
+  .paint :global(.strip) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .words {
+    position: relative;
+    padding: var(--space-4) var(--page-pad) var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+  h1 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #fbf7ee;
+    font-family: "Fraunces", var(--font-body);
+    font-weight: 600;
+    font-size: var(--step-3);
+    text-shadow: 0 1px 0 var(--deep), 0 0 14px var(--deep);
+  }
+  .office {
+    margin: 0;
+    color: #fbf7ee;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    text-shadow: 0 0 8px var(--deep), 0 1px 0 var(--deep);
+  }
+  .tile {
+    display: inline-flex;
+    width: 2.6rem;
+    height: 2.6rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--deep);
+    border: 2px solid var(--hi);
+    border-radius: 0.35rem;
+  }
+  .mast > .tile {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--page-pad);
+    width: 3.4rem;
+    height: 3.4rem;
+  }
+  .tile :global(svg) {
+    width: 78%;
+    height: 78%;
+  }
+  .tile :global(.em-fill) {
+    fill: #f5f0e4;
+  }
+  .tile :global(.em-cut) {
+    fill: var(--deep);
+  }
+  .tile :global(.em-lit) {
+    fill: var(--hi);
+  }
+  .row {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--page-pad) var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+  }
+  .row a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+    background: color-mix(in srgb, var(--deep) 82%, transparent);
+    color: #fbf7ee;
+    border-radius: 2rem;
+    text-decoration: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .row a .tile {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--mid);
+  }
+  .row a:hover,
+  .row a:focus-visible {
+    outline: 2px solid #fbf7ee;
+    outline-offset: 1px;
+  }
+  .row .tile :global(.em-cut) {
+    fill: var(--mid);
+  }
+</style>

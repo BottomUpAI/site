@@ -252,7 +252,7 @@ export function wallFrom(input: WallInput): Wall {
     const t = byId.get(rid);
     const title = str(t?.["name"]), url = https(t?.["url"]);
     if (!t || !title || !url) continue;
-    record.push({ id: `rec-${rid}`, kind: "flat", art: `flat-${rid}`, drawer: "record", title, url, date: null, facts: {}, by: "Nathan", machine: false });
+    record.push({ id: `rec-${rid}`, kind: "flat", art: `flat-${rid}`, drawer: "record", title, url, date: null, facts: {}, by: t["by"] === "agent" ? "Agents" : "Nathan", machine: t["by"] === "agent" });
   }
   const all = [
     ...games(things),

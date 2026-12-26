@@ -188,7 +188,7 @@ describe("the wall from the site's own data", () => {
 
   test("access is said once in words: an app's drawing does not add 'Locked'; a record door's name has a noun", () => {
     for (const t of real.things.filter((x) => x.kind === "game")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label"), t.id).not.toMatch(/Locked/);
-    for (const t of real.things.filter((x) => x.kind === "flat")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label")).toBe(`${t.title}. A door, made by Nathan`);
+    for (const t of real.things.filter((x) => x.kind === "flat")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label")).toBe(`${t.title}. A door, made by ${t.by}`);
   });
 
   test("a non-link (the tide gauge) says what it is on its slip, in its drawing's words", () => {
