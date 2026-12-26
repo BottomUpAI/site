@@ -77,24 +77,22 @@
 .rs-track::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--chart-hair, #0004); }
 .rs-bar { position: absolute; top: 50%; height: 0.5rem; transform: translateY(-50%); left: calc(4% + 92% * (var(--lo) / var(--max))); width: calc(92% * ((var(--hi) - var(--lo)) / var(--max))); min-width: 2px; background: var(--color-instrument-soft, #3d507150); border: 1px solid var(--color-instrument, #3d5071); }
 .rs-dot { position: absolute; top: 50%; left: calc(4% + 92% * (var(--v) / var(--max))); width: 0.9rem; height: 0.9rem; transform: translate(-50%, -50%); border-radius: 50%; background: var(--rs-ink, #2b2418); box-shadow: 0 0 0 2px var(--plate-bg, #f5f0e4); }
-.rs-band { position: absolute; top: 0; bottom: 0; left: calc(4% + 92% * (var(--lo) / var(--max))); width: calc(92% * ((var(--hi) - var(--lo)) / var(--max))); background: color-mix(in srgb, var(--chart-brass, #b08d4a) 28%, transparent); border-inline: 1px dashed var(--chart-brass, #b08d4a); }
+.rs-band { position: absolute; top: 0; bottom: 0; left: calc(4% + 92% * (var(--lo) / var(--max))); width: calc(92% * ((var(--hi) - var(--lo)) / var(--max))); border-inline: 1px dashed var(--chart-brass, #b08d4a); }
+.rs-band, .rs-zone, .rs-k-band { background: color-mix(in srgb, var(--chart-brass, #b08d4a) 28%, transparent); }
 .rs-plot { height: calc(var(--rows) * 0.62rem + 0.9rem); border-bottom: 1px solid var(--chart-hair, #0004); }
-.rs-zone { position: absolute; top: 0; bottom: 0; right: 0; left: calc(4% + 92% * (var(--zone) - 0.05)); background: color-mix(in srgb, var(--chart-brass, #b08d4a) 28%, transparent); }
-.rs-ref { position: absolute; top: 0; bottom: 0; left: calc(4% + 92% * var(--at)); border-left: 2px dashed var(--rs-stamp, #8a3b1e); }
-.rs-mark { position: absolute; width: 0.5rem; height: 0.5rem; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--color-instrument, #3d5071); left: calc(4% + 92% * (var(--b) / 10) + (var(--c) - 1) * 0.62rem); bottom: calc(var(--r) * 0.62rem + 0.25rem); transform: translateX(-50%); }
+.rs-zone { position: absolute; top: 0; bottom: 0; right: 0; left: calc(.5% + 90% * var(--zone)); }
+.rs-ref { position: absolute; top: 0; bottom: 0; left: calc(var(--l, 4%) + var(--w, 92%) * var(--at)); border-left: 2px dashed var(--rs-stamp, #8a3b1e); }
+.rs-mark { position: absolute; width: min(0.5rem, 2.6%); aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--color-instrument, #3d5071); left: calc(2% + 9% * var(--b) + 3% * var(--c)); bottom: calc(var(--r) * 0.62rem + 0.25rem); transform: translateX(-50%); }
 /* a strip's marks sit on one even grid, three places to each tenth of the axis (a place is 3% of the row's width), so two
    tenths can never run into each other whatever the width; the row takes the empty value column too. */
-.rs-strips .rs-mark { left: calc(5% + 90% * (var(--b) / 10) + (var(--c) - 1) * 3%); width: min(0.5rem, 2.6%); height: auto; aspect-ratio: 1; }
-.rs-strips .rs-zone { left: calc(5% + 90% * (var(--zone) - 0.05)); }
-.rs-strips .rs-ref { left: calc(5% + 90% * var(--at)); }
-[data-kind="strip"] .rs-ticks span { left: calc(5% + 90% * var(--v)); }
+.rs-chart[data-kind="strip"] { --l: 5%; --w: 90%; }
 .rs-mark.rs-full { background: var(--rs-ink, #2b2418); border-color: var(--rs-ink, #2b2418); }
 .rs-ticks { position: relative; height: 1.2rem; margin-top: 0.1rem; color: var(--rs-soft, #5a4e36); }
-.rs-ticks span { position: absolute; width: max-content; max-width: 4rem; overflow-wrap: anywhere; text-align: center; left: calc(4% + 92% * var(--v)); transform: translateX(-50%); }
+.rs-ticks span { position: absolute; width: max-content; max-width: 4rem; overflow-wrap: anywhere; text-align: center; left: calc(var(--l, 4%) + var(--w, 92%) * var(--v)); transform: translateX(-50%); }
 .rs-axis { margin: 0.2rem 0 0; text-align: center; color: var(--rs-soft, #5a4e36); text-transform: none; letter-spacing: 0.02em; }
 .rs-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 var(--space-2); color: var(--rs-soft, #5a4e36); text-transform: none; }
 .rs-key i { display: inline-block; vertical-align: -0.1rem; margin-right: 0.4rem; width: 0.8rem; height: 0.8rem; box-sizing: border-box; }
-.rs-k-band { background: color-mix(in srgb, var(--chart-brass, #b08d4a) 28%, transparent); border: 1px dashed var(--chart-brass, #b08d4a); }
+.rs-k-band { border: 1px dashed var(--chart-brass, #b08d4a); }
 .rs-k-bar { height: 0.45rem !important; background: var(--color-instrument-soft, #3d507150); border: 1px solid var(--color-instrument, #3d5071); }
 .rs-k-full { border-radius: 50%; background: var(--rs-ink, #2b2418); }
 .rs-k-part { border-radius: 50%; border: 2px solid var(--color-instrument, #3d5071); }
@@ -108,8 +106,8 @@
   .rs-row { grid-template: "lab track val" auto / 11rem 1fr 4rem; align-items: center; gap: 0 var(--space-3); }
   .rs-val { text-align: right; }
   .rs-ticks, .rs-axis { margin-left: calc(11rem + var(--space-3)); margin-right: calc(4rem + var(--space-3)); }
-  .rs-strips .rs-plot { grid-column: 2 / -1; }
-  [data-kind="strip"] :is(.rs-ticks, .rs-axis) { margin-right: 0; }
+  .rs-plot { grid-column: 2 / -1; }
+  .rs-strips ~ * { margin-right: 0; }
 }
 @media (prefers-color-scheme: dark) {
   .rs-sheet, .rs-slip, .rs-fig { --rs-ink: #efe6d0; --rs-soft: #b9ad92; --rs-stamp: #e8a187; }
