@@ -1,0 +1,25 @@
+/* /research/weather-map/: the site's frame around the drawn sheet. The page's own sheet (src/research/weather-map/page.css, scoped
+   under .wm) is left as it was made; these rules seat it in the site and give it a still view when scripts are off. */
+.wm-wrap { margin-block: var(--space-3) var(--space-5); }
+.wm-lead, .wm-notes p, .wm-notes ul { max-width: 38rem; }
+/* the sheet takes the column's whole width, not the reading measure a turn keeps to */
+@media (min-width: 56rem) { .wm-wrap > .turn:has(> .rail) { max-width: calc(100% + var(--gutter)); } }
+.wm { margin-block: var(--space-3) var(--space-4); }
+/* the desk is a window onto a sheet larger than itself, panned and zoomed: what lies outside it is cut on purpose. The page sweep
+   (packages/site-tools/sweep.ts) reads text-overflow on an ancestor as "truncated by design"; here it changes nothing on screen. */
+.wm #desk { border-radius: 4px; text-overflow: ellipsis; }
+
+/* scripts off (a browser that runs none): the desk and its controls give way to the still and the figures */
+@media (scripting: none) { .wm #desk { display: none; } }
+.wm-still { margin: 0; }
+.wm-still img { display: block; width: 100%; height: auto; }
+.wm-still figcaption { padding-top: var(--space-1); font-size: 0.9em; }
+.wm-figures { max-width: 46rem; margin-bottom: var(--space-4); }
+.wm-figures h2, .wm-notes h2 { font: 600 var(--step-0, 1rem)/1.3 var(--font-body); margin: var(--space-4) 0 var(--space-1); }
+.wm-figures h3 { font-size: 1em; margin: var(--space-3) 0 var(--space-1); }
+.wm-scroll { overflow-x: auto; }
+.wm-figures table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.9em; }
+.wm-figures th, .wm-figures td { padding: 2px 10px 2px 0; text-align: right; border-bottom: 1px solid var(--plate-edge, currentColor); white-space: nowrap; }
+.wm-figures th[scope="row"], .wm-figures thead th:first-child { text-align: left; }
+.wm-figures thead th { vertical-align: bottom; white-space: normal; }
+.wm-figures .wm-district th { text-align: left; font-style: italic; font-weight: normal; padding-top: var(--space-2); }
