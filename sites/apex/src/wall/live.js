@@ -7,6 +7,7 @@
 import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, useGlyphs } from './core.js';
 import { tideAt, extremes } from './tide.js';
 import { WIDTHS } from './glyphs-live.js';
+import { again } from './again.js';
 // each file of drawings loads when the first of its things nears the screen (a phone that never scrolls to the bell
 // never loads the studies' or the bell's file)
 const FILES = { games: () => import('./art-games.js'), things: () => import('./art-things.js'), papers: () => import('./art-papers.js'), tide: () => import('./art-tide.js') };
@@ -49,7 +50,7 @@ const X = { PAL, letters, measure, rng, hash, uid, esc, reduced, tideAt, extreme
 /** Wake one thing's drawing (li[data-art]); `register(a, attend)` hands its attend(on) to the page's waking. */
 export async function wake(li, register) {
   const key = li.dataset.art || '';
-  await FILES[fileOf(key)]();
+  await again(FILES[fileOf(key)]);
   const A = ART[key], a = li.querySelector('.thing'), svg = li.querySelector('svg.art');
   if (!A || !a || !svg || typeof A.live !== 'function') return;
   let t; try { t = JSON.parse(li.dataset.t || '{}'); } catch { return; }
