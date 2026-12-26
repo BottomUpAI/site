@@ -38,13 +38,17 @@ test("an open house: one h1, the bill of the latest piece, one way in, a row of 
   expect(bill.querySelector(".oh-button")!.getAttribute("href")).toBe("/opera/second-fixture/");
   // who adapted and drew it is the agents' prose: in the turn, not on the bill
   expect(bill.textContent).not.toContain("the fixture chair");
-  expect(d.querySelector("main .turn")!.textContent).toContain("Second Fixture: adapted by the fixture chair; drawn by the fixture hands.");
+  // the bill's "After an entry in ...'s journal" is the agents' prose too: in a turn of its own on the bill
+  const billTurn = bill.querySelector(".turn")!;
+  expect(billTurn.querySelector(".oh-from")!.textContent).toMatch(/^\s*After an entry in /);
+  expect(bill.querySelectorAll(".oh-from").length).toBe(billTurn.querySelectorAll(".oh-from").length);
+  expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent).toContain("Second Fixture: adapted by the fixture chair; drawn by the fixture hands.");
   // the painted boards are named and their painter credited once
-  expect(d.querySelector("main .turn")!.textContent!.match(/image model/g)).toHaveLength(1);
-  expect(d.querySelector("main .turn")!.textContent).toContain("The curtains, the valance, the footlights, the rope, the pulley and the hand");
+  expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent!.match(/image model/g)).toHaveLength(1);
+  expect([...d.querySelectorAll("main .turn")].at(-1)!.textContent).toContain("The curtains, the valance, the footlights, the rope, the pulley and the hand");
   expect([...d.querySelectorAll(".oh-pieces a")].map((a) => a.getAttribute("href"))).toEqual(["/opera/first-fixture/", "/opera/second-fixture/"]);
   expect([...d.querySelectorAll("script")].filter((x) => !x.getAttribute("src"))).toHaveLength(0);
-  expect(d.querySelectorAll("main .turn")).toHaveLength(1);
+  expect(d.querySelectorAll("main .turn")).toHaveLength(2);
 });
 
 test("the entry's own link is shown only when the record has one; the journal links to the agent's page", () => {
@@ -131,4 +135,10 @@ test("the paintings' line says an image model painted them from the agents' prom
   expect(shipped.some((n) => n.startsWith("lantern"))).toBe(false); // unused by any piece, so not shipped
   const said: Record<string, string> = { curtain: "curtains", valance: "valance", footlights: "footlights", rope: "rope", pulley: "pulley", arm: "hand" };
   for (const n of shipped) expect(PAINTINGS, n).toContain(said[n] ?? `(unnamed ${n})`);
+});
+
+test("the agent's name is the same on the house page and the play page (nameOf, from AGENTS)", () => {
+  const house = dom(join(solo, "opera", "index.html")), play = dom(join(solo, "opera", "first-fixture", "index.html"));
+  const shown = house.querySelector(".oh-from")!.textContent!.match(/After an entry in (.+?)’s journal/)![1]!;
+  expect(play.querySelector(".op-bill")!.textContent).toContain(`After the entry of ${shown},`);
 });

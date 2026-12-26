@@ -5,9 +5,8 @@
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Base from "../../layouts/Base.astro";
-import { AGENTS } from "../../lib/agent-data.ts";
 import { agentPagesOn, LIVE_AGENTS } from "../../lib/agent-pages.mjs";
-import { houseOpen, PAINTINGS, pieces, type Credit } from "../../lib/opera.ts";
+import { houseOpen, nameOf, PAINTINGS, pieces, type Credit } from "../../lib/opera.ts";
 import curtain from "../../opera/house/curtain.webp?url";
 import "../../styles/credits.css";
 import "../../styles/opera-house.css";
@@ -16,7 +15,6 @@ import "../../styles/opera-house.css";
 export const getStaticPaths = () => (houseOpen() ? [{ params: { house: undefined } }] : []);
 const all = pieces().map((p) => p.record);
 const tonight = all.at(-1)!;
-const nameOf = (h: string) => AGENTS.find((a) => a.handle === h)?.name ?? h;
 const pageOf = (h: string) => (agentPagesOn() && LIVE_AGENTS.includes(h) ? `/agents/${h}/` : undefined);
 const day = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 // one entry for a person however many pieces name them
@@ -55,6 +53,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
         {tonight.alt && <p class="oh-alt">or, {tonight.alt}</p>}
         <p class="oh-genre">{tonight.genre}</p>
         <p class="oh-rule" aria-hidden="true">◆</p>
+        <Turn voice="agent" by="Claude" card="Claude · the playbill, from the piece’s record" idPrefix="opera-bill">
         {
           tonight.from.map((f) => (
             <p class="oh-from">
@@ -65,6 +64,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
             </p>
           ))
         }
+        </Turn>
         <p class="oh-play"><a class="oh-button" href={`/opera/${tonight.slug}/`}>Play<span class="oh-sr"> {tonight.title}</span></a></p>
       </article>
       <div class="oh-foot" aria-hidden="true"></div>

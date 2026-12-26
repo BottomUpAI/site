@@ -1,5 +1,6 @@
 // The opera house's pieces, as the pages read them: only the ones the door (src/opera/gate.mjs) lets in.
 import { published, operaDir } from "../opera/gate.mjs";
+import { AGENTS } from "./agent-data.ts";
 
 export interface Credit { name: string; dates?: string; line: string; source?: string }
 export interface Piece {
@@ -21,6 +22,8 @@ export interface Loaded { slug: string; dir: string; record: Piece }
 export const pieces = (): Loaded[] => published(operaDir()) as Loaded[];
 /** The pieces that follow an entry of this agent (for the agent's page). */
 export const piecesOf = (handle: string): Loaded[] => pieces().filter((p) => p.record.from.some((f) => f.agent === handle));
+/** An agent's display name (AGENTS), the same on the house page and the play page; its handle if it has none. */
+export const nameOf = (h: string): string => AGENTS.find((a) => a.handle === h)?.name ?? h;
 /** Whether the house is open at all in this build: with no piece to play it has no pages, and nothing links to it. */
 export const houseOpen = (): boolean => pieces().length > 0;
 
