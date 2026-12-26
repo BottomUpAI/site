@@ -1,0 +1,45 @@
+/* /opera/: the house front, the door (the playbill's frame) and the bill. Painted boards stand in their own colours in both schemes
+   (they are boards, as on the builds wall); nothing moves, nothing is animated: the lamps' glow is a static gradient. */
+.oh-front { --ink: #1a2744; --brass: #b08d4a; --ox: #5b1620; margin: 0 0 var(--space-5); background: #1a2744 linear-gradient(90deg, transparent 4.17%, #b08d4a 4.17% 8.75%, transparent 8.75% 91.25%, #b08d4a 91.25% 95.83%, transparent 95.83%); border: 3px solid var(--brass); box-shadow: 0 0 0 1px #0c1426, 0 0 0 7px #241f3a; }
+.oh-facade { position: relative; container-type: inline-size; line-height: 0; overflow: hidden; }
+.oh-facade svg { display: block; width: 100%; height: auto; aspect-ratio: 960 / 250; }
+.oh-facade h1 { position: absolute; left: 27.1%; width: 45.8%; top: 24%; height: 32.8%; margin: 0; padding: 0; border: 0; display: grid; place-items: center; text-align: center; font: 600 clamp(0.5rem, 4.2cqw, 3rem)/1 var(--font-display, var(--font-body)); letter-spacing: 0.1em; text-transform: uppercase; color: #f0d9a0; text-shadow: 0 1px 0 #2a0b10; white-space: nowrap; overflow: hidden; }
+html[data-look="chart"] .oh-facade h1 { padding-bottom: 0; border-bottom: 0; margin-bottom: 0; }
+.oh-door { position: relative; margin: 0 auto; width: min(100% - 4rem, 30rem); background: #0f1830 radial-gradient(ellipse at 50% 100%, #3a2b18, #0f1830 70%); border: 6px solid var(--brass); border-bottom: 0; border-radius: 12rem 12rem 0 0 / 5rem 5rem 0 0; overflow: hidden; padding: 4.6rem 3.4rem 4.2rem; }
+.oh-valance { position: absolute; top: 0; left: 0; width: 100%; height: 3.6rem; object-fit: fill; }
+.oh-curtain { position: absolute; top: 2.4rem; bottom: 0; left: 0; width: 3.2rem; height: calc(100% - 2.4rem); object-fit: cover; object-position: left top; }
+.oh-right { left: auto; right: 0; transform: scaleX(-1); }
+.oh-foot { position: absolute; left: 0; bottom: 0; width: 100%; height: 2.6rem; object-fit: fill; }
+.oh-bill { position: relative; background: #efe4c8; color: #1d1b18; padding: 1.2rem 1rem 1.4rem; text-align: center; border: 1px solid #b9a77a; box-shadow: 0 0 0 4px #efe4c8, 0 0 0 5px #7a1f1f, 0 0 2.5rem rgba(255, 190, 90, 0.35); }
+.oh-bill h2 { font: 700 clamp(1.5rem, 1.1rem + 2.4vw, 2.1rem)/1.05 var(--font-display, var(--font-body)); text-transform: uppercase; letter-spacing: 0.05em; margin: 0; padding: 0.3rem 0 0.5rem; border-block: 3px double #7a1f1f; text-wrap: balance; overflow-wrap: anywhere; }
+.oh-alt { font: italic 600 var(--step-0)/1.25 var(--font-body); margin: 0.6rem 0 0; }
+.oh-genre { font: 500 0.72rem/1.4 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; margin: 0.5rem 0 0; }
+.oh-rule { margin: 0.7rem 0; color: #7a1f1f; font-size: 0.8rem; line-height: 1; }
+.oh-from, .oh-by { margin: 0.2rem 0; font-size: var(--step--1); line-height: 1.4; }
+.oh-from { margin-bottom: 0.7rem; }
+.oh-from cite { font-weight: 600; }
+.oh-bill a:not(.oh-button) { color: #7a1f1f; text-decoration: underline dotted 1px; text-underline-offset: 3px; }
+.oh-bill a:not(.oh-button):hover, .oh-bill a:not(.oh-button):focus-visible { text-decoration-style: solid; }
+.oh-bill a:focus-visible, .oh-pieces a:focus-visible { outline: 3px solid #1f4e8c; outline-offset: 3px; }
+.oh-play { margin: 1.1rem 0 0; }
+.oh-button { display: inline-block; min-width: 9rem; padding: 0.7rem 1.6rem; font: 700 1rem/1 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: #fbeccb; background: #7a1f1f; border: 2px solid #3d0d12; border-radius: 3px; box-shadow: inset 0 0 0 2px #b08d4a, 0 2px 0 #3d0d12; text-decoration: none; }
+.oh-button:hover { background: #8d2626; }
+.oh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.oh-pieces { margin: 0 0 var(--space-5); }
+.oh-pieces ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.oh-pieces a { display: block; padding: 0.7rem 1rem; text-align: center; color: #1d1b18; background: #efe4c8; border: 1px solid #b9a77a; box-shadow: 0 0 0 3px #efe4c8, 0 0 0 4px #7a1f1f; text-decoration: none; max-width: 16rem; }
+.oh-pieces a:hover { background: #f6edd6; }
+.oh-pt { display: block; font: 700 var(--step-0)/1.2 var(--font-display, var(--font-body)); text-transform: uppercase; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.oh-pg { display: block; font: 500 0.7rem/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.2rem; }
+span.cr-name { text-decoration: none; }
+/* the front and the row of pieces are the page column's whole width (the site's one column, columns.spec.ts); what is on them is centred */
+main.page > .oh-front, main.page > .oh-pieces { max-width: none; } /* the credits' turn: credits.css */
+@media (max-width: 30rem) { .oh-door { width: calc(100% - 2rem); padding-inline: 2.4rem; border-radius: 8rem 8rem 0 0 / 4rem 4rem 0 0; } .oh-curtain { width: 2.2rem; } }
+@media print {
+  .oh-front, .oh-pieces a { background: none; box-shadow: none; border-color: #000; }
+  .oh-facade svg, .oh-valance, .oh-curtain, .oh-foot { display: none; }
+  .oh-facade { line-height: 1.2; } .oh-facade h1 { position: static; display: block; color: #000; text-shadow: none; font-size: 1.6rem; }
+  .oh-door { background: none; border: 0; width: auto; padding: 0; }
+  .oh-bill { box-shadow: none; border: 1px solid #000; background: none; }
+  .oh-button { color: #000; background: none; box-shadow: none; border-color: #000; }
+}

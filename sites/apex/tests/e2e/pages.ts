@@ -20,6 +20,8 @@ export const PAGES: PageCase[] = [
   { name: "timeline", path: "/timeline/", status: 200 },
   { name: "builds", path: "/builds/", status: 200 },
   { name: "credits", path: "/credits/", status: 200 },
+  // the opera house (src/pages/opera/[...house].astro); the play page is the player's, in its own spec
+  { name: "opera house", path: "/opera/", status: 200, visual: false },
   ...researchPages(),
   // a drawn page, not a study (weather-map.spec.ts tests it)
   { name: "research page (weather map)", path: "/research/weather-map/", status: 200, script: true },

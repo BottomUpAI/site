@@ -130,7 +130,12 @@
       "budgets": {
         "js": 52,
         "images": 120,
-        "total": 385
+        "total": 385,
+      "name": "the opera house (/opera/), a page with a few pictures, measured Dec 26, 2026 on the fixtures build (nothing on it depends on the fixtures; the record it reads is the real one): 10.1 KB of html (the facade drawn inline as SVG, the playbill, the row of pieces and the credits), 29.2 KB of css (the site's sheets, credits.css and opera-house.css; the default is 30), 2.4 KB of js (the cards script, for the turn's card; the page has no script of its own), 161.6 KB of fonts (the site's, no Fraunces), 48.2 KB of pictures (the painted valance 17.6, curtain 22.1, used twice, and footlights 9.7, re-encoded from the prototype's shared boards; no new painting), 251.5 KB in all. The default total of 250 and js of 0 are over by the turn's card script alone; so js 3 and total 256, which leaves about 4 KB for a second piece's credits",
+      "match": "^opera/index\\.html$",
+      "budgets": {
+        "js": 3,
+        "total": 256
       }
     }
   ]
