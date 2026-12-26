@@ -49,7 +49,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
       <h1>Opera House</h1>
     </div>
     <div class="oh-door">
-      <img class="oh-valance" src={valance} width="782" height="106" alt="" decoding="async" />
+      <div class="oh-valance" style={`background-image:url(${valance})`} aria-hidden="true"></div>
       <img class="oh-curtain" src={curtain} width="160" height="907" alt="" decoding="async" />
       <img class="oh-curtain oh-right" src={curtain} width="160" height="907" alt="" decoding="async" />
       <article class="oh-bill" aria-labelledby="oh-title">
