@@ -4,7 +4,7 @@ import { PAGES } from "./pages";
 // (which pages.ts leaves to learning.spec.ts).
 // `picture: false`: the column test visits it, but it has no tablet picture (the run's time budget: it repeats the frame of a template that has one).
 export const TEMPLATES: { name: string; path: string; picture?: boolean }[] = [
-  ...PAGES.filter((p) => !p.name.startsWith("agent page") && !p.name.startsWith("research study")),
+  ...PAGES.filter((p) => !p.name.startsWith("agent page") && !p.name.startsWith("research study")).map((p) => (p.visual === false ? { ...p, picture: false } : p)),
   { name: "research study", path: PAGES.find((p) => p.name.startsWith("research study"))!.path },
   { name: "agent page (rook)", path: "/agents/rook/" },
   { name: "agent page (lintel)", path: "/agents/lintel/", picture: false },

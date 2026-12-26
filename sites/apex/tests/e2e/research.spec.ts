@@ -80,13 +80,14 @@ test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages clai
 
 test("the index lists every study with its stamp, and links to it", async ({ page }) => {
   await page.goto("/research/", { waitUntil: "networkidle" });
-  await expect(page.locator(".rs-sheet")).toHaveCount(STUDIES.length);
+  await expect(page.locator(".rs-sheet:not(.rs-piece)")).toHaveCount(STUDIES.length);
   // sorted by what was learned (saw, clean, blind), then by number
   const order = ["saw", "clean", "blind"];
   const listed = [...STUDIES].sort((a, b) => order.indexOf(a.study.learned) - order.indexOf(b.study.learned) || a.study.n - b.study.n);
   await expect(page.locator(".rs-stamp")).toHaveText(listed.map((s) => s.study.strength.word));
   await expect(page.locator("main h2.rs-gh")).toHaveCount(new Set(STUDIES.map((s) => s.study.learned)).size);
   for (const s of STUDIES) await expect(page.locator(`a[href="/research/${s.slug}/"]`)).toHaveCount(1);
+  await expect(page.locator('.rs-piece a[href="/research/weather-map/"]')).toHaveCount(1);
   await expect(page.locator(".site-nav a[aria-current]")).toHaveText("Research");
 });
 
