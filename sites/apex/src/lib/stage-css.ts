@@ -32,15 +32,15 @@ export function stageCss(man: Man, urls: { tab: string; ply: string; cream: stri
   // the battens: each wave row carries its own, as its ::after (so it is drawn with the row, in the same layer, and moves with it: no more layers to paint over the moving sea). It lights its row: a band from a little over the row's crest down to a little under the next row's crest, fading out at both ends (so no edge shows across the sky, and the row in front is lit by its own batten and not by the one behind)
   out.push(`.bt.k{z-index:1;inset:0;background:var(--l-dome)}`);
   out.push(`.bt.s{z-index:9;inset:0;background:linear-gradient(to top,var(--l-sky) ${U(52)},transparent ${U(112)})}`);
-  out.push(`.row::after{content:"";position:absolute;left:-20em;right:-20em;top:-1em;font-size:var(--su);pointer-events:none}`); // em is a u here
+  out.push(`.row>.rb{position:absolute;left:-20em;right:-20em;top:-1em;font-size:var(--su);pointer-events:none}`); // em is a u here
   ROWS.forEach((r, i) => {
     const lo = i < ROWS.length - 1 ? Math.max(0, ROWS[i + 1]!.top - 7) : 0;
     const base = `var(--l${i})`;
-    out.push(`#r-${r.id}::after{height:${r.top + 1 - lo}em;background:linear-gradient(to top,${lo ? `transparent,${base} 6em` : base},${base} ${Math.max(6, r.top - 6.5 - lo)}em,${i <= 4 ? `var(--c${i})` : base} ${r.top - 1 - lo}em,transparent ${r.top + 1 - lo}em)}`);
+    out.push(`#r-${r.id}>.rb{height:${r.top + 1 - lo}em;background:linear-gradient(to top,${lo ? `transparent,${base} 6em` : base},${base} ${Math.max(6, r.top - 6.5 - lo)}em,${i <= 4 ? `var(--c${i})` : base} ${r.top - 1 - lo}em,transparent ${r.top + 1 - lo}em)}`);
   });
   out.push(`.bt{left:0;right:0;pointer-events:none}`);
   const sh2 = h(ship.art, ship.w);
-  out.push(`#b-ship::before{content:"";position:absolute;left:${U(-ship.pin[0] * ship.w - 5)};top:${U(-ship.pin[1] * sh2 - 4)};width:${U(ship.w + 10)};height:${U(sh2 + 8)};background:radial-gradient(closest-side,var(--halo),transparent)}`);
+  out.push(`#b-ship>.halo{position:absolute;left:${U(-ship.pin[0] * ship.w - 5)};top:${U(-ship.pin[1] * sh2 - 4)};width:${U(ship.w + 10)};height:${U(sh2 + 8)};background:radial-gradient(closest-side,var(--halo),transparent)}`);
   out.push(`#coast{z-index:${COAST.z};left:${U(COAST.x)};bottom:${U(COAST.y)};width:${U(COAST.w)}${COAST.mirror ? ";transform:scaleX(-1)" : ""}}`);
   FAR_SHIPS.forEach((f, i) => out.push(`.far-ship.f${i}{z-index:9;left:calc(${f.x * 100}% - var(--su) * ${f.w / 2});bottom:${U(FAR_SHIP_Y)};width:${U(f.w)}${f.flip ? ";transform:scaleX(-1)" : ""}}`));
   // the hung boards: each in its own plane (a fixed order), with its wire and ring as its own children at the same depth
