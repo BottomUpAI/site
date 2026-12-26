@@ -58,9 +58,13 @@ const rests = (r: Awaited<ReturnType<typeof observe>>) => {
 
 // The live drawings wake after the page's load, when the browser is idle (up to 2 s), then load their file; the gauge says so by putting the
 // level and the next waters into its name. Until then nothing has run, so quiet alone would prove nothing on a slow machine.
+// The wait is long for the first page a WebKit draws: with no graphics chip it took 15 s to say what is on screen on a quiet machine (2 s on
+// later pages), over 20 s on a busy one. Nothing here is timed, so a long wait hides nothing; the test's own limit leaves room for the counts after it.
+const FIRST_PAGE_MS = 75_000;
 const open = async (page: Page) => {
+  test.setTimeout(150_000);
   await page.addInitScript(COUNT); await page.goto("/builds/", { waitUntil: "load" }); await page.waitForLoadState("networkidle");
-  await expect(page.locator('.wall [data-id="tide"] > .thing')).toHaveAttribute("aria-label", /rising|falling/, { timeout: 20_000 });
+  await expect(page.locator('.wall [data-id="tide"] > .thing')).toHaveAttribute("aria-label", /rising|falling/, { timeout: FIRST_PAGE_MS });
 };
 
 const cases = [
