@@ -112,7 +112,7 @@ describe("the end of the play", () => {
       for (const k of HL.BOWS) { const mid = F(k + 0.9, { cut }).P, up = F(HL.OPEN_BY + 0.2, { cut }).P; expect(Math.abs(mid["keeper"]![2]! - up["keeper"]![2]!), `${cut} the Keeper bows`).toBeGreaterThan(8); expect(Math.abs(mid["doubter"]![2]! - up["doubter"]![2]!), `${cut} the Doubter bows`).toBeGreaterThan(8); }
       // every head bows low in turn; the Hand nods
       const up = F(HL.OPEN_BY + 0.2, { cut }).E["heads"], bowed = (k: string, d: number) => F(HL.BOWS[1]! + d + 0.6, { cut }).E["heads"][k];
-      [["B", 0], ["A", 0.45], ["C", 0.9], ["D", 1.35]].forEach(([k, d]) => expect(Math.hypot(...[0, 1].map((i) => bowed(k as string, d as number).tip[i] - up[k as string].tip[i])), `${cut} head ${k} bows`).toBeGreaterThan(15));
+      [["B", 0], ["A", 0.45], ["C", 0.9], ["D", 1.35]].forEach(([k, d]) => { const a = bowed(k as string, d as number).tip, b = up[k as string].tip; expect(a[0] - b[0], `${cut} head ${k} bows forward`).toBeGreaterThan(15); expect(a[1] - b[1], `${cut} head ${k} does not rear up`).toBeGreaterThan(-15); });
     }
   });
   test("the curtain is shut for the whole of the changeover, and for the dark; nothing is seen to swap but behind it", () => {

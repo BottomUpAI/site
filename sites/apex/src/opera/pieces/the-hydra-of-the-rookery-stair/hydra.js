@@ -182,7 +182,7 @@ export const HSTILLS = (() => {
   s.push(HL.OPEN_BY + 0.4, HL.BOWS[1] + 1.3, HL.DOWN_BY + 1.4); // the company before the house; the bow; the last card
   return [...new Set(s.map((x) => Math.round(onNod(settle(Math.min(x, HEND))) * 100) / 100))].filter((x) => x <= HEND).sort((a, b) => a - b);
 })();
-/** Stage noises by second (the page plays them only once sound has been asked for). The h-kinds are in hydra-noise.js. */
+/** Stage noises by second (the page plays them only once sound has been asked for). */
 export const HCUES = (() => {
   const c = [];
   for (let i = 0; i < 4; i++) c.push({ t: HT.down + 0.25 + i * 0.75, k: 'plank' }); // the stair
@@ -203,7 +203,7 @@ export const HCUES = (() => {
 // ---------------------------------------------------------------- where things stand in each cut
 /** Spacing for each cut (keyed as CUTS): `b` how far apart about x = 512, `ss` the scenery's scale; `vis` the curtains' share of the frame. Players take CUTS[cut].fs. `hd` shrinks the brass hand where the house is narrow, so its raised fingers stay under the rocker's head. */
 const HLAY = { narrow: { hd: 0.7, hco: 0.44, hup: 60, ho: 0.92, b: 0.62, ss: 0.8, stair: 0.3, np: 0.06, dIn: 1, rail: 0.75, hull: 1.25, hc: 0.5 }, mid: { hd: 0.75, b: 1, ss: 1, stair: 0.36, np: 0.13, dIn: 1, rail: 1, hull: 1.25 }, wide: { b: 1.45, ss: 1.18, stair: 0.4, np: 0.08, dIn: 1, rail: 1, hull: 1.25, fanA: 55, fanC: 15 } }; // (fanA, fanC: how far the stick-head and the chain lean out, so that four heads in a low room do not cover each other)
-/** How much of the frame each side curtain covers, as the house's play.css sets it (min(curtain width, N cqw)); the tests read play.css and hold these to it. */
+/** How much of the frame each side curtain covers, as the engine's stage.css sets it (min(curtain width, N cqw)). */
 export const HCURT = { narrow: 0.055, mid: 0.09, wide: 0.05 };
 /** A cut's measures: the view, players' scale, spacing; and the places, in plate x for the cut (quay places on the quay's flats, under-stage ones on the Dessous'). */
 export function hLay(cut) {
@@ -340,7 +340,7 @@ function hHeads(t, L, ox, lanternX, P, R_, E) {
   // D, the rocker (socket 0): a short thick neck that nods like a pendulum on its pin, a swinging weight below; it leans toward the lantern while it lives
   { const tt = tw(HT.dieD), dd = life.D.d, fade = 1 - smooth(dd), decay = Math.exp(-dd * 3.2) * fade, wK = smooth((t - HT.II - 0.6) / 1.6) * (1 - smooth((t - HT.climb) / 1.4)), lean0 = clamp((lanternX - sock[0][0]) / 320, -1, 1) * 13 * wK; // he leans toward the lantern only while it is down here
     const lean = lean0 * (t < HT.dieD ? 1 : fade), sw = 13 * Math.sin((2 * Math.PI * (t < HT.dieD ? t : HT.dieD + (t - HT.dieD) * 1.05)) / 2.8) * (t < HT.dieD ? 1 : decay);
-    const dir = 18 + lean + sw - 34 * bw.D; void tt;
+    const dir = 18 + lean + sw + 34 * bw.D; void tt;
     place('nD', ['segL'], [dir], sock[0], 'headD', -dir * 0.45 + 4);
     R_.nDj = -(7 + 6 * Math.sin((2 * Math.PI * Math.min(t, HT.dieD + 3)) / 2.8 + 1.2)) * (t < HT.dieD ? 1 : Math.max(0, 1 - (t - HT.dieD) / 3)) - 2 * smooth((t - HT.dieD) / 1.2);
     const rodDeg = dir; P.nDrod = [sock[0][0], sock[0][1], rodDeg, hs]; const wb = hAdd(sock[0], hRot([0, 92 * hs], rodDeg)); P.nDw = [wb[0], wb[1], rodDeg, hs];
@@ -348,23 +348,23 @@ function hHeads(t, L, ox, lanternX, P, R_, E) {
   // B, the lift (socket 1): a neck of four segments that rises and falls on a line over a pulley in the flies, a counterweight box going the other way; dies when the line is slackened: it folds, lowest first
   let bTop;
   { const tt = tw(HT.dieB), f = 26 + 15 * Math.sin((2 * Math.PI * tt) / 5.2), sway = 3 * Math.sin((2 * Math.PI * tt) / 7.3), alive = [f + sway + 6, -f + sway + 6, f + sway + 6, -f + sway + 6], dead = [10, 130, -10, 140];
-    const dirs = alive.map((a, i) => lerp(a, dead[i], smooth((life.B.d - i * 0.16) / 0.42)) - 26 * bw.B);
-    const tilt = lerp(6 * Math.sin((2 * Math.PI * tt) / 5.2 + 0.8), -24, smooth(life.B.d)) - 22 * bw.B;
+    const dirs = alive.map((a, i) => lerp(a, dead[i], smooth((life.B.d - i * 0.16) / 0.42)) + 26 * bw.B);
+    const tilt = lerp(6 * Math.sin((2 * Math.PI * tt) / 5.2 + 0.8), -24, smooth(life.B.d)) + 22 * bw.B;
     place('nB', ['segS', 'segS', 'segS', 'segS'], dirs, sock[1], 'headB', tilt);
     bTop = headPt('nB', HM.headB.top ?? [0.55, 0.1]);
   }
   // C, the chain (socket 2): six small segments weaving with a phase running up the chain; the lower jaw chatters on a cord and a weight; dies all at once in one clatter
   let cJaw, cMouth;
   { const tt = tw(HT.dieC), w = (2 * Math.PI * tt) / 3.4, base = [14, 8, 0, -8, -14, -18].map((b) => b + (L.fanC ?? 0)), alive = base.map((b, i) => b + 13 * Math.sin(w - 0.9 * i)), dead = [-72, 100, -104, 96, -82, 76];
-    const v = hBounce(life.C.d, 0.34, [0.14, 0.06, 0.025]), dirs = alive.map((a, i) => lerp(a, dead[i], v) - 11 * bw.C);
-    place('nC', ['segS', 'segS', 'segS', 'segS', 'segS', 'segS'], dirs, sock[3], 'headC', lerp(5 * Math.sin(w - 5.5) - 4, -30, v) - 25 * bw.C);
+    const v = hBounce(life.C.d, 0.34, [0.14, 0.06, 0.025]), dirs = alive.map((a, i) => lerp(a, dead[i], v) + 11 * bw.C);
+    place('nC', ['segS', 'segS', 'segS', 'segS', 'segS', 'segS'], dirs, sock[3], 'headC', lerp(5 * Math.sin(w - 5.5) - 4, -30, v) + 25 * bw.C);
     const ch = Math.max(0, Math.sin((2 * Math.PI * tt) / 0.62)); R_.nCj = -(4 + 13 * ch) * (1 - v) - 2 * v;
     cJaw = headPt('nC', [0.6, 0.98]); cMouth = headPt('nC', HM.headC.mouth);
     E.jawOpen = ch * (1 - v);
   }
   // A, the stick (socket 2): one long rigid neck rocking on a pin at its foot through a sine (head-up, tail-up), worked by a stick from under the stage; dies when the stick is let go:
   // it topples forward, toward the house (seen foreshortened along its length), in one long fall with a small bounce
-  { const fa = L.fanA ?? 26, tt = tw(HT.dieA), a0 = fa + 8 * Math.sin((2 * Math.PI * tt) / 4.6), v = hBounce(life.A.d, 0.56, [0.08, 0.03]), dir = lerp(a0, fa, v) - 30 * bw.A, sy = 1 - 0.8 * v;
+  { const fa = L.fanA ?? 26, tt = tw(HT.dieA), a0 = fa + 8 * Math.sin((2 * Math.PI * tt) / 4.6), v = hBounce(life.A.d, 0.56, [0.08, 0.03]), dir = lerp(a0, fa, v) + 30 * bw.A, sy = 1 - 0.8 * v;
     place('nA', ['segL', 'segL'], [dir, dir - 3], sock[2], 'headA', lerp(-2 - 0.9 * (a0 - fa), -6, v), sy);
     P.nAstick = [sock[2][0], sock[2][1], dir, hs];
   }

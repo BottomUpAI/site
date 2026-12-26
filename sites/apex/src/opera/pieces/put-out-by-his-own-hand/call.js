@@ -1,6 +1,6 @@
 // The curtain call, after the Tag: the house lights come up, the curtain opens on the company in a line, they bow twice toward the middle, and it closes on FINIS.
 // Rigid boards: a bow is the whole board tipped on its feet, as a toy theatre's players bow. A pure function of the play's clock, like the acts.
-import { smooth } from '../../engine/theatre.js';
+
 import { callOf } from '../../engine/call.js';
 import { FEET, SHOULDER, T2, cutOf } from './stage.js';
 

@@ -46,7 +46,7 @@ test("the page has no axe violations, before Begin and after", async ({ page }) 
 });
 
 for (const [w, h] of SIZES) {
-  test(`${w}x${h}: while a line is down its speaker is whole between the curtains, turned to show a face, and in front of what stands behind him`, async ({ page }) => {
+  test(`${w}x${h}: while a line is down its speaker is whole between the curtains, turned to show a face`, async ({ page }) => {
     test.setTimeout(120_000);
     const bad = await open(page, w, h);
     const cards = await page.evaluate(() => window.__opera.CARDS);
