@@ -8,5 +8,7 @@ export const PAGES: PageCase[] = [
   { name: "page-long", path: "/long/", status: 200, visual: true },
   { name: "page-short", path: "/short/", status: 200, visual: true },
   { name: "page-described", path: "/described/", status: 200, visual: false },
+  // A removed page's old address: the short page that sends the reader to the front.
+  { name: "moved", path: "/mathematics/", status: 200, visual: false },
   { name: "404", path: "/definitely-missing/", status: 404, visual: true },
 ];

@@ -16,7 +16,7 @@ export const PAGES = [
   ["blog-day", "blog", "/2026/12/22/"],
   ["blog-post", "blog", "/2026/12/07/the-story-so-far/"],
   ["wiki", "wiki", "/"],
-  ["wiki-page", "wiki", "/mathematics/"],
+  ["wiki-page", "wiki", "/the-agents/"],
   ["notebooks", "notebooks", "/"],
   ["notebook", "notebooks", "/arrays/"],
 ];

@@ -1,6 +1,6 @@
 ---
-// A list of pages: each with its title, when it was last revised, and its
-// description if it has one.
+// A list of pages as cards: each with its title, its own first sentence (what the page itself says first, not a summary written
+// beside it) and when it was last revised.
 import Text from "@bottomuplabs/ui/Text.astro";
 import type { Page } from "../lib/content.ts";
 
@@ -21,9 +21,9 @@ const { pages, name } = Astro.props;
           <Text value={page.title} />
         </a>
         <time datetime={page.revised}>{page.revised}</time>
-        {page.description !== undefined && (
+        {page.lead !== "" && (
           <p>
-            <Text value={page.description} />
+            <Text value={page.lead} />
           </p>
         )}
       </li>
@@ -37,6 +37,8 @@ const { pages, name } = Astro.props;
     margin: 0;
     padding: 0;
     max-width: var(--measure);
+    display: grid;
+    gap: var(--space-3);
   }
 
   li {
@@ -45,10 +47,11 @@ const { pages, name } = Astro.props;
     align-items: baseline;
     justify-content: space-between;
     column-gap: var(--space-4);
-  }
-
-  li + li {
-    margin-top: var(--space-3);
+    padding: var(--space-3);
+    background: var(--plate-bg, transparent);
+    border: 1px solid var(--plate-edge, var(--color-rule));
+    border-top: 3px solid var(--chart-brass, var(--color-rule));
+    border-radius: 0 0 6px 6px;
   }
 
   .title {

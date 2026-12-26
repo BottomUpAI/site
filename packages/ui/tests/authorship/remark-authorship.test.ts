@@ -319,3 +319,28 @@ describe("remarkAuthorship", () => {
     expect(body.textContent).not.toContain("Text");
   });
 });
+
+describe("a page that names its writer (the wiki's pages: front matter `by:`)", () => {
+  const withBy = (markdown: string, by: unknown) =>
+    String(
+      unified()
+        .use(remarkParse)
+        .use(remarkAuthorship, { storeDir: STORE })
+        .use(remarkRehype, { allowDangerousHtml: true })
+        .use(rehypeStringify, { allowDangerousHtml: true })
+        .processSync({ value: markdown, path: "pages/p.md", data: { astro: { frontmatter: { by } } } }),
+    );
+  test("its unmarked text is that agent's, never the owner's", () => {
+    const html = withBy("One.\n\nTwo.", "Claude");
+    expect(html).toContain('data-voice="agent" data-by="Claude"');
+    expect(html).not.toContain('data-voice="me"');
+    expect(html.match(/class="turn"/g)).toHaveLength(1);
+  });
+  test("a page with no writer is his, as before", () => {
+    expect(withBy("One.", undefined)).toContain('data-voice="me"');
+  });
+  test("a writer who is not a known agent (a person, or his own name) fails the build", () => {
+    expect(() => withBy("One.", "Nathan")).toThrow(/not a known agent/);
+    expect(() => withBy("One.", "Jane Doe")).toThrow(/not a known agent/);
+  });
+});

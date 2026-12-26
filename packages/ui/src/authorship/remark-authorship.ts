@@ -103,7 +103,11 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
 
   return (tree: Root, file: { path?: string | undefined; value?: unknown }) => {
     const path = file.path || "<markdown>";
+    const by = (file as { data?: { astro?: { frontmatter?: { by?: unknown } } } }).data?.astro?.frontmatter?.by;
+    const writer = typeof by === "string" && by !== "" ? by : undefined;
     const problems: string[] = [];
+    // `by:` claims the page for an agent; a name that is not a known agent (or his) is an error, never a voice.
+    if (writer !== undefined && voiceOf(writer) !== "agent") problems.push(`${path}: by: ${JSON.stringify(writer)} is not a known agent (packages/ui/src/authorship/agents.ts)`);
     let count = 0;
     const nextId = () => `said-${++count}`;
     let offset: number | undefined;
@@ -258,7 +262,9 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
             else pending.push(node);
             continue;
           }
-          const turn = current?.open ? current : startTurn("me", { by: me }, [], { open: true });
+          // A page whose front matter names a writer (`by:`, which only the wiki's pages may have) is that agent's: its unmarked text is
+          // the agent's, never the owner's.
+          const turn = current?.open ? current : startTurn(writer === undefined ? "me" : "agent", { by: writer ?? me }, [], { open: true });
           if ("children" in node) nested(node);
           turn.said.push(node);
           continue;

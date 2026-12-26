@@ -22,6 +22,17 @@ test("a page: its beads, outside the reading column, and the same words as ever"
   expect(await page.locator(".ruler").evaluate((r) => getComputedStyle(r, "::after").content)).toBe("none");
 });
 
+test("history is drawn only where there is some: a page with one revision has no ruler and no count", async ({ page }) => {
+  await page.goto("/short/", { waitUntil: "networkidle" });
+  await expect(page.locator(".ruler")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(/\d+ revisions?/);
+  // `long` has six in the fixtures (more than five), so the front's drawer and its ruler are there.
+  if (CHART) {
+    await page.goto("/long/", { waitUntil: "networkidle" });
+    await expect(page.locator("header .ruler svg")).toHaveAttribute("aria-label", /^6 revisions/);
+  }
+});
+
 test("320px, no sideways scroll, with the drawer", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/", { waitUntil: "networkidle" });

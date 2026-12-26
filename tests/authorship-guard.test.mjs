@@ -89,7 +89,7 @@ function siteRepo() {
   writeFileSync(join(root, "sites/blog/src/content/posts/post.md"), POST);
   writeFileSync(join(root, "sites/blog/src/content/posts/_template.md"), POST);
   writeFileSync(join(root, "sites/apex/src/content/pages/about.md"), POST);
-  writeFileSync(join(root, "sites/wiki/src/content/pages/page.md"), POST);
+  writeFileSync(join(root, "sites/apex/src/content/pages/page.md"), POST);
   mkdirSync(join(root, "sites/apex/src/content/pages/lines"));
   writeFileSync(join(root, "sites/apex/src/content/pages/lines/2026-12-21.md"), "his line\n");
   return root;
@@ -98,7 +98,7 @@ function siteRepo() {
 test("guarded folders are his", () => {
   const root = siteRepo();
   assert.ok(guardedPath(root, join(root, "sites/blog/src/content/posts/post.md")));
-  assert.ok(guardedPath(root, join(root, "sites/wiki/src/content/pages/page.md")));
+  assert.ok(guardedPath(root, join(root, "sites/apex/src/content/pages/page.md")));
   assert.ok(guardedPath(root, join(root, "sites/apex/src/content/pages/about.md")));
   assert.ok(guardedPath(root, join(root, "sites/apex/src/content/pages/lines/2026-12-22.md")), "his daily line");
   assert.ok(guardedPath(root, join(root, "sites/blog/src/content/posts/new.md")), "a file not yet written");
@@ -193,7 +193,7 @@ test("hook: Write", () => {
   const root = siteRepo();
   assert.equal(hook({ tool_name: "Write", tool_input: { file_path: postIn(root), content: `${POST}\n<!-- quote:${UUID} -->\n` } }).code, 0);
   assert.equal(hook({ tool_name: "Write", tool_input: { file_path: postIn(root), content: "Agent text.\n" } }).code, 2);
-  const created = hook({ tool_name: "Write", tool_input: { file_path: join(root, "sites/wiki/src/content/pages/new.md"), content: POST } });
+  const created = hook({ tool_name: "Write", tool_input: { file_path: join(root, "sites/apex/src/content/pages/new.md"), content: POST } });
   assert.equal(created.code, 2, "a new page");
   assert.match(created.stderr, /new\.md/);
 });
@@ -307,9 +307,9 @@ test("check-branch: tags, the store, days and templates pass", () => {
 
 test("check-branch: new, deleted and renamed files fail", () => {
   const { root, run, branch } = branchRepo();
-  branch("agent/new", () => writeFileSync(join(root, "sites/wiki/src/content/pages/new.md"), POST));
+  branch("agent/new", () => writeFileSync(join(root, "sites/apex/src/content/pages/new.md"), POST));
   branch("agent/delete", () => rmSync(join(root, "sites/apex/src/content/pages/about.md")));
-  branch("agent/rename", () => run("mv", "sites/wiki/src/content/pages/page.md", "sites/wiki/src/content/pages/moved.md"));
+  branch("agent/rename", () => run("mv", "sites/apex/src/content/pages/page.md", "sites/apex/src/content/pages/moved.md"));
   branch("agent/case", () => {
     mkdirSync(join(root, "sites/blog/src/content/Posts"), { recursive: true });
     writeFileSync(join(root, "sites/blog/src/content/Posts/sneaky.md"), POST);
@@ -518,4 +518,11 @@ test("check-branch: a branch that tags a line fails", () => {
   const result = check(root, ["main", "agent/line"]);
   assert.equal(result.code, 1);
   assert.match(result.out, /lines\/2026-12-21\.md: his daily line/);
+});
+
+test("the wiki's folder is not his: nothing in it is guarded (the agents' pages are signed by their writer)", () => {
+  const root = mkdtempSync(join(tmpdir(), "guard-wiki-"));
+  assert.ok(!GUARDED.some((f) => f.startsWith("sites/wiki")));
+  assert.ok(!guardedPath(root, join(root, "sites/wiki/src/content/pages/the-agents.md")));
+  rmSync(root, { recursive: true });
 });

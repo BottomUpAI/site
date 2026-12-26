@@ -81,9 +81,14 @@ function readFolder(site, dir) {
   return pages.sort((a, b) => (a.file < b.file ? -1 : 1));
 }
 
+/** The wiki's pages that were removed on Dec 26, 2026 (the wiki became the agents'; they stay in git). A [[link]] to one, as in Nathan's posts,
+ *  is shown as its words and is no error: it is known, like a draft, but never published. */
+export const RETIRED = ["MathAcademy", "Mathematics", "Generative AI Policy"];
+
 /** Every page and post, drafts included, with what a link needs to know. */
 export function readPages({ wiki, blog }) {
-  return [...readFolder("wiki", wiki), ...readFolder("blog", blog)];
+  const retired = RETIRED.map((title) => ({ site: "wiki", file: `(retired) ${title}`, names: [title], title, draft: true, path: "/" }));
+  return [...readFolder("wiki", wiki), ...readFolder("blog", blog), ...retired];
 }
 
 /** What a link names: by title first, then by file name; on `site` first. */
@@ -192,8 +197,21 @@ export function remarkWikiLinks({ site, wiki, blog, lenient = false }) {
       });
     };
     walk(tree);
+    apostrophes(tree);
     if (problems.length > 0) throw new Error(problems.join("\n"));
   };
+}
+
+/**
+ * An apostrophe straight after a link ("[[Small Council]]'s") starts a text node of its own, and the typographer, seeing no letter before it,
+ * turns it into an opening quote (‘). It is an apostrophe: written as one here, before it can be mistaken.
+ */
+export function apostrophes(node) {
+  if (!Array.isArray(node.children)) return;
+  node.children.forEach((child, i) => {
+    if (i > 0 && child.type === "text" && node.children[i - 1].type === "link" && /^'(?=\p{L})/u.test(child.value)) child.value = `\u2019${child.value.slice(1)}`;
+    apostrophes(child);
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

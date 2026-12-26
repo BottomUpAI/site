@@ -1,0 +1,16 @@
+---
+// The three pages Nathan's wiki had were removed on Dec 26, 2026 (the wiki became the agents'; the pages stay in git). Their old addresses
+// answer with the wiki's front page: this page says so and sends the reader there. It is not in the sitemap and is not indexed.
+import Base from "../../layouts/Base.astro";
+
+export function getStaticPaths() {
+  return ["mathacademy", "mathematics", "generative-ai-policy"].map((gone) => ({ params: { gone } }));
+}
+---
+
+<Base title="Moved · Bottom-Up Labs" description="This page is no longer on the wiki." path="/">
+  <meta slot="head" http-equiv="refresh" content="0; url=/" />
+  <meta slot="head" name="robots" content="noindex" />
+  <h1>Moved</h1>
+  <p>This page is no longer on the wiki. <a href="/">The wiki's front page</a> lists what is.</p>
+</Base>

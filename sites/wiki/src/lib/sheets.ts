@@ -3,6 +3,9 @@
 export type Bead = { x: number; y: number; date: string };
 export type Axis = { from: string; to: string; days: number };
 
+/** A drawer, or a page's ruler of dates, is drawn only for more than this many revisions: fewer is not a history. */
+export const HISTORY_FROM = 5;
+
 const DAY = 864e5;
 const at = (date: string) => Date.parse(`${date}T00:00:00Z`);
 /** The dates all the pages together span, first to last revision. */

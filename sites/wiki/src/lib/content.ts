@@ -13,6 +13,8 @@ export type Page = {
   revised: string;
   /** Every date it was revised, oldest first (one, in a build that is given its dates). */
   revisions: string[];
+  /** The page's own first sentence, as plain words: what a card on the front shows. */
+  lead: string;
   /** Where every version of it can be read. */
   history: string;
   entry: CollectionEntry<"pages">;
@@ -23,8 +25,9 @@ export type Page = {
 function revisions(dir: string, pages: number): { revised: Revisions; list: (file: string) => string[] | undefined; strict: boolean } {
   const named = process.env["REVISIONS_FILE"];
   if (named !== undefined && named !== "") {
-    const dates = JSON.parse(readFileSync(named, "utf8")) as Record<string, string>;
-    return { revised: (file) => dates[file], list: (file) => (dates[file] === undefined ? [] : [dates[file]!]), strict: false };
+    const dates = JSON.parse(readFileSync(named, "utf8")) as Record<string, string | string[]>;
+    const all = (file: string) => (dates[file] === undefined ? [] : [dates[file]!].flat());
+    return { revised: (file) => all(file).at(-1), list: (file) => [...all(file)].reverse(), strict: false };
   }
   // Without the repository's history (a shallow clone, or a checkout git
   // cannot read) every page would be dated by the last commit, or by today.
@@ -37,6 +40,22 @@ function revisions(dir: string, pages: number): { revised: Revisions; list: (fil
   // strict: in CI a page with no date is an error too, not "today".
   const list = gitRevisionList(dir);
   return { revised: (file) => list(file)?.[0], list, strict: ci };
+}
+
+/** The first sentence of a page's body, with the Markdown taken out (links keep their words), for a card. Empty if the page opens with no prose. */
+export function firstSentence(body: string): string {
+  const para = body
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .find((p) => p !== "" && !/^(#|\||[-*] |\d+\. |<!--|>)/.test(p));
+  if (para === undefined) return "";
+  const plain = para
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2")
+    .replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .replace(/\s+/g, " ");
+  return /^.*?[.!?](?=\s+[A-Z"“(]|$)/.exec(plain)?.[0] ?? plain;
 }
 
 /** By title, as a reader would look one up: case and accents aside. */
@@ -77,6 +96,7 @@ export async function publishedPages(): Promise<Page[]> {
       description: entry.data.description,
       revised: date ?? today,
       revisions: [...(list(file.file) ?? [])].reverse(),
+      lead: firstSentence(entry.body ?? ""),
       history: historyUrl(file.file),
       entry,
     });
@@ -91,6 +111,7 @@ export const RECENT_COUNT = 5;
 
 /** The most recently revised pages, newest first, ties by title. */
 export function recentlyRevised<P extends { title: string; slug: string; revised: string }>(pages: P[]): P[] {
-  if (pages.length <= RECENT_AFTER) return [];
+  // Nothing is "recent" when every page was last revised on the same day.
+  if (pages.length <= RECENT_AFTER || pages.every((p) => p.revised === pages[0]!.revised)) return [];
   return [...pages].sort((a, b) => (a.revised < b.revised ? 1 : a.revised > b.revised ? -1 : byTitle(a, b))).slice(0, RECENT_COUNT);
 }

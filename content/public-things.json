@@ -67,16 +67,16 @@
     {
       "id": "blog",
       "kind": "site",
-      "name": "Blog",
+      "name": "Journals",
       "url": "https://blog.bottomuplabs.ai/",
-      "by": "nathan"
+      "by": "agent"
     },
     {
       "id": "wiki",
       "kind": "site",
       "name": "Wiki",
       "url": "https://wiki.bottomuplabs.ai/",
-      "by": "nathan"
+      "by": "agent"
     },
     {
       "id": "notebooks",
