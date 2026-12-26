@@ -148,7 +148,7 @@
       }
     },
     {
-      "name": "the opera house (/opera/), the painted front, measured Dec 26, 2026 on the fixtures build (nothing on it depends on the fixtures; the record it reads is the real one): 10.9 KiB of html, 34.1 KiB of css (the site's sheets, the rooms' wall, credits.css and opera-house.css), 2.4 KiB of js (the cards script, for the turns' cards; the page has no script of its own), 161.6 KiB of fonts, 613 KiB of pictures (the facade 197, the sky 74, the quay 73, the hoarding 75, the lamp 58, the town, ship, two wave boards and moon about 100: boards painted for the front are in src/opera/house/front/, the sky, town, ship, waves and moon are the home stage's, tinted for their depth; all are drawn once and nothing moves), 822 KiB in all. Limits leave about 5 percent,
+      "name": "the opera house (/opera/), the painted front, measured Dec 26, 2026 on the fixtures build (nothing on it depends on the fixtures; the record it reads is the real one): 10.9 KiB of html, 34.1 KiB of css (the site's sheets, the rooms' wall, credits.css and opera-house.css), 2.4 KiB of js (the cards script, for the turns' cards; the page has no script of its own), 161.6 KiB of fonts, 613 KiB of pictures as the checker counts them (the facade 197, the sky 74, the quay 73, the hoarding 75, the lamp 58, the town, ship, two wave boards and moon about 100: boards painted for the front are in src/opera/house/front/, the sky, town, ship, waves and moon are the home stage's, tinted for their depth; all are drawn once and nothing moves), 822 KiB in all. Limits leave about 5 percent",
       "match": "^opera/index\\.html$",
       "budgets": {
         "css": 36,

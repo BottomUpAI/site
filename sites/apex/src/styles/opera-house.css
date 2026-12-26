@@ -4,7 +4,7 @@
    hoarding the season's playbills are pasted on. The picture is as wide as the window and is sized by the facade's width (--fw); nothing moves,
    so it costs nothing at rest. The page's wall is the rooms' (room.css); paper hung on it is cream with dark ink in either scheme. Screen only. */
 @media screen {
-.of { --fw: clamp(21rem, max(68cqw, min(86cqw, 42rem)), min(62rem, calc((100svh - 6.5rem) / 0.95))); --night: #0b1230; position: relative; container-type: inline-size;
+.of { --fw: clamp(18.5rem, max(68cqw, min(86cqw, 42rem)), min(62rem, calc((100svh - 6.5rem) / 0.95))); --night: #0b1230; position: relative; container-type: inline-size;
   margin: calc(-1 * var(--space-6)) calc(50% - 50vw) 0 calc(50% - 50vw - (var(--page-pad) - var(--page-pad-end)) / 2); width: 100vw; max-width: 100vw; overflow-x: clip; }
 html[data-look="chart"] body { overflow-x: clip; }
 .of-scene { position: relative; height: calc(var(--fw) * 0.925 + 2.5rem); overflow: hidden; isolation: isolate; background: var(--night); }
@@ -14,17 +14,18 @@ html[data-look="chart"] body { overflow-x: clip; }
 .of-scene > :not(.of-sky) { z-index: 2; }
 .of-scene > .of-in { position: absolute; }
 .of-moon { left: 11%; top: 6%; width: clamp(2.5rem, 6.5cqw, 6rem); height: auto; opacity: 0.92; }
-.of-town { left: 50%; bottom: calc(var(--fw) * 0.27); width: max(100cqw, calc(var(--fw) * 1.1)); height: auto; transform: translateX(-50%); }
-.of-sea { left: 0; right: 0; bottom: 0; height: calc(var(--fw) * 0.3); background: linear-gradient(#1a2a58, #0d1634 80%); }
-.of-sea > i { position: absolute; left: 0; right: 0; background-repeat: repeat-x; }
+.of-town { left: 50%; bottom: calc(var(--fw) * 0.285); width: max(100cqw, calc(var(--fw) * 1.1)); height: auto; transform: translateX(-50%); }
+.of-sea { left: 0; right: 0; bottom: 0; height: calc(var(--fw) * 0.3); background: linear-gradient(rgba(255, 170, 90, 0.28), transparent 7%), linear-gradient(#22346a, #0d1634 80%); }
+.of-sea > * { position: absolute; max-width: none; }
+.of-sea > i {  left: 0; right: 0; background-repeat: repeat-x; }
 .of-swell { top: -2px; height: calc(var(--fw) * 0.075); background-image: url("../opera/house/front/swell.webp"); background-size: auto 100%; }
 .of-chop { bottom: calc(var(--fw) * 0.1); height: calc(var(--fw) * 0.08); background-image: url("../opera/house/front/chop.webp"); background-size: auto 100%; }
-.of-ship { left: 1%; bottom: calc(var(--fw) * 0.17); width: calc(var(--fw) * 0.3); height: auto; }
+.of-ship { right: 3%; bottom: calc(var(--fw) * 0.115); width: calc(var(--fw) * 0.26); height: auto; transform: scaleX(-1); }
 .of-stage { left: 50%; bottom: calc(var(--fw) * 0.075); width: var(--fw); height: calc(var(--fw) * 0.6917); margin-left: calc(var(--fw) / -2); container-type: inline-size; z-index: 3; }
 .of-facade { left: 0; top: 0; width: 100%; height: 100%; }
-/* the name on the signboard is set, not painted */
-.of-sign { left: 29.5%; width: 41%; top: 49.6%; height: 7.6%; margin: 0; padding: 0; border: 0; display: grid; place-items: center; text-align: center; white-space: nowrap;
-  font: 600 4.4cqw/1 var(--font-display, var(--font-body)); letter-spacing: 0.1em; text-transform: uppercase; color: #f0d9a0; text-shadow: 0 1px 0 #2a0b10, 0 0 0.5cqw rgba(255, 210, 120, 0.35); }
+/* the name on the signboard is drawn (the svg in the page), with its words kept for readers who cannot see it */
+.of-sign { left: 29.7%; width: 40.6%; top: 49.9%; height: 7.2%; margin: 0; padding: 0; border: 0; display: block; }
+.of-sign svg { display: block; width: 100%; height: 100%; }
 html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-bottom: 0; }
 /* the doorway's light on the steps and the quay */
 .of-spill { left: 24%; width: 52%; top: 78%; height: 48%; background: radial-gradient(closest-side, rgba(255, 200, 110, 0.42), rgba(255, 170, 70, 0.14) 50%, transparent); pointer-events: none; }
@@ -32,19 +33,19 @@ html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-b
 .of-lamp-r { left: auto; right: -5%; }
 .of-lamp::before { content: ""; position: absolute; left: 50%; top: 0; width: 520%; aspect-ratio: 1; transform: translate(-50%, -26%); background: radial-gradient(circle, rgba(255, 205, 120, 0.55), rgba(255, 170, 70, 0.15) 40%, transparent 68%); pointer-events: none; }
 .of-lamp img { position: relative; width: 100%; height: auto; display: block; }
-.of-in { left: 50%; bottom: calc(var(--fw) * 0.02); transform: translateX(-50%); z-index: 6; }
+.of-in { left: 50%; padding: 0.55rem 1.1rem; min-width: 0; font-size: 0.85rem; bottom: calc(var(--fw) * 0.02); transform: translateX(-50%); z-index: 6; }
 .of-quay { left: 0; right: 0; bottom: 0; height: calc(var(--fw) * 0.125); background: url("../opera/house/front/quay.webp") 50% 100% / auto 100% repeat-x, #0a101c; z-index: 4; }
 
 /* the street: the hoarding of bills stands on the same dark pavement, a lamp-lit board at each end of the season */
 .of-street { position: relative; z-index: 5; padding: 0 var(--page-pad, 1rem) var(--space-6); background: linear-gradient(#0a101c, #0f1828 60%, transparent); margin-top: -0.5px; }
 .oh-lit { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
 .oh-lit .of-lamp { display: none; position: absolute; }
-@media (min-width: 52rem) { .oh-lit .of-lamp { display: block; bottom: 0.5rem; left: -5.2rem; width: 3.2rem; } .oh-lit .of-lamp-r { left: auto; right: -5.2rem; } }
+@media (min-width: 52rem) { .oh-lit:not(.oh-wide) .of-lamp { display: block; bottom: 0.5rem; left: -5.2rem; width: 3.2rem; } .oh-lit:not(.oh-wide) .of-lamp-r { left: auto; right: -5.2rem; } }
 .of-street > .turn { max-width: none; margin-top: var(--space-4); }
 .of-street .turn { --voice: #7d93b3; --voice-text: #a9bad3; }
 .oh-pieces { list-style: none; margin: 0 auto; padding: 0; width: fit-content; max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-3);
   border: solid transparent; border-width: 4.5rem 3.2rem 3.5rem; border-image: url("../opera/house/front/hoarding.webp") 59 51 46 51 fill / 4.5rem 3.2rem 3.5rem 3.2rem stretch;
-  box-shadow: 0 1.6rem 1.4rem -1.2rem #000; box-sizing: border-box; }
+  box-shadow: 0 1.6rem 1.4rem -1.2rem #000; box-sizing: border-box; padding-bottom: 1.2rem; }
 .oh-pieces li { flex: 0 1 17rem; min-width: 0; margin: 0; }
 .oh-pieces li:nth-child(odd) { transform: rotate(-0.6deg); }
 .oh-pieces li:nth-child(even) { transform: rotate(0.5deg) translateY(0.3rem); }
@@ -62,7 +63,7 @@ html[data-look="chart"] .of-sign { padding-bottom: 0; border-bottom: 0; margin-b
 .oh-bill a:not(.oh-button) { color: #7a1f1f; text-decoration: underline dotted 1px; text-underline-offset: 3px; }
 .oh-bill a:not(.oh-button):hover, .oh-bill a:not(.oh-button):focus-visible { text-decoration-style: solid; }
 .oh-bill a:focus-visible, .oh-button:focus-visible { outline: 3px solid #1f4e8c; outline-offset: 3px; }
-.of .oh-button:focus-visible { outline-color: var(--brass-hi, #e9d08e); }
+.of-scene .oh-button:focus-visible { outline-color: var(--brass-hi, #e9d08e); }
 .oh-play { margin: 0.9rem 0 0; }
 .oh-button { display: inline-block; min-width: 7.5rem; padding: 0.7rem 1.4rem; font: 700 1rem/1 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: #fbeccb; background: #7a1f1f; border: 2px solid #3d0d12; border-radius: 3px; box-shadow: inset 0 0 0 2px #b08d4a, 0 2px 0 #3d0d12; text-decoration: none; }
 .oh-button:hover { background: #8d2626; }
@@ -78,30 +79,39 @@ main > .turn:has(.oh-programme) { margin-top: var(--space-5); --voice: #7d93b3; 
 .oh-programme .cr-group { margin-block: var(--space-4) 0; text-align: left; }
 .oh-programme .cr-group h2 { text-align: center; }
 .oh-programme .cr-group ul { display: block; margin-top: var(--space-3); }
+@media (max-width: 30rem) { .cr-lead-dots { display: none; } .oh-programme .cr-dates { flex-basis: 100%; } }
 @media (min-width: 46rem) { .oh-programme .cr-group:not(.cr-paint) ul { columns: 2; column-gap: var(--space-5); } }
 .oh-programme .cr-group li { break-inside: avoid; margin: 0 0 var(--space-2); }
 .cr-row { display: flex; align-items: baseline; gap: 0.35rem; margin: 0; }
 .oh-programme .cr-name { display: inline; font: 600 var(--step-1)/1.2 var(--font-display, var(--font-body)); text-wrap: auto; }
 span.cr-name { text-decoration: none; }
 .oh-programme .cr-dates { display: inline; margin: 0; font-size: 0.68rem; }
+.cr-row { flex-wrap: wrap; }
 .cr-lead-dots { flex: 1 1 1rem; min-width: 1rem; align-self: end; border-bottom: 2px dotted #8a7b55; margin-bottom: 0.3em; }
 .cr-role { margin: 0; font-size: var(--step--1); font-style: italic; text-wrap: pretty; }
 .cr-more { margin: 0.1rem 0 0; font-size: var(--step--1); }
-.cr-more summary { cursor: pointer; display: inline-block; font: 500 0.68rem/1.6 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: #5a4e36; list-style-position: inside; padding: 0.15rem 0; }
+.oh-by-all summary, .cr-more summary { cursor: pointer; display: inline-block; font: 500 0.68rem/1.6 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: #5a4e36; list-style-position: inside; padding: 0.15rem 0; }
 .cr-more summary:focus-visible { outline: 3px solid #1f4e8c; outline-offset: 2px; }
 .oh-programme .cr-more .cr-line { margin: 0.2rem 0 0.3rem; max-width: none; }
-.oh-programme .cr-paint p { margin-inline: auto; text-align: center; }
+.oh-programme .cr-paint { margin-top: var(--space-3); text-align: center; }
+.oh-programme .cr-paint p { margin: 0.4rem auto 0; text-align: center; max-width: 36rem; }
+.oh-by-all summary { display: block; text-align: center; }
+.oh-by-all { margin: 0.2rem 0; }
 }
 @media print {
-  .of-scene, .of-lamp, .of-spill { display: none; }
+  .of::before, .of-scene::before, .of-lamp, .of-spill, .of-in { display: none; }
+  .of { margin: 0; width: auto; }
+  .of-scene { height: auto; background: none; overflow: visible; }
+  .of-scene > :not(.of-stage), .of-stage > :not(.of-sign) { display: none; }
+  .of-stage { position: static; width: auto; height: auto; margin: 0; }
+  .of-sign { position: static; width: auto; height: auto; }
+  .of-sign svg { display: none; }
+  .of-sign .oh-sr { position: static; width: auto; height: auto; clip-path: none; font: 600 1.6rem/1.2 var(--font-display, var(--font-body)); }
   .of-street { background: none; padding: 0; }
-  .oh-pieces { border: 0; box-shadow: none; display: block; width: auto; }
+  .of-street > .turn { margin-top: 0; }
+  .oh-pieces { border: 0; box-shadow: none; display: block; width: auto; padding: 0; }
   .oh-pieces li { margin: 0 0 1rem; transform: none; }
   .oh-bill { box-shadow: none; border: 1px solid #000; background: none; }
   .oh-button { color: #000; background: none; box-shadow: none; border-color: #000; }
-  .of-in { display: none; }
-  .oh-programme .cr-more:not([open]) .cr-line { display: block; }
-  .of { margin: 0; width: auto; }
-  .of-street > .turn { margin-top: 0; }
-  h1.of-sign { position: static; }
+  .cr-more::details-content { content-visibility: visible; }
 }

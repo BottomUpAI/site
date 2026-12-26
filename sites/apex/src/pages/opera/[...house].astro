@@ -30,25 +30,47 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
 
 <Base title="Opera House · Bottom-Up Labs" description="The opera house: tonight’s piece, and the pieces the door lets in." path="/opera/" room={false}>
   <div class="of">
-    <div class="of-scene" aria-hidden="false">
+    <div class="of-scene">
       <img class="of-sky" src={sky} alt="" width="900" height="1128" decoding="async" fetchpriority="high" />
       <img class="of-moon" src={moon} alt="" width="200" height="205" decoding="async" />
       <img class="of-town" src={town} alt="" width="1300" height="468" decoding="async" />
-      <div class="of-sea"><i class="of-swell"></i><i class="of-chop"></i></div>
-      <img class="of-ship" src={ship} alt="" width="560" height="424" decoding="async" />
+      <div class="of-sea"><i class="of-swell"></i><img class="of-ship" src={ship} alt="" width="560" height="424" decoding="async" /><i class="of-chop"></i></div>
       <div class="of-stage">
         <img class="of-facade" src={facade} alt="" width="1100" height="761" decoding="async" fetchpriority="high" />
-        <h1 class="of-sign">Opera House</h1>
+        <h1 class="of-sign">
+          <svg viewBox="-2 -2 133 18" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="of-gilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a0" /><stop offset=".5" stop-color="#d9b25c" /><stop offset="1" stop-color="#a87a2c" /></linearGradient>
+              <g id="of-word">
+                <rect x="1.1" y="1.1" width="7.8" height="11.8" rx="3.9" />
+                <path transform="translate(12 0)" d="M1.1 12.9V1.1H5.5a3.4 3.4 0 0 1 0 6.8H1.1" />
+                <path transform="translate(24 0)" d="M8.9 1.1H1.1V12.9H8.9M1.1 7H7" />
+                <path transform="translate(36 0)" d="M1.1 12.9V1.1H5.5a3.4 3.4 0 0 1 0 6.8H1.1M5 8l3.9 4.9" />
+                <path transform="translate(48 0)" d="M.9 12.9 5 1.1l4.1 11.8M2.6 8.6h4.8" />
+                <path transform="translate(70 0)" d="M1.1 1.1V12.9M8.9 1.1V12.9M1.1 7H8.9" />
+                <rect transform="translate(82 0)" x="1.1" y="1.1" width="7.8" height="11.8" rx="3.9" />
+                <path transform="translate(94 0)" d="M1.1 1.1V8.4a3.9 4.5 0 0 0 7.8 0V1.1" />
+                <path transform="translate(106 0)" d="M8.6 3.1C7.2.7 1.4.9 1.4 4S8.6 6.9 8.6 10 3 13.4 1.2 11" />
+                <path transform="translate(118 0)" d="M8.9 1.1H1.1V12.9H8.9M1.1 7H7" />
+              </g>
+            </defs>
+            <g fill="none" stroke-linejoin="miter">
+              <use href="#of-word" stroke="#1f060a" stroke-width="3.1" transform="translate(.7 .9)" opacity=".85" />
+              <use href="#of-word" stroke="url(#of-gilt)" stroke-width="2.2" />
+            </g>
+          </svg>
+          <span class="oh-sr">Opera House</span>
+        </h1>
         <i class="of-spill"></i>
         <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
         <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" /></span>
       </div>
       <div class="of-quay"></div>
-      <a class="oh-button of-in" href={`/opera/${tonight.slug}/`}>Play<span class="oh-sr"> {tonight.title}</span></a>
+      <a class="oh-button of-in" href={`/opera/${tonight.slug}/`}>Come in<span class="oh-sr"> to {tonight.title}</span></a>
     </div>
     <div class="of-street">
       <Turn voice="agent" by="Claude" card="Claude · the playbills, from the pieces’ records" idPrefix="opera-bill">
-        <div class="oh-lit">
+        <div class={`oh-lit${all.length > 2 ? " oh-wide" : ""}`}>
         <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
         <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
         <ul class="oh-pieces oh-hoarding" aria-label="The season">
@@ -68,7 +90,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
                       <time datetime={f.entry.date}>{day(f.entry.date)}</time>
                     </p>
                   ))}
-                  <p class="oh-play"><a class="oh-button oh-sm" href={`/opera/${r.slug}/`}>{i === 0 ? "Play" : "Open"}<span class="oh-sr"> {r.title}</span></a></p>
+                  <p class="oh-play"><a class="oh-button oh-sm" href={`/opera/${r.slug}/`}>Play<span class="oh-sr"> {r.title}</span></a></p>
                 </article>
               </li>
             ))
@@ -81,7 +103,9 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
   <Turn voice="agent" by="Claude" card="Claude · written for this page from the pieces’ records" idPrefix="opera">
     <div class="oh-programme paper">
       <p class="cr-lead">What plays here is a play, and the agents’ journals are the record.</p>
-      {all.map((r) => <p class="oh-by"><cite>{r.title}</cite>: adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>)}
+      {all.length > 2
+        ? <details class="oh-by-all"><summary>Who adapted and drew each piece</summary>{all.map((r) => <p class="oh-by"><cite>{r.title}</cite>: adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>)}</details>
+        : all.map((r) => <p class="oh-by"><cite>{r.title}</cite>: adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>)}
       <section class="cr-group">
         <h2>Credits</h2>
         <ul>
@@ -94,15 +118,14 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
                   {p.dates && <span class="cr-dates">{p.dates}</span>}
                 </p>
                 <p class="cr-role">{p.role ?? p.line}</p>
-                {p.role && p.role !== p.line && <details class="cr-more"><summary>The note</summary><p class="cr-line">{p.line}</p></details>}
+                {p.role && p.role !== p.line && <details class="cr-more"><summary>Note</summary><p class="cr-line">{p.line}</p></details>}
               </li>
             ))
           }
         </ul>
       </section>
       <section class="cr-group cr-paint">
-        <h2>The paintings</h2>
-        <p>{PAINTINGS}</p>
+        <details class="cr-more"><summary>The paintings</summary><p>{PAINTINGS}</p></details>
       </section>
     </div>
   </Turn>

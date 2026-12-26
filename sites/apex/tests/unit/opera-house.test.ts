@@ -27,12 +27,13 @@ const hrefs = (d: Document) => [...d.querySelectorAll("a")].map((a) => a.getAttr
 let open = "";
 let shut = "";
 let solo = "";
-beforeAll(() => { open = build(fx("open")); shut = build(fx("closed")); solo = build(fx("solo")); }, 400_000);
+let season = "";
+beforeAll(() => { open = build(fx("open")); shut = build(fx("closed")); solo = build(fx("solo")); season = build(fx("season")); }, 600_000);
 
 test("an open house: one h1, the bill of the latest piece, one way in, a row of every piece", () => {
   const d = dom(join(open, "opera", "index.html"));
   expect(d.querySelectorAll("h1")).toHaveLength(1);
-  expect(d.querySelector("h1")!.textContent).toBe("Opera House");
+  expect(d.querySelector("h1")!.textContent!.trim()).toBe("Opera House");
   const bill = d.querySelector(".oh-bill")!;
   expect(bill.querySelector("h2")!.textContent).toBe("Second Fixture");
   expect([...bill.querySelectorAll("a")].filter((a) => a.getAttribute("href")!.startsWith("/opera/"))).toHaveLength(1);
@@ -60,8 +61,29 @@ test("the front: pictures that say nothing are hidden from readers, the door is 
   for (const i of d.querySelectorAll(".of img")) expect(i.getAttribute("alt"), i.getAttribute("src")!).toBe("");
   expect(d.querySelector(".of-in")!.textContent).toContain("Second Fixture");
   expect(d.querySelectorAll(".oh-bill")).toHaveLength(2);
-  const real = dom(join(solo, "opera", "index.html"));
-  expect(real.querySelectorAll(".cr-more")).toHaveLength(0); // fixtures' credits have no role: the line is the short line
+  // a credit with a role shows it as the short line and folds the whole note; one without shows its line and folds nothing
+  const maker = [...d.querySelectorAll(".oh-programme li")].find((li) => li.textContent!.includes("A Maker"))!;
+  expect(maker.querySelector(".cr-role")!.textContent).toBe("made the first thing");
+  expect(maker.querySelector("details.cr-more .cr-line")!.textContent).toBe("Made something.");
+  const plain = [...d.querySelectorAll(".oh-programme li")].find((li) => li.textContent!.includes("No Page Maker"))!;
+  expect(plain.querySelector(".cr-role")!.textContent).toBe("Made another.");
+  expect(plain.querySelector("details")).toBeNull();
+});
+
+test("a season of six: six bills on the hoarding, tonight's first, one way in each, the notes folded, no lamps for a wide hoarding", () => {
+  const d = dom(join(season, "opera", "index.html"));
+  const bills = [...d.querySelectorAll(".oh-pieces .oh-bill")];
+  expect(bills.map((b) => b.querySelector("h2")!.textContent)).toEqual(["Season Six", "Season Five", "Season Four", "Season Three", "Season Two", "Season One"]);
+  expect(bills[0]!.classList.contains("oh-tonight")).toBe(true);
+  expect(d.querySelectorAll(".oh-bill.oh-tonight")).toHaveLength(1);
+  expect([...d.querySelectorAll(".oh-pieces .oh-button")].map((a) => a.getAttribute("href"))).toEqual([6, 5, 4, 3, 2, 1].map((n) => `/opera/piece-${n}/`));
+  expect(d.querySelector(".oh-lit")!.classList.contains("oh-wide")).toBe(true);
+  expect(d.querySelectorAll(".oh-by-all .oh-by")).toHaveLength(6); // who made each piece is folded once there are many
+  expect(d.querySelectorAll("h1")).toHaveLength(1);
+  // two pieces keep the lamps and show the lines unfolded
+  const two = dom(join(open, "opera", "index.html"));
+  expect(two.querySelector(".oh-lit")!.classList.contains("oh-wide")).toBe(false);
+  expect(two.querySelector(".oh-by-all")).toBeNull();
 });
 
 test("the entry's own link is shown only when the record has one; the journal links to the agent's page", () => {

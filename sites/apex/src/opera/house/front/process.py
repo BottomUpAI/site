@@ -2,7 +2,7 @@
 """process.py RAWDIR: the front of the house. Each painted board is cut to its box, reduced, and tinted for its depth (far = cool and hazy, near = dark),
 the lit parts (windows, flames, the door) kept warm. Run once; the .webp files are what the page uses. Needs Pillow."""
 import sys, os
-from PIL import Image, ImageChops, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 RAW = sys.argv[1]; OUT = os.path.dirname(os.path.abspath(__file__))
 STOCK = os.path.join(OUT, '..', '..', '..', 'stage', 'art')
 def load(p):
@@ -25,7 +25,26 @@ save(tint(fit(load(f'{RAW}/lamp.png'), 220), (235, 225, 215), lift=0), 'lamp', 7
 save(tint(fit(load(f'{RAW}/hoarding.png'), 900), (190, 185, 200)), 'hoarding', 66)
 q = load(f'{RAW}/quay.png'); q = q.crop((int(q.width * .02), 0, int(q.width * .98), q.height))  # the painted ends are cut off: the strip repeats
 save(tint(fit(q, 1100), (105, 112, 150)), 'quay', 64)
-save(fade_edges(tint(fit(load(f'{STOCK}/coast-day-l.webp'), 1300), (70, 88, 150), keep_glow=False), .08), 'town', 70)
+def lit_town(im):
+    """evening: the lighthouse lantern burns and some windows are lit (dark small gaps between bright wall, every third one by a fixed rule), drawn before the board is tinted"""
+    px = im.load(); w, h = im.size; lum = lambda p: (p[0] * 3 + p[1] * 6 + p[2]) // 10
+    glow = Image.new('RGBA', im.size, (0, 0, 0, 0)); gp = glow.load(); seen = set()
+    for y in range(8, h - 8):
+        for x in range(8, w - 8):
+            p = px[x, y]
+            if p[3] < 250 or lum(p) > 80: continue
+            if lum(px[x - 7, y]) > 120 and lum(px[x + 7, y]) > 120 and lum(px[x, y - 7]) > 105 and (y > 245 or 985 < x < 1070) and y < 440:
+                k = (x // 9, y // 9)
+                if k in seen: continue
+                seen.add(k)
+                if (k[0] * 7 + k[1] * 3) % 3 == 0:
+                    for dy in range(-3, 4):
+                        for dx in range(-2, 3): gp[x + dx, y + dy] = (255, 200, 110, 255)
+    glow = glow.filter(ImageFilter.GaussianBlur(0.8)); im = Image.alpha_composite(im, glow)
+    lamp = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lamp)
+    for r, a in ((44, 30), (28, 60), (15, 110), (7, 255)): d.ellipse((115 - r, 232 - r, 115 + r, 232 + r), fill=(255, 205, 120, a))
+    return Image.alpha_composite(im, lamp.filter(ImageFilter.GaussianBlur(7)))
+save(fade_edges(tint(lit_town(fit(load(f'{STOCK}/coast-day-l.webp'), 1300)), (70, 88, 150), keep_glow=True), .08), 'town', 70)
 save(tint(fit(load(f'{STOCK}/ship-l.webp'), 560), (50, 62, 100), keep_glow=False), 'ship', 70)
 save(tint(fit(load(f'{STOCK}/swell-far-a-l.webp'), 1500), (80, 100, 160), keep_glow=False), 'swell', 70)
 save(tint(fit(load(f'{STOCK}/chop-b-l.webp'), 1500), (62, 80, 135), keep_glow=False), 'chop', 70)

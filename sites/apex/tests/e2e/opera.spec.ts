@@ -560,3 +560,46 @@ test.describe("Act II's layers in the stills", () => {
     });
   }
 });
+
+// The house page (/opera/): the painted front. One picture at every width, nothing moving, the sign's name drawn inside its board, the way in a link.
+test.describe("the house front", () => {
+  for (const [width, height] of [[320, 640], [390, 844], [820, 1180], [1180, 820], [1440, 900], [1920, 1080]] as const) {
+    test(`${width}x${height}: the facade, the drawn sign inside its board, the way in on the quay, no sideways scroll, nothing animating`, async ({ page }) => {
+      const bad = logs(page);
+      await page.setViewportSize({ width, height });
+      await page.goto("/opera/", { waitUntil: "networkidle" });
+      const r = await page.evaluate(() => {
+        const box = (s: string) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width }; };
+        return { facade: box(".of-facade"), sign: box(".of-sign"), svg: box(".of-sign svg"), door: box(".of-in"), scene: box(".of-scene"), over: document.documentElement.scrollWidth - innerWidth, anim: document.getAnimations().length, h1: document.querySelectorAll("h1").length };
+      });
+      expect(r.over).toBeLessThanOrEqual(0);
+      expect(r.anim, "the front draws once and rests").toBe(0);
+      expect(r.h1).toBe(1);
+      const f = r.facade!, s = r.sign!;
+      expect(s.l).toBeGreaterThanOrEqual(f.l + f.w * 0.25); // the sign sits on the painted board, in its middle band
+      expect(s.r).toBeLessThanOrEqual(f.r - f.w * 0.25);
+      expect(s.t).toBeGreaterThan(f.t + (f.b - f.t) * 0.4);
+      expect(s.b).toBeLessThan(f.t + (f.b - f.t) * 0.62);
+      expect(r.svg!.w).toBeGreaterThan(Math.min(100, f.w * 0.3));
+      expect(r.door!.t).toBeGreaterThanOrEqual(r.scene!.t);
+      expect(r.door!.b).toBeLessThanOrEqual(r.scene!.b + 1);
+      expect(f.w).toBeLessThanOrEqual(width);
+      await expect(page.getByRole("link", { name: /^Come in/ })).toHaveAttribute("href", /^\/opera\/[a-z0-9-]+\/$/);
+      expect(bad).toEqual([]);
+    });
+  }
+  test("forced colours: the name, the way in and the bills are still there to read", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/opera/", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Opera House/);
+    await expect(page.getByRole("link", { name: /^Come in/ })).toBeVisible();
+    await expect(page.locator(".oh-bill h2").first()).toBeVisible();
+  });
+  test("keyboard: Tab reaches the way in and the bills' Play with a visible ring", async ({ page }) => {
+    await page.goto("/opera/", { waitUntil: "networkidle" });
+    const ring = async (sel: string) => { await page.locator(sel).first().focus(); return page.evaluate((s) => { const e = document.querySelector(s)!; const c = getComputedStyle(e); return { w: parseFloat(c.outlineWidth), style: c.outlineStyle, color: c.outlineColor }; }, sel); };
+    for (const sel of [".of-in", ".oh-pieces .oh-button"]) { const o = await ring(sel); expect(o.style, sel).not.toBe("none"); expect(o.w, sel).toBeGreaterThanOrEqual(2); }
+    const quay = await ring(".of-in"), bill = await ring(".oh-pieces .oh-button");
+    expect(quay.color).not.toBe(bill.color); // brass on the dark quay, blue on the cream bill
+  });
+});
