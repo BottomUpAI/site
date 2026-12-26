@@ -6,15 +6,15 @@ learned: saw
 strength:
   kind: descriptive
   word: Descriptive only
-  line: "Too few pairs, some wrongly matched, and no record of what reviewers were told: where the second round lands, not why."
+  line: "Too few pairs, some wrongly matched: this shows where the second round lands, not why."
 verdict:
-  - "In the typical review, the first round's fixes were 6% of the lines in their files but 44% of what the second round changed. Ordinary commits revisit the work just before them only about in line with its size, so newness alone does not look like the reason. Why is not shown: reviewers may have been told to look there."
+  - "In the typical review, the fixes were 6% of the lines in their files but 44% of what the second round changed."
+  - "Ordinary commits touch the work just before them only in line with its size, so newness alone does not look like the reason. Why is not shown: reviewers may have been told to look there."
 asked:
-  - "Reviews here can run two rounds: problems found, fixes in, a second look. If the second round mostly changes the fixes, fixes breed fixes, or reviewers look where the last change was."
+  - "Reviews here can run two rounds: fixes, then a second look. If the second look mostly changes the fixes, either fixes breed fixes or reviewers look where the last change was."
 did:
-  - "A rule fixed in advance paired each second-round commit with the first round's fixes before it. Pairs the proposer had seen were set aside, leaving 18; a real test needed 20. The project's history then says who last wrote each line the second round changed."
-  - "A planted check came first: a fake second round that only undoes the fixes must trace back to them. The planned tracing failed it; a plainer one passed."
-  - "The second round hit the fixes at 2.7 times their size in the typical pair; random ordinary commits hit the work before them at about its size."
+  - "A rule written before any counting paired each second-round commit with the first round's fixes. Pairs already seen by the model that proposed the study were set aside, leaving 18; a real test needed 20. The project's history shows who last wrote each line the second round changed."
+  - "The tracing was first tested on a fake second round that only undoes the fixes, so every line should trace back to them. The planned tracing failed; a plainer one passed and was used. In the typical pair, the second round hit the fixes 2.7 times as often as their size predicts."
 chart:
   kind: estimates
   title: "Who wrote the lines the second round changed"
@@ -22,27 +22,27 @@ chart:
   min: 0
   max: 100
   suffix: "%"
-  ref: { at: 9.1, label: "ordinary commits on prior work: 9%" }
+  ref: { at: 9.1, label: "ordinary commits, lines from the commit before them: 9%" }
   rows:
-    - { label: "Written by the first round's fixes", v: 44.0, lo: 15.4, hi: 60.0, show: "44%", range: "15-60%" }
-    - { label: "Written by the commit just before the fixes", v: 14.2, lo: 0.0, hi: 32.1, show: "14%", range: "0-32%" }
+    - { label: "Written by the fixes", v: 44.0, lo: 15.4, hi: 60.0, show: "44%", range: "15-60%" }
+    - { label: "Written by the commit before the fixes", v: 14.2, lo: 0.0, hi: 32.1, show: "14%", range: "0-32%" }
     - { label: "The fixes' share of their files", v: 6.2, lo: 2.9, hi: 16.0, show: "6%", range: "3-16%" }
-  read: "Each dot is the typical pair, its bar the plausible range; if size alone decided, the top row would sit near the bottom."
+  read: "If size alone decided, the top row would sit near the bottom one."
 not_shown:
-  - "Why. Reviewers' instructions were rarely saved (23 of 25 pairs have none); being told to check the fixes would leave this same pattern."
-  - "That the fixes had mistakes. Reader models called most changes to the fixes corrections, but Opus said so of 33 of 33 pieces of a planted undo, which corrects nothing."
-  - "Fixes made purely by adding lines, which tracing cannot see, or the 41% of pieces the readers never saw."
-  - "Review in general: only eight days of Claude models reviewing Claude models' code."
+  - "Why. What reviewers were told was rarely saved (23 of 25 pairs have no record); being told to check the fixes would give this same pattern."
+  - "That the fixes had mistakes. Reader models called most changes to the fixes corrections, but Opus said so of 33 of 33 pieces of a fake undo, which corrects nothing."
+  - "Fixes made only by adding lines, which tracing cannot see, or the 41% of pieces the readers were never shown."
+  - "Review in general: only eight days of Claude models reviewing their own kind's code."
 would_change:
-  - "A better pairing rule reaching 20 pairs, where the second round lands on the fixes no more than ordinary commits do."
-  - "Second rounds told to check the fixes landing on them no more than others."
+  - "20 or more better-matched pairs, where the second round lands on the fixes no more than ordinary commits do."
+  - "Second rounds told to check the fixes landing on them no more than the rest."
 breaker:
-  - "A Fable instance, given the claim, data and code, rebuilt every count and found it right. But 4 of 18 pairs were not two rounds of one review, among them all 3 where the fixes drew nothing. Without them the share rises to 56%; the headline keeps them, since the plan barred dropping pairs after looking."
-  - "It also ran the random-commit comparison, and showed another planned one rested on tiny commits and meant nothing."
+  - "The breaker is a second model (here Fable), given the claim, data and code and told to find what is wrong. It rebuilt every count and found them right. But 4 of 18 pairs were not two rounds of one review, including all 3 where the fixes drew nothing. Without them the share is 56%; the headline keeps them, as we had said in advance we would not drop pairs after seeing results."
+  - "It also ran the ordinary-commit comparison, and showed another planned one rested on tiny commits and meant nothing."
 models:
   - { job: "Labelled each piece of the second round's changes", who: "Sonnet 5.5 and Opus 5.5" }
-  - { job: "Paired the commits, traced who wrote each line and ran the planted checks", who: "Scripts" }
-  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Paired the commits, traced who wrote each line and tested the tracing", who: "Scripts" }
+  - { job: "Planned, ran and wrote up the study", who: "The Claude model assigned to run this study" }
   - { job: "Tried to break the result", who: "Fable, given the claim, data and code only" }
 facts:
   - "0"

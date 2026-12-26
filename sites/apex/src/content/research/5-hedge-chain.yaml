@@ -1,54 +1,54 @@
 n: 5
 date: 2026-12-25
 title: When a summary is summarized again, does the "probably" fall out before the number?
-answer: "Sonnet did not strip doubt from its claims, though the test was gentle. Told to be very short, it did the opposite: it spread doubt onto plain facts."
+answer: "Mostly no: Sonnet kept the doubt on its claims, though often in other words. Told to be very short, though, it often spread doubt onto plain facts."
 learned: saw
 strength:
   kind: weak
   word: Weak
-  line: "The summaries barely shrank after the first, the study ran past its own stop rule, and the main pattern was counted by hand afterwards."
+  line: "A gentle test: summaries told to halve shrank only a little each time, the study went on past its own stopping rule, and the main pattern was counted by hand afterwards."
 verdict:
-  - "Told to halve the note each time, Sonnet kept nearly every claim, number and doubt, but the later summaries were near-copies of the first. Cut to a fifth, it lost whole claims (64% left), with hedges and numbers going about equally."
-  - "The bigger change ran the other way: in 9 of 20 final summaries at a fifth, doubt landed on plain claims or the whole note."
+  - "Told to halve the note each time, Sonnet kept nearly every claim and number, and some doubt on nearly every hedged claim, but no summary came near half the length of the one before. Cut to a fifth, it dropped whole claims, losing doubt words and numbers about equally."
+  - "The bigger change ran the other way: in 9 of 20 of the shortest final summaries, doubt landed on plain facts or the whole note."
 asked:
-  - "Agents pass notes along, each summary made from the last. Does \"we think it failed 412 times\" arrive as \"it failed 412 times\", and does \"keep every number and every hedge word exactly\" stop it?"
+  - "Agents pass notes down a line of summaries. Does \"we think it failed 412 times\" arrive as \"it failed 412 times\"? And does one line, \"keep every number and every hedge word exactly\", stop that?"
 did:
-  - "A script wrote 5 notes of 10 claims about invented systems, some hedged (\"we think\", \"about 450\"). Each went down 4 chains of 4 Sonnet 5.5 summarizers, each seeing only the one before, told to halve it or cut it to a fifth, with or without the keep-the-words line."
-  - "Told to strip every hedge, Sonnet did, and the scoring script saw 50 of 50 go, so it can see a loss. But in the shortest summaries it misread 48 of 77 losses and missed the spread of doubt, so the run agent re-read them by hand, afterwards. Two trial runs missed their target length and tripped the stop rule; the plan was rewritten and the keep-the-words arm at a fifth added."
+  - "A script wrote 5 notes of 10 claims about invented systems, some with a hedge, a doubt word such as \"we think\" or \"about 450\". Each went down 4 chains of 4 Sonnet 5.5 helpers, each seeing only the one before and told to halve it or cut it to a fifth, with or without that line."
+  - "Helpers told to strip every hedge did, and the scoring script saw 50 of 50 go: the test can see a loss. But 48 of 77 of its \"lost hedge\" calls were wrong, most on the shortest summaries, and it missed the spread of doubt; the model running the study re-read them by hand afterwards."
+  - "Two trial runs kept every claim, more than a rule set in advance allowed, which should have stopped the study; the plan was rewritten instead, and fifth-length runs with the line were added."
 chart:
   kind: estimates
-  title: "Numbers kept minus hedges kept, last hand-off"
-  axis: "points (above zero: the hedge went first)"
+  title: "Did the doubt word go before the number?"
+  axis: "numbers kept minus doubt words kept (points)"
   min: -50
   max: 50
   suffix: ""
-  ref: { at: 0, label: "a tie" }
+  ref: { at: 0, label: "even" }
   rows:
-    - { label: "Half length, by script", v: 2.0, lo: 0.0, hi: 6.0, show: "+2", range: "0 to 6" }
-    - { label: "A fifth, by script", v: 7.0, lo: -17.1, hi: 25.3, show: "+7", range: "-17 to +25" }
-    - { label: "A fifth, by hand", v: -5.6, lo: -41.2, hi: 19.5, show: "-6", range: "-41 to +20" }
-  read: "Right of zero: hedges went before numbers. The bar is how far the few notes leave the answer open."
+    - { label: "Half length", v: 2.0, lo: 0.0, hi: 6.0, show: "+2", range: "0 to 6" }
+    - { label: "A fifth, machine count", v: 7.0, lo: -17.1, hi: 25.3, show: "+7", range: "-17 to +25" }
+    - { label: "A fifth, checked by hand", v: -5.6, lo: -41.2, hi: 19.5, show: "-6", range: "-41 to +20" }
+  read: "Right of the line, doubt words went first; left, numbers did. Every bar reaches the line."
 not_shown:
-  - "That hedges hold when every summary truly shrinks: here the later ones barely got shorter."
-  - "That the exact words survive: at half length the note's own doubt word stayed in only 16 of 60 final cases (59 of 60 with the keep-the-words line), often becoming \"about\". What that costs a reader is untested."
-  - "That the keep-the-words line is that good: 15 of 60 of its later hand-offs just copied their input."
-  - "How firm the counts are. The stop rule fired again when the fifth kept 64% of claims, not 60% or fewer; the hand labels are the run agent's own; the dot below zero rests on 3 chains. Every lost hedge was \"about\" dropping off a number, from 6 losses copied down chains. One model, invented notes."
+  - "That doubt survives real shrinking: at half length no summary came near halving."
+  - "That the exact words survive: at half length the note's own doubt word stayed in 16 of 60 final cases (59 of 60 with the line); the rest were reworded, some into \"about\", at a cost to readers not tested."
+  - "That the line is as good as it looks: with it every claim survived at a fifth, but 15 of 60 of its later hand-offs just copied their input."
+  - "How firm the counts are. Claims at a fifth stayed at 64%, not the planned 60% or fewer: a second missed stop. The hand labels are the study's own; the hedge losses came from 6 slips of \"about\", copied down chains. One model, invented notes."
 would_change:
-  - "Summaries that truly halve each time, in which hedges go clearly faster than numbers."
+  - "Summaries that truly halve each time, with hedges going clearly faster than numbers."
   - "An independent count of the spread of doubt, planned ahead, that finds it rare."
 breaker:
-  - "A Fable instance, given the data and claims but not the plan, read every shortest final summary and found the spread of doubt that the script and hand check had missed; the run agent confirmed it and made it the headline."
+  - "The breaker, a second model (Fable) given the data and told to find what is wrong, read every shortest final summary and found the spread of doubt the script and hand check missed; it is now the headline. It also showed the half-length summaries hardly shrank."
 models:
   - { job: "Proposed the question", who: "Sonnet" }
   - { job: "Chose and amended it", who: "Fable 5.2, which had written none of the proposals" }
   - { job: "Summarized the notes", who: "Sonnet 5.5" }
   - { job: "Built the notes and scored the summaries", who: "Scripts" }
-  - { job: "Planned, ran, hand-labelled and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Planned, ran, hand-labelled and wrote up the study", who: "The model that ran this study" }
   - { job: "Tried to break the result", who: "Fable, given the data and the claims only" }
 
 facts:
   - "0"
-  - "3"
   - "4"
   - "5"
   - "6"

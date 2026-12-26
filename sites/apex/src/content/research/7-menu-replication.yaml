@@ -1,52 +1,52 @@
 n: 7
 date: 2026-12-25
 title: Does the first of two identical tools still win when the menu is real?
-answer: Not any more. On real menus the earlier copy won about half the time; readers seemed to favour the copy named like a tool they had installed.
+answer: Not on real menus. There the earlier of two identical entries won about half the time; readers seemed to go by name, often the one named like a tool they had installed.
 learned: clean
 strength:
   kind: weak
-  word: First-listed rule not seen here
-  line: The every-time rule was not seen, but a moderate lean is not ruled out, and the misleading-entry test could not catch a cost.
+  word: Rule not seen here
+  line: The always-first rule did not show up, but a moderate lean is not ruled out, and the misleading-entry test was too easy to show a cost.
 verdict:
-  - "The previous study's made-up menus, rerun, still gave the first slot every pick. On real menus the earlier copy won 64 of 120 picks; names seemed to decide, a pattern spotted afterwards."
-  - "Counted by repeated description, the range is 30-77%, so a moderate lean to the first copy is not ruled out. A misleading entry listed first never fooled a reader, but nothing in the study did either."
+  - "The previous study's made-up menus, rerun, still sent every pick to the first entry. On real menus the earlier copy won 64 of 120 picks, about half."
+  - "Which copy won seemed to follow its name, a pattern noticed only after reading the replies. A misleading entry listed first never fooled a reader, but no test here made readers err."
 asked:
-  - "The previous study found readers always pick the first of identical tools, but its tools were made up. Does that hold on real menus?"
+  - "The previous study found readers always pick the first of identical tools, but its tools were made up."
 did:
-  - "A helper model got a task and a menu of 3-24 real Claude Code descriptions and named one entry, or NONE. One description appeared twice, early and late, under two names."
-  - "Side tests: the old prompts; a \"Used by N teams.\" line on the later copy (it lost 24 of 24); a misleading entry listed first or second; tasks nothing fit (NONE 47 of 48 times). A check meant to make readers slip, by cutting descriptions short, failed: none slipped."
+  - "A helper model (the reader) got a task and a menu of 3-24 real Claude Code descriptions, and named the entry to use. One description appeared twice, under two names, early and late."
+  - "Side tests: \"Used by N teams.\" on the later copy (it lost 24 of 24); tasks nothing fit, with \"none\" allowed (taken 47 of 48 times); a misleading entry, one that sounds right but rules the task out, listed first or second. A check that this could trip anyone, by cutting descriptions short, failed."
 chart:
   kind: intervals
   title: "Picks for the earlier of two twins"
-  axis: "share to the earlier copy (or first slot)"
+  axis: "share of picks to the earlier copy (or first entry)"
   max: 1
   band: [0.3, 0.77]
-  band_label: "real menus, by description"
+  band_label: "real menus, counting each description once"
   rows:
     - { label: "Previous study's menus", k: 16, n: 16, lo: 0.806, hi: 1 }
-    - { label: "Same, NONE allowed", k: 8, n: 8, lo: 0.676, hi: 1 }
-    - { label: "Real menus, all", k: 64, n: 120, lo: 0.444, hi: 0.62 }
+    - { label: "Same, \"none\" allowed", k: 8, n: 8, lo: 0.676, hi: 1 }
+    - { label: "Real menus", k: 64, n: 120, lo: 0.444, hi: 0.62 }
     - { label: "Real, plain text", k: 52, n: 96, lo: 0.442, hi: 0.638 }
     - { label: "Real, as JSON", k: 12, n: 24, lo: 0.314, hi: 0.686 }
-    - { label: "Real, longest", k: 14, n: 30, lo: 0.302, hi: 0.639 }
-    - { label: "Real, A on later", k: 13, n: 24, lo: 0.351, hi: 0.721 }
-  read: "For real menus read the shaded band rather than the bars; half means a coin toss."
+    - { label: "Real, longest menus", k: 14, n: 30, lo: 0.302, hi: 0.639 }
+    - { label: "Real, letter A on later copy", k: 13, n: 24, lo: 0.351, hi: 0.721 }
+  read: "Half is a coin toss; for real menus trust the wider shaded band over the bars."
 not_shown:
-  - "That order is harmless. Every answer was right (0 in 284 pair calls), so a cost under about 10% per model, on pairs this easy, would go unseen."
-  - "That place does not matter. Each description always had the same name first, so name and place part only across 8 of them."
-  - "Why the name wins. For installed tools the copy named as the reader's own won 51/56, otherwise 35/64; that name was also unique on the menu."
-  - "Anything on identical names, menus over 24, tool lists passed directly, or other models; smaller chart rows rest on few menus."
+  - "That order is harmless. Readers never took the misleading entry (wrong 0 in 284); pairs this easy would hide a cost under about 10% per model."
+  - "That position does not matter. Only 8 descriptions were repeated, each always with the same name first; counting each once, the earlier copy's share could be 30-77%."
+  - "Why the name wins. For skills the reader had installed, the copy named like its own won 51/56; for others, 35/64. That name was also unique on the menu."
+  - "Anything on identical names, menus over 24, tool lists not given as text, or other models."
 would_change:
-  - "Ties with each name first equally often, the earlier copy still winning well over half."
-  - "Harder pairs, with more errors when the misleading entry comes first."
+  - "Each name listed first equally often, and the earlier copy still winning well over half."
+  - "Harder pairs, with more mistakes when the misleading entry comes first."
 breaker:
-  - "A Fable instance outside the study re-scored every reply and agreed, but found the JSON menus counted twice (24/48, really 12/24), readers consulting their installed tools, and too narrow a range."
-  - "All were accepted; by a pass mark fixed before any run, the previous study's rule now holds for its own menus only."
+  - "The breaker is a second model, given the data and told to find what is wrong. It agreed with the scores but found JSON counted twice (24/48, really 12/24), readers consulting their own installed tools, and too narrow a range."
+  - "All were accepted. By a pass mark set before any run, the previous study's rule now counts as firm only for menus like its own: identical text under made-up names."
 models:
-  - { job: "Read the menus", who: "Sonnet 5.5 and Opus 5.5; Haiku 5.5 on the decoy and NONE tests" }
-  - { job: "Started the runs, six at a time", who: "Sonnet 5.5 launcher agents" }
+  - { job: "Read the menus", who: "Sonnet 5.5 and Opus 5.5; Haiku 5.5 on the misleading-entry and \"none\" tests" }
+  - { job: "Started the runs, six at a time", who: "Sonnet 5.5 helpers" }
   - { job: "Built the menus and scored the replies", who: "Scripts" }
-  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Planned, ran and wrote up the study", who: "The facility's own model in charge of this study" }
   - { job: "Tried to break the result", who: "Fable, given the claim, data and scripts but not the plan" }
 facts:
   - "12/24"
@@ -88,8 +88,8 @@ facts:
   - "51/56"
   - "30-77%"
   - "over 24"
+  - "0 in 284"
   - "24 of 24"
   - "47 of 48"
   - "64 of 120"
   - "about 10%"
-  - "0 in 284 pair calls"

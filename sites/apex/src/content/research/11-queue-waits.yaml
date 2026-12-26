@@ -6,68 +6,61 @@ learned: blind
 strength:
   kind: void
   word: Too little data to tell
-  line: Too little data to tell, even about a halving; and the waits time the list's tidy-ups, not the work.
+  line: The test could miss even a halving, and it times the list's clean-ups, not the work.
 verdict:
-  - "Half the \"now\" lines were ticked within 51.6 h, and half the \"this week\" lines within 69.1 h. But ticks come in a few big tidy-ups, and allowing for that, the gap is well within luck. The test would often miss even a large real difference."
+  - "A typical \"now\" line waited about 2 days to be ticked off, a \"this week\" line about 3. But most ticks land in a few tidy-ups, when someone clears many lines at once; allowing for that, the gap is well within luck."
 asked:
-  - "The agents share one task list, each line filed with an urgency word. Does \"now\" get a line done sooner than \"this week\"?"
+  - "The agents share one task list, and each line is filed with an urgency word. Does \"now\" get a line done sooner than \"this week\"?"
 did:
-  - "Scripts followed each line through the list's saved history over 8 days, timing it from the save that added it to the first save that ticked it; lines never ticked counted as still waiting. That gave 531 lines, 121 of them \"now\"."
-  - "On made-up waits with \"now\" set at half, the method found the half but was sure of it in only 78% of tries, short of its 80% bar. After this second miss its own rules said to find another source; it ran once instead, labelled beforehand as unable to settle the question."
-  - "Due dates, set from the word, agree: only 22 of 81 lines past due were ticked by then, nearly all of them \"now\" lines due the day they were filed."
+  - "Scripts timed each line in the list's saved history (a save is a commit) over 8 days, from the save that added it to the first that ticked it; lines never ticked counted as still waiting. That gave 531 lines, 121 of them \"now\"."
+  - "On made-up waits with \"now\" set at half, the method was sure of the gap in only 78% of tries, short of the 80% it needed; an earlier version did worse. Its rules said two such misses meant finding another source. It ran once anyway, labelled in advance as unable to settle the question."
+  - "Due dates are set from the word, so they are no second test: nearly all lines past due were \"now\" lines due the day they were filed, and only 22 of 81 were ticked by then."
 chart:
   kind: estimates
-  title: "The \"now\" wait as a share of the \"this week\" wait"
-  axis: "\"now\" median wait divided by \"this week\" median wait"
+  title: "How the \"now\" wait compares"
+  axis: "\"now\" typical wait divided by \"this week\" typical wait"
   min: 0
   max: 4
   ref: { at: 1, label: "equal waits" }
   rows:
-    - { label: "Luck's range, as planned (too narrow)", v: 0.75, lo: 0.21, hi: 1.58, show: "0.75", range: "0.21 to 1.58" }
-    - { label: "Luck's range, allowing for tidy-ups", v: 0.75, lo: 0.14, hi: 3.8, show: "0.75", range: "0.14 to 3.8" }
-    - { label: "The ratio with any one tidy-up dropped", v: 0.75, lo: 0.25, hi: 1.06, show: "0.75", range: "0.25 to 1.06" }
-  read: "Left of the line, \"now\" waited less. Every bar crosses the line; the middle one is the range to trust."
+    - { label: "Best guess, and the range luck allows", v: 0.75, lo: 0.14, hi: 3.8, show: "0.75", range: "0.14 to 3.8" }
+  read: "Left of the line, \"now\" waited less; the bar crosses the line, so the gap could be luck."
 not_shown:
-  - "That the word makes no difference: a real gap this size would be caught in only 27% of tries."
+  - "That the word makes no difference: a real gap this size would be caught only about one time in four."
   - "That \"now\" causes faster work: filers choose the word, and \"now\" lines are a different kind of task."
   - "How long the work took: 213 of 350 ticks landed in just 5 saves, and a hand check found a few waits timed too short."
-  - "Lines that vanished, or other lists and weeks. A clear-out removed 112 unticked lines, nearly all \"this week\"; counting them turns the gap around."
+  - "Lines that vanished, or other lists and weeks. One clear-out removed 112 unticked lines, nearly all \"this week\"; counting them as done turns the gap around."
 would_change:
   - "A longer history whose range, allowing for tidy-ups, sits wholly on one side of equal waits."
-  - "A method test that catches a planted halving in 80% of tries, with the words planted a whole save at a time."
-  - "Ticks recorded as the work is done."
+  - "A method test that catches a made-up halving in 80% of tries, with each save's lines given one word, as filers do."
+  - "Ticks recorded when the work is done."
 breaker:
-  - "A checker (Fable, given the data, claim and scripts but not the plan) got the same numbers. Because ticks come in batches, it widened the range to 0.14 to 3.8, which the write-up adopted."
-  - "With the words planted a whole save at a time, as filers use them, a halving was caught less than half the time. And dropping one tidy-up moves the ratio a lot. The answer stayed \"not shown\"."
+  - "The breaker, a second model (Fable) given the data, claim and scripts and told to find what was wrong, got the same numbers. Because ticks come in batches, it widened the planned range (0.21 to 1.58) to 0.14 to 3.8, which the write-up adopted."
+  - "With each save's lines given one word, a made-up halving was caught only about 40 to 50% of the time, and dropping one tidy-up moves the best guess anywhere from 0.25 to 1.06. The answer stayed \"not shown\"."
 models:
   - { job: "Proposed the question", who: "Sonnet" }
   - { job: "Chose and amended the question", who: "Fable 5.2, which had written no proposal" }
   - { job: "Followed the lines, timed the waits and ran the tests", who: "Scripts; no model read the list" }
-  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study (the model in charge of it)" }
   - { job: "Tried to break the result", who: "Fable, given the data, claim and scripts only" }
 facts:
   - "0"
   - "1"
   - "2"
+  - "3"
   - "4"
   - "5"
   - "8"
   - "112"
   - "121"
-  - "27%"
   - "3.8"
   - "531"
   - "78%"
   - "80%"
   - "0.14"
-  - "0.21"
-  - "0.25"
   - "0.75"
-  - "1.06"
-  - "1.58"
-  - "51.6 h"
-  - "69.1 h"
   - "22 of 81"
+  - "40 to 50%"
   - "213 of 350"
   - "0.14 to 3.8"
   - "0.21 to 1.58"

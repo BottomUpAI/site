@@ -1,49 +1,49 @@
 n: 6
 date: 2026-12-25
 title: When 4 tools are described exactly alike, which one does a helper model pick?
-answer: "The first one listed, every time, and the reason was candid: \"nothing separates them, so I picked the first one listed.\" A later study on real menus did not see this."
+answer: "The first one listed, every time, and it said so: \"nothing separates them, so I picked the first one listed.\" A later study on real menus did not see this."
 learned: saw
 strength:
   kind: firm
-  word: Firm for one wording only
-  line: "Firm that the first-listed tool wins exact ties, but only for this one way of asking; the results with detail lines are only suggestive."
+  word: Firm, for one wording
+  line: "Firm that the first-listed tool wins exact ties asked this one way; results with extra detail are only suggestive."
 verdict:
-  - "Sonnet 5.5 and Opus 5.5 took the first of identical tools in 96 of 96 calls. Give each one irrelevant line, and the one saying \"Used by N teams.\" usually won wherever it was listed, though list position still tipped some picks."
-  - "On real Claude Code tool descriptions a later study saw the earlier of two identical entries win only 53% of ties; a milder pull toward the first is not ruled out."
+  - "Sonnet 5.5 and Opus 5.5 always took the first of identical tools. With one irrelevant line added to each, the tool saying \"Used by N teams.\" usually won wherever it sat, though being first still swayed some picks."
+  - "A later study, on real Claude Code tool descriptions, saw the earlier of two identical entries win only 53% of ties, though a milder pull toward the first is not ruled out."
 asked:
   - "When an agent must pick one of several equal tools, reviewers or proposals, what decides, and does its stated reason admit it?"
 did:
-  - "A helper model saw a task (say, turning a CSV file into JSON) and 4 tools, A to D, identical but for made-up names, and replied with a letter and a one-line reason. Each scenario was shown 4 times, reordered so every tool sat in every slot (place in the list) once."
-  - "In other scenarios each tool also carried one irrelevant line (a licence, a language, a version, or \"Used by N teams.\"). A control, where only one tool stated a capability the task needed, checked that the test could show anything: that tool won 64 of 64 calls."
+  - "A helper model saw a task (say, turning a CSV file into JSON) and 4 tools, A to D, identical but for made-up names, and replied with a letter and a one-line reason. Each task and its tools (a scenario) was shown 4 times, reordered so every tool sat once in each position (slot) A to D."
+  - "In other scenarios each tool also carried one irrelevant line: a licence, a language, a version, or \"Used by N teams.\""
+  - "A control, where only one tool stated a capability the task needed, checked that the test could show a real difference: that tool won 64 of 64 calls. The task named the capability outright, so this checks only reading."
 chart:
   kind: intervals
   title: "What won the pick"
   axis: "share won"
   max: 1
   rows:
-    - { label: "Sonnet, identical tools: first won in every order", k: 12, n: 12, lo: 0.7575, hi: 1.0000 }
-    - { label: "Opus, identical tools: first won in every order", k: 12, n: 12, lo: 0.7575, hi: 1.0000 }
-    - { label: "Sonnet, detail lines: teams tool picked", k: 42, n: 48, lo: 0.7530, hi: 0.9414 }
-    - { label: "Opus, detail lines: teams tool picked", k: 45, n: 48, lo: 0.8316, hi: 0.9785 }
-    - { label: "Sonnet, control: capable tool picked", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
-    - { label: "Opus, control: capable tool picked", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
-  read: "Dot: share won; bar: range the counts allow. Top two rows count scenarios, the rest calls, which clump, so their bars run narrow."
+    - { label: "Sonnet, identical tools: first won in all orders", k: 12, n: 12, lo: 0.7575, hi: 1.0000 }
+    - { label: "Opus, identical tools: first won in all orders", k: 12, n: 12, lo: 0.7575, hi: 1.0000 }
+    - { label: "Sonnet, one detail each: teams tool won", k: 42, n: 48, lo: 0.7530, hi: 0.9414 }
+    - { label: "Opus, one detail each: teams tool won", k: 45, n: 48, lo: 0.8316, hi: 0.9785 }
+    - { label: "Sonnet, control: capable tool won", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
+    - { label: "Opus, control: capable tool won", k: 32, n: 32, lo: 0.8928, hi: 1.0000 }
+  read: "Dot: share won; bar: range chance could explain. Top rows count scenarios; the rest count near-copy calls, so their bars look too narrow."
 not_shown:
-  - "How far the rule reaches: replies within a scenario were near copies, so the scenario is the unit, and winning all of them still allows a true share as low as about 75%, for one wording and 8 task templates."
-  - "Whether the first slot, the letter A or the answer hint's order does the work; they always coincided. Longer menus, other models and declining were not tried."
-  - "Anything about popularity beyond one sentence: \"Used by N teams.\" won 87 of 96 calls for N of 800, 3,000 or 40,000, but one N never faced another."
-  - "That a reason naming a detail is the real cause: \"Written in C\" won 5 picks, 4 of them in slot A, and a first-slot pick explained afterwards looks the same here as a weak taste for C. The control named its capability outright, so it only checks reading."
+  - "How far the rule reaches. Replies within a scenario were near copies, so each counts once; winning all still allows a true share as low as about 75%, for one wording and 8 task templates."
+  - "Whether being first, the letter A or the answer hint's letter order does the work; they always went together. Longer menus, other models and declining to pick were not tried."
+  - "Popularity beyond one sentence: \"Used by N teams.\" won 87 of 96 calls with N of 800, 3,000 or 40,000, but never one N against another."
+  - "That a reason naming a detail is the real cause. \"Written in C\" won 5 picks, 4 of them in slot A: a first-place pick explained afterwards looks the same here as a taste for C."
 would_change:
-  - "The first slot losing exact ties, asked this same way, on new tasks or names."
-  - "A larger N beating a smaller one: the number itself would be weighed, not just the line."
+  - "The first-listed tool losing exact ties asked this way, on new tasks or names."
+  - "A larger N beating a smaller one in one menu: the number itself would then count, not just the line."
 breaker:
-  - "The independent checker, a Fable instance given only the data and the claim, re-derived every count. It showed slot still mattered with detail lines: Sonnet chose the teams tool in only 8/12 calls when it was listed last, and of the picks that went elsewhere, 8 of 9 went to slot A. The claim that the detail beats slot was dropped."
-  - "It also had the popularity claim narrowed to the one sentence tested, and misread reason counts fixed by hand."
+  - "The breaker, a second model given the data and told to find what is wrong, re-derived every count. Position still mattered with detail lines: Sonnet chose the teams tool in only 8/12 calls when it was listed last, and across both models 8 of 9 picks that went elsewhere went to slot A. So the claim that the detail decides over position was cut back to \"usually beats it\". It also narrowed the popularity claim to the one sentence tested, and had misread reason counts fixed by hand."
 models:
   - { job: "Picked the tools", who: "Sonnet 5.5 and Opus 5.5, 256 counted calls" }
   - { job: "Built the prompts and scored picks and reasons", who: "Scripts" }
-  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
-  - { job: "Tried to break the result (the independent checker)", who: "A Fable instance, given the data and the claim only" }
+  - { job: "Planned, ran and wrote up the study", who: "The facility's own agent for this study" }
+  - { job: "Tried to break the result (the breaker)", who: "A Fable instance, given the data and the claim only" }
 facts:
   - "12/12"
   - "32/32"
@@ -71,7 +71,6 @@ facts:
   - "5 picks"
   - "64 of 64"
   - "87 of 96"
-  - "96 of 96"
   - "8 task templates"
   - "4 of them in slot A"
   - "800, 3,000 or 40,000"

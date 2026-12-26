@@ -1,17 +1,17 @@
 n: 10
 date: 2026-12-25
-title: How often does a short trial give the wrong go or no-go?
-answer: When items come in batches that tend to pass or fail together, a short trial turns away a good task 42% of the time. The studies were simulated.
+title: How often does a short first test give the wrong go or no-go?
+answer: "In simulation, when its items come in batches, a short first test turns away a task in the middle of the allowed range 42% of the time, far more often than with independent items."
 learned: saw
 strength:
   kind: firm
-  word: Firm as arithmetic; unknown for real studies
-  line: "The arithmetic is checked; whether it fits real studies turns on how alike batched items are, which nobody has measured."
+  word: Firm in simulation only
+  line: "The sums are checked; whether they fit real studies depends on how alike batched items are, which nobody has measured."
 verdict:
-  - "A short trial in batches says no-go to a task in the middle of the allowed range 42% of the time, against 14% for independent items. Bigger trials help, but less than for independent items."
-  - "Counting batched items one by one also makes results look surer: identical versions of a task were often called different."
+  - "For a task in the middle of the allowed range, a short test in batches says no-go 42% of the time; with independent items, 14%."
+  - "Longer tests help but do not close the gap. Counting batched items one by one also makes results look surer."
 asked:
-  - "A short trial checks that a task is neither too easy nor too hard: the share right must land in a range such as 40-80%. Do batches, like several questions on one document, mislead it?"
+  - "Before a study, a short test checks that a task is neither too easy nor too hard: the share right must land in a range such as 40-80%. Do batches, like several questions on one document, mislead it?"
 chart:
   kind: estimates
   title: "Wrong no-go for a task mid-range"
@@ -26,26 +26,26 @@ chart:
     - { label: "24 items, independent", v: 3.51, lo: 3.51, hi: 3.51, show: "3.5%", range: "worked out exactly" }
     - { label: "48 items, batched", v: 11.23, lo: 11.23, hi: 11.23, show: "11%", range: "worked out exactly" }
     - { label: "48 items, independent", v: 0.48, lo: 0.48, hi: 0.48, show: "0.5%", range: "worked out exactly" }
-  read: "Each dot is exact, so has no range. At every size, batches make the trial err far more often."
+  read: "Each dot is exact, so has no range; at every size, batches give far more wrong no-gos."
 did:
-  - "A program made up studies of known accuracy in 644 settings and, for most, also worked the answer out exactly; the two agreed. Batches held 8 items, moderately alike (a correlation of 0.3, from zero to one)."
-  - "The first question was a too-easy task getting a go: for 12 items, batches raised that from 11.1% to 16.2%, not the at least 25% predicted (a guess made after the exact figure was seen)."
-  - "For 80 batched items, the usual 95% range, counted item by item, held the truth only 67-77% of the time. Identical versions of a task were called different 28-32% of the time, or 5%, as expected, counting each batch once."
+  - "A program made up studies of known accuracy in 644 settings and, for most, also worked out the exact answer; the two agreed. Batches held 8 items, moderately alike (a correlation of 0.3, where zero is independent)."
+  - "The first question was the other error, a too-easy task getting a go: for 12 items, batches raised it from 11.1% to 16.2%, less than the at least 25% guessed (after the exact figure was seen)."
+  - "For 80 items in batches of 8-10, the usual 95% range around a score, counted item by item, held the truth only 67-77% of the time. With 72 items per version, identical versions of a task were called different 28-32% of the time; taking each batch's average as one data point brought that to 5%, as intended."
 not_shown:
   - "Real batches: the figures hold only for the alikeness assumed."
-  - "How many batches a trial needs: that was never varied alone."
-  - "Batches whose items differ in difficulty: none was tried."
-  - "Ranges for a model that got nothing wrong, or a trial applied with judgement."
+  - "How many batches a test needs: never varied alone."
+  - "Batches whose items differ in difficulty."
+  - "The upper limit quoted when a model got nothing wrong, or a test applied with judgement rather than by rule."
 would_change:
   - "Finding that real batched items are close to independent."
-  - "A set-up where batched items differ in difficulty yet the trial errs no more."
+  - "A set-up where batched items differ in difficulty yet the test errs no more."
 breaker:
-  - "A Fable checker, not shown the plan or write-up, matched the main figures with its own code, found no bugs, and kept the direction under four other set-ups."
-  - "It refuted the claim that no trial up to 48 items keeps both errors at most 10%: for 40-80%, 45 items does, as does 49 or more. The write-up now says only the three sizes tried fail."
+  - "The breaker is a second model, given the data and told to find what is wrong. Fable, not shown the plan or write-up, redid the main figures, found no bugs, and saw the direction hold under four other set-ups."
+  - "One claim was too broad: that no test up to 48 items keeps both errors at most 10%. For 40-80%, 45 items does, as does 49 or more; the write-up now says only the three sizes tried fail."
 models:
   - { job: "Proposed the question", who: "An Opus instance" }
   - { job: "Chose and amended it", who: "Fable 5.2, which wrote no proposal" }
-  - { job: "Planned, ran and wrote up the study", who: "The facility's own run agent for this study" }
+  - { job: "Planned, ran and wrote up the study", who: "An Opus 5.5 session" }
   - { job: "Made up the studies and worked out the exact answers", who: "Scripts" }
   - { job: "Tried to break the result", who: "Fable, given the data, the scripts, the results and the claim, but not the plan or the write-up" }
 facts:
@@ -57,6 +57,7 @@ facts:
   - "48"
   - "5%"
   - "50"
+  - "72"
   - "80"
   - "0.3"
   - "11%"
@@ -70,6 +71,7 @@ facts:
   - "0.5%"
   - "3.5%"
   - "3.51"
+  - "8-10"
   - "11.1%"
   - "11.23"
   - "14.08"
