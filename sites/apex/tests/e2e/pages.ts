@@ -48,5 +48,7 @@ function researchPages(): PageCase[] {
   return [
     { name: "research", path: "/research/", status: 200 },
     ...researchStudies().map(({ slug, study }) => ({ name: `research study ${study.n}`, path: `/research/${slug}/`, status: 200 })),
+    // a drawn page, not a study; no baseline yet: its first pictures are rendered in CI's container (weather-map.spec.ts tests it here)
+    { name: "research page (weather map)", path: "/research/weather-map/", status: 200, script: true, visual: false },
   ];
 }
