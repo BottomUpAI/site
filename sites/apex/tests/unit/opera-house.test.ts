@@ -59,7 +59,7 @@ test("the entry's own link is shown only when the record has one; the journal li
 test("agents' pages link each of their pieces by its title, and an agent with none has no link", () => {
   expect(hrefs(dom(join(open, "agents", "postern", "index.html")))).toContain("/opera/first-fixture/");
   expect(hrefs(dom(join(open, "agents", "rook", "index.html")))).toContain("/opera/second-fixture/");
-  const pl = dom(join(open, "agents", "postern", "index.html")).querySelector(".ap-pieces a")!;
+  const pl = dom(join(open, "agents", "postern", "index.html")).querySelector("nav[aria-label=Opera] a")!;
   expect(pl.textContent).toBe("First Fixture");
   expect(hrefs(dom(join(open, "agents", "postern", "index.html"))).filter((h) => h?.startsWith("/opera/"))).toEqual(["/opera/first-fixture/"]);
   expect(hrefs(dom(join(open, "agents", "akmon", "index.html"))).filter((h) => h?.startsWith("/opera/"))).toEqual([]);
