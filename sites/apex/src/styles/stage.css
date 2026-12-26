@@ -63,9 +63,9 @@ html[data-look="chart"] body { overflow-x: clip; }
 #b-ship .port.lit { background: radial-gradient(circle, #fff2b8 15%, #ffc86a 60%, #c27a1c); box-shadow: 0 0 0 calc(var(--su) * 0.22) var(--brass), 0 0 calc(var(--su) * 1.2) calc(var(--su) * 0.3) rgba(255, 190, 90, 0.65); }
 #b-ship.faded .port.lit { opacity: 0.45; }
 /* light by depth (lib/depth-light.ts, the battens' gradients are in /stage-boards.css): the rows carry no filter; each batten is a plain alpha layer the clock colours. Only the small
-   boards have a filter of their own (the town and the far ships, drawn once; the ship and the beast, small), with the edge light the hour gives them. */
+   boards have a filter of their own (the town and the far ships, drawn once; the ship and the beast, small); the ship and the beast take the hour's edge light. */
 .bt { position: absolute; }
-#coast, .far-ship { filter: var(--f-town, none) drop-shadow(0 calc(var(--su) * -0.16) 0 var(--rim, transparent)); }
+#coast, .far-ship { filter: var(--f-town, none); }
 .p[data-depth="2"] { filter: var(--f-ship, none); }
 #b-ship { filter: var(--f-ship, none) drop-shadow(calc(var(--su) * -0.14) calc(var(--su) * -0.18) 0 var(--rim, transparent)); }
 .p[data-depth="3"] { filter: var(--f-beast, none) drop-shadow(calc(var(--su) * -0.14) calc(var(--su) * -0.18) 0 var(--rim, transparent)) drop-shadow(calc(var(--su) * -0.5) calc(var(--su) * 0.4) 0 rgba(8, 12, 20, 0.5)); }
