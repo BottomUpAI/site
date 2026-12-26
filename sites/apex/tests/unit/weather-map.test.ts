@@ -95,7 +95,7 @@ describe("what the page loads and asks", () => {
     expect(calls.sort()).toEqual(["FEED + \"feed-status.json\"", "FEED + \"today.json\""]);
     expect(js).toContain('import { FEED } from "./feed"');
     expect(js).toMatch(/return \(await fetch\(DAY\)\)\.json\(\)/);
-    expect(FEED).toMatch(/^\/research\/weather-map\/[\w/-]*\/$/);
+    expect(FEED).toBe("/live/v1/weather/"); // the publisher's fixed prefix (a role may write live/v1/* only), same origin: connect-src 'self' covers it
     expect(js).toContain("const liveWanted = () => false");
   });
   test("the saved day and the outlines are files the bundler hashes, not inline", () => {

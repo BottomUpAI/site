@@ -1225,6 +1225,8 @@ function freshness(meta, nowMs) {
     const n = meta.failed.length, list = n <= 5 ? ` (${meta.failed.join(', ')})` : '';
     parts.push(`${n === 1 ? 'one station' : n + ' stations'} did not answer${list} and ${n === 1 ? 'is' : 'are'} starred`);
   }
+  if (meta.newer && !meta.saved) parts.push('a newer sheet has been read since; reload the page'); 
+  else if (!meta.saved && Number.isFinite(good) && nowMs - good >= 48 * 3600000) parts.push('the feed has stopped, and this sheet is old'); 
   return { line: parts.join('; ') + '.', stale: failedRun || nowMs - t > FRESH_STALE_H * 3600000 };
 }
 
@@ -1236,6 +1238,7 @@ function freshnessMeta(day, status) {
     lastGoodAt: f ? f.lastGoodAt : day && day.fetchedAt, fetchedAt: f ? f.lastGoodAt : day && day.fetchedAt,
     failed: f ? f.failed || [] : [], reason: null, saved: !f,
   };
+  if (f && status && status.ok && Date.parse(status.lastGoodAt) > Date.parse(f.lastGoodAt)) meta.newer = true;
   if (f && status && Date.parse(status.checkedAt) > Date.parse(f.lastGoodAt) && !status.ok && !status.unchanged) { meta.fetchedAt = status.checkedAt; meta.reason = status.reason || 'no reply'; }
   return meta;
 }
