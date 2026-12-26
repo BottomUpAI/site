@@ -109,6 +109,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .pause:focus-visible { outline: 3px solid #ffc86a; outline-offset: -4px; }
 /* the plaques: real words on boards */
 .plaques { position: relative; z-index: 1; list-style: none; margin: 0.7rem auto 0; padding: 0 var(--space-3); max-width: 46rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; min-height: 4.6rem; }
+/* On a phone the filled plaques are about 95-104 px: reserve most of it, so the live words do not push the page down (the tallest, 104 px, still grows 10 px; a 390 px screen's 95 px is unchanged). */
+@media (max-width: 600px) { .plaques { min-height: 5.9rem; } }
 .plaques li { display: flex; flex-direction: column; gap: 0.2rem; justify-content: center; padding: 0.5rem 0.35rem; text-align: center; color: var(--ink); background: var(--cream-c) var(--cream) 0 0 / 128px; border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--brass), 3px 4px 0 rgba(8, 12, 20, 0.55); font: 700 0.72rem/1.25 var(--font-mono); visibility: hidden; }
 .plaques li.on { visibility: visible; }
 .plaques b { font: 800 1.05rem/1.1 var(--font-display); }

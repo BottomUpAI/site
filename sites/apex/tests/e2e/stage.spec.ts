@@ -134,6 +134,23 @@ test("pause: the sea stops, the mark is pressed, it is remembered after a reload
   expect(await rows(page)).not.toEqual(b0);
 });
 
+test("the sea is redrawn at most about thirty times a second, not on every frame, and still moves", async ({ page }) => {
+  await open(page, { width: 390, height: 844 });
+  await run(page, 600);
+  await page.evaluate(() => {
+    const w = window as unknown as { __draws: number };
+    w.__draws = 0;
+    // one callback per frame that wrote any row's transform
+    new MutationObserver(() => w.__draws++).observe(document.getElementById("stage")!, { attributes: true, attributeFilter: ["style"], subtree: true });
+  });
+  const a0 = await rows(page);
+  await run(page, 2000);
+  const draws = await page.evaluate(() => (window as unknown as { __draws: number }).__draws);
+  expect(await rows(page)).not.toEqual(a0);
+  expect(draws).toBeGreaterThan(30); // 15 a second at the least: it is not stuck
+  expect(draws).toBeLessThanOrEqual(70); // 62 at 30 a second; 125 when every frame (here every 16 ms) is drawn
+});
+
 test("reduced motion: nothing moves, and the lamps' glow has no animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, { width: 390, height: 844 });
