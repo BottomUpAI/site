@@ -46,9 +46,6 @@ html[data-look="chart"] #intro { margin-top: var(--space-4); }
 /* no hours to draw: no empty brass slab, only the one line under the plaques */
 .scene-wake.empty .wake-window { display: none; }
 .scene-wake.empty .wake-read { min-height: 0; text-align: center; }
-/* a plaque whose feed did not report: an empty frame on the dark, not a lit board */
-.plaques li.none.old { opacity: 1; background: none; color: #e9dcc0; border: 2px dashed #b08d4a99; box-shadow: none; font-weight: 400; }
-.plaques li.none.old b { font-size: 0.85rem; font-weight: 600; }
 
 /* The lower half: the days and the timeline read as a field with an edge. An empty day is a visible tile of the plate's own paper
    (it was nearly the plate's colour, so only the days with a record showed and the field looked scattered), and the oldest weeks fade

@@ -45,8 +45,6 @@ const plaque = (doc: Document, id: string, big: string, small: string, cls: stri
   p.querySelector("b")!.textContent = big;
   p.querySelector("span")!.textContent = small;
   p.classList.toggle("on", big !== "");
-  // a plaque with nothing to report is an empty frame, not a lit board
-  p.classList.toggle("none", small === "not reported");
   for (const c of ["old", "hot"]) p.classList.toggle(c, cls.includes(c));
 };
 

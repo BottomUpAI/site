@@ -282,7 +282,7 @@ test("the plaques and the wake read like a harbour board: the words come from th
   await expect(page.locator("#moon-name")).toHaveClass(/vh/);
 });
 
-test("with no feed the brass window folds to its one line, and the plaques with nothing to report are empty frames", async ({ page }) => {
+test("with no feed the brass window folds to its one line", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route("**/live/**", (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto("/", { waitUntil: "networkidle" });
@@ -290,8 +290,6 @@ test("with no feed the brass window folds to its one line, and the plaques with 
   await expect(page.locator(".wake-window")).toBeHidden();
   expect((await page.locator("#scene-wake").boundingBox())!.height).toBeLessThan(80);
   await expect(page.locator("#p-work")).toContainText("not reported");
-  expect(await page.locator("#p-work").evaluate((e) => getComputedStyle(e).borderTopStyle + " " + getComputedStyle(e).backgroundImage)).toBe("dashed none");
-  expect(await page.locator("#scene-plaque").evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe("solid");
   // the council band's lone "not reported" is a quiet mono word, not a sentence in the display face
   await expect(page.locator("#council-line")).toHaveText("not reported");
   expect(await page.locator("#council-line").evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeLessThanOrEqual(12);
