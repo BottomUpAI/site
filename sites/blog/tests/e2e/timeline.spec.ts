@@ -69,4 +69,28 @@ test("on a phone the timeline keeps the page's right margin, and a year scrolled
   expect(fit.gap).toBeGreaterThanOrEqual(fit.pad - 1);
   expect(fit.scrolls).toBe(true);
   expect(fit.hit).toBe("TD");
+  // scrolled sideways (on the narrowest phone, where the years run well past the box; it reads right to left, so it opens on the
+  // newest and scrolls left to the oldest), the heads' corner stays at the box's left edge, over the years that pass under it
+  await page.setViewportSize({ width: 320, height: 900 });
+  const moved = await page.evaluate(async () => {
+    const summary = document.querySelector<HTMLElement>(".tl .summary")!;
+    const corner = document.querySelector(".tl .years td")!;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const range = summary.scrollWidth - summary.clientWidth;
+    const at = [];
+    for (const left of [-range, -range / 2, 0]) {
+      summary.scrollTo({ left, behavior: "instant" });
+      await frame();
+      const c = corner.getBoundingClientRect();
+      const hit = document.elementFromPoint(c.left + 4, c.top + c.height / 2);
+      at.push({ left: summary.scrollLeft, x: c.left - summary.getBoundingClientRect().left - summary.clientLeft, hit: hit === corner });
+    }
+    return { range, at };
+  });
+  expect(moved.range).toBeGreaterThan(100);
+  expect(Math.abs(moved.at[0]!.left - moved.at[2]!.left)).toBeGreaterThan(100);
+  for (const a of moved.at) {
+    expect(Math.abs(a.x), JSON.stringify(a)).toBeLessThan(1);
+    expect(a.hit, JSON.stringify(a)).toBe(true);
+  }
 });
