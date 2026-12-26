@@ -24,7 +24,7 @@ export function layoutCss() {
   // hooks: as many to a row as the section's width holds (p), the rail as wide as the first row, the row breaks for p
   for (let p = 1; p <= HOOK_PERS; p++) {
     const q = [`(min-width: ${p * HOOK}px)`, p < HOOK_PERS ? `(max-width: ${(p + 1) * HOOK - 0.02}px)` : ''].filter(Boolean).join(' and ');
-    css += `@container wall-hooks ${q} { .tier.hooks ul { width: var(--w${p}); } .tier.hooks .brk[data-p~="${p}"] { display: block; } }\n`;
+    css += `@container wall-hooks ${q} { .wall .tier.hooks ul { width: var(--w${p}); } .wall .tier.hooks .brk[data-p~="${p}"] { display: block; } }\n`;
   }
   return css;
 }
