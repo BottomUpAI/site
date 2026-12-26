@@ -26,7 +26,13 @@ main > :is(h1, h2) { color: var(--on-dark); }
 .rh-stands {
   /* as many stands abreast as the width holds at the text's size: all of them at any width, fewer rows only when the text is enlarged */
   position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--stand-min)), 1fr)); gap: var(--space-3);
-  margin: var(--space-3) 0 var(--space-4); padding: 0 var(--space-2) 0.5rem; --stand-min: 7rem; --side: 13cqw;
+  margin: var(--space-2) 0 var(--space-3); padding: 0 var(--space-2) 0.5rem; --stand-min: 7rem; --side: 11cqw;
+}
+/* a phone: the two stands are at most 9.5rem wide, in the middle of the boards, so a wider phone does not make them taller (a stand's
+   crown and feet grow with its width); the subjects follow close under them */
+@media (max-width: 39.99rem) {
+  .rh-half { justify-self: center; width: 100%; max-width: 9.5rem; }
+  .rh-stands + h2 { margin-top: var(--space-3); }
 }
 /* the floor: boards running back to the wall, darker where they meet it, a skirting board along the join */
 .rh-stands::before {
@@ -44,7 +50,7 @@ main > :is(h1, h2) { color: var(--on-dark); }
   content: ""; position: absolute; left: 14%; right: 14%; bottom: -0.45rem; height: 1rem;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
 }
-.rh-desk, .rh-sheet { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; margin: 0; text-align: center; color: #1d1b18; }
+.rh-desk, .rh-sheet { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.3rem; margin: 0; text-align: center; color: #1d1b18; }
 /* the stand (on a phone the desk that holds a half of the counts, from 40rem each count's sheet) */
 .rh-desk, .rh-sheet {
   box-sizing: border-box; min-height: 100cqw; padding: 0.3rem 0.1rem; background: var(--cream) padding-box;

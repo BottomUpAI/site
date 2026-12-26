@@ -54,6 +54,25 @@ const floorAndInk = async (page: Page) => {
   for (const r of f.inks) expect(r, "a figure's ink on its sheet").toBeGreaterThanOrEqual(4.5);
 };
 
+// Each stand is whole inside its row, not only inside the window: its box is within the row's, and the point just inside its right edge
+// (on its sheet) is the stand itself, so nothing clips or covers it there.
+const wholeInRow = async (page: Page) => {
+  const bad = await page.evaluate(() => {
+    const row = document.querySelector(".rh-stands")!.getBoundingClientRect();
+    const frames = [...document.querySelectorAll(".rh-desk, .rh-sheet")].filter((e) => getComputedStyle(e).display !== "contents" && parseFloat(getComputedStyle(e).borderTopWidth) > 0);
+    const out: string[] = [];
+    for (const f of frames) {
+      f.scrollIntoView({ block: "center" });
+      const r = f.getBoundingClientRect(), row2 = document.querySelector(".rh-stands")!.getBoundingClientRect();
+      if (r.left < row2.left - 0.5 || r.right > row2.right + 0.5) out.push(`${f.textContent} runs ${Math.round(r.left)}..${Math.round(r.right)} in a row ${Math.round(row2.left)}..${Math.round(row2.right)}`);
+      const hit = document.elementFromPoint(r.right - 2, r.top + parseFloat(getComputedStyle(f).borderTopWidth) + 4);
+      if (!hit || !f.contains(hit)) out.push(`${f.textContent}: its right edge shows ${hit ? hit.className || hit.tagName : "nothing"}`);
+    }
+    return out.length ? out : (row.width > 0 ? [] : ["no row"]);
+  });
+  expect(bad).toEqual([]);
+};
+
 const ROWS = [...HOURS.flatMap((hour) => [1180, 1440].map((width) => ({ hour, width }))), ...[640, 667, 744, 820].map((width) => ({ hour: "14:00", width }))];
 for (const { hour, width } of ROWS) {
   test(`at ${hour}, ${width} wide: the stands stand in one row on the floor, whole, with no hollow in the row`, async ({ page }) => {
@@ -67,6 +86,7 @@ for (const { hour, width } of ROWS) {
       expect(x.r).toBeLessThanOrEqual(width);
       expect(Math.abs(x.t - s[0]!.t)).toBeLessThan(1);
     }
+    await wholeInRow(page);
     await floorAndInk(page);
     // the row runs the column's width, and no gap between stands is wider than a stand
     const column = await page.locator(".site-nav nav").evaluate((e) => { const cs = getComputedStyle(e); return e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
@@ -77,24 +97,45 @@ for (const { hour, width } of ROWS) {
   });
 }
 
-for (const width of [320, 390]) {
+// Phones 844 tall: the counts take at most a third of the screen, and the subjects' table starts on it. A wider phone does not make
+// the stands taller (each is at most 9.5rem wide).
+for (const width of [320, 360, 390, 430, 600]) {
   test(`a phone ${width} wide: the figures take at most a third of the first screen, and the subjects follow on it`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await open(page);
     const row = (await page.locator(".rh-stands").boundingBox())!;
     expect(row.height).toBeLessThanOrEqual(844 / 3);
-    // the stands are one row, side by side
+    // the stands are one row, side by side, whole in it
     const s = await stands(page);
     expect(s.length).toBeGreaterThanOrEqual(2);
-    for (const x of s) { expect(Math.abs(x.t - s[0]!.t)).toBeLessThan(1); expect(x.l).toBeGreaterThanOrEqual(0); expect(x.r).toBeLessThanOrEqual(width); }
+    for (const x of s) expect(Math.abs(x.t - s[0]!.t)).toBeLessThan(1);
+    await wholeInRow(page);
     await floorAndInk(page);
     // the subjects table fits its sheet: nothing hidden until scrolled
     expect(await page.locator(".rh-subjects").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
     // the next thing is the subjects' heading, then the table, and the table starts on the first screen
+    await page.evaluate(() => scrollTo(0, 0));
     expect(await page.locator(".rh-stands").evaluate((e) => e.nextElementSibling?.textContent)).toBe("Subjects");
     expect((await page.locator("table.subjects").boundingBox())!.y).toBeLessThan(844 - 60);
   });
 }
+
+// Shorter phones. 360 x 800: the table's head and first row are on the first screen. 375 x 667 (an iPhone SE): the site's header, the door
+// plate and the title take 369 px, so the table cannot be on the first screen; the counts take at most 40% of it and stay one row.
+test("a phone 360 x 800: the subjects' head and first row are on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  const first = (await page.locator("table.subjects tbody tr").first().boundingBox())!;
+  expect(first.y + first.height).toBeLessThanOrEqual(800);
+});
+test("a phone 375 x 667: the counts stay one row of whole stands, under 40% of the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await open(page);
+  expect((await page.locator(".rh-stands").boundingBox())!.height).toBeLessThanOrEqual(667 * 0.4);
+  const s = await stands(page);
+  for (const x of s) expect(Math.abs(x.t - s[0]!.t)).toBeLessThan(1);
+  await wholeInRow(page);
+});
 
 for (const width of [320, 390, 820, 1180, 1440]) {
   test(`${width} wide: no sideways scroll`, async ({ page }) => {
