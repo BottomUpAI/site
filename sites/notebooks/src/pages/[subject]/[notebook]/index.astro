@@ -175,14 +175,15 @@ const FONTS = [FONT_FILES.serif, FONT_FILES.ui, FONT_FILES.mono];
   }
 
   @supports (animation-timeline: scroll()) {
-    .output,
-    .code-cell :global(pre.astro-code) {
+    /* not on a box with the keyboard's focus: its ring stands outside the box, where the mask would cut it */
+    .output:not(:focus-visible),
+    .code-cell :global(pre.astro-code:not(:focus-visible)) {
       /* Longhands: the minifier folds a shorthand and the timeline into one animation, which drops the timeline. */
       animation-name: more;
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: scroll(self inline);
-      mask-image: linear-gradient(to left, transparent, #000 var(--fade-r));
+      mask-image: linear-gradient(270deg, #0000, #000 var(--fade-r));
     }
   }
 
