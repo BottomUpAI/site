@@ -89,7 +89,10 @@ describe("what the page loads and asks", () => {
     expect(js).not.toMatch(/api\.weather\.gov|aviationweather|open-meteo|localStorage/i);
     expect(js.replace("http://www.w3.org/2000/svg", "")).not.toMatch(/https?:\/\//);
     const fetches = [...js.matchAll(/\bfetch\(([^,)]+)/g)].map((m) => m[1]!.trim());
-    expect(fetches.sort()).toEqual(["DAY", "FEED + \"feed-status.json\"", "FEED + \"today.json\"", "GEO"].sort());
+    expect(fetches.sort()).toEqual(["DAY", "DAY", "GEO", "url"].sort());
+    // the one helper that takes a url is only ever called with the feed's own files
+    const calls = [...js.matchAll(/\bfetchJson\(([^,)]+)/g)].map((m) => m[1]!.trim()).filter((c) => c !== "url");
+    expect(calls.sort()).toEqual(["FEED + \"feed-status.json\"", "FEED + \"today.json\""]);
     expect(js).toContain('import { FEED } from "./feed"');
     expect(js).toMatch(/return \(await fetch\(DAY\)\)\.json\(\)/);
     expect(FEED).toMatch(/^\/research\/weather-map\/[\w/-]*\/$/);
