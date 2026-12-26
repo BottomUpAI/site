@@ -80,7 +80,7 @@ function start(wall) {
     };
     // the band is worked out once the scroll has paused (120 ms), never on every frame of it: it asks every thing where it is, and a phone
     // with no graphics chip spends that time on the scroll's own frames
-    const later = () => { clearTimeout(q); q = setTimeout(() => requestAnimationFrame(band), 120); };
+    const later = () => { clearTimeout(q); q = setTimeout(band, 120); };
     addEventListener('scroll', later, { passive: true }); addEventListener('resize', later); if (touch) setTimeout(later, 400);
   }
 
