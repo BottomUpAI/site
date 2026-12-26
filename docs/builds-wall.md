@@ -65,7 +65,13 @@ What the prototype did in script, the page does in markup and CSS:
 - A drawing whose picture depends on the time (`data-clock`: the sky, the supper, the booth's clock, the tide) is drawn
   again in the browser with the browser's time, in the same box. Its live behaviour (`ART[key].live`) then runs on the
   prototype's shared clock, only on screen, and never under reduced motion. The sign's sway and the lamp are CSS
-  animations, off under reduced motion.
+  animations, off under reduced motion. The prototype's lamp writes its opacity from script (ten times a second at
+  most); here no script touches it. Its smaller layer (only the pool of light) is taken.
+- The prototype's Dec 25 review round is carried over: a maker's name trimmed and cleaned (`makerOf`, a blank one is no
+  maker), the pencil only on `machine: false`, a long maker shrunk into its stamp; a drawer's tray comes down from
+  behind its front and is `display: none` while shut; the two-tap arming sleeps off screen, when the band moves on and on
+  `pagehide`/`pageshow`, skips a screen reader's activation and says "Tap again to open" in a hidden live region; a
+  shelf plate is held on the screen; reduced motion covers a tag's children.
 - A build with no drawing of its own hangs its own picture (`facts.picture`) in the frame. A thing of a kind with no
   drawing still hangs, as a lettered tag.
 - The prototype's notes block, its `noindex` and its `?n=` demo are gone. The page adds no words: the headings and
@@ -74,7 +80,8 @@ What the prototype did in script, the page does in markup and CSS:
 Changes to the copied drawings, each marked `site:`:
 
 - A notebook's spine carries its title verbatim. The prototype shortened some titles and dropped small words; now a
-  long title is lettered smaller instead.
+  long title is lettered smaller instead, so the prototype's twelve-word cap on a spine (Dec 25) is not taken; the
+  site's fit was never recursive, and a forty-word title fits in well under a tenth of a second.
 - A backtick and an asterisk were drawn for `What is \`torch.nn\` *really*?`, because the lettering's outlines lack
   them (`render.js` `EXTRA`).
 - A book's width comes from sections plus exercises, because the site's feed has no cell count.
