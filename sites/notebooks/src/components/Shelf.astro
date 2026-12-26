@@ -45,10 +45,12 @@ const tip = (n: Notebook) =>
             >
               <a href={`/${n.id}/`} aria-current={n.id === current ? "page" : undefined}>
                 <span class="bk">
-                  <span class="hd" />
+                  <span class="cp t x" />
+                  <span class="cp t" />
                   <span class="bk-t"><span>{n.title}</span></span>
                   {numbered && <i>{at + 1}</i>}
-                  <span class="ft" />
+                  <span class="cp b" />
+                  <span class="cp b x" />
                   <span class="mk" />
                 </span>
                 <span class="sr">{tip(n).slice(n.title.length)}</span>
