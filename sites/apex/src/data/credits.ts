@@ -10,6 +10,7 @@ const JM = IA + "lenversdutheatre00moyn";
 const SPEAIGHT = "https://archive.org/stream/in.ernet.dli.2015.59081/2015.59081.Juvenile-Dramathe-History-Of-The-English-Toy-Theatre_djvu.txt";
 const FITZ = "https://archive.org/details/worldbehindscene00fitzuoft";
 const WIKI = "https://en.wikipedia.org/wiki/";
+const DWM = "https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/";
 
 export const GROUPS: Group[] = [
   { h: "The books we read the stage from", sub: "Four books, 1638 to 1897. Their pictures are not on this site; we looked, and learned.", people: [
@@ -62,6 +63,24 @@ export const GROUPS: Group[] = [
     { n: "Robert Louis Stevenson", d: "1850–1894", l: "Wrote “A Penny Plain and Twopence Coloured” (1884) about Skelt’s sheets and their painted look.", s: "https://www.gutenberg.org/ebooks/381" },
     { n: "Pollock’s Toy Museum", l: "A museum of toy theatres and toys, begun by Marguerite Fawdry; its own page tells the Pollock story.", s: "https://www.pollockstoymuseum.co.uk/our-history" },
   ] },
+  { h: "The weather map’s sheets and their makers", sub: "The weather map is drawn after the War Department map of 15 January 1886. These are the officials named on the sheets we read, 1883 to 1899, and the one printer’s line on them.", people: [
+    { n: "NOAA Central Library", l: "Keeps the daily weather maps, April 1871 to April 1968, as scans. The Signal Office began them as the War Department maps on 1 January 1871; the title changed when the work passed to the new Weather Bureau in 1891.", s: "https://library.noaa.gov/weather-climate/daily-weather-maps" },
+    { n: "Albert J. Myer", l: "Headed the Signal Corps from 1867 until his death; the weather duty Congress created in 1870 was given to his corps.", s: WIKI + "Albert_J._Myer" },
+    { n: "W. B. Hazen", l: "Chief Signal Officer of the U.S. Army from 1880 until his death, when the Signal Corps managed the weather service.", s: WIKI + "William_Babcock_Hazen" },
+    { n: "Signal Office Lith.", l: "The only printer’s line on the sheet of 15 January 1886, in small green type at its lower right. No lithographer or engraver is named on it, nor on the sheets of 1883, 1895 and 1899.", s: DWM + "1886/18860115.pdf" },
+    { n: "Mark W. Harrington", l: "The first chief of the Weather Bureau, until 1895.", s: WIKI + "Mark_Walrod_Harrington" },
+    { n: "H. A. Hazen", l: "His name stands under the forecasts on the sheet of 15 February 1895.", s: DWM + "1895/18950215.pdf" },
+    { n: "Willis L. Moore", l: "Chief of the Weather Bureau, 1895 to 1913.", s: WIKI + "Willis_Luther_Moore" },
+    { n: "H. C. Frankenfield & H. J. Cox", l: "Forecast Officials, as the sheet of 13 February 1899 signs them under its forecasts, Cox for the Chicago district.", s: DWM + "1899/18990213.pdf" },
+  ] },
+  { h: "What the weather map is drawn from", sub: "Today’s reports, the outlines, and the one check of our own isobars. Each line is what the body’s own page says.", people: [
+    { n: "National Weather Service", l: "Its API gives the forecasts on the newest sheet and gave the saved day’s reports. It says its information is “intended to be open data, free to use for any purpose”.", s: "https://www.weather.gov/documentation/services-web-api" },
+    { n: "NOAA Aviation Weather Center", l: "Its data service, “machine-to-machine access to aviation weather information”, gives the feed the stations’ reports. Our host asks it three times a day; your browser never does.", s: "https://aviationweather.gov/data/api/" },
+    { n: "US Census Bureau", l: "Its cartographic boundary files, “simplified representations of selected geographic areas”, give the state lines.", s: "https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html" },
+    { n: "Mike Bostock", l: "us-atlas, the Census Bureau’s boundary files of 2017 as TopoJSON (ISC), which the state lines were read from.", s: "https://github.com/topojson/us-atlas" },
+    { n: "Natural Earth", l: "Public-domain map data: the sheet’s coasts, lakes and rivers.", s: "https://www.naturalearthdata.com/about/terms-of-use/" },
+    { n: "Open-Meteo", l: "A modern model’s pressure at sea level, under CC BY 4.0, which our isobars were checked against. It is never drawn. Weather data by Open-Meteo.com.", s: "https://open-meteo.com/en/licence" },
+  ] },
   { h: "Where the idea came from", people: [
     { n: "Neil Jordan", d: "High Spirits, 1988", l: "Wrote and directed High Spirits, one of the stage’s starting points. We found no account of who built its sets.", s: WIKI + "High_Spirits_(film)" },
     { n: "Georges Méliès", l: "Magician and filmmaker of the first films, whose painted seas and monsters moved on boards.", s: WIKI + "Georges_M%C3%A9li%C3%A8s" },
@@ -110,6 +129,8 @@ export const WALL: { part: string; owes: string; ours: string }[] = [
 ];
 
 export const NOT_FOUND: string[] = [
+  "A lithographer’s or engraver’s name on the weather maps of 1883, 1886, 1895 and 1899: only “Signal Office Lith.”, on the 1886 sheet.",
+  "Any page about H. C. Frankenfield or H. J. Cox beyond the sheet that signs them.",
   "Who cut Sabbattini’s woodcuts, or who built his machines at Pesaro.",
   "Dosso’s first name; the engravers of nearly all the Moynets’ plates; the Opéra’s inventor of the gas lighting desk.",
   "The machinists and painters of the sets in G. Moynet’s plates of the Enchanted Tower, the liner and the Golden Fly.",
