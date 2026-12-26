@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import scene from "../../src/opera/pieces/put-out-by-his-own-hand/scene.js";
+import { readFor } from "../../src/opera/pieces/put-out-by-his-own-hand/snuffer.js";
 
 interface Item { id?: string; d?: string; who?: string; card?: string; text?: string; aside?: string; loud?: boolean }
 const script = JSON.parse(readFileSync(new URL("../../src/opera/pieces/put-out-by-his-own-hand/script.json", import.meta.url), "utf8")) as { persons: { id: string; name: string }[]; acts: { items: Item[] }[]; sources: string[] };
@@ -26,13 +27,15 @@ describe("the cards and the script", () => {
   test("a card for every line of the script, a line of the script for every card, in the same order", () => {
     expect(cards.map((c) => c.id)).toEqual(lines.map((l) => l.id));
   });
-  test("cards come down one at a time, in order, each long enough to read at about twelve characters a second", () => {
+  test("cards come down one at a time, in order, the next after the last is up, each on show as long as the scene's own rule (readFor) asks for its words", () => {
     const by = new Map(lines.map((l) => [l.id, l]));
     cards.forEach((c, i) => {
       expect(c.out, c.id).toBeGreaterThan(c.in);
-      if (i) expect(c.in, c.id).toBeGreaterThanOrEqual(cards[i - 1]!.out);
-      expect(c.out - c.in, `${c.id} is on show long enough`).toBeGreaterThanOrEqual(Math.min(2.2, 0.6 + by.get(c.id)!.text!.length / 12));
+      if (i) expect(c.in, `${c.id} waits for the last card to go up`).toBeGreaterThanOrEqual(cards[i - 1]!.out + 0.45 - 1e-9);
+      expect(c.out - c.in, `${c.id} is on show long enough`).toBeGreaterThanOrEqual(readFor(by.get(c.id)!.text!) - 1e-9);
     });
+    expect(readFor("Oh.")).toBe(2.4);
+    expect(readFor("x".repeat(48))).toBeCloseTo(5.2, 9);
     expect(cards.at(-1)!.out).toBeLessThan(scene.end);
   });
   test("stills and cues are in time order and inside the play", () => {
