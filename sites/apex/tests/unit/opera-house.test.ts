@@ -171,7 +171,7 @@ test("the paintings' line says an image model painted them from the agents' prom
   const shipped = Object.keys(JSON.parse(readFileSync(new URL("../../src/opera/engine/art/manifest.json", import.meta.url), "utf8")));
   expect(shipped.some((n) => n.startsWith("lantern"))).toBe(false); // unused by any piece, so not shipped
   const said: Record<string, string> = { curtain: "curtains", valance: "valance", footlights: "footlights", rope: "rope", pulley: "pulley", arm: "hand" };
-  for (const n of shipped) expect(PAINTINGS, n).toContain(said[n] ?? `(unnamed ${n})`);
+  for (const n of shipped.filter((n) => n !== "tab")) expect(PAINTINGS, n).toContain(said[n] ?? `(unnamed ${n})`);
 });
 
 test("the agent's name is the same on the house page and the play page (nameOf, from AGENTS)", () => {

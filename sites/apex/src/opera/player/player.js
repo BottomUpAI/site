@@ -5,6 +5,7 @@ import { Theatre } from '../engine/theatre.js';
 import { sharedArt } from '../engine/art.js';
 import { stageNoise, stageNoiseOn, stageNoiseHush, stageNoiseState } from '../engine/noise.js';
 import engineCss from '../engine/theatre.css?url';
+import stageCss from '../engine/stage.css?url';
 import { decide } from './run.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -20,7 +21,7 @@ export async function begin({ root, begin: beginBtn, piece }) {
   const art = sharedArt();
   for (const [n, m] of Object.entries(manifest)) art[n] = { ...m, src: piece.art[n] };
   for (const [n, a] of Object.entries(aliases)) art[n] = { ...art[a], ...(art[n] ?? {}) };
-  await Promise.all([...[engineCss, ...(piece.scene.css ?? [])].map(sheet), ...[...new Set(Object.values(art).map((a) => a.src))].map(loaded)]);
+  await Promise.all([...[engineCss, stageCss, ...(piece.scene.css ?? [])].map(sheet), ...[...new Set(Object.values(art).map((a) => a.src))].map(loaded)]);
   // the words, read from the text on the page: one source for the cards and for the reader
   const words = {};
   for (const e of root.ownerDocument.querySelectorAll('[data-line]')) words[e.dataset.line] = { who: e.dataset.who, text: e.querySelector('.op-say').textContent, note: 'card' in e.dataset, loud: 'loud' in e.dataset };

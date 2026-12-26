@@ -89,7 +89,7 @@ const stillFor = (c: (typeof CUTS)[number]) => still[c] ?? first;
         <p>Adapted by {r.adapted.office}; drawn by {r.drawn.office}.</p>
         {r.credits.map((c) => <p>{c.name}{c.dates ? ` (${c.dates})` : ""}: {c.line}</p>)}
         {script.sources.map((s) => <p>{s}</p>)}
-        <p>{PAINTINGS}</p>
+        <p>{PAINTINGS}{r.painted ? ` ${r.painted}` : ""}</p>
       </section>
       <p class="op-back"><a href="/opera/">The opera house</a></p>
     </Turn>

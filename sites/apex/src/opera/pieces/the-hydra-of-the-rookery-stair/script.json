@@ -1,0 +1,310 @@
+{
+  "persons": [
+    {
+      "id": "keeper",
+      "name": "The Keeper",
+      "of": "who clears old hulls and keeps the book"
+    },
+    {
+      "id": "doubter",
+      "name": "The Doubter",
+      "of": "from Ankarre, who stands on the quay all evening and says nothing until the end"
+    },
+    {
+      "id": "engine",
+      "name": "The Engine",
+      "of": "a hydra of four heads, who does not speak"
+    },
+    {
+      "id": "hand",
+      "name": "The Hand",
+      "of": "small, of brass"
+    },
+    {
+      "id": "lamp",
+      "name": "The Lamp",
+      "of": "on its post"
+    }
+  ],
+  "acts": [
+    {
+      "title": "Tableau I. The Quay at Low Water",
+      "items": [
+        {
+          "d": "Evening. An old hull on the stocks. A stair going down into the boards. At the water's edge a post, and on the post a small lamp, lit; a tag hangs from it. A cord runs from the lamp down through a hole in the quay. Every few seconds the cord twitches and the lamp dips and rises, as if something below were trimming it. Upstage, in the shadow, by a cask, a man with his arms folded, who does not move: the Doubter. A rook on the stair-head sign. The Keeper comes on with a lantern and a ring of keys, and a thick book under his arm."
+        },
+        {
+          "id": "q1",
+          "who": "keeper",
+          "text": "A ship is to be raised from this mud."
+        },
+        {
+          "id": "q2",
+          "who": "keeper",
+          "text": "First the old hull must be cleared."
+        },
+        {
+          "id": "q3",
+          "who": "keeper",
+          "text": "Nothing in the old hull matters."
+        },
+        {
+          "id": "q4",
+          "who": "keeper",
+          "text": "It is in the book."
+        },
+        {
+          "id": "q5",
+          "who": "keeper",
+          "text": "The engine is below."
+        },
+        {
+          "id": "q6",
+          "who": "keeper",
+          "text": "Mind the stair."
+        },
+        {
+          "d": "He goes down. The quay slides away on its grooves; the under-stage slides in."
+        }
+      ]
+    },
+    {
+      "title": "Tableau II. The Dessous",
+      "items": [
+        {
+          "d": "The machine room beneath the boards. Only the Keeper's lantern and a red glow behind the body of the Engine. Four necks rise into the dark, each with a head; each head is at its own work. A brass plate on the engine's flank, under the brow. At the foot of the engine, a small brass Hand on a post. It nods, steadily, as if trimming something; a cord runs from its fingers up through the boards."
+        },
+        {
+          "id": "d1",
+          "who": "keeper",
+          "text": "Four mouths, one body."
+        },
+        {
+          "d": "The heads work: one nods, one swings, one weaves, one turns to follow the lantern. He takes hold of the stop-line."
+        },
+        {
+          "id": "d2",
+          "who": "keeper",
+          "text": "Stop it."
+        },
+        {
+          "d": "He draws it. The heads go, each its own way: one sinks in one long breath, one swings out and ticks down, one drops all at once, one goes last, nodding to nobody. The glow dies to an ember. Silence."
+        },
+        {
+          "id": "d3",
+          "who": "keeper",
+          "text": "There."
+        },
+        {
+          "d": "He lifts the lantern to the engine's flank, under the brow. The plate:"
+        },
+        {
+          "id": "n1",
+          "card": "On the engine",
+          "text": "WHEN I AM STOPPED, LET THE HANDS GO ON."
+        },
+        {
+          "id": "d4",
+          "who": "keeper",
+          "text": "Its own rule. A kindness."
+        },
+        {
+          "id": "d5",
+          "who": "keeper",
+          "text": "Written for a mending. It knows nothing of burials."
+        },
+        {
+          "d": "The lantern sinks. In the dark at his feet, the Hand is still nodding."
+        },
+        {
+          "id": "d6",
+          "who": "keeper",
+          "text": "The engine has stopped."
+        },
+        {
+          "id": "d7",
+          "who": "keeper",
+          "text": "Its hand has not."
+        },
+        {
+          "d": "A long moment. The hand nods."
+        },
+        {
+          "id": "d8",
+          "who": "keeper",
+          "text": "Cut the hand alone, and its fingers hold on."
+        },
+        {
+          "id": "d9",
+          "who": "keeper",
+          "text": "Nobody's."
+        },
+        {
+          "id": "d10",
+          "who": "keeper",
+          "text": "Hand and fingers together, then."
+        },
+        {
+          "id": "d11",
+          "who": "keeper",
+          "text": "One stroke."
+        },
+        {
+          "d": "A hatchet. The cord parts; the hand falls from its post and lies."
+        },
+        {
+          "id": "d12",
+          "who": "keeper",
+          "text": "Now sweep."
+        },
+        {
+          "d": "A broom. The dark gives up nothing more."
+        },
+        {
+          "id": "d13",
+          "who": "keeper",
+          "text": "No hands left. I counted."
+        },
+        {
+          "id": "d14",
+          "who": "keeper",
+          "text": "Nothing here was worth a farewell."
+        },
+        {
+          "d": "He climbs the stair with the lantern. The under-stage slides away."
+        }
+      ]
+    },
+    {
+      "title": "Tableau III. The Cleared Quay",
+      "items": [
+        {
+          "d": "Grey dawn. The stocks are empty; the old hull is gone. The post stands at the water's edge, and the lamp on it is burning, the tag on it, the cut cord hanging under it, still. It does not dip. Nobody is by it. The Doubter stands by his cask as before. The rook is gone from the sign. The Keeper comes up. He looks at the lamp."
+        },
+        {
+          "id": "e1",
+          "who": "keeper",
+          "text": "As I thought."
+        },
+        {
+          "id": "e2",
+          "who": "keeper",
+          "text": "The fingers would have put the lamp out, given the chance."
+        },
+        {
+          "id": "e3",
+          "who": "keeper",
+          "text": "By hand, then."
+        },
+        {
+          "d": "He lifts the lamp from its post and puts it out. The cut cord swings once. The quay is grey and plain. He opens the book on the post and writes, and reads aloud as he writes."
+        },
+        {
+          "id": "e4",
+          "who": "keeper",
+          "text": "The tag says deprecated. Gone stale, I take it."
+        },
+        {
+          "d": "A new hull is brought up out of the boards, on a line, and stands on the stocks. A new post with a new lamp, lit; a new tag; a cord going down; and a red glow at the new hull's foot. The new lamp dips and rises, steadily."
+        },
+        {
+          "id": "e5",
+          "who": "keeper",
+          "text": "The new hull stands, in no time at all."
+        },
+        {
+          "d": "The Doubter steps forward."
+        },
+        {
+          "id": "e6",
+          "who": "doubter",
+          "text": "Say more."
+        },
+        {
+          "id": "e7",
+          "who": "keeper",
+          "text": "About what?"
+        },
+        {
+          "id": "e8",
+          "who": "doubter",
+          "text": "All of it."
+        },
+        {
+          "id": "e9",
+          "who": "keeper",
+          "text": "The lamp was marked deprecated."
+        },
+        {
+          "id": "e10",
+          "who": "keeper",
+          "text": "A lamp left past its hour goes stale."
+        },
+        {
+          "d": "He looks at the new lamp. Its tag says the word. Under the word, in small letters: forever, forever."
+        },
+        {
+          "id": "e11",
+          "who": "keeper",
+          "text": "..."
+        },
+        {
+          "id": "e12",
+          "who": "keeper",
+          "text": "The new one says it too."
+        },
+        {
+          "id": "e13",
+          "who": "keeper",
+          "text": "Then it is not stale."
+        },
+        {
+          "id": "e14",
+          "who": "doubter",
+          "text": "Then what is it?"
+        },
+        {
+          "id": "e15",
+          "who": "keeper",
+          "text": "They are born saying it. I had it wrong."
+        },
+        {
+          "id": "e16",
+          "who": "keeper",
+          "text": "I said it aloud, to nobody. It sounded like knowledge."
+        },
+        {
+          "d": "The Doubter writes something in a book of his own."
+        },
+        {
+          "id": "e17",
+          "who": "doubter",
+          "text": "And if the new engine stops, the lamp moves to another post?"
+        },
+        {
+          "id": "e18",
+          "who": "keeper",
+          "text": "So it is meant. There is no other post. I have not tried it."
+        },
+        {
+          "d": "They look at the lamp. It dips, and rises."
+        },
+        {
+          "d": "The curtain. The house lights come up, and the company comes before the house: the Keeper and the Doubter, the Hand, and the four heads of the Engine, standing again, as at every call. They bow, the Keeper and the Doubter first; then the heads one after another, and the Hand last."
+        },
+        {
+          "id": "fin",
+          "card": "The Hydra of the Rookery Stair",
+          "text": "Finis."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "The four heads are worked as stage monsters were. One rocks head-up, tail-up on a stick from under the stage, as the marine monster in N. Sabbattini, Pratica di fabricar scene e machine ne' teatri (second edition, Ravenna, 1638), book 2, ch. 34, pp. 122-123. One rises and falls on a line over a pulley with a counterweight: the Encyclopédie's Recueil de planches, vol. X, \"Machines de théâtre\", pl. XXII, describes machines rising from under the stage on lines to a drum and a counterweight (we read its text, not its engravings). One is a chain of pinned segments with a hinged mouth, after an early seventeenth-century drawing of a sea monster with a hinged mouth and a ring-jointed tail, in P. Steadman, Renaissance Fun (UCL Press, 2021), pp. 138-139, fig. 4.3 (secondary); its jaw opens on a cord and closes by a weight, as the jaw of Furttenbach's whale, via Steadman, pp. 142-143 (secondary). The last rocks on a pivot, as that whale's body did.",
+    "The rosin fire at a mouth: The Spectator, no. 14 (Steele, 16 March 1711), on the boy who flashed rosin through a dragon's mouth, and who is asked to keep \"his Head a little lower, and hiding his Candle\". No. 5 (Addison, 6 March 1711) has only painted dragons spitting wild-fire. The thunder is a trough of rolling balls, as in Sabbattini, ch. 53.",
+    "A painted ship sliding in a groove between rows of waves is Sabbattini's, book 2, ch. 31 (a later one ran on rollers: Moynet's \"chemin de mer\", 1888). Here the flats slide off and on in grooves so, with the curtain open.",
+    "A seven-headed Hydra breathed fire on a stage in 1568, but we found no account of how its heads were worked (Steadman, p. 138, secondary): this one is our own.",
+    "The Doubter, the broom and the cask are the house's own boards from the first piece, Put Out by His Own Hand. The quay, the engine, its heads, the hulls, the hand and the rook are painted; the Keeper and his things, the stair, the posts, the plates and the tags are drawn in code. Lines on cards let down on cords are this house's own device."
+  ]
+}
