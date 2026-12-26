@@ -26,7 +26,7 @@ const pics = {
   // frame is 960px (a phone at 3x takes it, and no more); the stage's painted sign (a phone, at any density, takes its 760px picture: the slot
   // is declared 250px; the 1516px one is for a wide screen), so a phone's first screen stays under about 450 KB of pictures (builds-wall.spec.ts)
   frame: { src: frame640, srcset: `${frame640} 640w, ${frame960} 960w`, sizes: "(min-width: 1003px) 480px, (min-width: 642px) 48vw, 94vw", w: 960, h: 640 },
-  sign: { src: signS, srcset: `${signS} 760w, ${signL} 1516w`, sizes: "(max-width: 700px) 250px, min(84vw, 640px)", w: 1516, h: 501 },
+  sign: { src: signS, srcset: `${signS} 760w, ${signL} 1516w`, sizes: "(max-width: 480px) 250px, (max-width: 700px) 84vw, min(84vw, 640px)", w: 1516, h: 501 },
 };
 const wall = renderWall(loadWallThings(), { pics, now: Date.now() });
 ---

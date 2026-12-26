@@ -462,3 +462,17 @@ test("the workshop mark: a brass plate that still names its author to a screen r
   expect(await page.locator(".signpic").evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/sign-[ls]\./);
   await expect(page.locator(".door-plate, .room-plate")).toHaveCount(0);
 });
+
+test("the wall meets the footer, and a build's host reads as a link and breaks only between its labels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/builds/");
+  const gap = await page.evaluate(() => document.querySelector(".site-foot")!.getBoundingClientRect().top - document.querySelector(".wall")!.getBoundingClientRect().bottom);
+  expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+  const hosts = page.locator(".wall .slip .host");
+  expect(await hosts.count()).toBeGreaterThan(0);
+  for (const h of await hosts.all()) {
+    expect(await h.evaluate((e) => getComputedStyle(e).textDecorationLine)).toContain("underline");
+    expect(await h.evaluate((e) => e.textContent)).toMatch(/^[a-z0-9.-]+$/);
+    expect(await h.evaluate((e) => [...e.children].map((c) => c.nodeName))).toContain("WBR");
+  }
+});

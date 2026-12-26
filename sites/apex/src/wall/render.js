@@ -113,7 +113,7 @@ function hang(t, tier, ctx, opts = {}) {
   const f = t.facts || {}, built = typeof f.access === 'string' ? dayText(t.date) : '', own = !linked && tier === 'L' ? wordsOf(t, A, X) : '';
   const bits = (typeof f.line === 'string' ? `<span class="line">${esc(f.line)}</span>` : '') + (typeof f.note === 'string' ? `<span class="note">${esc(f.note)}</span>` : '')
     + (typeof f.access === 'string' ? `<span class="access">${esc(f.access)}</span>` : '') + (built ? `<span class="log">Built <time datetime="${attr(t.date)}">${built}</time></span>` : '')
-    + (typeof f.host === 'string' ? `<span class="host">${esc(f.host)}</span>` : '') + (own ? `<span class="line">${esc(own)}</span>` : '');
+    + (typeof f.host === 'string' ? `<span class="host">${f.host.split('.').map((l) => `<span>${esc(l)}</span>`).join('.<wbr>')}</span>` : '') + (own ? `<span class="line">${esc(own)}</span>` : '');
   const slip = bits ? `<span class="slip">${bits}</span>` : '';
   // site: a study's plate carries its whole title, word-wrapped to three lines (the drawings letter it small or not at all)
   const paper = t.kind === 'paper' && tier === 'L';
