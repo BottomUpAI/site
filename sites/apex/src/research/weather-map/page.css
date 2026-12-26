@@ -14,7 +14,7 @@
 .wm #back {right:env(safe-area-inset-right,0)}
 .wm #back svg {right:0}
 .wm #fwd {left:env(safe-area-inset-left,0)}
-.wm #fwd svg {left:0;transform:scaleX(-1)}
+.wm #fwd svg {left:0;transform:scaleX(-1);transform-origin:50% 100%}
 .wm .corner:focus-visible {outline:3px solid #f2ecd4;outline-offset:-10px;border-radius:6px}
 @media (prefers-reduced-motion:no-preference) {
 .wm:not(.turned) #back svg {animation:wm-breathe 7s ease-in-out 2s infinite}
