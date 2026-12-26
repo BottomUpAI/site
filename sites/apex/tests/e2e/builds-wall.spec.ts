@@ -268,7 +268,8 @@ test("on a phone at 3x the first screen fetches under about 450 KB of pictures, 
   await page.waitForLoadState("networkidle"); await page.waitForTimeout(2500);
   const total = pics.reduce((a, p) => a + p.bytes, 0);
   expect(total, pics.map((p) => `${p.url.replace(/^.*\//, "")} ${p.bytes}`).join("\n")).toBeLessThan(450 * 1024);
-  expect(pics.filter((p) => /frame-1200|sign-900/.test(p.url)).map((p) => p.url)).toEqual([]);
+  expect(pics.some((p) => /sign-s\./.test(p.url)), "the sign, small").toBe(true);
+  expect(pics.filter((p) => /frame-1200|sign-l\./.test(p.url)).map((p) => p.url)).toEqual([]);
   for (const board of ["rail", "plank", "slab", "drawer", "cloth"]) expect(pics.some((p) => new RegExp(`/${board}\\.`).test(p.url)), board).toBe(false);
   // the live chunks (if any loaded) began after the load event
   const t = await page.evaluate(() => {
@@ -430,7 +431,7 @@ for (const width of [390, 820, 1180, 1440]) {
       const header = document.querySelector("header")!.getBoundingClientRect().bottom;
       return {
         vw: document.documentElement.clientWidth, sign: mid(document.querySelector(".signpic")), plate: mid(document.querySelector(".nameplate")),
-        frames: span(".wall .tier.big .thing"), shelf: span(".wall .tier.shelf .thing"), drawers: mid(document.querySelector(".wall .drawers")),
+        frames: span(".wall .tier.big .thing"), shelf: span(".wall .tier.shelf .thing"), drawers: span(".wall .drawers .pull"),
         said: document.querySelector(".wall .turn > .said")!.getBoundingClientRect().left - document.querySelector(".wall-in")!.getBoundingClientRect().left,
         gap: document.querySelector(".wall")!.getBoundingClientRect().top - header,
       };
