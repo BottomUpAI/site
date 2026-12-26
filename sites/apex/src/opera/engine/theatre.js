@@ -90,7 +90,7 @@ export class Theatre {
     if (p.css) e.style.cssText += ';' + p.css;
     const i = p.art ? this.img(p.art, e) : document.createElement('i'); if (!p.art) e.append(i); if (p.flip) i.style.transform = 'scaleX(-1)'; if (p.flipy) i.style.transform = 'scaleY(-1)'; if (p.mask) i.style.cssText += `;-webkit-mask-image:${p.mask};mask-image:${p.mask}`;
     if (p.layers) e.style.background = p.layers.map((l) => { const [n, ...r] = l.split(' '); return `url(${this.art[n].src}) ${r.join(' ')}`; }).join(',');
-    if (p.dk != null) e.style.setProperty('--dk', p.dk);
+    if (p.dk != null) { e.style.setProperty('--dk', p.dk); e.classList.add('dk'); } // (only a board set back in the dark carries a filter)
     e.dataset.id = p.id; const c = (this.pc[p.id] = { el: e, p, pose: [0, 0, 0], into, par }); this.fit(c);
   }
   /** Set a piece's rectangle and pin from its description (again, when the scene is cut differently for another size of window). */
@@ -119,13 +119,13 @@ export class Theatre {
   rect(id, x, y, w, h) { const c = this.pc[id], H = c.p.clip ? this.lc.dims[1] : 1536; Object.assign(c.el.style, { left: pct(x, 1024), top: pct(y, H), width: pct(w, 1024), height: pct(h, H) }); }
   /** Put a piece's pin at (x, y) on the plate. */
   putAt(id, x, y, deg = 0, sc = 0, sx, sy) { const [bx, by] = this.pc[id].base; this.put(id, [x - bx, y - by, deg, sc, sx, sy]); }
-  setNight(n) { this.n = n; this.box.style.setProperty('--n', n.toFixed(3)); this.box.querySelector('.noon').style.opacity = (1 - n).toFixed(3); }
+  setNight(n) { this.n = n; this.box.style.setProperty('--n', n.toFixed(3)); const noon = this.box.querySelector('.noon').style; noon.opacity = (1 - n).toFixed(3); noon.visibility = n >= 1 ? 'hidden' : ''; } // (the noon plate at night is not painted at all)
   setHour(alt) { this.setNight(nightOf(alt)); }
   /** Change the hour over `sec` seconds (an instant cut only under reduced motion). */
   hourTo(alt, sec = 1.6) { this.nTo = nightOf(alt); this.nRate = this.still ? 9 : 1 / sec; if (this.still) this.setNight(this.nTo); else if (this.nTo !== this.n) this.start(); }
   /** Lay each rope: pts is a measured path; drawn from the painted rope, one slice at a time along the curve. */
   drawRopes() {
-    const c = this.canvas, r = this.world.getBoundingClientRect(); if (!this.ropes?.length) { if (c.width > 1) c.width = c.height = 1; return; } if (!r.width || !this.rope.complete) return; // (a scene with no wing ropes holds no canvas: one of that size is tens of megabytes)
+    const c = this.canvas, r = this.world.getBoundingClientRect(); c.style.display = this.ropes?.length ? '' : 'none'; if (!this.ropes?.length) { if (c.width > 1) c.width = c.height = 1; return; } if (!r.width || !this.rope.complete) return; // (a scene with no wing ropes holds no canvas: one of that size is tens of megabytes)
     const dpr = Math.min(2, devicePixelRatio || 1), s = (r.width * dpr) / 1024; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
     const x = this.cx, T = this.rope, TW = this.art.rope.w, TH = this.art.rope.h; x.setTransform(s, 0, 0, s, 0, 0);
     for (const rp of this.ropes) {

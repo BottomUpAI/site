@@ -11,6 +11,9 @@ const page = await (await browser.newContext(PROFILES[profile])).newPage();
 const bad = [];
 page.on("pageerror", (e) => bad.push(e.message));
 page.on("console", (m) => m.type() === "error" && bad.push(m.text()));
+await page.goto("about:blank");
+await page.waitForTimeout(3000);
+const blank = memMb(process.pid); // the measure: what the play takes over a blank page of the same browser
 await page.goto(`${base}/opera/${slug}/`, { waitUntil: "load" });
 const idle = memMb(process.pid);
 await page.click(".op-begin");
@@ -41,6 +44,7 @@ for (let t = 0; t <= end; t += Number(step)) {
 const max = (k) => Math.max(...rows.map((r) => r[k])), last = rows.at(-1);
 console.log(`profile ${profile}; the page before Begin: rss ${idle[0].toFixed(0)} MB, pss ${idle[1].toFixed(0)} MB (the browser alone and the poster)`);
 for (const r of rows.filter((_, i) => i % 5 === 0)) console.log(`t ${String(r.t).padStart(5)}  rss ${r.rss.toFixed(0).padStart(4)}  pss ${r.pss.toFixed(0).padStart(4)}  decoded(all imgs) ${r.all.toFixed(1).padStart(5)}  decoded(showing) ${r.shown.toFixed(1).padStart(5)}  imgs ${r.n}`);
+console.log(`blank page: rss ${blank[0].toFixed(0)} MB; peak over blank: rss ${(max("rss") - blank[0]).toFixed(0)} MB, pss ${(max("pss") - blank[1]).toFixed(0)} MB`);
 console.log(`peak: rss ${max("rss").toFixed(0)} MB, pss ${max("pss").toFixed(0)} MB, decoded (all distinct imgs) ${max("all").toFixed(1)} MB, showing ${max("shown").toFixed(1)} MB`);
 console.log(`settled (at the end): rss ${last.rss.toFixed(0)} MB, pss ${last.pss.toFixed(0)} MB`);
 console.log("largest boards (decoded MB):", top.map(([k, b]) => `${k} ${(b * MB).toFixed(1)}`).join(", "));

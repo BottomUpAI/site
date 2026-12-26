@@ -8,7 +8,11 @@
 .op-set .sky{position:absolute;inset:0;background:linear-gradient(rgba(16,44,108,.55),rgba(16,44,108,0) 52%);mix-blend-mode:screen;opacity:var(--n)}
 .op-set .stars{position:absolute;inset:0;width:100%;height:100%;opacity:var(--n);mix-blend-mode:screen;pointer-events:none}
 .op-set .world{position:absolute;left:calc(50cqw - var(--k)*512);top:calc((100cqh - var(--hp))*.72);width:calc(var(--k)*1024);height:var(--hp);pointer-events:none}
-.op-set .pc{position:absolute;will-change:transform;filter:brightness(calc(1 - var(--n)*(var(--dk,0) + 1 - var(--lit,1))))}
+/* Memory (tools/opera/mem.mjs): a board is not its own compositing layer (will-change on a hundred boards held a backing store each), and only a board darkened by depth (--dk) has a filter;
+   the frame's darkened and blended boards (.d3, .footglow) are layers of their own, so painting a moved board does not repaint them through their filters. */
+.op-set .pc{position:absolute}
+.op-set .pc.dk{filter:brightness(calc(1 - var(--n)*(var(--dk,0) + 1 - var(--lit,1))))}
+.op-set .d3,.op-set .footglow{will-change:transform}
 .op-set .pc>img{display:block;width:100%;height:100%}
 .op-set .pc .pc{filter:none}
 .op-set .pc.refl{opacity:.48;filter:brightness(calc(1 - var(--n)*.3)) blur(1px)}
