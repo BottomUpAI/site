@@ -23,6 +23,12 @@ describe("script.json", () => {
   });
 });
 
+test("the Doubter's nod closes Act II, as in the entry's play (PIECE-B-snuffer.md), and the Tag opens on the cabins folding", () => {
+  const act2 = script.acts.find((a) => (a as { title?: string }).title === "Act II")!, tag = script.acts.find((a) => (a as { title?: string }).title === "The Tag")!;
+  expect(act2.items.at(-1)!.d).toBe("The Doubter nods, once, as at a bad fish.");
+  expect(tag.items[0]!.d).toMatch(/^The cabins fold flat/);
+});
+
 describe("the cards and the script", () => {
   test("a card for every line of the script, a line of the script for every card, in the same order", () => {
     expect(cards.map((c) => c.id)).toEqual(lines.map((l) => l.id));

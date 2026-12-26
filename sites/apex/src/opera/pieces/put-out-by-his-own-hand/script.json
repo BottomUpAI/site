@@ -50,13 +50,13 @@
         { "id": "d10", "who": "warden", "text": "I moved it before it was built in." },
         { "id": "d11", "who": "doubter", "text": "Say so louder." },
         { "d": "The Warden says it again, louder." },
-        { "id": "d12", "who": "warden", "loud": true, "text": "I moved it before it was built in." }
+        { "id": "d12", "who": "warden", "loud": true, "text": "I moved it before it was built in." },
+        { "d": "The Doubter nods, once, as at a bad fish." }
       ]
     },
     {
       "title": "The Tag",
       "items": [
-        { "d": "The Doubter nods, once, as at a bad fish." },
         { "d": "The cabins fold flat and fly out. One cabin only, with a bench and one candle. A tin cylinder is let down on a thread and stops short of the flame." },
         { "id": "t1", "who": "warden", "text": "The lamplighters' hall and the painter still share a room." },
         { "id": "t2", "who": "warden", "text": "That wall is not built." },
