@@ -20,7 +20,7 @@ export async function measure(page: Page, shelfSel = ".shelf"): Promise<{ title:
       const diffs: [number, number][] = [];
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; const d = Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]); if (d > 0) diffs.push([i, d]); }
       const mx = diffs.reduce((m, [, d]) => Math.max(m, d), 0);
-      const core = diffs.filter(([, d]) => d >= mx * 0.8);   // the letter's body, not its anti-aliased rim
+      const core = diffs.filter(([, d]) => d >= mx * 0.85);   // pixels the letter covers whole (at 3x a stroke has an inside); the rim, where anti-aliasing blends letter and ground, is no letter colour
       const cr = core.map(([i]) => { const l1 = L(a.data, i), l2 = L(b.data, i); const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1]; return (hi + 0.05) / (lo + 0.05); }).sort((p, q) => p - q);
       return { title: bk.title, n: cr.length, min: cr[0] ?? 0, p5: cr[Math.floor(cr.length * 0.05)] ?? 0 };
     });

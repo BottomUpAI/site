@@ -6,7 +6,7 @@
 // a book reads its title, subject, date and cells in a line reserved for it. Only in a build with LOOK=chart. No script.
 import { chartLook } from "@bottomuplabs/ui/nav";
 import { STATUS_LABEL, type Notebook } from "../lib/listing.ts";
-import { designOf, litOf, sectionsOf, sizeOf, wearOf } from "../lib/shelf.ts";
+import { designOf, litOf, sectionsOf, sizeOf, TIPS, wearOf } from "../lib/shelf.ts";
 import shelfCss from "../styles/shelf.css?url";
 
 interface Props {
@@ -23,7 +23,8 @@ const on = chartLook() && notebooks.length > 0;
 const subjects = [...new Set(notebooks.map((n) => n.subject))];
 const newest = notebooks.map((n) => n.started).sort().at(-1);
 const glow = lit ?? (numbered ? litOf(notebooks) : undefined);
-const size = (n: Notebook) => { const { step, thick } = sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered); return `h${step} w${thick}`; };
+const size = (n: Notebook) => { const { step, thick, tight } = sizeOf(n.title, n.cells.length, sectionsOf(n.cells), numbered); return `h${step} w${thick}${tight ? " tt" : ""}`; };
+if (notebooks.length > TIPS) throw new Error(`The shelf's tip rules (styles/shelf.css) cover ${TIPS} books; raise TIPS in scripts/bindings/gen_css.py and lib/shelf.ts.`);
 const tip = (n: Notebook) =>
   [n.title, n.subjectTitle, n.completed !== undefined ? `Completed ${n.completed}` : STATUS_LABEL[n.status], `${n.cells.length} cells`].join(" · ");
 ---

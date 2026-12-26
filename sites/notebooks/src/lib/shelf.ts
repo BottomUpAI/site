@@ -20,7 +20,10 @@ export function linesOf(title: string, step: number, numbered: boolean): number 
   const room = Math.floor((152 + 16 * step - 52 - (numbered ? 30 : 0)) / 7.6);
   let lines = 1, at = 0;
   for (const w of title.split(/\s+|(?<=-)/).filter(Boolean)) {
-    if (at > 0 && at + 1 + w.length > room) { lines++; at = w.length; } else at += (at > 0 ? 1 : 0) + w.length;
+    const over = Math.ceil(w.length / room) - 1;   // a word longer than a line is broken across lines
+    if (over > 0) { lines += (at > 0 ? 1 : 0) + over; at = w.length - over * room; }
+    else if (at > 0 && at + 1 + w.length > room) { lines++; at = w.length; }
+    else at += (at > 0 ? 1 : 0) + w.length;
   }
   return lines;
 }
@@ -28,13 +31,16 @@ export function linesOf(title: string, step: number, numbered: boolean): number 
 /** Lines each thickness holds. */
 const HOLDS = [0, 1, 2, 2, 3];
 
-/** A book's height step and thickness. Every book carries its whole title: one too small for it is made thicker, then taller. */
-export function sizeOf(title: string, cells: number, sections: number, numbered: boolean): { step: number; thick: number } {
+/** A book's height step and thickness. Every book carries its whole title: one too small for it is made thicker, then taller, and one that no book can hold is lettered smaller (`tight`). */
+export function sizeOf(title: string, cells: number, sections: number, numbered: boolean): { step: number; thick: number; tight?: true } {
   const thick = thicknessOf(sections);
   for (let step = stepOf(cells); step <= 10; step++)
     for (let t = thick; t <= 4; t++) if (linesOf(title, step, numbered) <= HOLDS[t]!) return { step, thick: t };
-  return { step: 10, thick: 4 };
+  return { step: 10, thick: 4, tight: true };   // even the largest book cannot hold it at full size: it is lettered smaller
 }
+
+/** How many books the shelf's tip rules (one per book, in styles/shelf.css) reach. */
+export const TIPS = 60;
 
 /** Bindings. A subject has one, so a series reads as a set on the shelf. The six subjects there are have theirs by name; any other
  *  takes one of the eight further designs by a hash of its id, the same one every time. Styled by `.d<n>` in styles/shelf.css. */

@@ -23,6 +23,13 @@ describe("shelf", () => {
     expect(linesOf("Arrays 5: two pointers from the ends", 5, false)).toBe(2);
     expect(linesOf("Arrays 5: two pointers from the ends", 10, false)).toBe(2);
   });
+  test("a word longer than a line is broken across lines, and a title no book can hold is lettered smaller", () => {
+    const word = "Supercalifragilisticexpialidocious_withoutanyspaces";
+    expect(linesOf(word, 1, false)).toBeGreaterThan(3);
+    expect(sizeOf(word, 1, 1, false)).toMatchObject({ thick: 4 });
+    expect(sizeOf("x".repeat(400), 1, 1, false).tight).toBe(true);
+    expect(sizeOf("Rays", 1, 1, false).tight).toBeUndefined();
+  });
   test("a title also breaks after a hyphen, as the browser does", () => {
     expect(linesOf("02-rough-edges", 1, true)).toBe(2);
   });

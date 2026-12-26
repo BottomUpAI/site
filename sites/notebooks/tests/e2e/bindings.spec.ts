@@ -4,21 +4,28 @@ import { measure } from "./contrast";
 
 const CHART = process.env["LOOK"] === "chart";
 const PAGES = ["/", "/basics/", "/basics/01-outputs/"];
+// Three times the pixels, so a letter has a body to measure.
+test.use({ deviceScaleFactor: 3 });
 
 for (const scheme of ["light", "dark"] as const)
   test(`gilt on its ground reads at 4.5 to 1 or better, on the pixels, ${scheme}`, async ({ page }) => {
     test.skip(!CHART);
+    test.setTimeout(240_000);   // two pictures of each page at three times the pixels, every binding, two widths
     await page.emulateMedia({ colorScheme: scheme });
     for (const width of [1180, 390]) {
       await page.setViewportSize({ width, height: 900 });
       for (const path of PAGES) {
         await page.goto(path, { waitUntil: "networkidle" });
+        // Every binding there is, not only the three the fixtures use: a copy of the second book in each design.
+        await page.evaluate(() => {
+          const ul = document.querySelector(".shelf ul")!, from = ul.querySelectorAll("li")[1] ?? ul.querySelector("li")!;
+          for (let d = 0; d < 14; d++) { const c = from.cloneNode(true) as HTMLElement; c.className = c.className.replace(/\bd\d+\b/, `d${d}`).replace(/\blean\b|\bout\b|\blit\b/g, ""); ul.append(c); }
+        });
         const rows = await measure(page);
+        expect(rows.length).toBeGreaterThan(14);
         expect(rows.length).toBeGreaterThan(0);
-        for (const r of rows) {
-          expect(r.n, `${r.title}: some letter pixels were found`).toBeGreaterThan(20);
-          expect(r.min, `${path} at ${width}, ${scheme}: ${r.title}`).toBeGreaterThanOrEqual(4.5);
-        }
+        expect(rows.filter((r) => r.n <= 20).map((r) => r.title), "books whose letters were not found").toEqual([]);
+        expect(rows.filter((r) => r.min < 4.5).map((r) => `${r.title}: ${r.min.toFixed(2)}`), `${path} at ${width}, ${scheme}`).toEqual([]);
       }
     }
   });
@@ -50,28 +57,32 @@ test("nothing moves at rest; the gold takes one slow pass on a book drawn out, a
   await page.locator(".shelf li a").first().hover();
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  expect(await sheen(0)).toBe(rest === (await sheen(0)) ? rest : await sheen(0));
+  await page.waitForTimeout(2300);
+  expect(await sheen(0), "the gold stays where it was").toBe(rest);
 });
 
-test("a leaning book touches its neighbour and does not cover its title", async ({ page }) => {
+test("a leaning book touches its neighbour, never covers its title, and has a neighbour on its row", async ({ page }) => {
   test.skip(!CHART);
-  await page.setViewportSize({ width: 1180, height: 900 });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const leaning = page.locator(".shelf li.lean");
-  expect(await leaning.count()).toBeGreaterThan(0);
-  for (let i = 0; i < (await leaning.count()); i++) {
-    const clash = await leaning.nth(i).evaluate((li) => {
+  for (const width of [1180, 820, 600, 540, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const found = await page.locator(".shelf li.lean").evaluateAll((lis) => lis.map((li) => {
       const next = li.nextElementSibling;
-      if (!next) return null;
-      // the leaning book's head corner, against the neighbour's lettering box and its side
-      const a = li.querySelector("a")!, m = new DOMMatrixReadOnly(getComputedStyle(a).transform), w = a.offsetWidth, h = a.offsetHeight;
+      if (!next) return "last";
+      const a = li.querySelector("a")!, m = new DOMMatrixReadOnly(getComputedStyle(a).transform), h = a.offsetHeight;
       const foot = a.getBoundingClientRect(), pivot = { x: li.getBoundingClientRect().right, y: foot.bottom };
-      const corner = { x: pivot.x + m.c * -h, y: pivot.y + m.d * -h };   // the top right corner, turned about the foot right corner
-      void w;
-      const t = next.querySelector(".bk-t")!.getBoundingClientRect();
-      return corner.x > next.getBoundingClientRect().left + 1 && corner.y > t.top && corner.y < t.bottom;
-    });
-    if (clash !== null) expect(clash).toBe(false);
+      const corner = { x: pivot.x + m.c * -h, y: pivot.y + m.d * -h };   // the head's right corner, turned about the foot's right corner
+      const n = next.getBoundingClientRect(), t = next.querySelector(".bk-t")!.getBoundingClientRect();
+      if (Math.abs(n.bottom - li.getBoundingClientRect().bottom) > 2) return "row end";
+      if (corner.x > n.left + 1.5 && corner.y > t.top && corner.y < t.bottom) return "covers the title";
+      return Math.abs(corner.x - n.left) <= 2 ? "touches" : `gap ${Math.round(n.left - corner.x)}px`;
+    }));
+    if (width < 530) {   // a row can end on it there: it stands
+      expect(await page.locator(".shelf li.lean a").evaluateAll((as) => as.map((a) => getComputedStyle(a).transform)), `${width}: stands`).toEqual(expect.arrayContaining(["none"]));
+      continue;
+    }
+    expect(found.length, `${width}: a leaning book`).toBeGreaterThan(0);
+    for (const f of found) expect(f, `${width}`).toBe("touches");
   }
 });
 
@@ -81,6 +92,10 @@ test("forced colours: the title is still lettered, in the system's own colour", 
   await page.goto("/basics/", { waitUntil: "networkidle" });
   const colours = await page.locator(".shelf .bk-t span").evaluateAll((els) => els.map((e) => [getComputedStyle(e).webkitTextFillColor, getComputedStyle(e).backgroundImage]));
   for (const [fill, image] of colours) { expect(fill).not.toBe("rgba(0, 0, 0, 0)"); expect(image).toBe("none"); }
+  // a finished book and an unfinished one still differ (the ragged head is not drawn in forced colours: a dashed head stands for it)
+  const heads = await page.locator(".shelf li").evaluateAll((els) => els.map((li) => [li.classList.contains("done"), getComputedStyle(li.querySelector(".bk")!).borderTopStyle]));
+  expect(new Set(heads.filter(([d]) => d).map(([, s]) => s))).toEqual(new Set(["solid"]));
+  expect(new Set(heads.filter(([d]) => !d).map(([, s]) => s))).toEqual(new Set(["dashed"]));
 });
 
 test("text at 200%: every title is still whole", async ({ page }) => {

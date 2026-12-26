@@ -24,13 +24,12 @@ TOOLS = {
  # eight petals round a bead
  "rosette": svg(f"<g {K} stroke-width='1.1'><ellipse cx='12' cy='6.5' rx='2.2' ry='4'/><ellipse cx='12' cy='17.5' rx='2.2' ry='4'/><ellipse cx='6.5' cy='12' rx='4' ry='2.2'/><ellipse cx='17.5' cy='12' rx='4' ry='2.2'/></g><circle cx='12' cy='12' r='2' fill='#000'/>"),
  "quatrefoil": svg(f"<g fill='none' stroke='#000' stroke-width='1.1'><circle cx='12' cy='7' r='4.3'/><circle cx='12' cy='17' r='4.3'/><circle cx='7' cy='12' r='4.3'/><circle cx='17' cy='12' r='4.3'/></g>"),
- "star": svg(f"<path fill='#000' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/><circle cx='12' cy='12' r='2' fill='#fff'/>".replace("#fff","#fff")),
+ "star": svg(f"<path fill='#000' d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/><circle cx='12' cy='12' r='2' fill='#fff'/>"),
  "anchor": svg(f"<g {K} stroke-width='1.3'><circle cx='12' cy='5' r='2.2'/><path d='M12 7.2V21M8 11h8M4 14c0 4 3.5 7 8 7s8-3 8-7'/></g>"),
  "rings": svg(f"<g fill='none' stroke='#000' stroke-width='1'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5.5'/></g><circle cx='12' cy='12' r='2' fill='#000'/>"),
  "chevrons": svg(f"<path {K} stroke-width='1.3' d='M2 9l10-6 10 6M2 17l10-6 10 6'/>"),
  "shell": svg(f"<g {K} stroke-width='1.1'><path d='M3 20a9 9 0 0 1 18 0zM12 20V11M7.5 20l2-8M16.5 20l-2-8'/></g>"),
  "dots": svg("<circle cx='12' cy='6' r='2.6' fill='#000'/><circle cx='6' cy='16' r='2.6' fill='#000'/><circle cx='18' cy='16' r='2.6' fill='#000'/>"),
- "none": "none",
 }
 
 # ---- grains
@@ -49,20 +48,20 @@ DIAPER = "repeating-linear-gradient(45deg,rgba(0,0,0,.16) 0 1px,transparent 1px 
 
 DESIGNS = [
  # id, name: cloth, piece, gilt, tool, grain, band style
- dict(n="shaders", cloth="#27425f", piece="rgba(6,12,24,.30)", gilt="y", tool="wave", grain=f"{GRAINS['sand']}", band="fil"),
- dict(n="rays", cloth="#5e2024", piece="rgba(20,4,6,.28)", gilt="r", tool="fan", grain=RIB, band="fil"),
+ dict(n="shaders", cloth="#27425f", piece="rgba(6,12,24,.44)", gilt="y", tool="wave", grain=f"{GRAINS['sand']}", band="fil"),
+ dict(n="rays", cloth="#5e2024", piece="rgba(20,4,6,.44)", gilt="r", tool="fan", grain=RIB, band="fil"),
  dict(n="arrays", cloth="#6d4326", piece="#173024", gilt="y", tool="cell", grain=GRAINS["calf"], band="raised"),
- dict(n="cnns", cloth="#1b4a3f", piece="rgba(2,14,10,.34)", gilt="y", tool="fret", grain=GRAINS["morocco"], band="fil"),
+ dict(n="cnns", cloth="#1b4a3f", piece="rgba(2,14,10,.44)", gilt="y", tool="fret", grain=GRAINS["morocco"], band="fil"),
  dict(n="tensors", cloth="#6b5a4c", piece="#17141f", gilt="p", tool="lattice", grain='url("./art/marble.webp") 50% 0/100% 100% no-repeat', band="fil", onlay=1, pm='7px'),
  dict(n="arena", cloth="#d9cfae", piece="#5c1f21", gilt="y", tool="rosette", grain=GRAINS["vellum"], band="raised"),
- dict(n="s0", cloth="#59592e", piece="rgba(8,8,0,.3)", gilt="y", tool="quatrefoil", grain=GRAINS["sand"], band="fil"),
- dict(n="s1", cloth="#4b2b4b", piece="rgba(16,6,18,.32)", gilt="p", tool="star", grain=RIB, band="fil"),
- dict(n="s2", cloth="#4b5560", piece="rgba(6,10,14,.3)", gilt="p", tool="anchor", grain=BEAD, band="fil"),
- dict(n="s3", cloth="#a0532d", piece="rgba(24,8,2,.3)", gilt="y", tool="rings", grain=GRAINS["sand"], band="fil"),
- dict(n="s4", cloth="#1c1c20", piece="#4a1a1d", gilt="y", tool="dots", grain=RIB, band="fil"),
+ dict(n="s0", cloth="#59592e", piece="rgba(8,8,0,.44)", gilt="y", tool="quatrefoil", grain=GRAINS["sand"], band="fil"),
+ dict(n="s1", cloth="#4b2b4b", piece="rgba(16,6,18,.44)", gilt="p", tool="star", grain=RIB, band="fil"),
+ dict(n="s2", cloth="#4b5560", piece="rgba(6,10,14,.44)", gilt="p", tool="anchor", grain=BEAD, band="fil"),
+ dict(n="s3", cloth="#a0532d", piece="rgba(24,8,2,.44)", gilt="y", tool="rings", grain=GRAINS["sand"], band="fil"),
+ dict(n="s4", cloth="#1c1c20", piece="#33100f", gilt="y", tool="dots", grain=RIB, band="fil"),
  dict(n="s5", cloth="#1d3258", piece="#5a1f22", gilt="y", tool="chevrons", grain=GRAINS["morocco"], band="raised"),
  dict(n="s6", cloth="#7b4a22", piece="#18130d", gilt="y", tool="shell", grain=GRAINS["calf"], band="raised"),
- dict(n="s7", cloth="#2d5c46", piece="rgba(2,16,10,.34)", gilt="r", tool="lattice", grain=DIAPER, band="fil"),
+ dict(n="s7", cloth="#2d5c46", piece="rgba(2,16,10,.44)", gilt="r", tool="lattice", grain=DIAPER, band="fil"),
 ]
 
 def design_css():
@@ -79,7 +78,7 @@ def design_css():
     return "\n".join(out)
 
 HEAD = open(sys.argv[2]).read() if len(sys.argv) > 2 else ""
-has = ",".join(f".shelf:has(li:nth-child({i}) a:is(:hover,:focus-visible)) .tips>:nth-child({i})" for i in range(1, 41)) + "{display:block}"
+has = ",".join(f".shelf:has(:nth-child({i})>a:is(:hover,:focus-visible))>.tips>:nth-child({i})" for i in range(1, 61)) + "{display:block}"   # 60 = TIPS in lib/shelf.ts
 css = HEAD.replace("/*DESIGNS*/", design_css()).replace("/*HAS*/", has)
 import re
 def rem(m):
