@@ -1,0 +1,1722 @@
+{
+ "still": {
+  "src": "still.webp",
+  "width": 1360,
+  "height": 1032,
+  "bytes": 171310
+ },
+ "hour": "2026-12-26T01:00:00Z",
+ "dateLine": "Friday, December 25, 2026—8 P. M.",
+ "label": "Weather map, Friday, December 25, 2026.—8 P.M.",
+ "fresh": "Observations to 8 p.m. 75th meridian time, 25 Dec; a saved day, not today’s feed.",
+ "sheets": 6,
+ "stations": 132,
+ "reporting": 131,
+ "tracks": 0,
+ "synopsis": {
+  "head": "SYNOPSIS FOR THE PAST 24 HOURS.",
+  "text": "The barometer is highest in the east Gulf states (Tallahassee, 30.47) and lowest in the upper lake region (Duluth, 29.69). In eight hours it has fallen most at Laredo (.16 in.) and risen most at Nantucket (.36 in.). Rain or snow has fallen everywhere but in the east Gulf states, the west Gulf states, the Rio Grande valley, the Missouri valley and the extreme northwest, and on the middle slope and the southern slope. The winds are generally southerly in the east Gulf states, the west Gulf states, the Ohio valley and Tennessee, the upper Mississippi valley and the Missouri valley, and on the southern slope; westerly in New England, the south Atlantic states and the extreme northwest, and on the northern slope; southwesterly in the middle Atlantic states, the lower lake region and the upper lake region. The temperature has risen about 20° in the upper Mississippi valley and the extreme northwest; about 15° in the Missouri valley, and fallen about 25° in New England; about 20° in the middle Atlantic states. It is coldest at Duluth (20°) and warmest at Los Angeles (63°). The strongest wind is at Buffalo, 28 miles an hour, in gusts to 40."
+ },
+ "indications": [
+  {
+   "city": "Boston",
+   "name": "Tonight",
+   "text": "Mostly clear, with a low around 32. West wind around 20 mph, with gusts as high as 31 mph."
+  },
+  {
+   "city": "New York",
+   "name": "Tonight",
+   "text": "Mostly clear. Low around 37, with temperatures rising to around 40 overnight. West wind 14 to 23 mph, with gusts as high as 39 mph."
+  },
+  {
+   "city": "Atlanta",
+   "name": "Tonight",
+   "text": "Mostly clear, with a low around 26. West wind 0 to 5 mph."
+  },
+  {
+   "city": "Miami",
+   "name": "Tonight",
+   "text": "Mostly cloudy. Low around 59, with temperatures rising to around 67 overnight. North wind 16 to 20 mph, with gusts as high as 26 mph."
+  },
+  {
+   "city": "New Orleans",
+   "name": "Tonight",
+   "text": "Clear. Low around 38, with temperatures rising to around 44 overnight. Southeast wind around 5 mph."
+  },
+  {
+   "city": "Chicago",
+   "name": "Tonight",
+   "text": "Mostly cloudy, with a low around 36. Southwest wind 15 to 20 mph."
+  },
+  {
+   "city": "Minneapolis",
+   "name": "Tonight",
+   "text": "Mostly cloudy, with a low around 19. West southwest wind around 5 mph."
+  },
+  {
+   "city": "Dallas",
+   "name": "Tonight",
+   "text": "Mostly clear. Low around 44, with temperatures rising to around 46 overnight. South wind 10 to 15 mph, with gusts as high as 30 mph."
+  },
+  {
+   "city": "Denver",
+   "name": "Tonight",
+   "text": "Mostly cloudy, with a low around 27. West wind around 8 mph."
+  },
+  {
+   "city": "Phoenix",
+   "name": "Tonight",
+   "text": "Clear, with a low around 38. North northeast wind around 0 mph."
+  },
+  {
+   "city": "Seattle",
+   "name": "Christmas Day",
+   "text": "Mostly sunny. High near 48, with temperatures falling to around 45 in the afternoon. South wind 6 to 10 mph."
+  },
+  {
+   "city": "San Francisco",
+   "name": "Christmas Day",
+   "text": "Mostly sunny. High near 59, with temperatures falling to around 55 in the afternoon. East wind 5 to 8 mph. New rainfall amounts less than a tenth of an inch possible."
+  }
+ ],
+ "rows": [
+  {
+   "district": "New England."
+  },
+  {
+   "id": "KBGR",
+   "station": "Bangor, Me.",
+   "missing": false,
+   "cells": [
+    "29.74",
+    "+.29",
+    "33",
+    "—21",
+    "26"
+   ]
+  },
+  {
+   "id": "KBTV",
+   "station": "Burlington, Vt.",
+   "missing": false,
+   "cells": [
+    "29.85",
+    "+.20",
+    "35",
+    "—23",
+    "—"
+   ]
+  },
+  {
+   "id": "KPWM",
+   "station": "Portland, Me.",
+   "missing": false,
+   "cells": [
+    "29.83",
+    "+.31",
+    "35",
+    "—21",
+    "21"
+   ]
+  },
+  {
+   "id": "KCON",
+   "station": "Concord, N. H.",
+   "missing": false,
+   "cells": [
+    "29.89",
+    "+.29",
+    "34",
+    "—27",
+    "18"
+   ]
+  },
+  {
+   "id": "KBOS",
+   "station": "Boston, Mass.",
+   "missing": false,
+   "cells": [
+    "29.94",
+    "+.34",
+    "36",
+    "—26",
+    "17"
+   ]
+  },
+  {
+   "id": "KBDL",
+   "station": "Hartford, Conn.",
+   "missing": false,
+   "cells": [
+    "30.01",
+    "+.30",
+    "35",
+    "—27",
+    "18"
+   ]
+  },
+  {
+   "id": "KPVD",
+   "station": "Providence, R. I.",
+   "missing": false,
+   "cells": [
+    "30.01",
+    "+.34",
+    "35",
+    "—25",
+    "18"
+   ]
+  },
+  {
+   "id": "KACK",
+   "station": "Nantucket, Mass.",
+   "missing": false,
+   "cells": [
+    "30.00",
+    "+.36",
+    "38",
+    "—18",
+    "22"
+   ]
+  },
+  {
+   "district": "Middle Atlantic States."
+  },
+  {
+   "id": "KALB",
+   "station": "Albany, N. Y.",
+   "missing": false,
+   "cells": [
+    "30.00",
+    "+.25",
+    "34",
+    "—14",
+    "—"
+   ]
+  },
+  {
+   "id": "KJFK",
+   "station": "New York City",
+   "missing": false,
+   "cells": [
+    "30.12",
+    "+.28",
+    "37",
+    "—21",
+    "19"
+   ]
+  },
+  {
+   "id": "KPHL",
+   "station": "Philadelphia, Pa.",
+   "missing": false,
+   "cells": [
+    "30.17",
+    "+.22",
+    "37",
+    "—25",
+    "19"
+   ]
+  },
+  {
+   "id": "KACY",
+   "station": "Atlantic City, N. J.",
+   "missing": true,
+   "cells": [
+    ".—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ]
+  },
+  {
+   "id": "KBWI",
+   "station": "Baltimore, Md.",
+   "missing": false,
+   "cells": [
+    "30.21",
+    "+.22",
+    "34",
+    "—19",
+    "18"
+   ]
+  },
+  {
+   "id": "KDCA",
+   "station": "Washington City",
+   "missing": false,
+   "cells": [
+    "30.22",
+    "+.20",
+    "38",
+    "—11",
+    "17"
+   ]
+  },
+  {
+   "id": "KRIC",
+   "station": "Richmond, Va.",
+   "missing": false,
+   "cells": [
+    "30.28",
+    "+.18",
+    "33",
+    "—26",
+    "19"
+   ]
+  },
+  {
+   "id": "KORF",
+   "station": "Norfolk, Va.",
+   "missing": false,
+   "cells": [
+    "30.28",
+    "+.21",
+    "40",
+    "—20",
+    "20"
+   ]
+  },
+  {
+   "district": "South Atlantic States."
+  },
+  {
+   "id": "KRDU",
+   "station": "Raleigh, N. C.",
+   "missing": false,
+   "cells": [
+    "30.34",
+    "+.16",
+    "36",
+    "—15",
+    "23"
+   ]
+  },
+  {
+   "id": "KHSE",
+   "station": "Hatteras, N. C.",
+   "missing": false,
+   "cells": [
+    "30.34",
+    "+.21",
+    "43",
+    "—21",
+    "23"
+   ]
+  },
+  {
+   "id": "KCLT",
+   "station": "Charlotte, N. C.",
+   "missing": false,
+   "cells": [
+    "30.40",
+    "+.11",
+    "37",
+    "— 7",
+    "20"
+   ]
+  },
+  {
+   "id": "KILM",
+   "station": "Wilmington, N. C.",
+   "missing": false,
+   "cells": [
+    "30.39",
+    "+.17",
+    "38",
+    "—16",
+    "24"
+   ]
+  },
+  {
+   "id": "KCAE",
+   "station": "Columbia, S. C.",
+   "missing": false,
+   "cells": [
+    "30.40",
+    "+.08",
+    "33",
+    "—11",
+    "24"
+   ]
+  },
+  {
+   "id": "KCHS",
+   "station": "Charleston, S. C.",
+   "missing": false,
+   "cells": [
+    "30.45",
+    "+.11",
+    "38",
+    "—13",
+    "24"
+   ]
+  },
+  {
+   "id": "KMCN",
+   "station": "Macon, Ga.",
+   "missing": false,
+   "cells": [
+    "30.44",
+    "+.02",
+    "34",
+    "— 7",
+    "30"
+   ]
+  },
+  {
+   "id": "KSAV",
+   "station": "Savannah, Ga.",
+   "missing": false,
+   "cells": [
+    "30.46",
+    "+.05",
+    "36",
+    "—11",
+    "27"
+   ]
+  },
+  {
+   "id": "KJAX",
+   "station": "Jacksonville, Fla.",
+   "missing": false,
+   "cells": [
+    "30.44",
+    "+.01",
+    "37",
+    "—11",
+    "29"
+   ]
+  },
+  {
+   "district": "Florida Peninsula."
+  },
+  {
+   "id": "KDAB",
+   "station": "Daytona Beach, Fla.",
+   "missing": false,
+   "cells": [
+    "30.43",
+    "+.01",
+    "43",
+    "— 6",
+    "30"
+   ]
+  },
+  {
+   "id": "KMLB",
+   "station": "Melbourne, Fla.",
+   "missing": false,
+   "cells": [
+    "30.40",
+    ".00",
+    "46",
+    "—16",
+    "34"
+   ]
+  },
+  {
+   "id": "KTPA",
+   "station": "Tampa, Fla.",
+   "missing": false,
+   "cells": [
+    "30.45",
+    "+.02",
+    "45",
+    "— 7",
+    "28"
+   ]
+  },
+  {
+   "id": "KRSW",
+   "station": "Fort Myers, Fla.",
+   "missing": false,
+   "cells": [
+    "30.36",
+    "—.01",
+    "47",
+    "—14",
+    "32"
+   ]
+  },
+  {
+   "id": "KMIA",
+   "station": "Miami, Fla.",
+   "missing": false,
+   "cells": [
+    "30.32",
+    "—.01",
+    "55",
+    "—25",
+    "41"
+   ]
+  },
+  {
+   "id": "KEYW",
+   "station": "Key West",
+   "missing": false,
+   "cells": [
+    "30.31",
+    "—.05",
+    "60",
+    "—17",
+    "38"
+   ]
+  },
+  {
+   "district": "Eastern Gulf States."
+  },
+  {
+   "id": "KATL",
+   "station": "Atlanta, Ga.",
+   "missing": false,
+   "cells": [
+    "30.43",
+    "+.03",
+    "37",
+    "+ 4",
+    "18"
+   ]
+  },
+  {
+   "id": "KBHM",
+   "station": "Birmingham, Ala.",
+   "missing": false,
+   "cells": [
+    "30.43",
+    "+.01",
+    "36",
+    "— 1",
+    "23"
+   ]
+  },
+  {
+   "id": "KJAN",
+   "station": "Jackson, Miss.",
+   "missing": false,
+   "cells": [
+    "30.40",
+    "—.04",
+    "38",
+    "+ 1",
+    "24"
+   ]
+  },
+  {
+   "id": "KMGM",
+   "station": "Montgomery, Ala.",
+   "missing": false,
+   "cells": [
+    "30.45",
+    "—.01",
+    "35",
+    "— 1",
+    "22"
+   ]
+  },
+  {
+   "id": "KMOB",
+   "station": "Mobile, Ala.",
+   "missing": false,
+   "cells": [
+    "30.47",
+    "—.02",
+    "36",
+    "— 2",
+    "27"
+   ]
+  },
+  {
+   "id": "KPNS",
+   "station": "Pensacola, Fla.",
+   "missing": false,
+   "cells": [
+    "30.46",
+    "—.03",
+    "42",
+    "+ 2",
+    "25"
+   ]
+  },
+  {
+   "id": "KGPT",
+   "station": "Gulfport, Miss.",
+   "missing": false,
+   "cells": [
+    "30.45",
+    "—.03",
+    "37",
+    "— 1",
+    "29"
+   ]
+  },
+  {
+   "id": "KTLH",
+   "station": "Tallahassee, Fla.",
+   "missing": false,
+   "cells": [
+    "30.47",
+    "—.01",
+    "35",
+    "— 9",
+    "28"
+   ]
+  },
+  {
+   "id": "KMSY",
+   "station": "New Orleans, La.",
+   "missing": false,
+   "cells": [
+    "30.46",
+    "—.04",
+    "45",
+    "+ 1",
+    "27"
+   ]
+  },
+  {
+   "district": "Western Gulf States."
+  },
+  {
+   "id": "KLIT",
+   "station": "Little Rock, Ark.",
+   "missing": false,
+   "cells": [
+    "30.29",
+    "—.04",
+    "46",
+    "+13",
+    "23"
+   ]
+  },
+  {
+   "id": "KDFW",
+   "station": "Dallas, Tex.",
+   "missing": false,
+   "cells": [
+    "30.13",
+    "—.15",
+    "55",
+    "+13",
+    "16"
+   ]
+  },
+  {
+   "id": "KAUS",
+   "station": "Austin, Tex.",
+   "missing": false,
+   "cells": [
+    "30.26",
+    "—.14",
+    "—",
+    "—",
+    "27"
+   ]
+  },
+  {
+   "id": "KLCH",
+   "station": "Lake Charles, La.",
+   "missing": false,
+   "cells": [
+    "—",
+    "—",
+    "40",
+    "0",
+    "30"
+   ]
+  },
+  {
+   "id": "KHOU",
+   "station": "Houston, Tex.",
+   "missing": false,
+   "cells": [
+    "30.34",
+    "—.11",
+    "51",
+    "+ 6",
+    "39"
+   ]
+  },
+  {
+   "id": "KSAT",
+   "station": "San Antonio, Tex.",
+   "missing": false,
+   "cells": [
+    "30.22",
+    "—.16",
+    "53",
+    "+ 5",
+    "27"
+   ]
+  },
+  {
+   "id": "KGLS",
+   "station": "Galveston, Tex.",
+   "missing": false,
+   "cells": [
+    "30.34",
+    "—.11",
+    "56",
+    "+ 9",
+    "44"
+   ]
+  },
+  {
+   "id": "KCRP",
+   "station": "Corpus Christi, Tex.",
+   "missing": false,
+   "cells": [
+    "30.27",
+    "—.15",
+    "54",
+    "0",
+    "42"
+   ]
+  },
+  {
+   "district": "Rio Grande Valley."
+  },
+  {
+   "id": "KLRD",
+   "station": "Laredo, Tex.",
+   "missing": false,
+   "cells": [
+    "30.22",
+    "—.16",
+    "58",
+    "+ 9",
+    "26"
+   ]
+  },
+  {
+   "id": "KBRO",
+   "station": "Brownsville, Tex.",
+   "missing": false,
+   "cells": [
+    "30.27",
+    "—.14",
+    "60",
+    "+ 9",
+    "49"
+   ]
+  },
+  {
+   "district": "Ohio Valley and Tennessee."
+  },
+  {
+   "id": "KPIT",
+   "station": "Pittsburgh, Pa.",
+   "missing": false,
+   "cells": [
+    "30.21",
+    "+.20",
+    "31",
+    "— 1",
+    "12"
+   ]
+  },
+  {
+   "id": "KCMH",
+   "station": "Columbus, Ohio",
+   "missing": false,
+   "cells": [
+    "30.23",
+    "+.14",
+    "32",
+    "+ 2",
+    "16"
+   ]
+  },
+  {
+   "id": "KIND",
+   "station": "Indianapolis, Ind.",
+   "missing": false,
+   "cells": [
+    "30.18",
+    "+.06",
+    "33",
+    "+ 5",
+    "15"
+   ]
+  },
+  {
+   "id": "KCVG",
+   "station": "Cincinnati, Ohio",
+   "missing": false,
+   "cells": [
+    "30.24",
+    "+.10",
+    "31",
+    "+ 1",
+    "14"
+   ]
+  },
+  {
+   "id": "KCRW",
+   "station": "Charleston, W. Va.",
+   "missing": false,
+   "cells": [
+    "30.30",
+    "+.13",
+    "33",
+    "0",
+    "—"
+   ]
+  },
+  {
+   "id": "KSDF",
+   "station": "Louisville, Ky.",
+   "missing": false,
+   "cells": [
+    "30.28",
+    "+.05",
+    "37",
+    "+ 6",
+    "13"
+   ]
+  },
+  {
+   "id": "KBNA",
+   "station": "Nashville, Tenn.",
+   "missing": false,
+   "cells": [
+    "30.34",
+    ".00",
+    "37",
+    "+ 4",
+    "15"
+   ]
+  },
+  {
+   "id": "KTYS",
+   "station": "Knoxville, Tenn.",
+   "missing": false,
+   "cells": [
+    "30.37",
+    "+.04",
+    "35",
+    "+ 2",
+    "14"
+   ]
+  },
+  {
+   "id": "KMEM",
+   "station": "Memphis, Tenn.",
+   "missing": false,
+   "cells": [
+    "30.32",
+    "—.02",
+    "43",
+    "+ 8",
+    "25"
+   ]
+  },
+  {
+   "id": "KCHA",
+   "station": "Chattanooga, Tenn.",
+   "missing": false,
+   "cells": [
+    "30.40",
+    "+.03",
+    "38",
+    "+ 1",
+    "17"
+   ]
+  },
+  {
+   "district": "Lower Lakes."
+  },
+  {
+   "id": "KROC",
+   "station": "Rochester, N. Y.",
+   "missing": false,
+   "cells": [
+    "30.01",
+    "+.23",
+    "27",
+    "—11",
+    "23"
+   ]
+  },
+  {
+   "id": "KBUF",
+   "station": "Buffalo, N. Y.",
+   "missing": false,
+   "cells": [
+    "29.98",
+    "+.20",
+    "34",
+    "— 2",
+    "21"
+   ]
+  },
+  {
+   "id": "KDTW",
+   "station": "Detroit, Mich.",
+   "missing": false,
+   "cells": [
+    "30.07",
+    "+.17",
+    "30",
+    "+ 3",
+    "16"
+   ]
+  },
+  {
+   "id": "KERI",
+   "station": "Erie, Pa.",
+   "missing": false,
+   "cells": [
+    "30.08",
+    "+.18",
+    "31",
+    "— 1",
+    "13"
+   ]
+  },
+  {
+   "id": "KTOL",
+   "station": "Toledo, Ohio",
+   "missing": false,
+   "cells": [
+    "30.11",
+    "+.16",
+    "31",
+    "+ 4",
+    "17"
+   ]
+  },
+  {
+   "id": "KCLE",
+   "station": "Cleveland, Ohio",
+   "missing": false,
+   "cells": [
+    "30.16",
+    "—",
+    "32",
+    "+ 2",
+    "15"
+   ]
+  },
+  {
+   "district": "Upper Lakes."
+  },
+  {
+   "id": "KDLH",
+   "station": "Duluth, Minn.",
+   "missing": false,
+   "cells": [
+    "29.69",
+    "—.03",
+    "20",
+    "+ 8",
+    "10"
+   ]
+  },
+  {
+   "id": "KAPN",
+   "station": "Alpena, Mich.",
+   "missing": false,
+   "cells": [
+    "29.84",
+    "+.18",
+    "25",
+    "— 2",
+    "15"
+   ]
+  },
+  {
+   "id": "KGRB",
+   "station": "Green Bay, Wis.",
+   "missing": false,
+   "cells": [
+    "29.82",
+    "—.02",
+    "23",
+    "+ 6",
+    "15"
+   ]
+  },
+  {
+   "id": "KMKG",
+   "station": "Muskegon, Mich.",
+   "missing": false,
+   "cells": [
+    "29.95",
+    "+.08",
+    "36",
+    "+10",
+    "24"
+   ]
+  },
+  {
+   "id": "KMKE",
+   "station": "Milwaukee, Wis.",
+   "missing": false,
+   "cells": [
+    "29.92",
+    "+.02",
+    "31",
+    "+10",
+    "19"
+   ]
+  },
+  {
+   "id": "KORD",
+   "station": "Chicago, Ill.",
+   "missing": false,
+   "cells": [
+    "30.00",
+    "+.03",
+    "34",
+    "+12",
+    "21"
+   ]
+  },
+  {
+   "district": "Upper Mississippi Valley."
+  },
+  {
+   "id": "KMSP",
+   "station": "Minneapolis, Minn.",
+   "missing": false,
+   "cells": [
+    "29.77",
+    "—.04",
+    "31",
+    "+20",
+    "22"
+   ]
+  },
+  {
+   "id": "KDSM",
+   "station": "Des Moines, Iowa",
+   "missing": false,
+   "cells": [
+    "29.94",
+    ".00",
+    "34",
+    "+20",
+    "24"
+   ]
+  },
+  {
+   "id": "KSTL",
+   "station": "Saint Louis, Mo.",
+   "missing": false,
+   "cells": [
+    "30.12",
+    "—.03",
+    "44",
+    "+14",
+    "18"
+   ]
+  },
+  {
+   "district": "Missouri Valley."
+  },
+  {
+   "id": "KFSD",
+   "station": "Sioux Falls, S. Dak.",
+   "missing": false,
+   "cells": [
+    "29.85",
+    "+.04",
+    "41",
+    "+21",
+    "22"
+   ]
+  },
+  {
+   "id": "KOMA",
+   "station": "Omaha, Nebr.",
+   "missing": false,
+   "cells": [
+    "29.91",
+    "—.02",
+    "35",
+    "+10",
+    "28"
+   ]
+  },
+  {
+   "id": "KLNK",
+   "station": "Lincoln, Nebr.",
+   "missing": false,
+   "cells": [
+    "29.93",
+    "—.01",
+    "—",
+    "—",
+    "18"
+   ]
+  },
+  {
+   "id": "KMCI",
+   "station": "Kansas City, Mo.",
+   "missing": false,
+   "cells": [
+    "29.98",
+    "—.04",
+    "44",
+    "+18",
+    "28"
+   ]
+  },
+  {
+   "id": "KICT",
+   "station": "Wichita, Kans.",
+   "missing": false,
+   "cells": [
+    "30.01",
+    "—.09",
+    "41",
+    "+19",
+    "25"
+   ]
+  },
+  {
+   "id": "KSGF",
+   "station": "Springfield, Mo.",
+   "missing": false,
+   "cells": [
+    "30.10",
+    "—.03",
+    "45",
+    "+16",
+    "18"
+   ]
+  },
+  {
+   "district": "Extreme Northwest."
+  },
+  {
+   "id": "KFAR",
+   "station": "Fargo, N. Dak.",
+   "missing": false,
+   "cells": [
+    "29.79",
+    "+.18",
+    "27",
+    "+21",
+    "20"
+   ]
+  },
+  {
+   "id": "KBIS",
+   "station": "Bismarck, N. Dak.",
+   "missing": false,
+   "cells": [
+    "29.91",
+    "+.22",
+    "31",
+    "+17",
+    "19"
+   ]
+  },
+  {
+   "district": "Northern Slope."
+  },
+  {
+   "id": "KGTF",
+   "station": "Great Falls, Mont.",
+   "missing": false,
+   "cells": [
+    "29.97",
+    "—",
+    "30",
+    "— 8",
+    "21"
+   ]
+  },
+  {
+   "id": "KHLN",
+   "station": "Helena, Mont.",
+   "missing": false,
+   "cells": [
+    "—",
+    "—",
+    "33",
+    "+ 2",
+    "18"
+   ]
+  },
+  {
+   "id": "KBIL",
+   "station": "Billings, Mont.",
+   "missing": false,
+   "cells": [
+    "29.93",
+    "+.10",
+    "37",
+    "+ 3",
+    "23"
+   ]
+  },
+  {
+   "id": "KRAP",
+   "station": "Rapid City, S. Dak.",
+   "missing": false,
+   "cells": [
+    "29.91",
+    "+.06",
+    "41",
+    "+13",
+    "24"
+   ]
+  },
+  {
+   "id": "KCPR",
+   "station": "Casper, Wyo.",
+   "missing": false,
+   "cells": [
+    "29.87",
+    "—",
+    "36",
+    "+ 6",
+    "14"
+   ]
+  },
+  {
+   "id": "KCYS",
+   "station": "Cheyenne, Wyo.",
+   "missing": false,
+   "cells": [
+    "29.89",
+    "—.02",
+    "35",
+    "+ 3",
+    "3"
+   ]
+  },
+  {
+   "id": "KLBF",
+   "station": "North Platte, Nebr.",
+   "missing": false,
+   "cells": [
+    "29.93",
+    "—.04",
+    "—",
+    "—",
+    "16"
+   ]
+  },
+  {
+   "district": "Middle Slope."
+  },
+  {
+   "id": "KDEN",
+   "station": "Denver, Colo.",
+   "missing": false,
+   "cells": [
+    "29.84",
+    "—.04",
+    "41",
+    "+ 3",
+    "13"
+   ]
+  },
+  {
+   "id": "KGLD",
+   "station": "Goodland, Kans.",
+   "missing": false,
+   "cells": [
+    "29.90",
+    "—.04",
+    "36",
+    "+ 4",
+    "12"
+   ]
+  },
+  {
+   "id": "KPUB",
+   "station": "Pueblo, Colo.",
+   "missing": false,
+   "cells": [
+    "29.84",
+    "—.06",
+    "41",
+    "— 1",
+    "13"
+   ]
+  },
+  {
+   "id": "KDDC",
+   "station": "Dodge City, Kans.",
+   "missing": false,
+   "cells": [
+    "29.98",
+    "—.06",
+    "33",
+    "+ 8",
+    "26"
+   ]
+  },
+  {
+   "id": "KTUL",
+   "station": "Tulsa, Okla.",
+   "missing": false,
+   "cells": [
+    "30.09",
+    "—.08",
+    "51",
+    "+16",
+    "17"
+   ]
+  },
+  {
+   "id": "KOKC",
+   "station": "Oklahoma City, Okla.",
+   "missing": false,
+   "cells": [
+    "30.03",
+    "—.11",
+    "46",
+    "+15",
+    "—"
+   ]
+  },
+  {
+   "id": "KAMA",
+   "station": "Amarillo, Tex.",
+   "missing": false,
+   "cells": [
+    "29.98",
+    ".00",
+    "43",
+    "+11",
+    "25"
+   ]
+  },
+  {
+   "district": "Southern Slope."
+  },
+  {
+   "id": "KLBB",
+   "station": "Lubbock, Tex.",
+   "missing": false,
+   "cells": [
+    "29.99",
+    "—.04",
+    "53",
+    "+17",
+    "14"
+   ]
+  },
+  {
+   "id": "KROW",
+   "station": "Roswell, N. Mex.",
+   "missing": false,
+   "cells": [
+    "30.00",
+    "—.08",
+    "45",
+    "+ 8",
+    "19"
+   ]
+  },
+  {
+   "id": "KMAF",
+   "station": "Midland, Tex.",
+   "missing": false,
+   "cells": [
+    "30.04",
+    "—.11",
+    "52",
+    "+12",
+    "7"
+   ]
+  },
+  {
+   "id": "KELP",
+   "station": "El Paso, Tex.",
+   "missing": false,
+   "cells": [
+    "30.11",
+    "—.14",
+    "45",
+    "+ 7",
+    "3"
+   ]
+  },
+  {
+   "district": "Plateau Stations."
+  },
+  {
+   "id": "KGEG",
+   "station": "Spokane, Wash.",
+   "missing": false,
+   "cells": [
+    "30.08",
+    "+.12",
+    "36",
+    "— 1",
+    "30"
+   ]
+  },
+  {
+   "id": "KMSO",
+   "station": "Missoula, Mont.",
+   "missing": false,
+   "cells": [
+    "30.09",
+    "+.12",
+    "31",
+    "+ 8",
+    "27"
+   ]
+  },
+  {
+   "id": "KYKM",
+   "station": "Yakima, Wash.",
+   "missing": false,
+   "cells": [
+    "30.11",
+    "+.08",
+    "27",
+    "0",
+    "24"
+   ]
+  },
+  {
+   "id": "KBOI",
+   "station": "Boise, Idaho",
+   "missing": false,
+   "cells": [
+    "30.17",
+    "+.19",
+    "33",
+    "—11",
+    "32"
+   ]
+  },
+  {
+   "id": "KPIH",
+   "station": "Pocatello, Idaho",
+   "missing": false,
+   "cells": [
+    "30.14",
+    "+.14",
+    "31",
+    "+ 4",
+    "30"
+   ]
+  },
+  {
+   "id": "KRKS",
+   "station": "Rock Springs, Wyo.",
+   "missing": false,
+   "cells": [
+    "30.09",
+    "+.03",
+    "28",
+    "+ 5",
+    "17"
+   ]
+  },
+  {
+   "id": "KSLC",
+   "station": "Salt Lake City, Utah",
+   "missing": false,
+   "cells": [
+    "30.14",
+    "+.09",
+    "32",
+    "+ 3",
+    "21"
+   ]
+  },
+  {
+   "id": "KRNO",
+   "station": "Reno, Nev.",
+   "missing": false,
+   "cells": [
+    "30.12",
+    "+.06",
+    "41",
+    "— 5",
+    "25"
+   ]
+  },
+  {
+   "id": "KELY",
+   "station": "Ely, Nev.",
+   "missing": false,
+   "cells": [
+    "30.18",
+    "+.10",
+    "29",
+    "0",
+    "13"
+   ]
+  },
+  {
+   "id": "KGJT",
+   "station": "Grand Junction, Colo.",
+   "missing": false,
+   "cells": [
+    "30.15",
+    "—.09",
+    "29",
+    "+ 7",
+    "6"
+   ]
+  },
+  {
+   "id": "KLAS",
+   "station": "Las Vegas, Nev.",
+   "missing": false,
+   "cells": [
+    "30.19",
+    "—",
+    "47",
+    "+ 2",
+    "10"
+   ]
+  },
+  {
+   "id": "KFLG",
+   "station": "Flagstaff, Ariz.",
+   "missing": false,
+   "cells": [
+    "30.14",
+    "—.07",
+    "36",
+    "+ 8",
+    "8"
+   ]
+  },
+  {
+   "id": "KABQ",
+   "station": "Albuquerque, N. Mex.",
+   "missing": false,
+   "cells": [
+    "30.14",
+    "—.16",
+    "39",
+    "+ 6",
+    "5"
+   ]
+  },
+  {
+   "id": "KPHX",
+   "station": "Phoenix, Ariz.",
+   "missing": false,
+   "cells": [
+    "30.06",
+    "—.10",
+    "58",
+    "+ 4",
+    "23"
+   ]
+  },
+  {
+   "id": "KTUS",
+   "station": "Tucson, Ariz.",
+   "missing": false,
+   "cells": [
+    "30.08",
+    "—.09",
+    "58",
+    "+ 9",
+    "19"
+   ]
+  },
+  {
+   "district": "Pacific Coast Districts."
+  },
+  {
+   "id": "KBLI",
+   "station": "Bellingham, Wash.",
+   "missing": false,
+   "cells": [
+    "30.00",
+    "+.09",
+    "47",
+    "+ 4",
+    "38"
+   ]
+  },
+  {
+   "id": "KSEA",
+   "station": "Seattle, Wash.",
+   "missing": false,
+   "cells": [
+    "30.04",
+    "+.09",
+    "45",
+    "+ 3",
+    "41"
+   ]
+  },
+  {
+   "id": "KOLM",
+   "station": "Olympia, Wash.",
+   "missing": false,
+   "cells": [
+    "30.02",
+    "+.06",
+    "42",
+    "0",
+    "40"
+   ]
+  },
+  {
+   "id": "KAST",
+   "station": "Astoria, Oreg.",
+   "missing": false,
+   "cells": [
+    "29.95",
+    ".00",
+    "46",
+    "+ 1",
+    "42"
+   ]
+  },
+  {
+   "id": "KPDX",
+   "station": "Portland, Oreg.",
+   "missing": false,
+   "cells": [
+    "30.03",
+    ".00",
+    "46",
+    "0",
+    "43"
+   ]
+  },
+  {
+   "id": "KOTH",
+   "station": "North Bend, Oreg.",
+   "missing": false,
+   "cells": [
+    "29.98",
+    "—.09",
+    "51",
+    "+ 5",
+    "—"
+   ]
+  },
+  {
+   "id": "KMFR",
+   "station": "Medford, Oreg.",
+   "missing": false,
+   "cells": [
+    "30.05",
+    "—.09",
+    "44",
+    "+ 1",
+    "37"
+   ]
+  },
+  {
+   "id": "KACV",
+   "station": "Eureka, Cal.",
+   "missing": false,
+   "cells": [
+    "30.01",
+    "—.12",
+    "50",
+    "0",
+    "39"
+   ]
+  },
+  {
+   "id": "KRDD",
+   "station": "Redding, Cal.",
+   "missing": false,
+   "cells": [
+    "30.21",
+    "—.01",
+    "43",
+    "+ 1",
+    "40"
+   ]
+  },
+  {
+   "id": "KSAC",
+   "station": "Sacramento, Cal.",
+   "missing": false,
+   "cells": [
+    "30.18",
+    "—.03",
+    "46",
+    "— 5",
+    "44"
+   ]
+  },
+  {
+   "id": "KSFO",
+   "station": "San Francisco, Cal.",
+   "missing": false,
+   "cells": [
+    "30.13",
+    "—.04",
+    "54",
+    "— 2",
+    "48"
+   ]
+  },
+  {
+   "id": "KFAT",
+   "station": "Fresno, Cal.",
+   "missing": false,
+   "cells": [
+    "30.18",
+    "—.05",
+    "53",
+    "+ 3",
+    "45"
+   ]
+  },
+  {
+   "id": "KMRY",
+   "station": "Monterey, Cal.",
+   "missing": false,
+   "cells": [
+    "30.15",
+    "—.05",
+    "60",
+    "+ 2",
+    "50"
+   ]
+  },
+  {
+   "id": "KSBA",
+   "station": "Santa Barbara, Cal.",
+   "missing": false,
+   "cells": [
+    "30.11",
+    "—.05",
+    "61",
+    "+ 3",
+    "53"
+   ]
+  },
+  {
+   "id": "KLAX",
+   "station": "Los Angeles, Cal.",
+   "missing": false,
+   "cells": [
+    "30.13",
+    "—.05",
+    "63",
+    "+ 2",
+    "53"
+   ]
+  },
+  {
+   "id": "KSAN",
+   "station": "San Diego, Cal.",
+   "missing": false,
+   "cells": [
+    "30.14",
+    "—.05",
+    "61",
+    "+ 1",
+    "46"
+   ]
+  }
+ ]
+}

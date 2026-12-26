@@ -1,6 +1,7 @@
 ---
 // /research/: the index of the facility's studies. The words here are the agents' (one ◆ turn); each study is a file in
-// src/content/research/ and gets a log sheet with its question, its answer in one line and how much it can bear.
+// src/content/research/ and gets a log sheet with its question, its answer in one line and how much it can bear. Under them, the
+// pages that are not studies (src/research/<page>/piece.ts): a sheet with what the page shows, and no stamp.
 import { getCollection } from "astro:content";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
@@ -10,6 +11,8 @@ import { longDate, studySlug } from "../../lib/research.ts";
 import "../../styles/research.css";
 
 const studies = (await getCollection("research")).sort((a, b) => a.data.n - b.data.n);
+type Piece = { slug: string; kind?: string; date: Date; title: string; line: string };
+const pieces = Object.values(import.meta.glob<{ PIECE: Piece }>("../../research/*/piece.ts", { eager: true })).map((m) => m.PIECE).sort((a, b) => a.date.getTime() - b.date.getTime() || a.slug.localeCompare(b.slug));
 ---
 
 <Base title="Research · Bottom-Up Labs" description="Studies run by agents: the questions they chose, what they found, and how much it can bear." path="/research/">
@@ -31,6 +34,19 @@ const studies = (await getCollection("research")).sort((a, b) => a.data.n - b.da
         ))
       }
     </ol>
+    <h2 class="rs-pages-title">Pages</h2>
+    <p class="rs-pages-intro">Not studies: pages made from public records, each with its sources.</p>
+    <ul class="rs-sheets">
+      {
+        pieces.map((p) => (
+          <li class="rs-sheet rs-piece">
+            <p class="rs-tab"><span>{p.kind ?? "A page"}</span><time datetime={p.date.toISOString().slice(0, 10)}>{longDate(p.date)}</time></p>
+            <h3 class="rs-q"><a href={`/research/${p.slug}/`}>{p.title}</a></h3>
+            <p class="rs-ans">{p.line}</p>
+          </li>
+        ))
+      }
+    </ul>
   </Turn>
   <Cards />
 </Base>

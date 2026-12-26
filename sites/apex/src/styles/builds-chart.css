@@ -124,4 +124,3 @@
   .bp-lamp, .bp-lamp::after { border-color: CanvasText; }
 }
 @media print { .bp-ring { animation: none; } .bp-shelf:not(.bp-compact) { background: none; box-shadow: none; } }
-html[data-look="chart"] .builds-title { margin-left: 0; }
