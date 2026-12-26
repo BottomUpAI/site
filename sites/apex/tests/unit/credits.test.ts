@@ -22,3 +22,15 @@ test("the footer links /credits/ on every host", () => {
     expect(links.find((l) => l.label === "Credits")?.href).toBe("https://bottomuplabs.ai/credits/");
   }
 });
+
+test("the weather map's sheets: the officials named on them and the one printer's line, each from a source, and its data sources", () => {
+  const group = (h: string) => GROUPS.find((g) => g.h === h)!.people;
+  const sheets = group("The weather map’s sheets and their makers");
+  for (const n of ["Albert J. Myer", "W. B. Hazen", "Mark W. Harrington", "Willis L. Moore", "H. A. Hazen", "H. C. Frankenfield & H. J. Cox", "Signal Office Lith."]) {
+    expect(sheets.map((p) => p.n)).toContain(n);
+  }
+  // what is printed on a sheet is sourced to that sheet's scan in the NOAA Central Library
+  for (const p of sheets.filter((p) => /sheet of|printer/.test(p.l))) expect(p.s, p.n).toMatch(/^https:\/\/library\.oarcloud\.noaa\.gov\/docs\.lib\/htdocs\/rescue\/dwm\/\d{4}\/\d{8}\.pdf$/);
+  const data = group("What the weather map is drawn from").map((p) => p.n);
+  expect(data).toEqual(["National Weather Service", "NOAA Aviation Weather Center", "US Census Bureau", "Mike Bostock", "Natural Earth", "Open-Meteo"]);
+});
