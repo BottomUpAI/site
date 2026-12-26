@@ -7,7 +7,8 @@
 // shared code into a chunk cannot hide its bytes from the page's budget. A dynamic `import("./x.js")` with a literal path counts too, in
 // any quotes, backticks included (a bundler writes `import(\`./x.js\`)`; a page that loads a chunk after it starts still pays for
 // it); one whose path is computed (a template with `${…}`) cannot be followed, and is not counted.
-// Images count each once: every <img src> (the largest candidate of a srcset, as a big or dense screen fetches it) and every picture a page's stylesheets set with url() (a painted board, a tile),
+// Images count each once: every <img src> (the largest candidate of a srcset, as a big or dense screen fetches it), every picture a page's stylesheets set with url() (a painted board, a tile)
+// and every one a style attribute sets (a root-relative url() only),
 // fonts aside, since a page that shows the rule fetches it.
 //
 //   node check-budgets.mjs <dir> [--config <file>]
@@ -183,6 +184,12 @@ function measure(htmlPath, page) {
     const srcset = /\ssrcset="([^"]+)"/.exec(tag)?.[1], src = /\ssrc="([^"]+)"/.exec(tag)?.[1];
     const url = srcset ? largest(srcset) : src;
     if (url && local(url)) images.add(url.split(/[?#]/)[0]);
+  }
+  // and every picture a style attribute sets with url() (a still chosen by the stylesheet's container queries, each its own element)
+  for (const [, style] of html.matchAll(/\sstyle="([^"]*)"/g)) {
+    for (const [, pic] of style.replaceAll("&quot;", '"').replaceAll("&#39;", "'").matchAll(/url\(\s*["']?([^"')]+?\.(?:webp|avif|png|jpe?g|gif|svg))(?:[?#][^"')]*)?["']?\s*\)/gi)) {
+      if (local(pic) && pic.startsWith("/")) images.add(pic.split(/[?#]/)[0]);
+    }
   }
   for (const url of images) sizes.images += size(url, page);
   sizes.total = sizes.html + sizes.css + sizes.js + sizes.fonts + sizes.images;

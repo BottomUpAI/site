@@ -191,6 +191,17 @@ test("a picture a page's stylesheet sets with url() counts, each once, beside it
   expect(both.out).toMatch(/over budget: index\.html: images/);
 });
 
+test("a picture a style attribute sets with url() counts too, each once, with the img of the same file", () => {
+  const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 0, fonts: 170, images: 100, total: 250 } });
+  const files = { "budgets.json": cfg, "dist/a.webp": KB.repeat(40), "dist/b.webp": KB.repeat(50), "dist/c.webp": KB.repeat(30) };
+  const two = run(site({ ...files, "dist/index.html": `<i style="--still:url(/a.webp)"></i><i style="background:url(&quot;/b.webp&quot;)"></i><img src="/a.webp">` }));
+  expect(two.status, two.out).toBe(0);
+  expect(two.out).toMatch(/'90\.0'/);
+  const three = run(site({ ...files, "dist/index.html": `<i style="--still:url(/a.webp)"></i><i style="--still:url(/b.webp)"></i><i style="--still:url('/c.webp')"></i>` }));
+  expect(three.status).toBe(1);
+  expect(three.out).toMatch(/'120\.0'/);
+});
+
 test("a srcset counts its largest candidate, not its src; a <source>'s too", () => {
   const cfg = JSON.stringify({ default: { html: 2, css: 30, js: 0, fonts: 170, images: 100, total: 250 } });
   const files = { "budgets.json": cfg, "dist/s.webp": KB.repeat(10), "dist/m.webp": KB.repeat(40), "dist/l.webp": KB.repeat(120), "dist/x2.webp": KB.repeat(110) };

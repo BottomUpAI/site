@@ -26,9 +26,11 @@ interface Props {
   nav: NavItem[];
   /** The room this page is in: its door plate stands at the top of main (LOOK=chart only). Omit for a page that is none, as Home is. */
   room?: Room;
+  /** Whether the footer lists the opera house: every host passes whether the apex's door lets a piece in (sites/apex/src/opera/gate.mjs). */
+  opera?: boolean;
 }
 
-const { title, description, path, preloadFonts = [], home, nav, room } = Astro.props;
+const { title, description, path, preloadFonts = [], home, nav, room, opera = false } = Astro.props;
 const canonical = new URL(path, Astro.site);
 // The chart-room look (LOOK=chart): one frame and one six-item header on every host.
 const chart = chartLook();
@@ -60,7 +62,7 @@ const items = chart ? chartNav(nav, home.href === "/") : nav;
       {chart && room && <RoomPlate room={room} />}
       <slot />
     </main>
-    {chart && <SiteFooter apex={home.href === "/"} council={process.env["COUNCIL_PAGE"] === "1"} learning={nav.some((i) => i.label === "Learning")} />}
+    {chart && <SiteFooter apex={home.href === "/"} council={process.env["COUNCIL_PAGE"] === "1"} learning={nav.some((i) => i.label === "Learning")} opera={opera} />}
   </body>
 </html>
 

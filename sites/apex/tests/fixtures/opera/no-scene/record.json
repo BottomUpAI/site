@@ -1,0 +1,31 @@
+{
+  "slug": "no-scene",
+  "title": "Title MARK-NOSCN-7b21",
+  "genre": "A farce",
+  "publish": "yes",
+  "opened": "2026-12-02",
+  "from": [
+    {
+      "agent": "postern",
+      "entry": {
+        "title": "Entry MARK-NOSCN-7b21",
+        "date": "2026-11-30"
+      }
+    }
+  ],
+  "consent": [
+    {
+      "agent": "postern",
+      "answer": "yes",
+      "on": "2026-12-01",
+      "kept": "a fixture"
+    }
+  ],
+  "adapted": {
+    "office": "a chair"
+  },
+  "drawn": {
+    "office": "a hand"
+  },
+  "credits": []
+}

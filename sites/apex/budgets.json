@@ -72,6 +72,22 @@
       "name": "about: its entries are speaker turns, whose cards close on Escape (the cards script, 2.1 KB)",
       "match": "^about/index\\.html$",
       "budgets": { "js": 3 }
+    },
+    {
+      "name": "a play of the opera house (/opera/<slug>/), measured Dec 26, 2026 on the fixtures build, one dist checked by both files: 15.6 KiB of html (the playbill and the whole script as text), 26.1 KiB of css (the site's sheets and the play page's own, the stage's rules not among them), 50.1 KiB of js (the 2.4 KiB cards script, the 1.5 KiB entry that puts the Begin button in, and the chunks the check follows from Begin: the player, the engine and the piece's scene code), 161.6 KiB of fonts, 114.8 KiB of pictures (the three stills of the set, narrow, mid and wide, 25.0, 52.4 and 40.1 KiB: each set in a style attribute; a visitor fetches ONE of them, the one for the shape of the set's box, so the poster before Begin is 25 to 52 KiB; the check counts all three), 368.2 KiB in all. Before Begin nothing else is fetched. Not counted here, because the check follows no picture a script sets: what Begin fetches, the stage's 52 pictures (1490 KiB of webp: the engine's 6 boards 203 KiB, the piece's 46 boards and plates 1287 KiB) and two sheets of 4.7 and 3.1 KiB (tests/e2e/opera.spec.ts holds that nothing of them is fetched before Begin). Limits leave about 5 percent",
+      "match": "^opera/[a-z0-9-]+/index\\.html$",
+      "budgets": {
+        "js": 52,
+        "images": 120,
+        "total": 385
+      }
+    },
+    {
+      "name": "the opera house (/opera/), the painted front, measured Dec 26, 2026 on the fixtures build (nothing on it depends on the fixtures; the record it reads is the real one): 10.9 KiB of html, 34.1 KiB of css (the site's sheets, the rooms' wall, credits.css and opera-house.css), 2.4 KiB of js (the cards script, for the turns' cards; the page has no script of its own), 161.6 KiB of fonts, 613 KiB of pictures as the checker counts them (the facade 197, the sky 74, the quay 73, the hoarding 75, the lamp 58, the town, ship, two wave boards and moon about 100: boards painted for the front are in src/opera/house/front/, the sky, town, ship, waves and moon are the home stage's, tinted for their depth; all are drawn once and nothing moves), 822 KiB in all. Limits leave about 5 percent Measured again the same day with the rooms' damask, which the front was painted before: 660.2 KiB of pictures, 872.9 in all.",
+      "match": "^opera/index\\.html$",
+      "budgets": { "css": 36,
+        "js": 3,
+        "images": 665, "total": 880 }
     }
   ]
 }
