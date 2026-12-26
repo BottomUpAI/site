@@ -3,7 +3,7 @@
 // drawn and then listed. The deepest layer: a review has no page of its own.
 import Base from "../../../layouts/Base.astro";
 import ReviewStrip from "../../../components/learning/ReviewStrip.astro";
-import { type Card, KIND_LABELS, STATE_LABELS, cardPath, isMiss, loadLearning, notebookPath, shortDay, subjectPath } from "../../../lib/learning";
+import { type Card, KIND_LABELS, STATE_LABELS, cardPath, codeSpans, isMiss, loadLearning, notebookPath, shortDay, subjectPath } from "../../../lib/learning";
 import "../../../styles/learning.css";
 
 export function getStaticPaths() {
@@ -23,8 +23,9 @@ const subject = L.subjects.find((s) => s.id === card.subject);
 const top = card.rung_of ? L.card.get(card.rung_of) : undefined;
 const rungs = L.cardsOf((c) => c.rung_of === card.id);
 const kind = KIND_LABELS[card.kind] ?? card.kind;
-// The front is Markdown; its code fences are markup, not content.
-const front = card.front.split("\n").filter((line) => !/^```\w*$/.test(line.trim())).join("\n").trim();
+// The front is Markdown; its code fences are markup, not content (codeSpans drops them). A rung's name is its top card's first line of words.
+const front = codeSpans(card.front);
+const topLine = top ? codeSpans(top.front.split("\n").find((l) => l.trim() !== "" && !/^```\w*$/.test(l.trim())) ?? "") : [];
 const misses = reviews.filter((r) => isMiss(r.grade)).length;
 ---
 
@@ -37,7 +38,7 @@ const misses = reviews.filter((r) => isMiss(r.grade)).length;
     <span class:list={["chip", `g-${card.state ?? "waiting"}`]} aria-hidden="true" />
     {kind} card{card.exercise && <>, <code>{card.exercise}</code></>}
   </h1>
-  <pre class="front">{front}</pre>
+  <pre class="front">{front.map((s) => (s.code ? <code>{s.text}</code> : s.text))}</pre>
 
   <dl class="facts lw">
     <dt>Now</dt><dd>{card.state ? STATE_LABELS[card.state] : "Not yet reviewed"}{card.suspended && ", suspended"}</dd>
@@ -45,7 +46,7 @@ const misses = reviews.filter((r) => isMiss(r.grade)).length;
     {card.settled && (<><dt>First settled</dt><dd>{shortDay(card.settled, true)}</dd></>)}
     <dt>Reviews</dt><dd>{reviews.length}{misses > 0 && `, ${misses} missed`}</dd>
     {notebook ? (<><dt>From</dt><dd><a href={notebookPath(notebook.id)}>{notebook.title}</a></dd></>) : card.source && (<><dt>From</dt><dd>{card.source}, before notebooks</dd></>)}
-    {top && (<><dt>A rung toward</dt><dd><a href={cardPath(top.id)}>{top.front.split("\n")[0]}</a></dd></>)}
+    {top && (<><dt>A rung toward</dt><dd><a href={cardPath(top.id)}>{topLine.map((s) => (s.code ? <code>{s.text}</code> : s.text))}</a></dd></>)}
     {rungs.length > 0 && (<><dt>Its ladder</dt><dd>{rungs.map((r, i) => (<>{i > 0 && ", "}<a href={cardPath(r.id)}>rung {i + 1}</a></>))}</dd></>)}
   </dl>
 
@@ -115,6 +116,10 @@ const misses = reviews.filter((r) => isMiss(r.grade)).length;
     font-size: var(--step--1);
     line-height: 1.5;
     margin: 0 0 var(--space-4);
+  }
+
+  .front code {
+    font-weight: 600;
   }
 
   .facts {

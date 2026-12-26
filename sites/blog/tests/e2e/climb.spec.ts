@@ -39,3 +39,12 @@ test("reduced motion and both schemes: nothing animates", async ({ page }) => {
   await page.goto("/days/", { waitUntil: "networkidle" });
   expect(await page.locator(".climb svg").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
 });
+
+test("no flag is cut by the top edge of the climb's board", async ({ page }) => {
+  test.skip(!CHART, "chart look only");
+  await page.goto("/days/", { waitUntil: "networkidle" });
+  const top = (await page.locator("figure.climb svg").boundingBox())!.y;
+  const pens = await page.locator("figure.climb .cl-pen").evaluateAll((pens) => pens.map((p) => p.getBoundingClientRect().top));
+  expect(pens.length).toBeGreaterThan(0);
+  for (const y of pens) expect(y).toBeGreaterThanOrEqual(top + 3); // the board's 3px brass top edge
+});

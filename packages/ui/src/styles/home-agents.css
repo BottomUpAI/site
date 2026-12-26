@@ -98,6 +98,8 @@
   font-family: var(--font-display);
   line-height: 1.4;
 }
+/* nothing reported (render.ts settleAgents hides the band's skip link then): a quiet instrument word, not a sentence in the display face */
+[data-band="council"]:has(.skip[hidden]) #council-line { font: 400 0.75rem/1.4 var(--font-mono); letter-spacing: 0.05em; color: var(--color-muted); }
 
 /* ---- systems: the signal hoist, a flag a state; the shape says it, the word and the time sit under it ---- */
 #lights {

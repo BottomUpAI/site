@@ -13,6 +13,8 @@ html[data-look="chart"] .council-agents li[data-deck="lower"] { grid-column: spa
 html[data-look="chart"] .council-agents li:first-child { border-left: 0; }
 html[data-look="chart"] .council-agents a { color: var(--color-fg); overflow-wrap: anywhere; font-size: min(1rem, calc((12.5cqw - 1rem) / 6.4)); } /* eight to a row: the name shrinks before it breaks (Concordator is 11 letters) */
 html[data-look="chart"] .council-agents span { overflow-wrap: anywhere; }
+/* the whole room is the link's target, not only its name */
+html[data-look="chart"] .council-agents a::after { content: ""; position: absolute; inset: 0; }
 /* the lamp, the ring, the queue and the flag: shapes as well as colour; fills never change a size */
 html[data-look="chart"] .council-agents li[data-lit] { background: var(--lit, #fdebb8); }
 html[data-look="chart"] .council-agents li[data-lit] a, html[data-look="chart"] .council-agents li[data-lit] span { color: var(--plate-ink, #1d1b18); }
@@ -33,6 +35,8 @@ html[data-look="chart"] .council-agents li:last-child { padding-right: 1.8rem; }
 @media (max-width: 34rem) {
   html[data-look="chart"] .council-agents ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html[data-look="chart"] .council-agents li { padding-inline: .5rem; }
+  /* two to a row: the name takes half the row's width, not a quarter's */
+  html[data-look="chart"] .council-agents a { font-size: min(1rem, calc((50cqw - 1rem) / 6.4)); }
   html[data-look="chart"] .council-agents li:nth-child(odd) { border-left: 0; }
   html[data-look="chart"] .council-agents li:nth-child(even) { border-left: 1px dashed color-mix(in srgb, var(--d-edge) 40%, transparent); }
   html[data-look="chart"] .council-agents li:nth-child(n + 3) { border-top: 1px dashed var(--d-edge); }

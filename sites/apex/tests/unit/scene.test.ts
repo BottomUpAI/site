@@ -29,13 +29,14 @@ const plaque = (doc: Document, id: string) => {
 };
 
 describe("the markup", () => {
-  test("the site's name alone on the title board; one h1, in the stage", async () => {
+  test("the site's name is the one h1, in the stage, and the sign's real words (read, not painted)", async () => {
     const doc = await scene();
     expect(doc.querySelectorAll("h1").length).toBe(1);
     expect(doc.querySelector("h1")!.id).toBe("name");
     expect(doc.querySelector("h1")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Bottom-Up Labs");
     expect(doc.querySelector("h1")!.closest("#stage")).not.toBeNull();
-    expect(doc.querySelector(".title")!.textContent!.trim()).toBe("Bottom-Up Labs");
+    expect(doc.querySelector(".sign h1")!.classList.contains("vh")).toBe(true);
+    expect(doc.querySelector(".sign")!.textContent!.trim()).toBe("Bottom-Up Labs"); // the picture adds no words
     expect(doc.querySelector("section#scene")!.getAttribute("aria-labelledby")).toBe("name");
   });
   test("the painted set is hidden from a screen reader; every picture on it is decoration", async () => {
@@ -95,12 +96,21 @@ describe("the markup", () => {
     expect(doc.getElementById("wake-read")!.textContent).toBe("The wake is not reported.");
     expect(doc.getElementById("wake-svg")!.hasAttribute("role")).toBe(false);
   });
+  test("no feed: the brass window folds (class empty); a reading undoes it", async () => {
+    const doc = await scene();
+    paintFeeds(doc, {}, NOW);
+    expect(doc.getElementById("scene-wake")!.classList.contains("empty")).toBe(true);
+    const act = fixture("activity");
+    act.hours = [{ at: "2026-12-21T12:00:00Z", peak: 2 }, { at: "2026-12-21T13:00:00Z", peak: 3 }];
+    paintFeeds(doc, { activity: act, incidents: fixture("incidents") }, NOW);
+    expect(doc.getElementById("scene-wake")!.classList.contains("empty")).toBe(false);
+  });
 });
 
 describe("the page's words: no explaining captions", () => {
   test("before any script: the site's name and the wake's tag, and nothing else", async () => {
     const doc = await scene();
-    const words = [...doc.querySelectorAll("#scene h1, #scene .title p, #scene .plaques, #scene .wake-tag, #scene .wake-read, #scene .moon-name, #scene button")].map((n) => n.textContent!.replace(/\s+/g, " ").trim()).join("|");
+    const words = [...doc.querySelectorAll("#scene h1, #scene .plaques, #scene .wake-tag, #scene .wake-read, #scene .moon-name, #scene button")].map((n) => n.textContent!.replace(/\s+/g, " ").trim()).join("|");
     expect(words).toBe("Bottom-Up Labs||||The wake|");
     // what was cut on purpose
     const all = doc.getElementById("scene")!.textContent!.replace(/\s+/g, " ");

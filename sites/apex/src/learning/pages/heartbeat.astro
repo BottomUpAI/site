@@ -47,7 +47,7 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
       <>
         <p class="lw rule">
           Each dot is a card, in the color of its state. In a replay, a dot appears on the day its card was made (cards made before the first review appear on
-          that first day), pulses at each review, warm for a miss and green for a pass, and changes color only when a review or an overdue day in the record
+          that first day), pulses at each review, warm for a miss and cool for a pass, and changes color only when a review or an overdue day in the record
           changes its state. The ticks under each field are the same reviews, one row per card. A day's events are spaced evenly in the order they happened,
           since the time of day is not published.
         </p>

@@ -73,8 +73,8 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
               <tr>
                 <td>
                   <a href={notebookPath(nb.id)}>{nb.title}</a>
-                  {nb.status !== "complete" && <span class="status"> · {nb.status === "draft" ? "draft" : "in progress"}</span>}
-                  {nb.reset && <span class="status"> · second pass</span>}
+                  {nb.status !== "complete" && <div class="status">{nb.status === "draft" ? "draft" : "in progress"}</div>}
+                  {nb.reset && <div class="status">second pass</div>}
                 </td>
                 <td class="when">{dates(nb.started, nb.completed)}</td>
                 <td class="num">{nb.sections.length}</td>
@@ -110,9 +110,10 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
     white-space: nowrap;
   }
 
+  /* the bar sits on the row's first line, level with the title and the numbers */
   .barcell {
     width: 28%;
-    vertical-align: middle;
+    padding-top: 0.3rem;
   }
 
   .source {

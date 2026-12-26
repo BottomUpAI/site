@@ -53,3 +53,44 @@ test("the list runs newest first, eras and entries alike", async ({ page }) => {
     expect(dates[i]!.slice(0, n) <= dates[i - 1]!.slice(0, n), `${dates[i]} after ${dates[i - 1]}`).toBe(true);
   }
 });
+
+test("on a phone the timeline keeps the page's right margin, and a year scrolled under the kinds' names is hidden, not cut", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(PATH, { waitUntil: "networkidle" });
+  await page.locator(".tl .summary").scrollIntoViewIfNeeded();
+  const fit = await page.evaluate(() => {
+    const tl = document.querySelector(".tl")!.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5; // --page-pad-end, 1.5rem
+    const corner = document.querySelector(".tl .years td")!.getBoundingClientRect();
+    const hit = document.elementFromPoint(corner.left + 4, corner.top + corner.height / 2);
+    const summary = document.querySelector(".tl .summary")!;
+    return { gap: innerWidth - tl.right, pad, scrolls: summary.scrollWidth > summary.clientWidth, hit: hit?.tagName };
+  });
+  expect(fit.gap).toBeGreaterThanOrEqual(fit.pad - 1);
+  expect(fit.scrolls).toBe(true);
+  expect(fit.hit).toBe("TD");
+  // scrolled sideways (on the narrowest phone, where the years run well past the box; it reads right to left, so it opens on the
+  // newest and scrolls left to the oldest), the heads' corner stays at the box's left edge, over the years that pass under it
+  await page.setViewportSize({ width: 320, height: 900 });
+  const moved = await page.evaluate(async () => {
+    const summary = document.querySelector<HTMLElement>(".tl .summary")!;
+    const corner = document.querySelector(".tl .years td")!;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const range = summary.scrollWidth - summary.clientWidth;
+    const at = [];
+    for (const left of [-range, -range / 2, 0]) {
+      summary.scrollTo({ left, behavior: "instant" });
+      await frame();
+      const c = corner.getBoundingClientRect();
+      const hit = document.elementFromPoint(c.left + 4, c.top + c.height / 2);
+      at.push({ left: summary.scrollLeft, x: c.left - summary.getBoundingClientRect().left - summary.clientLeft, hit: hit === corner });
+    }
+    return { range, at };
+  });
+  expect(moved.range).toBeGreaterThan(100);
+  expect(Math.abs(moved.at[0]!.left - moved.at[2]!.left)).toBeGreaterThan(100);
+  for (const a of moved.at) {
+    expect(Math.abs(a.x), JSON.stringify(a)).toBeLessThan(1);
+    expect(a.hit, JSON.stringify(a)).toBe(true);
+  }
+});

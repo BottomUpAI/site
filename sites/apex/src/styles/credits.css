@@ -16,3 +16,6 @@
 .cr-stage dd span { font: 500 0.75rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .cr-paint p, .cr-missing li { max-width: 36rem; margin-inline: auto; font-size: var(--step--1); }
 .cr-missing ul { gap: var(--space-2); }
+/* the page is centred text, so its column is the whole page column (left line to right line), centred on it: at a tablet's width a block that ended on the reading line stood left of the middle */
+main.page > .cr-title, main.page > .turn { max-width: none; }
+@media (max-width: 55.99rem) { main.page > .turn { padding-right: 1rem; } } /* its rail takes 1rem on the left: the same on the right, so the words stand on the middle */
