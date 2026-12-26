@@ -194,8 +194,8 @@ export function startStage(win: Window): Stage | undefined {
     // the sun and the moon hang at the height of their true altitude (bodyAt). The sun sets behind the sea. A moon that is not up fades out where it hangs
     // (with its wire and ring) and is not drawn down in view; it is put behind the sea only until it has first been up.
     const place = (e: HTMLElement, x: number, alt: number, disc: readonly [number, number]) => {
-      const p = bodyAt({ x, alt });
       const w = e.offsetWidth;
+      const p = bodyAt({ x, alt }, S.W, w / S.su / 2);
       e.style.transform = `translate3d(${(((p.x * S.W) / 100) * S.su - w * disc[0]).toFixed(1)}px,${((STAGE_H - p.y) * S.su - w * disc[1]).toFixed(1)}px,0)`;
     };
     place(sun, sky.sun.x, sky.sun.alt, DISC.sun);

@@ -78,8 +78,8 @@ export const TOWN_LEFT = true;
 export const COAST = { art: "coast-day", w: 62, y: 40.5, z: 12, mirror: TOWN_LEFT, x: TOWN_LEFT ? 0.3 : 100 - 0.3 - 62 };
 /** Hung boards: `pin` is the point of the board's own top edge the ring is fixed to (fractions of its picture, x right, y down). */
 export const CLOUDS = [
-  { art: "cloud1", w: 28, x: 2, y: 80, pin: [0.42, 0.01] },
-  { art: "cloud2", w: 32, x: 64, y: 84, pin: [0.45, 0.02] },
+  { art: "cloud1", w: 28, x: 2, y: 78, pin: [0.42, 0.01] },
+  { art: "cloud2", w: 32, x: 64, y: 78, pin: [0.45, 0.02] },
   // the middle one stands lower and to the right of the sign's lead (SIGN.bob): its body is clear of it and its wire is out of its column, at every sway
   { art: "cloud3", w: 24, x: 50, y: 68, pin: [0.52, 0.01] },
   // two more for a wide opening (not drawn on a phone): x is the share of the free width, as the first three are at 100 u
@@ -130,8 +130,15 @@ export function bodyY(alt: number): number {
   if (alt <= 0) return HORIZON_Y + 1.6 * Math.max(alt, -12);
   return HORIZON_Y + 8 * smooth(alt / 8) + 12 * (Math.min(alt, 73) / 73) ** 0.6;
 }
-export function bodyAt(b: { x: number; alt: number }): { x: number; y: number } {
-  return { x: Math.max(6, Math.min(94, (b.x / 390) * 100)), y: bodyY(b.alt) };
+export function bodyAt(b: { x: number; alt: number }, W = 100, r = BODY_W.sun / 2): { x: number; y: number } {
+  const x = Math.max(6, Math.min(94, (b.x / 390) * 100));
+  // the sign hangs in the middle of the opening: a body standing under it is kept clear of its lower edge (never touching, whatever the swing), and the cap is let go
+  // gradually beside it, so a body that drifts sideways does not jump
+  const signBottom = STAGE_H - (SIGN.top + (SIGN.w * 501) / 1516);
+  const side = Math.abs((x * W) / 100 - W / 2) - SIGN.w / 2 - r;
+  const free = bodyY(73);
+  const cap = signBottom - r - 1.5;
+  return { x, y: Math.min(bodyY(b.alt), cap + (free - cap) * smooth(side / 10)) };
 }
 /** How much of the painted dusk and night backdrops stands over the day's (0..1 each), by the sun's altitude: a long fade, never a swap. */
 export function skyMix(alt: number): { dusk: number; night: number } {

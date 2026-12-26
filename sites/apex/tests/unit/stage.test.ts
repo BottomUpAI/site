@@ -1,7 +1,7 @@
 // The stage's rules (src/lib/stage.ts): pure functions, no DOM. The look is held by the browser tests (tests/e2e/stage.spec.ts).
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
-import { approach, SIGN, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
+import { SET_H, STAGE_H, approach, SIGN, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
 import { gelAt, skyAt } from "../../src/lib/sky.ts";
 import { stageCss } from "../../src/lib/stage-css.ts";
 
@@ -162,7 +162,7 @@ describe("the hour", () => {
     expect(bodyY(73) + 7).toBeLessThan(80);
   });
   test("the moon takes the same mapping by its altitude", () => {
-    expect(bodyAt({ x: 195, alt: 40 }).y).toBe(bodyY(40));
+    expect(bodyAt({ x: 195, alt: 20 }).y).toBe(bodyY(20));
     expect(bodyAt({ x: -400, alt: 0 }).x).toBeGreaterThanOrEqual(6);
     expect(bodyAt({ x: 900, alt: 0 }).x).toBeLessThanOrEqual(94);
   });
@@ -319,5 +319,35 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
   });
   test("the sun and the moon keep to the opening whatever its width (bodyAt gives a share of it)", () => {
     for (const x of [-100, 0, 195, 390, 600]) expect(bodyAt({ x, alt: 20 }).x).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("the sign stands clear (stage-light-2, part A)", () => {
+  const man = JSON.parse(readFileSync(new URL("../../src/stage/art/manifest.json", import.meta.url), "utf8")) as Record<string, { w: number; h: number }>;
+  const signBottom = SIGN.top + (SIGN.w * man[SIGN.art]!.h) / man[SIGN.art]!.w;
+  test("no cloud, at any width or drift, reaches up into the sign's box (no puff shows above its lower edge)", () => {
+    for (const W of [100, 128, 160, 184, 213, 250]) {
+      for (const c of CLOUDS) {
+        if (c.wide && W < 160) continue;
+        const left = (W - c.w) * cloudShare(c);
+        const top = SET_H - c.y;
+        const overlapsX = left + c.w + 8 > W / 2 - SIGN.w / 2 - 1 && left - 8 < W / 2 + SIGN.w / 2 + 1;
+        if (overlapsX) expect(top, `${c.art} at ${W}`).toBeGreaterThanOrEqual(signBottom + 1);
+      }
+    }
+  });
+  test("the sun and the moon never touch the sign, at any altitude, hour or width, and move without jumping", () => {
+    for (const W of [100, 128, 184, 250]) for (const r of [7, 6]) {
+      let last: { x: number; y: number } | null = null;
+      for (let x = 0; x <= 390; x += 3) {
+        const p = bodyAt({ x, alt: 73 }, W, r);
+        const cx = (p.x * W) / 100;
+        const under = Math.abs(cx - W / 2) < SIGN.w / 2 + r;
+        if (under) expect(STAGE_H - (p.y + r), `x ${x} W ${W}`).toBeGreaterThanOrEqual(signBottom + 1);
+        if (last) expect(Math.abs(p.y - last.y)).toBeLessThan(1.5);
+        last = p;
+      }
+    }
+    expect(bodyAt({ x: 195, alt: 26 }).y).toBeCloseTo(bodyY(26)); // December noon is as before
   });
 });
