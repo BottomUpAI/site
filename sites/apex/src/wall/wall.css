@@ -234,3 +234,4 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .specs .thing:is(:hover, :focus-visible) .tt { text-decoration: underline; text-underline-offset: 2px; }
 .wall .specs .thing:focus-visible { outline: 2px solid var(--brassHi); outline-offset: 4px; }
 @container wall-case (max-width: 560px) { .wall .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-inline: 2px; } .wall .specs > li.wide { grid-column: auto; } .wall .specs .tag { font-size: .8125rem; margin: 0 4px 4px; padding: 3px 6px 4px; } }
+.wall .specs .tt { overflow-wrap: anywhere; }

@@ -491,6 +491,7 @@ test("the research case: each study is a link to its own page whose tag holds it
     const title = (await a.locator(".tt").textContent())!;
     expect(title.length).toBeGreaterThan(8);
     expect(await a.getAttribute("aria-label")).toContain(title);
+    expect(await a.getAttribute("aria-label")).toContain((await a.locator(".tn").textContent())!);
     expect(await a.locator(".tt").evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.getBoundingClientRect().width > 60)).toBe(true);
   }
   const plate = page.locator(".wall .casename");
@@ -508,7 +509,7 @@ test("the research case: each study is a link to its own page whose tag holds it
 });
 
 for (const width of [390, 820, 1180, 1440]) {
-  test(`the research case at ${width}: inside the page, tags readable, studies read as a numbered series, the builds above it`, async ({ page }) => {
+  test(`the research case at ${width}: inside the page, tags readable, each group in study order, the builds above it`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/builds/", { waitUntil: "networkidle" });
     const c = page.locator(".wall .specase");
@@ -519,9 +520,10 @@ for (const width of [390, 820, 1180, 1440]) {
     expect(await page.locator(".specs .tt").evaluateAll((es) => Math.min(...es.map((e) => parseFloat(getComputedStyle(e).fontSize))))).toBeGreaterThanOrEqual(13);
     // every pocket's tag and picture stay inside it
     expect(await page.locator(".specs .thing").evaluateAll((as) => as.filter((a) => { const r = a.getBoundingClientRect(); return [...a.children].some((k) => { const q = k.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1; }); }).length)).toBe(0);
-    const nums = await page.locator(".specs .tn").allTextContents();
-    const ns = nums.map((t) => Number(/Study (\d+)/.exec(t)?.[1] ?? NaN)).filter((n) => !Number.isNaN(n));
-    expect(ns).toEqual([...ns].sort((a, b) => a - b)); // oldest first, the large drawings leading
+    for (const sel of [".specs > li.wide .tn", ".specs > li:not(.wide) .tn"]) {
+      const ns = (await page.locator(sel).allTextContents()).map((t) => Number(/Study (\d+)/.exec(t)?.[1] ?? NaN)).filter((n) => !Number.isNaN(n));
+      expect(ns, sel).toEqual([...ns].sort((a, b) => a - b)); // each group in study order
+    }
     const above = await page.locator(".wall .tier.big").boundingBox();
     expect(above!.y + above!.height).toBeLessThanOrEqual(cb.y + (await page.evaluate(() => scrollY)) + 1);
   });

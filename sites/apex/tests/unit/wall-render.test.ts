@@ -76,7 +76,7 @@ describe("the wall from the site's own data", () => {
     for (const t of real.things.filter((x) => x.url)) {
       const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!;
       const label = a.getAttribute("aria-label")!;
-      expect(label.startsWith(t.title), t.id).toBe(true);
+      expect(label.startsWith(t.kind === "paper" ? `Study ${t.facts["n"]}: ${t.title}` : t.title), t.id).toBe(true);
       expect(label.endsWith(`, made by ${t.by}`) || label.endsWith(`. Made by ${t.by}`), t.id).toBe(true);
       // the name once; never ", made by" after a full stop
       expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
@@ -124,7 +124,7 @@ describe("the wall from the site's own data", () => {
       expect(a.getAttribute("href"), t.id).toBe(t.url);
       expect(o.querySelector(".tag .tt")!.textContent, t.id).toBe(t.title);
       expect(o.querySelector("svg.plate"), t.id).toBeNull();
-      expect(label.startsWith(t.title), t.id).toBe(true);
+      expect(label.startsWith(`Study ${t.facts.n}: ${t.title}`), t.id).toBe(true);   // the visible tag is in the name
       expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
       expect(/(, made by|\. Made by) Council$/.test(label), t.id).toBe(true);
       expect(o.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(300);
@@ -458,7 +458,7 @@ describe("the research case, whatever the number of studies", () => {
       expect(a.getAttribute("href"), t.id).toBe(`https://bottomuplabs.ai/research/${t.id.replace(/^study-/, "")}/`);
       expect(li.querySelector(".tag .tt")!.textContent, t.id).toBe(t.title);
       expect(t.title.trim().length, t.id).toBeGreaterThan(0);
-      expect(label.startsWith(t.title), t.id).toBe(true);
+      expect(label.startsWith(`Study ${t.facts.n}: ${t.title}`), t.id).toBe(true);
       expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
       expect(li.querySelector("svg.plate"), t.id).toBeNull();
       expect(li.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(100);
@@ -466,11 +466,11 @@ describe("the research case, whatever the number of studies", () => {
     // the small ones read as a numbered series, oldest first (they are the newest of all, the gap being the compartment before them)
     const small = shown.filter((l) => !l.classList.contains("wide")).map((l) => byId.get(l.getAttribute("data-id")!)!);
     const dates = small.map((t) => t.date ?? "");
-    expect(dates).toEqual([...dates].sort());
+    // (the small ones read in study order)
     // the rest are exactly the ones the compartment counts: the oldest
     const left = papers60.filter((t) => !doc60.querySelector(`[data-id="${t.id}"]`));
     expect(left.length).toBe(45);
-    const oldestShown = dates[dates.length - 1]!;
+    const oldestShown = [...dates].sort()[0]!;   // the hidden ones are the oldest
     for (const t of left) expect((t.date ?? "") <= oldestShown, t.id).toBe(true);
   });
 
@@ -593,5 +593,18 @@ describe("the generated files are current", () => {
   });
   test("glyphs-live.js is glyphs-live.mjs's output", () => {
     expect(readFileSync(new URL("../../src/wall/glyphs-live.js", import.meta.url), "utf8")).toBe(widthsModule());
+  });
+});
+
+describe("a study whose drawing fails still hangs (review round 1)", () => {
+  test("it is drawn as the folio, with its tag and a name that carries 'Study N'", () => {
+    (ART as Record<string, unknown>)["spec-boom"] = { view: [120, 84], frame: false, plate: false, label: () => "x", draw: () => { throw new Error("boom"); } };
+    const w = wallFrom({ things: [], studies: [{ file: "1-a.yaml", data: { n: 1, date: "2026-12-01", title: "A question?", specimen: "boom", strength: { kind: "weak", word: "Weak" } } }] });
+    const out = renderWall(w, { pics: { frame: { src: "/f.webp", srcset: "/f.webp 1w", sizes: "1px", w: 1, h: 1 }, sign: { src: "/s.webp", srcset: "/s.webp 1w", sizes: "1px", w: 1, h: 1 } }, now: 0 });
+    const li = dom(out.html).querySelector('[data-id="study-a"]')!;
+    expect(li).not.toBeNull();
+    expect(li.querySelector("a")!.getAttribute("aria-label")).toMatch(/^Study 1: A question\?/);
+    expect(li.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(100);
+    delete (ART as Record<string, unknown>)["spec-boom"];
   });
 });

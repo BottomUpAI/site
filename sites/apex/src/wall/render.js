@@ -33,6 +33,7 @@ export const buildX = (now) => ({
 for (const [k, view] of [['L', [340, 200]], ['M', [84, 150]], ['S', [30, 120]], ['C', [110, 70]], ['F', [130, 90]]]) ART['generic-' + k] = { view, draw: (t) => {
   const [w, h] = view, r = rng(t.id), hue = 20 + Math.floor(r() * 40);
   return `<rect x="${w * .1}" y="${h * .08}" width="${w * .8}" height="${h * .84}" rx="3" fill="hsl(${hue} 30% 22%)" stroke="${PAL.brass}" stroke-width="1.5"/>` + letters(t.title, 'sign', Math.min(w, h) * .12, { x: w / 2, y: h / 2, anchor: 'middle', fill: PAL.parchment, maxW: w * .7 }); } };
+ART['generic-K'] = ART['spec-generic'];   // a study whose own drawing fails still hangs, as the folio
 const artOf = (t, tier) => ART[t.art] || ART[t.kind] || ART['generic-' + tier];
 // a build with no drawing of its own hangs its own picture in the frame (site: facts.picture, the Builds page's picture)
 const pictureOf = (t, tier) => (tier === 'L' && !ART[t.art] && !ART[t.kind] && typeof t.facts?.picture === 'string' && /^\/[^/]/.test(t.facts.picture) ? t.facts.picture : null);
@@ -91,12 +92,12 @@ function hang(t, tier, ctx, opts = {}) {
     try { body = A.draw(t, X); } catch (e) { console.warn('wall: art failed for', t.id, e); A = ART['generic-' + tier]; body = A.draw(t, X); }
   }
   const [w, h] = A.view, linked = /^https:\/\//i.test(t.url || '');
-  const live = !picture && (typeof A.live === 'function');
+  const live = !picture && tier !== 'K' && (typeof A.live === 'function');
   const clock = !picture && live && clocked(A, t, X, now);
   const key = Object.keys(ART).find((k) => ART[k] === A) || '';
   const liAttrs = `class="obj t${tier}" data-id="${attr(t.id)}" data-kind="${attr(t.kind)}"`
     + (live ? ` data-art="${attr(key)}" data-tier="${tier}" data-t="${attr(liveData(t))}"` : '') + (clock ? ' data-clock=""' : '');
-  const label = attr(labelOf(t, picture ? null : A, X));
+  const label = attr((tier === 'K' && typeof t.facts?.n === 'number' ? `Study ${t.facts.n}: ` : '') + labelOf(t, picture ? null : A, X));
   const open = linked ? `<a class="thing" href="${attr(t.url)}" aria-label="${label}">` : `<div class="thing" tabindex="0" role="img" aria-label="${label}">`;
   const close = linked ? '</a>' : '</div>';
   const fr = tier === 'L' && A.frame !== false;
@@ -179,11 +180,12 @@ export const CASE_FEATURES = 3, CASE_SPECIMENS = 12;
 const specOf = (t) => { const o = t.facts && t.facts.specimen, c = t.facts && t.facts.chart; return ART['spec-' + o] ? 'spec-' + o : ART['spec-' + c] ? 'spec-' + c : 'spec-generic'; };
 const studyOf = (t) => String(t.id).replace(/^study-/, '');
 function caseSection(studies, site, ctx) {
+  const byN = (a, b) => (Number(a.facts?.n) || 0) - (Number(b.facts?.n) || 0) || String(a.date).localeCompare(String(b.date));
   const url = new URL('/research/', site).href, drawn = studies.filter((t) => ART['paper-' + studyOf(t)]).slice(0, CASE_FEATURES);
   const rest = studies.filter((t) => !drawn.includes(t)), shown = rest.slice(0, CASE_SPECIMENS), more = rest.length - shown.length;
   const hung = (t, art, wide) => { try { return hang({ ...t, art }, 'K', ctx, { wide }); } catch (e) { console.warn('wall: could not hang', t && t.id, e); return ''; } };
   // read as a numbered series, oldest first: the large drawings, then (when some are not shown) one compartment for the gap, then the newest
-  const lis = [...[...drawn].reverse().map((t) => hung(t, 'paper-' + studyOf(t), true))].filter(Boolean), tail = [...shown].reverse().map((t) => hung(t, specOf(t), false)).filter(Boolean);
+  const lis = [...[...drawn].sort(byN).map((t) => hung(t, 'paper-' + studyOf(t), true))].filter(Boolean), tail = [...shown].sort(byN).map((t) => hung(t, specOf(t), false)).filter(Boolean);
   if (more > 0) lis.push(`<li class="obj tK more" data-id="research-more" data-kind="more"><a class="thing" href="${attr(url)}" aria-label="${more} more ${more === 1 ? 'study' : 'studies'} in Research"><span class="fr bare"><svg class="art" viewBox="0 0 120 84" aria-hidden="true" focusable="false">${ART['spec-more'].draw({ id: 'more', facts: { more } }, ctx.X)}</svg></span><span class="tag"><span class="tn">${more} more</span><span class="tt">${more === 1 ? 'study' : 'studies'} in Research</span></span></a></li>`);
   lis.push(...tail);
   const n = studies.length, mk = { by: 'Council', machine: true };
