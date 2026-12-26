@@ -36,7 +36,7 @@ No code change for any of these:
 ## How the page is made: the renderer and the prototype
 
 `/builds/` (`sites/apex/src/pages/builds/index.astro`) is the wall prototype
-(`research/prototypes/cabinet/` in the small-council repository, at commit `e5a34ec8`) drawn at build time.
+(`research/prototypes/cabinet/` in the small-council repository, on its branch `cabinet-2`, at commit `33206dba`) drawn at build time.
 
 | File in `sites/apex/src/wall/` | What it is |
 |---|---|
@@ -53,9 +53,13 @@ What the prototype did in script, the page does in markup and CSS:
 
 - Every thing is an `<a href>` named "name: line. note. access. Built day. host. what the drawing shows, made by maker"
   (`core.js` `labelFor`: the title is never said twice, and after a full stop it is "Made by"). The tide gauge links
-  nowhere, so it is a focusable `role="img"`; a tap on it only wakes it (nothing is armed or said).
+  nowhere, so it is a focusable `role="img"`; a tap on it only wakes it (nothing is armed or said). Access is said
+  once: where the label says "Invitation only", the booth's drawing does not add "Locked". A record door's name has a
+  noun: "Blog. A door, made by Nathan".
+- With scripts off, every slip shows (a `<noscript>` style in the head; the CSP allows inline styles): a touch screen
+  could not wake one otherwise.
 - A build's slip (in the text always, shown on waking, tucked in the lower part of its frame so it never reaches the next
-  frame) carries every fact the old Builds page printed: its line, an app's note, "Open to anyone" or "Invitation only",
+  frame; small, 12px, on the frame's lower edge so most of the picture shows) carries every fact the old Builds page printed: its line, an app's note, "Open to anyone" or "Invitation only",
   "Built <time datetime>25 Dec 2026</time>", and its host. The tide gauge's slip says what it is in its drawing's words.
 - A study hangs a brass plate under its drawing with its whole title, word-wrapped to at most three lines at 12px or
   more, inside the narrowest frame.
@@ -68,8 +72,9 @@ What the prototype did in script, the page does in markup and CSS:
   fit, the widest as narrow as it can be, so no book stands alone on its plank) are container queries, worked out ahead in
   `wall-layout.css` with breaks marked in the markup, so a resize handler never moves the layout. Its width rules outrank
   `wall.css`'s base rules (those are `:where()`d), whatever the order of the sheets.
-- The rail, the shelf and the counter are `content-visibility: auto`, so a phone fetches their painted boards (rail, plank,
-  slab, drawer fronts) only as they near the screen; each section reaches past the wall's column and above its first row,
+- The rail, the shelf and the counter are `content-visibility: auto`, so in Chromium a phone fetches their painted boards
+  (rail, plank, slab, drawer fronts) only as they near the screen. In WebKit it does not: a real WebKit run fetched them
+  with the first screen, about 53 KB more; each section reaches past the wall's column and above its first row,
   so a risen plate or a focus ring is never clipped. `enhance.js` asks a section's own box before its things', and loads
   the live drawings only after the page's `load`, when the browser is idle.
 - A drawer's front carries a small brass chevron (a path, no words) that turns over when it is open.
@@ -82,6 +87,9 @@ What the prototype did in script, the page does in markup and CSS:
   prototype's shared clock, only on screen, and never under reduced motion. The sign's sway and the lamp are CSS
   animations, off under reduced motion. The prototype's lamp writes its opacity from script (ten times a second at
   most); here no script touches it. Its smaller layer (only the pool of light) is taken.
+- The WebKit tap rule is carried over: a click that says `pointerType: 'mouse'` within 1.5 s of a finger's pointerdown
+  is a tap (real WebKit's click after a tap says 'mouse'), so it wakes first and opens second (a Chromium test
+  dispatches exactly that).
 - The prototype's Dec 25 review round is carried over: a maker's name trimmed and cleaned (`makerOf`, a blank one is no
   maker), the pencil only on `machine: false`, a long maker shrunk into its stamp; a drawer's tray comes down from
   behind its front and is `display: none` while shut; the two-tap arming sleeps off screen, when the band moves on and on
@@ -139,3 +147,8 @@ that out itself. Changes to `wall.js` have to be carried into `render.js` by han
   the picture is decoration whose facts are in the words, and drawing it in the browser first would cost the first
   frame its script. Cost if wrong: with no script, or before the chunk loads, a visitor sees the clock's hands, the sky
   and the tide as they were when the site was built.
+- **Which budgets were measured (Dec 25, 2026).** In both `budgets.json` and `budgets.chart.json`, only three entries
+  were re-measured, on the production build (LOOK=chart, one dist checked by both files): /builds/, the front page and
+  the nine agents' pages, after the check began following backtick imports, counting a stylesheet's pictures and a
+  srcset's largest candidate. Every other entry is as it was; the four pages already over in `budgets.chart.json`
+  (hindcast's css, postern's total, the council's css, learning's html) were left over and not re-measured.

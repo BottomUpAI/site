@@ -293,6 +293,35 @@ test("at 390 a woken build's slip stays in its own frame, clear of the next one"
   }
 });
 
+test("a finger's tap whose click says 'mouse' (as real WebKit's does) still wakes first and opens second", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/builds/", { waitUntil: "networkidle" });
+  const went: string[] = [];
+  await page.route(/^https:/, (r) => { went.push(r.request().url()); return r.fulfill({ status: 200, contentType: "text/html", body: "<title>opened</title>" }); });
+  const a = page.locator(".wall .tL a.thing").last();
+  await a.evaluate((e) => e.scrollIntoView({ block: "end" }));
+  const tap = () => a.evaluate((e) => {
+    e.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "touch", bubbles: true, isPrimary: true }));
+    e.dispatchEvent(new PointerEvent("click", { pointerType: "mouse", bubbles: true, cancelable: true, detail: 1 }));
+  });
+  await tap(); await page.waitForTimeout(300);
+  expect(went).toEqual([]);
+  await expect(page).toHaveURL(/\/builds\/$/);
+  expect(await a.evaluate((e) => e.classList.contains("on"))).toBe(true);
+  await tap();
+  await expect.poll(() => went.length).toBe(1);
+});
+
+test("with scripts off, every slip shows (a touch screen could not wake one)", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto("/builds/");
+  const slips = page.locator(".wall .slip");
+  expect(await slips.count()).toBeGreaterThan(0);
+  for (const o of await slips.evaluateAll((ss) => ss.map((s) => getComputedStyle(s).opacity))) expect(o).toBe("1");
+  await ctx.close();
+});
+
 test.describe("the tide gauge by touch", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
   test("a tap only wakes it: nothing armed, nothing said", async ({ page }) => {
@@ -352,7 +381,8 @@ for (const width of [320, 390, 744, 820, 1440]) {
     const big = await page.locator(".wall .tier.big ul").evaluate((u) => u.clientWidth - 12);
     expect((await rowsOf(page, ".wall .tL"))[0]).toBe(colsFor(8, big));
     // the hooks: rowsFor's even rows, the rail as wide as the first row
-    const hooksW = await page.locator(".wall .tier.hooks").evaluate((s) => parseFloat(getComputedStyle(s).width));
+    // the section's content width (its padding reaches past the column, so a plate or ring is never clipped)
+    const hooksW = await page.locator(".wall .tier.hooks").evaluate((s) => { const c = getComputedStyle(s); return s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); });
     const want = rowsFor(13, 88, Math.min(17, Math.floor(hooksW / 88)) * 88);
     if (width === 390) expect(want).toEqual([4, 3, 3, 3]);
     if (width === 820) expect(want).toEqual([7, 6]);

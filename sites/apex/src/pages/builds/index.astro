@@ -32,6 +32,8 @@ const wall = renderWall(loadWallThings(), { pics, now: Date.now() });
 ---
 
 <Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/">
+  {/* with scripts off a touch screen cannot wake a thing, so every slip shows (the CSP allows inline styles) */}
+  <noscript slot="head"><style is:inline>.wall .thing .slip { opacity: 1; transform: translate(-50%, 0); }</style></noscript>
   <div class="wall" data-wall>
     <Fragment set:html={wall.defs} />
     <div class="wall-in">

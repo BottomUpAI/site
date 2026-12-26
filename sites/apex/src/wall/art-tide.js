@@ -236,8 +236,8 @@ ${L('LOW WATER', 'sign', 5.6, { x: CX, y: CY + 28.5, anchor: 'middle', fill: P.i
         return `<g data-k="sh" style="transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s;opacity:.85"><g transform="translate(2.2 3)" opacity=".5" fill="#080605">${shape}</g><g transform="translate(4 5.5)" opacity=".22" fill="#080605">${shape}</g></g>`
           + `<g data-k="bd" style="transition:transform .6s cubic-bezier(.2,.7,.2,1)">${body}</g>`;
       },
-      // site: the flat thing lifts in CSS (wall.css), so it needs no script
-      label() { return ''; },
+      // site: the flat thing lifts in CSS (wall.css), so it needs no script; its name gets a noun: a record door
+      label() { return 'A door'; },
     };
   };
   // a parchment label with four small brass corners, lettered with the thing's name

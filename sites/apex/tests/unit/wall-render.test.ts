@@ -113,7 +113,10 @@ describe("the wall from the site's own data", () => {
       expect(Number(plate.getAttribute("data-lines"))).toBeLessThanOrEqual(3);
       expect(Number(plate.getAttribute("data-fs"))).toBeGreaterThanOrEqual(12);
       // within the narrowest frame (288px at a 320px window)
-      expect(Number(plate.getAttribute("width"))).toBeLessThanOrEqual(250 + 15);
+      expect(Number(plate.getAttribute("width"))).toBeLessThanOrEqual(250 + 20);
+      // the maker's lozenge (at x 4.6) has its own margin: every line of the title starts at 13 or later
+      const xs = [...plate.innerHTML.matchAll(/<g transform="translate\(([\d.]+) /g)].map((m) => Number(m[1]));
+      expect(Math.min(...xs), t.id).toBeGreaterThanOrEqual(13);
       // the drawing is still there, whole
       expect(o.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(2000);
     }
@@ -149,6 +152,11 @@ describe("the wall from the site's own data", () => {
       expect(a).toBe(out.html);
     } finally { vi.useRealTimers(); }
     for (const a of doc.querySelectorAll(".thing")) expect(a.getAttribute("aria-label")!, a.parentElement!.getAttribute("data-id")!).not.toMatch(/\b(now|today|ago|rising|falling|high water|low water)\b/i);
+  });
+
+  test("access is said once in words: an app's drawing does not add 'Locked'; a record door's name has a noun", () => {
+    for (const t of real.things.filter((x) => x.kind === "game")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label"), t.id).not.toMatch(/Locked/);
+    for (const t of real.things.filter((x) => x.kind === "flat")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label")).toBe(`${t.title}. A door, made by Nathan`);
   });
 
   test("a non-link (the tide gauge) says what it is on its slip, in its drawing's words", () => {

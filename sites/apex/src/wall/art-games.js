@@ -361,7 +361,7 @@ import { PAL, ART, hash, rng, uid, esc, r1, madeBy, named, joinS, labelFor, lett
     },
     label: (t) => boothLabel(t, null)   // site: the thing only; live() says whether the shift is on
   };
-  function boothLabel(t, n) { const h = n ? n.getHours() : -1; return `A camera obscura looking into a gaslit booth with a door, and a clock whose night shift, midnight to six, is marked in red${n ? (h < 6 ? '; the shift is on now' : '; the shift is off now') : ''}${t.facts && t.facts.open === false ? '. Locked: by invitation only' : ''}`; }
+  function boothLabel(t, n) { const h = n ? n.getHours() : -1; return `A camera obscura looking into a gaslit booth with a door, and a clock whose night shift, midnight to six, is marked in red${n ? (h < 6 ? '; the shift is on now' : '; the shift is off now') : ''}${t.facts && t.facts.open === false && typeof t.facts.access !== 'string' ? '. Locked: by invitation only' : ''}`; }   // site: 'Locked' is not said again where the label says its access
 
   // ================= night shift at the relay: three creatures in a locked cabinet =================
   // their rules: the coil creeps toward the glass only while nobody is looking, and holds still while watched;
