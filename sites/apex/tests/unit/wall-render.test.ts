@@ -57,13 +57,14 @@ describe("the wall from the site's own data", () => {
     }
   });
 
-  test("the headings: the sign is the <h1> Builds (lettered, aria-hidden, with the site's name), then the prototype's sections in order", () => {
+  test("the headings: the <h1> is Builds, lettered on a brass plate (aria-hidden); the sign is a painted picture with no words of its own; then the prototype's sections in order", () => {
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelector("h1")!.textContent).toBe("Builds");
     expect(doc.querySelector("h1 svg")!.getAttribute("aria-hidden")).toBe("true");
-    // the sign letters "Bottom-Up Labs": the B, the hyphen and the L are in its drawing, and no second heading is
-    const sign = doc.querySelector("h1 svg")!.innerHTML;
-    for (const ch of "BU-L") expect(sign, ch).toContain(`#_s${ch.codePointAt(0)}"`);
+    const pic = doc.querySelector(".hang img.signpic")!;
+    expect(pic.getAttribute("alt")).toBe("");
+    expect(doc.querySelectorAll(".hang .chain")).toHaveLength(2);
+    expect(doc.querySelector(".hang")!.textContent).toBe("");
     expect([...doc.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["Large things", "Things on hooks", "Things on the shelf", "The counter, with drawers"]);
   });
 

@@ -415,3 +415,49 @@ for (const width of [320, 390, 744, 820, 1440]) {
     expect(bad).toEqual([]);
   });
 }
+
+// One centre line (Postern's Dec 26 list): the sign, the plate, the frames, the keys, the shelf and the drawers all stand on the
+// middle of the window; the authorship mark is a plate in the corner and takes no room; the wall starts right under the header.
+for (const width of [390, 820, 1180, 1440]) {
+  test(`at ${width} the sign, the frames, the keys, the shelf and the drawers share one centre line, and the wall starts under the header`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/builds/");
+    await hangProdLike(page); // the production's counts: the key rail, the whole shelf
+    const r = await page.evaluate(() => {
+      const mid = (e: Element | null) => { const b = e!.getBoundingClientRect(); return (b.left + b.right) / 2; };
+      // the span of what a row actually holds (its first and last thing), not its box
+      const span = (sel: string) => { const bs = [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()); return (Math.min(...bs.map((b) => b.left)) + Math.max(...bs.map((b) => b.right))) / 2; };
+      const header = document.querySelector("header")!.getBoundingClientRect().bottom;
+      return {
+        vw: document.documentElement.clientWidth, sign: mid(document.querySelector(".signpic")), plate: mid(document.querySelector(".nameplate")),
+        frames: span(".wall .tier.big .thing"), shelf: span(".wall .tier.shelf .thing"), drawers: mid(document.querySelector(".wall .drawers")),
+        said: document.querySelector(".wall .turn > .said")!.getBoundingClientRect().left - document.querySelector(".wall-in")!.getBoundingClientRect().left,
+        gap: document.querySelector(".wall")!.getBoundingClientRect().top - header,
+      };
+    });
+    const c = r.vw / 2;
+    for (const k of ["sign", "plate", "shelf", "drawers"] as const) expect(Math.abs(r[k] - c), k).toBeLessThanOrEqual(1.5);
+    // a row of frames is centred in its rows (the last row's columns are centred, the first may be wider): the whole block's span
+    expect(Math.abs(r.frames - c), "frames").toBeLessThanOrEqual(1.5);
+    expect(r.said, "the mark takes no room beside the things").toBeLessThanOrEqual(1);
+    expect(Math.abs(r.gap), "no band between the header and the wall").toBeLessThanOrEqual(1);
+    if (width >= 700) { // the key rail, on the same line (a phone stacks the keys in rows)
+      const keys = await page.evaluate(() => { const bs = [...document.querySelectorAll(".wall .tier.hooks .thing")].map((e) => e.getBoundingClientRect()); return (Math.min(...bs.map((b) => b.left)) + Math.max(...bs.map((b) => b.right))) / 2; });
+      expect(Math.abs(keys - c), "keys").toBeLessThanOrEqual(1.5);
+    }
+  });
+}
+
+test("the workshop mark: a brass plate that still names its author to a screen reader, with its card; the sign is the stage's painted picture", async ({ page }) => {
+  await page.goto("/builds/");
+  const rail = page.locator(".wall .turn > .rail");
+  await expect(rail).toContainText(/THE WORKSHOP/i);
+  const bg = await rail.locator(".label").evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(bg).toContain("gradient");
+  await expect(rail).toHaveAttribute("aria-describedby", /builds-card/);
+  await expect(page.locator("#builds-card")).toHaveText(/the Workshop/);
+  await rail.focus();
+  await expect(page.locator("#builds-card")).toBeVisible();
+  expect(await page.locator(".signpic").evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(/sign-[ls]\./);
+  await expect(page.locator(".door-plate, .room-plate")).toHaveCount(0);
+});
