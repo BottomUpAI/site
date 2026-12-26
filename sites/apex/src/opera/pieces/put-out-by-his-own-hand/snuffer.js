@@ -3,7 +3,7 @@
 // Rigid boards on pins, rods, strings and light; nobody swaps a pose. The whole play is one pure function of its clock: `frame(t)` says where every board is at second t,
 // so Back, Hold and the reduced-motion stills cost nothing. Positions are plate pixels (1024 x 1536, see theatre.js).
 import { clamp, lerp, smooth, amb } from '../../engine/theatre.js';
-import { FEET, CLIP, EASEL, CANDLE, APP, CHEST, PEEP, PY, WARD_FIST, COLLAR, SHOULDER, POLE, CH, PVY, DROPT, FALL, G, WT0, CUTS, cutFor, cutOf, xOf, seg, DIM, DARK, holes, DIMB, lerp2, END1, T2, SWITCH, curtainAt } from './stage.js';
+import { FEET, CLIP, EASEL, CANDLE, APP, CHEST, PEEP, PY, WARD_FIST, COLLAR, SHOULDER, POLE, CH, PVY, DROPT, FALL, G, WT0, CUTS, fallK, cutFor, cutOf, xOf, seg, DIM, DARK, holes, DIMB, lerp2, END1, T2, SWITCH, curtainAt } from './stage.js';
 import { CARDS2, CARDS3, STILLS2, CUES2, END2, boards2, frame2, IDS2, glows2 } from './act2.js';
 export { FEET, CLIP, EASEL, CANDLE, APP, CHEST, PEEP, PY, CUTS, cutFor, seg, holes, T2, curtainAt };
 export const DROP = 45.0, HAUL = 230, END = END2 + 3, ACT2 = T2;
@@ -24,7 +24,7 @@ export const CARDS1 = [
   { id: 'c9', in: 51.0, out: 57.5 },
 ];
 /** Reduced motion: each beat as a still. */
-export const STILLS1 = [1.8, 6.9, 12.0, 16.5, 19.4, 22.2, 25.4, 29.0, 31.3, 32.6, 34.4, 38.0, 41.5, 44.0, 46.5, 49.4, 53.0, 55.0, 59.4, 63.0];
+export const STILLS1 = [1.8, 6.9, 12.0, 16.5, 19.4, 22.2, 26.6, 29.0, 31.3, 32.6, 34.4, 38.0, 41.5, 44.0, 46.5, 50.8, 53.0, 55.0, 59.4, 63.0];
 /** Stage noises, by second; the page plays them only when sound has been asked for. */
 export const CUES1 = [{ t: 30.85, k: 'clack' }, { t: 32.55, k: 'clack' }, { t: 34.25, k: 'clack' }, { t: DROP - 0.05, k: 'run' }, { t: DROP + 0.85, k: 'thud' }, { t: DROP + 2.3, k: 'cock' }, { t: DROP + 4.0, k: 'cock' }, { t: 57.9, k: 'clack' }];
 /** The third shutter is the last PEEP he shuts; `SHUT[i]` is when shutter i (the near one first) is drawn closed: [start, end]. */
@@ -80,7 +80,7 @@ function frame1(t, o = {}) {
   P.candleS = borrowed ? [bf[0] - 6 * ws * fs, bf[1] + 24 * fs, 0, fs] : null; P.flameS = borrowed ? [bf[0] - 6 * ws * fs, bf[1] - 47 * fs, 1.8 * a * Math.sin(t * 8), fs] : null;
   E.glowW = borrowed ? smooth((t - 49.1) / 1.2) * (0.82 + 0.1 * a * Math.sin(t * 8.5)) : 0; E.glowW_at = borrowed ? [bf[0], bf[1] - 60 * fs] : [0, 0];
   // the apprentice, on his platform, in the slit's line
-  const dy = fall(t), ap = seg(APPR, t).v, dab = t < DROP - 1 ? a * 1.4 * Math.sin(t * 5.2) : 0;
+  const d0 = fall(t), dy = d0 * fallK(fs), ap = seg(APPR, t).v, dab = t < DROP - 1 ? a * 1.4 * Math.sin(t * 5.2) : 0;
   const tug = t < DROP ? -7 * smooth((t - DROP + 0.7) / 0.4) : 0; // the pole has him by the collar
   P.apprentice = [A, FEET + dy + (ap[1] ?? 0) * (t < 20.2 ? 1 : 0), (t < 20.2 ? ap[0] : 0) + dab + tug, fs, 1];
   P.easel = [X(EASEL), FEET, 0]; P.flat = [A, FEET, 0];
@@ -95,7 +95,7 @@ function frame1(t, o = {}) {
   const op = smooth((t - 56.0) / 0.5) - smooth((t - 57.5) / 0.5);
   P.chest = [CHX, FEET, 0, cs]; P.drawer = [CHX, FEET - 171 * cs + 30 * cs * op, 0, cs * (1 + 0.18 * op)];
   // the rig: pulley, weight on its line, the hand that holds the check line and lets it run
-  const rise = Math.min(dy, FALL), pul = [A, 380], wheel = [A, 465], wty = WT0 - rise, release = smooth((t - DROP + 0.3) / 0.3);
+  const rise = Math.min(d0, FALL), pul = [A, 380], wheel = [A, 465], wty = WT0 - rise, release = smooth((t - DROP + 0.3) / 0.3);
   P.pulley = [pul[0], pul[1], 0]; P.weight = [A + 27, wty, 0];
   const hand = [A + 110 + (Math.max(A + 390, L.view[1] + 130) - A - 110) * release, WT0 + 130 + 12 * release, 0]; P.hand = release >= 1 ? null : hand;
   E.L1 = [[A - 27, wheel[1]], [A - 25, FEET + dy - 20]]; E.L2 = [[A + 27, wheel[1]], [A + 27, wty - 4]];
@@ -162,8 +162,8 @@ export function boards(cut) {
     J('slot', 'slot', [A, FEET + 10], 190, 15, { pin: [0.5, 0.5] }), J('slotlip', 'slot', [A, FEET + 10], 190, 28, { pin: [0.5, 0.5], css: 'clip-path:inset(52% 0 0 0)' }),
     ...PEEP.map((x, i) => J('peep' + i, 'peep', [X(x), PY], 170, 22, { pin: [0.5, 0.5] })), ...PEEP.map((x, i) => J('shutter' + i, 'shutter', [X(x), PY + 80], 170, 23, { pin: [0.5, 0.5] })),
     J('chest', 'chest', [CHX, FEET], 190, 19, { pin: [0.5, 1] }), J('card', 'card', [A, FEET - 260], 34, 25, { pin: [0.5, 0.5] }), J('drawer', 'drawer', [CHX, FEET - 171 * cs], 150, 21, { pin: [0.5, 0.5] }),
-    J('warden', 'warden', [view[1] + 66, FEET], 110, 27, { pin: [0.5, 1] }), J('candleS', 'candle-short', [0, 0], 44, 28, { pin: [0.5, 1] }), J('flameS', 'flame', [0, 0], 30, 29, { pin: [0.5, 1] }),
-    J('househand', 'househand', [view[1] + 66, FEET], 100, 26, { pin: [0.5, 1] }), J('housear', 'housear', [0, 0], 40, 27, { pin: [0.5, 0.06] }), J('hookpole', 'hookpole', [0, 0], 20, 29, { pin: [0.5, 0.03] }),
+    J('warden', 'warden', [view[1] + 60 * fs, FEET], 110, 27, { pin: [0.5, 1] }), J('candleS', 'candle-short', [0, 0], 44, 28, { pin: [0.5, 1] }), J('flameS', 'flame', [0, 0], 30, 29, { pin: [0.5, 1] }),
+    J('househand', 'househand', [view[1] + 60 * fs, FEET], 100, 26, { pin: [0.5, 1] }), J('housear', 'housear', [0, 0], 40, 27, { pin: [0.5, 0.06] }), J('hookpole', 'hookpole', [0, 0], 20, 29, { pin: [0.5, 0.03] }),
     // the dark is one board over the whole set, with a hole cut where each flame (and the moon) lights it; light is added over it
     J('dim', null, [DIMB(L).x0 + DIMB(L).w / 2, DIMB(L).y0 + DIMB(L).h / 2], DIMB(L).w, 45, { pin: [0.5, 0.5], h: DIMB(L).h, css: 'background:#04060b' }),
     ...boards2(cut).filter((p) => p.id !== 'apprenticeH'),

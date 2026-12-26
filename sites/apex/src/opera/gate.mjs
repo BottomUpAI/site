@@ -12,12 +12,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /** The folder the pieces live in; OPERA_DIR swaps in another (the tests' fixtures). */
-// (Bundled into the build's server chunks, import.meta.url is not this file's place any more, so the folder beside this file is tried first and then the one under the working directory, which is the site's.)
-export const operaDir = () => {
-  if (process.env["OPERA_DIR"]) return process.env["OPERA_DIR"];
-  const here = new URL("./pieces/", import.meta.url).pathname;
-  return existsSync(here) ? here : join(process.cwd(), "src/opera/pieces");
-};
+export const operaDir = () => process.env["OPERA_DIR"] || new URL("./pieces/", import.meta.url).pathname;
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
