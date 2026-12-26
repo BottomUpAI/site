@@ -1226,7 +1226,7 @@ function freshness(meta, nowMs) {
     parts.push(`${n === 1 ? 'one station' : n + ' stations'} did not answer${list} and ${n === 1 ? 'is' : 'are'} starred`);
   }
   if (meta.newer && !meta.saved) parts.push('a newer sheet has been read since; reload the page'); 
-  else if (!failedRun && !meta.saved && Number.isFinite(good) && nowMs - good >= 48 * 3600000) parts.push('the feed has stopped, and this sheet is old'); 
+  else if (!meta.saved && Number.isFinite(good) && nowMs - good >= 48 * 3600000) parts.push('the feed has stopped, and this sheet is old'); 
   return { line: parts.join('; ') + '.', stale: failedRun || nowMs - t > FRESH_STALE_H * 3600000 };
 }
 
