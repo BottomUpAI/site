@@ -58,7 +58,7 @@ main > :is(h1, h2) { color: var(--on-dark); }
 }
 @media (min-width: 40rem) {
   /* five abreast from 40rem: 5 x 5.5rem with the gaps is 35.5rem; enlarged text widens the minimum, so the row wraps before a word spills */
-  .rh-stands { column-gap: var(--space-4); padding: 0 var(--space-3) 1.1rem; --stand-min: 5.5rem; --side: 19cqw; }
+  .rh-stands { column-gap: var(--space-4); padding: 0 var(--space-3) 0.9rem; --stand-min: 5.5rem; --side: 19cqw; }
   .rh-half, .rh-desk { display: contents; }
   .rh-half::before { content: none; }
   .rh-stand b { font-size: var(--step-1); }

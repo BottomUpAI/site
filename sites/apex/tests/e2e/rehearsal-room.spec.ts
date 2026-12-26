@@ -32,30 +32,49 @@ test("every figure is on a stand, each with its number, as the feed gives it", a
   await expect(sheets.first()).toContainText("of 17 cards");
 });
 
-for (const hour of HOURS) {
-  for (const width of [1180, 1440]) {
-    test(`at ${hour}, ${width} wide: the stands stand in one row on the floor, whole, with no hollow in the row`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await open(page, hour);
-      const s = await stands(page);
-      expect(s).toHaveLength(FIGURES.length);
-      const row = (await page.locator(".rh-stands").boundingBox())!;
-      for (const x of s) {
-        expect(x.l).toBeGreaterThanOrEqual(0);
-        expect(x.r).toBeLessThanOrEqual(width);
-        expect(Math.abs(x.t - s[0]!.t)).toBeLessThan(1);
-        // the feet are on the boards: the stand ends inside the floor band at the foot of the row (2.6rem tall)
-        expect(x.b).toBeLessThan(row.y + row.height);
-        expect(x.b).toBeGreaterThan(row.y + row.height - 2.6 * 16);
-      }
-      // the row runs the column's width, and no gap between stands is wider than a stand
-      const column = await page.locator(".site-nav nav").evaluate((e) => { const cs = getComputedStyle(e); return e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
-      expect(Math.abs(row.width - column)).toBeLessThan(2);
-      for (let i = 1; i < s.length; i++) expect(s[i]!.l - s[i - 1]!.r).toBeLessThan(s[i]!.w);
-      expect(s[0]!.l - row.x).toBeLessThan(s[0]!.w / 2);
-      expect(row.x + row.width - s.at(-1)!.r).toBeLessThan(s[0]!.w / 2);
-    });
+// The floor and the sheets, as drawn: the floor band is there (a height and boards), every stand's feet are on it (its foot within
+// 1rem of the row's foot, and above the band's back edge), and every label's ink is at least 4.5:1 on its sheet.
+const floorAndInk = async (page: Page) => {
+  const f = await page.evaluate(() => {
+    const row = document.querySelector(".rh-stands")!, rb = row.getBoundingClientRect(), band = getComputedStyle(row, "::before");
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const lum = (c: string) => { const [r, g, b] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+    const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
+    const frames = [...document.querySelectorAll(".rh-desk, .rh-sheet")].filter((e) => getComputedStyle(e).display !== "contents" && parseFloat(getComputedStyle(e).borderTopWidth) > 0);
+    const inks = [...document.querySelectorAll(".rh-stands span, .rh-stands b")].map((e) => { const fr = frames.find((x) => x.contains(e))!; return ratio(getComputedStyle(e).color, getComputedStyle(fr).backgroundColor); });
+    return { rowBottom: rb.bottom, band: parseFloat(band.height), boards: band.backgroundImage, rem, feet: frames.map((e) => e.getBoundingClientRect().bottom), inks };
+  });
+  expect(f.band, "the floor band's height").toBeGreaterThan(1.5 * f.rem);
+  expect(f.boards, "the floor's boards").toContain("plywood");
+  for (const b of f.feet) {
+    expect(f.rowBottom - b, "a stand's foot is at the front of the floor").toBeLessThanOrEqual(f.rem);
+    expect(f.rowBottom - b).toBeGreaterThanOrEqual(0);
+    expect(b, "a stand's foot is on the boards, not on the wall").toBeGreaterThan(f.rowBottom - f.band);
   }
+  for (const r of f.inks) expect(r, "a figure's ink on its sheet").toBeGreaterThanOrEqual(4.5);
+};
+
+const ROWS = [...HOURS.flatMap((hour) => [1180, 1440].map((width) => ({ hour, width }))), ...[640, 667, 744, 820].map((width) => ({ hour: "14:00", width }))];
+for (const { hour, width } of ROWS) {
+  test(`at ${hour}, ${width} wide: the stands stand in one row on the floor, whole, with no hollow in the row`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, hour);
+    const s = await stands(page);
+    expect(s).toHaveLength(FIGURES.length);
+    const row = (await page.locator(".rh-stands").boundingBox())!;
+    for (const x of s) {
+      expect(x.l).toBeGreaterThanOrEqual(0);
+      expect(x.r).toBeLessThanOrEqual(width);
+      expect(Math.abs(x.t - s[0]!.t)).toBeLessThan(1);
+    }
+    await floorAndInk(page);
+    // the row runs the column's width, and no gap between stands is wider than a stand
+    const column = await page.locator(".site-nav nav").evaluate((e) => { const cs = getComputedStyle(e); return e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
+    expect(Math.abs(row.width - column)).toBeLessThan(2);
+    for (let i = 1; i < s.length; i++) expect(s[i]!.l - s[i - 1]!.r).toBeLessThan(s[i]!.w);
+    expect(s[0]!.l - row.x).toBeLessThan(s[0]!.w / 2);
+    expect(row.x + row.width - s.at(-1)!.r).toBeLessThan(s[0]!.w / 2);
+  });
 }
 
 for (const width of [320, 390]) {
@@ -68,6 +87,9 @@ for (const width of [320, 390]) {
     const s = await stands(page);
     expect(s.length).toBeGreaterThanOrEqual(2);
     for (const x of s) { expect(Math.abs(x.t - s[0]!.t)).toBeLessThan(1); expect(x.l).toBeGreaterThanOrEqual(0); expect(x.r).toBeLessThanOrEqual(width); }
+    await floorAndInk(page);
+    // the subjects table fits its sheet: nothing hidden until scrolled
+    expect(await page.locator(".rh-subjects").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
     // the next thing is the subjects' heading, then the table, and the table starts on the first screen
     expect(await page.locator(".rh-stands").evaluate((e) => e.nextElementSibling?.textContent)).toBe("Subjects");
     expect((await page.locator("table.subjects").boundingBox())!.y).toBeLessThan(844 - 60);
@@ -143,7 +165,15 @@ test("printed, the room is plain paper: no wall, no stands, every figure and sub
   expect(look.wall).not.toContain("paper");
   expect(look.stand).toBe("none");
   await expect(page.locator(".rh-stand")).toHaveCount(FIGURES.length);
+  // a figure's number and label are two lines, never "8settled"
+  for (const t of await page.locator(".rh-stand").evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText))) expect(t).toMatch(/^[\d,]+\n\S/);
+  const blocks = await page.locator(".rh-stand").first().evaluate((e) => [...e.querySelectorAll("b, span")].map((x) => { const r = x.getBoundingClientRect(); return [getComputedStyle(x).display, r.top, r.bottom]; }));
+  expect(blocks.map((x) => x[0])).toEqual(["block", "block"]);
+  expect(blocks[1]![1]).toBeGreaterThanOrEqual(blocks[0]![2] as number);
   await expect(page.locator("table.subjects tbody tr")).toHaveCount(2);
+  // the heartbeat's door and the first chart do not touch
+  const door = (await page.locator(".hb-door").boundingBox())!, eyebrow = (await page.locator(".rh-score .lw-eyebrow").first().boundingBox())!;
+  expect(eyebrow.y - (door.y + door.height)).toBeGreaterThanOrEqual(16);
 });
 
 test.describe("with scripts off", () => {
