@@ -35,7 +35,7 @@ export function draw(doc: Document, s: PageSpec, snaps: Snaps, now: Date): void 
 
 if (root && spec) {
   const feeds = [...new Set(spec.instruments.flatMap((i) => (FEED_OF[i.metric] ? [FEED_OF[i.metric]!] : [])))] as FeedName[];
-  Promise.all(feeds.map((feed) => load(feed, fetch, 5000, (_feed, v) => v).catch(() => undefined)))
+  Promise.all(feeds.map((feed) => load(feed, fetch, 5000, (_feed, v) => v, [1000]).catch(() => undefined)))
     .then((got) => draw(document, spec, Object.fromEntries(feeds.map((f, i) => [f, got[i]])), new Date()))
     .catch(() => undefined);
 }

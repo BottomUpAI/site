@@ -277,7 +277,7 @@ test.describe("postern", () => {
   // stays exactly where it was painted, its name beside it: nothing on the page jumps.
   for (const [what, hang] of [["the feeds settle with nothing for the dial", false], ["a fetch never settles (the script's own time-out)", true]] as const) {
     test(`not reported, the hero does not move when ${what}`, async ({ page }) => {
-      test.setTimeout(30_000);
+      test.setTimeout(60_000);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.clock.setFixedTime(NOW);
       await serve(page, withCounts(undefined));
@@ -293,7 +293,7 @@ test.describe("postern", () => {
       // the script redraws the hero's slot when it has its answer: mark the static figure, then wait for the new one
       await hero.locator("figure.inst").evaluate((e) => e.setAttribute("data-static", ""));
       if (!hang) release();
-      await expect(hero.locator("figure.inst:not([data-static])")).toHaveCount(1, { timeout: 15_000 });
+      await expect(hero.locator("figure.inst:not([data-static])")).toHaveCount(1, { timeout: 40_000 }); // a hung feed: `load` gives up after 28 s
       await expect(hero.locator("figure.inst")).toHaveAttribute("data-state", "missing");
       await expect(hero.locator(".stage-read .name")).toBeVisible();
       await expect(hero.locator(".stage-read .name")).toHaveText("Waiting on him");

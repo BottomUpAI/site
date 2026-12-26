@@ -94,8 +94,14 @@ export function startStage(win: Window): Stage | undefined {
   }
 
   const running = () => S.visible && !document.hidden && !still() && !S.hold;
+  /** The least time between two drawn frames (ms): 60 and 90 Hz screens draw every second frame (30 and 45 a second), 120 Hz every third. The drift is by time, so half the frames look the same; a 60 Hz screen does half the style and layer work (80 % of a 4x-slowed phone's main thread, measured, went to this loop). */
+  const FRAME_MS = 25;
   function frame(now: number): void {
     S.raf = 0;
+    if (S.last && now - S.last < FRAME_MS) {
+      if (running()) S.raf = win.requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(0.05, (now - S.last) / 1000 || 0.016);
     S.last = now;
     S.t += dt;
