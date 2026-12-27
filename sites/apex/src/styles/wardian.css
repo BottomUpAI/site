@@ -22,6 +22,8 @@ main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 /* the piece: the tray, then the hand */
 .wc-stage { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 52rem) { .wc-stage { grid-template-columns: minmax(0, 1fr) 15rem; } }
+/* a wide screen: the glass is the page. The stage leaves the reading column and takes the site's own width; the words stay in the column */
+@media (min-width: 60rem) { .wc-stage { width: min(58rem, 100vw - 21rem, 78vh + 17rem); } }
 .wc-tray { margin: 0; box-sizing: border-box; display: grid; place-items: center; aspect-ratio: 1; max-height: 78vh; width: 100%; overflow: hidden;
   border: 14px solid transparent; border-image: url("../wall/art/case.webp") 56 / 14px stretch; background: radial-gradient(80% 70% at 50% 45%, #2e3a52, #161d2c 85%), #1b2c44; background-clip: padding-box; }
 .wc-tray { position: relative; touch-action: pan-y pinch-zoom; }
