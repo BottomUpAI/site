@@ -34,6 +34,9 @@ if (shots) {
     const p = await open(w, w < 800 ? 900 : 1000, scheme);
     await p.screenshot({ path: `${shots}/mould-${w}-${scheme}.png`, fullPage: true, timeout: 240000 }); await p.context().close();
   }
+  const l = await open(1180, 900, "dark", "", 2);   // the lamp lit, and the mould left to draw back from it
+  await l.evaluate(() => { window.__wm.lamp(1); window.__wm.step(900); window.__wm.draw(); });
+  await l.locator(".wc-tray").screenshot({ path: `${shots}/mould-lamp-tray.png`, timeout: 240000 });
   const p = await open(1180, 900, "dark", "&painter");
   await p.screenshot({ path: `${shots}/mould-1180-dark-painter.png`, timeout: 240000 });
 }

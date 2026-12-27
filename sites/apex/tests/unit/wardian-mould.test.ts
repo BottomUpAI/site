@@ -1,7 +1,7 @@
 // The slime mould (src/wardian/mould.ts): what the rules predict shows up in the numbers they make. The model runs on the processor in the page
 // too, so these tests run the real thing, not a copy. Nothing here knows a picture.
 import { describe, expect, test } from "vitest";
-import { DISH, Mould, SIDE, pathLength } from "../../src/wardian/mould";
+import { Mould, SIDE, pathLength } from "../../src/wardian/mould";
 import { MAX, REACH, clampToDish, freeSpot, nudge, placeName } from "../../src/wardian/mould-flakes";
 
 const sum = (m: Mould, cx: number, cy: number, r: number) => { let s = 0; for (let j = Math.floor(cy - r); j <= cy + r; j++) for (let i = Math.floor(cx - r); i <= cx + r; i++) if ((i - cx) ** 2 + (j - cy) ** 2 <= r * r) s += m.trail[j * SIDE + i]!; return s; };
@@ -20,8 +20,8 @@ describe("the walkers", { timeout: 300000 }, () => {
   });
 
   // the web is measured as the cells that hold at least 2 of trail (the tubes are about the same width, so this goes with their length), and the
-  // flakes are asked whether the web reaches them. Own measurements, 27 Dec 2026, three flakes, 5 percent walkers, six seeds: 11,300 to 12,700 cells at
-  // 2,500 steps, 7,700 to 8,400 at 7,000 (about two thirds), every flake joined at the end.
+  // flakes are asked whether the web reaches them. Own measurements, 27 Dec 2026, three flakes, 5 percent walkers: seeds 2, 4 and 6 had 11,850, 11,418 and 12,077 cells at
+  // 2,500 steps and 9,501, 8,390 and 9,579 at 5,500 (0.80, 0.73, 0.79); six seeds measured to 7,000 steps ended at about two thirds. Every flake joined at the end.
   const web = (seed: number, steps: number, keep = false) => {
     const F = [{ x: 140, y: 192 }, { x: 250, y: 130 }, { x: 245, y: 270 }], m = new Mould(seed); m.flakes = F; m.sow(F[0]!.x, F[0]!.y, 14);
     const cells = () => { let c = 0; for (const v of m.trail) if (v >= 2) c++; return c; };
@@ -29,11 +29,11 @@ describe("the walkers", { timeout: 300000 }, () => {
     for (let t = 2500; t < steps; t += 500) { if (keep) m.disturb(); m.step(500); }
     return { early, late: cells(), joined: F.slice(1).every((f) => pathLength(m.trail, 2, F[0]!, f) < Infinity), m };
   };
-  test("the web shortens: left alone it ends with a third less trail than it had at its widest, whatever the seed, and still joins every flake", () => {
-    for (const seed of [2, 4, 6]) { const r = web(seed, 5500); console.log("WEB", seed, r.early, r.late); expect(r.early).toBeGreaterThan(9000); expect(r.late).toBeLessThan(r.early * 0.85); expect(r.joined).toBe(true); }
+  test("the web shortens: left alone it ends with under 85 percent of the trail it had at its widest, whatever the seed, and still joins every flake", () => {
+    for (const seed of [2, 4, 6]) { const r = web(seed, 5500); expect(r.early).toBeGreaterThan(9000); expect(r.late).toBeLessThan(r.early * 0.85); expect(r.joined).toBe(true); }
   });
   test("it is the tightening that does it: the same walkers kept foraging by being disturbed keep their loops", () => {
-    for (const seed of [2, 4]) { const tight = web(seed, 5500), kept = web(seed, 5500, true); console.log("KEPT", seed, tight.late, kept.late); expect(kept.late).toBeGreaterThan(tight.late * 1.15); }
+    for (const seed of [2, 4]) { const tight = web(seed, 5500), kept = web(seed, 5500, true); expect(kept.late).toBeGreaterThan(tight.late * 1.15); }
   });
 
   test("the seed reaches the randomness: the same seed is the same mould, another is another", () => {

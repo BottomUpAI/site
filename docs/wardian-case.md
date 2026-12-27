@@ -28,7 +28,7 @@ Jones's agent model (Artificial Life 16, 2010; restated in Natural Computing 10,
 
 | File | What it is |
 |---|---|
-| `mould.ts` | The model: about 5,100 walkers on a round dish of 384 x 384 cells, one to a cell. Each reads the trail at three points 9 cells ahead (22.5 degrees either side), turns 45 degrees toward the stronger (or at random if the middle is the weaker), steps one cell if it is free (else a new heading and no trail) and leaves 5; the trail is then spread by a 3 x 3 mean and loses a tenth. Flakes add 12 a step to a disc 3 cells wide. The lamp (ours) lights a disc: walkers read lit cells as lower, deposit less there, and trail in it fades faster. Seeded (mulberry32); `pathLength` measures the shortest way along trail between two flakes, for the tests. |
+| `mould.ts` | The model: about 5,100 walkers on a round dish of 384 x 384 cells, one to a cell. Each reads the trail at three points 9 cells ahead (22.5 degrees either side), turns 45 degrees toward the stronger (or at random if the middle is the weaker), steps one cell if it is free (else a new heading and no trail) and leaves 5; the trail is then spread by a 3 x 3 mean and loses a tenth. Flakes add 12 a step to a disc 3 cells wide. The lamp (ours) lights a disc: walkers read lit cells as lower, deposit less there, and trail in it fades faster. The sensor angle rises from 22.5 to 45 degrees as steps since the last change (a flake moved, the lamp, a start) go from 1,500 to 3,500: Jones raised it by hand when a web had formed; here a change sends it foraging again. Seeded (mulberry32); `pathLength` measures the shortest way along trail between two flakes, for the tests. |
 | `mould-flakes.ts` | Where a flake may lie (150 cells from the centre, so the glass's edge is the page's to scroll), the spot for "Put down a flake", names for places. |
 | `mould-draw.ts` | Two painters of one picture: a fragment shader (the trail goes up each frame as an 8-bit texture, so no float targets are needed: this drawer works where the crystals' chip does not), and, with no graphics chip, the colours worked out on a 2D canvas. |
 
@@ -38,7 +38,7 @@ Jones's agent model (Artificial Life 16, 2010; restated in Natural Computing 10,
 
 Where ours differ from Jones's: 5 percent of the dish and not 15 (tried once, at 15 percent with his minimising pair of 45 degrees from one flake: a sheet that shrank to a lump and reached no other flake; the ramifying pair at 15 was not tried), a round dish, a deposit of 5 and a loss of a tenth that are ours (his are in the 2010 text, which was not readable), flakes, light.
 
-Tests: `tests/unit/wardian-mould.test.ts` (walkers conserved, a bowed trail between two flakes ends shorter over six seeds, the seed reaches the randomness, flake, flake-move and lamp each a cause, `pathLength` itself, flake geometry), `tests/e2e/slime-mould.spec.ts` (the page).
+Tests: `tests/unit/wardian-mould.test.ts` (walkers conserved over four seeds, the left-alone web ends with under 85 percent of its widest trail over three seeds and still joins every flake, and kept foraging by being disturbed it keeps its loops; the seed reaches the randomness; flake, flake-move and lamp each a cause; `pathLength` itself; flake geometry). A bowed trail between two flakes did **not** straighten in this model, in any setting tried (see the PR); the test that would have said so was replaced by the one that measures what the model does, `tests/e2e/slime-mould.spec.ts` (the page).
 
 ## Adding a piece
 

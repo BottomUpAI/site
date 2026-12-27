@@ -72,14 +72,14 @@ export class Mould {
     const { trail } = this, f = this.p.food, r = this.p.foodR;
     for (const fl of this.flakes) for (let j = Math.floor(fl.y - r); j <= fl.y + r; j++) for (let i = Math.floor(fl.x - r); i <= fl.x + r; i++) {
       if (i < 0 || j < 0 || i >= SIDE || j >= SIDE || (i - fl.x) ** 2 + (j - fl.y) ** 2 > r * r) continue;
-      trail[j * SIDE + i] += f;
+      const k = j * SIDE + i; trail[k] = trail[k]! + f;
     }
   }
 
   private walk() {
     const { x, y, a, trail, occ, wall, lit, n } = this, { ra, so, dep } = this.p, sa = this.senseAngle(), lamp = this.lamp, rand = this.rand;
     // the light is read as trail below nothing: a walker facing a lit cell sees less there than in the dark
-    const read = (px: number, py: number) => { const i = (py + 0.5 | 0) * SIDE + (px + 0.5 | 0); return px < 0 || py < 0 || px >= SIDE || py >= SIDE ? -50 : wall[i] ? -50 : trail[i] - 60 * lamp * lit[i]; };
+    const read = (px: number, py: number) => { const i = (py + 0.5 | 0) * SIDE + (px + 0.5 | 0); return px < 0 || py < 0 || px >= SIDE || py >= SIDE ? -50 : wall[i] ? -50 : trail[i]! - 60 * lamp * lit[i]!; };
     const start = Math.floor(rand() * n); let s = 1 + Math.floor(rand() * (n - 1)); while (gcd(s, n) !== 1) s++;   // a different order each step: a stride with no factor in common with n visits every walker once
     for (let k = 0, q = start; k < n; k++, q = (q + s) % n) {
       let h = a[q]!;
@@ -89,7 +89,7 @@ export class Mould {
       const nx = Math.fround(px + Math.cos(h)), ny = Math.fround(py + Math.sin(h)), oi = (py | 0) * SIDE + (px | 0), ni = (ny | 0) * SIDE + (nx | 0);
       if (nx < 1 || ny < 1 || nx >= SIDE - 1 || ny >= SIDE - 1 || wall[ni] || (ni !== oi && occ[ni])) { a[q] = rand() * 6.2832; continue; }   // blocked: no step, no trail, a new heading
       occ[oi] = 0; occ[ni] = 1; x[q] = nx; y[q] = ny; a[q] = h;
-      trail[ni] += dep * (1 - lamp * lit[ni]);
+      trail[ni] = trail[ni]! + dep * (1 - lamp * lit[ni]!);
     }
   }
 

@@ -16,14 +16,14 @@ function start(root: HTMLElement) {
   const again = root.querySelector<HTMLButtonElement>("[data-again]")!, hold = root.querySelector<HTMLButtonElement>("[data-hold]")!;
   const say = (s: string) => { live.textContent = s; };
   let canvas = document.createElement("canvas"), g = q.has("painter") ? null : openGL(canvas, test, false), painter: Painter;
-  if (!g) { canvas = document.createElement("canvas"); painter = flatPainter(canvas); } else painter = glPainter(canvas, g);
+  if (!g) { canvas = document.createElement("canvas"); painter = flatPainter(canvas); } else painter = glPainter(g);
   canvas.className = "wc-canvas"; canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", "A slime mould in a glass dish, spreading from an oat flake and reaching for the others, drawn live from local rules");
   still.after(canvas); still.hidden = true; root.classList.add("wc-js");
 
   // ---- the dish
   const pool = { x: 262, y: 250, r: 46 };
-  let m: Mould, scene: Scene, lampTarget = 0, held = false, resting = false, dirty = true, lost = false, idleSince = performance.now();   // held: the visitor paused it; resting: nobody has touched it for a while
+  let m!: Mould, scene!: Scene, lampTarget = 0, held = false, resting = false, dirty = true, lost = false, idleSince = performance.now();   // held: the visitor paused it; resting: nobody has touched it for a while
   const flakes = [{ x: 140, y: 192 }, { x: 250, y: 130 }, { x: 232, y: 300 }];
   function seed(n = 1 + ((Math.random() * 1e6) | 0)) {
     dirty = true; m = new Mould(n); m.flakes = flakes; m.shine(pool.x, pool.y, pool.r); m.lamp = scene?.lamp ?? 0;
@@ -98,12 +98,11 @@ function start(root: HTMLElement) {
     if (work > 11) { gov = Math.max(0.2, gov * 0.97); good = 0; if (work > 16 && level < SIZES.length - 1 && gov < 0.4) { level++; work = 8; } } else if (work < 7) { gov = Math.min(1.4, gov * 1.01); if (++good > 240 && level > 0) { level--; good = 0; } }
     if (now - idleSince > 4 * 60_000) { resting = true; label2(); say("The dish is resting. Touch it to wake it."); }   // nobody has touched it for four minutes
   }
-  const wakeOnTray = wake;
   new ResizeObserver(() => { dirty = true; }).observe(tray);
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { onScreen = es[es.length - 1]!.isIntersecting; }, { rootMargin: "80px" }).observe(tray);
   if (g) {
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; still.hidden = false; canvas.hidden = true; layer.hidden = true; });
-    canvas.addEventListener("webglcontextrestored", () => { revive(g!); painter = glPainter(canvas, g!); lost = false; dirty = true; still.hidden = true; canvas.hidden = false; layer.hidden = false; });
+    canvas.addEventListener("webglcontextrestored", () => { revive(g!); painter = glPainter(g!); lost = false; dirty = true; still.hidden = true; canvas.hidden = false; layer.hidden = false; });
   }
   root.querySelectorAll<HTMLElement>("[data-js]").forEach((e) => { e.hidden = false; });
   painter.draw(m, scene, size()); requestAnimationFrame(frame);

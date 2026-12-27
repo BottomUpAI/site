@@ -62,7 +62,7 @@ void main(){
   o = vec4(col, 1.0);
 }`;
 
-export function glPainter(canvas: HTMLCanvasElement, g: GL): Painter {
+export function glPainter(g: GL): Painter {
   const { gl } = g, tex = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, SIDE, SIDE, 0, gl.RED, gl.UNSIGNED_BYTE, null);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);

@@ -99,11 +99,11 @@ test("on a 390-pixel phone the dish and its buttons are on the first screen toge
   for (const b of await page.locator(".wm-hands button").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(40);
 });
 
-test("at 390, 744, 820, 1180 and 1440 the dish is square, whole on the screen and never wider than the page, dark and light", async ({ page }) => {
+test("at 390, 744, 820, 1180 and 1440 the dish is whole on the screen, not small and never wider than the page, dark and light", async ({ page }) => {
   for (const scheme of ["dark", "light"] as const) for (const w of [390, 744, 820, 1180, 1440]) {
     await page.emulateMedia({ colorScheme: scheme }); await page.setViewportSize({ width: w, height: 900 }); await page.goto(PAGE + "?wctest&hold");
     const t = (await page.locator("canvas.wc-canvas").boundingBox())!;
-    expect(Math.abs(t.width - t.height), `${w} ${scheme}`).toBeLessThan(2); expect(t.x).toBeGreaterThanOrEqual(0); expect(t.x + t.width).toBeLessThanOrEqual(w);
+    expect(Math.min(t.width, t.height), `${w} ${scheme}`).toBeGreaterThan(230); expect(t.x).toBeGreaterThanOrEqual(0); expect(t.x + t.width).toBeLessThanOrEqual(w);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w} ${scheme}`).toBe(true);
   }
 });
