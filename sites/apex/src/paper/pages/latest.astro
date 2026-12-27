@@ -2,7 +2,9 @@
 // /paper/: the newest pressed edition. Its address that stays is /paper/<date>/.
 import Edition from "../Edition.astro";
 import { editions } from "../gate.mjs";
-const [{ ed, date }, ...older] = editions();
+const [newest, ...older] = editions();
+if (!newest) throw new Error("no pressed edition: src/paper/gate.mjs should not have made this page");
+const { ed, date } = newest;
 ---
 
 <Edition ed={ed} path="/paper/" canonical={`https://bottomuplabs.ai/paper/${date}/`} back={older.length ? "/paper/back/" : undefined} />

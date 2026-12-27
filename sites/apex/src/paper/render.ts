@@ -10,7 +10,7 @@ import { PORTRAIT_ALT } from "./gate.mjs";
 export interface CutFile { src: string; w: number; h: number }
 export type Cuts = Record<string, CutFile>;
 interface Link { label: string; url: string }
-interface Him { answer?: string; parts?: string[]; question?: string; date?: string; unreached?: string }
+interface Him { scene?: string; answer?: string; parts?: string[]; question?: string; date?: string; unreached?: string }
 interface Item {
   id: string; kind: "news" | "town"; slot?: string; cut?: string; size?: string; kicker?: string; headline?: string; deck?: string; head?: string; form?: string; by?: string;
   body: string[]; agent_quotes?: { agent: string; text: string }[]; links?: Link[]; him?: Him | null; decks?: string[];
