@@ -114,8 +114,10 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       await expect.poll(() => asked).toBe(5);
       // Past the script's last try (5 s, then 10 s, then 10 s, with 1 s and 2 s between: 28 s; on the council and agent pages one retry: 16 s), so a hung fetch has given up.
       if (name === "hung") {
-        await page.clock.runFor(31_000);
-        expect(asked, "every feed was asked three times, then given up on").toBe(15);
+        // A second at a time, so that each try has reached the network before the clock gives up on it (a jump of 31 s lost some on a busy machine).
+        await expect.poll(async () => (await page.clock.runFor(1000), asked), { message: "every feed was asked three times", timeout: 30_000 }).toBe(15);
+        await page.clock.runFor(16_000);
+        expect(asked, "then given up on").toBe(15);
       } else await page.waitForTimeout(500);
       for (const id of SLOTS) {
         await expect(page.locator(`#${id}`)).toBeHidden();
