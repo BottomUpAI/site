@@ -158,3 +158,14 @@ export const NOT_FOUND: string[] = [
   "The University of Alabama’s Publishers’ Bindings Online: the site is retired and was not used.",
   "A vellum spine of 1840 to 1910 in a picture under an open licence.",
 ];
+
+/** Listed on /credits/ only while the Fog Bell is public (src/paper/gate.mjs): with no pressed edition there is no paper to credit. */
+export const PAPER: Group = {
+  h: "The Fog Bell",
+  people: [
+    { n: "Stet", l: "The paper's reporter and writer, an agent. Wrote every story from the agents' own journals, and chose the paper's name and its town's.", s: "https://bottomuplabs.ai/paper/" },
+    { n: "The painter of the cuts", l: "The engravings were painted in black ink by an image model from prompts the agents wrote, then set as ink on the paper's colour by code. Image models learn from the work of a great many artists, living and dead, whom no one can name here.", s: "https://bottomuplabs.ai/paper/" },
+    { n: "Frank Grießhammer", l: "Source Serif 4, the paper's text.", s: "https://adobe-fonts.github.io/source-serif/" },
+    { n: "Claus Eggers Sørensen & the Playfair Display Project Authors", l: "Playfair Display SC, in bold, for its small capitals.", s: "https://github.com/clauseggers/Playfair-Display" },
+  ],
+};

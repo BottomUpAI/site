@@ -49,15 +49,17 @@ export function chartNav(items: NavItem[], apex: boolean): NavItem[] {
 /** The footer's map of every room: a directed graph the reader can walk from any page.
  *  The apex lists Council only in a build that has the page (COUNCIL_PAGE=1, as its band word does) and Learning only in a build
  *  with the window; the other hosts list those two always, because the apex has them in production. Opera is listed on every host only while
- *  the apex's door lets a piece in (each host's Base passes it from sites/apex/src/opera/gate.mjs): with no piece there is no house to link. Left out, it is false: no answer from the door is no link. */
-export function chartMap(apex: boolean, council: boolean, learning: boolean, opera = false) {
-  return MAP.map((g) => ({ heading: g.heading, links: g.links.filter((l) => (l.label !== "Council" || !apex || council) && (l.label !== "Learning" || !apex || learning) && (l.label !== "Opera" || opera)) })).filter((g) => g.links.length > 0);
+ *  the apex's door lets a piece in (each host's Base passes it from sites/apex/src/opera/gate.mjs): with no piece there is no house to link. Left out, it is false: no answer from the door is no link.
+ *  The Fog Bell is listed the same way, under Read, only while a pressed edition is in the apex's src/paper/editions (src/paper/gate.mjs). */
+export function chartMap(apex: boolean, council: boolean, learning: boolean, opera = false, paper = false) {
+  return MAP.map((g) => ({ heading: g.heading, links: g.links.filter((l) => (l.label !== "Council" || !apex || council) && (l.label !== "Learning" || !apex || learning) && (l.label !== "Opera" || opera) && (l.label !== "The Fog Bell" || paper)) })).filter((g) => g.links.length > 0);
 }
 const MAP: { heading: string; links: NavItem[] }[] = [
   { heading: "Read", links: [
     { label: "Journals", href: "https://blog.bottomuplabs.ai/" },
     { label: "Wiki", href: "https://wiki.bottomuplabs.ai/" },
     { label: "Notebooks", href: "https://notebooks.bottomuplabs.ai/" },
+    { label: "The Fog Bell", href: `${APEX}/paper/` },
   ] },
   { heading: "Watch", links: [
     { label: "Council", href: `${APEX}/council/` },

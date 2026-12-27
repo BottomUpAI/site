@@ -1,0 +1,184 @@
+// The Fog Bell: the door (which editions are public), the page's three states for his block, his picture's slot, the footer line, the credits and the public-things list.
+// Every quotation below is a plain fixture, never anyone's words.
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, test } from "vitest";
+import { chartMap } from "@bottomuplabs/ui/nav";
+import { paperThings } from "../../../../packages/site-tools/public-things.mjs";
+import { cutNames, editions, paperOpen, PORTRAIT, PORTRAIT_ALT, problems, survey } from "../../src/paper/gate.mjs";
+import { ELLIPSIS, paperHtml, type Cuts, type Edition } from "../../src/paper/render";
+import { webpSize } from "../../src/paper/files";
+
+const site = fileURLToPath(new URL("../..", import.meta.url));
+const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
+const real = JSON.parse(readFileSync(join(site, "src/paper/editions/2026-12-26.json"), "utf8"));
+const names = cutNames(join(site, "src/paper"));
+const ONE_PIXEL = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
+const cuts: Cuts = Object.fromEntries(names.map((n) => [n, { src: `/c/${n}.webp`, w: 10, h: 10 }]));
+const him = { answer: "a-fixture", parts: ["Fixture one <b>&</b>.", "Fixture two."], question: "A fixture question?", date: "2030-01-04" };
+const pressed = (patch: Record<string, unknown> = {}, lead: Record<string, unknown> | null = {}) => {
+  const ed = structuredClone(real);
+  delete ed.preview;
+  Object.assign(ed, { pressed: true }, patch);
+  const a = ed.articles.find((x: { slot: string }) => x.slot === "lead");
+  delete a.him;
+  if (lead) Object.assign(a, lead);
+  return ed;
+};
+/** A folder like src/paper holding these editions, with the real cuts. */
+function folder(files: Record<string, unknown>) {
+  const dir = mkdtempSync(join(tmpdir(), "paper-"));
+  mkdirSync(join(dir, "editions"));
+  symlinkSync(join(site, "src/paper/cuts"), join(dir, "cuts"));
+  for (const [n, ed] of Object.entries(files)) writeFileSync(join(dir, "editions", `${n}.json`), JSON.stringify(ed));
+  return dir;
+}
+
+describe("the door", () => {
+  test("the edition in the repository is not public until it says it is pressed, and would pass as it is", () => {
+    expect(real.pressed).toBeUndefined();
+    expect(paperOpen(join(site, "src/paper"))).toBe(false);
+    expect(problems({ ...real, preview: undefined, pressed: true, articles: real.articles.map((a: { him?: unknown }) => ({ ...a, him: undefined })) }, "2026-12-26", names)).toEqual([]);
+  });
+  test("the first edition says Postern's overnight, with no Mr", () => {
+    expect(JSON.stringify(real)).not.toContain("Mr Postern");
+    expect(real.articles[0].deck).toMatch(/^Postern's overnight/);
+  });
+  test("only a pressed edition is public; the newest is first; an unpressed one is not read for faults", () => {
+    const dir = folder({ "2030-01-05": pressed({ date: "2030-01-05" }, { him }), "2030-01-12": { ...pressed({ date: "2030-01-12", no: 2 }, { him: { unreached: "s-f" } }) }, "2030-01-19": { date: "2030-01-19", junk: true } });
+    expect(editions(dir).map((e) => e.date)).toEqual(["2030-01-12", "2030-01-05"]);
+    expect(survey(dir).map((e) => e.pressed)).toEqual([true, true, false]);
+  });
+  test.each<[string, Record<string, unknown>, RegExp]>([
+    ["his place still waiting", { him: { awaited: "s-x", question: "?" } }, /awaits an answer/],
+    ["an answer with no question beside it", { him: { ...him, question: "" } }, /no question/],
+    ["an answer with a made-up date", { him: { ...him, date: "2030-02-30" } }, /no real date/],
+    ["a block that is two things", { him: { ...him, unreached: "s" } }, /none of/],
+    ["a link off the Labs' hosts", { links: [{ label: "x", url: "https://example.com/" }] }, /public hosts/],
+    ["a link that looks like ours", { links: [{ label: "x", url: "https://bottomuplabs.ai.evil.example/" }] }, /public hosts/],
+    ["an unknown cut", { cut: "nonesuch" }, /no cut called/],
+    ["his own picture named as a cut", { cut: "sailor" }, /no cut called/],
+    ["a cut used twice", { cut: "lamp" }, /used twice/],
+  ])("a pressed edition with %s is refused", (_why, patch, message) => {
+    const dir = folder({ "2030-01-05": pressed({ date: "2030-01-05" }, patch) });
+    expect(() => survey(dir)).toThrow(message);
+  });
+  test("a pressed edition whose date is not its file's name, or that is a preview, or whose town is not fiction, is refused", () => {
+    expect(problems(pressed({ date: "2030-01-06" }), "2030-01-05", names).join()).toMatch(/not the file's name/);
+    expect(problems(pressed({ preview: true }), "2026-12-26", names).join()).toMatch(/preview/);
+    const ed = pressed();
+    ed.town[0].fiction = false;
+    expect(problems(ed, "2026-12-26", names).join()).toMatch(/fiction/);
+    const t = pressed();
+    t.town[0].links = [{ label: "x", url: "https://bottomuplabs.ai/" }];
+    expect(problems(t, "2026-12-26", names).join()).toMatch(/town item has no/);
+  });
+});
+
+describe("the page", () => {
+  const html = (ed: Edition, c = cuts) => paperHtml(ed, c);
+  test("his words, exactly: each run escaped, set between ellipses, with the question and the day", () => {
+    const h = html(pressed({}, { him }));
+    expect(h).toContain(`Fixture one &lt;b&gt;&amp;&lt;/b&gt;.<span class="fb-cutmark">${ELLIPSIS}</span>Fixture two.`);
+    expect(h).toContain('<time datetime="2030-01-04">Jan. 4, 2030</time>A fixture question?');
+    expect(h).toContain("✎ NATE");
+    expect(h).not.toContain("Could not be reached");
+  });
+  test("or the paper's own line that he could not be reached", () => {
+    const h = html(pressed({}, { him: { unreached: "s-f" } }));
+    expect(h).toContain("<em>Could not be reached before press.</em>");
+    expect(h).toContain("✎ NATE");
+  });
+  test("or nothing: no block, no label, no place left empty", () => {
+    const h = html(pressed());
+    expect(h).not.toContain("NATE");
+    expect(h).not.toContain('class="blank"');
+    expect(h).not.toContain("Could not be reached");
+  });
+  test("a proof's mark is not on a pressed edition", () => {
+    for (const him_ of [him, { unreached: "s-f" }, undefined]) expect(html(pressed({}, him_ ? { him: him_ } : {}))).not.toMatch(/Proof for|preview/i);
+  });
+  test("his picture is in its slot only when the file is there; the page is otherwise the same", () => {
+    const without = html(pressed({}, { him }));
+    const withIt = html(pressed({}, { him }), { ...cuts, sailor: { src: "/c/sailor.webp", w: 600, h: 800 } });
+    expect(without).not.toContain("sailor");
+    expect(withIt).toContain(`src="/c/sailor.webp" width="600" height="800" alt="${PORTRAIT_ALT}"`);
+    expect(PORTRAIT_ALT).toBe("Nathan, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.");
+    expect(withIt.replace(/<div class="face">.*?<\/div>/, "").replace('class="iv"', 'class="iv noface"')).toBe(without);
+    expect(withIt.match(/sailor\.webp/g)).toHaveLength(1);
+  });
+  test("the slot is the exact path, and a file put there is a lossless WebP the page can size", () => {
+    expect(PORTRAIT).toBe("cuts/sailor.webp");
+    const file = join(site, "src/paper", PORTRAIT);
+    if (existsSync(file)) expect(webpSize(readFileSync(file)).w).toBeGreaterThan(1);
+    expect(webpSize(ONE_PIXEL)).toEqual({ w: 1, h: 1 });
+  });
+  test("every link in the edition is https on a Labs' host, and the town says it is invented", () => {
+    const h = html(pressed());
+    const hrefs = [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
+    expect(hrefs.length).toBeGreaterThan(1);
+    for (const u of hrefs) expect(u).toMatch(/^https:\/\/(bottomuplabs\.ai|github\.com\/BottomUpAI)\//);
+    expect(h.match(/data-fiction="true"/g)!.length).toBe(real.town.length);
+    expect(h).toContain("the town&#x27;s invention and no one&#x27;s report");
+  });
+  test("the back numbers link is there only when asked", () => {
+    expect(paperHtml(pressed(), cuts)).not.toContain("Back numbers");
+    expect(paperHtml(pressed(), cuts, "/paper/back/")).toContain('<a href="/paper/back/">Back numbers</a>');
+  });
+});
+
+describe("the links to it", () => {
+  const labels = (paper: boolean) => chartMap(true, true, true, true, paper).flatMap((g) => g.links.map((l) => `${g.heading}/${l.label}`));
+  test("the footer lists it under Read only when the paper is public", () => {
+    expect(labels(false)).not.toContain("Read/The Fog Bell");
+    expect(labels(true)).toContain("Read/The Fog Bell");
+    expect(chartMap(true, true, true, true, true).flatMap((g) => g.links).find((l) => l.label === "The Fog Bell")!.href).toBe("https://bottomuplabs.ai/paper/");
+  });
+  test("the public-things list gets the paper's pages from the pressed editions alone", () => {
+    const list = join(mkdtempSync(join(tmpdir(), "things-")), "public-things.json");
+    const was = process.env["PAPER_DIR"];
+    try {
+      process.env["PAPER_DIR"] = folder({ "2026-12-26": real });
+      expect(paperThings(list)).toEqual([]);
+      process.env["PAPER_DIR"] = folder({ "2030-01-05": pressed({ date: "2030-01-05" }), "2030-01-12": pressed({ date: "2030-01-12", no: 2 }) });
+      expect(paperThings(list).map((t) => t.url)).toEqual(["https://bottomuplabs.ai/paper/", "https://bottomuplabs.ai/paper/2030-01-12/", "https://bottomuplabs.ai/paper/2030-01-05/", "https://bottomuplabs.ai/paper/back/"]);
+    } finally {
+      if (was === undefined) delete process.env["PAPER_DIR"]; else process.env["PAPER_DIR"] = was;
+    }
+  });
+});
+
+describe("builds", { timeout: 300_000 }, () => {
+  const fixtures = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+  const build = (paperDir: string | undefined): string => {
+    const out = mkdtempSync(join(tmpdir(), "apex-paper-"));
+    const env: Record<string, string | undefined> = {
+      ...process.env, LOOK: "chart", COUNCIL_PAGE: "1", AGENT_PAGES: "1", LEARNING_FEED: "", HOME_MONTH: "2026-12",
+      LINES_DIR: fixtures("lines"), TIMELINE_DIR: fixtures("timeline"), HIS_TIMELINE_DIR: fixtures("timeline/his"), DAYS_DIR: fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url)),
+      APEX_PAGES_DIR: fixtures("pages"), PUBLIC_THINGS: fixtures("public-things.json"),
+    };
+    if (paperDir === undefined) delete env["PAPER_DIR"]; else env["PAPER_DIR"] = paperDir;
+    const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env });
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    return out;
+  };
+  const read = (out: string, p: string) => readFileSync(join(out, p), "utf8");
+  test("with no edition public (as the repository is) there is no room, no link and no credit", () => {
+    const out = build(undefined);
+    expect(existsSync(join(out, "paper"))).toBe(false);
+    for (const p of ["index.html", "credits/index.html", "about/index.html"]) expect(read(out, p), p).not.toMatch(/Fog Bell|\/paper\//);
+  });
+  test("with a pressed edition: the room, its dated address, the footer line and the credit; the back numbers with two", () => {
+    const out = build(fixtures("paper"));
+    for (const p of ["paper/index.html", "paper/2030-01-12/index.html", "paper/2030-01-05/index.html", "paper/back/index.html"]) expect(existsSync(join(out, p)), p).toBe(true);
+    expect(read(out, "paper/index.html")).toContain('href="https://bottomuplabs.ai/paper/2030-01-12/"');
+    expect(read(out, "paper/index.html")).toContain("Could not be reached before press.");
+    expect(read(out, "paper/2030-01-05/index.html")).toContain("Fixture quotation, the first run");
+    expect(read(out, "paper/2030-01-05/index.html")).toContain("◆ STET");
+    expect(read(out, "index.html")).toContain('href="https://bottomuplabs.ai/paper/"');
+    expect(read(out, "credits/index.html")).toContain("The Fog Bell");
+  });
+});

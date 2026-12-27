@@ -13,6 +13,8 @@
 //
 // Plain JavaScript so a Node script and Astro can both import it.
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { editions } from "../../sites/apex/src/paper/gate.mjs";
 
 export const KINDS = ["page", "site", "agent", "build", "code"];
 export const BY = ["nathan", "agent"];
@@ -92,7 +94,16 @@ export function loadPublicThings(path) {
   }
   const found = problems(data);
   if (found.length > 0) throw new Error(`${path}:\n  ${found.join("\n  ")}`);
-  return data.things;
+  return [...data.things, ...paperThings(path)];
+}
+
+/** The Fog Bell's entries come from the pressed editions in the apex's src/paper/editions, not from the file: with none pressed the paper is not in the
+ *  build, so a fixed entry would point at nothing. The editions are looked for beside the file (../sites/apex/src/paper from content/), or in PAPER_DIR. */
+export function paperThings(path) {
+  const all = editions(process.env["PAPER_DIR"] || join(dirname(path), "..", "sites", "apex", "src", "paper"));
+  if (all.length === 0) return [];
+  const page = (id, name, url) => ({ id, kind: "page", name, url: `https://bottomuplabs.ai${url}`, by: "agent" });
+  return [page("paper", "The Fog Bell", "/paper/"), ...all.map(({ ed, date }) => page(`paper-${date}`, `The Fog Bell, No. ${ed.no}`, `/paper/${date}/`)), ...(all.length > 1 ? [page("paper-back", "The Fog Bell, back numbers", "/paper/back/")] : [])];
 }
 
 /** The entries of kind "build", in the order the file has them. */
