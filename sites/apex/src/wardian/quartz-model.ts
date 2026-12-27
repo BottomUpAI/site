@@ -68,7 +68,7 @@ export class QuartzSim {
     this.fe = Math.exp(-2.0 + 1.3 * g()); this.al = Math.exp(-1.9 + 1.1 * g()); this.dose = Math.exp(-0.25 + 0.9 * g());
     this.heat = r() < 0.78 ? 0 : 400 + 200 * r();
     const gv = dir(360 * r(), 90 * (r() - 0.3)); this.gdir = gv; this.gamt = 0.5 * r();
-    this.osc = [0.2 + 0.6 * r(), 3 + 6 * r(), 6.283 * r()]; this.s0 = r() < 0.5 ? 0 : 0.2 + 0.8 * r(); this.tau0 = 0.05 + 0.2 * r();   // the overshoot at nucleation, and how long it takes to relax
+    this.osc = [0.15 + 0.35 * r(), 3 + 6 * r(), 6.283 * r()]; this.s0 = r() < 0.5 ? 0 : 0.2 + 0.8 * r(); this.tau0 = 0.05 + 0.2 * r();   // the overshoot at nucleation, and how long it takes to relax
     this.events = []; let at = 0.9 + 0.2 * r();
     for (let k = 0, m = 2 + Math.floor(r() * 5); k < m; k++) { at += 0.12 + 0.35 * r(); const u = r(); this.events.push({ at, kind: u < 0.3 ? "surge" : u < 0.55 ? "pause" : u < 0.8 ? "crack" : "bath", a: r() }); }
     this.tw = 1;
@@ -89,7 +89,7 @@ export class QuartzSim {
   /** Write what face i lays down from distance a to b at time t into the table. */
   fill(i: number, a: number, b: number, t: number) {
     const q = this.p[i]!, s = this.sigma(Math.max(0, t)), u = this.rate[i]! / q.A, b0 = Math.floor((a / HMAX) * NBIN), b1 = Math.min(NBIN - 1, Math.ceil((b / HMAX) * NBIN));
-    const wave = Math.exp(this.osc[0]! * Math.sin(this.osc[1]! * Math.max(0, t) + this.osc[2]!)), sat = (x: number) => 1.6 * (1 - Math.exp(-x / 1.6)), fe = sat(this.fe * wave * FE[q.kind] * Math.sqrt(u)), al = sat(this.al * wave * AL[q.kind] * Math.sqrt(u));   // the bath pulses, so the layers are banded   // the lattice takes up only so much
+    const F = 0.9 * Math.min(1, (this.size() / 3.2) ** 3), enrich = (1 - F) ** -0.7, enrichAl = (1 - F) ** -0.2, wave = Math.exp(this.osc[0]! * Math.sin(this.osc[1]! * Math.max(0, t) + this.osc[2]!)), sat = (x: number) => 1.6 * (1 - Math.exp(-x / 1.6)), fe = sat(this.fe * enrich * wave * FE[q.kind] * Math.sqrt(u)), al = sat(this.al * enrichAl * wave * AL[q.kind] * Math.sqrt(u));   // iron stays out of quartz, so what is left of the fluid is richer as the crystal takes up the rest: later layers are darker   // the bath pulses, so the layers are banded   // the lattice takes up only so much
     const inc = Math.min(1, 0.35 * Math.max(0, s / 1.25 - 1) ** 1.5 + (q.kind === "c" || q.kind === "h" ? 0.05 : 0));   // fluid is taken up where growth is quick (step bunching), so the overshoot at the start and the surges cloud the layers they lay
     for (let k = Math.max(0, b0); k <= b1; k++) { const o = (i * NBIN + k) * 4; this.tab[o] = t; this.tab[o + 1] = fe; this.tab[o + 2] = al; this.tab[o + 3] = inc; }
     this.lo[i] = b1;
