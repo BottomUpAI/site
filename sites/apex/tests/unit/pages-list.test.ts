@@ -15,7 +15,10 @@ test("home, the weather map, the council page and the agent pages are the pages 
 test("the council page has a visual baseline once the page is on: every page is checked", () => {
   // (the play page is a still and a script until Begin: its own spec, opera.spec.ts, tests it, and the CI container makes no baseline of it)
   // (nor of the house, a front drawn as SVG and three painted boards: opera-house.test.ts and a11y test it). Both are named here on purpose.
+  // (nor of the paper at its dated addresses, or its list of back numbers: /paper/ is the same sheet and has one, taken of the fixtures' edition)
+  const papers = PAGES.filter((p) => p.name.startsWith("paper (")).map((p) => p.name);
   expect(plays.length).toBeGreaterThan(0);
-  expect(PAGES.filter((p) => p.visual === false).map((p) => p.name)).toEqual(["opera house", ...plays]);
+  expect(PAGES.find((p) => p.name === "paper")?.visual).not.toBe(false);
+  expect(PAGES.filter((p) => p.visual === false).map((p) => p.name)).toEqual(["opera house", ...plays, ...papers]);
   expect(PAGES.find((p) => p.name === "council")).toBeDefined();
 });

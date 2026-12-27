@@ -13,6 +13,8 @@
 //
 // Plain JavaScript so a Node script and Astro can both import it.
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { editions } from "../../sites/apex/src/paper/gate.mjs";
 
 export const KINDS = ["page", "site", "agent", "build", "code"];
 export const BY = ["nathan", "agent"];
@@ -24,7 +26,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isDay = (v) => DATE.test(String(v)) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
 
 /** @typedef {{ reason: string, since: string, until: string }} Held
- *  @typedef {{ id: string, kind: string, name: string, url: string, by: "nathan"|"agent", line?: string, picture?: string, app?: boolean, built?: string, source?: "builds", held?: Held }} Thing */
+ *  @typedef {{ id: string, kind: string, name: string, url: string, by: "nathan"|"agent", line?: string, short?: string, picture?: string, app?: boolean, built?: string, source?: "builds", held?: Held }} Thing */
 
 const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStr = (v) => typeof v === "string" && v.trim() !== "";
@@ -38,7 +40,7 @@ export function problems(data) {
   data.things.forEach((t, i) => {
     const at = isObj(t) && isStr(t.id) ? `entry "${t.id}"` : `entry ${i}`;
     if (!isObj(t)) return void out.push(`${at}: not an object`);
-    const known = ["id", "kind", "name", "url", "by", "line", "picture", "app", "built", "source", "held"];
+    const known = ["id", "kind", "name", "url", "by", "line", "short", "picture", "app", "built", "source", "held"];
     for (const key of Object.keys(t)) if (!known.includes(key)) out.push(`${at}: unknown field "${key}"`);
     if (!isStr(t.id) || !ID.test(t.id)) out.push(`${at}: id must be lowercase words joined by hyphens`);
     else if (ids.has(t.id)) out.push(`${at}: id used twice`);
@@ -60,6 +62,8 @@ export function problems(data) {
       urls.add(url.href);
     }
     if (t.line !== undefined && (!isStr(t.line) || t.line.length > 200 || /[\r\n]/.test(t.line))) out.push(`${at}: line must be one line of at most 200 characters`);
+    // the name the /builds/ wall hangs it by, one line of at most three words where the name is longer (the name stays whole in the tooltip)
+    if (t.short !== undefined && (!isStr(t.short) || t.short.trim().length > 24 || t.short.trim().split(/\s+/).length > 3 || /[\r\n]/.test(t.short))) out.push(`${at}: short must be one line of at most 24 characters and three words`);
     if (t.kind === "build") {
       if (!isStr(t.line)) out.push(`${at}: a build needs its one line`);
       if (!isStr(t.picture) || !/^\/builds\/[a-z0-9-]+\.jpg$/.test(t.picture)) out.push(`${at}: a build's picture must be /builds/<name>.jpg`);
@@ -92,7 +96,20 @@ export function loadPublicThings(path) {
   }
   const found = problems(data);
   if (found.length > 0) throw new Error(`${path}:\n  ${found.join("\n  ")}`);
-  return data.things;
+  const all = [...data.things, ...paperThings(path)];
+  const clash = problems({ ...data, things: all });
+  if (clash.length > 0) throw new Error(`${path} with the paper's pages:\n  ${clash.join("\n  ")}`);
+  return all;
+}
+
+/** The Fog Bell's entries come from the pressed editions in the apex's src/paper/editions, not from the file: with none pressed the paper is not in the
+ *  build, so a fixed entry would point at nothing. The editions are looked for beside the file (../sites/apex/src/paper from content/), or in PAPER_DIR. */
+export function paperThings(path) {
+  const all = editions(process.env["PAPER_DIR"] || join(dirname(path), "..", "sites", "apex", "src", "paper"));
+  if (all.length === 0) return [];
+  const page = (id, name, url) => ({ id, kind: "page", name, url: `https://bottomuplabs.ai${url}`, by: "agent" });
+  // the dated addresses are linked from the back numbers' page, which exists from the second edition
+  return [page("paper", "The Fog Bell", "/paper/"), ...(all.length > 1 ? [page("paper-back", "The Fog Bell, back numbers", "/paper/back/"), ...all.map(({ ed, date }) => page(`paper-${date}`, `The Fog Bell, No. ${ed.no}`, `/paper/${date}/`))] : [])];
 }
 
 /** The entries of kind "build", in the order the file has them. */

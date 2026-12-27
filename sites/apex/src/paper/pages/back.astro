@@ -1,0 +1,15 @@
+---
+// /paper/back/: every pressed edition, newest first. Only in a build with more than one; it needs nothing added when the next edition arrives.
+import Base from "../../layouts/Base.astro";
+import { editions } from "../gate.mjs";
+import { longDate } from "../render";
+import "../paper.css";
+const all = editions();
+---
+
+<Base title="The Fog Bell, back numbers · Bottom-Up Labs" description="Every number of The Fog Bell, the paper of Bottom-Up Labs, newest first." path="/paper/back/" room={false}>
+  <h1>The Fog Bell</h1>
+  <ul>
+    {all.map(({ ed, date }) => <li><a href={`/paper/${date}/`}>No. {ed.no}</a>, {longDate(ed.date)}: {ed.articles.find((a) => a.slot === "lead")?.headline}</li>)}
+  </ul>
+</Base>

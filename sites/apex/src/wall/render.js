@@ -6,10 +6,10 @@
 //   - a drawer is <details>/<summary>, so its things are reachable with no script
 //   - waking (hover, focus, and the class `on` that enhance.js sets for touch) is CSS (wall.css)
 //   - the large frames' columns and the hooks' even rows are container queries (wall-layout.css), not a resize handler
-// The page adds no words of its own: the names, lines and notes are the data's; the sr-only headings and the labels are
+// The page's words are the data's and the tooltips' one-line texts (wall-things.ts: a key's office, a notebook's subject, a door's line); the names, lines and notes are the data's; the sr-only headings and the labels are
 // the prototype's. No script is needed to reach or read any link or any fact.
 import { GLYPHS } from './glyphs.js';
-import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, makerOf, madeBy, named, joinS, dayText, labelFor, shared, takeShared, useGlyphs, lettering, glyphDefs } from './core.js';
+import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, makerOf, madeBy, named, joinS, shortOf, tipOf, labelFor, shared, takeShared, useGlyphs, lettering, glyphDefs } from './core.js';
 import { tideAt, extremes } from './tide.js';
 import { plan, rowsFor } from './logic.js';
 import './art-games.js';
@@ -46,22 +46,13 @@ const mark = (mk, x, y, fill, stroke) => (mk.machine ? `<path d="M${r1(x)} ${r1(
   + ` fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width=".7"` : ''}/>`;
 // site: one brass gradient in the sprite for every plate and stamp (the prototype drew one per plate)
 const brass = () => shared('brass', (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PAL.brassHi}"/><stop offset=".5" stop-color="${PAL.brass}"/><stop offset="1" stop-color="${PAL.brassLo}"/></linearGradient>`);
-// a brass plate; a name too long for it goes on two lines before it shrinks. data-fs is the drawn letter size.
-// site: with `most` over 2 (a study's plate), the name is word-wrapped to at most that many lines, at the largest size from
-// `size` down to `least` at which it fits; data-lines is the count
-const wrapAt = (words, tw, z, maxW) => { const out = []; let cur = '';
-  for (const w of words) { const n = cur ? cur + ' ' + w : w; if (cur && tw(n, z) > maxW) { out.push(cur); cur = w; } else cur = n; }
-  if (cur) out.push(cur); return out; };
-const plateSvg = (title, size = 13, maxW = 400, mk = null, most = 2, least = size) => {
-  const tw = (s, z = size) => measure(s, 'sign', z, .4), words = String(title).split(' '); let lines = [String(title)], z0 = size;
-  if (most > 2 && tw(title) > maxW && words.length > 1) {
-    let found = false;
-    for (let z = size; z >= least - 1e-9 && !found; z -= .5) { const ls = wrapAt(words, tw, z, maxW); if (ls.length <= most && ls.every((l) => tw(l, z) <= maxW)) { lines = ls; z0 = z; found = true; } }
-    if (!found) { z0 = least; lines = wrapAt(words, tw, least, maxW); }
-  } else if (tw(title) > maxW && words.length > 1) { let best = Infinity; for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), m = Math.max(tw(a), tw(b)); if (m < best) best = m, lines = [a, b]; } }
-  const n = lines.length, fs = Math.min(z0, ...lines.map((l) => z0 * maxW / tw(l, z0))), lw = Math.ceil(Math.max(...lines.map((l) => tw(l, fs)))), pl = mk ? (n > 1 ? 14 : 9) : 6, w = lw + pl + 6, h = Math.round(fs * (n === 1 ? 1 : 1 + (n - 1) * 1.15) + 10);
-  const txt = lines.map((l, i) => letters(l, 'sign', fs, { x: pl + lw / 2, y: h / 2 + fs * .35 + fs * (i - (n - 1) / 2) * 1.1, anchor: 'middle', fill: PAL.ink, track: .4 })).join('');
-  return `<svg class="plate" data-fs="${r1(fs)}"${most > 2 ? ` data-lines="${n}"` : ''} viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="2" fill="url(#${brass()})" stroke="${PAL.ink}" stroke-opacity=".7"/>${mk ? mark(mk, 4.6, h / 2, PAL.ink) : `<circle cx="3.5" cy="${h / 2}" r="1.2" fill="${PAL.brassLo}"/>`}<circle cx="${w - 3.5}" cy="${h / 2}" r="1.2" fill="${PAL.brassLo}"/>${txt}</svg>`; };
+// a brass plate: the name, on one line. A name too long for the plate's width is lettered smaller, never broken (the things'
+// names are two or three words: shortOf). data-fs is the drawn letter size.
+const plateSvg = (title, size = 13, maxW = 400, mk = null) => {
+  const tw = (z) => measure(title, 'sign', z, .4), fs = Math.min(size, size * maxW / tw(size)), lw = Math.ceil(tw(fs)), pl = mk ? 9 : 6, w = lw + pl + 6, h = Math.round(fs + 10);
+  const txt = letters(title, 'sign', fs, { x: pl + lw / 2, y: h / 2 + fs * .35, anchor: 'middle', fill: PAL.ink, track: .4 });
+  return `<svg class="plate" data-fs="${r1(fs)}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="2" fill="url(#${brass()})" stroke="${PAL.ink}" stroke-opacity=".7"/>${mk ? mark(mk, 4.6, h / 2, PAL.ink) : `<circle cx="3.5" cy="${h / 2}" r="1.2" fill="${PAL.brassLo}"/>`}<circle cx="${w - 3.5}" cy="${h / 2}" r="1.2" fill="${PAL.brassLo}"/>${txt}</svg>`;
+};
 // a large thing's stamp: a small oval of brass on the frame, the mark and the maker's name
 const stampSvg = (mk, maxW = 150) => { const fs = Math.min(12, 12 * maxW / measure(mk.by, 'sign', 12, .4)), lw = Math.ceil(measure(mk.by, 'sign', fs, .4)), w = lw + 24, h = 20;
   return `<svg class="stamp" data-fs="${r1(fs)}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><rect x=".6" y=".6" width="${w - 1.2}" height="${h - 1.2}" rx="${h / 2 - .6}" fill="url(#${brass()})" stroke="${PAL.ink}" stroke-opacity=".75"/>${mark(mk, 10, h / 2, PAL.ink)}${letters(mk.by, 'sign', fs, { x: 17, y: h / 2 + fs * .35, fill: PAL.ink, track: .4 })}</svg>`; };
@@ -97,7 +88,7 @@ function hang(t, tier, ctx, opts = {}) {
   const key = Object.keys(ART).find((k) => ART[k] === A) || '';
   const liAttrs = `class="obj t${tier}" data-id="${attr(t.id)}" data-kind="${attr(t.kind)}"`
     + (live ? ` data-art="${attr(key)}" data-tier="${tier}" data-t="${attr(liveData(t))}"` : '') + (clock ? ' data-clock=""' : '');
-  const label = attr((tier === 'K' && typeof t.facts?.n === 'number' ? `Study ${t.facts.n}: ` : '') + labelOf(t, picture ? null : A, X));
+  const label = attr(labelOf(t, picture ? null : A, X));
   const open = linked ? `<a class="thing" href="${attr(t.url)}" aria-label="${label}">` : `<div class="thing" tabindex="0" role="img" aria-label="${label}">`;
   const close = linked ? '</a>' : '</div>';
   const fr = tier === 'L' && A.frame !== false;
@@ -107,22 +98,21 @@ function hang(t, tier, ctx, opts = {}) {
   const mk = markOf(t), st = mk && tier === 'L' ? stampSvg(mk) : '', plate = A.plate !== false;
   const eager = ctx.eager > 0 && tier === 'L' && fr; if (eager) ctx.eager--;
   const frameImg = `<img class="frimg" alt="" src="${attr(pics.frame.src)}" srcset="${attr(pics.frame.srcset)}" sizes="${pics.frame.sizes}" width="${pics.frame.w}" height="${pics.frame.h}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
-  // the build's own words and facts, as the Builds page printed them (its one line, an app's note, who may use it, the day
-  // it was built, its host): always in the page's text; shown as a slip tucked in the frame when it wakes. A thing that
-  // links nowhere (the tide gauge) says what it is on its slip, in its drawing's own words
-  const f = t.facts || {}, built = typeof f.access === 'string' ? dayText(t.date) : '', own = !linked && tier === 'L' ? wordsOf(t, A, X) : '';
-  const bits = (typeof f.line === 'string' ? `<span class="line">${esc(f.line)}</span>` : '') + (typeof f.note === 'string' ? `<span class="note">${esc(f.note)}</span>` : '')
-    + (typeof f.access === 'string' ? `<span class="access">${esc(f.access)}</span>` : '') + (built ? `<span class="log">Built <time datetime="${attr(t.date)}">${built}</time></span>` : '')
-    + (typeof f.host === 'string' ? `<span class="host">${f.host.split('.').map((l) => `<span>${esc(l)}</span>`).join('.<wbr>')}</span>` : '') + (own ? `<span class="line">${esc(own)}</span>` : '');
-  const slip = bits ? `<span class="slip">${bits}</span>` : '';
+  // the tooltip, the same four parts for every kind (core.js tipOf: the full title; one line on what it is; who made it and when;
+  // who may come in, only where that matters): in the text always, hidden until it wakes, when enhance.js shows it on a card of its
+  // own (wall.css .tipcard). A thing that links nowhere (the tide gauge) says what it is in its drawing's words
+  const tp = tipOf(t, !linked ? wordsOf(t, A, X) : '');
+  const part = (c, v) => (v ? `<span class="${c}">${esc(v)}</span>` : '');
+  const tip = `<span class="tip" aria-hidden="true">${part('tn', tp.name)}${part('tw', tp.what)}${part('tm', tp.made)}${part('tg', tp.who)}</span>`;
+  const name = shortOf(t);
   // site: a thing in the research case has no plate: its name is a paper tag, in the page's own type (a phone can read it), the study's number above it
-  const tag = tier === 'K' ? `<span class="tag">${typeof t.facts?.n === 'number' ? `<span class="tn">Study ${t.facts.n}</span>` : ''}<span class="tt">${esc(t.title)}</span></span>` : '';
+  const tag = tier === 'K' ? `<span class="tag">${typeof t.facts?.n === 'number' ? `<span class="tn">Study ${t.facts.n}</span>` : ''}<span class="tt">${esc(name)}</span></span>` : '';
   const stampIn = st || (opts.stamp && mk ? stampSvg(mk, 66) : '');
-  const inner = (fr ? `<span class="fr">${svg}${frameImg}${stampIn}${tier === 'L' ? slip : ''}</span>` : `<span class="fr bare">${svg}${stampIn}${tier === 'L' ? slip : ''}</span>`)
+  const inner = (fr ? `<span class="fr">${svg}${frameImg}${stampIn}</span>` : `<span class="fr bare">${svg}${stampIn}</span>`)
     + tag
-    + (tier === 'K' ? '' : plate ? plateSvg(t.title, tier === 'L' ? 15 : 12, tier === 'L' ? 280 : tier === 'M' ? 73 : 130, mk) : '')
-    + (mk && !plate && tier !== 'K' && !stampIn && tier !== 'L' ? `<svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${mark(mk, 6, 6, PAL.brassHi, PAL.ink)}</svg>` : '')
-    + (tier === 'L' ? '' : slip);
+    + (tier === 'K' || tier === 'S' ? '' : plate ? plateSvg(name, tier === 'L' ? 15 : 12, tier === 'L' ? 280 : tier === 'M' ? 73 : 130, mk) : '')
+    + (mk && !plate && tier !== 'K' && tier !== 'S' && !stampIn && tier !== 'L' ? `<svg class="mk" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">${mark(mk, 6, 6, PAL.brassHi, PAL.ink)}</svg>` : '')
+    + tip;
   return `<li ${liAttrs.replace('obj t' + tier, 'obj t' + tier + (opts.wide ? ' wide' : ''))}>${open}${inner}${close}</li>`;
 }
 
@@ -195,7 +185,7 @@ function caseSection(studies, site, ctx) {
   lis.push(...tail);
   const n = studies.length, mk = { by: 'Council', machine: true };
   const badge = `<svg class="cnt" viewBox="0 0 60 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="58" height="30" rx="3" fill="${PAL.brass}" stroke="${PAL.ink}" stroke-width="1.6"/><rect x="4" y="4" width="52" height="24" rx="1.5" fill="${PAL.paper}" stroke="${PAL.brassLo}"/>${letters(String(n), 'sign', 26, { x: 30, y: 22.5, anchor: 'middle', fill: PAL.ink, maxW: 48 })}</svg>`;
-  const name = `<a class="casename" href="${attr(url)}" aria-label="${attr(`Research: ${n} ${n === 1 ? 'study' : 'studies'}, all of them. Made by Council`)}">${plateSvg('Research', 22, 200, mk)}${badge}</a>`;
+  const name = `<a class="casename" href="${attr(url)}" aria-label="${attr(`Research: ${n} ${n === 1 ? 'study' : 'studies'}, all of them. Made by the Council`)}">${plateSvg('Research', 22, 200, mk)}${badge}</a>`;
   return `<section class="tier case" aria-labelledby="wall-h-case"><h2 class="sr" id="wall-h-case">The research case</h2><div class="specase">${name}<ul class="specs" data-n="${lis.length}">${lis.join('')}</ul></div></section>`;
 }
 

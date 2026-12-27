@@ -12,6 +12,8 @@ export const EXCEPTIONS = [
   { sel: ".op-stage", skip: "all", bleed: true, why: "a play of the opera house: its stage fills the window from edge to edge, its controls centred on it (src/opera/README.md)" },
   { sel: ".op-text", skip: "all", why: "a play of the opera house: main is full width there (for the stage), so the text carries the column's margins itself, as main does elsewhere" },
   { sel: "div.of", skip: "all", bleed: true, why: "the opera house's front: a full-bleed painted picture, its street (the hoarding of bills) centred under it (docs/opera.md)" },
+  { sel: ".fb-table", skip: "all", bleed: true, why: "the Fog Bell: a printed sheet on its table, edge to edge, its columns set by the paper (src/paper/paper.css)" },
+  { sel: ".fb-note", skip: "all", why: "the Fog Bell: main is full width there (for the sheet), so its one line of byline carries the column's margins itself, as the opera's .op-text does" },
   { sel: ".mast", skip: "all", why: "a journal's head: a painted strip that runs out into the page's margins on both sides, its name and the row of journals set on the column inside it (sites/blog/src/components/Mast.astro)" },
   { sel: ".hb-door", skip: "right", why: "the Heartbeat door is a link as wide as its words, so its focus ring is not the width of the page" },
   { sel: ".room-plate", skip: "right", why: "the door plate is a brass plaque as wide as its name" },

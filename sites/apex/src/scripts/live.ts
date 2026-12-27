@@ -3,7 +3,7 @@
 // (render.ts). A feed that fails leaves its slots empty and hidden; nothing is
 // ever thrown or logged, so a house outage never breaks the page.
 import { FEEDS } from "@bottomuplabs/ui/live/core";
-import { hideStaleLine, load, RENDER, settleAgents } from "./render.ts";
+import { load, RENDER, settleAgents } from "./render.ts";
 import { enableRoving, watchRoving } from "./roving.ts";
 
 // The five fetches start, and their drawing is hooked up, before the setup below: whatever it does (or fails to do), no slot goes unasked. A draw runs
@@ -37,5 +37,4 @@ Promise.all(
 // settles a row each time it draws it, and a resize settles them all again.
 enableRoving(document);
 watchRoving(document);
-hideStaleLine(document, new Date());
 scene?.then((m) => m.startScene(document, window, () => snaps)).catch(() => undefined);

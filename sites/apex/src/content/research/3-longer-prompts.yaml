@@ -1,6 +1,7 @@
 n: 3
 date: 2026-12-25
 title: Does a reader check less when the same claims come in a longer prompt?
+short: Longer Prompts
 answer: Maybe. A reader mostly checks every claim or none, and long prompts got fewer full checks. It is suggestive, not firm.
 learned: saw
 strength:

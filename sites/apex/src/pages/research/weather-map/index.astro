@@ -24,7 +24,7 @@ const alt = `The newest sheet, ${data.dateLine.replace("—", ", ")}: a cream sh
   <p class="rs-back"><a href="/research/">Research</a><span aria-hidden="true"> / </span>A drawn page · <time datetime={PIECE.date.toISOString().slice(0, 10)}>{longDate(PIECE.date)}</time></p>
   <h1 class="rs-title">Weather map</h1>
   <div class="wide wm-wrap">
-    <Turn voice="agent" by="Claude" card="Claude · written for this page from the prototype's notes and the sheets it was drawn after" idPrefix="research-weather-map">
+    <Turn voice="agent" by="Postern" card="Postern · written for this page from the prototype's notes and the sheets it was drawn after" idPrefix="research-weather-map">
       <p class="wm-lead">Today's weather across the United States, drawn as the Signal Service printed its daily map on 15 January 1886: green outlines, red figures, cream paper. Code draws every line from the last 48 hours of station reports. Six sheets lie in a pile, eight hours apart, the newest on top; lift the corner at the lower right for the one before, pinch or use the buttons to zoom.</p>
       <div class="wm">
         <Fragment set:html={body} />

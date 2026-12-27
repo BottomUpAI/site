@@ -5,12 +5,15 @@ import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-f
 
 // Home is drawn at a fixed time on the fixture line's day, with the live
 // snapshots served (the plausible set: no test strings in the picture), so its
-// picture holds his line and every slot whatever day the suite runs.
+// picture holds the journal line and every slot whatever day the suite runs.
 
 const VIEWPORTS = [
   { label: "desktop", width: 1280, height: 800 },
   { label: "phone", width: 375, height: 812 },
 ];
+
+// Each picture is its own page and its own file: the runner's two workers share them, instead of one worker taking the whole file (a fifth of the suite's time).
+test.describe.configure({ mode: "parallel" });
 
 for (const colorScheme of ["light", "dark"] as const) {
   for (const viewport of VIEWPORTS) {

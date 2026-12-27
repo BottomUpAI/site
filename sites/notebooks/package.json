@@ -8,8 +8,8 @@
     "check": "astro check && tsc --noEmit",
     "test:unit": "vitest run",
     "build": "LOOK=chart astro build",
-    "verify:chart": "echo '{\"extends\":[\"html-validate:recommended\"],\"rules\":{\"valid-id\":[\"error\",{\"relaxed\":true}],\"long-title\":\"warn\",\"doctype-style\":\"warn\"}}' > dist/.htmlvalidate.json && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist --config budgets.chart.json && node ../../packages/site-tools/check-cards.mjs dist",
-    "verify": "html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist && node ../../packages/site-tools/check-cards.mjs dist",
+    "verify:chart": "echo '{\"extends\":[\"html-validate:recommended\"],\"rules\":{\"valid-id\":[\"error\",{\"relaxed\":true}],\"long-title\":\"warn\",\"doctype-style\":\"warn\"}}' > dist/.htmlvalidate.json && html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist --config budgets.chart.json && node ../../packages/site-tools/check-cards.mjs dist && node ../../packages/site-tools/check-descriptions.mjs dist && node ../../packages/site-tools/check-share.mjs dist",
+    "verify": "html-validate \"dist/**/*.html\" && node ../../packages/site-tools/check-budgets.mjs dist && node ../../packages/site-tools/check-cards.mjs dist && node ../../packages/site-tools/check-descriptions.mjs dist && node ../../packages/site-tools/check-share.mjs dist",
     "test:e2e": "playwright test",
     "preview": "astro preview",
     "content": "node scripts/check-content.mjs"

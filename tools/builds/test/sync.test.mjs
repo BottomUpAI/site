@@ -70,6 +70,23 @@ test("a build that is not an app has no app field", () => {
   w.done();
 });
 
+test("a short name set by hand for the wall survives a refresh, next to the line", () => {
+  const w = world();
+  w.add("named-game");
+  w.run();
+  const d = w.data(), e = d.things.find((t) => t.id === "build-named-game");
+  d.things[d.things.indexOf(e)] = Object.fromEntries(Object.entries(e).flatMap(([k, v]) => (k === "line" ? [[k, v], ["short", "Named"]] : [[k, v]])));
+  writeFileSync(w.file, JSON.stringify(d, null, 2) + "\n");
+  const r = w.run();
+  assert.equal(r.code, 0, r.err);
+  const after = w.data().things.find((t) => t.id === "build-named-game");
+  assert.equal(after.short, "Named");
+  assert.deepEqual(Object.keys(after).slice(0, 6), ["id", "kind", "name", "url", "by", "line"]);
+  assert.equal(Object.keys(after)[6], "short");
+  assert.deepEqual(problems(w.data()), []);
+  w.done();
+});
+
 test("a test build is skipped, with the reason", () => {
   const w = world();
   w.add("a-test", { test: true });

@@ -17,7 +17,7 @@ import "../../styles/learning.css";
 
 const L = loadLearning();
 const entry = await getEntry("learning", "heartbeat");
-const w = words(entry, "Heartbeat: every review, card by card, and a replay of the record.");
+const w = words(entry, "Every review of every card as one mark, grouped by subject, with a replay of the record from the first day.");
 const Words = entry && w.show ? (await render(entry)).Content : undefined;
 const H = L ? heartbeat(L) : undefined;
 const COLS = 32;
@@ -54,6 +54,7 @@ const key = [...STATES.filter((s) => s !== "overdue"), "overdue"] as State[];
         <ul class="lw-key lw">
           {key.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
           <li class="k-waiting">waiting for a first review</li>
+          <li class="what"><a href="/learning/#marks">what the marks mean</a></li>
         </ul>
 
         <div class="hb-bar lw" id="hb-bar" hidden>

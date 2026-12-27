@@ -8,7 +8,7 @@ export type DeckName = "upper" | "lower";
 /** Aft to fore: the upper deck first, then the lower. Agents of one office stand side by side (a room). */
 const ORDER: readonly [DeckName, readonly string[]][] = [
   ["upper", ["postern", "halfrung", "concordator", "evenhand", "akmon", "isobath", "tickwright", "hindcast"]],
-  ["lower", ["lintel", "detent", "collator", "rook"]],
+  ["lower", ["lintel", "detent", "collator", "rook", "cartulary"]],
 ];
 
 export type Station = { handle: string; name: string; office: string | null; deck: DeckName; frame: number; href: string; room: string[] };

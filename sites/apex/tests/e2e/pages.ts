@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import type { Study } from "../../src/lib/research";
 import { pieces } from "../../src/lib/opera";
+import { editions } from "../../src/paper/gate.mjs";
 
 // Every page the browser tests visit.
 export type PageCase = {
@@ -26,6 +27,7 @@ export const PAGES: PageCase[] = [
   { name: "research page (weather map)", path: "/research/weather-map/", status: 200, script: true },
   // the opera house (src/pages/opera/[...house].astro) and its plays, read from the pieces the door lets in (see operaPages)
   ...operaPages(),
+  ...paperPages(),
   // the Wardian Case and its crystals and slime mould (wardian.spec.ts and slime-mould.spec.ts test them)
   { name: "wardian case", path: "/wardian-case/", status: 200 },
   { name: "wardian case (crystals)", path: "/wardian-case/crystals/", status: 200, script: true },
@@ -43,6 +45,7 @@ export const PAGES: PageCase[] = [
   { name: "agent page (tickwright)", path: "/agents/tickwright/", status: 200, script: true },
   { name: "agent page (evenhand)", path: "/agents/evenhand/", status: 200, script: true },
   { name: "agent page (hindcast)", path: "/agents/hindcast/", status: 200, script: true },
+  { name: "agent page (cartulary)", path: "/agents/cartulary/", status: 200, script: true },
   { name: "404", path: "/definitely-missing/", status: 404 },
 ];
 
@@ -69,6 +72,17 @@ export function operaPages(): PageCase[] {
   return [
     { name: "opera house", path: "/opera/", status: 200, visual: false },
     ...all.map((p) => ({ name: `opera (${p.record.title.toLowerCase()})`, path: `/opera/${p.slug}/`, status: 200, script: true, visual: false })),
+  ];
+}
+/** The Fog Bell: its latest number, each number at its own address, and the back numbers when there are two (src/paper/gate.mjs; the fixtures build has two, playwright.config.ts).
+ *  No baselines here: the pictures are made in CI's container with the others. */
+export function paperPages(): PageCase[] {
+  const all = editions();
+  if (all.length === 0) return [];
+  return [
+    { name: "paper", path: "/paper/", status: 200 },
+    ...all.map((e) => ({ name: `paper (${e.date})`, path: `/paper/${e.date}/`, status: 200, visual: false })),
+    ...(all.length > 1 ? [{ name: "paper (back numbers)", path: "/paper/back/", status: 200, visual: false }] : []),
   ];
 }
 /** The address of each play (the pieces' pages). */

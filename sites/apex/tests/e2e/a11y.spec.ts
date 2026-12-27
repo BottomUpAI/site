@@ -4,7 +4,7 @@ import { PAGES } from "./pages";
 import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-fixtures";
 
 // The live snapshots are served and the clock is fixed on the fixture line's
-// day, so home is checked with his line and every slot drawn, fresh.
+// day, so home is checked with the journal line and every slot drawn, fresh.
 // live.spec.ts checks the stale drawing.
 
 for (const colorScheme of ["light", "dark"] as const) {

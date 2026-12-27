@@ -5,7 +5,7 @@ import { FIXTURE_NOW, serveLive } from "./live-fixtures";
 // Aboard: every agent's page is a compartment of the ship (a plate, a map, aft/fore/with/council/ship links); /council/'s list is
 // the general arrangement; About has the course. All of it only with LOOK=chart; without it none of it is in the page.
 const CHART = process.env["LOOK"] === "chart";
-const HANDLES = ["rook", "postern", "akmon", "lintel", "isobath", "detent", "collator", "halfrung", "concordator", "tickwright", "evenhand", "hindcast"];
+const HANDLES = ["rook", "postern", "akmon", "lintel", "isobath", "detent", "collator", "halfrung", "concordator", "tickwright", "evenhand", "hindcast", "cartulary"];
 
 test.describe("switch off", () => {
   test.skip(CHART, "the plain look");
@@ -88,7 +88,7 @@ test.describe("chart look", () => {
     const items = page.locator(".council-agents li");
     await expect(items).toHaveCount(HANDLES.length);
     expect(await items.evaluateAll((l) => l.map((x) => x.querySelector("a")!.getAttribute("href")))).toEqual(
-      ["postern", "halfrung", "concordator", "evenhand", "akmon", "isobath", "tickwright", "hindcast", "lintel", "detent", "collator", "rook"].map((h) => `/agents/${h}/`),
+      ["postern", "halfrung", "concordator", "evenhand", "akmon", "isobath", "tickwright", "hindcast", "lintel", "detent", "collator", "rook", "cartulary"].map((h) => `/agents/${h}/`),
     );
     const lit = page.locator(".council-agents li[data-lit]");
     await expect(lit.first()).toBeVisible();

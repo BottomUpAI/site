@@ -1,4 +1,4 @@
-// Home is the dashboard: his line, the line of days, the timeline's coarser
+// Home is the dashboard: the newest journal line (an agent's), the line of days, the timeline's coarser
 // rows, and empty slots the live script fills, each band under one quiet word.
 // Nothing else shows as text.
 import { spawnSync } from "node:child_process";
@@ -13,10 +13,10 @@ import { parse } from "yaml";
 import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Home from "../../src/components/Home.astro";
-import { latestLine } from "../../src/lib/lines";
+import { latestJournal } from "../../src/lib/latest-journal";
 
 const site = fileURLToPath(new URL("../..", import.meta.url));
-const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
+const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 
@@ -30,7 +30,7 @@ function props(over: Partial<Props> = {}): Props {
   const { days, index } = loadDays(DAYS);
   return {
     name: "Nathan Douglas",
-    line: latestLine(LINES),
+    latest: latestJournal(JOURNALS),
     days,
     index,
     entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }),
@@ -39,7 +39,7 @@ function props(over: Partial<Props> = {}): Props {
   };
 }
 
-/** The one line that says whose place this is (Dec 26, 2026): the only sentence on home that is not his line or a band's word. Tested on its own. */
+/** The one line that says whose place this is (Dec 26, 2026): the only sentence on home that is not the journal line or a band's word. Tested on its own. */
 const RUNBY = "Agents run this site and write most of it.";
 
 async function render(over: Partial<Props> = {}, keepRunBy = false): Promise<Document> {
@@ -76,13 +76,13 @@ function strayText(doc: Document): string[] {
   return stray;
 }
 
-const LINE = "Finish the <em>running values</em> notebook, then row.";
 
-test("home has no visible text but his line and the bands' words", async () => {
+test("home has no visible text but the journal line and the bands' words", async () => {
   const doc = await render();
   expect(strayText(doc)).toEqual([]);
-  // The exceptions hold only what they should: one turn (his), no notebook yet.
-  expect([...doc.querySelectorAll("main .turn .said")].map((s) => s.textContent!.trim())).toEqual(["Finish the running values notebook, then row."]);
+  // The exceptions hold only what they should: one turn (an agent's, the newest journal entry), no notebook yet.
+  const latest = latestJournal(JOURNALS)!;
+  expect([...doc.querySelectorAll("main .turn .said")].map((s) => s.textContent!.replace(/\s+/g, " ").trim())).toEqual([`${latest.title} ${latest.text}`]);
   expect(doc.getElementById("notebook")!.textContent).toBe("");
 });
 
@@ -107,8 +107,8 @@ test("each band has its one word, in page order, hidden from screen readers", as
   }
   expect(doc.querySelector('[data-band="days"] .day-line')!.getAttribute("aria-label")).toMatch(/^Days, /);
   expect(doc.querySelector('[data-band="timeline"] .rows')!.getAttribute("aria-label")).toBe("Timeline, by month and year");
-  // His line and the council's turns have their own labels, and no word.
-  expect(doc.querySelector("#line")!.closest(".band")).toBeNull();
+  // The journal line and the council's turns have their own labels, and no word.
+  expect(doc.querySelector("#latest")!.closest(".band")).toBeNull();
   expect(doc.querySelector("#council-today")!.closest(".band")).toBeNull();
   const slots = (word: string) => [...doc.querySelectorAll(`[data-band="${word}"] > .band-body > [id]`)].map((el) => el.id);
   expect(slots("today")).toEqual(["dots", "cards", "notebook"]);
@@ -131,58 +131,47 @@ test("a word that isn't one of the six is stray text", async () => {
   expect(strayText(doc)).toEqual(["status"]);
 });
 
-test("his line sits in a me turn labeled ✎ NATE", async () => {
+test("the newest journal entry sits in an agent's turn, signed by its writer, linking to the entry", async () => {
+  const latest = latestJournal(JOURNALS)!;
   const doc = await render();
-  const line = doc.getElementById("line")!;
-  expect(line.getAttribute("data-date")).toBe("2026-12-21");
-  const turn = line.querySelector(":scope > .turn")!;
-  expect(turn.getAttribute("data-voice")).toBe("me");
-  expect(turn.getAttribute("data-by")).toBe("Nate");
-  expect(turn.querySelector(".rail .label")?.textContent).toBe("✎ NATE");
-  expect(turn.querySelector(".card")?.textContent).toContain("2026-12-21");
-  const p = turn.querySelector(".said > p")!;
-  expect(p.innerHTML).toBe(LINE);
+  const turn = doc.querySelector("#latest > .turn")!;
+  expect(turn.getAttribute("data-voice")).toBe("agent");
+  expect(turn.getAttribute("data-by")).toBe(latest.by);
+  expect(turn.querySelector(".rail .label")?.textContent).toBe(`◆ ${latest.by.toUpperCase()}`);
+  expect(turn.querySelector(".card")?.textContent).toContain(latest.day);
+  expect(turn.querySelector(".said a")!.getAttribute("href")).toBe(latest.href);
+  expect(latest.href).toMatch(/^https:\/\/blog\.bottomuplabs\.ai\/[a-z-]+\/#[2-7a-z]{13}$/);
 });
 
-test("his line is inline Markdown; HTML and block markers show as typed, his spaces kept", async () => {
-  const doc = await render({ line: { date: "2026-12-21", text: "  **b** <b>bold</b> <i>x</i>  " } });
-  const said = doc.querySelector("#line .said")!;
-  expect(said.children).toHaveLength(1);
-  const p = said.querySelector("p")!;
-  expect(p.querySelector("strong")?.textContent).toBe("b");
-  expect(p.querySelector("b, i")).toBeNull();
-  expect(p.textContent).toBe("  b <b>bold</b> <i>x</i>  ");
-  for (const text of ["# x", "- x"]) {
-    const doc = await render({ line: { date: "2026-12-21", text } });
-    const p = doc.querySelector("#line .said > p")!;
-    expect(p.children).toHaveLength(0);
-    expect(p.textContent).toBe(text);
-  }
+test("the journal line is plain text: an entry's markup is not markup on the front page", async () => {
+  const doc = await render({ latest: { by: "Postern", title: "<b>x</b>", text: "<i>y</i> & z", href: "https://blog.bottomuplabs.ai/postern/#2222222222222", day: "2026-12-26" } });
+  expect(doc.querySelector("#latest .said")!.querySelector("b, i")).toBeNull();
+  expect(doc.querySelector("#latest .said")!.textContent).toContain("<i>y</i> & z");
 });
 
-test("nothing in his line changes its voice", async () => {
-  const doc = await render({ line: { date: "2026-12-21", text: '<div class="turn" data-voice="agent" data-by="the Workshop">x</div>' } });
-  expect([...doc.querySelectorAll("main .turn")].map((t) => t.getAttribute("data-voice"))).toEqual(["me"]);
-  expect(doc.querySelector("#line .said > p")!.children).toHaveLength(0);
-  await expect(render({ line: { date: "2026-12-21", text: "mine <!-- quote:0b0e3a8e-6f0e-4d0a-9c1b-2f6d8c1e5a77 -->" } })).rejects.toThrow(/authorship tag/);
-});
-
-test("no lines folder means no #line element", async () => {
-  expect(latestLine(join(tmpdir(), "apex-home-no-lines"))).toBeUndefined();
-  const doc = await render({ line: undefined });
-  expect(doc.getElementById("line")).toBeNull();
+test("no published entry means no #latest and no turn", async () => {
+  expect(latestJournal(join(tmpdir(), "apex-home-no-journals"))).toBeUndefined();
+  const doc = await render({ latest: undefined });
+  expect(doc.getElementById("latest")).toBeNull();
   expect(doc.querySelector("main .turn")).toBeNull();
   expect(strayText(doc)).toEqual([]);
 });
 
-test("the page order: hidden name, line, top slots, grid, rows, the rest of the slots", async () => {
+test("his greeting and his day line are not on home", async () => {
+  const doc = await render();
+  expect(doc.getElementById("intro")).toBeNull();
+  expect(doc.getElementById("line")).toBeNull();
+  expect(doc.body.textContent).not.toMatch(/I'm Nate|✎/);
+});
+
+test("the page order: hidden name, journal line, top slots, grid, rows, the rest of the slots", async () => {
   const doc = await render();
   const order = [...doc.querySelectorAll("main > :not(template, script), main > .band > .band-body > *")].map((el) =>
     el.classList.contains("band") ? `band ${el.getAttribute("data-band")}` : el.id === "" ? el.className.split(" ")[0] : `#${el.id}`,
   );
   expect(order).toEqual([
     "#name",
-    "#line",
+    "#latest",
     "band today",
     "#dots",
     "#cards",
@@ -304,7 +293,7 @@ describe("the built front page", () => {
     const run = spawnSync(fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url)), ["build", "--outDir", out], {
       cwd: site,
       encoding: "utf8",
-      env: { ...process.env, LINES_DIR: LINES, DAYS_DIR: DAYS, TIMELINE_DIR: TIMELINE, HIS_TIMELINE_DIR: `${TIMELINE}/his`, HOME_MONTH: "2026-12" },
+      env: { ...process.env, JOURNALS_DIR: JOURNALS, DAYS_DIR: DAYS, TIMELINE_DIR: TIMELINE, HIS_TIMELINE_DIR: `${TIMELINE}/his`, HOME_MONTH: "2026-12" },
     });
     expect(run.status, run.stdout + run.stderr).toBe(0);
     html = readFileSync(join(out, "index.html"), "utf8");
@@ -313,13 +302,11 @@ describe("the built front page", () => {
   test("the page is headed by the site's name; bio and links are not rendered", () => {
     const source = readFileSync(join(site, "src/content/pages/home.md"), "utf8");
     const [, front, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source)!;
-    const data = parse(front!) as { name: string; description: string; links: { href: string }[] };
+    const data = parse(front!) as { name: string; links: { href: string }[] };
     expect(html).toMatch(new RegExp(`<h1 id="name" class="vh"[^>]*>Bottom-Up Labs</h1>`));
     expect(html).not.toContain(body!.trim().slice(0, 40));
     expect(html).not.toContain("link-row");
     for (const link of data.links) if (!link.href.startsWith("mailto:")) expect(html).not.toContain(`href="${link.href}"`);
-    // The description is still the page's meta description.
-    expect(html).toContain(`<meta name="description" content="${data.description}"`);
   });
 
   // The CSP allows scripts from this origin only: the live script and the
@@ -333,8 +320,17 @@ describe("the built front page", () => {
     }
   });
 
-  test("the build reads his line from LINES_DIR, as inline Markdown", () => {
-    expect(html).toMatch(/<div id="line" data-date="2026-12-21"/);
-    expect(html).toContain(`<p>${LINE}</p>`);
+  test("the build reads the newest journal entry from JOURNALS_DIR, and has neither his greeting nor his day line", () => {
+    const latest = latestJournal(JOURNALS)!;
+    expect(html).toMatch(/<div id="latest">/);
+    expect(html).toContain(`href="${latest.href}"`);
+    expect(html).not.toMatch(/id="(line|intro)"/);
+    expect(html).not.toContain("I&#39;m Nate");
+  });
+
+  test("the meta description is about the Labs and does not name him", () => {
+    const d = /<meta name="description" content="([^"]*)"/.exec(html)![1]!;
+    expect(d).toMatch(/Bottom-Up Labs/);
+    expect(d).not.toMatch(/Nathan|Nate/);
   });
 });

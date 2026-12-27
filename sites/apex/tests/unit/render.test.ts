@@ -10,11 +10,11 @@ import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Home from "../../src/components/Home.astro";
-import { latestLine } from "../../src/lib/lines";
+import { latestJournal } from "../../src/lib/latest-journal";
 import { arrowTarget } from "../../src/scripts/roving";
-import { hideStaleLine, https, load, shaped, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday, settleAgents } from "../../src/scripts/render";
+import { https, load, shaped, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday, settleAgents } from "../../src/scripts/render";
 
-const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
+const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 const GOOD = new URL("../../../../packages/ui/tests/live/fixtures/good/", import.meta.url);
@@ -34,7 +34,7 @@ async function home(): Promise<Document> {
   const { days, index } = loadDays(DAYS);
   const container = await AstroContainer.create();
   const html = await container.renderToString(Home, {
-    props: { name: "Nathan Douglas", line: latestLine(LINES), days, index, entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
+    props: { name: "Nathan Douglas", latest: latestJournal(JOURNALS), days, index, entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
   });
   const window = new Window();
   window.document.body.innerHTML = `<main>${html}</main>`;
@@ -95,33 +95,6 @@ describe("today", () => {
     expect($(before, "#dots > .dot")).toHaveLength(9);
   });
 
-  test("yesterday's line is hidden", async () => {
-    const after = await home();
-    hideStaleLine(after, new Date("2026-12-22T05:30:00Z"));
-    expect(after.getElementById("line")!.hidden).toBe(true);
-    const before = await home();
-    hideStaleLine(before, new Date("2026-12-22T04:30:00Z"));
-    expect(before.getElementById("line")!.hidden).toBe(false);
-  });
-
-  test("the line's day ends at New York midnight on both sides of a DST change", async () => {
-    for (const [date, last, first] of [
-      ["2026-03-08", "2026-03-09T03:59:00Z", "2026-03-09T04:00:00Z"], // clocks went forward that night
-      ["2026-11-01", "2026-11-02T04:59:00Z", "2026-11-02T05:00:00Z"], // clocks went back that night
-    ] as const) {
-      const shown = await home();
-      shown.getElementById("line")!.setAttribute("data-date", date);
-      hideStaleLine(shown, new Date(last));
-      expect(shown.getElementById("line")!.hidden, `${date} at ${last}`).toBe(false);
-      const gone = await home();
-      gone.getElementById("line")!.setAttribute("data-date", date);
-      hideStaleLine(gone, new Date(first));
-      expect(gone.getElementById("line")!.hidden, `${date} at ${first}`).toBe(true);
-    }
-  });
-});
-
-describe("markup in snapshot text", () => {
   test("summary with markup renders as text", async () => {
     const doc = await home();
     const evil = "<img src=x onerror=alert(1)>";

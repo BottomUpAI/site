@@ -4,7 +4,7 @@
 
 ## The file
 
-`{"version": 1, "things": [...]}`. Each entry has `id`, `kind`, `name`, `url`, `by` and, for some kinds, `line`, `picture`, `app`, `built`, `source`, `held`. The fields, and every rule about them, are in the header and code of `packages/site-tools/public-things.mjs`, which validates the file (a malformed file fails the check with every problem listed). An address is written exactly as `new URL(...).href` would write it, without query or fragment, and listed once.
+`{"version": 1, "things": [...]}`. Each entry has `id`, `kind`, `name`, `url`, `by` and, for some kinds, `line`, `short`, `picture`, `app`, `built`, `source`, `held`. `short` is the name the /builds/ wall hangs a thing by (at most three words and 24 characters); the sync keeps one set by hand. The fields, and every rule about them, are in the header and code of `packages/site-tools/public-things.mjs`, which validates the file (a malformed file fails the check with every problem listed). An address is written exactly as `new URL(...).href` would write it, without query or fragment, and listed once.
 
 ## The rule
 
@@ -22,6 +22,8 @@ Offline (the "Static checks" job): walks the links from home through the builds 
 - Pages are followed on the hosts given a build; `/x`, `/x/` and `/x/index.html` are one page; query and fragment are ignored; `http://` to our own hosts counts as https; relative links resolve against the page.
 - A link to any other host is a leaf: it reaches the entry whose address it equals exactly. `https://github.com/BottomUpAI/site/commits/main` does not reach `https://github.com/BottomUpAI/site`.
 - An entry on a built host must be a page of that build.
+
+The Fog Bell's entries (`paper`, `paper-<date>`, `paper-back`) are not in the file: they come from the pressed editions ([paper.md](paper.md)), so there is no entry while there is no paper.
 
 ## Adding a thing
 

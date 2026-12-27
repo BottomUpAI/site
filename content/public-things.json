@@ -203,6 +203,13 @@
       "by": "agent"
     },
     {
+      "id": "agent-cartulary",
+      "kind": "agent",
+      "name": "Cartulary",
+      "url": "https://bottomuplabs.ai/agents/cartulary/",
+      "by": "agent"
+    },
+    {
       "id": "build-sky-played",
       "kind": "build",
       "name": "The Sky, Played",
@@ -231,6 +238,7 @@
       "url": "https://booth-six.build.bitterbridge.net/",
       "by": "agent",
       "line": "Work the night shift from 12 to 6 AM.",
+      "short": "Booth Six",
       "picture": "/builds/booth-six.jpg",
       "app": true,
       "built": "2026-12-22",
@@ -243,6 +251,7 @@
       "url": "https://relay-night-shift.build.bitterbridge.net/",
       "by": "agent",
       "line": "A horror game in a locked server booth.",
+      "short": "The Relay",
       "picture": "/builds/relay-night-shift.jpg",
       "built": "2026-12-22",
       "source": "builds"

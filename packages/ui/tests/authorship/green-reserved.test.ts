@@ -1,4 +1,4 @@
-// Signal green is only ever Nate. Every green his voice tokens use may appear
+// Signal green is only ever Nathan. Every green his voice tokens use may appear
 // in tokens.css and nowhere else in the sites' styles and components, so no
 // agent's or anyone else's text can be colored as his.
 import { readdirSync, readFileSync } from "node:fs";

@@ -38,6 +38,10 @@ export const studySchema = z.object({
   // or none, is drawn from the chart's kind.
   specimen: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(),
   title: text,
+  // The name the builds wall hangs it by (two or three words); the title stays whole in the wall's tooltip.
+  short: text.max(24).optional(),
+  // The wall's one line on what the study found, where its answer's first sentences do not make one.
+  tip: text.max(120).optional(),
   answer: text,
   // What was learned, which is how the index sorts: "saw" a pattern, "clean" nothing seen by a test that could have seen it,
   // "blind" nothing seen by a test that could not.

@@ -75,7 +75,7 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#lights > .light")).toHaveCount(6);
   await expect(page.locator("#lights > .light > svg.spark polyline")).toHaveCount(2);
   await expect(page.locator("#incidents > .light, #incidents > .cell")).toHaveCount(3);
-  await expect(page.locator("#line")).toBeVisible();
+  await expect(page.locator("#latest")).toBeVisible();
   expect(await shownWords(page)).toEqual(WORDS);
   // Quiet: each word is in the muted color, never the text's.
   const colors = await page.locator(".band > .band-word").evaluateAll((words) => {
@@ -108,10 +108,17 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
         asked++;
         return handler(route);
       });
+      // The hung feed is given up on by the page's own timers: on the page's clock, so its 28 s are run, not waited for.
+      if (name === "hung") await page.clock.install({ time: NOW });
       await open(page);
       await expect.poll(() => asked).toBe(5);
       // Past the script's last try (5 s, then 10 s, then 10 s, with 1 s and 2 s between: 28 s; on the council and agent pages one retry: 16 s), so a hung fetch has given up.
-      await page.waitForTimeout(name === "hung" ? 31_000 : 500);
+      if (name === "hung") {
+        // A second at a time, so that each try has reached the network before the clock gives up on it (a jump of 31 s lost some on a busy machine).
+        await expect.poll(async () => (await page.clock.runFor(1000), asked), { message: "every feed was asked three times", timeout: 30_000 }).toBe(15);
+        await page.clock.runFor(16_000);
+        expect(asked, "then given up on").toBe(15);
+      } else await page.waitForTimeout(500);
       for (const id of SLOTS) {
         await expect(page.locator(`#${id}`)).toBeHidden();
         await expect(page.locator(`#${id} > *`)).toHaveCount(0);
@@ -126,7 +133,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       await expect(page.locator("#council-line")).toHaveText("not reported"); // after every try, so the wait is the retrying kind
       expect(await shownWords(page)).toEqual(["days", "timeline", ...BUILD_WORDS, "council"]);
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
-      await expect(page.locator("#line")).toBeVisible();
+      await expect(page.locator("#latest")).toBeVisible();
       await expect(page.locator(".day-line")).toBeVisible();
       expect(errors).toEqual([]);
     });
@@ -172,11 +179,11 @@ test("a stale mark is at full strength while it is hovered or focused", async ({
   expect(await page.locator(flag).evaluate((el) => getComputedStyle(el, "::before").opacity)).toBe("0.85");
 });
 
-test("no visible text appears outside cards and his line, before and after the script runs", async ({ browser, page }) => {
+test("no visible text appears outside cards and the journal line, before and after the script runs", async ({ browser, page }) => {
   const before = await browser.newContext({ javaScriptEnabled: false, timezoneId: "Asia/Tokyo" });
   const still = await before.newPage();
   await still.goto("/");
-  await expect(still.locator("#line")).toBeVisible();
+  await expect(still.locator("#latest")).toBeVisible();
   expect(await strayText(still)).toEqual([]);
   expect(await shownWords(still)).toEqual(["days", "timeline", ...BUILD_WORDS]);
   await before.close();

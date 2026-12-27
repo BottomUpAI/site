@@ -33,7 +33,14 @@ test("the required checks keep their names", () => {
 
 // Each required check covers every site: the notebooks site's code is checked
 // here, on its fixture notebooks, under the same three names.
+// The browser tests are in parts that run at once ("browser" itself is only the check that waits for them), so what
+// the tests below say of "the browser job" is said of all its parts together.
+const BROWSER_PARTS = ["browser-apex", "browser-notebooks", "browser-blog", "browser-wiki", "browser-words"];
 function job(id) {
+  if (id === "browser") return BROWSER_PARTS.map(oneJob).join("\n");
+  return oneJob(id);
+}
+function oneJob(id) {
   const lines = ci.split("\n");
   const start = lines.findIndex((line) => line === `  ${id}:`);
   assert.notEqual(start, -1, `no job ${id}`);
@@ -65,7 +72,7 @@ test("the apex's browser tests and Lighthouse run on the fixture days, timeline 
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
   assert.equal(
     scripts["build:fixtures"],
-    "LOOK=chart COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days LINES_DIR=tests/fixtures/lines HOME_MONTH=2026-12 astro build && cp tests/fixtures/builds/*.jpg dist/builds/",
+    "LOOK=chart PAPER_DIR=${PAPER_DIR:-tests/fixtures/paper} COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days JOURNALS_DIR=../blog/tests/fixtures/journals HOME_MONTH=2026-12 astro build && cp tests/fixtures/builds/*.jpg dist/builds/",
   );
   // The production build reads only the published feed: a LEARNING_FEED left in the environment is cleared.
   assert.match(scripts["build:production"], /^LOOK=chart LEARNING_FEED= COUNCIL_PAGE=1 AGENT_PAGES=1 astro build && /);
@@ -383,12 +390,14 @@ test("there is no script for starting a post or a page", () => {
 // A change that is only posts, pages and day records skips the two jobs that
 // run on fixtures. Everything about that is arranged to fail towards running.
 test("the fixture-only jobs are skipped for a content-only change, and for nothing else", () => {
-  for (const id of ["browser", "lighthouse"]) {
-    const text = job(id);
+  for (const id of [...BROWSER_PARTS, "lighthouse"]) {
+    const text = oneJob(id);
     assert.match(text, /needs: \[scope\]/, id);
     // always(): a scope job that fails must not skip these.
     assert.ok(text.includes("if: ${{ always() && needs.scope.outputs.content_only != 'true' }}"), id);
   }
+  // The required check is skipped under the same condition, and no other: the parts are not skipped without it, nor it without them.
+  assert.ok(oneJob("browser").includes("if: ${{ always() && needs.scope.outputs.content_only != 'true' }}"));
   // The static checks build the real pages: they wait for nothing and are never skipped.
   assert.ok(!/^    (needs|if):/m.test(job("static")));
   const scope = job("scope");
@@ -557,4 +566,88 @@ test("every build of every site has LOOK=chart on", () => {
     const scripts = JSON.parse(readFileSync(new URL(`../sites/${site}/package.json`, import.meta.url), "utf8")).scripts;
     for (const name of Object.keys(scripts).filter((n) => /^build(:|$)/.test(n))) assert.match(scripts[name], /^LOOK=chart /, `${site} ${name}`);
   }
+});
+
+// The browser tests in parts, and the one check that waits for them.
+test("'Browser tests' is one job, and waits for every part", () => {
+  assert.equal(ci.split('name: "Browser tests"').length, 2, "two jobs have the required check's name");
+  const parts = ci.split("\n").filter((line) => /^  browser-[\w-]+:$/.test(line)).map((line) => line.trim().slice(0, -1));
+  assert.deepEqual(parts, BROWSER_PARTS);
+  const needs = /needs: \[([^\]]+)\]/.exec(oneJob("browser"))[1].split(", ");
+  assert.deepEqual(needs, ["scope", ...BROWSER_PARTS]);
+  // always(): a part that fails must reach the verdict, not skip it.
+  assert.match(oneJob("browser"), /if: \$\{\{ always\(\) && /);
+});
+
+/** The required check's script, run as Actions runs it, with each part's result. */
+function verdict(results) {
+  const step = oneJob("browser").split("- name: Every part passed\n")[1];
+  const script = step.split("run: |\n")[1].replace(/^ {10}/gm, "");
+  const env = Object.fromEntries(Object.entries(results).map(([k, v]) => [k, v]));
+  return spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], { env: { PATH: process.env.PATH, ...env }, encoding: "utf8" }).status;
+}
+// The results the check reads, by the name each is given in its env block: one for every part it waits for, and no other.
+const RESULTS = [...oneJob("browser").matchAll(/^ {10}([A-Z]+): \$\{\{ needs\.(browser-[\w-]+)\.result \}\}$/gm)].map((m) => [m[1], m[2]]);
+const PASSED = Object.fromEntries(RESULTS.map(([name]) => [name, "success"]));
+
+test("the required check passes only if every part succeeded: a failed, cancelled, skipped or missing part fails it", () => {
+  assert.deepEqual(RESULTS.map(([, part]) => part), BROWSER_PARTS, "a part is not read by the check");
+  assert.ok(oneJob("browser").includes(`for part in ${Object.keys(PASSED).join(" ")}; do`), "the loop does not read them all");
+  assert.equal(verdict(PASSED), 0);
+  for (const part of Object.keys(PASSED)) {
+    for (const result of ["failure", "cancelled", "skipped", ""]) assert.equal(verdict({ ...PASSED, [part]: result }), 1, `${part} ${result || "(no result)"}`);
+  }
+});
+
+test("the browser parts add no permission, secret or unpinned action", () => {
+  assert.equal(ci.split("\npermissions:").length, 2, "the workflow's one permissions block");
+  for (const id of [...BROWSER_PARTS, "browser"]) {
+    const text = oneJob(id);
+    assert.ok(!/permissions:|secrets\./.test(text), id);
+    for (const [, action] of text.matchAll(/uses: (\S+)/g)) assert.match(action, /^[\w-]+\/[\w-]+@[0-9a-f]{40}$/, `${id}: ${action}`);
+  }
+});
+
+// The apex's spec files are dealt out to the shards by shard.mjs. Run as the workflow runs it, the shards together
+// must list exactly the tests the whole suite lists: none dropped, none twice.
+const apex = oneJob("browser-apex");
+const SHARDS = JSON.parse(/shard: (\[[\d, ]+\])/.exec(apex)[1]);
+const apexDir = new URL("../sites/apex/", import.meta.url).pathname;
+
+function listed(script, env) {
+  const run = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], { cwd: apexDir, env: { ...process.env, ...env }, encoding: "utf8", maxBuffer: 1 << 28 });
+  assert.equal(run.status, 0, run.stderr);
+  const json = JSON.parse(run.stdout.slice(run.stdout.indexOf("\n{") + 1 || run.stdout.indexOf("{")));
+  const ids = [];
+  const walk = (suite, path) => {
+    for (const spec of suite.specs ?? []) for (const t of spec.tests) ids.push(`[${t.projectName}] ${[...path, spec.title].join(" › ")} (${spec.file}:${spec.line})`);
+    for (const child of suite.suites ?? []) walk(child, [...path, child.title]);
+  };
+  for (const top of json.suites) walk(top, [top.file]);
+  return ids.sort();
+}
+
+test("the apex's shards together run every test of the whole suite, each once", () => {
+  assert.deepEqual(SHARDS, SHARDS.map((_, i) => i + 1));
+  assert.match(apex, /SHARDS: \$\{\{ strategy\.job-total \}\}/, "the shard count is the matrix's, not a second number");
+  const step = apex.split("- name: Browser tests (this shard's spec files)\n")[1].split("run: |\n")[1].split(/\n {8}env:/)[0].replace(/^ {10}/gm, "");
+  assert.ok(step.includes("npx playwright test $files"));
+  const list = step.replace("npx playwright test $files", "npx playwright test --list --reporter=json $files");
+  const whole = listed("npx playwright test --list --reporter=json", {});
+  assert.ok(whole.length > 1000);
+  const union = SHARDS.flatMap((shard) => listed(list, { SHARD: String(shard), SHARDS: String(SHARDS.length) }));
+  assert.equal(union.length, whole.length, "a test was dropped or run twice");
+  assert.deepEqual(union.sort(), whole);
+});
+
+test("the shards are balanced by the seconds their spec files took: new tests count too", async () => {
+  const { listFiles, split, weigh } = await import("../packages/site-tools/shard.mjs");
+  const timings = JSON.parse(readFileSync(new URL("../sites/apex/tests/e2e/timings.json", import.meta.url), "utf8"));
+  const run = spawnSync("npx", ["playwright", "test", "--list", "--reporter=json"], { cwd: apexDir, encoding: "utf8", maxBuffer: 1 << 28 });
+  const weights = weigh(listFiles(() => run.stdout), timings);
+  const seconds = split(weights, SHARDS.length).map((shard) => shard.seconds);
+  const mean = seconds.reduce((a, b) => a + b) / seconds.length;
+  // Fails when added tests have thrown the split off: `cd sites/apex`, run the whole suite once with
+  // `PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/r.json npx playwright test --reporter=json`, then `node ../../packages/site-tools/shard.mjs --update /tmp/r.json`.
+  assert.ok(Math.max(...seconds) <= 1.1 * mean, `the heaviest shard is expected to take ${Math.max(...seconds).toFixed(0)} s, the mean ${mean.toFixed(0)} s: refresh tests/e2e/timings.json`);
 });

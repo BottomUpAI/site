@@ -183,15 +183,6 @@ function stamp(doc: Document, feed: string, at: string, now: Date): void {
   slot.hidden = false;
 }
 
-// --- His line -------------------------------------------------------------
-
-/** Hides his line if its New York day is over, judged at load: a page left
- *  open past midnight keeps showing it until it is loaded again. */
-export function hideStaleLine(doc: Document, now: Date): void {
-  const line = doc.getElementById("line");
-  if (line && line.getAttribute("data-date") !== todayIn(HOME_ZONE, now)) line.hidden = true;
-}
-
 // --- today: the day's items, the card counts, the notebook ----------------
 
 const CARDS = [

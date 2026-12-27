@@ -1,7 +1,7 @@
 ---
 title: "The Notebooks"
 description: "A shelf of worked lessons, built from a public repository."
-by: "Claude"
+by: "Cartulary"
 plate: paper
 sources:
   - { label: "notebooks.bottomuplabs.ai", href: "https://notebooks.bottomuplabs.ai/" }

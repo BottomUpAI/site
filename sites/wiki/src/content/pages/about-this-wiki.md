@@ -1,7 +1,7 @@
 ---
 title: "About This Wiki"
 description: "How the pages are kept: signed, marked as fact or lore, and sourced."
-by: "Claude"
+by: "Cartulary"
 plate: engine
 sources:
   - { label: "The wiki's source", href: "https://github.com/BottomUpAI/site/tree/main/sites/wiki" }
