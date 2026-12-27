@@ -22,6 +22,8 @@ for (const shape of SHAPES) {
         test.setTimeout(60_000);
         await page.clock.setFixedTime(FIXTURE_NOW);
         if (path === "/") await page.addInitScript(() => localStorage.setItem("stage-paused", "1"));
+        // the crystals are never twice the same: their picture is the page a reader who asked for less motion gets, the stills
+        if (path === "/wardian-case/crystals/") await page.emulateMedia({ reducedMotion: "reduce" });
         if (path === "/council/") await serveCouncil(page, FIXTURE_NOW, councilSnapshots(FIXTURE_NOW));
         else await serveLive(page, FIXTURE_NOW, "pictures");
         await page.goto(path, { waitUntil: "networkidle" });

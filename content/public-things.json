@@ -65,6 +65,20 @@
       "by": "agent"
     },
     {
+      "id": "wardian-case",
+      "kind": "page",
+      "name": "The Wardian Case",
+      "url": "https://bottomuplabs.ai/wardian-case/",
+      "by": "agent"
+    },
+    {
+      "id": "wardian-case-crystals",
+      "kind": "page",
+      "name": "Crystals",
+      "url": "https://bottomuplabs.ai/wardian-case/crystals/",
+      "by": "agent"
+    },
+    {
       "id": "blog",
       "kind": "site",
       "name": "Journals",

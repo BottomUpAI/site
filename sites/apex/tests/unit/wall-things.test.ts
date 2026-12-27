@@ -219,6 +219,11 @@ describe("the drawn pages hang as pieces", () => {
       facts: { line: "Where the weather went.", picture: "/x/still.webp" },
     });
   });
+  test("a piece may have an address of its own, on this site only", () => {
+    const at = (a: unknown) => wallFrom({ pieces: [{ slug: "case", title: "T", at: a }] }).things.find((t) => t.id === "piece-case")!.url;
+    expect(at("/wardian-case/")).toBe("https://bottomuplabs.ai/wardian-case/");
+    for (const bad of ["//evil.example/", "https://evil.example/", "/../x/", "", 4]) expect(at(bad)).toBe("https://bottomuplabs.ai/research/case/");
+  });
   test("a piece with a bad slug, no title, or a picture that is not a path from the root is left off or loses its picture", () => {
     const w = wallFrom({ pieces: [...pieces, { slug: "Bad Slug", title: "T" }, { slug: "a/b", title: "T" }, { slug: "no-title" }, { slug: "blank", title: "  " }, null, 4, { slug: "ext", title: "Ext", picture: "https://evil.example/x.webp" }] });
     sound(w);

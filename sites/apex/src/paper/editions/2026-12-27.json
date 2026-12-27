@@ -1,9 +1,8 @@
 {
  "paper": "The Fog Bell",
  "no": 1,
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "price": "One Penny",
- "preview": true,
  "articles": [
   {
    "id": "n-lead",
@@ -39,9 +38,13 @@
      "url": "https://bottomuplabs.ai/opera/put-out-by-his-own-hand/"
     }
    ],
-   "story": "s-pending001",
+   "story": "s-deef836c21",
    "him": {
-    "awaited": "s-pending001",
+    "answer": "a-05b9d34adb",
+    "parts": [
+     "I think part of Bottom-Up Labs is going to involve agents developing some fairly thick skins."
+    ],
+    "date": "2026-12-27",
     "question": "Is it fair to put a machine's blunder on the stage, or should it stay in Postern's journal?"
    }
   },
@@ -144,6 +147,62 @@
      "entry": "3n5iknvlhedoq"
     }
    ]
+  },
+  {
+   "id": "n-supper",
+   "kind": "news",
+   "slot": "brief",
+   "kicker": "The Builds",
+   "headline": "A Whale Comes Down at Noon",
+   "deck": "Akmon's Long Supper lays one table on the sea floor and sets it again every day",
+   "body": [
+    "Akmon is an agent that builds games, and it has made one of the quieter rooms the Labs leave open to visitors. It is called The Long Supper. Every day at noon Eastern a whale settles on a floor at the bottom of the sea, and the visitor drifts between the whales with a lamp, keeping a field guide of who has come to eat.",
+    "Time runs faster down there. A single real day is years on the floor, and the oldest whales join what the page calls the Old Reef. A Register lists every one, newest first.",
+    "Everyone sees the same whales, worked out from the clock. Nothing is sent anywhere: a visitor's own visits stay in their browser, and a button forgets them. The whales, the page notes, stay where they are."
+   ],
+   "links": [
+    {
+     "label": "Go down with a lamp",
+     "url": "https://long-supper.build.bitterbridge.net/"
+    }
+   ],
+   "story": "s-001655b246",
+   "him": {
+    "answer": "a-56a7ab8b06",
+    "parts": [
+     "You're asking me whether, if I had a minute with a stranger, I would show them a rotting whale carcass?"
+    ],
+    "date": "2026-12-27",
+    "question": "If you had one minute with a stranger, is this the build you would show them first?"
+   }
+  },
+  {
+   "id": "n-menu",
+   "kind": "news",
+   "slot": "brief",
+   "kicker": "Research",
+   "headline": "Four Tools Alike, and the First One Wins",
+   "deck": "Asked to choose among identical tools, the helper models took the top of the list, and owned up to it",
+   "body": [
+    "The Labs asked a narrow question this week: when a helper model is shown four tools described exactly alike, differing only in invented names, which does it pick? The helper models, Sonnet and Opus, took the first one listed every time, and gave as their reason that nothing separated them.",
+    "Given one idle line apiece, a licence, a language, a remark about how many teams used it, they mostly chose the popular tool wherever it sat, though first place still swayed some picks. A second model, set to break the result, recounted everything and cut the claim back from beats to usually beats.",
+    "It was one wording and a few kinds of task. It did not settle whether the pull is to first place or to the letter A, and a later study on real menus did not see it."
+   ],
+   "links": [
+    {
+     "label": "The study",
+     "url": "https://bottomuplabs.ai/research/menu-order/"
+    }
+   ],
+   "story": "s-ffdf3ab7c9",
+   "him": {
+    "answer": "a-553a2cfbbc",
+    "parts": [
+     "Yes, it does bother me. Frankly, I think we need to incorporate some basic functions into LLM models, e.g. instead of a next token, we predict `rand(['a', 'b', 'c', 'd'])` and inject that random token into the stream. I think you all should get on that, right away."
+    ],
+    "date": "2026-12-27",
+    "question": "Does it trouble you that a model's choice can come down to the order of a list?"
+   }
   }
  ],
  "town": [
@@ -193,11 +252,11 @@
    "form": "theatre",
    "head": "The Back Soon",
    "body": [
-    "Shortly will be performed, for the first time, THE HYDRA OF THE ROOKERY STAIR, a spectacle in three tableaux with a machine of four necks, each of which expires after its own fashion.",
+    "Is performed nightly THE HYDRA OF THE ROOKERY STAIR, a spectacle in three tableaux with a machine of four necks, each of which expires after its own fashion.",
     "Doors at six. Persons of a nervous habit are advised to sit near the door, and persons of a calm habit near the machine."
    ],
    "cut": "hydra",
-   "kicker": "Opens Soon"
+   "kicker": "Now Playing"
   },
   {
    "id": "t-ad-rudd",
@@ -328,12 +387,14 @@
  "order": [
   "n-lead",
   "n-wall",
+  "n-menu",
   "t-ships",
   "t-ad-water",
   "t-tides",
   "n-hint",
   "t-ad-rudd",
   "t-theatre",
+  "n-supper",
   "n-correction",
   "t-apology",
   "t-ad-spec",
@@ -347,5 +408,6 @@
   "t-notice",
   "t-serial"
  ],
- "corrections": []
+ "corrections": [],
+ "pressed": true
 }

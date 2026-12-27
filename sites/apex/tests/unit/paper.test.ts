@@ -14,7 +14,7 @@ import { webpSize } from "../../src/paper/files";
 
 const site = fileURLToPath(new URL("../..", import.meta.url));
 const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url));
-const real = JSON.parse(readFileSync(join(site, "src/paper/editions/2026-12-26.json"), "utf8"));
+const real = JSON.parse(readFileSync(join(site, "src/paper/editions/2026-12-27.json"), "utf8"));
 const names = cutNames(join(site, "src/paper"));
 const ONE_PIXEL = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
 const cuts: Cuts = Object.fromEntries(names.map((n) => [n, { src: `/c/${n}.webp`, w: 10, h: 10 }]));
@@ -38,9 +38,15 @@ function folder(files: Record<string, unknown>) {
 }
 
 describe("the door", () => {
-  test("the first edition would pass as it is once pressed, and unpressed it is not public", () => {
-    expect(paperOpen(folder({ "2026-12-26": { ...real, pressed: false } }))).toBe(false);
-    expect(problems({ ...real, preview: undefined, pressed: true, articles: real.articles.map((a: { him?: unknown }) => ({ ...a, him: undefined })) }, "2026-12-26", names)).toEqual([]);
+  test("the first edition passes as it is, and unpressed it would not be public", () => {
+    expect(paperOpen(folder({ "2026-12-27": { ...real, pressed: false } }))).toBe(false);
+    expect(problems(real, "2026-12-27", names)).toEqual([]);
+  });
+  test("he may answer beside more than one story, but no answer is printed twice, and his face is shown once", () => {
+    const hims = real.articles.filter((a: { him?: unknown }) => a.him);
+    expect(hims.length).toBe(3);
+    const twice = { ...real, articles: real.articles.map((a: { him?: unknown }) => (a.him ? { ...a, him: hims[0].him } : a)) };
+    expect(problems(twice, "2026-12-27", names).join()).toMatch(/printed twice/);
   });
   test("the first edition says Postern's overnight, with no Mr", () => {
     expect(JSON.stringify(real)).not.toContain("Mr Postern");
@@ -83,13 +89,13 @@ describe("the door", () => {
   });
   test("a pressed edition whose date is not its file's name, or that is a preview, or whose town is not fiction, is refused", () => {
     expect(problems(pressed({ date: "2030-01-06" }), "2030-01-05", names).join()).toMatch(/not the file's name/);
-    expect(problems(pressed({ preview: true }), "2026-12-26", names).join()).toMatch(/preview/);
+    expect(problems(pressed({ preview: true }), "2026-12-27", names).join()).toMatch(/preview/);
     const ed = pressed();
     ed.town[0].fiction = false;
-    expect(problems(ed, "2026-12-26", names).join()).toMatch(/fiction/);
+    expect(problems(ed, "2026-12-27", names).join()).toMatch(/fiction/);
     const t = pressed();
     t.town[0].links = [{ label: "x", url: "https://bottomuplabs.ai/" }];
-    expect(problems(t, "2026-12-26", names).join()).toMatch(/town item has no/);
+    expect(problems(t, "2026-12-27", names).join()).toMatch(/town item has no/);
   });
 });
 
@@ -153,7 +159,7 @@ describe("the links to it", () => {
     const list = join(mkdtempSync(join(tmpdir(), "things-")), "public-things.json");
     const was = process.env["PAPER_DIR"];
     try {
-      process.env["PAPER_DIR"] = folder({ "2026-12-26": real });
+      process.env["PAPER_DIR"] = folder({ "2026-12-27": { ...real, pressed: false } });
       expect(paperThings(list)).toEqual([]);
       process.env["PAPER_DIR"] = folder({ "2030-01-05": pressed({ date: "2030-01-05" }) });
       expect(paperThings(list).map((t) => t.url)).toEqual(["https://bottomuplabs.ai/paper/"]);
@@ -181,7 +187,7 @@ describe("builds", { timeout: 300_000 }, () => {
   };
   const read = (out: string, p: string) => readFileSync(join(out, p), "utf8");
   test("with no edition public (the first one in the folder, unpressed) there is no room, no link and no credit", () => {
-    const out = build(folder({ "2026-12-26": real }));
+    const out = build(folder({ "2026-12-27": { ...real, pressed: false } }));
     expect(existsSync(join(out, "paper"))).toBe(false);
     for (const p of ["index.html", "credits/index.html", "about/index.html"]) expect(read(out, p), p).not.toMatch(/Fog Bell|\/paper\//);
   });

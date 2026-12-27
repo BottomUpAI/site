@@ -12,7 +12,7 @@ An edition is the newsroom's JSON (small-council, `newsroom/editions/<date>.json
 
 ## His block
 
-On an article, `him` is one of: `{answer, parts, question, date}` (his words, exactly, each run between ellipses, with the question and the day), `{unreached}` (the paper's own line, "Could not be reached before press."), or absent (nothing). The site only prints what the newsroom's proof passed; it writes no word for him. A proof's `awaited` and `preview` are refused.
+On an article (more than one may have it), `him` is one of: `{answer, parts, question, date}` (his words, exactly, each run between ellipses, with the question and the day), `{unreached}` (the paper's own line, "Could not be reached before press."), or absent (nothing). The site only prints what the newsroom's proof passed; it writes no word for him. A proof's `awaited` and `preview` are refused.
 
 His engraved picture goes at `sites/apex/src/paper/cuts/sailor.webp` (lossless WebP, as `make_cuts.py` writes). With the file the first block that has him shows it beside his words; without it the page is the same, without the face. Alt text is in `gate.mjs`.
 

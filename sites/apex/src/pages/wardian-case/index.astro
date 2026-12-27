@@ -1,0 +1,22 @@
+---
+// /wardian-case/: a glazed case with drawers, for things that grow. It holds one piece so far (crystals); the other drawers are shut
+// and unlabelled, and nothing says what will be in them.
+import Base from "../../layouts/Base.astro";
+import { PIECES } from "../../wardian/pieces.ts";
+import "../../rooms/room.css";
+import "../../styles/wardian.css";
+const shut = 5;
+---
+
+<Base title="The Wardian Case · Bottom-Up Labs" description="A glazed case for things that grow, one drawer open so far: crystals, computed live from local rules." path="/wardian-case/">
+  <h1 class="wc-title">The Wardian Case</h1>
+  <div class="wc-case">
+    <ul class="wc-front">
+      {PIECES.map((p) => (
+        <li class="wc-door"><a href={p.href}><span class="wc-plate">{p.name}</span><span class="wc-pull" aria-hidden="true"></span></a></li>
+      ))}
+      {Array.from({ length: shut }, () => <li class="wc-door wc-shut" aria-hidden="true"><span class="wc-plate"></span><span class="wc-pull"></span></li>)}
+    </ul>
+  </div>
+  <p class="wc-foot">Named for Nathaniel Bagshaw Ward, a London physician who kept moth cocoons in sealed bottles, saw a fern grow there on its own water, and had a glass-and-wood case built in which ferns thrived; he first shipped one in 1833.</p>
+</Base>

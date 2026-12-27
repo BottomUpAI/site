@@ -9,7 +9,7 @@ drawer?, first?, by, machine}]}`. The tests are `sites/apex/tests/unit/wall-thin
 |---|---|---|
 | a game (framed) | each `build` entry of `content/public-things.json`: name, line, picture, link, built date, host (from the link), `app` (an app's card carries the note "Sign in with Bluesky, by invitation." and "Invitation only", any other "Open to anyone": the old Builds page's two words) | Akmon |
 | a study, in the research case | each file in `sites/apex/src/content/research/`: title, date, its `specimen` (the small object it is drawn as), its chart's kind, the counts its chart draws | Council |
-| a drawn page (a framed picture) | each `sites/apex/src/research/<page>/piece.ts` (the weather map): title, line, date, and the page's `wall.webp` (a small crop; else its `still.webp`) | Council |
+| a drawn page (a framed picture) | each `sites/apex/src/research/<page>/piece.ts` (the weather map), and `sites/apex/src/wardian/piece.ts` (`at` gives its own address): title, line, date, and the page's `wall.webp` (a small crop; else its `still.webp`) | Council |
 | a key on the rail | each `agent` entry of `content/public-things.json`: the name and the agent's page | the agent |
 | the bell | the `council` entry of `content/public-things.json` | Council |
 | the tide gauge | nothing: a decorative object that links nowhere | Council |

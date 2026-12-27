@@ -55,7 +55,8 @@ export function problems(ed, stem, cutNames) {
   if (ed.price !== undefined && !str(ed.price)) out.push("price is not a line");
   if (!Array.isArray(ed.articles) || ed.articles.length === 0) return [...out, "no articles"];
   const ids = new Set(), cuts = new Set(["lamp", "bell"]);   // the two on the masthead's ears
-  let leads = 0, hims = 0;
+  let leads = 0;
+  const answers = new Set();
   const cut = (at, c) => {
     if (c === undefined) return;
     if (!cutNames.includes(c) || c === "sailor") out.push(`${at}: no cut called ${JSON.stringify(c)}`);
@@ -86,13 +87,14 @@ export function problems(ed, stem, cutNames) {
     if (a.agent_quotes !== undefined && !Array.isArray(a.agent_quotes)) out.push(`${at}: agent_quotes is not a list`);
     for (const q of Array.isArray(a.agent_quotes) ? a.agent_quotes : []) if (!q || !str(q.text) || typeof q.agent !== "string" || !HANDLE.test(q.agent) || HIS.has(q.agent)) out.push(`${at}: an agent's quotation has no words, or no agent handle, or is credited to him`);
     if (a.him !== undefined && a.him !== null) {
-      hims++;
       const h = a.him, kinds = typeof h === "object" && !Array.isArray(h) ? ["answer", "unreached", "awaited"].filter((k) => k in h) : [];
       if (kinds.length !== 1) out.push(`${at}: his block is none of: an answer, unreached`);
       else if (kinds[0] === "awaited") out.push(`${at}: his block still awaits an answer: a pressed edition does not`);
       else if (kinds[0] === "unreached") { if (!str(h.unreached)) out.push(`${at}: unreached names no question`); }
       else {
         if (!str(h.answer)) out.push(`${at}: his answer names no stored answer`);
+        else if (answers.has(h.answer)) out.push(`${at}: the same answer of his is printed twice`);
+        else answers.add(h.answer);
         if (!strs(h.parts) || !h.parts.every(clean)) out.push(`${at}: his words are not a list of runs`);
         if (!str(h.question)) out.push(`${at}: his answer has no question beside it`);
         if (!realDate(h.date) || h.date > ed.date) out.push(`${at}: his answer has no real date, or is dated after the paper`);
@@ -100,7 +102,6 @@ export function problems(ed, stem, cutNames) {
     }
   });
   if (leads !== 1) out.push("the edition has not exactly one lead");
-  if (hims > 1) out.push("his block appears on more than one article");
   (Array.isArray(ed.town) ? ed.town : []).forEach((t, n) => {
     const at = item(t, n, "town");
     if (!at) return;
