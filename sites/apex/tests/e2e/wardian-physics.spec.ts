@@ -1,11 +1,9 @@
-// The live crystals, on the page's own shaders (the page's ?wctest mode stops its clock and lets the test drive the chip by hand and read the
+// The live crystals that run on the chip, on the page's own shaders (the page's ?wctest mode stops its clock and lets the test drive the chip by hand and read the
 // fields back): the same arithmetic as the processor versions the unit tests use, and the symmetry each drawer's lattice promises, measured on
 // the numbers and not on the picture. Chromium runs them on its software renderer here, so the lattices are small and the runs short.
 import { expect, test, type Page } from "@playwright/test";
 import { SnowRef, hexd, rot60 } from "../../src/wardian/snow-ref";
 import { snowParams } from "../../src/wardian/snow";
-import { SolidRef } from "../../src/wardian/solid-ref";
-import { BISMUTH } from "../../src/wardian/solid";
 
 const open = async (page: Page, query: string) => {
   await page.goto(`/wardian-case/crystals/?wctest&hold&${query}`);
@@ -37,31 +35,37 @@ test("snow: the shader and the processor version agree, and the six arms are ali
   expect(cells).toBeGreaterThan(3000); expect(bad).toBe(0);
 });
 
-test("copper: the four arms are alike (the phase-field's four-fold anisotropy, on the field)", async ({ page }) => {
-  const L = 192;
-  await open(page, `drawer=copper&L=${L}&noise=0`);
-  await grow(page, 3200);
-  const g = await field(page), m = L / 2;
-  // reach along the four diagonals (the arms run along the lattice diagonals; the picture is turned to show them upright)
-  const reach = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([dx, dy]) => { let r = 0; for (let s = 1; s < m - 3; s++) if (g[((m + dy! * s) * L + m + dx! * s) * 4]! > 0.5) r = s; return r; });
-  expect(Math.min(...reach)).toBeGreaterThan(20);
-  expect(Math.max(...reach) - Math.min(...reach)).toBeLessThanOrEqual(Math.max(...reach) * 0.08);
-  // and not the axes: between the arms there is liquid
-  expect(g[((m + 40) * L + m) * 4]!).toBeLessThan(0.5);
+// copper, with the lever held by hand at one end or the other (the slider, then the page's `manual`)
+async function copper(page: Page, L: number, ticks: number, lever: number, noise = 0) {
+  await open(page, `drawer=copper&L=${L}&noise=${noise}`);
+  await page.evaluate((v) => { (document.querySelector("[data-lever]") as HTMLInputElement).value = String(v * 1000); (window as unknown as { __wc: { manual(): void } }).__wc.manual(); }, lever);
+  await grow(page, ticks);
+  return field(page);
+}
+const reachAlong = (g: number[], L: number, dx: number, dy: number) => { const m = L / 2; let r = 0; for (let s = 1; s < m - 3; s++) if (g[((m + dy * s) * L + m + dx * s) * 4]! > 0.5) r = s; return r; };
+
+test("copper: four arms stand on the axes, whole, from the centre to near the tip", async ({ page }) => {
+  const L = 192, g = await copper(page, L, 2600, 1), m = L / 2;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    const r = reachAlong(g, L, dx, dy);
+    expect(r).toBeGreaterThan(30);
+    let gap = 0; for (let s = 1; s < r - 4; s++) if (g[((m + dy * s) * L + m + dx * s) * 4]! <= 0.5) gap++;
+    expect(gap).toBe(0);                                      // solid down the arm's middle line: no channel (the old sign split the arms)
+  }
+  const arms = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => reachAlong(g, L, dx!, dy!));
+  expect(Math.max(...arms) - Math.min(...arms)).toBeLessThanOrEqual(Math.max(...arms) * 0.08);
+  const diag = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([dx, dy]) => reachAlong(g, L, dx!, dy!));
+  expect(Math.max(...diag)).toBeLessThan(Math.min(...arms) * 0.5);   // and not the diagonals
 });
 
-test("bismuth: the shader and the processor version grow the same crystal (noise off)", async ({ page }) => {
-  const n = 24;
-  await open(page, `drawer=bismuth&n=${n}&noise=0&seedR=4&k1=40`);
-  await grow(page, 300);
-  const g = await field(page), tx = Math.ceil(Math.sqrt(n)), w = tx * n;
-  const kind = { ...BISMUTH, n, tx, seedR: 4, noise: 0, k1: 40 };
-  const ref = new SolidRef(kind, 0.7, 0.5); ref.step(300);
-  let diff = 0, solid = 0;
-  for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const a = g[((y + Math.floor(z / tx) * n) * w + x + (z % tx) * n) * 4 + 1]! >= 1, b = ref.f[x + n * (y + n * z)]! >= 1;
-    if (a) solid++; if (a !== b) diff++;
-  }
-  expect(solid).toBeGreaterThan(8 ** 3 * 1.3);
-  expect(diff).toBeLessThanOrEqual(solid * 0.03);
+test("copper: the lever is a cause: a rich bath and a lean one grow different trees", async ({ page }) => {
+  const L = 192, ticks = 2600, tree = async (lever: number) => {
+    const g = await copper(page, L, ticks, lever, 0.9); let solid = 0, edge = 0;
+    for (let y = 1; y < L - 1; y++) for (let x = 1; x < L - 1; x++) { const a = g[(y * L + x) * 4]! > 0.5; if (a) { solid++; if (g[(y * L + x + 1) * 4]! <= 0.5 || g[(y * L + x - 1) * 4]! <= 0.5 || g[((y + 1) * L + x) * 4]! <= 0.5 || g[((y - 1) * L + x) * 4]! <= 0.5) edge++; } }
+    const reach = Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => reachAlong(g, L, dx!, dy!)));
+    return { reach, rough: edge / Math.max(reach, 1) };       // tip distance, and boundary cells per cell of arm: side branches
+  };
+  const lean = await tree(0), rich = await tree(1);
+  expect(rich.reach).toBeGreaterThan(lean.reach * 1.5);       // tip speed
+  expect(rich.rough).toBeGreaterThan(lean.rough * 1.3);       // more boundary for the length: side branches
 });

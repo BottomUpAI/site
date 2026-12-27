@@ -1,15 +1,15 @@
-// Copper, on the graphics chip: the phase-field model of dendritic growth in the form R. Kobayashi gave it ("Modeling and numerical simulations of
-// dendritic crystal growth", Physica D 63, 1993; known to us by its record, written out here from the textbook form). Two fields on a square lattice: the phase p (1 in the metal, 0 in the liquid, a thin
-// diffuse interface between) and the temperature T. The interface moves as
-//   tau dp/dt = div(e^2 grad p) + d/dx(e e' dp/dy) - d/dy(e e' dp/dx) + p (1 - p) (p - 1/2 + m(T)),   m(T) = (a / pi) atan(g (Teq - T)),
+// Copper, on the graphics chip: a phase-field model of dendritic growth in the form of Kobayashi's (Physica D 63, 1993; known to us by its record, not read).
+// Two fields on a square lattice: the phase p (1 in the metal, 0 in the liquid, a thin diffuse interface between) and the temperature T. The interface moves as
+//   tau dp/dt = div(e^2 grad p) - d/dx(e e' p_y) + d/dy(e e' p_x) + p (1 - p) (p - 1/2 + m(T)),   m(T) = (a / pi) atan(g (Teq - T)),
 //   dT/dt = lap T + K dp/dt,                                 with e(theta) = e0 (1 + delta cos(4 theta)), theta the direction of grad p.
-// The four-fold e(theta) is the whole of the anisotropy (a cubic metal). As written here the arms come out along the lattice's diagonals, not its axes, so the picture is turned 45 degrees to stand them up; a review suspects the sign of the cross term (e e') differs from Kobayashi's, which would make this his model with a different anisotropy, not his. Side branches come
-// from a small noise in the driving term. The lever is the undercooling, 1 - T at the start.
+// The cross terms are what -dF/dp is for the energy F = 1/2 e(theta)^2 |grad p|^2 (their signs checked against the FiPy documentation's anisotropic example). The four-fold
+// e(theta) is the whole of the anisotropy (a cubic metal): it stands the arms on the axes. Side branches come from a small noise in the driving term.
+// The lever cools the whole bath: it is added to (Teq - T) everywhere.
 import { program, target, pass, read, upload, type GL, type Target } from "./gl.ts";
 
 const FS = `#version 300 es
 precision highp float; precision highp int;
-uniform sampler2D S; uniform int iL, iTick; uniform float tau, e0, delta, kk, alpha, gam, teq, dx, dt, noise, t0;
+uniform sampler2D S; uniform int iL, iTick; uniform float tau, e0, delta, kk, alpha, gam, teq, dx, dt, noise, t0, cool;
 out vec4 o;
 vec2 at(ivec2 p) { return texelFetch(S, clamp(p, ivec2(0), ivec2(iL - 1)), 0).rg; }
 float hash(ivec2 v) { return fract(sin(dot(vec2(v) + float(iTick) * 0.37, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -29,9 +29,9 @@ void main() {
     float e = e0 * (1.0 + delta * c4), e1 = -4.0 * e0 * delta * s4, e2 = -16.0 * e0 * delta * c4;
     float a = (px * px * pxy - px * py * pxx + px * py * pyy - py * py * pxy) / g2;       // grad theta . grad p
     float bb = -(py * py * pxx - 2.0 * px * py * pxy + px * px * pyy) / g2;               // theta_x p_y - theta_y p_x
-    div = e * e * lap + 2.0 * e * e1 * a + (e1 * e1 + e * e2) * bb;
+    div = e * e * lap + 2.0 * e * e1 * a - (e1 * e1 + e * e2) * bb;
   }
-  float m = alpha / 3.14159265 * atan(gam * (teq - s.y));
+  float m = alpha / 3.14159265 * atan(gam * (teq - s.y + cool));
   float ph = s.x, react = ph * (1.0 - ph) * (ph - 0.5 + m + noise * (hash(p) - 0.5));
   float dp = dt / tau * (div + react);
   float lapT = (at(p + ivec2(1, 0)).y + at(p - ivec2(1, 0)).y + at(p + ivec2(0, 1)).y + at(p - ivec2(0, 1)).y - 4.0 * s.y) / (dx * dx);
@@ -46,8 +46,8 @@ out vec4 o;
 vec4 at(vec2 l) { vec2 f = floor(l - 0.5), w = l - 0.5 - f; ivec2 i = ivec2(f);
   return mix(mix(texelFetch(S, i, 0), texelFetch(S, i + ivec2(1, 0), 0), w.x), mix(texelFetch(S, i + ivec2(0, 1), 0), texelFetch(S, i + ivec2(1, 1), 0), w.x), w.y); }
 void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * px) / px.y; vec2 ur = vec2(uv.x + uv.y, uv.y - uv.x) * 0.7071068;   // the arms grow along the lattice diagonals; the picture is turned so they stand upright
-  vec2 l = ur * 2.0 * view + float(iL) * 0.5;
+  vec2 uv = (gl_FragCoord.xy - 0.5 * px) / px.y;
+  vec2 l = uv * 2.0 * view + float(iL) * 0.5;
   vec3 bg = mix(vec3(0.075, 0.095, 0.15), vec3(0.17, 0.215, 0.32), smoothstep(1.0, 0.0, length(uv * 1.5)));
   float e = 1.1; vec4 v = at(l);
   float px1 = 2.0 * view / px.y;
@@ -62,15 +62,17 @@ void main() {
   o = vec4(mix(haze, metal, cover), 1.0);
 }`;
 
+const U0 = 0.6, LO = 0.55, HI = 1.0;   // undercooling the bath starts at, and the lever's range
+
 export class Dendrite {
   g: GL; sim: WebGLProgram; drawP: WebGLProgram; a: Target; b: Target; L: number;
-  ticks = 0; lastDraw = 0; tpf = 14; view = 60; reached = 0; under = 0.6; seed = 1;
-  // The numbers are ours (a lattice spacing of 0.03, a 4-fold anisotropy of 0.08), set by trial until a fern grew; the paper was not read
-  P = { tau: 0.0003, e0: 0.01, delta: 0.08, kk: 2, alpha: 0.9, gam: 10, teq: 1, dx: 0.03, dt: 0.0001, noise: 0.004 };
+  ticks = 0; lastDraw = 0; tpf = 14; view = 60; reached = 0; under = U0; seed = 1;
+  // The numbers are ours (a lattice spacing of 0.03, a 4-fold anisotropy of 0.045), set by trial until side branches grew; the paper was not read
+  P = { tau: 0.0003, e0: 0.01, delta: 0.045, kk: 2.2, alpha: 0.9, gam: 10, teq: 1, dx: 0.03, dt: 0.0001, noise: 0.9 };
   constructor(g: GL, L = 512) {
     this.g = g; this.L = L;
     this.sim = program(g, FS); this.drawP = program(g, DRAW);
-    const q = new URLSearchParams(location.search); if (q.has("wctest")) for (const k of Object.keys(this.P)) if (q.has(k)) (this.P as Record<string, number>)[k] = +q.get(k)!;   // trials
+    const q = new URLSearchParams(location.search); if (q.has("wctest") && q.has("noise")) this.P.noise = +q.get("noise")!;   // the tests turn the noise off
     this.a = target(g, L, L, 2); this.b = target(g, L, L, 2);
   }
   start(seed: number) {
@@ -80,14 +82,14 @@ export class Dendrite {
     for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const i = (y * L + x) * 2, r = Math.hypot(x - L / 2, y - L / 2); d[i] = r < 4 ? 1 : 0; d[i + 1] = this.t0(); }
     upload(g, this.a, d, 2);
   }
-  t0() { return 1 - this.under; }
-  /** the lever is the undercooling, but only at the edge of the box and in the haze: the field is already laid, so on this drawer it barely changes the tree (a known limit, in the PR) */
-  setLever(v: number) { const q = new URLSearchParams(location.search); this.under = q.has("under") && q.has("wctest") ? +q.get("under")! : 0.75 + 0.2 * Math.max(0, Math.min(1, v)); }
+  t0() { return 1 - U0; }
+  /** The lever cools the whole bath evenly: the undercooling is added to the driving term (Teq - T) everywhere at once, not only at the box's edge. */
+  setLever(v: number) { this.under = LO + (HI - LO) * Math.max(0, Math.min(1, v)); }
   step(n: number) {
     const { g, P, L } = this;
     for (let i = 0; i < n; i++) {
       this.ticks++;
-      pass(g, this.sim, this.b, { S: this.a, iL: L, iTick: this.ticks, ...P, delta: P.delta, t0: this.t0() });
+      pass(g, this.sim, this.b, { S: this.a, iL: L, iTick: this.ticks, ...P, delta: P.delta, t0: this.t0(), cool: this.under - U0 });
       [this.a, this.b] = [this.b, this.a];
     }
   }
@@ -96,9 +98,9 @@ export class Dendrite {
     if (this.ticks - this.lastReach < 300 && this.ticks >= this.lastReach) return this.lastR;
     this.lastReach = this.ticks; return (this.lastR = this.reach0());
   }
-  private reach0(): number {   // the arms run along the diagonals (the picture is turned to stand them up), so read those, in cells along the arm
+  private reach0(): number {   // the arms stand on the axes: read along them, in cells
     const { L } = this, f = read(this.g, this.a, 0, 0, L, L), c = L / 2; let r = 0;
-    for (let i = 0; i < c; i++) for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const) if (f[((c + sy * i) * L + c + sx * i) * 4]! > 0.5) r = Math.max(r, i * Math.SQRT2);
+    for (let i = 0; i < c; i++) for (const [sx, sy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (f[((c + sy * i) * L + c + sx * i) * 4]! > 0.5) r = Math.max(r, i);
     return r;
   }
   progress() { this.reached = this.reach(); return Math.min(1, this.reached / (this.L * 0.3)); }

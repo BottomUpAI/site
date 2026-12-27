@@ -55,7 +55,7 @@ export function target(g: GL, w: number, h: number, channels: 1 | 2 | 4 = 4, byt
   return { tex, fbo, w, h };
 }
 
-type U = Record<string, number | number[] | Target>;
+type U = Record<string, number | number[] | Float32Array | Target>;
 /** Draw one full-screen pass of `prog` into `to` (null: the canvas), with uniforms by name; a Target is bound as a texture unit in order. */
 export function pass(g: GL, prog: WebGLProgram, to: Target | null, u: U, w = 0, h = 0) {
   const { gl } = g;
@@ -67,7 +67,7 @@ export function pass(g: GL, prog: WebGLProgram, to: Target | null, u: U, w = 0, 
     const v = u[k]!, loc = gl.getUniformLocation(prog, k);
     if (!loc) continue;
     if (typeof v === "number") (Number.isInteger(v) && k[0] === "i" ? gl.uniform1i(loc, v) : gl.uniform1f(loc, v));
-    else if (Array.isArray(v)) { if (v.length === 9) gl.uniformMatrix3fv(loc, false, v); else [gl.uniform1fv, gl.uniform2fv, gl.uniform3fv, gl.uniform4fv][v.length - 1]!.call(gl, loc, v); }
+    else if ("length" in v) { if (v.length === 9) gl.uniformMatrix3fv(loc, false, v); else [gl.uniform1fv, gl.uniform2fv, gl.uniform3fv, gl.uniform4fv][Math.min(v.length, 4) - 1]!.call(gl, loc, v); }   // a longer array is a vec4 array
     else { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(loc, unit++); }
   }
   gl.drawArrays(gl.TRIANGLES, 0, 3);

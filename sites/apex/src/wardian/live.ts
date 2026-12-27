@@ -1,11 +1,12 @@
 // The crystals page, drawn on the graphics chip. One canvas and one context for all the drawers; each drawer is a Specimen (snow.ts,
-// solid.ts, dendrite.ts) that owns its textures while it is open. This file does the pacing: a few ticks a frame that a governor
+// hopper.ts, dendrite.ts) that owns its textures while it is open. This file does the pacing: a few ticks a frame that a governor
 // scales to what the device manages (about 50 a second is the aim), nothing while the tray is off screen or the tab hidden, a finished
 // crystal left alone (no ticks, no draws), and then a slow fade and a quiet start of the next.
 import type { GL } from "./gl.ts";
 import { Snow } from "./snow.ts";
 import { Dendrite } from "./dendrite.ts";
-import { Solid, BISMUTH, type Kind } from "./solid.ts";
+import { Hopper } from "./hopper.ts";
+import { Quartz } from "./quartz.ts";
 
 export interface Specimen {
   tpf: number;                          // ticks a frame at 60 frames a second, before the governor
@@ -18,10 +19,9 @@ export interface Specimen {
   load?(d: Float32Array, ticks: number): void;   // a state grown elsewhere (the tools that make the stills and the film)
   dispose(): void;
 }
-// ?n=48 and the like (tests and trials only): the same model on a smaller lattice, for a machine with no graphics chip
-const trial = (): Record<string, number> => { const q = new URLSearchParams(location.search), o: Record<string, number> = {}; if (q.has("wctest")) q.forEach((v, k) => { if (/^(n|L|k1|k2|B|Q|noise|seedR)$/.test(k)) o[k] = +v; }); return o; };
-const solid = (): Kind => { const t = trial(), k = { ...BISMUTH, ...t }; if (t["n"]) { k.tx = Math.ceil(Math.sqrt(k.n)); k.reach = BISMUTH.reach * k.n / BISMUTH.n; if (!t["seedR"]) k.seedR = Math.max(2, Math.round(BISMUTH.seedR * k.n / BISMUTH.n)); } return k; };
-const MAKE: Record<string, (g: GL) => Specimen> = { snow: (g) => new Snow(g, trial()["L"] ?? 576), bismuth: (g) => new Solid(g, solid()), copper: (g) => new Dendrite(g, trial()["L"] ?? 512) };
+// ?L=192 (tests only): the same model on a smaller lattice, for a machine with no graphics chip
+const trial = (): Record<string, number> => { const q = new URLSearchParams(location.search), o: Record<string, number> = {}; if (q.has("wctest")) q.forEach((v, k) => { if (/^L$/.test(k)) o[k] = +v; }); return o; };
+const MAKE: Record<string, (g: GL) => Specimen> = { snow: (g) => new Snow(g, trial()["L"] ?? 576), bismuth: (g) => new Hopper(g), copper: (g) => new Dendrite(g, trial()["L"] ?? 512), quartz: (g) => new Quartz(g) };
 export const liveDrawers = () => Object.keys(MAKE);
 
 export interface Hooks { say(s: string): void; setLever(v: number): void; lever(): number; show(id: string): void }

@@ -59,10 +59,10 @@ test.describe("reduced motion", () => {
 
 test.describe("no scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("the stills of all three drawers, with alt text", async ({ page }) => {
+  test("the stills of all four drawers, with alt text", async ({ page }) => {
     await page.goto(PAGE);
     const imgs = page.locator(".wc img");
-    await expect(imgs).toHaveCount(3);
+    await expect(imgs).toHaveCount(4);
     for (const img of await imgs.all()) expect((await img.getAttribute("alt"))!.length).toBeGreaterThan(40);
     await expect(page.getByRole("slider")).toHaveCount(0);
   });
