@@ -8,7 +8,7 @@
 // --frames  a numbered picture of the tray every `every` ticks, for the film
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SnowRef } from "../../sites/apex/src/wardian/snow-ref.ts";
 import { snowParams } from "../../sites/apex/src/wardian/snow.ts";
@@ -26,7 +26,9 @@ const SNOW_L = 576, k = BISMUTH;
 const model = {
   snow: () => {
     const f = new SnowRef(SNOW_L, snowParams(seed, 0)), tgt = f.R * 0.55;
-    return { ticks: () => f.ticks, progress: () => Math.min(1, f.reach() / tgt), lever: (p) => { f.p = snowParams(seed, p); }, step: (n) => f.step(n),
+    const sv = opt("save", "");   // --save file: keep the field at each mark, and pick up from it if the run is stopped (a crash on a loaded machine costs half an hour)
+    if (sv && existsSync(sv)) { const d = new Float32Array(readFileSync(sv).buffer.slice(0)); for (let i = 0; i < SNOW_L * SNOW_L; i++) { f.a[i] = d[i * 4]; f.b[i] = d[i * 4 + 1]; f.c[i] = d[i * 4 + 2]; f.d[i] = d[i * 4 + 3]; } f.ticks = +readFileSync(sv + ".t", "utf8"); console.log("resumed at", f.ticks); }
+    return { ticks: () => f.ticks, progress: () => Math.min(1, f.reach() / tgt), lever: (p) => { f.p = snowParams(seed, Math.sqrt(p)); }, step: (n) => f.step(n),
       pack: () => { const d = new Float32Array(SNOW_L * SNOW_L * 4); for (let i = 0; i < SNOW_L * SNOW_L; i++) { d[i * 4] = f.a[i]; d[i * 4 + 1] = f.b[i]; d[i * 4 + 2] = f.c[i]; d[i * 4 + 3] = f.d[i]; } return d; } };
   },
   bismuth: () => {
@@ -40,6 +42,7 @@ const model = {
 const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const ctx = await b.newContext({ viewport: { width: 1180, height: 900 }, colorScheme: "dark" });
 const p = await ctx.newPage();
+p.on("crash", () => console.log("PAGE CRASHED")); p.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text().slice(0, 200)); });
 p.on("pageerror", (e) => console.log("page error:", e.message));
 await p.goto(`${url}/wardian-case/crystals/?drawer=${drawer}&wctest&hold`);
 await p.waitForFunction(() => window.__wc?.spec, null, { timeout: 120000 });
@@ -63,11 +66,11 @@ while (pr < 1 && t < 60000) {
   if (model) { model.lever(pr); model.step(chunk); pr = model.progress(); t = model.ticks(); }
   else { pr = await p.evaluate((c) => window.__wc.run(c), chunk); t += chunk; }
   if (frames && t >= nextFrame) { nextFrame += every; if (model) await show(pr); await p.locator(".wc-canvas").screenshot({ path: `${frames}/${drawer}-${String(f++).padStart(4, "0")}.png` }); }
-  while (shots && marks.length && pr >= marks[0][0]) { if (model) await show(pr); await take(marks.shift()[1], pr); }
+  while (shots && marks.length && pr >= marks[0][0]) { if (model) { if (opt("save", "") && drawer === "snow") { writeFileSync(opt("save", ""), Buffer.from(model.pack().buffer)); writeFileSync(opt("save", "") + ".t", String(t)); } await show(pr); } await take(marks.shift()[1], pr); }
   if (t % (chunk * 20) === 0) console.log(drawer, "ticks", t, "progress", pr.toFixed(2));
 }
 if (model) await show(pr);
 if (shots) { await p.emulateMedia({ colorScheme: "light" }); await p.screenshot({ path: `${shots}/${drawer}-1180-light-3-late.png` }); }
 if (stills) { const png = await p.locator(".wc-canvas").screenshot(); await sharp(png).resize(900).webp({ quality: 84 }).toFile(`${art}still-${drawer}.webp`); }
-console.log(drawer, "done at", t, "ticks");
+console.log(drawer, "done at", t, "ticks", JSON.stringify(await p.evaluate(() => { const s = window.__wc.spec; return { reached: s.reached, view: s.view, L: s.L }; })));
 await b.close();

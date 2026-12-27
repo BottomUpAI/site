@@ -26,6 +26,7 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement, g: NonNullable<Retu
   root.classList.add("wc-js");
   canvas.className = "wc-canvas"; canvas.setAttribute("role", "img"); tray.append(canvas);
 
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); api.pause(true); canvas.hidden = true; still.hidden = false; say("The graphics chip let go of the page; the still is shown."); });
   const say = (s: string) => { live.textContent = s; };
   const habit = (id: string, v: number) => stills[id]!.habit[v < 0.34 ? 0 : v < 0.67 ? 1 : 2]!;
   const setLever = (v: number) => { lever.value = String(Math.round(v * 1000)); };
@@ -34,7 +35,7 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement, g: NonNullable<Retu
 
   function pick(id: string) {
     const s = stills[id]!;
-    card.textContent = s.line; canvas.setAttribute("aria-label", s.alt);
+    card.textContent = s.line; canvas.setAttribute("aria-label", `${s.name}, growing: drawn live from local rules. When it is done: ${s.alt}`);
     drawers.forEach((d) => d.setAttribute("aria-pressed", String(d.dataset["drawer"] === id)));
     tray.dataset["mineral"] = id;
     api.open(id);

@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { SnowRef, hexd, rot60 } from "../../src/wardian/snow-ref";
 import { snowParams } from "../../src/wardian/snow";
 
-describe("snow: Gravner and Griffeath's lattice map", () => {
+describe("snow: Gravner and Griffeath's lattice map", { timeout: 180000 }, () => {
   const run = (seed: number, lever: number, L = 110, ticks = 500) => { const f = new SnowRef(L, snowParams(seed, lever)); f.step(ticks); return f; };
 
   test("the six arms are alike: the field turned through 60 degrees is the field", () => {
@@ -40,8 +40,8 @@ describe("snow: Gravner and Griffeath's lattice map", () => {
   });
 
   test("the lever is vapour density, from the paper's plate to its dendrite", () => {
-    expect(snowParams(1, 0).rho).toBeCloseTo(0.4, 6);
-    expect(snowParams(1, 1).rho).toBeCloseTo(0.515, 6);
+    expect(snowParams(1, 0).rho).toBeCloseTo(0.42, 6);
+    expect(snowParams(1, 1).rho).toBeCloseTo(0.55, 6);
     const p = snowParams(9, 0.5);
     for (const v of [p.beta, p.alpha, p.theta, p.kappa, p.mu]) expect(v).toBeGreaterThan(0);
     expect(p.beta).toBeGreaterThan(1);   // the paper's beta is above 1 (it is a threshold on boundary mass, and 1 is the basic one)

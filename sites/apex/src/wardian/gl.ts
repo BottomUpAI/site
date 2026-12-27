@@ -8,7 +8,7 @@ export function openGL(canvas: HTMLCanvasElement): GL | null {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
   if (!gl) return null;
   const float32 = !!gl.getExtension("EXT_color_buffer_float");
-  if (!float32 && !gl.getExtension("EXT_color_buffer_half_float")) return null;
+  if (!float32) return null;   // half-float targets are not read back portably (readPixels), and the finish is read off the chip: the painter is the better fallback
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao); // a bare triangle needs no buffers: gl_VertexID makes it
   return { gl, float32, bytes: 0 };
 }
@@ -16,7 +16,14 @@ export function openGL(canvas: HTMLCanvasElement): GL | null {
 const VERT = `#version 300 es
 void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 
+const made = new WeakMap<GL, Map<string, WebGLProgram>>();
+/** Compiled once per context and source: a new specimen (another drawer, "Grow another") reuses its programs, so nothing leaks and nothing stalls on a recompile. */
 export function program(g: GL, frag: string, defs = ""): WebGLProgram {
+  const key = defs + "\u0000" + frag, cache = made.get(g) ?? new Map<string, WebGLProgram>(); made.set(g, cache);
+  const hit = cache.get(key); if (hit) return hit;
+  const p = build(g, frag, defs); cache.set(key, p); return p;
+}
+function build(g: GL, frag: string, defs: string): WebGLProgram {
   const { gl } = g, mk = (type: number, src: string) => {
     const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");

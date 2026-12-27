@@ -4,14 +4,14 @@
 // rises at a rate that depends on how many of its six neighbours are crystal, and takes Q times that much solute out of the cell; at
 // f = 1 the cell is crystal and remembers the tick it froze at (f = 1 + tick/1e5), which is its age. One neighbour (a flat face) needs
 // a new layer to start, which takes exp(-B/c), steeply less where the solution is thin; two or three (a step, a kink) take it at once.
-// Nothing else is in the model: no shape, no steps, no hollow. A face is fed from its edges and its middle starves (Berg), so the layers
+// Nothing else is in the model but the small cube it starts from: no steps, no hollow. A face is fed from its edges and its middle starves (Berg), so the layers
 // start at the rim, spread inwards and fall behind: a hopper, whose terraces are rows of cells that froze at different times.
 import { program, target, pass, read, upload, type GL, type Target } from "./gl.ts";
 
 export interface Kind {
   n: number; tx: number; seedR: number; sigma: [number, number]; k1: number; k2: number; B: number; Q: number; noise: number; reach: number; tpf: number;
 }
-export const BISMUTH: Kind = { n: 80, tx: 9, seedR: 8, sigma: [0.7, 1], k1: 2, k2: 0.1, B: 4, Q: 6, noise: 0.25, reach: 30, tpf: 8 };
+export const BISMUTH: Kind = { n: 80, tx: 9, seedR: 8, sigma: [0.7, 1], k1: 2, k2: 0.1, B: 4, Q: 6, noise: 0.25, reach: 24, tpf: 8 };
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int;
@@ -148,7 +148,7 @@ export class Solid {
     }
     return r;
   }
-  progress() { this.reached = this.reach(); this.rb = Math.min(this.k.n * 0.5 * 1.7, this.reached * 1.7 + 8); return Math.min(1, this.reached / this.k.reach); }
+  progress() { this.reached = this.reach(); this.rb = Math.min(this.k.n * 0.5 * 1.7, this.reached * 1.7 + 8); return Math.min(1, Math.max(this.reached / this.k.reach, this.ticks / 24000)); }
   /** Turn the crystal by hand (pixels of a drag); until then it turns slowly by itself. */
   turn(dx: number, dy: number) { this.yaw += dx * 0.008; this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch + dy * 0.008)); this.moved = true; }
   draw(w: number, h: number, tick = true) {
@@ -158,7 +158,7 @@ export class Solid {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     // the columns of rot: where the screen's right, forward and up go (yaw about the vertical, then pitch)
     const rot = [cy, sy, 0, -sy * cp, cy * cp, sp, sy * sp, -cy * sp, cp];
-    pass(g, this.drawP, null, { S: this.a, D: this.disp, iN: k.n, iTX: k.tx, iTick: 0, cinf: 0, px: [w, h], rot, rb: this.rb, film0: 30, film1: 360, dsz: [this.w, this.h] }, w, h);
+    pass(g, this.drawP, null, { S: this.a, D: this.disp, iN: k.n, iTX: k.tx, iTick: 0, cinf: 0, px: [w, h], rot, rb: this.rb, film0: 30, film1: 560, dsz: [this.w, this.h] }, w, h);
   }
   dispose() { const { gl } = this.g; for (const t of [this.a, this.b, this.disp]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } this.g.bytes = 0; }
   field(): Float32Array { return read(this.g, this.a, 0, 0, this.w, this.h); }

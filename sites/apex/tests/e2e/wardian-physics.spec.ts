@@ -50,7 +50,7 @@ test("copper: the four arms are alike (the phase-field's four-fold anisotropy, o
   expect(g[((m + 40) * L + m) * 4]!).toBeLessThan(0.5);
 });
 
-test("bismuth: the shader and the processor version grow the same crystal (noise off), and a face is fed from its edges", async ({ page }) => {
+test("bismuth: the shader and the processor version grow the same crystal (noise off)", async ({ page }) => {
   const n = 24;
   await open(page, `drawer=bismuth&n=${n}&noise=0&seedR=4&k1=40`);
   await grow(page, 300);

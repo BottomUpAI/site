@@ -79,11 +79,11 @@ void main() {
 }`;
 
 /** One flake's parameters from its seed and the lever: the paper's set for its Fig. 9 (beta, alpha, theta, kappa, mu, gamma) nudged a little per seed, and
- *  vapour density rho on the lever from .40 (a plate) through .45 (a sectored plate) to .50 (a dendrite), the transition that figure shows. */
+ *  vapour density rho on the lever from .42 (a plate) through .47 (a sectored plate) to .55 (a dendrite with side branches). The figure's own range is .40 to .50; we go a little past it, because on this lattice the side branches come in at about .515. */
 export function snowParams(seed: number, lever: number): SnowParams {
   let s = (seed * 2654435761) >>> 0; const r = () => ((s = (Math.imul(s ^ (s >>> 15), 2246822519) + 374761393) >>> 0) / 4294967296);
   const j = (lo: number, hi: number) => lo + (hi - lo) * r();
-  return { rho: 0.4 + 0.115 * Math.max(0, Math.min(1, lever)), beta: j(1.2, 1.45), alpha: j(0.06, 0.1), theta: j(0.02, 0.03), kappa: j(0.002, 0.006), mu: j(0.06, 0.08), gamma: 0.00005 };
+  return { rho: 0.42 + 0.13 * Math.max(0, Math.min(1, lever)), beta: j(1.2, 1.45), alpha: j(0.06, 0.1), theta: j(0.02, 0.03), kappa: j(0.002, 0.006), mu: j(0.06, 0.08), gamma: 0.00005 };
 }
 
 export class Snow {
@@ -108,7 +108,7 @@ export class Snow {
     upload(this.g, this.a, d, 4);
   }
   /** Take a state grown elsewhere (the tools that make the stills and the film grow it on the processor, where a browser with no chip is slow). */
-  load(d: Float32Array, ticks: number) { upload(this.g, this.a, d, 4); this.ticks = ticks; this.reached = this.reach(); }
+  load(d: Float32Array, ticks: number) { upload(this.g, this.a, d, 4); this.ticks = ticks; this.reached = this.reach(); this.view = Math.max(34, this.reached * 1.22 + 10); }
   /** Advance n ticks (the paper's steps i to iv, in order, each tick). */
   step(n: number) {
     const { g, progs, p, L, R } = this;

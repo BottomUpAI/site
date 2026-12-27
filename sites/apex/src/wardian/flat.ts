@@ -30,7 +30,7 @@ export function startFlat(root: HTMLElement) {
 
   function show(id: string) {
     const s = stills[id]!;
-    card.textContent = s.line;
+    card.textContent = "Put in: one dissolved substance that spreads, and one rate at which a crystal takes it up, set by how many neighbours are crystal. Came out: what you see. (Your browser cannot run the full model, so this is the first round's simpler drawing of it.)";
     if (calm) { still.src = s.src; still.width = s.w; still.height = s.h; } // with motion the drawer's still is never fetched
     still.alt = s.alt; canvas?.setAttribute("aria-label", s.alt);
     drawers.forEach((d) => d.setAttribute("aria-pressed", String(d.dataset["drawer"] === id)));
