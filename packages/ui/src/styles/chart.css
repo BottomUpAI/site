@@ -52,7 +52,8 @@ html[data-look="chart"] {
     linear-gradient(var(--brass-hi), var(--brass-mid) 45%, var(--brass-lo));
   border-top: 1px solid var(--brass-lo);
 }
-.site-nav nav { align-items: center; padding-block: var(--space-3); }
+/* --n: the words stand closer on a tablet, so seven rooms (JOURNALS is the long one) share one line with the name from 768 up */
+.site-nav nav { --n: min(0.7rem, 1.6vw - 0.4rem); align-items: center; padding-block: var(--space-3); }
 .site-nav ul { flex-wrap: wrap; font: var(--chart-mono); letter-spacing: 0.08em; text-transform: uppercase; gap: var(--space-1) var(--space-2); }
 .site-nav .home { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 24px; font: 600 0.9375rem/1.2 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; }
 /* the tide staff, now a brass-capped gauge board bolted to the timber */
@@ -64,11 +65,11 @@ html[data-look="chart"] {
 /* the links' words, not their boxes, stand on the column's lines: the first word on the left line, the last on the right */
 /* the planks' seams fall in the gaps between the rooms, never through a word (on a phone, 640 and under, the rooms are boxed plates and need none) */
 @media (width > 40rem) {
-  .site-nav ul { margin-inline: -0.7rem; }
+  .site-nav ul { margin: 0 calc(-1 * var(--n)); }
   .site-nav li + li { margin-left: -0.25rem; padding-left: 0.25rem; border-left: 1px solid var(--timber-seam); }
 }
 .site-nav ul a {
-  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.7rem; border: 1px solid transparent; border-radius: 4px; text-underline-offset: 0;
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 var(--n); border: 1px solid transparent; border-radius: 4px; text-underline-offset: 0;
 }
 .site-nav ul a:hover { text-decoration: none; border-color: var(--brass-lo); background: rgba(233, 208, 142, 0.22); }
 .site-nav ul a[aria-current] {
