@@ -49,6 +49,8 @@
 .fb h2{margin:0 0 .3rem;font:800 1.95rem/1.04 var(--serif);letter-spacing:-.012em;text-wrap:balance;break-after:avoid}
 .fb .deck{margin:.2rem 0 .7rem;font:italic 1.12rem/1.3 var(--serif);color:var(--ink-2);break-after:avoid}
 .fb .deck+.deck{padding-top:.5rem;background:linear-gradient(var(--rule),var(--rule)) 0 0/3.2rem 1px no-repeat}
+.fb .head,.fb .head p.kicker,.fb .head p.deck{text-align:center;text-wrap:balance}
+.fb .head .deck+.deck{background-position:50% 0}
 .fb .head .deck:nth-of-type(even){font-style:normal;font-weight:600;font-size:1rem}
 .fb .story p,.fb .town p{margin:0 0 .65rem;hyphens:auto;-webkit-hyphens:auto;text-align:left;orphans:2;widows:2}
 .fb .story .cutbox{margin:.5rem 0 .8rem;break-inside:avoid}

@@ -41,6 +41,8 @@ export const ALT: Record<string, string> = {
 };
 
 const e = (s: unknown): string => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+/** The paper's own words, set with printer's quotation marks. Nathan's answers never pass through here: they are printed as he typed them. */
+export const set = (s: unknown): string => e(String(s).replace(/(^|[\s(\[\u2014-])"/g, "$1\u201c").replace(/"/g, "\u201d").replace(/(^|[\s(\[\u201c\u2014])'/g, "$1\u2018").replace(/'/g, "\u2019"));
 const day = (iso: string) => new Date(iso.slice(0, 10) + "T00:00:00Z");
 export const longDate = (iso: string) => { const d = day(iso); return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
 export const shortDate = (iso: string) => { const d = day(iso); return `${MONTHS[d.getUTCMonth()]!.slice(0, 3)}. ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
@@ -82,12 +84,12 @@ const agentQuote = (q: { agent: string; text: string }) =>
 /** Nathan's words, printed as an interview with Nathan Douglas, called Squint, who holds the town's lease (his idea, Dec 27; one name, his own): the character is invented, the answer never is. The foot says so. */
 function himBlock(him: Him, press: Press): string {
   const plate = press.has("sailor") && !press.used.has("sailor") ? `<figure class="plate">${press.cut("sailor", "fill")}<figcaption>Mr. Nathan Douglas, “Squint”<i>from the life</i></figcaption></figure>` : "";
-  const scene = him.scene ? `<p class="ask-scene">${e(him.scene)}</p>` : "";
+  const scene = him.scene ? `<p class="ask-scene">${set(him.scene)}</p>` : "";
   const wrap = (words: string) => `<section class="fb-ask" data-voice="me">${plate}<div class="words"><p class="ask-head">Mr. Douglas Is Asked</p>${scene}${words}</div></section>`;
   if (him.answer !== undefined) {
     const said = (him.parts ?? []).map(e).join(`<span class="fb-cutmark">${e(ELLIPSIS)}</span>`);
-    return wrap(`<p class="ask-q"><b>Q.</b> ${e(him.question)}</p><p class="ask-a"><b>A.</b> <span class="fb-said">${said}</span></p>` +
-      `<p class="ask-by">N. Douglas, to our reporter, <time datetime="${e(him.date)}">${e(shortDate(him.date!).replace(/, \d{4}$/, ""))}</time></p>`);
+    return wrap(`<p class="ask-q"><b>Q.</b> ${set(him.question)}</p><p class="ask-a"><b>A.</b> <span class="fb-said">${said}</span></p>` +
+      `<p class="ask-by">N. Douglas, to our reporter, <time datetime="${e(him.date)}">${e(shortDate(him.date!).replace(/, \d{4}$/, "").replace(" ", "\u00a0"))}</time></p>`);
   }
   if (him.unreached !== undefined) return wrap('<p class="ask-a"><i>Could not be found before press.</i></p>');
   return "";
@@ -95,34 +97,34 @@ function himBlock(him: Him, press: Press): string {
 
 function news(a: Item, press: Press): string {
   const slot = a.slot ?? "main";
-  const links = (a.links ?? []).map((l) => `<a href="${e(l.url)}">${e(l.label)}</a>`).join("");
+  const links = (a.links ?? []).map((l) => `<a href="${e(l.url)}">${set(l.label)}</a>`).join("");
   const quotes = (a.agent_quotes ?? []).map(agentQuote).join("");
   const him = a.him ? himBlock(a.him, press) : "";
-  const kicker = a.kicker ? `<p class="kicker">${e(a.kicker)}</p>` : "";
+  const kicker = a.kicker ? `<p class="kicker">${set(a.kicker)}</p>` : "";
   // stacked decks, as the papers of the time set them: a short rule between each
-  const deck = (a.decks ?? (a.deck ? [a.deck] : [])).map((d) => `<p class="deck">${e(d)}</p>`).join("");
-  const head = `<div class="head">${kicker}<h2>${e(a.headline)}</h2>${deck}</div>`;
+  const deck = (a.decks ?? (a.deck ? [a.deck] : [])).map((d) => `<p class="deck">${set(d)}</p>`).join("");
+  const head = `<div class="head">${kicker}<h2>${set(a.headline)}</h2>${deck}</div>`;
   const more = links ? `<p class="more">${links}</p>` : "";
   const cutbox = a.cut ? `<figure class="cutbox">${press.cut(a.cut, NARROW.has(a.cut) ? "narrow" : "fill")}</figure>` : "";
   if (slot === "lead") {
-    const body = a.body.map((p) => `<p>${e(p)}</p>`).join("");
+    const body = a.body.map((p) => `<p>${set(p)}</p>`).join("");
     return `<article class="lead">${head}<div class="lbody">${cutbox}${body}${quotes}${him}${more}</div></article>`;
   }
   const cls = ({ brief: "story brief", correction: "story corr" } as Record<string, string>)[slot] ?? "story";
   // the picture sits after the first paragraph, as in a printed column
   const [first = "", ...rest] = a.body;
-  return `<article class="${cls}">${head}<p>${e(first)}</p>${cutbox}${rest.map((p) => `<p>${e(p)}</p>`).join("")}${quotes}${him}${more}</article>`;
+  return `<article class="${cls}">${head}<p>${set(first)}</p>${cutbox}${rest.map((p) => `<p>${set(p)}</p>`).join("")}${quotes}${him}${more}</article>`;
 }
 
 function town(t: Item, press: Press): string {
   const form = t.form!;
   const c = t.cut;
   const pic = c ? press.cut(c, t.size || (BIG.has(c) ? "fill" : "tiny")) : "";
-  const kicker = t.kicker ? `<p class="kicker">${e(t.kicker)}</p>` : "";
+  const kicker = t.kicker ? `<p class="kicker">${set(t.kicker)}</p>` : "";
   const rows = ["ships", "tides", "weather"].includes(form);
-  const paras = t.body.map((p) => (rows && p.includes("|") ? `<p class="row"><b>${e(p.split("|", 1)[0]!.trim())}</b><span>${e(p.slice(p.indexOf("|") + 1).trim())}</span></p>` : `<p>${e(p)}</p>`)).join("");
-  const by = t.by ? `<p class="by">${e(t.by)}</p>` : "";
-  const top = form === "advert" || form === "theatre" ? `${pic}${kicker}<h3>${e(t.head)}</h3>` : `${kicker}<h3>${e(t.head)}</h3>${pic}`;
+  const paras = t.body.map((p) => (rows && p.includes("|") ? `<p class="row"><b>${e(p.split("|", 1)[0]!.trim())}</b><span>${set(p.slice(p.indexOf("|") + 1).trim())}</span></p>` : `<p>${set(p).replaceAll(" / ", "<br>")}</p>`)).join("");
+  const by = t.by ? `<p class="by">${set(t.by)}</p>` : "";
+  const top = form === "advert" || form === "theatre" ? `${pic}${kicker}<h3>${set(t.head)}</h3>` : `${kicker}<h3>${set(t.head)}</h3>${pic}`;
   return `<div class="town t-${e(form)}" data-kind="town" data-fiction="true">${top}${paras}${by}</div>`;
 }
 
@@ -141,6 +143,6 @@ export function paperHtml(ed: Edition, files: Cuts, back?: string): string {
     `<div><h1><span class="vh">The Fog Bell</span>${mastheadSvg()}</h1><p class="motto">Rung when the air is thick</p></div>` +
     `<div class="ear r">${press.cut("bell")}<b>W. Rudd</b>Customs Row</div></div>` +
     `<div class="dateline"><span>Vol. I · No. ${e(ed.no)}</span><span>${e(longDate(ed.date))}</span><span>Quillon Mole</span></div></header>`;
-  const foot = `${FLEURON}<footer class="colophon">The Fog Bell · Quillon Mole${back ? ` · <a href="${e(back)}">Back numbers</a>` : ""}<i>${e(NOTE)}</i></footer>`;
+  const foot = `${FLEURON}<footer class="colophon">The Fog Bell · Quillon Mole${back ? ` · <a href="${e(back)}">Back numbers</a>` : ""}<i>${set(NOTE)}</i></footer>`;
   return `${mast}${leadHtml}<div class="paper">${rest}</div>${foot}`;
 }

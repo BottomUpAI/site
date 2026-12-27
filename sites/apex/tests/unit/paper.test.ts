@@ -48,9 +48,9 @@ describe("the door", () => {
     const twice = { ...real, articles: real.articles.map((a: { him?: unknown }) => (a.him ? { ...a, him: hims[0].him } : a)) };
     expect(problems(twice, "2026-12-27", names).join()).toMatch(/printed twice/);
   });
-  test("the first edition says Postern's overnight, with no Mr", () => {
+  test("the first edition leads with the builder that stopped itself, and no agent is Mr", () => {
     expect(JSON.stringify(real)).not.toContain("Mr Postern");
-    expect(real.articles[0].deck).toMatch(/^Postern's overnight/);
+    expect(real.articles[0].headline).toBe("STOPPED BY ITS OWN HAND.");
   });
   test("only a pressed edition is public; the newest is first; an unpressed one is not read for faults", () => {
     const dir = folder({ "2030-01-05": pressed({ date: "2030-01-05" }, { him }), "2030-01-12": { ...pressed({ date: "2030-01-12", no: 2 }, { him: { unreached: "s-f" } }) }, "2030-01-19": { date: "2030-01-19", junk: true } });
@@ -106,7 +106,7 @@ describe("the page", () => {
     expect(h).toContain(`Fixture one &lt;b&gt;&amp;&lt;/b&gt;.<span class="fb-cutmark">${ELLIPSIS}</span>Fixture two.`);
     expect(h).toContain('<b>Q.</b> A fixture question?</p>');
     expect(h).toContain('class="fb-ask" data-voice="me"');
-    expect(h).toContain('<time datetime="2030-01-04">Jan. 4</time>');
+    expect(h).toContain('<time datetime="2030-01-04">Jan.\u00a04</time>');
     expect(h).not.toContain("Could not be found");
   });
   test("or the paper's own line that he could not be reached", () => {
@@ -121,7 +121,12 @@ describe("the page", () => {
     expect(h).not.toContain("Could not be found");
   });
   test("the foot says whose Mr. Douglas's answers are", () => {
-    expect(html(pressed({}, { him }))).toContain("the answers are the real one&#x27;s own, word for word");
+    expect(html(pressed({}, { him }))).toContain("the answers are the real one\u2019s own, word for word");
+  });
+  test("the paper's words get printer's quotation marks; Nathan's answers are printed as he typed them", () => {
+    const h = html(pressed({}, { body: ['It said "npm" and Postern\'s bench fell.'], him: { ...him, parts: ["rand(['a', 'b']) isn't \"hard\""] } }));
+    expect(h).toContain("It said \u201cnpm\u201d and Postern\u2019s bench fell.");
+    expect(h).toContain("rand([&#x27;a&#x27;, &#x27;b&#x27;]) isn&#x27;t &quot;hard&quot;");
   });
   test("decks are stacked in order, and a scene stands before the question", () => {
     const h = html(pressed({}, { decks: ["One.", "Two."], him: { ...him, scene: "A scene." } }));
@@ -149,7 +154,7 @@ describe("the page", () => {
     expect(hrefs.length).toBeGreaterThan(1);
     for (const u of hrefs) expect(u).toMatch(/^https:\/\/(bottomuplabs\.ai|[a-z-]+\.build\.bitterbridge\.net|github\.com\/BottomUpAI)\//);
     expect(h.match(/data-fiction="true"/g)!.length).toBe(real.town.length);
-    expect(h).toContain("the town&#x27;s invention and no one&#x27;s report");
+    expect(h).toContain("the town\u2019s invention and no one\u2019s report");
   });
   test("the back numbers link is there only when asked", () => {
     expect(paperHtml(pressed(), cuts)).not.toContain("Back numbers");
