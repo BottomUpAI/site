@@ -34,7 +34,7 @@ interface Props {
   paper?: boolean;
 }
 
-const { title, description, path, preloadFonts = [], home, nav, room, opera = false, paper = false } = Astro.props;
+const { title, description, path, preloadFonts = [], home, nav, room, paper = false, opera = false } = Astro.props;
 const canonical = Astro.props.canonical === undefined ? new URL(path, Astro.site) : new URL(Astro.props.canonical);
 // The chart-room look (LOOK=chart): one frame and one six-item header on every host.
 const chart = chartLook();

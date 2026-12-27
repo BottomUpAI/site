@@ -1,8 +1,8 @@
 /* The Fog Bell: the preview's page (small-council, infra/newsroom/render.py) set in this site: the same look, scoped under .fb so that nothing here reaches the rest of the site.
-@font-face{font-family:"Playfair Display SC";font-style:normal;font-weight:700;font-display:swap;src:url("./fonts/playfair-display-sc-latin-700.woff2") format("woff2")}
    Printed paper stays paper in the site's dark and light alike; only the table it lies on and the site's own header and footer follow the reader's scheme. */
+@font-face{font-family:"Playfair Display SC";font-style:normal;font-weight:700;font-display:swap;src:url("./fonts/playfair-display-sc-latin-700.woff2") format("woff2")}
 .fb-table{--paper:#eadfc3;--paper-2:#e0d3b0;--ink:#16243a;--ink-2:#34445d;--muted:#5a5446;--ox:#7b1e22;--ochre:#a97716;--rule:#16243a;
---me:#12895a;--me-text:#0f6f48;--agent:#9fb0c8;--agent-text:#4f6482;--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--sc:'Playfair Display SC',Georgia,serif;
+--me:var(--color-voice-me);--me-text:#0f6f48;--agent:#9fb0c8;--agent-text:#4f6482;--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--sc:'Playfair Display SC',Georgia,serif;
 --mono:ui-monospace,'IBM Plex Mono',Menlo,monospace}
 .fb *{box-sizing:border-box}
 .fb-table{background:#141c2b radial-gradient(ellipse at 50% 0,#2a3850 0,#1d2738 60%,#141c2b 100%);color:var(--ink);font:1.0625rem/1.5 var(--serif);font-feature-settings:'liga','onum','kern'}
@@ -152,3 +152,5 @@ main.page:has(.fb-table){max-width:none;margin:0;padding:0}
 .fb .dateline span{min-width:0;overflow-wrap:anywhere}
 .fb .town .row span,.fb .town .row b{min-width:0;overflow-wrap:anywhere}
 .fb .town .row b{flex:0 1 auto}
+
+.fb .cutbox{margin:.5rem 0 .8rem}

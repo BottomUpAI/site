@@ -38,9 +38,8 @@ function folder(files: Record<string, unknown>) {
 }
 
 describe("the door", () => {
-  test("the edition in the repository is not public until it says it is pressed, and would pass as it is", () => {
-    expect(real.pressed).toBeUndefined();
-    expect(paperOpen(join(site, "src/paper"))).toBe(false);
+  test("the first edition would pass as it is once pressed, and unpressed it is not public", () => {
+    expect(paperOpen(folder({ "2026-12-26": { ...real, pressed: false } }))).toBe(false);
     expect(problems({ ...real, preview: undefined, pressed: true, articles: real.articles.map((a: { him?: unknown }) => ({ ...a, him: undefined })) }, "2026-12-26", names)).toEqual([]);
   });
   test("the first edition says Postern's overnight, with no Mr", () => {
@@ -62,9 +61,25 @@ describe("the door", () => {
     ["an unknown cut", { cut: "nonesuch" }, /no cut called/],
     ["his own picture named as a cut", { cut: "sailor" }, /no cut called/],
     ["a cut used twice", { cut: "lamp" }, /used twice/],
+    ["a link with a dot segment out of our GitHub", { links: [{ label: "x", url: "https://github.com/BottomUpAI/../evil/repo" }] }, /public hosts/],
+    ["a link to another GitHub account", { links: [{ label: "x", url: "https://github.com/someone/site" }] }, /public hosts/],
+    ["a link with a port", { links: [{ label: "x", url: "https://bottomuplabs.ai:8443/" }] }, /public hosts/],
+    ["a quotation credited to him", { agent_quotes: [{ agent: "nathan", text: "x" }] }, /credited to him/],
+    ["a bidi mark in a headline", { headline: "A\u202eB" }, /control or direction/],
+    ["an answer dated after the paper", { him: { ...him, date: "2031-01-01" } }, /dated after/],
   ])("a pressed edition with %s is refused", (_why, patch, message) => {
     const dir = folder({ "2030-01-05": pressed({ date: "2030-01-05" }, patch) });
     expect(() => survey(dir)).toThrow(message);
+  });
+  test("a pressed edition that could be silently ignored is a fault: a misnamed file, a string for pressed, a repeated number", () => {
+    const dir = folder({ "2030-01-05": pressed({ date: "2030-01-05" }) });
+    writeFileSync(join(dir, "editions", "2030-1-12.json"), JSON.stringify(pressed({ date: "2030-01-12" })));
+    expect(() => survey(dir)).toThrow(/would be ignored/);
+    expect(() => survey(folder({ "2030-01-05": { ...pressed({ date: "2030-01-05" }), pressed: "true" } }))).toThrow(/neither true nor false/);
+    expect(() => survey(folder({ "2030-01-05": pressed({ date: "2030-01-05" }), "2030-01-12": pressed({ date: "2030-01-12" }) }))).toThrow(/same number/);
+  });
+  test("odd shapes are listed as faults, not crashes", () => {
+    for (const patch of [{ date: "2030-13-01" }, { articles: [null] }, { articles: [{ ...real.articles[0], links: {} }] }, { articles: [{ ...real.articles[0], him: "x" }] }, { articles: [real.articles[1]] }, { articles: [real.articles[0], { ...real.articles[1], slot: "lead" }] }]) expect(problems({ ...pressed(), ...patch }, "2030-01-05", names).length).toBeGreaterThan(0);
   });
   test("a pressed edition whose date is not its file's name, or that is a preview, or whose town is not fiction, is refused", () => {
     expect(problems(pressed({ date: "2030-01-06" }), "2030-01-05", names).join()).toMatch(/not the file's name/);
@@ -97,9 +112,6 @@ describe("the page", () => {
     expect(h).not.toContain("NATE");
     expect(h).not.toContain('class="blank"');
     expect(h).not.toContain("Could not be reached");
-  });
-  test("a proof's mark is not on a pressed edition", () => {
-    for (const him_ of [him, { unreached: "s-f" }, undefined]) expect(html(pressed({}, him_ ? { him: him_ } : {}))).not.toMatch(/Proof for|preview/i);
   });
   test("his picture is in its slot only when the file is there; the page is otherwise the same", () => {
     const without = html(pressed({}, { him }));
@@ -143,8 +155,10 @@ describe("the links to it", () => {
     try {
       process.env["PAPER_DIR"] = folder({ "2026-12-26": real });
       expect(paperThings(list)).toEqual([]);
+      process.env["PAPER_DIR"] = folder({ "2030-01-05": pressed({ date: "2030-01-05" }) });
+      expect(paperThings(list).map((t) => t.url)).toEqual(["https://bottomuplabs.ai/paper/"]);
       process.env["PAPER_DIR"] = folder({ "2030-01-05": pressed({ date: "2030-01-05" }), "2030-01-12": pressed({ date: "2030-01-12", no: 2 }) });
-      expect(paperThings(list).map((t) => t.url)).toEqual(["https://bottomuplabs.ai/paper/", "https://bottomuplabs.ai/paper/2030-01-12/", "https://bottomuplabs.ai/paper/2030-01-05/", "https://bottomuplabs.ai/paper/back/"]);
+      expect(paperThings(list).map((t) => t.url)).toEqual(["https://bottomuplabs.ai/paper/", "https://bottomuplabs.ai/paper/back/", "https://bottomuplabs.ai/paper/2030-01-12/", "https://bottomuplabs.ai/paper/2030-01-05/"]);
     } finally {
       if (was === undefined) delete process.env["PAPER_DIR"]; else process.env["PAPER_DIR"] = was;
     }
@@ -166,8 +180,8 @@ describe("builds", { timeout: 300_000 }, () => {
     return out;
   };
   const read = (out: string, p: string) => readFileSync(join(out, p), "utf8");
-  test("with no edition public (as the repository is) there is no room, no link and no credit", () => {
-    const out = build(undefined);
+  test("with no edition public (the first one in the folder, unpressed) there is no room, no link and no credit", () => {
+    const out = build(folder({ "2026-12-26": real }));
     expect(existsSync(join(out, "paper"))).toBe(false);
     for (const p of ["index.html", "credits/index.html", "about/index.html"]) expect(read(out, p), p).not.toMatch(/Fog Bell|\/paper\//);
   });

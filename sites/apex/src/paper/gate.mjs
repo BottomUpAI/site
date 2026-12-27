@@ -22,20 +22,32 @@ export const PORTRAIT_ALT = "Nathan, engraved: a fair-haired man in a waistcoat 
 
 export const FORMS = ["ships", "tides", "weather", "advert", "theatre", "apology", "lost", "letter", "gossip", "notice", "serial"];
 export const SLOTS = ["lead", "main", "brief", "correction"];
-/** A link in an edition goes where a visitor with no login can follow it: the Labs' public things. */
-const HOSTS = /^https:\/\/(?:(?:[a-z0-9-]+\.)*bottomuplabs\.ai|(?:[a-z0-9-]+\.)+build\.bitterbridge\.net|github\.com\/BottomUpAI\/[\w.-]+)(?:[/?#]|$)/;
+/** A link in an edition goes where a visitor with no login can follow it: the Labs' public things, written exactly as `new URL` would write them (so no dot segments). */
+const HOST_OK = (h) => h === "bottomuplabs.ai" || h.endsWith(".bottomuplabs.ai") || h.endsWith(".build.bitterbridge.net");
+export function isUrl(u) {
+  if (typeof u !== "string" || /[\s"'<>]/.test(u)) return false;
+  let p;
+  try { p = new URL(u); } catch { return false; }
+  if (p.protocol !== "https:" || p.href !== u || p.username || p.password || p.port) return false;
+  return HOST_OK(p.hostname) || (p.hostname === "github.com" && p.pathname.startsWith("/BottomUpAI/") && p.pathname.length > "/BottomUpAI/".length);
+}
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v) => typeof v === "string" && v.trim().length > 0;
 const strs = (v) => Array.isArray(v) && v.length > 0 && v.every(str);
-export const realDate = (d) => typeof d === "string" && DATE.test(d) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
-const isUrl = (u) => typeof u === "string" && HOSTS.test(u) && !/[\s"'<>]/.test(u);
+export const realDate = (d) => typeof d === "string" && DATE.test(d) && !Number.isNaN(Date.parse(d + "T00:00:00Z")) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
 // control and bidirectional characters have no place in a printed word
-const clean = (s) => !/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s);
+const clean = (s) => !/[\u0000-\u0008\u000b-\u001f\u007f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/.test(s);
+/** Every string anywhere in the edition is clean. */
+const allClean = (v) => (typeof v === "string" ? clean(v) : Array.isArray(v) ? v.every(allClean) : v && typeof v === "object" ? Object.values(v).every(allClean) : true);
+/** Who may be quoted as an agent: a handle, and never a name for him (his words are in his block alone). */
+const HANDLE = /^[a-z][a-z0-9-]*$/;
+const HIS = new Set(["nathan", "nate", "ndouglas", "him", "he"]);
 
 /** Every fault in an edition that says it is pressed, for the file named `stem` (its date). @returns {string[]} */
 export function problems(ed, stem, cutNames) {
   const out = [];
   if (ed === null || typeof ed !== "object" || Array.isArray(ed)) return ["the edition is not an object"];
+  if (!allClean(ed)) out.push("a control or direction character is in a printed word");
   if (ed.pressed !== true) out.push("not marked pressed");
   if (ed.preview) out.push("a preview is never pressed");
   if (!realDate(ed.date) || ed.date !== stem) out.push(`date ${JSON.stringify(ed.date ?? null)} is not the file's name ${stem}`);
@@ -52,7 +64,7 @@ export function problems(ed, stem, cutNames) {
   };
   const item = (x, n, kind) => {
     const at = `${kind} ${n + 1}`;
-    if (x === null || typeof x !== "object") return out.push(`${at}: not an object`);
+    if (x === null || typeof x !== "object") return void out.push(`${at}: not an object`);
     if (!str(x.id) || ids.has(x.id)) out.push(`${at}: no id, or a repeated one`);
     else ids.add(x.id);
     if (x.kind !== kind) out.push(`${at}: kind is not ${JSON.stringify(kind)}`);
@@ -69,25 +81,27 @@ export function problems(ed, stem, cutNames) {
     if (a.slot !== undefined && !SLOTS.includes(a.slot)) out.push(`${at}: slot ${JSON.stringify(a.slot)} is unknown`);
     if (a.slot === "lead") leads++;
     if (a.fiction) out.push(`${at}: news is marked fiction`);
-    for (const l of a.links ?? []) if (!l || !str(l.label) || !isUrl(l.url)) out.push(`${at}: a link is not on the Labs' public hosts (https)`);
-    for (const q of a.agent_quotes ?? []) if (!q || !str(q.agent) || !str(q.text)) out.push(`${at}: an agent's quotation has no agent or no words`);
+    for (const l of Array.isArray(a.links) ? a.links : []) if (!l || !str(l.label) || !isUrl(l.url)) out.push(`${at}: a link is not on the Labs' public hosts (https)`);
+    if (a.links !== undefined && !Array.isArray(a.links)) out.push(`${at}: links is not a list`);
+    if (a.agent_quotes !== undefined && !Array.isArray(a.agent_quotes)) out.push(`${at}: agent_quotes is not a list`);
+    for (const q of Array.isArray(a.agent_quotes) ? a.agent_quotes : []) if (!q || !str(q.text) || typeof q.agent !== "string" || !HANDLE.test(q.agent) || HIS.has(q.agent)) out.push(`${at}: an agent's quotation has no words, or no agent handle, or is credited to him`);
     if (a.him !== undefined && a.him !== null) {
       hims++;
-      const h = a.him, kinds = ["answer", "unreached", "awaited"].filter((k) => k in (h ?? {}));
-      if (typeof h !== "object" || kinds.length !== 1) out.push(`${at}: his block is none of: an answer, unreached`);
+      const h = a.him, kinds = typeof h === "object" && !Array.isArray(h) ? ["answer", "unreached", "awaited"].filter((k) => k in h) : [];
+      if (kinds.length !== 1) out.push(`${at}: his block is none of: an answer, unreached`);
       else if (kinds[0] === "awaited") out.push(`${at}: his block still awaits an answer: a pressed edition does not`);
       else if (kinds[0] === "unreached") { if (!str(h.unreached)) out.push(`${at}: unreached names no question`); }
       else {
         if (!str(h.answer)) out.push(`${at}: his answer names no stored answer`);
         if (!strs(h.parts) || !h.parts.every(clean)) out.push(`${at}: his words are not a list of runs`);
         if (!str(h.question)) out.push(`${at}: his answer has no question beside it`);
-        if (!realDate(h.date)) out.push(`${at}: his answer has no real date`);
+        if (!realDate(h.date) || h.date > ed.date) out.push(`${at}: his answer has no real date, or is dated after the paper`);
       }
     }
   });
-  if (leads > 1) out.push("more than one lead");
+  if (leads !== 1) out.push("the edition has not exactly one lead");
   if (hims > 1) out.push("his block appears on more than one article");
-  (ed.town ?? []).forEach((t, n) => {
+  (Array.isArray(ed.town) ? ed.town : []).forEach((t, n) => {
     const at = item(t, n, "town");
     if (!at) return;
     if (t.fiction !== true) out.push(`${at}: a town item must say "fiction": true`);
@@ -113,15 +127,20 @@ export function survey(dir = paperDir()) {
   if (!existsSync(folder)) return [];
   const names = cutNames(dir);
   const found = [], faults = [];
-  for (const f of readdirSync(folder).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort()) {
+  for (const f of readdirSync(folder).sort()) {
+    if (f.startsWith(".")) continue;
+    if (!/^\d{4}-\d{2}-\d{2}\.json$/.test(f)) { faults.push(`${f}: not named <YYYY-MM-DD>.json, so it would be ignored`); continue; }
     const stem = f.slice(0, -5);
     let ed;
     try { ed = JSON.parse(readFileSync(join(folder, f), "utf8")); } catch { faults.push(`${f}: not JSON`); continue; }
-    if (ed === null || typeof ed !== "object" || ed.pressed !== true) { found.push({ date: stem, ed, pressed: false }); continue; }
+    if (ed === null || typeof ed !== "object" || ![undefined, false, true].includes(ed.pressed)) { faults.push(`${f}: "pressed" is neither true nor false`); continue; }
+    if (ed.pressed !== true) { found.push({ date: stem, ed, pressed: false }); continue; }
     const bad = problems(ed, stem, names);
     if (bad.length) faults.push(...bad.map((m) => `${f}: ${m}`));
     else found.push({ date: stem, ed, pressed: true });
   }
+  const nos = found.filter((e) => e.pressed).map((e) => e.ed.no);
+  if (new Set(nos).size !== nos.length) faults.push("two pressed editions have the same number");
   if (faults.length) throw new Error("The Fog Bell: an edition is not fit to go out:\n  " + faults.join("\n  "));
   return found;
 }
