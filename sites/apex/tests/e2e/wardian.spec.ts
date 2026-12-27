@@ -37,6 +37,7 @@ test("left alone the lever rises by itself as the crystal grows", async ({ page 
 });
 
 test("nothing is computed while the tray is off the screen", async ({ page }) => {
+  test.setTimeout(90_000);   // software drawing is slow
   await page.goto(PAGE + "?drawer=bismuth&wctest&n=24");
   await expect.poll(async () => +(await page.locator("[data-tray]").getAttribute("data-progress") ?? 0), { timeout: 60_000 }).toBeGreaterThan(0);
   await page.evaluate(() => window.scrollTo(0, 99999)); await page.locator("[data-tray]").evaluate((e) => { (e as HTMLElement).style.marginBottom = "4000px"; }); await page.evaluate(() => window.scrollTo(0, 99999));

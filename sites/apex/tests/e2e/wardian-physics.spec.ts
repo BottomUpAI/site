@@ -69,3 +69,14 @@ test("copper: the lever is a cause: a rich bath and a lean one grow different tr
   expect(rich.reach).toBeGreaterThan(lean.reach * 1.5);       // tip speed
   expect(rich.rough).toBeGreaterThan(lean.rough * 1.3);       // more boundary for the length: side branches
 });
+
+for (const drawer of ["bismuth", "quartz"]) {
+  test(`${drawer}: the model runs on the processor and the chip draws it (the picture changes as it grows)`, async ({ page }) => {
+    await open(page, `drawer=${drawer}`);
+    await grow(page, 1);
+    const a = await page.locator("canvas.wc-canvas").screenshot();
+    const p = await grow(page, drawer === "bismuth" ? 7000 : 600);
+    expect(p).toBeGreaterThan(0.2);
+    expect((await page.locator("canvas.wc-canvas").screenshot()).equals(a)).toBe(false);
+  });
+}

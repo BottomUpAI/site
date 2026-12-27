@@ -9,20 +9,19 @@
 import { program, target, pass, upload, type GL, type Target } from "./gl.ts";
 
 export const N = 64;
-export const K = { k1: 0.0025, k2: 0.018, ke: 0.004, B: 5, Q: 0.07, D: 0.2, kap: 0.0003, noise: 0.02, tpf: 3.3, reach: 26 };
+export const K = { k1: 0.0025, k2: 0.018, ke: 0.004, B: 5, Q: 0.07, D: 0.2, kap: 0.0003, tpf: 3.3, reach: 26 };
 export const SIGMA: [number, number] = [0.6, 1];
 
 /** The six faces' heights, on the processor (a face is 2k + (negative side), its lateral axes (k+1)%3 and (k+2)%3). */
 export class HopperSim {
   h = new Int16Array(6 * N * N); f = new Float32Array(6 * N * N); c = new Float32Array(6 * N * N); layerT = new Float32Array(1024);   // the tick at which each layer first began (at the rim)
   private h2 = new Int16Array(6 * N * N); private f2 = new Float32Array(6 * N * N); private c2 = new Float32Array(6 * N * N);
-  ticks = 0; sigma = SIGMA[0]; gain = 1; seed: number;
-  constructor(seed = 1) { this.seed = seed >>> 0; this.c.fill(this.sigma); }
-  rand() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296; }
+  ticks = 0; sigma = SIGMA[0]; gain = 1;
+  constructor() { this.c.fill(this.sigma); }
   /** The lever: how rich the bath is, and with it how fast things happen. */
   setLever(v: number) { const x = Math.max(0, Math.min(1, v)); this.sigma = SIGMA[0] + (SIGMA[1] - SIGMA[0]) * x; this.gain = 0.6 + 0.8 * x; }
   step(m = 1) {
-    const { k1, k2, ke, B, Q, D, kap, noise } = K, g = this.gain, s = this.sigma;
+    const { k1, k2, ke, B, Q, D, kap } = K, g = this.gain, s = this.sigma;
     for (let t = 0; t < m; t++) {
       this.ticks++;
       const { h, f, c, h2, f2, c2 } = this;
@@ -34,7 +33,7 @@ export class HopperSim {
         }
         const cc = c[x]!, hn = Math.max(h[x - 1]!, h[x + 1]!, h[x - N]!, h[x + N]!);
         let cn = cc + D * (c[x - 1]! + c[x + 1]! + c[x - N]! + c[x + N]! - 4 * cc) + kap * (s - cc), ff = f[x]!, hh = h[x]!;
-        const r = (hn > hh ? k2 * cc : k1 * Math.exp(-B / Math.max(cc, 0.02))) * g * (1 + noise * (this.rand() - 0.5) * 2);
+        const r = (hn > hh ? k2 * cc : k1 * Math.exp(-B / Math.max(cc, 0.02))) * g;
         ff += r; cn -= Q * r;
         if (ff >= 1) { ff -= 1; hh++; }
         h2[x] = hh; f2[x] = ff; c2[x] = Math.max(cn, 0);
@@ -108,10 +107,11 @@ void main() {
 }`;
 
 export class Hopper {
-  g: GL; sim = new HopperSim(1); atlas: Target; drawP: WebGLProgram; buf = new Float32Array(3 * N * 2 * N * 2);
+  g: GL; sim = new HopperSim(); atlas: Target; drawP: WebGLProgram; buf = new Float32Array(3 * N * 2 * N * 2);
   tpf = K.tpf; yaw = 0.6; pitch = -0.5; spin = 0.012; moved = false; W0 = 1; dl = 0.11;
   constructor(g: GL) { this.g = g; this.drawP = program(g, DRAW); this.atlas = target(g, 3 * N, 2 * N, 2); }
-  start(seed: number) { this.sim = new HopperSim(seed); this.sim.setLever(0); this.yaw = (seed % 628) / 100; this.pitch = -0.5; this.moved = false; }
+  start(seed: number) {   // nothing in the rules is random: the seed only turns the crystal to its first view
+    this.sim = new HopperSim(); this.sim.setLever(0); this.yaw = (seed % 628) / 100; this.pitch = -0.5; this.moved = false; }
   setLever(v: number) { this.sim.setLever(v); }
   step(n: number) { this.sim.step(n); }
   progress() { return Math.min(1, this.sim.rim() / K.reach); }

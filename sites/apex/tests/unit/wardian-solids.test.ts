@@ -5,7 +5,7 @@ import { HopperSim, N } from "../../src/wardian/hopper";
 import { QuartzSim, candidates, polygons, areaOf } from "../../src/wardian/quartz";
 
 describe("bismuth: layers start at the edge and run inward more slowly than new ones start", () => {
-  const grow = (lever: number, ticks: number, seed = 1) => { const s = new HopperSim(seed); s.setLever(lever); s.step(ticks); return s; };
+  const grow = (lever: number, ticks: number, _seed = 1) => { const s = new HopperSim(); s.setLever(lever); s.step(ticks); return s; };
   const row = (s: HopperSim, face = 0) => Array.from({ length: N / 2 }, (_, i) => s.h[face * N * N + (N / 2) * N + i]!);
 
   test("a hollow of stairs: the rim is high, the middle lags, and the height falls by single layers", () => {
@@ -34,10 +34,10 @@ describe("bismuth: layers start at the edge and run inward more slowly than new 
   });
 
   test("a richer bath lays layers faster", () => { expect(grow(1, 3000).rim()).toBeGreaterThan(grow(0, 3000).rim() * 1.8); });
-  test("the same seed grows the same crystal, another seed another", () => {
-    const sum = (s: HopperSim) => s.h.reduce((a, b) => a + b, 0);
-    expect(sum(grow(0.5, 3000, 4))).toBe(sum(grow(0.5, 3000, 4)));
-    expect(Array.from(grow(0.5, 3000, 4).h)).not.toEqual(Array.from(grow(0.5, 3000, 5).h));
+  test("it is deterministic: nothing in the rules is random, so the six faces grow alike", () => {
+    const a = grow(0.5, 3000, 4), b = grow(0.5, 3000, 9);
+    expect(Array.from(a.h)).toEqual(Array.from(b.h));
+    for (let f = 1; f < 6; f++) expect(Array.from(a.h.slice(f * N * N, (f + 1) * N * N))).toEqual(Array.from(a.h.slice(0, N * N)));
   });
 });
 
