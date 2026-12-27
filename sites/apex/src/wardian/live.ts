@@ -45,7 +45,7 @@ export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: bo
     spec = MAKE[id]!(g);
     manual = keep; state = "grow"; frames = 0; carry = 0; dirty = true; ran = 0; speed = 1;
     spec.start(1 + ((Math.random() * 1e6) | 0));
-    if (keep) spec.setLever(h.lever()); else h.setLever(0);
+    if (keep) spec.setLever(h.lever()); else h.setLever(id === "quartz" ? 1 : 0);   // quartz starts in a rich bath that its own growth uses up
     canvas.classList.remove("wc-faded");
   }
   const draw = () => { if (spec) { const s = size(); spec.draw(s, s); dirty = false; } };
@@ -83,7 +83,7 @@ export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: bo
   for (const ev of ["pointerup", "pointercancel"]) canvas.addEventListener(ev, () => { drag = null; });
 
   requestAnimationFrame(frame);
-  const ramp = (p: number) => id === "snow" || id === "copper" ? Math.sqrt(p) : p;   // these two leave the lean end early, or a minute goes on a plain plate or bare needles
+  const ramp = (p: number) => id === "snow" || id === "copper" ? Math.sqrt(p) : id === "quartz" ? 1 - p : p;   // these two leave the lean end early, or a minute goes on a plain plate or bare needles
   const api = {
     open, again: () => open(id, manual), manual: () => { manual = true; if (state === "grow") spec?.setLever(h.lever()); else open(id, true); },   // a hand on a finished one starts another
     get id() { return id; }, get spec() { return spec; }, get g() { return g; },
