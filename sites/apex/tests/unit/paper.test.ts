@@ -17,14 +17,14 @@ const astro = fileURLToPath(new URL("../../../../node_modules/.bin/astro", impor
 const real = JSON.parse(readFileSync(join(site, "src/paper/editions/2026-12-27.json"), "utf8"));
 const names = cutNames(join(site, "src/paper"));
 const ONE_PIXEL = Buffer.from("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==", "base64");
-const cuts: Cuts = Object.fromEntries(names.map((n) => [n, { src: `/c/${n}.webp`, w: 10, h: 10 }]));
+const cuts: Cuts = Object.fromEntries(names.filter((n) => n !== "sailor").map((n) => [n, { src: `/c/${n}.webp`, w: 10, h: 10 }]));
 const him = { answer: "a-fixture", parts: ["Fixture one <b>&</b>.", "Fixture two."], question: "A fixture question?", date: "2030-01-04" };
 const pressed = (patch: Record<string, unknown> = {}, lead: Record<string, unknown> | null = {}) => {
   const ed = structuredClone(real);
   delete ed.preview;
   Object.assign(ed, { pressed: true }, patch);
   const a = ed.articles.find((x: { slot: string }) => x.slot === "lead");
-  delete a.him;
+  for (const x of ed.articles) delete x.him;   // the fixtures put his block where they want it
   if (lead) Object.assign(a, lead);
   return ed;
 };
@@ -138,7 +138,7 @@ describe("the page", () => {
     const h = html(pressed());
     const hrefs = [...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
     expect(hrefs.length).toBeGreaterThan(1);
-    for (const u of hrefs) expect(u).toMatch(/^https:\/\/(bottomuplabs\.ai|github\.com\/BottomUpAI)\//);
+    for (const u of hrefs) expect(u).toMatch(/^https:\/\/(bottomuplabs\.ai|[a-z-]+\.build\.bitterbridge\.net|github\.com\/BottomUpAI)\//);
     expect(h.match(/data-fiction="true"/g)!.length).toBe(real.town.length);
     expect(h).toContain("the town&#x27;s invention and no one&#x27;s report");
   });

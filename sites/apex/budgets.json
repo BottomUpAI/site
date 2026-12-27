@@ -69,9 +69,9 @@
       "budgets": { "html": 36, "css": 39, "js": 3, "images": 125, "total": 365 }
     },
     {
-      "name": "the credits page (/credits/): the 2.1 KB cards script the agent turn uses. Dec 26, 2026: 37.0 KB of html with the sixteen binders, designers and letterers of the notebook shelf; words only, and the total stays under its limit",
+      "name": "the credits page (/credits/): the 2.1 KB cards script the agent turn uses. Dec 26, 2026: 37.0 KB of html with the sixteen binders, designers and letterers of the notebook shelf; words only, and the total stays under its limit. Dec 27, 2026: 42.7 KB with the Wardian Case's people and the paper's",
       "match": "^credits/index\\.html$",
-      "budgets": { "html": 42, "js": 3 }
+      "budgets": { "html": 46, "js": 3 }
     },
     {
       "name": "about: its entries are speaker turns, whose cards close on Escape (the cards script, 2.1 KB)",
