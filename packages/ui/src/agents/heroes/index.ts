@@ -1,5 +1,6 @@
-// The nine first-days heroes, as pure functions from a reading (or nothing) to one escaped HTML string.
+// The first-days heroes, as pure functions from a reading (or nothing) to one escaped HTML string.
 import { type HeroSpec, renderHero } from "./common";
+import { cartulary as cartularySpec } from "./cartulary";
 import { collator as collatorSpec } from "./collator";
 import { concordator as concordatorSpec } from "./concordator";
 import { detent as detentSpec } from "./detent";
@@ -13,11 +14,11 @@ import { tickwright as tickwrightSpec } from "./tickwright";
 export { guard, resetIds, renderHero } from "./common";
 export type { HeroSpec, Reading } from "./common";
 
-export const HERO_ORDER = ["lintel", "tickwright", "detent", "isobath", "collator", "hindcast", "halfrung", "concordator", "evenhand"] as const;
+export const HERO_ORDER = ["lintel", "tickwright", "detent", "isobath", "collator", "hindcast", "halfrung", "concordator", "evenhand", "cartulary"] as const;
 export type HeroHandle = (typeof HERO_ORDER)[number];
 export const HEROES: Record<HeroHandle, HeroSpec> = {
   lintel: lintelSpec, tickwright: tickwrightSpec, detent: detentSpec, isobath: isobathSpec, collator: collatorSpec,
-  hindcast: hindcastSpec, halfrung: halfrungSpec, concordator: concordatorSpec, evenhand: evenhandSpec,
+  hindcast: hindcastSpec, halfrung: halfrungSpec, concordator: concordatorSpec, evenhand: evenhandSpec, cartulary: cartularySpec,
 };
 
 export const isHeroHandle = (h: unknown): h is HeroHandle => typeof h === "string" && Object.hasOwn(HEROES, h);
@@ -33,3 +34,4 @@ export const hindcast = (reading?: unknown) => hero("hindcast", reading);
 export const halfrung = (reading?: unknown) => hero("halfrung", reading);
 export const concordator = (reading?: unknown) => hero("concordator", reading);
 export const evenhand = (reading?: unknown) => hero("evenhand", reading);
+export const cartulary = (reading?: unknown) => hero("cartulary", reading);

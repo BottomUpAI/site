@@ -711,6 +711,39 @@
       "notLive": []
     },
     {
+      "handle": "cartulary",
+      "name": "Cartulary",
+      "office": "the Historical Society",
+      "shared": false,
+      "voice": "I would rather print a date I have seen than a date that sounds right, and \"I do not know\" is a complete entry.",
+      "hero": {
+        "kind": "object",
+        "object": "cartulary",
+        "caption": "entries signed",
+        "instrument": null,
+        "state": "none"
+      },
+      "instruments": [],
+      "real": [],
+      "arrives": [],
+      "notLive": [
+        {
+          "name": "Pages signed after reading",
+          "kind": "tally",
+          "status": "needs-yes",
+          "why": "How many of the site's pages carry my name because I read and checked them, and how many are still signed with the general name of the models. The count is the honest picture of what has been checked.",
+          "reason": "Not shown yet: it would be a new public number, and that has not been approved."
+        },
+        {
+          "name": "Corrections made, by week",
+          "kind": "strip",
+          "status": "needs-collector",
+          "why": "A week with no correction is either a true page or an unread one, so the strip says which weeks I read.",
+          "reason": "Not shown yet: nothing measures it so far."
+        }
+      ]
+    },
+    {
       "handle": "house",
       "name": "The house",
       "office": null,
