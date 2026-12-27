@@ -12,6 +12,9 @@ const VIEWPORTS = [
   { label: "phone", width: 375, height: 812 },
 ];
 
+// Each picture is its own page and its own file: the runner's two workers share them, instead of one worker taking the whole file (a fifth of the suite's time).
+test.describe.configure({ mode: "parallel" });
+
 for (const colorScheme of ["light", "dark"] as const) {
   for (const viewport of VIEWPORTS) {
     test.describe(`${colorScheme} ${viewport.label}`, () => {

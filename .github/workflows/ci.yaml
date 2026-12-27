@@ -201,19 +201,153 @@ jobs:
       - name: Check that no hold has run out
         run: node packages/site-tools/check-public-things.mjs content/public-things.json --expiry-only
 
-  browser:
-    name: "Browser tests"
+  # The browser tests, in parts that run all at once; "Browser tests" at the end is the required check. The
+  # apex's tests are 1,300 and more and 42 minutes of test time, so they are in shards, each a runner of its own:
+  # packages/site-tools/shard.mjs deals the spec files out by the seconds they took last time
+  # (sites/apex/tests/e2e/timings.json), not by count. The number of shards is the matrix's.
+  browser-apex:
+    name: "Browser tests (apex ${{ matrix.shard }}/${{ strategy.job-total }})"
     needs: [scope]
     # always(): if the scope job itself fails, this still runs.
     if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     # Visual baselines are rendered here, in this exact image, so they match
     # run to run. Keep the tag in step with @playwright/test in each site's package.json.
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
+    strategy:
+      # One shard's failure must not hide another's.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: sites/apex
+    steps:
+      # The apex reads no history (its build stamp is GITHUB_SHA), so the shallow default clone does.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      # The apex's front page shows the grid of days: built here from the
+      # blog's fixture days, so these tests change with the code, not each day.
+      - run: npm run build:fixtures
+
+      - name: Browser tests (this shard's spec files)
+        # A shard that cannot be worked out fails here, instead of running everything or nothing.
+        run: |
+          files=$(node ../../packages/site-tools/shard.mjs "$SHARD" "$SHARDS")
+          echo "$files"
+          npx playwright test $files
+        env:
+          HOME: /root
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
+
+      - name: Upload test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-apex-${{ matrix.shard }}
+          path: |
+            sites/apex/test-results/
+            sites/apex/playwright-report/
+
+  browser-notebooks:
+    name: "Browser tests (notebooks site)"
+    needs: [scope]
+    if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the site reads its dates from the history
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - name: Build the notebooks site
+        run: npm run build
+        working-directory: sites/notebooks
+
+      - name: Browser tests (notebooks site)
+        run: npx playwright test
+        working-directory: sites/notebooks
+        env:
+          HOME: /root
+
+      - name: Upload test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-notebooks
+          path: |
+            sites/notebooks/test-results/
+            sites/notebooks/playwright-report/
+
+  browser-blog:
+    name: "Browser tests (blog)"
+    needs: [scope]
+    if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - name: Build the blog from its fixture posts
+        run: npm run build:fixtures
+        working-directory: sites/blog
+
+      - name: Browser tests (blog)
+        run: npx playwright test
+        working-directory: sites/blog
+        env:
+          HOME: /root
+
+      - name: Upload test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-blog
+          path: |
+            sites/blog/test-results/
+            sites/blog/playwright-report/
+
+  browser-wiki:
+    name: "Browser tests (wiki)"
+    needs: [scope]
+    if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -227,35 +361,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-      # The apex's front page shows the grid of days: built here from the
-      # blog's fixture days, so these tests change with the code, not each day.
-      - run: npm run build:fixtures
-
-      - name: Browser tests
-        run: npx playwright test
-        env:
-          HOME: /root
-
-      - name: Build the notebooks site
-        run: npm run build
-        working-directory: sites/notebooks
-
-      - name: Browser tests (notebooks site)
-        run: npx playwright test
-        working-directory: sites/notebooks
-        env:
-          HOME: /root
-
-      - name: Build the blog from its fixture posts
-        run: npm run build:fixtures
-        working-directory: sites/blog
-
-      - name: Browser tests (blog)
-        run: npx playwright test
-        working-directory: sites/blog
-        env:
-          HOME: /root
-
       - name: Build the wiki from its fixture pages
         run: npm run build:fixtures
         working-directory: sites/wiki
@@ -266,18 +371,50 @@ jobs:
         env:
           HOME: /root
 
-      # The real pages, not the fixtures: fixtures hid "MathAcadem/y". The notebooks site is built from its fixtures here (the real notebooks are not in this repo).
+      - name: Upload test results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-wiki
+          path: |
+            sites/wiki/test-results/
+            sites/wiki/playwright-report/
+
+  # The real pages, not the fixtures: fixtures hid "MathAcadem/y". The notebooks site is built from its fixtures here (the real notebooks are not in this repo).
+  browser-words:
+    name: "Browser tests (title breaks)"
+    needs: [scope]
+    if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the wiki reads its revision dates from the history
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - name: Build the notebooks site
+        run: npm run build
+        working-directory: sites/notebooks
+
       - name: Build the apex, blog and wiki with their real content
         # In this container git refuses a checkout another user owns, and the
         # wiki then has no revision dates; checkout's own trust ends with its step.
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           npm run build:production --workspace sites/apex --workspace sites/blog --workspace sites/wiki
-        working-directory: .
 
       - name: No title breaks inside a word (every site, 320 to 430 px)
         run: npm run test:words
-        working-directory: .
         env:
           HOME: /root
 
@@ -285,18 +422,34 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results
+          name: test-results-words
           path: |
-            sites/apex/test-results/
-            sites/apex/playwright-report/
-            sites/notebooks/test-results/
-            sites/notebooks/playwright-report/
-            sites/blog/test-results/
-            sites/blog/playwright-report/
-            sites/wiki/test-results/
-            sites/wiki/playwright-report/
             test-results/
             playwright-report/
+
+  # The one required check, named as it always was. It passes only if every part above passed: a part that
+  # failed, was cancelled or did not run (a skipped need) fails it. As before, a content-only change skips it.
+  browser:
+    name: "Browser tests"
+    needs: [scope, browser-apex, browser-notebooks, browser-blog, browser-wiki, browser-words]
+    if: ${{ always() && needs.scope.outputs.content_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          APEX: ${{ needs.browser-apex.result }}
+          NOTEBOOKS: ${{ needs.browser-notebooks.result }}
+          BLOG: ${{ needs.browser-blog.result }}
+          WIKI: ${{ needs.browser-wiki.result }}
+          WORDS: ${{ needs.browser-words.result }}
+        run: |
+          bad=0
+          for part in APEX NOTEBOOKS BLOG WIKI WORDS; do
+            echo "$part: ${!part}"
+            [[ ${!part} == success ]] || bad=1
+          done
+          exit $bad
 
   lighthouse:
     name: "Lighthouse"
