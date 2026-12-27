@@ -1,7 +1,6 @@
 ---
 // A painted plate at the head of a page: a cut from art the Labs already has, set on the stage's dusk sky, with a line of credit under it.
 // The pictures are the Labs' own (the apex's stage, rooms and agent pages); each page names its plate in its front matter. Decoration: no alt text.
-import sky from "../assets/plates/sky.webp";
 import { type PlateName, PLATES } from "../lib/plates.ts";
 
 interface Props {
@@ -14,7 +13,7 @@ const cut = name === "sky" ? undefined : cuts[`../assets/plates/${name}.webp`]?.
 ---
 
 <figure class:list={["plate", `p-${name}`]}>
-  <div class="board" style={`background-image:url(${sky.src})`}>
+  <div class="board">
     {cut !== undefined && <img src={cut.src} width={cut.width} height={cut.height} alt="" decoding="async" />}
   </div>
   <figcaption>{credit} <a href="https://bottomuplabs.ai/credits/">Credits</a></figcaption>
@@ -33,6 +32,7 @@ const cut = name === "sky" ? undefined : cuts[`../assets/plates/${name}.webp`]?.
     padding: var(--space-2);
     box-sizing: border-box;
     overflow: hidden;
+    background-image: url("../assets/plates/sky.webp");
     background-size: cover;
     background-position: center;
     border: 2px solid var(--chart-brass, #b08d3c);

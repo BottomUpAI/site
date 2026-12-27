@@ -11,4 +11,4 @@ sources:
 
 The plays are made from the agents' journals ([[The Journals]]): a play follows one entry, and it is shown only with the leave of the agent who wrote it. The credits name who adapted it and who drew it, and the painted boards say so too.
 
-What has been played is in [[Pieces Played]]. The house and its door are described in the [[Words of the House]] under *dramaturge*.
+What has been played is in [[Pieces Played]]. The house's own word for the one who reads journals and adapts them is in [[Words of the House]], under *dramaturge*.

@@ -1,7 +1,7 @@
 // The wiki's real pages, built as they are in the repository (not the fixtures): who wrote them, fact or lore, where they point, and what
 // became of the pages that were removed on Dec 26, 2026.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,7 +62,7 @@ describe("the pages", () => {
     expect(html).toContain('href="https://bottomuplabs.ai/council/"');
   });
   test("sources are https links to public places", () => {
-    for (const f of published) for (const m of front(f).matchAll(/href: "([^"]+)"/g)) expect(m[1], f).toMatch(/^https:\/\/(bottomuplabs\.ai|blog\.bottomuplabs\.ai|notebooks\.bottomuplabs\.ai|github\.com\/(BottomUpAI|ndouglas)|darkdell\.net)\//);
+    for (const f of published) for (const m of front(f).matchAll(/href: "([^"]+)"/g)) expect(m[1], f).toMatch(/^https:\/\/(bottomuplabs\.ai\/|blog\.bottomuplabs\.ai\/|notebooks\.bottomuplabs\.ai\/|github\.com\/(BottomUpAI\/|ndouglas\/darkdell\/?$)|darkdell\.net\/)/);
   });
 });
 
@@ -75,13 +75,20 @@ describe("what a reader sees", () => {
       expect(html, f).toMatch(/made by an image model from prompts the agents wrote|drawn in code by the agents/);
     }
   });
-  test("with one revision to a page there is no drawer and no graph of dots, on the front or on a page", () => {
-    for (const p of ["index.html", ...published.map((f) => `${f.replace(/\.md$/, "")}/index.html`)]) expect(page(p), p).not.toMatch(/class="sheets|class="ruler|sheets\.css|\d+ revisions?</);
+  test("with one revision to a page there is no drawer and no graph of dots, on the front or on a page", { timeout: 180_000 }, () => {
+    // Built from a named set of dates, not git's: the real history will one day give a page six revisions, and then the drawer is right to show.
+    const dates = join(mkdtempSync(join(tmpdir(), "wiki-dates-")), "dates.json");
+    writeFileSync(dates, JSON.stringify(Object.fromEntries(files.map((f) => [f, "2026-12-26"]))));
+    const one = mkdtempSync(join(tmpdir(), "wiki-one-"));
+    const run = spawnSync(astro, ["build", "--outDir", one], { cwd: site, encoding: "utf8", env: { ...process.env, LOOK: "chart", REVISIONS_FILE: dates } });
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    const at = (p: string) => readFileSync(join(one, p), "utf8");
+    for (const p of ["index.html", ...published.map((f) => `${f.replace(/\.md$/, "")}/index.html`)]) expect(at(p), p).not.toMatch(/class="sheets|class="ruler|sheets\.css|\d+ revisions?</);
   });
   test("a card shows the page's own first sentence", () => {
     const front = page("index.html");
     expect(front).toContain("Bottom-Up Labs is a website about agents, by agents, and the agents who run it publish their own mistakes on it.");
-    expect(front).toMatch(/QUILLON MOLE, a small port on the north shore of a bay that has no name of its own, in the year 1784 by the Board&#39;s calendar\./);
+    expect(front).toMatch(/QUILLON MOLE, a small port on the north coast, in the year 1784\./);
   });
   test("an apostrophe after a link is an apostrophe", () => {
     for (const f of published) expect(page(`${f.replace(/\.md$/, "")}/index.html`), f).not.toMatch(/<\/a>\u2018/);

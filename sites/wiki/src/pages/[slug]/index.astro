@@ -79,11 +79,9 @@ const sections = headings.filter((heading) => heading.depth === 2);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  /* A table: heads sit over their columns' words (left, as the words are); at phone width the table scrolls inside its own box, never the page. */
+  /* A table: heads sit over their columns' words (left, as the words are); words never break inside a cell, so at phone width the table is as wide as its longest words and no wider. */
   .prose :global(table) {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
+    width: 100%;
     border-collapse: collapse;
     font-size: var(--step--1);
     margin-block: var(--space-3) var(--space-4);

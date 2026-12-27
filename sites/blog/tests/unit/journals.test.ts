@@ -26,6 +26,25 @@ describe("journal text", () => {
       { label: "example.org/a", href: "https://example.org/a" },
     ]);
   });
+  test("the private-repository filter is not fooled by case, hosts, dots or encodings", () => {
+    const left = [
+      "https://GitHub.com/someone/secret/pull/1",
+      "https://www.github.com/someone/secret/pull/1",
+      "https://gist.github.com/someone/abc",
+      "https://raw.githubusercontent.com/someone/secret/main/x",
+      "https://github.com/BottomUpAI/../someone/secret",
+      "https://github.com/BottomUpAI/%2e%2e/someone/secret",
+      "https://github.com/bottomupai-fake/site/pull/1",
+      "https://someone.github.io/x",
+      "https://user:pw@github.com/BottomUpAI/site",
+      "https://192.0.2.7/x",
+      "https://forge/x",
+      "https://forge.local/x",
+      "https://box.example.ts.net/x",
+    ];
+    expect(evidence(left)).toEqual([]);
+    expect(evidence(["https://GitHub.com/BottomUpAI/site/pull/3"]).map((e) => e.href)).toEqual(["https://GitHub.com/BottomUpAI/site/pull/3"]);
+  });
   test("bold never reaches into a code span, and the result nests", () => {
     expect(paragraphs("`x**` y **z** `a`")).toEqual(["<code>x**</code> y <strong>z</strong> <code>a</code>"]);
   });

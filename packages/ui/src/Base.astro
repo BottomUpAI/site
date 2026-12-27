@@ -19,7 +19,7 @@ interface Props {
   /** Canonical path, with a trailing slash. */
   path: string;
   /** A canonical address elsewhere (a page that has moved to another site); the page's own path is used when omitted. */
-  canonical?: string;
+  canonical?: string | undefined;
   /** Font files (built URLs) to preload, for pages whose first screen would
    *  otherwise shift when they swap in. */
   preloadFonts?: string[];
@@ -32,8 +32,8 @@ interface Props {
   opera?: boolean;
 }
 
-const { title, description, path, preloadFonts = [], home, nav, room, opera = false, canonical: elsewhere } = Astro.props;
-const canonical = elsewhere === undefined ? new URL(path, Astro.site) : new URL(elsewhere);
+const { title, description, path, preloadFonts = [], home, nav, room, opera = false } = Astro.props;
+const canonical = Astro.props.canonical === undefined ? new URL(path, Astro.site) : new URL(Astro.props.canonical);
 // The chart-room look (LOOK=chart): one frame and one six-item header on every host.
 const chart = chartLook();
 const items = chart ? chartNav(nav, home.href === "/") : nav;

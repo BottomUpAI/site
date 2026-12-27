@@ -23,7 +23,7 @@ import { execFileSync } from "node:child_process";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** The folders that hold his writing, relative to the site repo's root. (The wiki's folder was here until Dec 26, 2026: the wiki is the agents' now,
- *  each page signed by its writer and shown as theirs by the site; his five unpublished drafts were deleted from it on his word the same day.) */
+ *  each page signed by its writer and shown as theirs by the site; his three published pages and five unpublished drafts were deleted from it on his word the same day.) */
 export const GUARDED = ["sites/blog/src/content/posts", "sites/apex/src/content/pages"];
 
 /** Guarded folders where agents change nothing, not even tags: his daily lines. */

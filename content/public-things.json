@@ -13,7 +13,7 @@
       "kind": "page",
       "name": "About",
       "url": "https://bottomuplabs.ai/about/",
-      "by": "nathan"
+      "by": "agent"
     },
     {
       "id": "timeline",
@@ -90,7 +90,12 @@
       "kind": "page",
       "name": "Résumé (PDF)",
       "url": "https://resume.bottomuplabs.ai/resume.pdf",
-      "by": "nathan"
+      "by": "nathan",
+      "held": {
+        "reason": "About became the Labs' own page on Dec 26 and no longer links it. The résumé keeps its own address; he says where it is linked from, if anywhere.",
+        "since": "2026-12-26",
+        "until": "2027-01-07"
+      }
     },
     {
       "id": "agent-rook",

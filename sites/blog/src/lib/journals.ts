@@ -55,17 +55,29 @@ export function linkLabel(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
-/** Only https links, and only into BottomUpAI's own public repositories or outside GitHub accounts' pages, are shown. A link into any other GitHub
- *  account is the council's private repository, which a reader cannot open: it is left out altogether, not shown as words. */
+/** Where an evidence link may point. Anything on GitHub's hosts (github.com in any case, www., gist., raw.githubusercontent.com, ...) is left out unless it
+ *  is under BottomUpAI's own public repositories: any other account is the council's private repository, which a reader cannot open. A link to a host that
+ *  is not a public name (an address, a one-word or local name) is left out too. Left out altogether: no link, no words, no path. */
+export function publicEvidence(link: string): boolean {
+  if (!/^https:\/\/[^\s"<>]+$/.test(link)) return false;
+  let u: URL;
+  try {
+    u = new URL(link);
+  } catch {
+    return false;
+  }
+  const host = u.hostname.toLowerCase();
+  if (u.username !== "" || u.password !== "" || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) || /^[0-9.]+$/.test(host) || /\.(local|lan|internal|home|ts\.net|localhost)$/.test(host)) return false;
+  if (/(^|\.)(github\.com|githubusercontent\.com|github\.io|githubassets\.com)$/.test(host)) {
+    const path = u.pathname;
+    return host === "github.com" && /^\/BottomUpAI\/[A-Za-z0-9_.-]+(\/|$)/.test(path) && !/(^|\/)\.\.?(\/|$)|%2e|%2f/i.test(path);
+  }
+  return true;
+}
+
 export type Evidence = { label: string; href: string };
 export function evidence(links: string[]): Evidence[] {
-  return links
-    .filter((l) => /^https:\/\/[^\s"<>]+$/.test(l))
-    .filter((l) => {
-      const gh = /^https:\/\/github\.com\/([^/]+)\//.exec(l);
-      return gh === null || gh[1] === "BottomUpAI";
-    })
-    .map((l) => ({ label: linkLabel(l), href: l }));
+  return links.filter(publicEvidence).map((l) => ({ label: linkLabel(l), href: l }));
 }
 
 /** "Dec 25, 2026" from a New York day. */

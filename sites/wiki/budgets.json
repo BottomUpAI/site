@@ -9,9 +9,13 @@
   },
   "overrides": [
     {
-      "name": "a wiki page: its turns have cards, and Escape closes them (the cards script, 2.1 KB)",
+      "name": "a wiki page: its turns have cards and Escape closes them (the cards script, 2.1 KB); it wears a painted plate (under 70 KB of pictures)",
       "match": "^[^/]+/index\\.html$",
-      "budgets": { "js": 3 }
+      "budgets": {
+        "js": 3,
+        "images": 70,
+        "total": 300
+      }
     }
   ]
 }

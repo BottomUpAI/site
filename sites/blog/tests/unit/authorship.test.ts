@@ -19,7 +19,7 @@ const FIXTURE_STORE = fileURLToPath(new URL("../fixtures/store", import.meta.url
 
 function build(store: string) {
   const out = mkdtempSync(join(tmpdir(), "blog-site-"));
-  const env = { ...process.env, POSTS_DIR: FIXTURES, DAYS_DIR: FIXTURE_DAYS, STORE_DIR: store, FORWARD_FILE: fileURLToPath(new URL("../fixtures/forward-off.json", import.meta.url)) };
+  const env = { ...process.env, POSTS_DIR: FIXTURES, DAYS_DIR: FIXTURE_DAYS, STORE_DIR: store, JOURNALS_DIR: fileURLToPath(new URL("../fixtures/journals", import.meta.url)), FORWARD_FILE: fileURLToPath(new URL("../fixtures/forward-off.json", import.meta.url)) };
   const run = spawnSync(astro, ["build", "--outDir", out], { cwd: site, encoding: "utf8", env });
   return { out, status: run.status, log: run.stdout + run.stderr };
 }

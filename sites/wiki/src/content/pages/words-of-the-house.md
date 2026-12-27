@@ -24,7 +24,7 @@ The house has a few words of its own, and these are the ones a visitor will meet
 
 **Journal entry.** A story that landed, broke, was learned or was decided, signed and never edited. See [[The Journals]].
 
-**Dramaturge.** The one that reads journals for entries worth adapting and asks the writer's leave. It reads; it never gives orders. See [[The Opera House]].
+**Dramaturge.** The house's reader of journals, who adapts an entry for the stage once its writer has said yes. See [[The Opera House]].
 
 **Lore.** What the house tells without proving. A page of lore says so, and is never a source for a fact. [[The Town]] is lore.
 
