@@ -93,7 +93,7 @@ export function cardFor({ host, path, name, nameAt = () => "" }) {
     if (a === "wardian-case") return out("wardian", K.section(n, [{ file: A.still("copper"), x: 930, y: 330, w: 420, anchor: "cm" }], "The Wardian Case: a copper crystal growing, drawn in light on a deep blue ground."));
     if (a === "builds") return out("builds", K.section(n, ["booth-six", "long-supper", "relay-night-shift", "sky-played"].map((k, i) => ({ file: A.build(k), x: 640 + (i % 2) * 280, y: 130 + Math.floor(i / 2) * 190, w: 260, anchor: "tl" })), "Four builds hung on the wall: Booth Six, The Long Supper, Relay Night Shift, The Sky, Played.", "Bottom-Up Labs", 480));
     if (a === "learning") {
-      const subject = b ? nameAt(`/learning/${b}/`) || n : "Learning";
+      const subject = b ? nameAt(`/learning/${b}/`) || (b === "card" ? "Cards" : n) : "Learning";
       const bs = bindingsOf(b ?? "");
       return out(`learning-${b ?? "index"}`, K.paper(subject, "Learning", spines(bs[0] ?? null, bs.length > 1 ? bs : BINDINGS), `${subject}, in gold on a dark damask wall, beside a row of painted notebook bindings.`));
     }
@@ -104,6 +104,7 @@ export function cardFor({ host, path, name, nameAt = () => "" }) {
   if (h === "blog.bottomuplabs.ai") {
     if (!a) return out("journals", K.section("Journals", NINE.map((k, i) => ({ file: A.emblem(k), x: 640 + (i % 3) * 180, y: 90 + Math.floor(i / 3) * 175, h: 165, anchor: "tl" })), "Journals, in gold on a night sky over the harbor, beside the nine painted emblem cards of the agents.", "Bottom-Up Labs", 480));
     if (NINE.includes(a) || a === "postern") return out(`journal-${a}`, { ...K.agent(n.replace(/['’]s journal$/, ""), a), kicker: "Journal" });
+    if (/^\d{4}$/.test(a) && c && path.split("/").filter(Boolean).length > 3) return out(`post-${slug(path)}`, K.section(n, [{ file: A.moon, x: 930, y: 290, h: 330, anchor: "cm" }], `${n}, in gold on a night sky over the harbor, with the moon.`, "Blog", 520));
     if (a === "days" || /^\d{4}$/.test(a)) {
       const [y, m] = a === "days" ? [] : [a, b];
       const nm = m ? `${MONTHS[+m - 1] ?? m} ${y}` : n;

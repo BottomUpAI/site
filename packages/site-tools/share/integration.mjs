@@ -2,18 +2,21 @@
 // the path and the page's name (its <h1>, else its og:title), asks rules.mjs which picture it gets, draws each distinct picture once
 // into dist/share/, and writes the og:image / twitter:card tags into the page's <head>. A page that already has an og:image is left alone.
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderCard, W, H } from "./compose.mjs";
 import { cardFor } from "./rules.mjs";
 
-const unesc = (s) => s.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'" })[e]);
+const W = 1200, H = 630;
+
+const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—" };
+const unesc = (s) => s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (all, d, h, n) => (n ? NAMED[n.toLowerCase()] : String.fromCodePoint(d ? +d : parseInt(h, 16))) ?? all);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const strip = (s) => unesc(s.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
 
 function* htmlFiles(dir) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
+  for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const p = join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== "share" && e.name !== "_astro") yield* htmlFiles(p); } else if (e.name.endsWith(".html")) yield p;
   }
@@ -21,10 +24,10 @@ function* htmlFiles(dir) {
 
 /** The name a page's picture carries: the first h1, else the first part of the title ("Isobath · Bottom-Up Labs" gives "Isobath"). */
 export function nameOf(html) {
-  const h1 = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html);
+  const h1 = [...html.matchAll(/<h1\b([^>]*)>([\s\S]*?)<\/h1>/g)].find((m) => !/sr-only|visually-hidden/.test(m[1]) && strip(m[2]));
   const t = /<meta property="og:title" content="([^"]*)"/.exec(html);
   const title = t ? unesc(t[1]).split(" · ")[0].trim() : "";
-  const h = h1 ? strip(h1[1]) : "";
+  const h = h1 ? strip(h1[2]) : "";
   return h && h.length <= 48 ? h : title;
 }
 
@@ -51,21 +54,26 @@ export async function shareSite(dir, origin) {
   }
   const names = new Map(found.map((f) => [f.path, f.name]));
   const nameAt = (p) => names.get(p) ?? "";
+  const { renderCard } = await import("./compose.mjs");   // not at load: astro dev and the type checks never need sharp
+  const failed = [];
   for (const { file, html, path, name } of found) {
     const spec = cardFor({ host, path, name, nameAt });
-    let pic = made.get(spec.key);
+    // Pages with the same picture share the file: the picture, not the rule's key, says which (two pages may share a key and differ in name).
+    const id = JSON.stringify(spec);
+    let pic = made.get(id);
     if (!pic) {
-      const jpg = await renderCard(spec);
+      let jpg;
+      try { jpg = await renderCard(spec); } catch (e) { failed.push(`${path}: ${e.message}`); continue; }
       const fname = `${spec.key.replace(/[^a-z0-9-]+/gi, "-").toLowerCase()}.${createHash("sha256").update(jpg).digest("hex").slice(0, 8)}.jpg`;
       writeFileSync(join(out, fname), jpg);
       bytes += jpg.length;
       pic = { url: `${origin.replace(/\/$/, "")}/share/${fname}`, alt: spec.alt };
-      made.set(spec.key, pic);
+      made.set(id, pic);
     }
     writeFileSync(file, html.replace("</head>", `${shareTags(pic)}</head>`));
     pages++;
   }
-  return { pages, pictures: made.size, bytes };
+  return { pages, pictures: made.size, bytes, failed };
 }
 
 export function shareCards() {
@@ -74,10 +82,9 @@ export function shareCards() {
     name: "share-cards",
     hooks: {
       "astro:config:done": ({ config }) => { site = config.site; },
-      "astro:build:done": async ({ dir, logger }) => {
-        const t = Date.now();
-        const r = await shareSite(fileURLToPath(dir), site);
-        logger.info(`share: ${r.pictures} pictures for ${r.pages} pages, ${(r.bytes / 1024).toFixed(0)} KB, ${((Date.now() - t) / 1000).toFixed(1)} s`);
+      // In a process of its own: Astro runs a config's code through Vite, whose module loader is closed by now, and sharp has no business inside it.
+      "astro:build:done": ({ dir }) => {
+        execFileSync(process.execPath, [fileURLToPath(new URL("./cli.mjs", import.meta.url)), fileURLToPath(dir), site], { stdio: "inherit" });
       },
     },
   };

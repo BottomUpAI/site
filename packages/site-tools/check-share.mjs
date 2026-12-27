@@ -58,7 +58,7 @@ export function checkPage(html, dir) {
   try { u = new URL(url); } catch { return [`og:image is not an address: ${url}`]; }
   if (u.protocol !== "https:") problems.push("og:image is not https");
   // The picture lives on the site being built; the canonical may be another site's (a page that has moved), so the home page's address is the guide.
-  const home = /<link rel="canonical" href="(https:\/\/[^/"]+)/.exec(readFileSync(join(dir, "index.html"), "utf8"))?.[1];
+  const home = existsSync(join(dir, "index.html")) ? /<link rel="canonical" href="(https:\/\/[^/"]+)/.exec(readFileSync(join(dir, "index.html"), "utf8"))?.[1] : undefined;
   if (home && u.origin !== home) problems.push(`og:image is on ${u.origin}, not ${home}`);
   if (!m["og:image:alt"]?.trim()) problems.push("no og:image:alt");
   if (m["og:image:width"] !== "1200" || m["og:image:height"] !== "630") problems.push("og:image:width/height are not 1200 and 630");

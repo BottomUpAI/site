@@ -18,7 +18,7 @@ const page = (path: string, title: string) =>
 let dir: string;
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "share-"));
-  const pages: Record<string, string> = { "/": "Bottom-Up Labs", "/agents/isobath/": "Isobath", "/about/": "About", "/paper/first-issue/": "The First Issue", "/somewhere-new/": "A New Page", "/opera/a-play-with-no-poster/": "A Play With No Poster" };
+  const pages: Record<string, string> = { "/": "Bottom-Up Labs", "/agents/isobath/": "Isobath", "/about/": "About", "/paper/first-issue/": "The First Issue", "/somewhere-new/": "A New Page", "/opera/a-play-with-no-poster/": "A Play With No Poster", "/foo/bar/": "One", "/foo-bar/": "Two", "/learning/card/1/": "Card one", "/learning/card/2/": "Card two", "/2026/12/27/a-post/": "A Post &amp; Its &#8217;Name&#8217;", "/wiki-odd/": "Łódź Ж 中" };
   for (const [p, t] of Object.entries(pages)) {
     mkdirSync(join(dir, p), { recursive: true });
     writeFileSync(join(dir, p, "index.html"), page(p, t));
@@ -37,6 +37,14 @@ test("the tags are the whole set, on an absolute https address of the site", () 
   expect(html).toMatch(/<meta property="og:image" content="https:\/\/bottomuplabs\.ai\/share\/agent-isobath\.[0-9a-f]{8}\.jpg">/);
   for (const k of ["og:image:width\" content=\"1200", "og:image:height\" content=\"630", "og:image:type\" content=\"image/jpeg", "twitter:card\" content=\"summary_large_image"]) expect(html).toContain(k);
   expect(html).toMatch(/og:image:alt" content="[^"]{20,}/);
+});
+
+test("pages with a different name never share a picture, and characters the font lacks do not become boxes", () => {
+  const pic = (p: string) => /og:image" content="([^"]+)"/.exec(readFileSync(join(dir, p, "index.html"), "utf8"))![1];
+  expect(pic("foo/bar")).not.toBe(pic("foo-bar"));
+  expect(pic("learning/card/1")).toBe(pic("learning/card/2"));
+  expect(readFileSync(join(dir, "2026/12/27/a-post/index.html"), "utf8")).toContain('alt" content="A Post &amp; Its ’Name’,');
+  expect(gate(dir).status).toBe(0);
 });
 
 test("a new page with no picture fails the check, and so does a wrong size, a missing file and an empty alt", () => {

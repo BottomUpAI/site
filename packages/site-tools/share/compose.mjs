@@ -17,13 +17,18 @@ const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 // The site's display face (Fraunces, the Latin subset the pages load), read from the package the site already ships.
 const font = openFont(readFileSync(require.resolve("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2")));
 
+/** The text with every character the font lacks left out (a name in another script would be boxes); empty if none is left. */
+export function printable(text) {
+  return [...text].filter((ch) => font.glyphForCodePoint(ch.codePointAt(0)).id !== 0 || /\s/.test(ch)).join("").replace(/\s+/g, " ").trim();
+}
+
 /** One line of lettering as an SVG path in a box of the font's own units, scaled to `size` px tall caps+. */
 function line(text, size, tracking = 0.012) {
   const k = size / font.unitsPerEm;
   let x = 0;
   const parts = [];
   for (const ch of text) {
-    const g = font.glyphForCodePoint(ch.codePointAt(0)) ?? font.glyphForCodePoint(63);
+    const g = font.glyphForCodePoint(ch.codePointAt(0));
     parts.push(`<path transform="translate(${(x * k).toFixed(1)} 0) scale(${k} ${-k})" d="${g.path.toSVG()}"/>`);
     x += g.advanceWidth + tracking * font.unitsPerEm;
   }
@@ -51,12 +56,15 @@ export function layoutName(text, maxW, { max = 150, min = 58, maxLines = 4 } = {
     const lines = wrap(words, size, maxW, maxLines);
     if (lines) return { size, lines };
   }
-  let kept = words.join(" ");
-  while (kept.length > 1) {
-    kept = kept.slice(0, -1).trimEnd();
-    const lines = wrap(`${kept}…`.split(" "), min, maxW, maxLines);
-    if (lines) return { size: min, lines };
+  // The longest start of the name that fits (fitting is monotone in length, so search for it).
+  const all = words.join(" ");
+  let lo = 1, hi = all.length, best = null;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const lines = wrap(`${all.slice(0, mid).trimEnd()}…`.split(" "), min, maxW, maxLines);
+    if (lines) { best = lines; lo = mid + 1; } else hi = mid - 1;
   }
+  if (best) return { size: min, lines: best };
   return { size: min, lines: [text.slice(0, 1)] };
 }
 
@@ -64,7 +72,7 @@ const GOLD = `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0
 
 /** The name as a painted sign: gold on an ink outline. `at` is the baseline-left of the first line (or the middle, with align "center"). */
 function nameSvg(text, { x, y, maxW, align = "left", max, min }) {
-  const { size, lines } = layoutName(text, maxW, { max, min });
+  const { size, lines } = layoutName(printable(text).slice(0, 160) || "Bottom-Up Labs", maxW, { max, min });
   const lead = size * 1.02;
   // `y` is the middle of the block of lines (cap height about .7 of the size).
   const top = y - ((lines.length - 1) * lead + size * 0.7) / 2 + size * 0.7;
@@ -128,7 +136,7 @@ export async function renderCard(spec) {
     `<linearGradient id="sl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a0706" stop-opacity=".88"/><stop offset=".55" stop-color="#0a0706" stop-opacity=".55"/><stop offset="1" stop-color="#0a0706" stop-opacity="0"/></linearGradient>` +
     `<linearGradient id="sb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0706" stop-opacity="0"/><stop offset="1" stop-color="#0a0706" stop-opacity=".85"/></linearGradient>` +
     `<radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>`;
-  // The scrim goes over the art and under the lettering; art meant to stay bright is drawn above it (layers with `above`).
+  // The scrim goes over the art and under the lettering.
   const scrim = spec.scrim ?? "left";
   const under = scrim === "left" ? `<rect width="${W}" height="${H}" fill="url(#sl)"/>` : scrim === "bottom" ? `<rect width="${W}" height="${H}" fill="url(#sb)"/>` : "";
   const parts = [];
@@ -143,15 +151,9 @@ export async function renderCard(spec) {
   }
   const vignette = `<rect width="${W}" height="${H}" fill="url(#vg)"/>`;
   const base = await sharp(bg.buf).flatten({ background: "#0d0a08" }).toBuffer();
-  const above = [];
-  for (const l of (spec.above ?? []).filter((l) => there(l.file))) {
-    const b = await board(l.file, l);
-    const a = l.anchor ?? "tl";
-    above.push({ input: b.buf, left: Math.max(0, Math.round(l.x - (a.includes("c") ? b.w / 2 : a.includes("r") ? b.w : 0))), top: Math.max(0, Math.round(l.y - (a.includes("m") ? b.h / 2 : a.includes("b") ? b.h : 0))) });
-  }
   const svgOf = (body) => ({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${overlay}${body}</svg>`) });
   const out = await sharp(base)
-    .composite([...comps, svgOf(under + vignette), ...above, svgOf(parts.join(""))])
+    .composite([...comps, svgOf(under + vignette), svgOf(parts.join(""))])
     .jpeg({ quality: 80, progressive: true, mozjpeg: true, chromaSubsampling: "4:2:0" })
     .toBuffer();
   return out;
