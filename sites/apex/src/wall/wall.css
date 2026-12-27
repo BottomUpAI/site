@@ -130,6 +130,11 @@ main.page:has(> .wall) > :not(.wall) { margin-left: calc(max(0px, (100% - var(--
 .wall .tier.shelf ul { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; column-gap: 2px; background: url("./art/plank.webp") center bottom / 1500px var(--rowS) repeat-y; }
 .wall .tS { height: var(--rowS); display: flex; align-items: flex-end; padding-bottom: 30px; }
 
+/* the drawings' resting states (the prototype's hover moves are gone: nothing is turned, tipped or lifted by a pointer): a key shows the front of its
+   tag, a book's headband is folded away */
+.wall .ky-f2 { visibility: hidden; }
+.wall .bk-hd { transform: scaleY(0); }
+
 /* the counter and its drawers: a drawer is <details>, its front the <summary>; open, its tray comes down from behind the
    front, which stays where it was pressed (page order is visual order: the front, then its tray). A closed tray is
    display:none, so nothing in it is a tab stop */

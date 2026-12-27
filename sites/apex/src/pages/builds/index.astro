@@ -13,6 +13,7 @@
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Base from "../../layouts/Base.astro";
+import { AGENTS } from "../../lib/agent-data.ts";
 import { loadWallThings } from "../../lib/wall-things.ts";
 import { renderWall } from "../../wall/render.js";
 import "../../wall/wall.css";
@@ -28,7 +29,8 @@ const pics = {
   frame: { src: frame640, srcset: `${frame640} 640w, ${frame960} 960w`, sizes: "(min-width: 1003px) 480px, (min-width: 642px) 48vw, 94vw", w: 960, h: 640 },
   sign: { src: signS, srcset: `${signS} 760w, ${signL} 1516w`, sizes: "(max-width: 480px) 250px, (max-width: 700px) 84vw, min(84vw, 640px)", w: 1516, h: 501 },
 };
-const wall = renderWall(loadWallThings(), { pics, now: Date.now() });
+const offices = Object.fromEntries(AGENTS.map((a) => [a.handle, a.office]));   // a key says which office its agent is in
+const wall = renderWall(loadWallThings(offices), { pics, now: Date.now() });
 ---
 
 <Base title="Builds · Bottom-Up Labs" description="Builds." path="/builds/" room={false}>

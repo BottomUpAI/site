@@ -23,7 +23,6 @@ import { councilPageOn } from "./council-page.mjs";
 import { feedPath } from "./learning-feed.mjs";
 import { publicThingsPath } from "./public-things.ts";
 import { studySlug } from "./research.ts";
-import { AGENTS } from "./agent-data.ts";
 import { loadPublicThings } from "@bottomuplabs/site-tools/public-things.mjs";
 
 export type WallKind = "game" | "paper" | "piece" | "key" | "book" | "tool" | "card" | "flat";
@@ -316,10 +315,9 @@ export function readPieces(): PieceInput[] {
   return Object.entries(metas).map(([path, m]) => ({ ...m.PIECE, picture: pics[path.replace(/piece\.ts$/, "wall.webp")] ?? pics[path.replace(/piece\.ts$/, "still.webp")] }));
 }
 
-/** The wall, read at build time from the list of public things, the studies and the learning feed (if this build has one). */
-export function loadWallThings(): Wall {
+/** The wall, read at build time from the list of public things, the studies and the learning feed (if this build has one); `offices` are the agents' offices by handle (the page reads them from the agents' data). */
+export function loadWallThings(offices: Record<string, string | null> = {}): Wall {
   const path = feedPath();
   const feed = existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as unknown) : undefined;
-  const offices = Object.fromEntries(AGENTS.map((a) => [a.handle, a.office]));
   return wallFrom({ things: loadPublicThings(publicThingsPath()), studies: readStudies(), pieces: readPieces(), feed, council: councilPageOn(), offices });
 }

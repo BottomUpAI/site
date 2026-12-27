@@ -25,7 +25,8 @@ test("with JavaScript off, every thing is a link, the drawers open, and the buil
   await page.keyboard.press("Enter");
   await expect(drawer).toHaveAttribute("open", "");
   await expect(drawer.locator("a.thing").first()).toBeVisible();
-  await expect(page.locator(".wall .slip .line").first()).toHaveText(/\S/);
+  await expect(page.locator(".wall .thing .tip .tw").first()).toBeVisible();   // no script to show a card: every tooltip is shown where it hangs
+  await expect(page.locator(".wall .thing .tip .tw").first()).toHaveText(/\S/);
   await ctx.close();
 });
 
@@ -55,17 +56,24 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("a thing wakes on hover and on focus, and its slip shows", async ({ page }) => {
+test("a thing wakes on hover and on focus, and the card shows its tooltip, then goes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/builds/", { waitUntil: "networkidle" });
-  const a = page.locator(".wall a.thing:has(.slip)").first();
+  const a = page.locator(".wall a.thing:has(.tip)").first(), card = page.locator(".wall .tipcard");
+  await expect(card).toHaveCSS("opacity", "0");
   await a.hover();
   await expect(a).toHaveClass(/\bon\b/);
-  await expect(a.locator(".slip")).toHaveCSS("opacity", "1");
+  await expect(card).toHaveCSS("opacity", "1");
+  expect(await card.innerHTML()).toBe(await a.locator(".tip").innerHTML());
   await page.mouse.move(0, 0);
   await expect(a).not.toHaveClass(/\bon\b/);
+  await expect(card).toHaveCSS("opacity", "0");
   await a.focus();
   await expect(a).toHaveClass(/\bon\b/);
+  await expect(card).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Escape");                                  // dismissible without moving the focus
+  await expect(card).toHaveCSS("opacity", "0");
+  await expect(a).toBeFocused();
 });
 
 test.describe("by touch", () => {
@@ -164,18 +172,9 @@ test("a drawer: shut, nothing in it is a tab stop; by the mouse its front holds 
   await expect(drawer).not.toHaveAttribute("open", "");
 });
 
-test("on a 390 screen every shelf plate, risen as its book wakes, stays on the screen; the lamp is only its pool of light", async ({ page }) => {
+test("the lamp is only its pool of light", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/builds/", { waitUntil: "networkidle" });
-  const out = await page.evaluate(() => {
-    const st = document.head.appendChild(document.createElement("style")); st.textContent = ".wall .tS .plate{transition:none!important}";
-    const W = document.documentElement.clientWidth, bad: (string | number)[][] = [];
-    const all = [...document.querySelectorAll<HTMLElement>(".wall .tS .thing")];
-    for (const a of all) { a.focus(); const r = a.querySelector("svg.plate")!.getBoundingClientRect(); if (r.left < 0 || r.right > W) bad.push([a.closest(".obj")!.getAttribute("data-id")!, Math.round(r.left), Math.round(r.right)]); }
-    st.remove(); return { n: all.length, bad };
-  });
-  expect(out.n).toBeGreaterThan(0);
-  expect(out.bad).toEqual([]);
   const lamp = await page.evaluate(() => ({ h: document.querySelector(".wall .lamp")!.getBoundingClientRect().height, full: document.querySelector(".wall .counter")!.getBoundingClientRect().height + 900 }));
   expect(Math.abs(lamp.h - .8 * lamp.full)).toBeLessThan(2);
 });
@@ -218,7 +217,7 @@ test("the page does not shift as it loads and wakes (CLS under 0.02)", async ({ 
 
 // ---- the old Builds page's facts, the wall's honesty about bytes, and its layout on the production's counts (Dec 25 review)
 
-test("every build keeps the old Builds page's facts in its slip and its name: access, built date, host, line, note; its picture is served", async ({ browser }) => {
+test("every build's tooltip has its title, its line, who made it and when, and (an app) who may come in; its name says them too; its picture is served", async ({ browser }) => {
   for (const js of [false, true]) {
     const ctx = await browser.newContext({ javaScriptEnabled: js });
     const page = await ctx.newPage();
@@ -227,16 +226,13 @@ test("every build keeps the old Builds page's facts in its slip and its name: ac
     const n = await games.count();
     expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) {
-      const a = games.nth(i).locator("a.thing"), slip = a.locator(".slip"), label = (await a.getAttribute("aria-label"))!;
-      const host = new URL((await a.getAttribute("href"))!).host;
-      const access = (await slip.locator(".access").textContent())!;
-      expect(access).toMatch(/^(Open to anyone|Invitation only)$/);
-      expect(await slip.locator(".log").textContent()).toMatch(/^Built \d{1,2} [A-Z][a-z]{2} \d{4}$/);
-      expect(await slip.locator(".log time").getAttribute("datetime")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(await slip.locator(".host").textContent()).toBe(host);
-      expect(await slip.locator(".line").textContent()).toMatch(/\S/);
-      if (access === "Invitation only") await expect(slip.locator(".note")).toHaveText("Sign in with Bluesky, by invitation.");
-      for (const s of [access, host, (await slip.locator(".log").textContent())!, (await slip.locator(".line").textContent())!]) expect(label).toContain(s);
+      const a = games.nth(i).locator("a.thing"), tip = a.locator(".tip"), label = (await a.getAttribute("aria-label"))!;
+      const host = new URL((await a.getAttribute("href"))!).host, text = (await tip.textContent())!;
+      expect(await tip.locator(".tm").textContent()).toMatch(/^Made by Akmon, \d{1,2} [A-Z][a-z]{2} \d{4}$/);
+      expect(await tip.locator(".tw").textContent()).toMatch(/\S/);
+      expect(text).not.toContain(host);
+      for (const s of [await tip.locator(".tn").textContent(), await tip.locator(".tw").textContent()]) expect(label).toContain(s);
+      if (await tip.locator(".tg").count()) expect(await tip.locator(".tg").textContent()).toBe("Sign in with Bluesky, by invitation.");
       // a build with no drawing hangs its own screenshot (lazy, sized as the old page had it), and the file is served
       const pic = games.nth(i).locator("img.pic");
       if (await pic.count()) {
@@ -281,20 +277,6 @@ test("on a phone at 3x the first screen fetches under about 450 KB of pictures, 
   await ctx.close();
 });
 
-test("at 390 a woken build's slip stays in its own frame, clear of the next one", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/builds/", { waitUntil: "networkidle" });
-  const lis = page.locator(".wall .tier.big li.obj");
-  const n = await lis.count();
-  for (let i = 0; i < n - 1; i++) {
-    const a = lis.nth(i).locator(".thing");
-    if (!(await a.locator(".slip").count())) continue;
-    await a.focus(); await expect(a.locator(".slip")).toHaveCSS("opacity", "1");
-    const slip = (await a.locator(".slip").boundingBox())!, next = (await lis.nth(i + 1).boundingBox())!;
-    expect(slip.y + slip.height, `slip ${i}`).toBeLessThanOrEqual(next.y);
-  }
-});
-
 test("a finger's tap whose click says 'mouse' (as real WebKit's does) still wakes first and opens second", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/builds/", { waitUntil: "networkidle" });
@@ -314,13 +296,13 @@ test("a finger's tap whose click says 'mouse' (as real WebKit's does) still wake
   await expect.poll(() => went.length).toBe(1);
 });
 
-test("with scripts off, every slip shows (a touch screen could not wake one)", async ({ browser }) => {
+test("with scripts off, every tooltip shows (a touch screen could not wake one)", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto("/builds/");
-  const slips = page.locator(".wall .slip");
-  expect(await slips.count()).toBeGreaterThan(0);
-  for (const o of await slips.evaluateAll((ss) => ss.map((s) => getComputedStyle(s).opacity))) expect(o).toBe("1");
+  const tips = page.locator(".wall .thing .tip");
+  expect(await tips.count()).toBeGreaterThan(15);
+  for (const d of await tips.evaluateAll((ts) => ts.map((t) => getComputedStyle(t).display))) expect(d).toBe("block");
   await ctx.close();
 });
 
@@ -333,7 +315,8 @@ test.describe("the tide gauge by touch", () => {
     await g.tap(); await page.waitForTimeout(300);
     expect(await g.evaluate((e) => [e.classList.contains("on"), !!(e as HTMLElement & { wallArmed?: boolean }).wallArmed])).toEqual([true, false]);
     await expect(page.locator(".wall [aria-live]")).toHaveText("");
-    await expect(page.locator('.wall [data-id="tide"] .slip')).toHaveCSS("opacity", "1");
+    await expect(page.locator(".wall .tipcard")).toHaveCSS("opacity", "1");
+    await expect(page.locator(".wall .tipcard .tw")).toHaveText("Tide at Humboldt Bay.");
   });
 });
 
@@ -465,33 +448,27 @@ test("the workshop mark: a brass plate that still names its author to a screen r
   await expect(page.locator(".door-plate, .room-plate")).toHaveCount(0);
 });
 
-test("the wall meets the footer, and a build's host reads as a link and breaks only between its labels", async ({ page }) => {
+test("the wall meets the footer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/builds/");
   const gap = await page.evaluate(() => document.querySelector(".site-foot")!.getBoundingClientRect().top - document.querySelector(".wall")!.getBoundingClientRect().bottom);
   expect(Math.abs(gap)).toBeLessThanOrEqual(1);
-  const hosts = page.locator(".wall .slip .host");
-  expect(await hosts.count()).toBeGreaterThan(0);
-  for (const h of await hosts.all()) {
-    expect(await h.evaluate((e) => getComputedStyle(e).textDecorationLine)).toContain("underline");
-    expect(await h.evaluate((e) => e.textContent)).toMatch(/^[a-z0-9.-]+$/);
-    expect(await h.evaluate((e) => [...e.children].map((c) => c.nodeName))).toContain("WBR");
-  }
 });
 
 // The research case: every study in one painted case, whatever their number (the 60-study wall is wall-render.test.ts's).
 const RESEARCH = /^https:\/\/[^/]+\/research\/$/;
-test("the research case: each study is a link to its own page whose tag holds its whole title, the plate and the frame open Research, and no game or page sits in a drawer", async ({ page }) => {
+test("the research case: each study is a link to its own page whose tag holds its short name and whose card its whole title, the plate and the frame open Research, and no game or page sits in a drawer", async ({ page }) => {
   await page.goto("/builds/", { waitUntil: "networkidle" });
   const studies = readStudies(new URL("../../src/content/research/", import.meta.url).pathname);
   const links = page.locator(".wall .tier.case .specs a.thing:not(.more a)");
   expect(await links.count()).toBeGreaterThanOrEqual(Math.min(studies.length, 3));
   for (const a of await links.all()) {
     expect(await a.getAttribute("href")).toMatch(/^https:\/\/[^/]+\/research\/[a-z0-9-]+\/$/);
-    const title = (await a.locator(".tt").textContent())!;
-    expect(title.length).toBeGreaterThan(8);
+    const name = (await a.locator(".tt").textContent())!, title = (await a.locator(".tip .tn").textContent())!;
+    expect(name.length).toBeGreaterThan(8);
+    expect(name.split(/\s+/).length).toBeLessThanOrEqual(3);
     expect(await a.getAttribute("aria-label")).toContain(title);
-    expect(await a.getAttribute("aria-label")).toContain((await a.locator(".tn").textContent())!);
+    expect(await a.locator(".tag .tt").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length; })).toBe(1);   // the name is on one line
     expect(await a.locator(".tag").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.right <= b.right + 1 && t.bottom <= b.bottom + 1 && b.width > 60; })).toBe(true);
   }
   const plate = page.locator(".wall .casename");
@@ -519,7 +496,7 @@ for (const width of [390, 820, 1180, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     expect(await page.locator(".specs .tt").evaluateAll((es) => Math.min(...es.map((e) => parseFloat(getComputedStyle(e).fontSize))))).toBeGreaterThanOrEqual(13);
     // every pocket's tag and picture stay inside it
-    expect(await page.locator(".specs .thing").evaluateAll((as) => as.filter((a) => { const r = a.getBoundingClientRect(); return [...a.children].some((k) => { const q = k.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1; }); }).length)).toBe(0);
+    expect(await page.locator(".specs .thing").evaluateAll((as) => as.filter((a) => { const r = a.getBoundingClientRect(); return [...a.children].filter((k) => !k.classList.contains("tip")).some((k) => { const q = k.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || q.bottom > r.bottom + 1; }); }).length)).toBe(0);
     for (const sel of [".specs > li.wide .tn", ".specs > li:not(.wide) .tn"]) {
       const ns = (await page.locator(sel).allTextContents()).map((t) => Number(/Study (\d+)/.exec(t)?.[1] ?? NaN)).filter((n) => !Number.isNaN(n));
       expect(ns, sel).toEqual([...ns].sort((a, b) => a - b)); // each group in study order
@@ -546,7 +523,7 @@ test("under a pointer a study's label brightens and nothing else on the board ch
   expect(await look()).toEqual(before);
 });
 
-test("a tap on a study in the case opens it at once (the two-tap wake is for things that have a slip)", async ({ browser }) => {
+test("a tap on a study in the case opens it at once (the two-tap wake is for the things that have a card by touch)", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   await page.goto("/builds/", { waitUntil: "networkidle" });
