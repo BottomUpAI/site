@@ -13,6 +13,7 @@ import Schoolroom from "../../components/learning/Schoolroom.astro";
 import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
 import { words } from "../../lib/learning-words";
 import { chartLook } from "@bottomuplabs/ui/nav";
+import Cards from "@bottomuplabs/ui/Cards.astro";
 import "../../styles/learning.css";
 import "../../rooms/room.css";
 import "../../rooms/rehearsal-room.css";
@@ -109,6 +110,7 @@ const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.len
       <p class="lw rh-words paper">No learning feed in this build.</p>
     )
   }
+  <Cards />
 </Base>
 
 <style>

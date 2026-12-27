@@ -54,23 +54,31 @@ export async function shareSite(dir, origin) {
   }
   const names = new Map(found.map((f) => [f.path, f.name]));
   const nameAt = (p) => names.get(p) ?? "";
-  const { renderCard } = await import("./compose.mjs");   // not at load: astro dev and the type checks never need sharp
+  const { drawCard } = await import("./compose.mjs");   // not at load: astro dev and the type checks never need sharp
   const failed = [];
-  for (const { file, html, path, name } of found) {
-    const spec = cardFor({ host, path, name, nameAt });
-    // Pages with the same picture share the file: the picture, not the rule's key, says which (two pages may share a key and differ in name).
+  // Pages with the same picture share the file: the picture, not the rule's key, says which (two pages may share a key and differ in name).
+  const todo = new Map();
+  for (const f of found) {
+    const spec = cardFor({ host, path: f.path, name: f.name, nameAt });
     const id = JSON.stringify(spec);
-    let pic = made.get(id);
-    if (!pic) {
+    if (!todo.has(id)) todo.set(id, { spec, pages: [] });
+    todo.get(id).pages.push(f);
+  }
+  const queue = [...todo.entries()];
+  const work = async () => {
+    for (let next; (next = queue.shift()); ) {
+      const [id, { spec, pages }] = next;
       let jpg;
-      try { jpg = await renderCard(spec); } catch (e) { failed.push(`${path}: ${e.message}`); continue; }
+      try { jpg = await drawCard(spec); } catch (e) { failed.push(...pages.map((f) => `${f.path}: ${e.message}`)); continue; }
       const fname = `${spec.key.replace(/[^a-z0-9-]+/gi, "-").toLowerCase()}.${createHash("sha256").update(jpg).digest("hex").slice(0, 8)}.jpg`;
       writeFileSync(join(out, fname), jpg);
       bytes += jpg.length;
-      pic = { url: `${origin.replace(/\/$/, "")}/share/${fname}`, alt: spec.alt };
-      made.set(id, pic);
+      made.set(id, { url: `${origin.replace(/\/$/, "")}/share/${fname}`, alt: spec.alt });
     }
-    writeFileSync(file, html.replace("</head>", `${shareTags(pic)}</head>`));
+  };
+  await Promise.all(Array.from({ length: 4 }, work));
+  for (const [id, pic] of made) for (const { file, html } of todo.get(id).pages) {
+    writeFileSync(file, html.replace("</head>", () => `${shareTags(pic)}</head>`));
     pages++;
   }
   return { pages, pictures: made.size, bytes, failed };

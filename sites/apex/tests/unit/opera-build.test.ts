@@ -30,6 +30,7 @@ const FIXTURES = {
   DAYS_DIR: fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url)),
   HOME_MONTH: "2026-12",
   LEARNING_FEED: "",
+  PAPER_DIR: mkdtempSync(join(tmpdir(), "apex-opera-no-paper-")),   // no newspaper: a printed story may link to a play that was on that day, and the links check answers for it
 };
 const build = (operaDir: string): string => {
   const out = mkdtempSync(join(tmpdir(), "apex-opera-"));

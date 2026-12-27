@@ -1,7 +1,9 @@
 // Draws one 1200 x 630 link-preview picture from a spec (see rules.mjs):
 // painted boards from the repo, laid out on a stage, and a name set large as a painted sign.
 // No browser, no network, no clock: the same spec gives the same bytes on the same sharp.
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { create as openFont } from "fontkitten";
@@ -15,7 +17,8 @@ export const H = 630;
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 // The site's display face (Fraunces, the Latin subset the pages load), read from the package the site already ships.
-const font = openFont(readFileSync(require.resolve("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2")));
+const FONT = require.resolve("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2");
+const font = openFont(readFileSync(FONT));
 
 /** The text with every character the font lacks left out (a name in another script would be boxes); empty if none is left. */
 export function printable(text) {
@@ -157,5 +160,28 @@ export async function renderCard(spec) {
     .jpeg({ quality: 80, progressive: true, mozjpeg: true, chromaSubsampling: "4:2:0" })
     .toBuffer();
   return out;
+}
+
+/** What a picture is made of: the spec, the bytes of every board and of the lettering's font, this file and sharp's version. Anything else changing cannot change the picture. */
+const hashes = new Map();
+const hashOf = (path) => {
+  if (!hashes.has(path)) hashes.set(path, existsSync(path) ? createHash("sha256").update(readFileSync(path)).digest("hex") : "none");
+  return hashes.get(path);
+};
+export function cardKey(spec) {
+  const files = [spec.bg, FALLBACK_BG, ...(spec.layers ?? []).map((l) => l.file)].map((f) => hashOf(ROOT + f));
+  return createHash("sha256").update(JSON.stringify([spec, files, hashOf(FONT), hashOf(fileURLToPath(import.meta.url)), sharp.versions])).digest("hex");
+}
+export const CACHE = join(ROOT, "node_modules/.cache/share-cards");
+/** renderCard, or the same bytes kept from an earlier build in this checkout (the unit tests build the site a dozen times). */
+export async function drawCard(spec, dir = CACHE) {
+  const file = join(dir, `${cardKey(spec)}.jpg`);
+  if (existsSync(file)) return readFileSync(file);
+  const jpg = await renderCard(spec);
+  mkdirSync(dir, { recursive: true });
+  const part = `${file}.${process.pid}`;                  // two builds at once: each writes its own, and the last rename wins with the same bytes
+  writeFileSync(part, jpg);
+  renameSync(part, file);
+  return jpg;
 }
 export { esc };

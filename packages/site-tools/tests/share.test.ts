@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { shareSite } from "../share/integration.mjs";
 import { cardFor } from "../share/rules.mjs";
+import { cardKey, drawCard, renderCard } from "../share/compose.mjs";
 
 const script = fileURLToPath(new URL("../check-share.mjs", import.meta.url));
 const gate = (dir: string) => {
@@ -83,3 +84,15 @@ test("cardFor knows the newspaper by default and every host's unknown pages", ()
     expect(c.key).toBeTruthy();
   }
 });
+
+test("a picture kept from an earlier build is the one that would be drawn, and any change to what it is made of is another picture", async () => {
+  const kept = mkdtempSync(join(tmpdir(), "share-cache-"));
+  const spec = cardFor({ host: "bottomuplabs.ai", path: "/about/", name: "About", nameAt: () => "" });
+  const first = await drawCard(spec, kept);
+  expect(readdirSync(kept)).toEqual([`${cardKey(spec)}.jpg`]);
+  expect((await drawCard(spec, kept)).equals(first)).toBe(true);
+  expect((await renderCard(spec)).equals(first)).toBe(true);
+  expect(cardKey({ ...spec, name: { ...spec.name, text: "Abort" } })).not.toBe(cardKey(spec));
+  expect(cardKey({ ...spec, bg: "sites/apex/src/stage/art/sign-l.webp" })).not.toBe(cardKey(spec));
+  rmSync(kept, { recursive: true, force: true });
+}, 30_000);
