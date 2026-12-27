@@ -79,6 +79,13 @@
       "by": "agent"
     },
     {
+      "id": "wardian-case-slime-mould",
+      "kind": "page",
+      "name": "Slime mould",
+      "url": "https://bottomuplabs.ai/wardian-case/slime-mould/",
+      "by": "agent"
+    },
+    {
       "id": "blog",
       "kind": "site",
       "name": "Journals",

@@ -26,9 +26,10 @@ export const PAGES: PageCase[] = [
   { name: "research page (weather map)", path: "/research/weather-map/", status: 200, script: true },
   // the opera house (src/pages/opera/[...house].astro) and its plays, read from the pieces the door lets in (see operaPages)
   ...operaPages(),
-  // the Wardian Case and its crystals (wardian.spec.ts tests the crystals)
+  // the Wardian Case and its crystals and slime mould (wardian.spec.ts and slime-mould.spec.ts test them)
   { name: "wardian case", path: "/wardian-case/", status: 200 },
   { name: "wardian case (crystals)", path: "/wardian-case/crystals/", status: 200, script: true },
+  { name: "wardian case (slime mould)", path: "/wardian-case/slime-mould/", status: 200, script: true },
   { name: "council", path: "/council/", status: 200, script: true },
   { name: "agent page (rook)", path: "/agents/rook/", status: 200, script: true },
   { name: "agent page (postern)", path: "/agents/postern/", status: 200, script: true },

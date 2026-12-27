@@ -1,0 +1,45 @@
+---
+// /wardian-case/slime-mould/: a model of a slime mould (Jones 2010), computed in the visitor's browser on the processor and painted on
+// the graphics chip (src/wardian/mould*.ts). Without scripts, or with reduced motion, the page is the still. The one script is src/scripts/slime-mould.ts.
+import Base from "../../../layouts/Base.astro";
+import still from "../../../wardian/art/still-mould.webp";
+import "../../../rooms/room.css";
+import "../../../styles/wardian.css";
+
+const alt = "A slime mould in a round glass dish on dark amber agar: a yellow web, thick where it is busy and thin elsewhere, spreading from one oat flake and drawn into tubes between three pale flakes, its tubes ringing a few empty islands of agar.";
+const line = "Put in: walkers that follow each other's trail and add to it, a few oat flakes that smell of food, a lamp they shun. Came out: a web that thickens where many walk, thins where few do, and shortens toward a flake you move.";
+---
+
+<Base title="Slime mould · The Wardian Case · Bottom-Up Labs" description="A model of a slime mould, grown live in your browser: thousands of walkers that follow each other's trail make a web between oat flakes. Put a flake down, drag it, light a lamp." path="/wardian-case/slime-mould/">
+  <p class="wc-back"><a href="/wardian-case/">The Wardian Case</a></p>
+  <h1 class="wc-title">Slime mould</h1>
+  <div class="wc wm" data-wm>
+    <div class="wc-stage">
+      <figure class="wc-tray wm-tray" data-tray>
+        <img src={still.src} width={still.width} height={still.height} alt={alt} decoding="async" />
+        <div class="wm-flakes" data-flakes data-js hidden></div>
+      </figure>
+      <div class="wc-ctl">
+        <div class="wm-hands" role="group" aria-label="The dish" data-js hidden>
+          <button type="button" class="wc-again" data-put>Put down a flake</button>
+          <button type="button" class="wc-again" data-lamp aria-pressed="false">Lamp</button>
+          <button type="button" class="wc-again" data-again>Start again</button>
+          <button type="button" class="wc-again" data-hold aria-pressed="false">Pause</button>
+        </div>
+      </div>
+    </div>
+    <p class="wc-line paper" data-card>{line}</p>
+    <p class="wc-sr" id="wm-hint">Arrow keys move a flake; shift makes the steps larger; Delete lifts it out.</p>
+    <p class="wc-sr" role="status" aria-live="polite" data-live></p>
+  </div>
+  <details class="wc-src paper">
+    <summary>Sources</summary>
+    <p>Computed in your browser, nothing fetched. A model of the idea, not of the animal, and nothing is measured against a real mould; it does not search for anything, and the paths it keeps are what the walkers happen to hold. Credits has the people and what we read of each.</p>
+    <ul>
+      <li><b>The walkers:</b> Jeff Jones, <i>Characteristics of pattern formation and evolution in approximations of Physarum transport networks</i>, Artificial Life 16 (2010), as restated in his 2011 paper in Natural Computing. His lattice is 200 by 200 with walkers on 15 percent of it, a sensor 9 cells ahead, a sensor angle of 22.5 degrees and a turn of 45, and a 3 by 3 mean as the spreading. We read the 2011 text, not the 2010 one. Ours differ: a round dish of 384 cells across, walkers on 5 percent of it, a deposit of 5 and a loss of a tenth a step that we tuned, a flake that adds to the trail where it lies, and the lamp, which is ours.</li>
+    </ul>
+  </details>
+  <script>
+    import "../../../scripts/slime-mould.ts";
+  </script>
+</Base>

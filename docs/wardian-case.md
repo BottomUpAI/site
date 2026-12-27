@@ -1,6 +1,6 @@
 # The Wardian Case (`/wardian-case/`)
 
-A place for things that grow, drawn live in the visitor's browser. It holds one piece so far, `/wardian-case/crystals/`; the home draws only what `sites/apex/src/wardian/pieces.ts` lists, and its other drawers are paint. The link is in the footer map ("Watch") on every host, and both pages are in `content/public-things.json`.
+A place for things that grow, drawn live in the visitor's browser. It holds two pieces so far, `/wardian-case/crystals/` and `/wardian-case/slime-mould/`; the home draws only what `sites/apex/src/wardian/pieces.ts` lists, and its other drawers are paint. The link is in the footer map ("Watch") on every host, and all three pages are in `content/public-things.json`.
 
 ## The crystals
 
@@ -21,6 +21,24 @@ Four drawers, drawn on the graphics chip (WebGL2, float render targets; nothing 
 `?wctest` on the page exposes `window.__wc` (drive the chip by hand, read fields back) and accepts `L` (a smaller lattice) and, for copper, `noise`; `&hold` stops the clock. `tools/wardian/grow.mjs <drawer> [--stills] [--shots dir] [--frames dir]` uses it to grow a crystal in a browser tick by tick (on a machine with no graphics chip, with the browser's software renderer: slow, the same numbers; snow is grown on the processor by `snow-ref.ts` and handed over) and make the stills and pictures. The stills (`src/wardian/art/`) are what scripts-off and reduced-motion visitors see.
 
 Tests: `tests/unit/wardian-live.test.ts` (snow's six arms on the field, the lever), `tests/unit/wardian-solids.test.ts` (bismuth's stairs, hollow and shared rim; quartz's surviving faces), `tests/e2e/wardian-physics.spec.ts` (snow's shader against the processor version; copper's arms on the axes, whole, and the lever as a cause), `tests/e2e/wardian.spec.ts` (the page), `tests/unit/wardian-crystals.test.ts` (the first round's engine, now the fallback).
+
+## The slime mould
+
+Jones's agent model (Artificial Life 16, 2010; restated in Natural Computing 10, 2011), run **on the processor** and painted on the chip. `sites/apex/src/wardian/`:
+
+| File | What it is |
+|---|---|
+| `mould.ts` | The model: about 5,100 walkers on a round dish of 384 x 384 cells, one to a cell. Each reads the trail at three points 9 cells ahead (22.5 degrees either side), turns 45 degrees toward the stronger (or at random if the middle is the weaker), steps one cell if it is free (else a new heading and no trail) and leaves 5; the trail is then spread by a 3 x 3 mean and loses a tenth. Flakes add 12 a step to a disc 3 cells wide. The lamp (ours) lights a disc: walkers read lit cells as lower, deposit less there, and trail in it fades faster. Seeded (mulberry32); `pathLength` measures the shortest way along trail between two flakes, for the tests. |
+| `mould-flakes.ts` | Where a flake may lie (150 cells from the centre, so the glass's edge is the page's to scroll), the spot for "Put down a flake", names for places. |
+| `mould-draw.ts` | Two painters of one picture: a fragment shader (the trail goes up each frame as an 8-bit texture, so no float targets are needed: this drawer works where the crystals' chip does not), and, with no graphics chip, the colours worked out on a 2D canvas. |
+
+`src/scripts/slime-mould.ts` is the page's script: the pacing is the crystals' (governor on lattice steps a frame, the picture's size scaled when frames are slow, nothing off screen or hidden, rest after four minutes untouched), flakes are buttons over the canvas (drag, arrow keys, Delete), a tap on the agar puts one down, and the tray says `touch-action: pan-y` so a vertical swipe scrolls the page (only a flake itself takes the finger). Why the processor and not the chip: at 5 percent of 100,000 cells there are about 5,000 walkers, a few milliseconds a step; the walkers are testable as they run, and the page needs no float textures.
+
+`?wctest` exposes `window.__wm` (`seed(n)`, `step(n)`, `draw()`, `lamp(v)`); `&hold` stops the clock; `&painter` forces the 2D painter. `tools/wardian/mould.mjs [--stills] [--shots dir]` grows it in a browser and writes `src/wardian/art/still-mould.webp`, `wall-mould.webp` and the pictures.
+
+Where ours differ from Jones's: 5 percent of the dish and not 15 (tried once, at 15 percent with his minimising pair of 45 degrees from one flake: a sheet that shrank to a lump and reached no other flake; the ramifying pair at 15 was not tried), a round dish, a deposit of 5 and a loss of a tenth that are ours (his are in the 2010 text, which was not readable), flakes, light.
+
+Tests: `tests/unit/wardian-mould.test.ts` (walkers conserved, a bowed trail between two flakes ends shorter over six seeds, the seed reaches the randomness, flake, flake-move and lamp each a cause, `pathLength` itself, flake geometry), `tests/e2e/slime-mould.spec.ts` (the page).
 
 ## Adding a piece
 
