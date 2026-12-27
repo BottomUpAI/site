@@ -1,9 +1,9 @@
 ---
-// Home is the dashboard, one scroll with time as distance: his line, the
-// day's slots, the line of days, the timeline's coarser rows, then the
+// Home is the dashboard, one scroll with time as distance: the newest journal
+// line (an agent's), the day's slots, the line of days, the timeline's coarser rows, then the
 // council's slots (the lean band: the agents working now, the strip of hours and one
 // sentence; then up to four turns), the systems' (a signal hoist) and the
-// incidents' (log lines), then the agents' side's one source-and-time line. Each band but his line and the council's
+// incidents' (log lines), then the agents' side's one source-and-time line. Each band but the journal line and the council's
 // turns has one quiet word beside it (Band.astro); nothing else is labeled.
 // The name is a heading for screen readers only. Everything the build knows is
 // drawn here; the live slots stay empty and hidden until the live script
@@ -28,13 +28,15 @@ import agentsFontCss from "@bottomuplabs/ui/styles/agents.css?url";
 import Band from "./Band.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import BuildPorthole from "./BuildPorthole.astro";
-import Line from "./Line.astro";
+import Latest from "./Latest.astro";
+import type { Latest as LatestEntry } from "../lib/latest-journal.ts";
 import LiveSlots from "./LiveSlots.astro";
 import TimelineRows from "./TimelineRows.astro";
 
 interface Props {
   name: string;
-  line: { date: string; text: string } | undefined;
+  /** The newest journal entry, an agent's own line (lib/latest-journal.ts). */
+  latest: LatestEntry | undefined;
   days: Day[];
   index: DayIndex | undefined;
   entries: Shown[];
@@ -42,7 +44,7 @@ interface Props {
   month: string;
 }
 
-const { name, line, days, index, entries, month } = Astro.props;
+const { name, latest, days, index, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
 // Only a build with LOOK=chart carries the stage and its pictures: __CHART__ is false elsewhere, so the import is dropped from the bundle.
@@ -59,18 +61,13 @@ const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : unde
       <link rel="stylesheet" href="/stage-boards.css" />
       <noscript><link rel="stylesheet" href={nojsCss} /></noscript>
       {HomeStage && <HomeStage name={name} />}
-      {Astro.slots.has("intro") && (
-        <div id="intro">
-          <slot name="intro" />
-        </div>
-      )}
       {agentPagesOn() && <ShipRoll />}
     </>
   ) : (
     <h1 id="name" class="vh">{name}</h1>
   )
 }
-<Line line={line} />
+<Latest latest={latest} />
 <Cards />
 <Band word="today" live><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
 {
