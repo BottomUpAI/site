@@ -63,7 +63,6 @@ export function checkPage(html, dir) {
   if (!m["og:image:alt"]?.trim()) problems.push("no og:image:alt");
   if (m["og:image:width"] !== "1200" || m["og:image:height"] !== "630") problems.push("og:image:width/height are not 1200 and 630");
   if (m["twitter:card"] !== "summary_large_image") problems.push("twitter:card is not summary_large_image");
-  if (m["twitter:image"] !== url) problems.push("twitter:image is not og:image");
   const file = join(dir, decodeURIComponent(u.pathname));
   if (!existsSync(file)) problems.push(`${u.pathname} is not in the build`);
   else {

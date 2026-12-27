@@ -31,7 +31,7 @@ function line(text, size, tracking = 0.012) {
 }
 
 /** The words broken into lines no wider than `maxW` at `size`, or null if that takes more than `maxLines` (or a word is too wide). */
-function wrap(words, size, maxW, maxLines) {
+function wrap(words, size, maxW, maxLines, maxH = 430) {
   const lines = [];
   let cur = "";
   for (const w of words) {
@@ -39,7 +39,8 @@ function wrap(words, size, maxW, maxLines) {
     if (cur && line(t, size).width > maxW) { lines.push(cur); cur = w; } else cur = t;
   }
   lines.push(cur);
-  return lines.length <= maxLines && lines.every((l) => line(l, size).width <= maxW) ? lines : null;
+  // The block must also stay in the space under the kicker and above the foot of the card.
+  return lines.length <= maxLines && size * 0.7 + (lines.length - 1) * size * 1.02 <= maxH && lines.every((l) => line(l, size).width <= maxW) ? lines : null;
 }
 
 /** Break a name into at most `maxLines` lines no wider than `maxW`, as large as fits (between `max` and `min` px); a name too long

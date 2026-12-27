@@ -31,7 +31,7 @@ export function nameOf(html) {
 export function shareTags({ url, alt, type = "image/jpeg" }) {
   const m = (k, v, attr = "property") => `<meta ${attr}="${k}" content="${esc(v)}">`;
   return [m("og:image", url), m("og:image:type", type), m("og:image:width", String(W)), m("og:image:height", String(H)), m("og:image:alt", alt),
-    m("twitter:card", "summary_large_image", "name"), m("twitter:image", url, "name"), m("twitter:image:alt", alt, "name")].join("");
+    m("twitter:card", "summary_large_image", "name")].join("");  // twitter falls back to the og: tags for the rest
 }
 
 /** Draw and write every page's picture under `dir` for the site at `origin`. Returns { pages, pictures, bytes }. */

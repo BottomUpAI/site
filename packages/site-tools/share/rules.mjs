@@ -39,7 +39,7 @@ const kind = (spec) => spec;
 /** Spines standing on a shelf at the right of a card: `main` (a binding name) tall in the middle, its neighbours either side. */
 function spines(main, pool, { cx = 900, base = 600, h = 440, mainH = 540 } = {}) {
   const others = pool.filter((b) => b !== main).slice(0, 4);
-  const row = main ? [...others.slice(0, 2), main, ...others.slice(2, 4)] : pool.slice(0, 7);
+  const row = main ? [...others.slice(0, 2), main, ...others.slice(2, 4)] : pool.slice(0, 5);
   let x = cx - row.length * 44;
   return row.map((b) => {
     const big = b === main;
@@ -125,7 +125,7 @@ export function cardFor({ host, path, name, nameAt = () => "" }) {
       return out(`subject-${a}`, K.shelf(n, "Notebooks", spines(bs[0] ?? null, bs.length > 1 ? bs : BINDINGS), `${n}, in gold on a timber shelf, beside the painted bindings of its notebooks.`));
     }
     const own = `${a}__${b}`;
-    const main = BINDINGS.includes(own) ? own : bindingsOf(a)[0] ?? null;
+    const main = BINDINGS.includes(own) ? own : null;  // no binding painted for it: no book is raised
     return out(`notebook-${slug(a + "-" + b)}`, K.shelf(n, "Notebook", spines(main, bindingsOf(a).length > 2 ? bindingsOf(a) : BINDINGS), `${n}, in gold on a timber shelf, beside ${main ? "its painted binding" : "a row of bound notebooks"}.`));
   }
   return dflt();
