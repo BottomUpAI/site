@@ -13,7 +13,7 @@ const NP = NPLANE;
 const DRAW = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 const int NP = ${NP};
-uniform vec4 pl[NP]; uniform vec4 rf[NP]; uniform vec4 mr[6]; uniform vec4 ev[NP]; uniform vec4 ck[4], ck2[4], ck3[4];
+uniform vec4 pl[NP]; uniform vec4 rf[NP]; uniform vec4 mr[6]; uniform vec4 ev[NP]; uniform vec4 evh[NP]; uniform vec4 ck[4], ck2[4], ck3[4];
 uniform int iact, inm, inev, isamp, incr, imask;
 uniform sampler2D tabA, tabB, tilt;
 uniform vec2 px; uniform vec3 cam, fw, rt, up, gdir, kA, kC, kG, kS; uniform vec4 heat; uniform float dose, gamt;
@@ -28,12 +28,12 @@ float strip(vec3 d, float az0, float hw, float z0, float z1, float soft) {   // 
 }
 vec3 env(vec3 d, float ro) {   // a photographer's lightbox: a big soft lamp overhead, a tall strip each side (one warm, one cool), a narrow one behind, black cards between, a pale card low in front, dark table
   float s = 0.012 + ro * 0.7, e = 1.0 / (1.0 + 4.0 * ro);
-  vec3 c = mix(vec3(0.25, 0.27, 0.32), vec3(0.8, 0.88, 1.0), smoothstep(-0.2, 0.9, d.z)) * (0.8 + 0.4 * strip(d, 180.0, 70.0, -0.4, 0.9, 0.3));   // the walls are lit a little, more behind the specimen's usual side
+  vec3 c = mix(vec3(0.05, 0.055, 0.07), vec3(0.2, 0.23, 0.3), smoothstep(-0.2, 0.9, d.z));   // the walls are lit a little, more behind the specimen's usual side
   c += vec3(1.0, 0.97, 0.92) * 10.0 * e * strip(d, 0.0, 60.0, 0.72, 1.2, s);
   c += vec3(1.0, 0.88, 0.74) * 9.0 * e * strip(d, 140.0, 7.0, -0.15, 0.8, s);
   c += vec3(0.75, 0.88, 1.0) * 7.0 * e * strip(d, -35.0, 11.0, -0.1, 0.75, s);
   c += vec3(0.8, 0.9, 1.0) * 8.0 * e * strip(d, -125.0, 4.0, 0.0, 0.85, s);
-  for (int k = 0; k < 8; k++) { float a = 45.0 * float(k) + 22.0; c += mix(vec3(1.0, 0.92, 0.82), vec3(0.8, 0.9, 1.0), float(k & 1)) * (2.5 + 3.0 * hash(vec2(float(k), 3.0))) * e * strip(d, a, 5.0 + 7.0 * hash(vec2(float(k), 9.0)), -0.2, 0.6, s); }   // a ring of windows round the room, so a face shows a bright streak at any turn
+  for (int k = 0; k < 16; k++) { float h1 = hash(vec2(float(k), 3.0)), h2 = hash(vec2(float(k), 9.0)), h3 = hash(vec2(float(k), 5.0)); c += mix(vec3(1.0, 0.92, 0.82), vec3(0.8, 0.9, 1.0), h3) * (2.0 + 5.0 * h1) * e * strip(d, 22.5 * float(k) + 8.0 * h2, 2.0 + 7.0 * h2, -0.35 + 0.5 * h1, 0.2 + 0.7 * h3, s); }   // windows and lamps round the room, of every width and height, so each face shows some
   c += vec3(1.0, 0.96, 0.9) * 0.9 * e * strip(d, 70.0, 40.0, -0.5, 0.05, s);
   return d.z < 0.0 ? mix(c, vec3(0.02, 0.022, 0.03), smoothstep(0.0, -0.3, d.z)) : c;
 }
@@ -69,6 +69,10 @@ vec4 lay(vec3 x, out int bj, out float hh) {   // the layer was laid down by the
 // what is at x: absorption a unit of path (kap), scattering (sc, of colour scol)
 void mat(vec3 x, out vec3 kap, out float sc, out vec3 scol) {
   int bj; float hh; vec4 w = lay(x, bj, hh);
+  if (evh[bj].z > 0.0) {   // a face with a dislocation grows a hillock, and takes up more where its slope is steeper: iron in patches, roundish, centred on the outcrop
+    vec3 nn = ev[bj].xyz, u = normalize(cross(nn, abs(nn.z) > 0.9 ? vec3(1, 0, 0) : vec3(0, 0, 1))), v = cross(nn, u); vec2 qq = vec2(dot(u, x), dot(v, x)) - evh[bj].xy;
+    w.y *= max(0.15, 1.0 + evh[bj].z * (2.2 * exp(-dot(qq, qq) / 2.4) - 0.7));
+  }
   float dust = texture(tabB, vec2(hh / ${HMAX.toFixed(1)}, (ev[bj].w + 0.5) / ${NROW.toFixed(1)})).x * step(0.45, hash3(floor(x * 16.0)));   // dust is grains: a grain is there or not
   float D = max(0.0, dose * (1.0 + gamt * dot(gdir, x) / 4.0)), rad = 1.0 - exp(-D);
   kap = 1.8 * w.y * rad * heat.x * kA + 2.6 * w.y * (0.3 + 0.7 * rad) * heat.y * kC + 1.3 * w.y * rad * heat.z * kG + 0.9 * w.z * (1.0 - exp(-1.3 * D)) * heat.w * kS + dust * vec3(16.0, 7.0, 18.0);
@@ -115,7 +119,7 @@ vec3 path(vec3 p, vec3 d, float jit) {   // inside the glass: absorbed, scattere
     }
     cracks(p, d, t1, L, T, k);
     p += d * t1; vec3 n = normalOf(i1);
-    if (i1 == iact) { float w = max(pl[0].w, 0.01), q = length(p.xy) / w; return L + T * k * mix(vec3(0.9, 0.8, 0.66), vec3(0.1, 0.13, 0.2), smoothstep(0.1, 1.0, q)); }   // the base: a lamp under the specimen, as in a collector's cabinet
+    if (i1 == iact) { float w = max(pl[0].w, 0.01), q = length(p.xy) / w; return L + T * k * mix(vec3(0.3, 0.27, 0.22), vec3(0.04, 0.05, 0.08), smoothstep(0.1, 1.0, q)); }   // the base: a lamp under the specimen, as in a collector's cabinet
     float c = clamp(dot(d, n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - c, 5.0), ro = rf[i1].x;
     vec3 r = refract(d, -n, IOR.g);
     if (dot(r, r) > 0.0) {
@@ -184,15 +188,15 @@ export class Quartz {
     const D = this.size * 3.2, ce = Math.cos(this.elev), se = Math.sin(this.elev), cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
     const cam: V = [D * ce * cy, D * ce * sy, this.cz + D * se], f: V = [-ce * cy, -ce * sy, -se], r: V = [-sy, cy, 0], u: V = [-se * cy, -se * sy, ce];
     if (this.up !== sim.ticks) { this.put(this.ta, sim.tab, NBIN, NROW, 4); this.put(this.tb, sim.tab2, NBIN, NROW, 4); this.put(this.tt, sim.tilt, 1024, 6, 1); this.up = sim.ticks; }   // what was laid down since the last draw (about 100 KB)
-    const pl = new Float32Array(NP * 4), rf = new Float32Array(NP * 4), mr = new Float32Array(24), ev = new Float32Array(NP * 4), ck = new Float32Array(16), ck2 = new Float32Array(16), ck3 = new Float32Array(16);
+    const pl = new Float32Array(NP * 4), rf = new Float32Array(NP * 4), mr = new Float32Array(24), ev = new Float32Array(NP * 4), evh = new Float32Array(NP * 4), ck = new Float32Array(16), ck2 = new Float32Array(16), ck3 = new Float32Array(16);
     let n = 0, nm = 0, ne = 0;
     // the prism faces first (the ridges and the rock use them), each remembering which prism face it is
     const order = sim.p.map((_, i) => i).sort((a, b) => Number(sim.p[b]!.kind === "m") - Number(sim.p[a]!.kind === "m"));
-    for (const i of order) { const q = sim.p[i]!; if (!body.alive[i]) continue; pl.set([q.n[0], q.n[1], q.n[2], sim.d[i]!], n * 4); const hl = q.hill ?? [0, 0]; rf.set(q.kind === "b" ? [0.3, -1, hl[0], hl[1]] : [0.012 + 0.08 * (1 - Math.exp(-sim.rate[i]! / 2.5)), q.spiral > 0 ? 0.03 * (q.spiral / (1 + q.spiral)) : 0, hl[0], hl[1]], n * 4); if (q.kind === "m") { mr[nm * 4] = i; nm++; } n++; }
-    sim.p.forEach((q, i) => { if (sim.ever[i]) ev.set([q.n[0], q.n[1], q.n[2], i], ne++ * 4); });
+    for (const i of order) { const q = sim.p[i]!; if (!body.alive[i]) continue; pl.set([q.n[0], q.n[1], q.n[2], sim.d[i]!], n * 4); const hl = q.hill ?? [0, 0]; rf.set(q.kind === "b" ? [0.3, -1, hl[0], hl[1]] : [0.003 + 0.03 * (1 - Math.exp(-sim.rate[i]! / 2.5)), q.spiral > 0 ? 0.03 * (q.spiral / (1 + q.spiral)) : 0, hl[0], hl[1]], n * 4); if (q.kind === "m") { mr[nm * 4] = i; nm++; } n++; }
+    sim.p.forEach((q, i) => { if (sim.ever[i]) { evh.set(q.hill && q.spiral > 0 ? [q.hill[0], q.hill[1], Math.min(1, q.spiral), 0] : [0, 0, 0, 0], ne * 4); ev.set([q.n[0], q.n[1], q.n[2], i], ne++ * 4); } });
     sim.cracks.slice(0, 4).forEach((c, i) => { ck.set([...c.n, c.c], i * 4); ck2.set([c.tau, c.w, c.open ? c.t0 : c.s, c.open ? 1 : 0], i * 4); ck3.set([...c.p, c.R], i * 4); });
     const hf = heatFactors(sim.heat), k = this.kap;
-    pass(this.g, this.drawP, null, { pl, rf, mr, ev, ck, ck2, ck3, iact: n, inm: nm, inev: ne, isamp: this.samples, incr: Math.min(4, sim.cracks.length), imask: this.mask, tabA: this.ta, tabB: this.tb, tilt: this.tt, px: [w, h], cam, fw: f, rt: r, up: u,
+    pass(this.g, this.drawP, null, { pl, rf, mr, ev, evh, ck, ck2, ck3, iact: n, inm: nm, inev: ne, isamp: this.samples, incr: Math.min(4, sim.cracks.length), imask: this.mask, tabA: this.ta, tabB: this.tb, tilt: this.tt, px: [w, h], cam, fw: f, rt: r, up: u,
       gdir: sim.gdir, gamt: sim.gamt, dose: sim.dose, heat: [hf.amethyst, hf.citrine, hf.green, hf.smoky], kA: k.a, kC: k.c, kG: k.g, kS: k.s }, w, h);
   }
   dispose() { const { gl } = this.g; for (const t of [this.ta, this.tb, this.tt]) gl.deleteTexture(t.tex); this.g.bytes = 0; }

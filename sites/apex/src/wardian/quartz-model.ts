@@ -123,10 +123,10 @@ export class QuartzSim {
   /** When growth is over: a crystal that was heated has cracked from the shock (an open gap, rainbows), and one in three that was not has too. `top` is the crystal's height. */
   finish(top: number) {
     if (this.done) return; this.done = true; const { r } = this.rnd, w = this.size(), k = this.heat > 0 ? 1 + Math.floor(3 * r()) : r() < 0.35 ? 1 : 0;
-    if (r() < 0.35) {   // and one in three has lost a corner or part of its point to a knock: a fresh surface, rough and rippled round where it was struck
+    if (r() < 0.5) {   // and one in two has lost a corner or part of its point to a knock: a fresh surface, rough and rippled round where it was struck
       const poly = polygons(this.p, this.d), vs: V[] = []; for (const q of poly) for (const v of q) if (v[2] > 0.3 * top) vs.push(v);
       for (let b = 0; b < 1 + (r() < 0.3 ? 1 : 0) && vs.length; b++) {
-        const v = vs[Math.floor(r() * vs.length)]!, n0: V = [v[0] + (r() - 0.5) * 0.5 * w, v[1] + (r() - 0.5) * 0.5 * w, v[2] - 0.35 * top + (r() - 0.5) * 0.3 * w], nl = Math.hypot(...n0), n = n0.map((x) => x / nl) as V, depth = (0.01 + 0.04 * r()) * w;
+        const v = vs[Math.floor(r() * vs.length)]!, n0: V = [v[0] + (r() - 0.5) * 0.5 * w, v[1] + (r() - 0.5) * 0.5 * w, v[2] - 0.35 * top + (r() - 0.5) * 0.3 * w], nl = Math.hypot(...n0), n = n0.map((x) => x / nl) as V, depth = (0.015 + 0.06 * r()) * w;
         this.p.push({ n, kind: "b", A: 0, B: 0, spiral: 0, hill: localUV(n, v) }); this.d.push(dot(n, v) - depth); this.rate.push(0); this.next.push(1e9); this.lo.push(0); this.ever.push(false); this.brk.push(this.p.length - 1);
       }
     }
@@ -134,10 +134,10 @@ export class QuartzSim {
   }
   /** Ridges across the prism face beside a termination face: where the edge sat when that face started a layer. */
   ridge(i: number, now: number) {
-    const q = this.p[i]!, m = this.p.findIndex((x) => x.kind === "m" && Math.abs(x.n[0] - q.n[0]) + Math.abs(x.n[1] - q.n[1]) < 0.01); if (m < 0) return;
+    const q = this.p[i]!, m = this.p.findIndex((x) => x.kind === "m" && Math.abs(x.n[0] * q.n[1] - x.n[1] * q.n[0]) < 1e-6 && x.n[0] * q.n[0] + x.n[1] * q.n[1] > 0); if (m < 0) return;   // the prism face under this termination face: same azimuth
     const z = (this.d[i]! - this.d[m]! * Math.cos(R(ALPHA))) / Math.sin(R(ALPHA)); if (z <= 0 || z >= ZMAX) return;
-    const k = Math.floor((z / ZMAX) * 1024), amp = 0.03 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.5 + this.rnd.r());
-    this.tilt[m * 1024 + k] += amp; if (k > 0) this.tilt[m * 1024 + k - 1] += amp * 0.5;
+    const k = Math.floor((z / ZMAX) * 1024), amp = 0.035 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.2 + 1.6 * this.rnd.r() ** 2);
+    for (let j = -2; j <= 2; j++) if (k + j >= 0 && k + j < 1024) this.tilt[m * 1024 + k + j] += amp * [0.4, 0.8, 1, 0.8, 0.4][j + 2]!;   // a riser a few pixels wide
   }
   /** The faces that have an area now (above a thousandth of a prism face's square), the highest point and widest. Also marks `ever`. */
   body(polys = polygons) {

@@ -118,3 +118,12 @@ describe("quartz: colour from centres", () => {
     expect(heatFactors(300).smoky).toBe(1); expect(heatFactors(420).smoky).toBe(0);
   });
 });
+
+describe("quartz: striations", () => {
+  test("a termination face that starts a layer leaves a ridge on the prism face under it, and more of them the longer it grows", () => {
+    const { s } = done.get(3)!, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0), per = (m: number) => sum(s.tilt.slice(m * 1024, (m + 1) * 1024));
+    expect(sum(s.tilt)).toBeGreaterThan(0);
+    const ridged = [0, 1, 2, 3, 4, 5].filter((m) => per(m) > 0).length; expect(ridged).toBeGreaterThanOrEqual(5);   // every prism face has a termination face over it
+    const early = grow(3, 0.35).s; expect(sum(early.tilt)).toBeLessThan(sum(s.tilt));
+  });
+});
