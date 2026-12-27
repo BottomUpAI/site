@@ -2,6 +2,7 @@
 // host; with no script, with reduced motion or with no graphics chip it is still worth looking at. The physics is tests/unit/wardian-mould.test.ts.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { keepsPace } from "./pace";
 
 const PAGE = "/wardian-case/slime-mould/";
 type WM = { m: { ticks: number; lamp: number }; flakes: { x: number; y: number }[]; step(n: number): void; draw(): void; painter: string };
@@ -139,8 +140,7 @@ test("with no WebGL2 the 2D painter draws the same mould, live", async ({ page }
 test("a browser that would draw it on the processor gets the painter, and the page stays usable", async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator("canvas.wc-canvas")).toBeVisible(); expect(await page.evaluate(() => (window as unknown as { __wm?: unknown }).__wm)).toBeUndefined();
-  const frames = await page.evaluate(() => new Promise<number>((ok) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t > 2000) ok(n); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
-  expect(frames).toBeGreaterThan(30);
+  await keepsPace(page, 30);
 });
 
 test("when the graphics chip lets go, the still stands in, and the mould is drawn again when it returns", async ({ page }) => {
