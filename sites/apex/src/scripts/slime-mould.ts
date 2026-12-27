@@ -37,7 +37,7 @@ function start(root: HTMLElement) {
   const label = (i: number) => `Oat flake ${i + 1}, ${placeName(flakes[i]!)}`;
   function sync(i: number) { dirty = true; const b = btns[i]!, f = flakes[i]!; b.style.left = `${(f.x / SIDE) * 100}%`; b.style.top = `${(f.y / SIDE) * 100}%`; b.setAttribute("aria-label", label(i)); }
   function add(f: { x: number; y: number }) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "wm-flake"; b.setAttribute("aria-describedby", "wm-hint");
+    const b = document.createElement("button"); b.type = "button"; b.className = "wm-flake";
     flakes.push(f); btns.push(b); layer.append(b); sync(flakes.length - 1); wire(b); put.disabled = flakes.length >= MAX; m.disturb(); return b;
   }
   function take(b: HTMLButtonElement) {

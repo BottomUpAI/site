@@ -17,7 +17,7 @@ const line = "Put in: walkers that follow each other's trail and add to it, a fe
     <div class="wc-stage">
       <figure class="wc-tray wm-tray" data-tray>
         <img src={still.src} width={still.width} height={still.height} alt={alt} decoding="async" />
-        <div class="wm-flakes" data-flakes data-js hidden></div>
+        <div class="wm-flakes" role="group" aria-label="Oat flakes: arrow keys move one, shift makes the steps larger, Delete lifts it out" data-flakes data-js hidden></div>
       </figure>
       <div class="wc-ctl">
         <div class="wm-hands" role="group" aria-label="The dish" data-js hidden>
@@ -29,7 +29,6 @@ const line = "Put in: walkers that follow each other's trail and add to it, a fe
       </div>
     </div>
     <p class="wc-line paper" data-card>{line}</p>
-    <p class="wc-sr" id="wm-hint">Arrow keys move a flake; shift makes the steps larger; Delete lifts it out.</p>
     <p class="wc-sr" role="status" aria-live="polite" data-live></p>
   </div>
   <details class="wc-src paper">
