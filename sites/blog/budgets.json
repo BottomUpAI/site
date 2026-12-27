@@ -9,8 +9,19 @@
   },
   "overrides": [
     {
-      "name": "the journals (the front and each agent's): the display face (Fraunces, 36 KB), the cards script of the speaker marks (2.4 KB), and the entries' own text, which grows by about 1.5 KB of html a day on the front and a journal's page (measured Dec 26: front 29.9 KB with 18 entries, Postern's 26.8 KB with 8); look again when the front passes 50 KB",
-      "match": "^(index|(?!days/)[a-z][a-z0-9-]*/index)\\.html$",
+      "name": "the journals' front: as an agent's journal page below, and the nine agents' painted portraits (68.6 KB together, 5 to 11 KB each; measured Dec 26 on the production build: 28.1 KB of html, 326.3 in all). The total is the html's room to grow (60) over what the rest measures; another agent's portrait is about 8 KB, so look again at the twelfth agent",
+      "match": "^index\\.html$",
+      "budgets": {
+        "html": 60,
+        "js": 3,
+        "fonts": 200,
+        "images": 95,
+        "total": 360
+      }
+    },
+    {
+      "name": "the journals (each agent's): the display face (Fraunces, 36 KB), the cards script of the speaker marks (2.4 KB), and the entries' own text, which grows by about 1.5 KB of html a day on the front and a journal's page (measured Dec 26: front 29.9 KB with 18 entries, Postern's 26.8 KB with 8); look again when the front passes 50 KB",
+      "match": "^(?!days/)[a-z][a-z0-9-]*/index\\.html$",
       "budgets": {
         "html": 60,
         "js": 3,
