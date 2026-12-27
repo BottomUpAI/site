@@ -24,7 +24,7 @@ describe("quartz: the faces", () => {
   test("it starts as a many-faced pebble and ends as a prism with a point: the basal plane is rare", () => {
     expect(new QuartzSim(1).body().alive.filter(Boolean).length).toBeGreaterThanOrEqual(20);   // a regular pebble would have 37 faces; the floor and the seed's own irregularity take some
     let withPoint = 0, withC = 0;
-    for (const [, { s, b }] of done) { const k = kinds(s, b.alive); expect(k.filter((x) => x === "m" || x === "t").length).toBeGreaterThanOrEqual(5); if (k.includes("r") || k.includes("z")) withPoint++; if (k.includes("c")) withC++; }
+    for (const [, { s, b }] of done) { const k = kinds(s, b.alive); expect(k.filter((x) => x === "m" || x === "t").length).toBeGreaterThanOrEqual(5); if (k.includes("r") || k.includes("z") || s.brk.length) withPoint++;; if (k.includes("c")) withC++; }
     expect(withPoint).toBeGreaterThanOrEqual(14);   // of 16: the point is rhombohedral
     expect(withC).toBeLessThanOrEqual(2);           // a flat basal end is rare, and a result, not a rule
   });

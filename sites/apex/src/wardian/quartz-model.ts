@@ -14,7 +14,7 @@ export type Kind = "m" | "r" | "z" | "c" | "h" | "t" | "s" | "x" | "b";   // s a
 export interface Plane { n: V; kind: Kind; A: number; B: number; spiral: number; hill?: [number, number] }   // hill: where the dislocation comes out on the face (a growth hillock), in the face's own coordinates
 export const ALPHA = 38.22;   // the angle between r (or z) and the prism face m, 38 degrees 13 minutes (Dana; Wikipedia's Quartz article gives the rhombohedral faces at this angle to the prism)
 export const NBIN = 256, HMAX = 14;   // the table: NBIN distances from the centre, up to HMAX, for every face
-export const NROW = 48;
+export const NROW = 48, CONTROL = 10;
 export const NPLANE = 39;   // candidate faces, and room for two breaks
 export const FE: Record<Kind, number> = { m: 0.04, r: 1, z: 0.4, c: 0.12, h: 0.3, t: 0.05, s: 0.5, x: 0.4, b: 0 };   // ours, from the reports that amethyst colour sits in the r sectors, less in z and hardly in m (Hebert, Caltech thesis; GIA on Boudi)
 export const AL: Record<Kind, number> = { m: 1, r: 0.7, z: 0.5, c: 0.4, h: 0.6, t: 0.9, s: 0.6, x: 0.6, b: 0 };    // ours: Al-Li uptake differs between r and z (Jourdan 2009); the rest is a guess
@@ -59,8 +59,11 @@ export class QuartzSim {
   tab = new Float32Array(NROW * NBIN * 4); tab2 = new Float32Array(NROW * NBIN * 4);   // (tau, Fe, Al, inclusions) and (dust, 0, 0, 0)
   lo: number[];   // the bin each face has filled up to
   tilt = new Float32Array(6 * 1024);   // ridges on the prism faces: tilt of the surface at height z (1024 over ZMAX), where a termination face's layer started
-  eyes = new Array<boolean>(0);   // faces that have ever had an area (the shader reads only these)
-  ever: boolean[];
+  ever: boolean[];   // faces that have ever had an area (the shader reads only these)
+  // the clock of the growth is the model's own: every CONTROL ticks it measures the body, sets the bath's richness from how far it has got, and finishes it (so the same seed
+  // is the same crystal whatever the frame rate or the chunking of the steps); a hand on the lever (manual) takes over only the richness
+  dusty: boolean[] = [];   // faces that have had dust laid on them (the shader reads the dust table only for these)
+  manual = false; prog = 0; last: ReturnType<QuartzSim["body"]>; snaps: { p: number; d: number[] }[] = []; snapAt = 0;
   constructor(seed = 1) {
     this.seed = seed >>> 0; const rd = this.rnd = rng(seed * 2654435761 >>> 0 || 1); const { r, g } = rd;
     this.p = candidates(rd); const n = this.p.length;
@@ -79,6 +82,14 @@ export class QuartzSim {
       for (let k = 0; k <= k1; k++) { this.fill(i, (k * HMAX) / NBIN, (k * HMAX) / NBIN, -0.3 * (1 - (k * HMAX) / NBIN / d0)); }
       this.lo[i] = k1;
     }
+    this.setLever(1); this.last = this.body();
+  }
+  /** Every CONTROL ticks: how far the crystal has got (by size, on a log scale: the pebble's change of shape is early, the prism's lengthening long), the bath that follows, the end. */
+  control() {
+    const b = this.last = this.body(); this.prog = Math.max(0, Math.min(1, Math.log(b.top / this.r0) / Math.log(22)));
+    if (this.prog >= this.snapAt) { this.snaps.push({ p: this.prog, d: this.d.slice() }); this.snapAt = this.prog + 0.04; }   // the crystal as it was: a younger neighbour in a cluster is this one earlier
+    if (!this.manual && !this.done) this.setLever(1 - this.prog);
+    if (this.prog >= 1 && !this.done) { this.finish(b.top); this.last = this.body(); }
   }
   get spiralOn() { return 0.15; }
   sigma(t = this.ticks * this.dt) { return (0.6 + 0.9 * this.lever) * (1 + this.s0 * Math.exp(-t / this.tau0)) * (t < this.surgeEnd ? this.surgeG : 1); }
@@ -106,13 +117,14 @@ export class QuartzSim {
       const ev = this.events[this.ne];
       if (ev && this.size() >= ev.at) { this.ne++; this.happen(ev, now); }
       if (this.surgeEnd && now >= this.surgeEnd) { this.surgeEnd = 0; this.setLever(this.lever); }
+      if (this.ticks % CONTROL === 0 && !this.done) this.control();
     }
   }
   happen(ev: Ev, now: number) {
     const g = this.rnd.g;
     if (ev.kind === "surge") { this.surgeG = 1.5 + 1.2 * ev.a; this.surgeEnd = now + 0.15 + 0.3 * ev.a; this.setLever(this.lever); }
     else if (ev.kind === "pause") {   // dust settles on the faces that look up; it is laid on the surface as it was, and buried
-      for (let i = 0; i < this.p.length; i++) { const q = this.p[i]!; if (q.n[2] < 0.12) continue; const d = this.d[i]!, b1 = Math.min(NBIN - 1, Math.floor((d / HMAX) * NBIN)); for (let k = Math.max(0, b1 - 2); k <= b1; k++) this.tab2[(i * NBIN + k) * 4] = (0.5 + 0.5 * ev.a) * q.n[2] * (k === b1 ? 1 : 0.6); }
+      for (let i = 0; i < this.p.length; i++) { const q = this.p[i]!; if (q.n[2] < 0.12) continue; const d = this.d[i]!, b1 = Math.min(NBIN - 1, Math.floor((d / HMAX) * NBIN)); for (let k = Math.max(0, b1 - 2); k <= b1; k++) this.tab2[(i * NBIN + k) * 4] = (0.5 + 0.5 * ev.a) * q.n[2] * (k === b1 ? 1 : 0.6); this.dusty[i] = true; }
       this.fe *= Math.exp(0.5 * g()); this.al *= Math.exp(0.5 * g());   // and the fluid that comes after is not the same fluid
     } else if (ev.kind === "bath") { this.fe *= Math.exp(1.0 * g()); this.al *= Math.exp(0.8 * g()); }
     else if (this.cracks.length < 3) {   // a crack through what is there, healed over by what follows: a sheet of drops along it, seen only in the older part
@@ -134,16 +146,22 @@ export class QuartzSim {
   }
   /** Ridges across the prism face beside a termination face: where the edge sat when that face started a layer. */
   ridge(i: number, now: number) {
-    const q = this.p[i]!, m = this.p.findIndex((x) => x.kind === "m" && Math.abs(x.n[0] * q.n[1] - x.n[1] * q.n[0]) < 1e-6 && x.n[0] * q.n[0] + x.n[1] * q.n[1] > 0); if (m < 0) return;   // the prism face under this termination face: same azimuth
-    const z = (this.d[i]! - this.d[m]! * Math.cos(R(ALPHA))) / Math.sin(R(ALPHA)); if (z <= 0 || z >= ZMAX) return;
+    const q = this.p[i]!, az = Math.atan2(q.n[1], q.n[0]), row = ((Math.round((az * 3) / Math.PI) % 6) + 6) % 6;   // the prism row under this termination face (m and the steep t faces at the same azimuth share a row)
+    const sa = Math.sin(R(ALPHA)), ca = Math.cos(R(ALPHA)); let best = -1, bz = 0, bu = 1e9;
+    for (let j = 0; j < this.p.length; j++) {   // the prism-like faces (m, or t a few degrees off it) under it: the one that bounds the stone there is the one that takes the ridge
+      const x = this.p[j]!; if ((x.kind !== "m" && x.kind !== "t") || Math.abs(x.n[0] * q.n[1] - x.n[1] * q.n[0]) > 1e-6 * (Math.hypot(x.n[0], x.n[1]) || 1) + 1e-6 || x.n[0] * q.n[0] + x.n[1] * q.n[1] < 0) continue;
+      const th = Math.asin(x.n[2]), z = (this.d[i]! * Math.cos(th) - this.d[j]! * ca) / Math.sin(R(ALPHA) - th), u = (this.d[j]! - z * x.n[2]) / Math.cos(th);
+      if (z > 0 && z < ZMAX && u < bu) { bu = u; best = j; bz = z; }
+    }
+    void sa; if (best < 0) return;
     if (this.rnd.r() < 0.5) return;   // not every layer leaves a ridge: they come in bunches
-    const k = Math.floor((z / ZMAX) * 1024 + 3 * (this.rnd.r() - 0.5)), amp = 0.03 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.2 + 1.6 * this.rnd.r() ** 2);
-    for (let j = -2; j <= 2; j++) if (k + j >= 0 && k + j < 1024) this.tilt[m * 1024 + k + j]! += amp * [0.4, 0.8, 1, 0.8, 0.4][j + 2]!;   // a riser a few pixels wide
+    const z = bz, k = Math.floor((z / ZMAX) * 1024 + 3 * (this.rnd.r() - 0.5)), amp = 0.03 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.2 + 1.6 * this.rnd.r() ** 2);
+    for (let j = -2; j <= 2; j++) if (k + j >= 0 && k + j < 1024) this.tilt[row * 1024 + k + j]! += amp * [0.4, 0.8, 1, 0.8, 0.4][j + 2]!;   // a riser a few pixels wide
   }
   /** The faces that have an area now (above a thousandth of a prism face's square), the highest point and widest. Also marks `ever`. */
-  body(polys = polygons) {
-    const poly = polys(this.p, this.d), area = poly.map(areaOf); let top = 0, wide = 0; for (const q of poly) for (const v of q) { top = Math.max(top, v[2]); wide = Math.max(wide, Math.hypot(v[0], v[1])); }
-    const alive = this.p.map((_, i) => area[i]! > 1e-3 * this.d[0]! ** 2); alive.forEach((a, i) => { if (a) this.ever[i] = true; });
+  body(polys = polygons, at?: number[]) {   // `at`: the distances of an earlier moment (a younger neighbour); only the present one marks `ever`
+    const d = at ? this.p.map((_, i) => at[i] ?? 1e4) : this.d, poly = polys(this.p, d), area = poly.map(areaOf); let top = 0, wide = 0; for (const q of poly) for (const v of q) { top = Math.max(top, v[2]); wide = Math.max(wide, Math.hypot(v[0], v[1])); }
+    const alive = this.p.map((_, i) => area[i]! > 1e-3 * d[0]! ** 2); if (!at) alive.forEach((a, i) => { if (a) this.ever[i] = true; });
     return { area, top, wide, alive };
   }
 }
@@ -186,3 +204,22 @@ export function polygons(p: Plane[], d: number[]): V[][] {
   return out;
 }
 export const areaOf = (poly: V[]) => { let s: V = [0, 0, 0]; for (let k = 1; k + 1 < poly.length; k++) { const a = poly[0]!, b = poly[k]!, c = poly[k + 1]!, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; s = [s[0] + u[1]! * v[2]! - u[2]! * v[1]!, s[1] + u[2]! * v[0]! - u[0]! * v[2]!, s[2] + u[0]! * v[1]! - u[1]! * v[0]!]; } return Math.hypot(...s) / 2; };
+
+/** A member of a group: where its seed sat on the wall, how it stands (the columns of its rotation), and how far on it is when the first has finished (its age, 1 for the first). */
+export interface Member { o: V; R: [V, V, V]; a: number }
+/** The group a seed grows in: 4 in 10 are a single point; the rest are two to four crystals from one wall, crowded so that their bodies meet. Drawn from a stream of its own, so the single crystal of a seed does not depend on it. The first is the oldest and wins where two meet (what grew first holds the space). */
+export function groupOf(seed: number, W = 2.7): Member[] {
+  const { r } = rng((seed * 69069 + 12345) >>> 0), u = r(), K = u < 0.4 ? 1 : u < 0.65 ? 2 : u < 0.85 ? 3 : 4, out: Member[] = [];
+  const rot = (lean: number, dirA: number, spin: number): [V, V, V] => {   // Rz(dirA) Ry(lean) Rz(spin), as columns
+    const cz = Math.cos(R(dirA)), sz = Math.sin(R(dirA)), cl = Math.cos(R(lean)), sl = Math.sin(R(lean)), cs = Math.cos(R(spin)), ss = Math.sin(R(spin));
+    const A = [[cz * cl * cs - sz * ss, -cz * cl * ss - sz * cs, cz * sl], [sz * cl * cs + cz * ss, -sz * cl * ss + cz * cs, sz * sl], [-sl * cs, sl * ss, cl]];
+    return [[A[0]![0]!, A[1]![0]!, A[2]![0]!], [A[0]![1]!, A[1]![1]!, A[2]![1]!], [A[0]![2]!, A[1]![2]!, A[2]![2]!]];
+  };
+  out.push({ o: [0, 0, 0], R: rot(K > 1 ? 10 * r() : 6 * r(), 360 * r(), 360 * r()), a: 1 });
+  const phi0 = 360 * r();
+  for (let k = 1; k < K; k++) {
+    const phi = phi0 + (360 * (k - 1)) / Math.max(1, K - 1) + 50 * (r() - 0.5), a = 0.5 + 0.42 * r(), dist = W * (1.15 + 0.7 * r()) * (0.75 + 0.25 * a), lean = 6 + 24 * r(), out_ = r() < 0.75;
+    out.push({ o: [dist * Math.cos(R(phi)), dist * Math.sin(R(phi)), 0], R: rot(lean, out_ ? phi : phi + 180 + 60 * (r() - 0.5), 360 * r()), a });
+  }
+  return out.sort((x, y) => y.a - x.a);   // oldest first
+}

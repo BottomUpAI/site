@@ -26,7 +26,7 @@ for (const seed of seeds) {
   await p.evaluate(([s, y, e]) => { const sp = window.__wc.spec; sp.start(s); sp.spin = 0; if (y !== "") sp.yaw = +y; if (e !== "") sp.elev = +e; }, [seed, yaw, elev]);
   let pr = 0, mark = 0, f = 0, t0 = Date.now();
   while (pr < 1) {
-    pr = await p.evaluate(([c]) => { const sp = window.__wc.spec, w = window.__wc; sp.step(c); const q = sp.progress(); sp.setLever(1 - q); return q; }, [chunk]);
+    pr = await p.evaluate(([c]) => { const sp = window.__wc.spec; sp.step(c); return sp.progress(); }, [chunk]);
     if (seq && seed === seeds[0] && pr >= mark) { mark += 1 / seq; await shot(`${out}/seq-${String(f++).padStart(4, "0")}.png`); }
   }
   const info = await p.evaluate(() => { const s = window.__wc.spec.sim; return { ticks: s.ticks, fe: s.fe, al: s.al, dose: s.dose, heat: s.heat, cracks: s.cracks.length, events: s.events.map((e) => e.kind).join(",") }; });
