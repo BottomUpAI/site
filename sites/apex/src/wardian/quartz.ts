@@ -86,7 +86,9 @@ vec3 env(vec3 d) {   // a studio: a big soft lamp upper left, a window on the ri
   e += vec3(1.0, 0.95, 0.88) * 2.4 * smoothstep(0.55, 0.9, dot(d, normalize(vec3(-0.6, 0.5, 0.7))));
   e += vec3(0.7, 0.85, 1.0) * 1.6 * smoothstep(0.8, 0.93, dot(d, normalize(vec3(0.8, -0.3, 0.25))));
   e += vec3(1.0, 0.9, 0.8) * 1.0 * smoothstep(0.97, 0.995, dot(d, normalize(vec3(0.1, 0.9, 0.3))));
-  return d.z < 0.0 ? mix(e, vec3(0.06, 0.06, 0.08), smoothstep(0.0, -0.3, d.z)) : e;
+  float az = atan(d.y, d.x), low = smoothstep(-0.75, -0.05, d.z);   // tall soft panels round the room, down to the table: what shows through the prism as it turns
+  vec3 pan = vec3(1.0, 0.95, 0.86) * 0.9 * pow(0.5 + 0.5 * sin(az * 3.0 + d.z * 1.3), 4.0) + vec3(0.45, 0.62, 0.95) * 0.7 * pow(0.5 + 0.5 * sin(az * 5.0 + 1.0 - d.z * 2.0), 3.0);
+  return (d.z < 0.0 ? mix(e, vec3(0.13, 0.16, 0.24), smoothstep(0.0, -0.3, d.z)) : e) + pan * low * (1.0 - smoothstep(0.2, 0.7, d.z));
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -116,7 +118,7 @@ vec3 path(vec3 p, vec3 d, float ior) {   // inside the glass: out by refraction,
     float t0, t1; int i0, i1;
     if (!body(p, d, t0, t1, i0, i1) || i1 < 0) return env(d) * k;
     p += d * t1; vec3 n = normalOf(i1);
-    if (i1 == iact) return mix(vec3(0.05, 0.055, 0.07), env(vec3(0.0, 0.0, 1.0)) * 0.2, 0.4) * k;   // the base: the glass meets the rock, which it half mirrors
+    if (i1 == iact) { float w = max(pl[0].w, 0.01), q = length(p.xy) / w; return mix(vec3(1.35, 1.2, 0.98), vec3(0.34, 0.42, 0.6), smoothstep(0.1, 1.0, q)) * k; }   // the base: a lamp under the specimen, as in a collector's cabinet, warm in the middle
     vec3 r = refract(d, -n, ior);
     if (dot(r, r) > 0.0) { float c = clamp(-dot(d, -n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - c, 5.0); return env(r) * k * (1.0 - F); }
     d = reflect(d, n); p += d * 1e-3; k *= 0.97;   // total internal reflection

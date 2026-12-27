@@ -3,7 +3,7 @@
 //   tau dp/dt = div(e^2 grad p) - d/dx(e e' p_y) + d/dy(e e' p_x) + p (1 - p) (p - 1/2 + m(T)),   m(T) = (a / pi) atan(g (Teq - T)),
 //   dT/dt = lap T + K dp/dt,                                 with e(theta) = e0 (1 + delta cos(4 theta)), theta the direction of grad p.
 // The cross terms are what -dF/dp is for the energy F = 1/2 e(theta)^2 |grad p|^2 (their signs checked against the FiPy documentation's anisotropic example). The four-fold
-// e(theta) is the whole of the anisotropy (a cubic metal): it stands the arms on the axes. Side branches come from noise in the driving term (a strong one: about as large as the drive).
+// e(theta) is the whole of the anisotropy (a cubic metal): it stands the arms on the axes. Side branches start from a little noise in the driving term.
 // The lever cools the whole bath: it is added to (Teq - T) everywhere.
 import { program, target, pass, read, upload, type GL, type Target } from "./gl.ts";
 
@@ -63,14 +63,14 @@ void main() {
   o = vec4(mix(haze, metal, cover), 1.0);
 }`;
 
-const U0 = 0.6, LO = 0.55, HI = 1.0;   // undercooling the bath starts at, and the lever's range
+const U0 = 1, LO = 0.8, HI = 1.05;   // undercooling the bath starts at, and the lever's range: near 1 the arms throw side branches all along, at 0.8 hardly any
 
 export class Dendrite {
   g: GL; sim: WebGLProgram; drawP: WebGLProgram; a: Target; b: Target; L: number;
-  ticks = 0; lastDraw = 0; tpf = 14; view = 60; reached = 0; under = U0; seed = 1;
-  // The numbers are ours (a lattice spacing of 0.03, a 4-fold anisotropy of 0.045), set by trial until side branches grew; the paper was not read
-  P = { tau: 0.0003, e0: 0.01, delta: 0.045, kk: 2.2, alpha: 0.9, gam: 10, teq: 1, dx: 0.03, dt: 0.0001, noise: 0.9 };
-  constructor(g: GL, L = 512) {
+  ticks = 0; lastDraw = 0; tpf = 4; view = 60; reached = 0; under = U0; seed = 1;
+  // The numbers are ours (a lattice spacing of 0.03, a 4-fold anisotropy of 0.045), set by trial until a fern grew; the paper was not read
+  P = { tau: 0.0003, e0: 0.01, delta: 0.045, kk: 1.8, alpha: 0.9, gam: 10, teq: 1, dx: 0.03, dt: 0.0001, noise: 0.15 };
+  constructor(g: GL, L = 768) {
     this.g = g; this.L = L;
     this.sim = program(g, FS); this.drawP = program(g, DRAW);
     const q = new URLSearchParams(location.search); if (q.has("wctest") && q.has("noise")) this.P.noise = +q.get("noise")!;   // the tests turn the noise off
@@ -104,9 +104,9 @@ export class Dendrite {
     for (let i = 0; i < c; i++) for (const [sx, sy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (f[((c + sy * i) * L + c + sx * i) * 4]! > 0.5) r = Math.max(r, i);
     return r;
   }
-  progress() { this.reached = this.reach(); return Math.min(1, this.reached / (this.L * 0.3)); }
+  progress() { this.reached = this.reach(); return Math.min(1, this.reached / (this.L * 0.42)); }
   draw(w: number, h: number) {
-    this.view += (Math.min(this.L * 0.355, Math.max(40, this.reached * 1.3 + 14)) - this.view) * (this.ticks - this.lastDraw >= 100 ? 1 : 0.04); this.lastDraw = this.ticks;   // the camera backs away as the tree reaches
+    this.view += (Math.min(this.L * 0.47, Math.max(40, this.reached * 1.3 + 14)) - this.view) * (this.ticks - this.lastDraw >= 100 ? 1 : 0.04); this.lastDraw = this.ticks;   // the camera backs away as the tree reaches
     pass(this.g, this.drawP, null, { S: this.a, iL: this.L, view: this.view, t0: this.t0(), px: [w, h] }, w, h);
   }
   dispose() { const { gl } = this.g; for (const t of [this.a, this.b]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } this.g.bytes = 0; }

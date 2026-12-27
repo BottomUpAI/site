@@ -4,7 +4,8 @@
 //
 //   game  each build in the list of public things (content/public-things.json, PUBLIC_THINGS), Akmon's, machine-made
 //   paper each study in src/content/research/ (RESEARCH_DIR), the council's: all of them hang in one research case (render.js)
-//   piece each drawn page of src/research/<page>/piece.ts, with its still.webp: a picture in a frame, like a build
+//   piece each drawn page of src/research/<page>/piece.ts, with its still.webp: a picture in a frame, like a build; and
+//         the Wardian Case (src/wardian/piece.ts), which has an address of its own
 //   key   each agent entry in the list of public things, the agent's own
 //   book  each notebook in the learning feed (LEARNING_FEED) that has a published page, Nathan's: its title verbatim
 //   tool  the council's bell (the council page, if listed) and the tide gauge (decorative, links nowhere)
@@ -150,7 +151,7 @@ function papers(studies: unknown[], site: string): WallThing[] {
 }
 
 /** A drawn page as its piece.ts has it, with the address of its still picture (a path from the site's root), if it has one. */
-export type PieceInput = { slug: string; title: string; line?: string; date?: Date | string; kind?: string; picture?: string | undefined };
+export type PieceInput = { slug: string; /** the page's path, if it is not /research/<slug>/ */ at?: string; title: string; line?: string; date?: Date | string; kind?: string; picture?: string | undefined };
 
 function pieces(input: unknown[], site: string): WallThing[] {
   const out: WallThing[] = [];
@@ -159,10 +160,10 @@ function pieces(input: unknown[], site: string): WallThing[] {
     const slug = str(p["slug"]), title = str(p["title"]);
     if (!slug || !title || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
     const facts: Facts = {};
-    const line = str(p["line"]), picture = str(p["picture"]);
+    const line = str(p["line"]), picture = str(p["picture"]), at = str(p["at"]);
     if (line) facts["line"] = line;
     if (picture && /^\/[^/]/.test(picture)) facts["picture"] = picture;
-    out.push({ id: `piece-${slug}`, kind: "piece", title, url: join2(site, `/research/${slug}/`), date: day(p["date"]), facts, by: "Council", machine: true });
+    out.push({ id: `piece-${slug}`, kind: "piece", title, url: join2(site, at && /^\/(?:[a-z0-9-]+\/)+$/.test(at) ? at : `/research/${slug}/`), date: day(p["date"]), facts, by: "Council", machine: true });
   }
   return out;
 }
@@ -284,9 +285,9 @@ export function readStudies(dir = researchDir()): StudyFile[] {
 
 /** The drawn pages (src/research/<page>/piece.ts) with their stills: found by the bundler, so a new page needs no line here. */
 export function readPieces(): PieceInput[] {
-  const metas = import.meta.glob<{ PIECE: PieceInput }>("../research/*/piece.ts", { eager: true });
+  const metas = import.meta.glob<{ PIECE: PieceInput }>(["../research/*/piece.ts", "../wardian/piece.ts"], { eager: true });
   // the picture on the wall is the page's `wall.webp` (a small crop, 640px: a phone's first screen is budgeted), else its `still.webp`
-  const pics = import.meta.glob<string>("../research/*/{wall,still}.webp", { eager: true, query: "?url", import: "default" });
+  const pics = import.meta.glob<string>(["../research/*/{wall,still}.webp", "../wardian/wall.webp"], { eager: true, query: "?url", import: "default" });
   return Object.entries(metas).map(([path, m]) => ({ ...m.PIECE, picture: pics[path.replace(/piece\.ts$/, "wall.webp")] ?? pics[path.replace(/piece\.ts$/, "still.webp")] }));
 }
 

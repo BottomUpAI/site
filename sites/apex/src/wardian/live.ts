@@ -21,7 +21,7 @@ export interface Specimen {
 }
 // ?L=192 (tests only): the same model on a smaller lattice, for a machine with no graphics chip
 const trial = (): Record<string, number> => { const q = new URLSearchParams(location.search), o: Record<string, number> = {}; if (q.has("wctest")) q.forEach((v, k) => { if (/^L$/.test(k)) o[k] = +v; }); return o; };
-const MAKE: Record<string, (g: GL) => Specimen> = { snow: (g) => new Snow(g, trial()["L"] ?? 576), bismuth: (g) => new Hopper(g), copper: (g) => new Dendrite(g, trial()["L"] ?? 512), quartz: (g) => new Quartz(g) };
+const MAKE: Record<string, (g: GL) => Specimen> = { snow: (g) => new Snow(g, trial()["L"] ?? 576), bismuth: (g) => new Hopper(g), copper: (g) => new Dendrite(g, trial()["L"] ?? 768), quartz: (g) => new Quartz(g) };
 export const liveDrawers = () => Object.keys(MAKE);
 
 export interface Hooks { say(s: string): void; setLever(v: number): void; lever(): number; show(id: string): void }
@@ -82,7 +82,7 @@ export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: bo
   for (const ev of ["pointerup", "pointercancel"]) canvas.addEventListener(ev, () => { drag = null; });
 
   requestAnimationFrame(frame);
-  const ramp = (p: number) => id === "snow" ? Math.sqrt(p) : p;   // snow starts in the richer air, so a flake is not a minute of slow plate
+  const ramp = (p: number) => id === "snow" || id === "copper" ? Math.sqrt(p) : p;   // these two leave the lean end early, or a minute goes on a plain plate or bare needles
   const api = {
     open, again: () => open(id), manual: () => { manual = true; spec?.setLever(h.lever()); if (state !== "grow") dirty = true; },
     get id() { return id; }, get spec() { return spec; }, get g() { return g; },

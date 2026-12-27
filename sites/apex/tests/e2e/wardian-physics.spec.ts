@@ -45,7 +45,7 @@ async function copper(page: Page, L: number, ticks: number, lever: number, noise
 const reachAlong = (g: number[], L: number, dx: number, dy: number) => { const m = L / 2; let r = 0; for (let s = 1; s < m - 3; s++) if (g[((m + dy * s) * L + m + dx * s) * 4]! > 0.5) r = s; return r; };
 
 test("copper: four arms stand on the axes, whole, from the centre to near the tip", async ({ page }) => {
-  const L = 192, g = await copper(page, L, 2600, 1), m = L / 2;
+  const L = 192, g = await copper(page, L, 1500, 1), m = L / 2;
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
     const r = reachAlong(g, L, dx, dy);
     expect(r).toBeGreaterThan(30);
@@ -59,8 +59,8 @@ test("copper: four arms stand on the axes, whole, from the centre to near the ti
 });
 
 test("copper: the lever is a cause: a rich bath and a lean one grow different trees", async ({ page }) => {
-  const L = 192, ticks = 2600, tree = async (lever: number) => {
-    const g = await copper(page, L, ticks, lever, 0.9); let solid = 0, edge = 0;
+  const L = 192, ticks = 1500, tree = async (lever: number) => {
+    const g = await copper(page, L, ticks, lever, 0.15); let solid = 0, edge = 0;
     for (let y = 1; y < L - 1; y++) for (let x = 1; x < L - 1; x++) { const a = g[(y * L + x) * 4]! > 0.5; if (a) { solid++; if (g[(y * L + x + 1) * 4]! <= 0.5 || g[(y * L + x - 1) * 4]! <= 0.5 || g[((y + 1) * L + x) * 4]! <= 0.5 || g[((y - 1) * L + x) * 4]! <= 0.5) edge++; } }
     const reach = Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => reachAlong(g, L, dx!, dy!)));
     return { reach, rough: edge / Math.max(reach, 1) };       // tip distance, and boundary cells per cell of arm: side branches
