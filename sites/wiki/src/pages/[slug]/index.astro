@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Text from "@bottomuplabs/ui/Text.astro";
+import Plate from "../../components/Plate.astro";
 import Sheets from "../../components/Sheets.astro";
 import Base from "../../layouts/Base.astro";
 import { type Page, publishedPages } from "../../lib/content.ts";
@@ -33,6 +34,7 @@ const sections = headings.filter((heading) => heading.depth === 2);
         <time datetime={page.revised}>{page.revised}</time> · <a href={page.history}>History</a>
       </p>
       <Sheets pages={pages} current={page} />
+      {page.entry.data.plate !== undefined && <Plate name={page.entry.data.plate} />}
     </header>
     {
       sections.length >= CONTENTS_FROM && (
@@ -50,12 +52,76 @@ const sections = headings.filter((heading) => heading.depth === 2);
         </nav>
       )
     }
+    {page.entry.data.lore === true && <p class="lore">Lore</p>}
     <div class="prose"><Content /></div>
+    {
+      (page.entry.data.sources ?? []).length > 0 && (
+        <section class="sources" aria-labelledby="sources">
+          <h2 id="sources">Sources</h2>
+          <ul>
+            {(page.entry.data.sources ?? []).map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+          </ul>
+        </section>
+      )
+    }
+    {page.entry.data.by !== undefined && <p class="sig">— {page.entry.data.by}</p>}
   </article>
   <Cards />
 </Base>
 
 <style>
+  .lore {
+    margin: 0 0 var(--space-3);
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-style: italic;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  /* A table: heads sit over their columns' words (left, as the words are); words never break inside a cell, so at phone width the table is as wide as its longest words and no wider. */
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    margin-block: var(--space-3) var(--space-4);
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    padding: var(--space-1) var(--space-3) var(--space-1) 0;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .prose :global(th) {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .prose :global(td:first-child) {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .sources {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .sources h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+  .sources ul {
+    margin: 0;
+    padding-left: var(--space-4);
+  }
+  .sig {
+    margin: var(--space-4) 0 0;
+    font-style: italic;
+  }
   .revised,
   .contents {
     max-width: var(--measure);

@@ -7,7 +7,7 @@
 import Text from "@bottomuplabs/ui/Text.astro";
 import { chartLook } from "@bottomuplabs/ui/nav";
 import type { Page } from "../lib/content.ts";
-import { axisOf, beadsOf, stackShadow } from "../lib/sheets.ts";
+import { HISTORY_FROM, axisOf, beadsOf, stackShadow } from "../lib/sheets.ts";
 import sheetsCss from "../styles/sheets.css?url";
 
 interface Props {
@@ -16,7 +16,8 @@ interface Props {
   current?: Page;
 }
 const { pages, current } = Astro.props;
-const on = chartLook();
+// Drawn only where there is history worth drawing: a page of more than HISTORY_FROM revisions (the front's drawer: some page of the wiki).
+const on = chartLook() && pages.some((p) => p.revisions.length > HISTORY_FROM) && (current === undefined || current.revisions.length > HISTORY_FROM);
 const axis = on ? axisOf(pages) : undefined;
 const byRevised = [...pages].sort((a, b) => b.revised.localeCompare(a.revised) || a.title.localeCompare(b.title));
 const W = 120;

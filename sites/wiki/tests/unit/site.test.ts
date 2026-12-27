@@ -57,9 +57,9 @@ beforeAll(() => {
 }, 180_000);
 
 describe("the fixture site", () => {
-  test("has exactly these files: one page each, nothing for the draft", () => {
+  test("has exactly these files: one page each, nothing for the draft, and the answers for the three removed addresses", () => {
     expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(
-      ["404.html", "favicon.svg", "index.html", "sitemap.xml", ...PUBLISHED.map((slug) => `${slug}/index.html`)].sort(),
+      ["404.html", "favicon.svg", "index.html", "sitemap.xml", ...["mathacademy", "mathematics", "generative-ai-policy"].map((s) => `${s}/index.html`), ...PUBLISHED.map((slug) => `${slug}/index.html`)].sort(),
     );
   });
 
@@ -99,7 +99,7 @@ describe("the fixture site", () => {
     }
   });
 
-  test("the front page lists every page by title, whatever its case, with its date and description", () => {
+  test("the front page lists every page by title, whatever its case, with its date and its own first sentence", () => {
     const all = list(main("index.html"), "all");
     expect(links(all)).toEqual([
       ["/filler-3/", "apple fixture page"],
@@ -115,7 +115,7 @@ describe("the fixture site", () => {
       ["/two-headings/", "Two-heading fixture page"],
     ]);
     expect([...all.matchAll(/<time datetime="([^"]+)"[^>]*>([^<]+)</g)].map((m) => m[1] === m[2] && m[1]).slice(0, 3)).toEqual(["2026-01-15", "2026-01-20", "2026-01-01"]);
-    expect(text(all)).toContain("Described fixture page 2026-01-20 Fixture description of a page. Filler");
+    expect(text(all)).toContain("Described fixture page 2026-01-20 Fixture page for tests. Filler");
   });
 
   test("with more than ten pages, the five most recently revised come first, ties by title", () => {
@@ -156,7 +156,7 @@ describe("the fixture site", () => {
     expect(links(header)).toEqual([
       ["https://bottomuplabs.ai/", "Bottom-Up Labs"],
       ["/", "Wiki"],
-      ["https://blog.bottomuplabs.ai/", "Blog"],
+      ["https://blog.bottomuplabs.ai/", "Journals"],
       ["https://notebooks.bottomuplabs.ai/", "Notebooks"],
     ]);
     expect(text(main("404.html"))).toBe("404 Page not found. Wiki");

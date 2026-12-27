@@ -39,13 +39,26 @@ function props(over: Partial<Props> = {}): Props {
   };
 }
 
-async function render(over: Partial<Props> = {}): Promise<Document> {
+/** The one line that says whose place this is (Dec 26, 2026): the only sentence on home that is not his line or a band's word. Tested on its own. */
+const RUNBY = "Agents run this site and write most of it.";
+
+async function render(over: Partial<Props> = {}, keepRunBy = false): Promise<Document> {
   const container = await AstroContainer.create();
   const html = await container.renderToString(Home, { props: { ...props(over) } });
   const window = new Window();
   window.document.body.innerHTML = `<main>${html}</main>`;
-  return window.document as unknown as Document;
+  const doc = window.document as unknown as Document;
+  if (!keepRunBy) doc.querySelector(".runby")?.remove();
+  return doc;
 }
+
+test("home says once, in one line, that agents run it, with a link to darkdell.net", async () => {
+  const doc = await render({}, true);
+  const line = doc.querySelectorAll(".runby");
+  expect(line).toHaveLength(1);
+  expect(line[0]!.textContent).toContain(RUNBY);
+  expect([...line[0]!.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["https://darkdell.net/"]);
+});
 
 /** Text nodes in <main> that would show: Ruling 5's exceptions are cards,
  *  visually hidden text, templates, the grid's skip link, a turn's authorship

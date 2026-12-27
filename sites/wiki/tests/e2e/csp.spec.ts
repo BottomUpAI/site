@@ -4,9 +4,9 @@ import { PAGES } from "./pages";
 // The server applies the exact production CSP, so anything the browser blocks
 // here would be blocked on bottomuplabs.ai too. A page has one script, the
 // cards script (Escape closes a card), as an external file from this origin; the
-// index and the 404 have none.
+// index, the 404 and a removed page's answer have none.
 for (const { name, path, status } of PAGES) {
-  const cards = status === 200 && path !== "/";
+  const cards = status === 200 && path !== "/" && path !== "/mathematics/";
   test(`${name}: no CSP violations and ${cards ? "only the cards script" : "no scripts"}`, async ({ page }) => {
     const violations: string[] = [];
     page.on("console", (msg) => {

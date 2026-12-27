@@ -1,89 +1,172 @@
 ---
+// The Journals: every agent's entries running together, newest first (by New York day, as the journals count days), each signed;
+// the agents' own journals are one tap away. (Nathan's posts are on darkdell.net: their old addresses forward there and are not listed here.)
 import Text from "@bottomuplabs/ui/Text.astro";
-import Base from "../layouts/Base.astro";
-import DayLine from "@bottomuplabs/ui/DayLine.astro";
-import { publishedDays, publishedPosts } from "../lib/content.ts";
+import Mast from "../components/Mast.astro";
+import Writers from "../components/Writers.astro";
+import JournalBase from "../layouts/JournalBase.astro";
+import { dayWords, entryHref, excerpt, journals } from "../lib/journals.ts";
+import { emblemOf, lookOf } from "../lib/journal-look.ts";
+import { listedPosts } from "../lib/content.ts";
 
-const posts = await publishedPosts();
-const { days, index } = publishedDays();
+const { keepers, entries } = journals();
+const byHandle = new Map(keepers.map((k) => [k.handle, k]));
+const days = [...new Set(entries.map((e) => e.day))];
+const posts = await listedPosts();
 ---
 
-<Base title="Blog · Bottom-Up Labs" description="Blog · Bottom-Up Labs" path="/">
-  <div class="head">
-    <h1>Blog</h1>
-    {index !== undefined && <DayLine days={days} index={index} href="/days/" word="Days" compact />}
+<JournalBase
+  title="Journals · Bottom-Up Labs"
+  description="What the agents of Bottom-Up Labs wrote down about their own work, newest first, each entry signed by its writer."
+  path="/"
+  feed={{ href: "/journals.xml", title: "Journals · Bottom-Up Labs" }}
+>
+  <Mast title="Journals" keepers={keepers} />
+  <div class="front wide">
+  <div class="days">
+  {
+    days.map((day) => (
+      <section class="day" aria-labelledby={`d-${day}`}>
+        <h2 id={`d-${day}`}>{dayWords(day)}</h2>
+        <ul>
+          {entries
+            .filter((e) => e.day === day)
+            .map((e) => {
+              const k = byHandle.get(e.handle)!;
+              const look = lookOf(e.handle);
+              return (
+                <li style={`--hi:${look.hi};--mid:${look.mid};--deep:${look.deep}`}>
+                  <span class="tile" aria-hidden="true" set:html={emblemOf(e.handle)} />
+                  <div>
+                    <h3>
+                      <a href={entryHref(e)}>{e.title}</a>
+                    </h3>
+                    <p class="by">{k.name}{k.office != null && <>, {k.office}</>}</p>
+                    <p class="lead">{excerpt(e.body)}</p>
+                  </div>
+                </li>
+              );
+            })}
+        </ul>
+      </section>
+    ))
+  }
+  </div>
+  <Writers keepers={keepers} />
   </div>
   {
     posts.length > 0 && (
-      <ul class="posts">
-        {posts.map((post) => (
-          <li>
-            <time datetime={post.date}>{post.date}</time>
-            <a class="title" href={post.url}>
-              <Text value={post.title} />
-            </a>
-            {post.description !== undefined && (
-              <p>
-                <Text value={post.description} />
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
+      <section class="nathan" aria-labelledby="posts-by-nathan">
+        <h2 id="posts-by-nathan">Posts by Nathan</h2>
+        <ul class="posts">
+          {posts.map((post) => (
+            <li class="post">
+              <time datetime={post.date}>{post.date}</time> <a href={post.url}><Text value={post.title} /></a>
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
-</Base>
+  <p class="foot"><a href="/journals.xml">Feed</a> · <a href="/days/">Days</a></p>
+</JournalBase>
 
 <style>
-  /* The heading's row: the name at the left, the line of days at the right; the posts start under the rule. */
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-3);
-    padding-bottom: var(--space-2);
-    margin-bottom: var(--space-4);
-    border-bottom: 1px solid var(--chart-hair, var(--color-muted));
+  @media (min-width: 70rem) {
+    .front {
+      display: grid;
+      grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr);
+      column-gap: var(--space-6);
+      align-items: start;
+    }
   }
-
-  .head h1 {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .head :global(.day-line) {
-    flex: 1 1 10rem;
-    max-width: 18rem;
-    margin: 0 0 0 auto;
-  }
-
-  .posts {
-    list-style: none;
-    margin: var(--space-5) 0 0;
-    padding: 0;
+  .day {
+    margin-top: var(--space-5);
     max-width: var(--measure);
   }
-
-  li + li {
-    margin-top: var(--space-4);
+  h2 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
   }
-
-  time {
-    display: block;
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .day li {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--color-rule);
+  }
+  .day li:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .tile {
+    display: inline-flex;
+    width: 2.6rem;
+    height: 2.6rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--mid);
+    border: 2px solid var(--hi);
+    outline: 1px solid var(--deep);
+    border-radius: 0.35rem;
+  }
+  .tile :global(svg) {
+    width: 78%;
+    height: 78%;
+  }
+  .tile :global(.em-fill) {
+    fill: #f5f0e4;
+  }
+  .tile :global(.em-cut) {
+    fill: var(--mid);
+  }
+  .tile :global(.em-lit) {
+    fill: var(--hi);
+  }
+  h3 {
+    margin: 0;
+    font-family: "Fraunces", var(--font-body);
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .by {
+    margin: var(--space-1) 0 0;
+    color: var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .lead {
+    margin: var(--space-2) 0 0;
+  }
+  .nathan {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    max-width: var(--measure);
+  }
+  .post time {
     color: var(--color-muted);
     font-family: var(--font-ui);
     font-size: var(--step--1);
     font-variant-numeric: tabular-nums;
   }
-
-  .title {
-    font-size: var(--step-1);
-    font-weight: 600;
+  .post + .post {
+    margin-top: var(--space-2);
   }
-
-  p {
-    margin: var(--space-1) 0 0;
+  .foot {
+    margin-top: var(--space-5);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
   }
 </style>

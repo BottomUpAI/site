@@ -145,7 +145,7 @@ dated() {
   grep -q -E "^date:[[:space:]]*[\"']?${name:0:10}[\"']?[[:space:]]*(#.*)?\$" "$1"
 }
 
-# blog/2026-12-07-the-story-so-far, wiki/mathematics. Day records, which come
+# blog/2026-12-07-the-story-so-far, wiki/the-agents. Day records, which come
 # hundreds at a time, are all "blog/days"; the learning feed is "apex/learning".
 short() {
   local site=${1#sites/} name

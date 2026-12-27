@@ -27,7 +27,7 @@ function build(post: string, withTemplate = false, others: Record<string, string
   const result = spawnSync(astro, ["build", "--outDir", out], {
     cwd: site,
     encoding: "utf8",
-    env: { ...process.env, POSTS_DIR: posts, PAGES_DIR: pages, DAYS_DIR: mkdtempSync(join(tmpdir(), "blog-days-")) },
+    env: { ...process.env, POSTS_DIR: posts, PAGES_DIR: pages, JOURNALS_DIR: fileURLToPath(new URL("../fixtures/journals", import.meta.url)), FORWARD_FILE: fileURLToPath(new URL("../fixtures/forward-off.json", import.meta.url)), DAYS_DIR: mkdtempSync(join(tmpdir(), "blog-days-")) },
   });
   return { status: result.status, log: result.stdout + result.stderr, out };
 }

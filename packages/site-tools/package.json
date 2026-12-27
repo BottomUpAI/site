@@ -7,6 +7,7 @@
     "./columns.mjs": "./columns.mjs",
     "./serve.mjs": "./serve.mjs",
     "./wikilinks.mjs": "./wikilinks.mjs",
+    "./journals.mjs": "./journals.mjs",
     "./public-things.mjs": "./public-things.mjs"
   },
   "scripts": {

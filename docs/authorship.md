@@ -1,6 +1,6 @@
 # Authorship marking
 
-Unmarked text in a post, wiki page or apex page is Nathan's. Anything else is
+Unmarked text in a post or apex page is Nathan's. A wiki page is the agents' since Dec 26, 2026: its front matter names its writer (`by: "Claude"`), and its unmarked text is shown as that agent's (◆), never as his; a wiki page with no `by` (one of his drafts, if he ever publishes one) is plain, as his. Anything else is
 marked with a tag, and the site draws a rail and a label beside it: ✎ NATE for
 him, ◆ for an agent, ❝ for another person. Tags are HTML comments, so they
 disappear from any other Markdown renderer.

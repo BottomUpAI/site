@@ -1,6 +1,5 @@
 import type { APIRoute } from "astro";
-import { aboutSource, TEXT_HEADERS } from "../lib/about-source";
-import { aboutPlain } from "../lib/about-text";
+import { councilPageOn } from "../lib/council-page.mjs";
+import { TEXT_HEADERS, aboutPlain } from "../lib/labs-about";
 
-export const GET: APIRoute = async ({ site }) =>
-  new Response(aboutPlain(await aboutSource(site)), { headers: TEXT_HEADERS });
+export const GET: APIRoute = ({ site }) => new Response(aboutPlain(site!, councilPageOn()), { headers: TEXT_HEADERS });

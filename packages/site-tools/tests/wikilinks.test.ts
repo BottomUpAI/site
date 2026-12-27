@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, test } from "vitest";
-import type { Site } from "../wikilinks.mjs";
-import { findPage, plainLinks, problemsIn, readPages, remarkWikiLinks, splitLinks } from "../wikilinks.mjs";
+import { describe, expect, test } from "vitest";
+import type { Site, WikiPage } from "../wikilinks.mjs";
+import { apostrophes, findPage, plainLinks, problemsIn, readPages, remarkWikiLinks, splitLinks } from "../wikilinks.mjs";
 
 const script = fileURLToPath(new URL("../wikilinks.mjs", import.meta.url));
 const page = (title: string, extra = "", body = "Words.") => `---\ntitle: ${title}\n${extra}---\n\n${body}\n`;
@@ -33,7 +33,8 @@ test("readPages: every page and post with its title, address and whether it is a
     },
     { "2026-12-09-where-im-going.md": page(`"Where I'm Going"`), "_template.md": page("x"), "undated.md": page("x") },
   );
-  expect(readPages(dirs)).toEqual([
+  const real = (pages: WikiPage[]) => pages.filter((p) => !p.file.startsWith("(retired)"));
+  expect(real(readPages(dirs))).toEqual([
     { site: "wiki", file: "later.md", names: ["later"], title: "Later On", draft: true, path: "/later/" },
     { site: "wiki", file: "maths.md", names: ["maths"], title: "Mathematics", draft: false, path: "/maths/" },
     { site: "wiki", file: "quoted.md", names: ["quoted"], title: "It's", draft: false, path: "/quoted/" },
@@ -47,7 +48,7 @@ test("readPages: every page and post with its title, address and whether it is a
       path: "/2026/12/09/where-im-going/",
     },
   ]);
-  expect(readPages({ wiki: join(dirs.wiki, "nowhere"), blog: undefined })).toEqual([]);
+  expect(real(readPages({ wiki: join(dirs.wiki, "nowhere"), blog: undefined }))).toEqual([]);
 });
 
 test("findPage: by title or file name, whatever the case, accents, apostrophes or spacing", () => {
@@ -140,4 +141,27 @@ test("plainLinks: ordinary Markdown links, words alone for a draft or nothing, c
   expect(plainLinks(source, pages, "apex")).toBe(
     "[Mathematics](https://wiki.bottomuplabs.ai/maths/), [a post](https://blog.bottomuplabs.ai/2026/12/09/going/), Later, Nowhere, `[[Mathematics]]`\n\n```\n[[Going]]\n```\n\n[[WRITE: x]] [plain](https://x.example)\n",
   );
+});
+
+test("a link to a page removed on Dec 26, 2026 is no error and shows its words alone, whichever site it is on", () => {
+  const dirs = folders({ "other.md": page("Other") });
+  const pages = readPages(dirs);
+  for (const site of ["blog", "wiki"] as Site[]) {
+    expect(problemsIn("post.md", "See [[MathAcademy]] and [[Mathematics|math]].", pages, site)).toEqual([]);
+    expect(plainLinks("See [[MathAcademy]] and [[Mathematics|math]].", pages, site)).toBe("See MathAcademy and math.");
+  }
+});
+
+describe("an apostrophe after a link", () => {
+  test("is written as an apostrophe (’), not left for the typographer to open a quote with", () => {
+    const tree = { type: "root", children: [{ type: "paragraph", children: [{ type: "link", url: "/x/", children: [{ type: "text", value: "Small Council" }] }, { type: "text", value: "'s watch bill, 'quoted' and it's" }] }] };
+    apostrophes(tree);
+    expect((tree.children[0]!.children[1] as { value: string }).value).toBe("\u2019s watch bill, 'quoted' and it's");
+  });
+  test("only straight after a link, and only before a letter", () => {
+    const tree = { type: "root", children: [{ type: "paragraph", children: [{ type: "text", value: "'one" }, { type: "link", url: "/x/", children: [] }, { type: "text", value: "'" }] }] };
+    apostrophes(tree);
+    expect(JSON.stringify(tree)).toContain('"value":"\'one"');
+    expect(JSON.stringify(tree)).not.toContain("\u2019");
+  });
 });

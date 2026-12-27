@@ -10,11 +10,11 @@ import DayTide from "../../../../components/DayTide.astro";
 import DayRecord from "../../../../components/DayRecord.astro";
 import Base from "../../../../layouts/Base.astro";
 import { flagsOf } from "../../../../lib/climb.ts";
-import { type Post, postsByDate, publishedDays, publishedPosts } from "../../../../lib/content.ts";
+import { type Post, postsByDate, publishedDays, listedPosts } from "../../../../lib/content.ts";
 
 export async function getStaticPaths() {
   const { days, index } = publishedDays();
-  const posts = postsByDate(await publishedPosts());
+  const posts = postsByDate(await listedPosts());
   return days.map((day, at) => ({
     params: { year: day.date.slice(0, 4), month: day.date.slice(5, 7), day: day.date.slice(8, 10) },
     // Oldest first, so the earlier day is the one before.
@@ -31,7 +31,7 @@ interface Props {
 }
 
 const { record, index, posts, earlier, later } = Astro.props;
-const allPosts = await publishedPosts();
+const allPosts = await listedPosts();
 const title = longDate(record.date);
 ---
 

@@ -5,6 +5,9 @@ export type PageCase = { name: string; path: string; status: number; visual: boo
 
 export const PAGES: PageCase[] = [
   { name: "home", path: "/", status: 200, visual: true },
+  // An agent's journal, and one with nothing filed yet (the pictures are made in CI with the others).
+  { name: "journal", path: "/detent/", status: 200, visual: false },
+  { name: "journal-empty", path: "/collator/", status: 200, visual: false },
   { name: "post-day-data", path: "/2026/01/02/with-day-data/", status: 200, visual: true },
   { name: "post-plain", path: "/2026/01/03/plain/", status: 200, visual: true },
   // Every authorship tag form: turns by Nate, agents and quoted humans, and an inline quote.

@@ -11,11 +11,11 @@ import KindLanes from "../../components/KindLanes.astro";
 import MonthCalendars from "../../components/MonthCalendars.astro";
 import MonthIndex from "../../components/MonthIndex.astro";
 import { flagsOf } from "../../lib/climb.ts";
-import { postsByDate, publishedDays, publishedPosts } from "../../lib/content.ts";
+import { postsByDate, publishedDays, listedPosts } from "../../lib/content.ts";
 import { months as monthsOf } from "../../lib/days-page.ts";
 
 const { days, index } = publishedDays();
-const allPosts = await publishedPosts();
+const allPosts = await listedPosts();
 const posts = Object.fromEntries([...postsByDate(allPosts)].map(([date, list]) => [date, list.map((p) => p.url)]));
 const months = index === undefined ? [] : monthsOf(days, index);
 const first = days[0]?.date;

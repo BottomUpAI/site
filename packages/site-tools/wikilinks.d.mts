@@ -9,3 +9,5 @@ export function missing(file: string, raw: string): string;
 export function problemsIn(file: string, source: string, pages: WikiPage[], site: Site): string[];
 export function plainLinks(markdown: string, pages: WikiPage[], site: Site): string;
 export function remarkWikiLinks(options: { site: Site; wiki: string; blog: string; lenient?: boolean | undefined }): () => (tree: any, file: any) => void;
+export const RETIRED: string[];
+export function apostrophes(node: any): void;

@@ -80,7 +80,8 @@ describe("the wall from the site's own data", () => {
     expect(of(real, "card").map((c) => c.title)).toEqual(realFeed.subjects.map((s: { title: string }) => s.title));
     expect(of(real, "card").every((c) => c.drawer === "learning" && c.by === "Nathan" && !c.machine)).toBe(true);
     const doors = of(real, "flat");
-    expect(doors.every((d) => d.drawer === "record" && d.by === "Nathan")).toBe(true);
+    const byOf = (id: string) => ((realThings as { id: string; by?: string }[]).find((t) => `rec-${t.id}` === id)?.by === "agent" ? "Agents" : "Nathan");
+    expect(doors.every((d) => d.drawer === "record" && d.by === byOf(d.id) && d.machine === (d.by === "Agents"))).toBe(true);
     expect(doors.map((d) => d.id)).toEqual(["rec-blog", "rec-wiki", "rec-notebooks", "rec-days", "rec-timeline"].filter((id) => realThings.some((t) => `rec-${t.id}` === id)));
     expect(real.drawers.map((d) => d.id)).toEqual(["learning", "record"]);
   });
