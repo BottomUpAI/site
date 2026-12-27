@@ -98,7 +98,7 @@ jobs:
           path: sites/apex/dist/
 
       - name: Assume IAM Role
-        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        uses: bitterbridge/github-actions/assume-iam-role@84d7bf8192e7ed8c3a06d5d3cd58a8f82c8949ce # v0.0.56
         with:
           role-to-assume: ${{ vars.SITE_DEPLOY_ROLE }}
 
@@ -240,7 +240,7 @@ jobs:
           path: sites/blog/dist/
 
       - name: Assume IAM Role
-        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        uses: bitterbridge/github-actions/assume-iam-role@84d7bf8192e7ed8c3a06d5d3cd58a8f82c8949ce # v0.0.56
         with:
           role-to-assume: ${{ vars.BLOG_DEPLOY_ROLE }}
 
@@ -342,7 +342,7 @@ jobs:
           path: sites/notebooks/dist/
 
       - name: Assume IAM Role
-        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        uses: bitterbridge/github-actions/assume-iam-role@84d7bf8192e7ed8c3a06d5d3cd58a8f82c8949ce # v0.0.56
         with:
           role-to-assume: ${{ vars.NOTEBOOKS_DEPLOY_ROLE }}
 
@@ -487,7 +487,7 @@ jobs:
           path: sites/wiki/dist/
 
       - name: Assume IAM Role
-        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        uses: bitterbridge/github-actions/assume-iam-role@84d7bf8192e7ed8c3a06d5d3cd58a8f82c8949ce # v0.0.56
         with:
           role-to-assume: ${{ vars.WIKI_DEPLOY_ROLE }}
 
