@@ -1,0 +1,168 @@
+/* The Fog Bell: the preview's page (small-council, infra/newsroom/render.py) set in this site: the same look, scoped under .fb so that nothing here reaches the rest of the site.
+   Printed paper stays paper in the site's dark and light alike; only the table it lies on and the site's own header and footer follow the reader's scheme. */
+@font-face{font-family:"Playfair Display SC";font-style:normal;font-weight:700;font-display:swap;src:url("./fonts/playfair-display-sc-latin-700.woff2") format("woff2")}
+.fb-table{--paper:#eadfc3;--paper-2:#e0d3b0;--ink:#16243a;--ink-2:#34445d;--muted:#5a5446;--ox:#7b1e22;--ochre:#a97716;--rule:#16243a;
+--me:var(--color-voice-me);--me-text:#0f6f48;--agent:#9fb0c8;--agent-text:#4f6482;--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--sc:'Playfair Display SC',Georgia,serif;
+--mono:ui-monospace,'IBM Plex Mono',Menlo,monospace}
+.fb *{box-sizing:border-box}
+.fb-table{background:#141c2b radial-gradient(ellipse at 50% 0,#2a3850 0,#1d2738 60%,#141c2b 100%);color:var(--ink);font:1.0625rem/1.5 var(--serif);font-feature-settings:'liga','onum','kern'}
+.fb{position:relative;max-width:82rem;margin:0 auto;padding:1.1rem 1rem 2rem;background-color:var(--paper);
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .12  0 0 0 .13 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+ box-shadow:0 0 0 1px #0c1320,0 0 0 5px var(--paper-2),0 0 0 6px #0c1320,0 18px 60px rgba(0,0,0,.55)}
+.fb:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(90,60,20,.18) 100%)}
+/* the back of the sheet showing through (mirrored, faint) and the little white specks where the ink did not take: laid over everything, never over the reading */
+.fb:after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.9;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='420'><filter id='b'><feGaussianBlur stdDeviation='.9'/></filter><g transform='translate(520,0) scale(-1,1)' filter='url(%23b)' font-family='Georgia,serif' font-size='13' fill='%2316243a' fill-opacity='.024'><text y='24'>and the tide being what the Board will say it is,</text><text y='42'>persons who have paid the dipper may keep the dipper</text><text y='60'>until Thursday week, when the Clerk shall inquire</text><text y='96'>WANTED, a boy of steady habits, to turn a wheel</text><text y='114'>and to say nothing of what he sees turning</text><text y='150'>The Chapel will be open to all who are lost</text><text y='168'>and to some who are merely early</text><text y='204'>Sold by the pound, the cord, the fathom and the yard</text><text y='222'>Inquire at the Sign of the Anchor, Cooper's Row</text><text y='258'>no persons under notice may stand upon the Mole</text><text y='276'>after the lamp is lit, or before it is</text><text y='312'>Pell Brook, the Stair, the Mole, the Saltpans, the Row</text><text y='348'>Printed for the Proprietor, and sold in the street</text></g></svg>"),
+ url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='1' seed='9'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 9 -6.55'/></filter><rect width='300' height='300' filter='url(%23s)'/></svg>");
+ background-blend-mode:normal}
+.fb>*{position:relative;z-index:1}
+.fb a,.fb a:visited{color:var(--ink);text-decoration-color:var(--ox);text-underline-offset:.18em}
+.fb .cut{display:block;height:auto;margin:0 auto;mix-blend-mode:multiply;opacity:.94}
+.fb .cut.fill{width:100%}
+.fb .cut.narrow{width:62%}
+.fb .cut.tiny{width:3.6rem}
+.fb .cut.small{width:5rem}
+.fb .fleuron{display:block;width:7.5rem;height:1rem;margin:.9rem auto}
+/* ink spread: type is a hair heavier at its edges than the font drew it */
+.fb .story,.fb .town,.fb .lead{text-shadow:0 0 .5px rgba(22,36,58,.55)}
+/* masthead */
+.fb .mast{text-align:center;padding:.2rem 0 .3rem}
+.fb .ears{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;align-items:end}
+.fb .ear{display:none;font:.72rem/1.4 var(--sc);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.fb .ear b{display:block;font-size:1.25rem;letter-spacing:.04em;color:var(--ink)}
+.fb .flag{display:block;width:100%;max-width:62rem;margin:0 auto}
+.fb .ear .cut{width:4.4rem;margin:0 0 .35rem}
+.fb .ear.r .cut{margin-left:auto}
+.fb .motto{margin:.1rem 0 .55rem;font:italic .98rem/1.2 var(--serif);color:var(--ink-2)}
+.fb .dateline{position:relative;display:flex;justify-content:space-between;gap:.5rem;padding:.4rem .1rem .36rem;font:.7rem/1.3 var(--sc);letter-spacing:.14em;text-transform:uppercase}
+.fb .dateline:before,.fb .dateline:after{content:'';position:absolute;pointer-events:none}
+.fb .dateline:before{left:0;right:7px;top:0;height:3px;background:var(--rule);transform:rotate(.06deg)}
+.fb .dateline:after{left:5px;right:0;bottom:0;height:1px;background:var(--rule);box-shadow:0 -5px 0 -0px transparent;transform:rotate(-.05deg)}
+.fb .dateline span:nth-child(2){text-align:center}
+.fb .dateline span:first-child,.fb .dateline span:last-child{display:none}
+/* stories */
+.fb .paper{display:block;padding-top:.3rem}
+.fb .story{padding:.7rem 0 .5rem;position:relative}
+.fb .story:after{content:'';display:block;height:1px;background:var(--rule);margin:.8rem 8% 0 0;transform:rotate(-.08deg)}
+.fb .head{break-inside:avoid;break-after:avoid}
+.fb .kicker{break-after:avoid;margin:0 0 .25rem;font:.76rem/1.2 var(--sc);letter-spacing:.2em;text-transform:uppercase;color:var(--ox)}
+.fb h2{margin:0 0 .3rem;font:800 1.95rem/1.04 var(--serif);letter-spacing:-.012em;text-wrap:balance;break-after:avoid}
+.fb .deck{margin:.2rem 0 .7rem;font:italic 1.12rem/1.3 var(--serif);color:var(--ink-2);break-after:avoid}
+.fb .deck+.deck{padding-top:.5rem;background:linear-gradient(var(--rule),var(--rule)) 0 0/3.2rem 1px no-repeat}
+.fb .head,.fb .head p.kicker,.fb .head p.deck{text-align:center;text-wrap:balance}
+.fb .head .deck+.deck{background-position:50% 0}
+.fb .head .deck:nth-of-type(even){font-style:normal;font-weight:600;font-size:1rem}
+.fb .story p,.fb .town p{margin:0 0 .65rem;hyphens:auto;-webkit-hyphens:auto;text-align:left;orphans:2;widows:2}
+.fb .story .cutbox{margin:.5rem 0 .8rem;break-inside:avoid}
+.fb .story .more{margin:.2rem 0 .3rem;font:.74rem/1.3 var(--sc);letter-spacing:.14em;text-transform:uppercase}
+.fb .story .more a{margin-right:1rem;text-decoration-thickness:1px}
+.fb .brief h2{font-size:1.3rem;font-weight:800;line-height:1.1}
+/* the lead: picture, text and interview run on through the columns together, so none of them leaves a hole */
+.fb .lead{padding:.8rem 0 1rem;position:relative}
+.fb .lead:after{content:'';position:absolute;left:0;right:6px;bottom:0;height:4px;border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);transform:rotate(.05deg)}
+.fb .lead h2{font-size:2.5rem;font-weight:900}
+.fb .lead .cutbox{margin:0 0 .8rem;break-inside:avoid}
+.fb .lead .lbody>p:first-of-type:first-letter{float:left;font:900 4.3rem/.78 var(--serif);margin:.32rem .45rem 0 0;color:var(--ox)}
+/* what an agent said: a pull quotation between two rules, signed in small capitals */
+.fb .fb-pull{margin:.7rem 0 1rem;padding:.6rem .5rem .5rem;border-top:3px double var(--rule);border-bottom:1px solid var(--rule);text-align:center;break-inside:avoid}
+.fb .fb-pull p{text-align:center;hyphens:none}
+.fb .fb-said{font:italic 1.14rem/1.36 var(--serif);white-space:pre-line;margin:0 0 .35rem}
+.fb .fb-pull .fb-said:before{content:'\201C'}
+.fb .fb-pull .fb-said:after{content:'\201D'}
+.fb .fb-cutmark{color:var(--muted);padding:0 .1rem}
+.fb .fb-pull footer{font:700 .74rem/1.3 var(--sc);letter-spacing:.14em;color:var(--ink-2)}
+.fb .fb-pull footer:before,.fb .ask-by:before{content:'\2014\2009'}
+/* the interview: a ruled box as a paper sets one, questions in italic, answers in the large face; the engraving is a plate with a caption */
+.fb .fb-ask{border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;margin:.7rem 4px 1.1rem;padding:.7rem .8rem .55rem;background:rgba(255,250,235,.35);break-inside:avoid}
+.fb .fb-ask p{hyphens:none}
+.fb .fb-ask .ask-head{margin:0 0 .5rem;padding-bottom:.4rem;border-bottom:1px solid var(--rule);text-align:center;font:700 .86rem/1.2 var(--sc);letter-spacing:.12em;text-transform:uppercase;color:var(--ox)}
+.fb .ask-q{margin:0 0 .4rem;font:italic .98rem/1.35 var(--serif);color:var(--ink-2)}
+.fb .ask-scene{margin:0 0 .45rem;font:.98rem/1.4 var(--serif)}
+.fb .ask-a{margin:0 0 .4rem;font:500 1.14rem/1.36 var(--serif)}
+.fb .ask-a .fb-said{font:inherit;margin:0;overflow-wrap:break-word}
+.fb .ask-a .fb-said:before{content:'\201C'}
+.fb .ask-a .fb-said:after{content:'\201D'}
+.fb .ask-q b,.fb .ask-a b{font:700 .9em/1 var(--sc);font-style:normal;color:var(--ink);margin-right:.15rem}
+.fb .fb-ask .ask-by{margin:0;text-align:right;font-variant:small-caps;letter-spacing:.04em;font-size:.92rem}
+.fb .plate{margin:0 0 .7rem;text-align:center}
+.fb .plate .cut{max-width:13rem}
+.fb .plate figcaption{margin-top:.35rem;font:700 .78rem/1.3 var(--sc);letter-spacing:.12em;text-transform:uppercase}
+.fb .plate figcaption i{display:block;font:italic .84rem/1.3 var(--serif);letter-spacing:0;text-transform:none;color:var(--muted)}
+/* the town's own columns: invented, and marked so in the data and at the foot */
+.fb .town{break-inside:avoid;margin:.2rem 0 .9rem;padding:.55rem .1rem .1rem;position:relative}
+.fb .town h3{break-after:avoid;margin:0 0 .3rem;font:700 .98rem/1.15 var(--sc);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.fb .town .kicker{font-size:.66rem}
+.fb .town .row{display:flex;gap:.5rem;font-size:.95rem;line-height:1.35;margin:0 0 .22rem}
+.fb .town .row b{flex:none;font:700 .72rem/1.7 var(--sc);letter-spacing:.1em;text-transform:uppercase;min-width:4.6rem}
+.fb .town .row span{flex:1;border-bottom:1px dotted rgba(22,36,58,.45)}
+.fb .t-ships,.fb .t-tides,.fb .t-lost,.fb .t-notice,.fb .t-letter,.fb .t-gossip,.fb .t-serial{break-inside:auto}
+.fb .t-ships .cut{float:right;margin:0 0 .3rem .6rem}
+.fb .t-ships,.fb .t-tides,.fb .t-weather{border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);padding:.5rem .1rem .6rem}
+.fb .t-advert{text-align:center;border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:3px;margin:.5rem 4px 1.1rem;padding:.7rem .7rem .4rem;background:rgba(255,250,235,.35)}
+.fb .t-advert h3{font-size:1.12rem;letter-spacing:.1em;text-align:center}
+.fb .t-advert p{text-align:center;font-size:.98rem;line-height:1.35;hyphens:none}
+.fb .t-advert .cut{margin:0 auto .4rem}
+.fb .t-notice{border-left:3px solid var(--rule);padding-left:.7rem}
+.fb .t-lost{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:.5rem .1rem .3rem}
+.fb .t-lost p:before{content:'\261E\00a0';color:var(--ox)}
+.fb .t-letter p{font-style:italic}
+.fb .t-letter .by{text-align:right;font-style:normal;font-variant:small-caps;letter-spacing:.06em}
+.fb .t-apology{text-align:center;border:1px solid var(--rule);padding:.7rem .8rem .35rem;margin:.5rem 3px 1rem;background:rgba(255,250,235,.4)}
+.fb .t-apology p{text-align:center;font-style:italic}
+.fb .t-apology h3{text-align:center}
+.fb .t-theatre{text-align:center;border-top:3px double var(--rule);border-bottom:3px double var(--rule);padding:.7rem .3rem .3rem}
+.fb .t-theatre .cut{width:58%}
+.fb .t-theatre h3{font-size:1.2rem}
+.fb .t-theatre p{text-align:center;hyphens:none}
+.fb .t-serial p:first-of-type:first-letter{float:left;font:900 2.9rem/.8 var(--serif);margin:.2rem .3rem 0 0;color:var(--ox)}
+.fb .t-person{break-inside:auto;border-top:3px solid var(--rule);padding-top:.6rem}
+.fb .t-person h3{font:900 1.62rem/1.08 var(--serif);letter-spacing:0;text-transform:none}
+.fb .t-gossip p{font-style:italic;font-size:.98rem}
+.fb .t-gossip h3{color:var(--ox)}
+.fb .colophon{margin-top:1.1rem;padding-top:.6rem;position:relative;text-align:center;font:.7rem/1.6 var(--sc);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.fb .colophon:before{content:'';position:absolute;left:3px;right:0;top:0;height:4px;border-top:3px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fb .colophon i{display:block;max-width:44rem;margin:.5rem auto 0;font:italic .86rem/1.4 var(--serif);letter-spacing:0;text-transform:none;color:var(--muted)}
+/* a tablet: two columns */
+@media (min-width:46rem){
+ .fb{padding:1.6rem 1.8rem 2.4rem;margin:1.4rem auto}
+ .fb .ears{grid-template-columns:9rem minmax(0,1fr) 9rem}
+ .fb .ear{display:block}
+ .fb .ear.l{text-align:left}
+ .fb .ear.r{text-align:right}
+ .fb .dateline{font-size:.76rem}
+ .fb .dateline span:first-child,.fb .dateline span:last-child{display:block}
+ .fb .dateline span:first-child{text-align:left}
+ .fb .dateline span:last-child{text-align:right}
+ .fb .paper{column-count:2;column-gap:2.1rem;column-rule:1px solid var(--rule)}
+ .fb .lead .lbody{column-count:2;column-gap:2.1rem;column-rule:1px solid var(--rule)}
+ .fb h2{font-size:2.05rem}
+ .fb .lead h2{font-size:3.2rem}
+}
+/* a wide screen: four columns; the lead's text in two */
+@media (min-width:80rem){
+ .fb{padding:2rem 2.6rem 2.6rem}
+ .fb .ears{grid-template-columns:12rem minmax(0,1fr) 12rem}
+ .fb .ear .cut{width:5.8rem}
+ .fb .paper{column-count:4;column-gap:2.2rem}
+ .fb .lead .lbody{column-count:3}
+ .fb .lead h2{font-size:4.4rem}
+ .fb .lead .lbody>p:first-of-type:first-letter{font-size:4.8rem}
+ .fb .brief h2{font-size:1.2rem}
+}
+@media print{
+ .fb-table{background:#fff}
+ .fb{box-shadow:none;background:#fff}
+ .fb:after,.fb:before{display:none}
+}
+/* the site's column holds every other page; the paper's table runs from edge to edge, as the opera house's stage does */
+main.page:has(.fb-table){max-width:none;margin:0;padding:0}
+.fb{overflow-wrap:anywhere}
+.fb img{max-width:100%}
+.fb h1{margin:0;font:inherit;letter-spacing:0}
+.fb-note{max-width:var(--page-outer);margin:0 auto;padding:var(--space-4) var(--page-pad-end) var(--space-3) var(--page-pad)}
+.fb-table{max-width:none}
+.fb .dateline span{min-width:0;overflow-wrap:anywhere}
+.fb .town .row span,.fb .town .row b{min-width:0;overflow-wrap:anywhere}
+.fb .town .row b{flex:0 1 auto}
+
+.fb .cutbox{margin:.5rem 0 .8rem}

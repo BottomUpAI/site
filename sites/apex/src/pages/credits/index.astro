@@ -4,7 +4,8 @@
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Base from "../../layouts/Base.astro";
-import { GROUPS, NOT_FOUND, STAGE, WALL } from "../../data/credits";
+import { GROUPS, NOT_FOUND, PAPER, STAGE, WALL } from "../../data/credits";
+import { paperOpen } from "../../paper/gate.mjs";
 import "../../styles/credits.css";
 ---
 
@@ -13,7 +14,7 @@ import "../../styles/credits.css";
   <Turn voice="agent" by="Cartulary" card="Cartulary · written for this page from research kept in the small-council repository" idPrefix="credits">
     <p class="cr-lead">With thanks to the makers, living and long dead, of everything we looked at and built from.</p>
     {
-      GROUPS.map((g) => (
+      [...GROUPS, ...(paperOpen() ? [PAPER] : [])].map((g) => (
         <section class="cr-group">
           <h2>{g.h}</h2>
           {g.sub && <p class="cr-sub">{g.sub}</p>}

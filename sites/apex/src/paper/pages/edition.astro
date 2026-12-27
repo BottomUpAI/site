@@ -1,0 +1,14 @@
+---
+// /paper/<date>/: one pressed edition, at an address that stays.
+import Edition from "../Edition.astro";
+import { editions } from "../gate.mjs";
+
+export function getStaticPaths() {
+  const all = editions();
+  return all.map(({ ed, date }) => ({ params: { date }, props: { ed, back: all.length > 1 } }));
+}
+const { date } = Astro.params;
+const { ed, back } = Astro.props;
+---
+
+<Edition ed={ed} path={`/paper/${date}/`} canonical={`https://bottomuplabs.ai/paper/${date}/`} back={back ? "/paper/back/" : undefined} />

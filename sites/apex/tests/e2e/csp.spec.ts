@@ -13,7 +13,7 @@ const isAgent = (path: string) => path.startsWith("/agents/");
 const CARDS = new Set(["/", "/about/", "/timeline/", "/council/", "/builds/", "/credits/", "/opera/"]);
 const LIVE = new Set(["/", "/council/"]);
 const live = (path: string) => LIVE.has(path) || isAgent(path);
-const cards = (path: string) => CARDS.has(path) || isAgent(path) || path.startsWith("/research/");
+const cards = (path: string) => CARDS.has(path) || (path.startsWith("/paper/") && path !== "/paper/back/") || isAgent(path) || path.startsWith("/research/");
 // /builds/ has the cards script and the wall's own (src/wall/enhance.js: the touch rule, the middle band, the live drawings);
 // the weather map has its own script (the sheet) beside the cards script, and a play of the opera house its own entry (the Begin button). Both are external files from this origin.
 const OWN = new Set(["/builds/", "/research/weather-map/", ...PLAYS]);

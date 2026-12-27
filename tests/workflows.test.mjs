@@ -65,7 +65,7 @@ test("the apex's browser tests and Lighthouse run on the fixture days, timeline 
   const scripts = JSON.parse(readFileSync(new URL("../sites/apex/package.json", import.meta.url), "utf8")).scripts;
   assert.equal(
     scripts["build:fixtures"],
-    "LOOK=chart COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days JOURNALS_DIR=../blog/tests/fixtures/journals HOME_MONTH=2026-12 astro build && cp tests/fixtures/builds/*.jpg dist/builds/",
+    "LOOK=chart PAPER_DIR=${PAPER_DIR:-tests/fixtures/paper} COUNCIL_PAGE=1 AGENT_PAGES=1 PUBLIC_THINGS=${PUBLIC_THINGS:-tests/fixtures/public-things.json} LEARNING_FEED=tests/fixtures/learning/feed.json APEX_PAGES_DIR=tests/fixtures/pages TIMELINE_DIR=tests/fixtures/timeline HIS_TIMELINE_DIR=tests/fixtures/timeline/his DAYS_DIR=../blog/tests/fixtures/days JOURNALS_DIR=../blog/tests/fixtures/journals HOME_MONTH=2026-12 astro build && cp tests/fixtures/builds/*.jpg dist/builds/",
   );
   // The production build reads only the published feed: a LEARNING_FEED left in the environment is cleared.
   assert.match(scripts["build:production"], /^LOOK=chart LEARNING_FEED= COUNCIL_PAGE=1 AGENT_PAGES=1 astro build && /);

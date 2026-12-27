@@ -3,14 +3,14 @@
 // of every host. Plain links, no script. Only in a build with LOOK=chart.
 import { chartMap } from "./nav";
 
-interface Props { apex: boolean; council: boolean; learning: boolean; opera: boolean }
-const { apex, council, learning, opera } = Astro.props;
+interface Props { apex: boolean; council: boolean; learning: boolean; opera: boolean; paper: boolean }
+const { apex, council, learning, opera, paper } = Astro.props;
 ---
 
 <footer class="site-foot">
   <nav aria-label="All rooms">
     {
-      chartMap(apex, council, learning, opera).map((group) => (
+      chartMap(apex, council, learning, opera, paper).map((group) => (
         <section>
           <h2>{group.heading}</h2>
           <ul>

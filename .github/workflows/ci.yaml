@@ -171,7 +171,10 @@ jobs:
         run: npm run build:fixtures
         env:
           PUBLIC_THINGS: ${{ github.workspace }}/content/public-things.json
+      # The Fog Bell's entries come from the pressed editions (docs/paper.md); this apex is built from the fixture editions, so the check reads the same folder.
       - name: Check that everything public is linked from the home page
+        env:
+          PAPER_DIR: ${{ github.workspace }}/sites/apex/tests/fixtures/paper
         run: node packages/site-tools/check-public-things.mjs content/public-things.json --held-expiry warn bottomuplabs.ai=sites/apex/dist blog.bottomuplabs.ai=sites/blog/dist wiki.bottomuplabs.ai=sites/wiki/dist notebooks.bottomuplabs.ai=sites/notebooks/dist
         working-directory: .
 

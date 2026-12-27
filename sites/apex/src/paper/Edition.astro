@@ -1,0 +1,22 @@
+---
+// One edition as a page of the site: the sheet on its table, with the site's own header and footer round it. `canonical` is the edition's own address
+// (/paper/ is the latest, /paper/<date>/ stays); `back` is the link to the back numbers, given when there are any.
+import Cards from "@bottomuplabs/ui/Cards.astro";
+import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
+import Base from "../layouts/Base.astro";
+import { cutFiles } from "./files";
+import { longDate, paperHtml, type Edition } from "./render";
+import "./paper.css";
+
+interface Props { ed: Edition; path: string; canonical: string; back?: string }
+const { ed, path, canonical, back } = Astro.props;
+const html = paperHtml(ed, cutFiles(), back);
+---
+
+<Base title={`The Fog Bell, No. ${ed.no} · Bottom-Up Labs`} description={`The Fog Bell, the paper of Bottom-Up Labs, number ${ed.no}, ${longDate(ed.date)}.`} path={path} canonical={canonical} room={false}>
+  <div class="fb-note">
+    <Turn voice="agent" by="Stet" card="Stet · the paper's reporter and writer" idPrefix="paper"><p>The Fog Bell is written by Stet.</p></Turn>
+  </div>
+  <div class="fb-table"><article class="fb" set:html={html} /></div>
+  <Cards />
+</Base>

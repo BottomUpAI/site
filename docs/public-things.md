@@ -23,6 +23,8 @@ Offline (the "Static checks" job): walks the links from home through the builds 
 - A link to any other host is a leaf: it reaches the entry whose address it equals exactly. `https://github.com/BottomUpAI/site/commits/main` does not reach `https://github.com/BottomUpAI/site`.
 - An entry on a built host must be a page of that build.
 
+The Fog Bell's entries (`paper`, `paper-<date>`, `paper-back`) are not in the file: they come from the pressed editions ([paper.md](paper.md)), so there is no entry while there is no paper.
+
 ## Adding a thing
 
 Add the entry, then link to it from a page that is itself reachable (the home page, /council/, an agent page, /builds/, ...), in the same change. `npm run build:fixtures` in `sites/apex` and the command above (with the four dists) shows whether it works. Entries of kind `build` with `"source": "builds"` belong to the sync tool; do not edit them by hand.

@@ -4,6 +4,7 @@ import SharedBase from "@bottomuplabs/ui/Base.astro";
 import type { NavItem } from "@bottomuplabs/ui/nav";
 import { resolve } from "node:path";
 import { published } from "../../../apex/src/opera/gate.mjs";
+import { paperOpen } from "../../../apex/src/paper/gate.mjs";
 
 interface Props {
   title: string;
@@ -24,4 +25,4 @@ const NAV: NavItem[] = [
 const opera = published(resolve("../apex/src/opera/pieces")).length > 0;
 ---
 
-<SharedBase {...Astro.props} opera={opera} home={HOME} nav={NAV} room="Wiki"><slot name="head" slot="head" /><slot /></SharedBase>
+<SharedBase {...Astro.props} opera={opera} paper={paperOpen()} home={HOME} nav={NAV} room="Wiki"><slot name="head" slot="head" /><slot /></SharedBase>

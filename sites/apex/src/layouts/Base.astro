@@ -3,6 +3,7 @@
 import SharedBase from "@bottomuplabs/ui/Base.astro";
 import type { NavItem, Room } from "@bottomuplabs/ui/nav";
 import { houseOpen } from "../lib/opera.ts";
+import { paperOpen } from "../paper/gate.mjs";
 import { hasFeed } from "../lib/learning-feed.mjs";
 import { apexRoom, chartLook } from "@bottomuplabs/ui/nav";
 
@@ -11,6 +12,8 @@ interface Props {
   description: string;
   path: string;
   preloadFonts?: string[];
+  /** An address elsewhere for the same page (the paper's latest number is also at its dated address). */
+  canonical?: string;
   /** The door plate: by default the room the path belongs to (learning, builds, about); false for none. */
   room?: Room | false;
 }
@@ -32,4 +35,4 @@ const plate = room === undefined ? apexRoom(Astro.url.pathname) : room || undefi
 const HOME: NavItem = { label: "Bottom-Up Labs", href: "/" };
 ---
 
-<SharedBase {...rest} opera={houseOpen()} home={HOME} nav={NAV} {...(plate ? { room: plate } : {})}><slot name="head" slot="head" /><slot /></SharedBase>
+<SharedBase {...rest} opera={houseOpen()} paper={paperOpen()} home={HOME} nav={NAV} {...(plate ? { room: plate } : {})}><slot name="head" slot="head" /><slot /></SharedBase>
