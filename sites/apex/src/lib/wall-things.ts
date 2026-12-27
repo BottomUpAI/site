@@ -5,7 +5,7 @@
 //   game  each build in the list of public things (content/public-things.json, PUBLIC_THINGS), Akmon's, machine-made
 //   paper each study in src/content/research/ (RESEARCH_DIR), the council's: all of them hang in one research case (render.js)
 //   piece each drawn page of src/research/<page>/piece.ts, with its still.webp: a picture in a frame, like a build; and
-//         the Wardian Case (src/wardian/piece.ts), which has an address of its own
+//         the Wardian Case and its slime mould (src/wardian/piece.ts, piece-mould.ts), which have addresses of their own
 //   key   each agent entry in the list of public things, the agent's own
 //   book  each notebook in the learning feed (LEARNING_FEED) that has a published page, Nathan's: its title verbatim
 //   tool  the council's bell (the council page, if listed) and the tide gauge (decorative, links nowhere)
@@ -285,10 +285,10 @@ export function readStudies(dir = researchDir()): StudyFile[] {
 
 /** The drawn pages (src/research/<page>/piece.ts) with their stills: found by the bundler, so a new page needs no line here. */
 export function readPieces(): PieceInput[] {
-  const metas = import.meta.glob<{ PIECE: PieceInput }>(["../research/*/piece.ts", "../wardian/piece.ts"], { eager: true });
+  const metas = import.meta.glob<{ PIECE: PieceInput }>(["../research/*/piece.ts", "../wardian/piece*.ts"], { eager: true });
   // the picture on the wall is the page's `wall.webp` (a small crop, 640px: a phone's first screen is budgeted), else its `still.webp`
-  const pics = import.meta.glob<string>(["../research/*/{wall,still}.webp", "../wardian/wall.webp"], { eager: true, query: "?url", import: "default" });
-  return Object.entries(metas).map(([path, m]) => ({ ...m.PIECE, picture: pics[path.replace(/piece\.ts$/, "wall.webp")] ?? pics[path.replace(/piece\.ts$/, "still.webp")] }));
+  const pics = import.meta.glob<string>(["../research/*/{wall,still}.webp", "../wardian/wall*.webp"], { eager: true, query: "?url", import: "default" });
+  return Object.entries(metas).map(([path, m]) => ({ ...m.PIECE, picture: pics[path.replace(/piece(-[a-z]+)?\.ts$/, "wall$1.webp")] ?? pics[path.replace(/piece\.ts$/, "still.webp")] }));
 }
 
 /** The wall, read at build time from the list of public things, the studies and the learning feed (if this build has one). */

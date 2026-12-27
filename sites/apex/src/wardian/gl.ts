@@ -10,10 +10,10 @@ function drawnByProcessor(gl: WebGL2RenderingContext): boolean {
 }
 
 /** A WebGL2 context that can draw into float textures, or null (then the page keeps the first round's painter). A browser that would draw it on the processor counts as null, or the page would take the whole machine; `software` is for the tests, which have no chip. */
-export function openGL(canvas: HTMLCanvasElement, software = false): GL | null {
+export function openGL(canvas: HTMLCanvasElement, software = false, floats = true): GL | null {   // floats: false for a drawer that only paints from 8-bit textures (the slime mould)
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: false, failIfMajorPerformanceCaveat: !software });
   if (!gl) return null;
-  if (!gl.getExtension("EXT_color_buffer_float")) return null;   // half-float targets are not read back portably (readPixels), and the finish is read off the chip: the painter is the better fallback
+  if (floats && !gl.getExtension("EXT_color_buffer_float")) return null;   // half-float targets are not read back portably (readPixels), and the finish is read off the chip: the painter is the better fallback
   if (!software && drawnByProcessor(gl)) { gl.getExtension("WEBGL_lose_context")?.loseContext(); return null; }   // not every browser heeds the caveat flag above
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao); // a bare triangle needs no buffers: gl_VertexID makes it
   return { gl, bytes: 0 };

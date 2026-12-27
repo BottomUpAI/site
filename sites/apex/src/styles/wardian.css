@@ -22,6 +22,8 @@ main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 /* the piece: the tray, then the hand */
 .wc-stage { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 52rem) { .wc-stage { grid-template-columns: minmax(0, 1fr) 15rem; } }
+/* a wide screen: the glass is the page. The stage leaves the reading column and takes the site's own width; the words stay in the column */
+@media (min-width: 60rem) { .wc-stage { width: min(58rem, 100vw - 21rem, 78vh + 17rem); } }
 .wc-tray { margin: 0; box-sizing: border-box; display: grid; place-items: center; aspect-ratio: 1; max-height: 78vh; width: 100%; overflow: hidden;
   border: 14px solid transparent; border-image: url("../wall/art/case.webp") 56 / 14px stretch; background: radial-gradient(80% 70% at 50% 45%, #2e3a52, #161d2c 85%), #1b2c44; background-clip: padding-box; }
 .wc-tray { position: relative; touch-action: pan-y pinch-zoom; }
@@ -62,6 +64,17 @@ main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 .wc-again { min-height: 2.75rem; padding: 0.4rem 1rem; color: #1c1608; font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 2px; background: linear-gradient(var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: 0 2px 3px #0009; }
 .wc-again:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 3px; }
 .wc-line { max-width: var(--measure); box-sizing: border-box; margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); color: #2b2418; background: var(--cream); border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge); }
+/* the slime mould: flakes are buttons over the dish; a finger drags one, a swipe elsewhere on the tray is the page's */
+.wm-flakes { position: absolute; inset: 0; pointer-events: none; }
+.wm-flake { position: absolute; width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.wm-flake:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 0; }
+.wm-flake.wm-held { cursor: grabbing; } .wm-flake.wm-out { outline: 2px dashed var(--brass-hi); }
+.wm-hands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wm-hands .wc-again { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 40rem) { .wm-hands .wc-again { min-height: 2.5rem; padding-block: 0.2rem; } }
+.wm-hands .wc-again[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--brass-hi), 0 2px 3px #0009; filter: brightness(1.12); }
+.wm-hands .wc-again:disabled { opacity: 0.5; cursor: default; }
+@media (min-width: 52rem) { .wm-hands { grid-template-columns: 1fr; } }
 .wc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wc-all { list-style: none; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
 .wc-all figure { margin: 0; color: var(--on-dark-soft); } .wc-all img { max-width: 100%; height: auto; }

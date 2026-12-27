@@ -18,8 +18,8 @@ const cards = (path: string) => CARDS.has(path) || isAgent(path) || path.startsW
 // the weather map has its own script (the sheet) beside the cards script, and a play of the opera house its own entry (the Begin button). Both are external files from this origin.
 const OWN = new Set(["/builds/", "/research/weather-map/", ...PLAYS]);
 // home's stage has a third, the opening's own (open-home.ts: two kilobytes that run before the page's, see HomeStage.astro)
-// the crystals page has one, its own (src/scripts/crystals.ts), and no cards script
-const scriptsOn = (path: string) => (path === "/" ? 3 : path === "/wardian-case/crystals/" ? 1 : live(path) || OWN.has(path) ? 2 : cards(path) ? 1 : 0);
+// the crystals page and the slime mould's each have one, their own (src/scripts/crystals.ts, slime-mould.ts), and no cards script
+const scriptsOn = (path: string) => (path === "/" ? 3 : path === "/wardian-case/crystals/" || path === "/wardian-case/slime-mould/" ? 1 : live(path) || OWN.has(path) ? 2 : cards(path) ? 1 : 0);
 for (const { name, path, status } of PAGES) {
   test(`${name}: no CSP violations and ${path === "/" ? "only the live, cards and opening scripts" : live(path) ? "only the live and cards scripts" : OWN.has(path) ? "only its own and the cards script" : cards(path) ? "only the cards script" : "no scripts"}`, async ({ page }) => {
     const violations: string[] = [];
