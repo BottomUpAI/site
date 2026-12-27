@@ -1,4 +1,5 @@
 /* The Fog Bell: the preview's page (small-council, infra/newsroom/render.py) set in this site: the same look, scoped under .fb so that nothing here reaches the rest of the site.
+@font-face{font-family:"Playfair Display SC";font-style:normal;font-weight:700;font-display:swap;src:url("./fonts/playfair-display-sc-latin-700.woff2") format("woff2")}
    Printed paper stays paper in the site's dark and light alike; only the table it lies on and the site's own header and footer follow the reader's scheme. */
 .fb-table{--paper:#eadfc3;--paper-2:#e0d3b0;--ink:#16243a;--ink-2:#34445d;--muted:#5a5446;--ox:#7b1e22;--ochre:#a97716;--rule:#16243a;
 --me:#12895a;--me-text:#0f6f48;--agent:#9fb0c8;--agent-text:#4f6482;--serif:'Source Serif 4',Georgia,'Times New Roman',serif;--sc:'Playfair Display SC',Georgia,serif;
@@ -26,7 +27,7 @@
 .fb .story,.fb .town,.fb .lead{text-shadow:0 0 .5px rgba(22,36,58,.55)}
 /* masthead */
 .fb .mast{text-align:center;padding:.2rem 0 .3rem}
-.fb .ears{display:grid;grid-template-columns:1fr;gap:.4rem;align-items:end}
+.fb .ears{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;align-items:end}
 .fb .ear{display:none;font:.72rem/1.4 var(--sc);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 .fb .ear b{display:block;font-size:1.25rem;letter-spacing:.04em;color:var(--ink)}
 .fb .flag{display:block;width:100%;max-width:62rem;margin:0 auto}
@@ -110,7 +111,7 @@
 /* a tablet: two columns */
 @media (min-width:46rem){
  .fb{padding:1.6rem 1.8rem 2.4rem;margin:1.4rem auto}
- .fb .ears{grid-template-columns:9rem 1fr 9rem}
+ .fb .ears{grid-template-columns:9rem minmax(0,1fr) 9rem}
  .fb .ear{display:block}
  .fb .ear.l{text-align:left}
  .fb .ear.r{text-align:right}
@@ -127,7 +128,7 @@
 /* a wide screen: four columns; the lead's text in two */
 @media (min-width:80rem){
  .fb{padding:2rem 2.6rem 2.6rem}
- .fb .ears{grid-template-columns:12rem 1fr 12rem}
+ .fb .ears{grid-template-columns:12rem minmax(0,1fr) 12rem}
  .fb .ear .cut{width:5.8rem}
  .fb .paper{column-count:4;column-gap:2.2rem}
  .fb .lgrid{grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:2.1rem}
@@ -143,8 +144,11 @@
 }
 /* the site's column holds every other page; the paper's table runs from edge to edge, as the opera house's stage does */
 main.page:has(.fb-table){max-width:none;margin:0;padding:0}
-.fb{overflow-wrap:normal;word-break:normal}
+.fb{overflow-wrap:anywhere}
 .fb img{max-width:100%}
 .fb h1{margin:0;font:inherit;letter-spacing:0}
 .fb-note{max-width:var(--page-outer);margin:0 auto;padding:var(--space-4) var(--page-pad-end) var(--space-3) var(--page-pad)}
 .fb-table{max-width:none}
+.fb .dateline span{min-width:0;overflow-wrap:anywhere}
+.fb .town .row span,.fb .town .row b{min-width:0;overflow-wrap:anywhere}
+.fb .town .row b{flex:0 1 auto}
