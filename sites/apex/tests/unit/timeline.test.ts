@@ -76,7 +76,7 @@ test("a different author starts a new turn", async () => {
   expect(turns[1]!.querySelector(".label")?.textContent).toBe("◆ THE WORKSHOP");
 });
 
-test("an entry with his file stays the agent's turn; only his words are data-voice me, labeled ✎ NATE", async () => {
+test("an entry with his file stays the agent's turn; only his words are data-voice me, labeled ✎ NATHAN", async () => {
   const doc = await render([
     entry({ id: "a" }),
     entry({ id: "b", voice: "me", description: "Agent words.", words: { markdown: "My *own* words.", file: "/x/b.md" } }),
@@ -88,7 +88,7 @@ test("an entry with his file stays the agent's turn; only his words are data-voi
   // Same agent as the turn before: it continues.
   expect(turn.hasAttribute("data-continues")).toBe(true);
   const words = turn.querySelector('.said [data-voice="me"]')!;
-  expect(words.querySelector(".by")?.textContent).toBe("✎ NATE");
+  expect(words.querySelector(".by")?.textContent).toBe("✎ NATHAN");
   expect(words.querySelector("em")?.textContent).toBe("own");
   expect(words.textContent).toContain("My own words.");
   expect(turn.querySelector(".title")?.closest('[data-voice="me"]')).toBeNull();

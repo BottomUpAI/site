@@ -55,14 +55,14 @@ export function yearCounts(entries: Shown[]): Map<number, number> {
 }
 
 /** The label his words carry, wherever they show inside an agent's entry. */
-export const HIS_LABEL = "✎ NATE";
+export const HIS_LABEL = "✎ NATHAN";
 /** After the source of an entry its keeper copied without seeing the original. */
 export const UNSEEN = " · copied; original not seen";
 
 /** What an entry's card says. The card is the compiling agent's: `label` is
  *  ◆ and its name, whoever wrote the body, since the title, tags and sources
  *  are always the agent's. `his` says the body is his words (his file), as one
- *  line of Markdown, to be marked ✎ NATE on its own; else it is the agent's
+ *  line of Markdown, to be marked ✎ NATHAN on its own; else it is the agent's
  *  description. */
 export function cardText(e: Shown): { label: string; date: string; title: string; body: string; his: boolean; tags: string; source: string } {
   const his = e.voice === "me" && e.words !== undefined;

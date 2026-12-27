@@ -90,7 +90,7 @@ const linesBefore = (file: { path?: string | undefined; value?: unknown }): numb
 
 export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
   const processor = this;
-  const { storeDir, lenient = false, me = "Nate", timelineNote } = options;
+  const { storeDir, lenient = false, me = "Nathan", timelineNote } = options;
   // Loaded once per plugin instance, and again only when an id is missing,
   // so a quote added while the dev server runs is found.
   let store: Map<string, StoreEntry> | undefined;
@@ -200,7 +200,7 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
       const id = nextId();
       const label = `${GLYPH[voice]} ${(voice === "me" ? me : credit.by).toUpperCase()}`;
       const properties: HastProperties = { dataVoice: voice, dataBy: credit.by };
-      // The same speaker goes on: same name and same voice, so a human quoted as "Nate"
+      // The same speaker goes on: same name and same voice, so a human quoted as "Nathan"
       // right after his own turn still shows its label.
       if (current && current.voice === voice && current.by.toLowerCase() === credit.by.toLowerCase()) properties.dataContinues = true;
       // The said box keeps this array, so blocks pushed onto turn.said later land in it.

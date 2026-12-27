@@ -69,8 +69,8 @@ test("Turn ties its rail to its card by id", async () => {
 });
 
 test("a me turn is labeled with his name and green-reserved voice", async () => {
-  const [turn] = turns(await component({ voice: "me", by: "Nate", card: "Nate", idPrefix: "m" }, "<p>Mine.</p>"));
+  const [turn] = turns(await component({ voice: "me", by: "Nathan", card: "Nathan", idPrefix: "m" }, "<p>Mine.</p>"));
   expect(turn!.getAttribute("data-voice")).toBe("me");
-  expect(turn!.querySelector(".label")?.textContent).toBe("✎ NATE");
+  expect(turn!.querySelector(".label")?.textContent).toBe("✎ NATHAN");
   expect(turn!.hasAttribute("data-continues")).toBe(false);
 });

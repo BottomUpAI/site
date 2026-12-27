@@ -46,17 +46,17 @@ describe("authorship on the blog", () => {
     const root = prose("2025/12/30/voices/index.html");
     const all = turns(root);
     expect(all.map((turn) => [turn.getAttribute("data-voice"), turn.getAttribute("data-by")])).toEqual([
-      ["me", "Nate"],
+      ["me", "Nathan"],
       ["agent", "Claude"],
       ["agent", "the Castellan"],
       ["human", "Mike"],
       ["agent", "Claude"],
       ["agent", "Claude"],
-      ["me", "Nate"],
+      ["me", "Nathan"],
     ]);
     // The second one-liner goes on from the first: same speaker, same voice.
     expect(all.map((turn) => turn.hasAttribute("data-continues"))).toEqual([false, false, false, false, false, true, false]);
-    expect(all.map((turn) => turn.querySelector(":scope > .rail .label")?.textContent)).toEqual(["✎ NATE", "◆ CLAUDE", "◆ THE CASTELLAN", "❝ MIKE", "◆ CLAUDE", "◆ CLAUDE", "✎ NATE"]);
+    expect(all.map((turn) => turn.querySelector(":scope > .rail .label")?.textContent)).toEqual(["✎ NATHAN", "◆ CLAUDE", "◆ THE CASTELLAN", "❝ MIKE", "◆ CLAUDE", "◆ CLAUDE", "✎ NATHAN"]);
     expect(all[1]!.querySelector(":scope > .card")?.textContent).toBe("Claude · claude-opus-5-5 · a fixture conversation · 2026-12-21");
     expect(all[3]!.querySelector(":scope > .card")?.textContent).toBe("Mike · a fixture chat");
     expect(said(all[1]!).querySelectorAll("li")).toHaveLength(2);

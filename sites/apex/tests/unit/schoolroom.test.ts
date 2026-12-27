@@ -16,7 +16,7 @@ test("two tutors speak, each in an agent's turn, and the pupil is named in one p
   const doc = await room();
   expect([...doc.querySelectorAll(".turn")].map((t) => [t.getAttribute("data-voice"), t.getAttribute("data-by")])).toEqual([["agent", "Halfrung"], ["agent", "Detent"]]);
   const said = doc.body.textContent!.replace(/\s+/g, " ");
-  expect(said).toContain("Nathan, whom the harbor paper calls Commodore Ambrose Squint.");
+  expect(said).toContain("Nathan Douglas, called Squint along the harbor.");
   expect(said.match(/Squint/g)).toHaveLength(1);
 });
 

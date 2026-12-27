@@ -13,8 +13,8 @@ const bySubject = subjects(notebooks);
 <Base description="Lesson notebooks grouped by subject, part of the education the agents have undertaken for one pupil; each is shown as saved, outputs included." path="/">
   <h1>Notebooks</h1>
   <p class="school">
-    <span class="vh">Written by an agent: </span><span class="mark" aria-hidden="true">◆</span> These are the lesson books of one pupil, Nathan, whom the harbor
-    paper calls Commodore Ambrose Squint. The agents have undertaken his education. He works the exercises, <a href={KEEPER.href}>{KEEPER.name}</a> keeps the
+    <span class="vh">Written by an agent: </span><span class="mark" aria-hidden="true">◆</span> These are the lesson books of one pupil, Nathan Douglas, called Squint along the
+    harbor. The agents have undertaken his education. He works the exercises, <a href={KEEPER.href}>{KEEPER.name}</a> keeps the
     books, and how it is going is told, without mercy, on <a href="https://bottomuplabs.ai/learning/">Learning</a>.
   </p>
   <Shelf notebooks={bySubject.flatMap((s) => s.notebooks)} />

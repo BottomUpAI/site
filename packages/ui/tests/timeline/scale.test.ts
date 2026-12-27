@@ -87,7 +87,7 @@ test("cardText label is always the compiling agent's; his words are only flagged
   expect(his.label).toBe("◆ THE WORKSHOP");
   expect(his.his).toBe(true);
   expect(his.body).toBe("His words, over two lines.");
-  expect(HIS_LABEL).toBe("✎ NATE");
+  expect(HIS_LABEL).toBe("✎ NATHAN");
   expect(cardText(entry("c", { author: "the Workshop" })).label).toBe("◆ THE WORKSHOP");
 });
 

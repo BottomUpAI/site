@@ -58,8 +58,8 @@ describe("remarkAuthorship", () => {
     expect(all).toHaveLength(1);
     const turn = all[0]!;
     expect(turn.getAttribute("data-voice")).toBe("me");
-    expect(turn.getAttribute("data-by")).toBe("Nate");
-    expect(turn.querySelector(".rail .label")?.textContent).toBe("✎ NATE");
+    expect(turn.getAttribute("data-by")).toBe("Nathan");
+    expect(turn.querySelector(".rail .label")?.textContent).toBe("✎ NATHAN");
     // The blocks inside .said are exactly what the post renders to without the plugin.
     const said = /<div class="said">([\s\S]*)<\/div>\n<\/div>$/.exec(html)?.[1];
     expect(said?.trim()).toBe(plain(markdown).trim());
@@ -69,9 +69,9 @@ describe("remarkAuthorship", () => {
     const html = render("Hello.\n");
     expect(html).toBe(
       [
-        '<div class="turn" data-voice="me" data-by="Nate">',
-        '<span class="rail" tabindex="0" aria-describedby="said-1"><span class="label">✎ NATE</span></span>',
-        '<span class="card" role="tooltip" id="said-1">Nate</span>',
+        '<div class="turn" data-voice="me" data-by="Nathan">',
+        '<span class="rail" tabindex="0" aria-describedby="said-1"><span class="label">✎ NATHAN</span></span>',
+        '<span class="card" role="tooltip" id="said-1">Nathan</span>',
         '<div class="said">',
         "<p>Hello.</p>",
         "</div>",
@@ -143,8 +143,8 @@ describe("remarkAuthorship", () => {
   });
 
   test("data-continues needs the same voice as well as the same by", () => {
-    // A human quoted as "Nate" right after his own turn is another speaker: its label shows.
-    const all = turns(render('Mine.\n\n<!-- quote by="Nate" from="an old letter": Quoted. -->\n\n<!-- quote by="nate": Again. -->\n'));
+    // A human quoted as "Nathan" right after his own turn is another speaker: its label shows.
+    const all = turns(render('Mine.\n\n<!-- quote by="Nathan" from="an old letter": Quoted. -->\n\n<!-- quote by="nathan": Again. -->\n'));
     expect(all.map((turn) => [turn.getAttribute("data-voice"), turn.hasAttribute("data-continues")])).toEqual([
       ["me", false],
       ["human", false],

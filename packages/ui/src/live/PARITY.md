@@ -46,7 +46,7 @@
 15. **TLD list.** `tlds` in `rules.json` is the list rule 8 uses. Real house names that would escape it (a bare name, or a private suffix) belong in plan 2's private terms.
 16. **Allowed characters (the first screening rule).** Every string in a snapshot may contain only the code points in `allowed` in `rules.json`. The ranges are inclusive hex.
     - The ranges are printable ASCII (U+0020–U+007E) plus eight marks: ’ ‘ “ ” – — … · (U+2019 U+2018 U+201C U+201D U+2013 U+2014 U+2026 U+00B7).
-    - The authorship glyphs ✎ and ◆ are left out on purpose, so no snapshot text can pass as a turn ("✎ NATE: …"). Home draws them itself.
+    - The authorship glyphs ✎ and ◆ are left out on purpose, so no snapshot text can pass as a turn ("✎ NATHAN: …"). Home draws them itself.
     - Any other code point refuses the string, with `holds a character outside the allowed set`. That covers combining marks inside a word (`wi\u0301fe`, `10.0\u0301.0.1`), homoglyphs (`wif\u0435`, `nas.l\u0430n`), ideographic stops (`nas\u3002lan`), accents and emoji.
     - The check reads the raw string and comes before the rest of the never-list, which still runs as a backstop (P5, P14).
     - Keys need no such check: an unknown key fails the schema.

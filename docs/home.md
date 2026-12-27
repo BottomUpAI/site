@@ -5,7 +5,7 @@ The apex home page (`sites/apex/src/pages/index.astro`, body in
 line, the day, the line of days (a row of signal flags that leads to the blog's `/days/`), the timeline's coarser rows, the council and
 the systems. Each band has one quiet word in the label column, where a turn's
 label sits (`Band.astro`): `today`, `days`, `timeline`, `council`, `systems`,
-`incidents`. His line keeps its ✎ NATE label and the council's turns their
+`incidents`. His line keeps its ✎ NATHAN label and the council's turns their
 office labels. A band with nothing to show hides with its word. The words are
 for the eye only (`aria-hidden`); each mark has its own accessible name. Every
 figure is a mark whose value, time and source show in a card on hover or
