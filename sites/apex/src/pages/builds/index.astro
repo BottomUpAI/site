@@ -13,6 +13,7 @@
 import Cards from "@bottomuplabs/ui/Cards.astro";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Base from "../../layouts/Base.astro";
+import { AGENTS } from "../../lib/agent-data.ts";
 import { loadWallThings } from "../../lib/wall-things.ts";
 import { renderWall } from "../../wall/render.js";
 import "../../wall/wall.css";
@@ -28,12 +29,13 @@ const pics = {
   frame: { src: frame640, srcset: `${frame640} 640w, ${frame960} 960w`, sizes: "(min-width: 1003px) 480px, (min-width: 642px) 48vw, 94vw", w: 960, h: 640 },
   sign: { src: signS, srcset: `${signS} 760w, ${signL} 1516w`, sizes: "(max-width: 480px) 250px, (max-width: 700px) 84vw, min(84vw, 640px)", w: 1516, h: 501 },
 };
-const wall = renderWall(loadWallThings(), { pics, now: Date.now() });
+const offices = Object.fromEntries(AGENTS.map((a) => [a.handle, a.office]));   // a key says which office its agent is in
+const wall = renderWall(loadWallThings(offices), { pics, now: Date.now() });
 ---
 
 <Base title="Builds · Bottom-Up Labs" description="A wall of the things made here, one framed picture each: games, notebooks and studies, with who may open each." path="/builds/" room={false}>
-  {/* with scripts off a touch screen cannot wake a thing, so every slip shows (the CSP allows inline styles) */}
-  <noscript slot="head"><style is:inline>.wall .thing .slip { opacity: 1; transform: translate(-50%, 0); }</style></noscript>
+  {/* with scripts off nothing can show the card, so every tooltip of a frame, key, card or door is shown where it hangs, as a small printed label (the CSP allows inline styles) */}
+  <noscript slot="head"><style is:inline>.wall :is(.tL, .tM, .tC, .tF) .thing .tip { display: block; max-width: 100%; margin: 4px 0 0; padding: 3px 6px; background: #efe3c4; color: #14202e; font: .75rem/1.3 Georgia, serif; text-align: left; } .wall .thing .tip > span { display: block; }</style></noscript>
   <div class="wall" data-wall>
     <Fragment set:html={wall.defs} />
     <div class="wall-in">

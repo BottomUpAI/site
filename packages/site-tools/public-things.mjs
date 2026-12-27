@@ -24,7 +24,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isDay = (v) => DATE.test(String(v)) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
 
 /** @typedef {{ reason: string, since: string, until: string }} Held
- *  @typedef {{ id: string, kind: string, name: string, url: string, by: "nathan"|"agent", line?: string, picture?: string, app?: boolean, built?: string, source?: "builds", held?: Held }} Thing */
+ *  @typedef {{ id: string, kind: string, name: string, url: string, by: "nathan"|"agent", line?: string, short?: string, picture?: string, app?: boolean, built?: string, source?: "builds", held?: Held }} Thing */
 
 const isObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStr = (v) => typeof v === "string" && v.trim() !== "";
@@ -38,7 +38,7 @@ export function problems(data) {
   data.things.forEach((t, i) => {
     const at = isObj(t) && isStr(t.id) ? `entry "${t.id}"` : `entry ${i}`;
     if (!isObj(t)) return void out.push(`${at}: not an object`);
-    const known = ["id", "kind", "name", "url", "by", "line", "picture", "app", "built", "source", "held"];
+    const known = ["id", "kind", "name", "url", "by", "line", "short", "picture", "app", "built", "source", "held"];
     for (const key of Object.keys(t)) if (!known.includes(key)) out.push(`${at}: unknown field "${key}"`);
     if (!isStr(t.id) || !ID.test(t.id)) out.push(`${at}: id must be lowercase words joined by hyphens`);
     else if (ids.has(t.id)) out.push(`${at}: id used twice`);
@@ -60,6 +60,8 @@ export function problems(data) {
       urls.add(url.href);
     }
     if (t.line !== undefined && (!isStr(t.line) || t.line.length > 200 || /[\r\n]/.test(t.line))) out.push(`${at}: line must be one line of at most 200 characters`);
+    // the name the /builds/ wall hangs it by, one line of at most three words where the name is longer (the name stays whole in the tooltip)
+    if (t.short !== undefined && (!isStr(t.short) || t.short.trim().length > 24 || t.short.trim().split(/\s+/).length > 3 || /[\r\n]/.test(t.short))) out.push(`${at}: short must be one line of at most 24 characters and three words`);
     if (t.kind === "build") {
       if (!isStr(t.line)) out.push(`${at}: a build needs its one line`);
       if (!isStr(t.picture) || !/^\/builds\/[a-z0-9-]+\.jpg$/.test(t.picture)) out.push(`${at}: a build's picture must be /builds/<name>.jpg`);

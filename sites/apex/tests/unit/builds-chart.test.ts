@@ -44,7 +44,7 @@ describe("BuildPorthole.astro", () => {
 describe("the page", () => {
   // /builds/ is the wall now (src/wall, tests/unit/wall-render.test.ts); the porthole stays for home's builds band.
   test("the page is the wall, drawn at build time from loadWallThings(), in the chart look or not", () => {
-    expect(page).toMatch(/renderWall\(loadWallThings\(\)/);
+    expect(page).toMatch(/renderWall\(loadWallThings\(offices\)/);
     expect(page).not.toMatch(/BuildPorthole|chartLook/);
   });
 });

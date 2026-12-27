@@ -4,7 +4,7 @@
 
 ## The file
 
-`{"version": 1, "things": [...]}`. Each entry has `id`, `kind`, `name`, `url`, `by` and, for some kinds, `line`, `picture`, `app`, `built`, `source`, `held`. The fields, and every rule about them, are in the header and code of `packages/site-tools/public-things.mjs`, which validates the file (a malformed file fails the check with every problem listed). An address is written exactly as `new URL(...).href` would write it, without query or fragment, and listed once.
+`{"version": 1, "things": [...]}`. Each entry has `id`, `kind`, `name`, `url`, `by` and, for some kinds, `line`, `short`, `picture`, `app`, `built`, `source`, `held`. `short` is the name the /builds/ wall hangs a thing by (at most three words and 24 characters); the sync keeps one set by hand. The fields, and every rule about them, are in the header and code of `packages/site-tools/public-things.mjs`, which validates the file (a malformed file fails the check with every problem listed). An address is written exactly as `new URL(...).href` would write it, without query or fragment, and listed once.
 
 ## The rule
 
