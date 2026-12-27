@@ -108,7 +108,7 @@ export class Snow {
     upload(this.g, this.a, d, 4);
   }
   /** Take a state grown elsewhere (the tools that make the stills and the film grow it on the processor, where a browser with no chip is slow). */
-  load(d: Float32Array, ticks: number) { upload(this.g, this.a, d, 4); this.ticks = ticks; this.reached = this.reach(); this.view = Math.max(34, this.reached * 1.22 + 10); }
+  load(d: Float32Array, ticks: number) { upload(this.g, this.a, d, 4); this.ticks = ticks; this.reached = this.reach(); this.view = Math.min(this.L * 0.3, Math.max(34, this.reached * 1.12 + 8)); }
   /** Advance n ticks (the paper's steps i to iv, in order, each tick). */
   step(n: number) {
     const { g, progs, p, L, R } = this;
@@ -127,7 +127,7 @@ export class Snow {
     return r;
   }
   draw(w: number, h: number) {
-    this.view += (Math.max(34, this.reached * 1.22 + 10) - this.view) * 0.04;   // the camera backs away as the flake reaches
+    this.view += (Math.min(this.L * 0.3, Math.max(34, this.reached * 1.12 + 8)) - this.view) * 0.04;   // the camera backs away as the flake reaches
     pass(this.g, this.progs.draw, null, { S: this.a, iL: this.L, rho: this.p.rho, view: this.view, dark: this.dark, px: [w, h] }, w, h);
   }
   /** The whole field, for the tests. */
