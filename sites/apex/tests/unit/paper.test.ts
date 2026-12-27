@@ -104,28 +104,37 @@ describe("the page", () => {
   test("his words, exactly: each run escaped, set between ellipses, with the question and the day", () => {
     const h = html(pressed({}, { him }));
     expect(h).toContain(`Fixture one &lt;b&gt;&amp;&lt;/b&gt;.<span class="fb-cutmark">${ELLIPSIS}</span>Fixture two.`);
-    expect(h).toContain('<time datetime="2030-01-04">Jan. 4, 2030</time>A fixture question?');
-    expect(h).toContain("✎ NATE");
-    expect(h).not.toContain("Could not be reached");
+    expect(h).toContain('<b>Q.</b> A fixture question?</p>');
+    expect(h).toContain('class="fb-ask" data-voice="me"');
+    expect(h).toContain('<time datetime="2030-01-04">Jan. 4</time>');
+    expect(h).not.toContain("Could not be found");
   });
   test("or the paper's own line that he could not be reached", () => {
     const h = html(pressed({}, { him: { unreached: "s-f" } }));
-    expect(h).toContain("<em>Could not be reached before press.</em>");
-    expect(h).toContain("✎ NATE");
+    expect(h).toContain("<i>Could not be found before press.</i>");
+    expect(h).toContain('class="fb-ask" data-voice="me"');
   });
   test("or nothing: no block, no label, no place left empty", () => {
     const h = html(pressed());
-    expect(h).not.toContain("NATE");
+    expect(h).not.toContain("fb-ask");
     expect(h).not.toContain('class="blank"');
-    expect(h).not.toContain("Could not be reached");
+    expect(h).not.toContain("Could not be found");
+  });
+  test("the foot says whose the Commodore's answers are", () => {
+    expect(html(pressed({}, { him }))).toContain("his answers are Nathan&#x27;s own, word for word");
+  });
+  test("decks are stacked in order, and a scene stands before the question", () => {
+    const h = html(pressed({}, { decks: ["One.", "Two."], him: { ...him, scene: "A scene." } }));
+    expect(h).toContain('<p class="deck">One.</p><p class="deck">Two.</p>');
+    expect(h.indexOf("A scene.")).toBeLessThan(h.indexOf("A fixture question?"));
   });
   test("his picture is in its slot only when the file is there; the page is otherwise the same", () => {
     const without = html(pressed({}, { him }));
     const withIt = html(pressed({}, { him }), { ...cuts, sailor: { src: "/c/sailor.webp", w: 600, h: 800 } });
     expect(without).not.toContain("sailor");
     expect(withIt).toContain(`src="/c/sailor.webp" width="600" height="800" alt="${PORTRAIT_ALT}"`);
-    expect(PORTRAIT_ALT).toBe("Nathan, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.");
-    expect(withIt.replace(/<div class="face">.*?<\/div>/, "").replace('class="iv"', 'class="iv noface"')).toBe(without);
+    expect(PORTRAIT_ALT).toBe("Commodore Squint, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.");
+    expect(withIt.replace(/<figure class="plate">.*?<\/figure>/, "")).toBe(without);
     expect(withIt.match(/sailor\.webp/g)).toHaveLength(1);
   });
   test("the slot is the exact path, and a file put there is a lossless WebP the page can size", () => {
@@ -189,13 +198,13 @@ describe("builds", { timeout: 300_000 }, () => {
   test("with no edition public (the first one in the folder, unpressed) there is no room, no link and no credit", () => {
     const out = build(folder({ "2026-12-27": { ...real, pressed: false } }));
     expect(existsSync(join(out, "paper"))).toBe(false);
-    for (const p of ["index.html", "credits/index.html", "about/index.html"]) expect(read(out, p), p).not.toMatch(/Fog Bell|\/paper\//);
+    for (const p of ["index.html", "credits/index.html", "about/index.html"]) expect(read(out, p), p).not.toMatch(/Fog Bell|bottomuplabs\.ai\/paper\/|\"\/paper\//);
   });
   test("with a pressed edition: the room, its dated address, the footer line and the credit; the back numbers with two", () => {
     const out = build(fixtures("paper"));
     for (const p of ["paper/index.html", "paper/2030-01-12/index.html", "paper/2030-01-05/index.html", "paper/back/index.html"]) expect(existsSync(join(out, p)), p).toBe(true);
     expect(read(out, "paper/index.html")).toContain('href="https://bottomuplabs.ai/paper/2030-01-12/"');
-    expect(read(out, "paper/index.html")).toContain("Could not be reached before press.");
+    expect(read(out, "paper/index.html")).toContain("Could not be found before press.");
     expect(read(out, "paper/2030-01-05/index.html")).toContain("Fixture quotation, the first run");
     expect(read(out, "paper/2030-01-05/index.html")).toContain("◆ STET");
     expect(read(out, "index.html")).toContain('href="https://bottomuplabs.ai/paper/"');

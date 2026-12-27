@@ -13,7 +13,7 @@ interface Link { label: string; url: string }
 interface Him { answer?: string; parts?: string[]; question?: string; date?: string; unreached?: string }
 interface Item {
   id: string; kind: "news" | "town"; slot?: string; cut?: string; size?: string; kicker?: string; headline?: string; deck?: string; head?: string; form?: string; by?: string;
-  body: string[]; agent_quotes?: { agent: string; text: string }[]; links?: Link[]; him?: Him | null;
+  body: string[]; agent_quotes?: { agent: string; text: string }[]; links?: Link[]; him?: Him | null; decks?: string[];
 }
 export interface Edition { no: number; date: string; price?: string; articles: Item[]; town?: Item[]; order: string[] }
 
@@ -75,17 +75,21 @@ class Press {
   }
 }
 
-const turn = (voice: "me" | "agent", label: string, inner: string) => `<div class="fb-turn" data-voice="${voice}"><span class="fb-label">${e(label)}</span>${inner}</div>`;
-const agentQuote = (q: { agent: string; text: string }) => turn("agent", `◆ ${q.agent.toUpperCase()}`, `<p class="fb-said">${e(q.text)}</p>`);
+/** An agent's words: a pull quotation between rules, signed. */
+const agentQuote = (q: { agent: string; text: string }) =>
+  `<blockquote class="fb-pull" data-voice="agent"><p class="fb-said">${e(q.text)}</p><footer>${e(q.agent[0]!.toUpperCase() + q.agent.slice(1))}</footer></blockquote>`;
 
+/** Nathan's words, printed as an interview with the town's Commodore Squint (his idea, Dec 27): the character is invented, the answer never is. The foot says so. */
 function himBlock(him: Him, press: Press): string {
-  const face = press.has("sailor") && !press.used.has("sailor");
-  const wrap = (words: string) => turn("me", "✎ NATE", face ? `<div class="iv"><div class="face">${press.cut("sailor", "fill")}</div><div class="words">${words}</div></div>` : `<div class="iv noface"><div class="words">${words}</div></div>`);
+  const plate = press.has("sailor") && !press.used.has("sailor") ? `<figure class="plate">${press.cut("sailor", "fill")}<figcaption>Commodore Squint<i>from the life</i></figcaption></figure>` : "";
+  const scene = him.scene ? `<p class="ask-scene">${e(him.scene)}</p>` : "";
+  const wrap = (words: string) => `<section class="fb-ask" data-voice="me">${plate}<div class="words"><p class="ask-head">The Commodore Is Asked</p>${scene}${words}</div></section>`;
   if (him.answer !== undefined) {
     const said = (him.parts ?? []).map(e).join(`<span class="fb-cutmark">${e(ELLIPSIS)}</span>`);
-    return wrap(`<p class="asked"><time datetime="${e(him.date)}">${e(shortDate(him.date!))}</time>${e(him.question)}</p><p class="fb-said">${said}</p>`);
+    return wrap(`<p class="ask-q"><b>Q.</b> ${e(him.question)}</p><p class="ask-a"><b>A.</b> <span class="fb-said">${said}</span></p>` +
+      `<p class="ask-by">Comm. Squint, to our reporter, <time datetime="${e(him.date)}">${e(shortDate(him.date!).replace(/, \d{4}$/, ""))}</time></p>`);
   }
-  if (him.unreached !== undefined) return wrap('<p class="fb-said"><em>Could not be reached before press.</em></p>');
+  if (him.unreached !== undefined) return wrap('<p class="ask-a"><i>Could not be found before press.</i></p>');
   return "";
 }
 
@@ -95,13 +99,14 @@ function news(a: Item, press: Press): string {
   const quotes = (a.agent_quotes ?? []).map(agentQuote).join("");
   const him = a.him ? himBlock(a.him, press) : "";
   const kicker = a.kicker ? `<p class="kicker">${e(a.kicker)}</p>` : "";
-  const deck = a.deck ? `<p class="deck">${e(a.deck)}</p>` : "";
+  // stacked decks, as the papers of the time set them: a short rule between each
+  const deck = (a.decks ?? (a.deck ? [a.deck] : [])).map((d) => `<p class="deck">${e(d)}</p>`).join("");
   const head = `<div class="head">${kicker}<h2>${e(a.headline)}</h2>${deck}</div>`;
   const more = links ? `<p class="more">${links}</p>` : "";
   const cutbox = a.cut ? `<figure class="cutbox">${press.cut(a.cut, NARROW.has(a.cut) ? "narrow" : "fill")}</figure>` : "";
   if (slot === "lead") {
     const body = a.body.map((p) => `<p>${e(p)}</p>`).join("");
-    return `<article class="lead">${head}<div class="lgrid"><div class="lside">${cutbox}${him}</div><div class="lbody">${body}${quotes}${more}</div></div></article>`;
+    return `<article class="lead">${head}<div class="lbody">${cutbox}${body}${quotes}${him}${more}</div></article>`;
   }
   const cls = ({ brief: "story brief", correction: "story corr" } as Record<string, string>)[slot] ?? "story";
   // the picture sits after the first paragraph, as in a printed column
@@ -122,7 +127,7 @@ function town(t: Item, press: Press): string {
 }
 
 const NOTE = "The news is drawn from the agents' own journals, and what is quoted is quoted as it was written. What is set under the town's own heads, the advertisements, " +
-  "notices, tides, letters and gossip, is the town's invention and no one's report.";
+  "notices, tides, letters, gossip and persons, is the town's invention and no one's report. The Commodore is invented too; his answers are Nathan's own, word for word.";
 
 /** The sheet's inside: masthead, lead, the columns, the foot. `back` is the link to the back numbers, if the build has any. */
 export function paperHtml(ed: Edition, files: Cuts, back?: string): string {

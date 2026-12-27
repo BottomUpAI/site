@@ -207,6 +207,21 @@
  ],
  "town": [
   {
+   "id": "t-squint",
+   "kind": "town",
+   "fiction": true,
+   "form": "person",
+   "kicker": "Persons of the Town",
+   "head": "The Commodore",
+   "body": [
+    "Commodore Ambrose Squint came to Quillon Mole aboard nothing. The Harbor Board has no record of his ship. The Commodore, applied to, has no record of the Harbor Board.",
+    "He brought one trunk, and has asked the porter not to discuss it. He lodges over the chandler's, where he is writing a history of the town at night, aloud. Several persons have been warned that they are in it.",
+    "One eye is shut. There are six accounts of how it came to be so, four of them sworn, and two concerning the same goose. He says only that it is off watch.",
+    "He has a scorpion on one arm and a pillar of solemn creatures on the other, and takes the creatures' advice in navigation. He has been asked to leave the Chapel, the Fish Market and a christening, and was thanked at each for coming.",
+    "This paper will put a question to him whenever he can be found, and will print what he says, there being no way to stop him."
+   ]
+  },
+  {
    "id": "t-ships",
    "kind": "town",
    "fiction": true,
@@ -385,6 +400,7 @@
   }
  ],
  "order": [
+  "t-squint",
   "n-lead",
   "n-wall",
   "n-menu",

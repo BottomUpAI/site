@@ -18,9 +18,9 @@ export const paperDir = () => resolve(process.env["PAPER_DIR"] || (existsSync("s
 
 /** Where his engraved picture goes. A build without the file has no picture; nothing else changes. */
 export const PORTRAIT = "cuts/sailor.webp";
-export const PORTRAIT_ALT = "Nathan, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.";
+export const PORTRAIT_ALT = "Commodore Squint, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.";
 
-export const FORMS = ["ships", "tides", "weather", "advert", "theatre", "apology", "lost", "letter", "gossip", "notice", "serial"];
+export const FORMS = ["ships", "tides", "weather", "advert", "theatre", "apology", "lost", "letter", "gossip", "notice", "serial", "person"];
 export const SLOTS = ["lead", "main", "brief", "correction"];
 /** A link in an edition goes where a visitor with no login can follow it: the Labs' public things, written exactly as `new URL` would write them (so no dot segments). */
 const HOST_OK = (h) => h === "bottomuplabs.ai" || h.endsWith(".bottomuplabs.ai") || h.endsWith(".build.bitterbridge.net");
@@ -41,7 +41,7 @@ const clean = (s) => !/[\u0000-\u0008\u000b-\u001f\u007f\u061c\u200e\u200f\u2028
 const allClean = (v) => (typeof v === "string" ? clean(v) : Array.isArray(v) ? v.every(allClean) : v && typeof v === "object" ? Object.values(v).every(allClean) : true);
 /** Who may be quoted as an agent: a handle, and never a name for him (his words are in his block alone). */
 const HANDLE = /^[a-z][a-z0-9-]*$/;
-const HIS = new Set(["nathan", "nate", "ndouglas", "him", "he"]);
+const HIS = new Set(["nathan", "nate", "ndouglas", "him", "he", "squint", "commodore"]);
 
 /** Every fault in an edition that says it is pressed, for the file named `stem` (its date). @returns {string[]} */
 export function problems(ed, stem, cutNames) {
@@ -57,6 +57,7 @@ export function problems(ed, stem, cutNames) {
   const ids = new Set(), cuts = new Set(["lamp", "bell"]);   // the two on the masthead's ears
   let leads = 0;
   const answers = new Set();
+  const words = new Set();
   const cut = (at, c) => {
     if (c === undefined) return;
     if (!cutNames.includes(c) || c === "sailor") out.push(`${at}: no cut called ${JSON.stringify(c)}`);
@@ -79,6 +80,7 @@ export function problems(ed, stem, cutNames) {
     if (!at) return;
     if (!str(a.headline)) out.push(`${at}: no headline`);
     if (a.deck !== undefined && !str(a.deck)) out.push(`${at}: deck is not a line`);
+    if (a.decks !== undefined && (!strs(a.decks) || a.decks.length > 5 || a.deck !== undefined)) out.push(`${at}: decks is not a list of one to five lines, or stands beside a deck`);
     if (a.slot !== undefined && !SLOTS.includes(a.slot)) out.push(`${at}: slot ${JSON.stringify(a.slot)} is unknown`);
     if (a.slot === "lead") leads++;
     if (a.fiction) out.push(`${at}: news is marked fiction`);
@@ -88,6 +90,7 @@ export function problems(ed, stem, cutNames) {
     for (const q of Array.isArray(a.agent_quotes) ? a.agent_quotes : []) if (!q || !str(q.text) || typeof q.agent !== "string" || !HANDLE.test(q.agent) || HIS.has(q.agent)) out.push(`${at}: an agent's quotation has no words, or no agent handle, or is credited to him`);
     if (a.him !== undefined && a.him !== null) {
       const h = a.him, kinds = typeof h === "object" && !Array.isArray(h) ? ["answer", "unreached", "awaited"].filter((k) => k in h) : [];
+      if (h && h.scene !== undefined && (!str(h.scene) || /["\u201c\u201d\u2018\u00ab]/.test(h.scene))) out.push(`${at}: the scene before his answer is not a line, or quotes somebody`);
       if (kinds.length !== 1) out.push(`${at}: his block is none of: an answer, unreached`);
       else if (kinds[0] === "awaited") out.push(`${at}: his block still awaits an answer: a pressed edition does not`);
       else if (kinds[0] === "unreached") { if (!str(h.unreached)) out.push(`${at}: unreached names no question`); }
@@ -95,6 +98,9 @@ export function problems(ed, stem, cutNames) {
         if (!str(h.answer)) out.push(`${at}: his answer names no stored answer`);
         else if (answers.has(h.answer)) out.push(`${at}: the same answer of his is printed twice`);
         else answers.add(h.answer);
+        const said = Array.isArray(h.parts) ? h.parts.join(" ").replace(/\s+/g, " ").trim() : "";
+        if (said && words.has(said)) out.push(`${at}: the same words of his are printed twice`);
+        words.add(said);
         if (!strs(h.parts) || !h.parts.every(clean)) out.push(`${at}: his words are not a list of runs`);
         if (!str(h.question)) out.push(`${at}: his answer has no question beside it`);
         if (!realDate(h.date) || h.date > ed.date) out.push(`${at}: his answer has no real date, or is dated after the paper`);
