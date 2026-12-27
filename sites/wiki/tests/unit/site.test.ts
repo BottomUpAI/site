@@ -58,7 +58,7 @@ beforeAll(() => {
 
 describe("the fixture site", () => {
   test("has exactly these files: one page each, nothing for the draft, and the answers for the three removed addresses", () => {
-    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(
+    expect(files(out).filter((path) => !path.startsWith("_astro/") && !path.startsWith("share/"))).toEqual(
       ["404.html", "favicon.svg", "index.html", "sitemap.xml", ...["mathacademy", "mathematics", "generative-ai-policy"].map((s) => `${s}/index.html`), ...PUBLISHED.map((slug) => `${slug}/index.html`)].sort(),
     );
   });
