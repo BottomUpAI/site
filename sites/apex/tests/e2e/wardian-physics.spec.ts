@@ -40,7 +40,7 @@ test("snow: the shader and the processor version agree, and the six arms are ali
 test("copper: the four arms are alike (the phase-field's four-fold anisotropy, on the field)", async ({ page }) => {
   const L = 192;
   await open(page, `drawer=copper&L=${L}&noise=0`);
-  await grow(page, 1800);
+  await grow(page, 3200);
   const g = await field(page), m = L / 2;
   // reach along the four diagonals (the arms run along the lattice diagonals; the picture is turned to show them upright)
   const reach = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([dx, dy]) => { let r = 0; for (let s = 1; s < m - 3; s++) if (g[((m + dy! * s) * L + m + dx! * s) * 4]! > 0.5) r = s; return r; });
