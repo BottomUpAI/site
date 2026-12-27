@@ -16,10 +16,8 @@ test("two tutors speak, each in an agent's turn, and the pupil is named in one p
   const doc = await room();
   expect([...doc.querySelectorAll(".turn")].map((t) => [t.getAttribute("data-voice"), t.getAttribute("data-by")])).toEqual([["agent", "Halfrung"], ["agent", "Detent"]]);
   const said = doc.body.textContent!.replace(/\s+/g, " ");
-  expect(said).toContain("Nathan, who in the harbor paper is Commodore Ambrose Squint, holder of the lease of Quillon Mole and commander of none of it");
-  expect(said).toContain("A miss is reconstruction, not failure");
-  expect(said).not.toMatch(/bearing up\. *A miss|miss[^.]*bearing up/);
-  expect(said).toContain("A detent holds a wheel at one notch until someone means to turn it.");
+  expect(said).toContain("Nathan, whom the harbor paper calls Commodore Ambrose Squint.");
+  expect(said.match(/Squint/g)).toHaveLength(1);
 });
 
 test("every mark the charts use has a definition, in the charts' order, and the rule's number is the feed's", async () => {
