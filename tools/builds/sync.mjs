@@ -293,10 +293,12 @@ export async function plan({ builds, file, pictures, domain, approveApps = [] })
     } catch {}
     if (current && (await sameLook(sharp, current, jpeg))) jpeg = current;
     else result.writes.set(file_, jpeg);
-    fresh.push(r.entry);
     const was = old.get(r.entry.id);
+    // a short name for the wall (public-things.mjs `short`) is set by hand and survives a refresh, kept next to the line
+    const entry = was?.short ? Object.fromEntries(Object.entries(r.entry).flatMap(([k, v]) => (k === "line" ? [[k, v], ["short", was.short]] : [[k, v]]))) : r.entry;
+    fresh.push(entry);
     if (!was) result.added.push(name);
-    else if (JSON.stringify(was) !== JSON.stringify(r.entry) || result.writes.has(file_)) result.updated.push(name);
+    else if (JSON.stringify(was) !== JSON.stringify(entry) || result.writes.has(file_)) result.updated.push(name);
   }
   // Refused builds keep their existing entry as it was.
   for (const id of kept) if (old.has(id)) fresh.push(old.get(id));
