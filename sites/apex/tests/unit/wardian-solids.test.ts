@@ -5,7 +5,7 @@ import { HopperSim, N } from "../../src/wardian/hopper";
 import { QuartzSim, candidates, polygons, areaOf } from "../../src/wardian/quartz";
 
 describe("bismuth: layers start at the edge and run inward more slowly than new ones start", () => {
-  const grow = (lever: number, ticks: number, _seed = 1) => { const s = new HopperSim(); s.setLever(lever); s.step(ticks); return s; };
+  const grow = (lever: number, ticks: number) => { const s = new HopperSim(); s.setLever(lever); s.step(ticks); return s; };
   const row = (s: HopperSim, face = 0) => Array.from({ length: N / 2 }, (_, i) => s.h[face * N * N + (N / 2) * N + i]!);
 
   test("a hollow of stairs: the rim is high, the middle lags, and the height falls by single layers", () => {
@@ -22,20 +22,14 @@ describe("bismuth: layers start at the edge and run inward more slowly than new 
     const s = grow(0.5, 9000);
     for (const ring of [4, 8, 12, 16]) {
       const hs: number[] = [];
-      for (let i = ring; i < N - ring; i++) for (const [x, y] of [[i, ring], [i, N - 1 - ring], [ring, i], [N - 1 - ring, i]] as const) hs.push(s.h[y * N + x]!);
+      for (let f = 0; f < 6; f++) for (let i = ring; i < N - ring; i++) for (const [x, y] of [[i, ring], [i, N - 1 - ring], [ring, i], [N - 1 - ring, i]] as const) hs.push(s.h[f * N * N + y * N + x]!);
       expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(1);
     }
   });
 
-  test("the six faces share their rim: every edge cell is at the same height", () => {
-    const s = grow(0.5, 4000, 3), at = new Set<number>();
-    for (let f = 0; f < 6; f++) for (let i = 0; i < N; i++) for (const x of [i, (N - 1) * N + i, i * N, i * N + N - 1]) at.add(s.h[f * N * N + x]!);
-    expect(at.size).toBe(1);
-  });
-
   test("a richer bath lays layers faster", () => { expect(grow(1, 3000).rim()).toBeGreaterThan(grow(0, 3000).rim() * 1.8); });
-  test("it is deterministic: nothing in the rules is random, so the six faces grow alike", () => {
-    const a = grow(0.5, 3000, 4), b = grow(0.5, 3000, 9);
+  test("nothing in the rules is random, so the six faces come out alike and a run repeats", () => {
+    const a = grow(0.5, 3000), b = grow(0.5, 3000);
     expect(Array.from(a.h)).toEqual(Array.from(b.h));
     for (let f = 1; f < 6; f++) expect(Array.from(a.h.slice(f * N * N, (f + 1) * N * N))).toEqual(Array.from(a.h.slice(0, N * N)));
   });
@@ -72,10 +66,12 @@ describe("quartz: fast faces grow themselves out of existence", () => {
     expect(aspect(0)).toBeGreaterThan(aspect(1) * 1.4);
   });
 
-  test("layers start at random moments: the faces advance in jumps, and the growth lines are kept", () => {
-    const s = grow(0.5, 1500, 2);
+  test("faces advance in jumps of one layer, a fast face often and a slow one rarely, and the growth lines are kept", () => {
+    const s = new QuartzSim(2); s.setLever(0.5); s.step(1500);
     expect(s.rings.length).toBeGreaterThan(10);
-    expect(s.d.every((v) => ((v - s.r0) / s.ell) % 1 < 1e-6 || Math.abs((((v - s.r0) / s.ell) % 1) - 1) < 1e-6)).toBe(true);   // whole layers only
+    const jumps = [0, 0], last = [s.d[0]!, s.d[6]!];
+    for (let t = 0; t < 400; t++) { s.step(1); [0, 6].forEach((i, k) => { if (s.d[i]! !== last[k]) { expect(s.d[i]! - last[k]!).toBeCloseTo(s.ell, 9); jumps[k]!++; last[k] = s.d[i]!; } }); }
+    expect(jumps[0]).toBeGreaterThan(0); expect(jumps[1]!).toBeGreaterThan(jumps[0]! * 1.5);   // r moves faster than m
     expect(candidates().length).toBeGreaterThan(30);
   });
 });

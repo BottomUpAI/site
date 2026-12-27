@@ -1,5 +1,5 @@
 // The crystals page, drawn on the graphics chip. One canvas and one context for all the drawers; each drawer is a Specimen (snow.ts,
-// hopper.ts, dendrite.ts) that owns its textures while it is open. This file does the pacing: a few ticks a frame that a governor
+// hopper.ts, quartz.ts, dendrite.ts) that owns what it holds while it is open (bismuth and quartz are small models on the processor that the chip only draws). This file does the pacing: a few ticks a frame that a governor
 // scales to what the device manages (about 50 a second is the aim), nothing while the tray is off screen or the tab hidden, a finished
 // crystal left alone (no ticks, no draws), and then a slow fade and a quiet start of the next.
 import type { GL } from "./gl.ts";

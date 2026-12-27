@@ -13,11 +13,11 @@ const D = [
   { id: "bismuth", name: "Bismuth", img: bismuth,
     alt: "A cube of bismuth from above, each face stepped down in nested squares like a hollow stair, the treads silver, gold, pink, violet and blue, the risers in shadow.",
     habit: ["flat faces", "stairs", "a hollow"],
-    line: "Put in: new layers start at a face's edges and run inward, slower where the solution is thin. Came out: the stairs and the hollow (the oxide colours are ours)." },
+    line: "Put in: a layer starts on a clock at each face's edge and runs inward at a speed set by the supply, which the layers use up. Came out: the terraced hollow (the oxide colours are ours)." },
   { id: "copper", name: "Copper", img: copper,
     alt: "A copper dendrite, bright orange on dark blue: four straight arms along the axes from a small centre, each hung with short side branches that stand off it at right angles.",
     habit: ["a stub", "a tree", "a fern"],
-    line: "Put in: a phase-field rule for a freezing metal with a four-fold stiffness, and a little noise. Came out: four arms on the axes with side branches; the lever cools the whole bath." },
+    line: "Put in: a phase-field rule for a freezing metal with a four-fold stiffness, and noise. Came out: four arms on the axes with side branches; the lever cools the whole bath." },
   { id: "quartz", name: "Quartz", img: quartz,
     alt: "A prism of clear quartz rising from dark rock: six flat sides and a pointed end of flat faces, glass-clear with a thin coloured edge and faint lines across its sides.",
     habit: ["a long prism", "a prism", "a stubby prism"],
@@ -63,8 +63,8 @@ const first = D.find((d) => d.id === "snow")!;   // the drawer that is open when
     <summary>Sources</summary>
     <p>Computed in your browser, nothing fetched. The lever is how rich the bath is; left alone it rises as the crystal grows. Nothing is measured against a real specimen. Credits has the people and what we read of each.</p>
     <ul>
-      <li><b>Snow:</b> Gravner and Griffeath, <i>Modeling snow crystal growth II</i> (2008), their rules and the numbers of their Fig. 9, on a hexagonal lattice.</li>
-      <li><b>Bismuth:</b> six faces, each a field of layer heights. A cell beside a step fills fast, a cell on a flat terrace waits for a nucleus (Burton, Cabrera and Frank), and a face is fed from its edges (Berg, 1938). The oxide colour law is ours.</li>
+      <li><b>Snow:</b> Gravner and Griffeath, <i>Modeling snow crystal growth II</i> (2008), their rules and the numbers of their Fig. 9 (nudged for each flake), on a hexagonal lattice.</li>
+      <li><b>Bismuth:</b> six faces, each a field of layer heights. A cell beside a step fills at a speed set by the local supply; a flat terrace does not grow; a face is fed from its edges and uses its supply up, so its middle falls behind (Berg, 1938, the usual account of hopper crystals; not read). The clock at the edges, the speeds and the oxide's colour law are ours.</li>
       <li><b>Copper:</b> a phase-field model of the form Kobayashi gave in 1993. The numbers are ours.</li>
       <li><b>Quartz:</b> flat faces moving outward at speeds we chose (the kinetic Wulff construction, where surface energy is replaced by growth speed). Which faces survive is the result.</li>
     </ul>

@@ -3,7 +3,7 @@
 //   tau dp/dt = div(e^2 grad p) - d/dx(e e' p_y) + d/dy(e e' p_x) + p (1 - p) (p - 1/2 + m(T)),   m(T) = (a / pi) atan(g (Teq - T)),
 //   dT/dt = lap T + K dp/dt,                                 with e(theta) = e0 (1 + delta cos(4 theta)), theta the direction of grad p.
 // The cross terms are what -dF/dp is for the energy F = 1/2 e(theta)^2 |grad p|^2 (their signs checked against the FiPy documentation's anisotropic example). The four-fold
-// e(theta) is the whole of the anisotropy (a cubic metal): it stands the arms on the axes. Side branches come from a small noise in the driving term.
+// e(theta) is the whole of the anisotropy (a cubic metal): it stands the arms on the axes. Side branches come from noise in the driving term (a strong one: about as large as the drive).
 // The lever cools the whole bath: it is added to (Teq - T) everywhere.
 import { program, target, pass, read, upload, type GL, type Target } from "./gl.ts";
 
@@ -12,7 +12,8 @@ precision highp float; precision highp int;
 uniform sampler2D S; uniform int iL, iTick; uniform float tau, e0, delta, kk, alpha, gam, teq, dx, dt, noise, t0, cool;
 out vec4 o;
 vec2 at(ivec2 p) { return texelFetch(S, clamp(p, ivec2(0), ivec2(iL - 1)), 0).rg; }
-float hash(ivec2 v) { return fract(sin(dot(vec2(v) + float(iTick) * 0.37, vec2(12.9898, 78.233))) * 43758.5453); }
+uvec3 pcg3d(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
+float hash(ivec2 v) { return float(pcg3d(uvec3(uint(v.x), uint(v.y), uint(iTick))).x) * (1.0 / 4294967296.0); }   // an integer hash: a sin() of a big number is not alike on every chip
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy); vec2 s = at(p);
   if (p.x < 2 || p.y < 2 || p.x > iL - 3 || p.y > iL - 3) { o = vec4(0.0, t0, 0.0, 0.0); return; }
@@ -21,8 +22,8 @@ void main() {
   float px = (E - W) / (2.0 * dx), py = (N - S_) / (2.0 * dx), g2 = px * px + py * py, h2 = dx * dx;
   float pxx = (E + W - 2.0 * c) / h2, pyy = (N + S_ - 2.0 * c) / h2, pxy = (NE - NW - SE + SW) / (4.0 * h2);
   float lap = (4.0 * (E + W + N + S_) + NE + NW + SE + SW - 20.0 * c) / (6.0 * h2);          // the nine-point Laplacian: no direction of its own
-  // div(e^2 grad p) + dx(e e' p_y) - dy(e e' p_x), with e a function of the direction theta of grad p, written out:
-  //   e^2 lap p + 2 e e' (grad theta . grad p) + (e'^2 + e e'') (theta_x p_y - theta_y p_x)
+  // div(e^2 grad p) - dx(e e' p_y) + dy(e e' p_x), with e a function of the direction theta of grad p, written out:
+  //   e^2 lap p + 2 e e' (grad theta . grad p) - (e'^2 + e e'') (theta_x p_y - theta_y p_x)
   float div = e0 * e0 * (1.0 + delta) * (1.0 + delta) * lap;
   if (g2 > 1e-6) {
     float th = atan(py, px), c4 = cos(4.0 * th), s4 = sin(4.0 * th);
@@ -77,7 +78,7 @@ export class Dendrite {
   }
   start(seed: number) {
     const { L, g } = this; this.seed = seed; this.ticks = 0; this.reached = 0; this.view = 40;
-    this.setLever(0.5);
+    this.setLever(0);
     const d = new Float32Array(L * L * 2);
     for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const i = (y * L + x) * 2, r = Math.hypot(x - L / 2, y - L / 2); d[i] = r < 4 ? 1 : 0; d[i + 1] = this.t0(); }
     upload(g, this.a, d, 2);

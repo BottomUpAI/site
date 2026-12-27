@@ -73,6 +73,7 @@ test("copper: the lever is a cause: a rich bath and a lean one grow different tr
 for (const drawer of ["bismuth", "quartz"]) {
   test(`${drawer}: the model runs on the processor and the chip draws it (the picture changes as it grows)`, async ({ page }) => {
     await open(page, `drawer=${drawer}`);
+    await page.evaluate(() => { (window as unknown as { __wc: { spec: { spin: number } } }).__wc.spec.spin = 0; });   // the picture must change because the crystal grew, not because it turns
     await grow(page, 1);
     const a = await page.locator("canvas.wc-canvas").screenshot();
     const p = await grow(page, drawer === "bismuth" ? 7000 : 600);

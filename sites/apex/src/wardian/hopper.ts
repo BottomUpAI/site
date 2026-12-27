@@ -2,14 +2,15 @@
 // Each face is N x N cells; a cell's height is the number of layers it has laid. What is put in:
 //  - the dissolved stuff c on a face spreads sideways (D), is used up where layers are laid (Q a layer), and is held at the bath's richness sigma at the face's
 //    edge (open to the bath) and slowly restored from the bath everywhere (kappa): so a face is fed from its rim and its middle falls behind (Berg, 1938);
-//  - a cell beside a higher cell (a step) fills at k2 c; a cell on a flat terrace waits for a nucleus, at k1 exp(-B/c) (Burton, Cabrera and Frank), which is
-//    next to never where c is low; the cells of the cube's edges and corners, where two faces meet, are fed from the bath and lay a layer every 1/(ke sigma) ticks.
-// Nothing else: no terrace, hollow or rim is drawn. New layers start at the rim and run inward at k2 c cells a tick, slower where c is low, so they bunch.
+//  - a cell beside a higher cell (a step) fills at k2 c; a cell on a flat terrace does not grow at all (a new layer there would need a nucleus, which is left out: it
+//    would only add islands); the cells of the cube's edges and corners, where two faces meet, are fed from the bath and lay a layer every 1/(ke sigma) ticks, all alike.
+// So what is put in is a clock at the rim and a step speed set by the supply; what comes out is whether the stairs bunch, how deep the hollow is and how it
+// fills: new layers start at the rim and run inward at k2 c cells a tick, slower where c is low, so they bunch.
 // The six faces share their rim (every edge cell is fed the same way and keeps in step); the crystal is the cube cut by all six height fields.
 import { program, target, pass, upload, type GL, type Target } from "./gl.ts";
 
 export const N = 64;
-export const K = { k1: 0.0025, k2: 0.018, ke: 0.004, B: 5, Q: 0.07, D: 0.2, kap: 0.0003, tpf: 3.3, reach: 26 };
+export const K = { k2: 0.018, ke: 0.004, Q: 0.07, D: 0.2, kap: 0.0003, tpf: 3.3, reach: 26 };
 export const SIGMA: [number, number] = [0.6, 1];
 
 /** The six faces' heights, on the processor (a face is 2k + (negative side), its lateral axes (k+1)%3 and (k+2)%3). */
@@ -21,7 +22,7 @@ export class HopperSim {
   /** The lever: how rich the bath is, and with it how fast things happen. */
   setLever(v: number) { const x = Math.max(0, Math.min(1, v)); this.sigma = SIGMA[0] + (SIGMA[1] - SIGMA[0]) * x; this.gain = 0.6 + 0.8 * x; }
   step(m = 1) {
-    const { k1, k2, ke, B, Q, D, kap } = K, g = this.gain, s = this.sigma;
+    const { k2, ke, Q, D, kap } = K, g = this.gain, s = this.sigma;
     for (let t = 0; t < m; t++) {
       this.ticks++;
       const { h, f, c, h2, f2, c2 } = this;
@@ -33,7 +34,7 @@ export class HopperSim {
         }
         const cc = c[x]!, hn = Math.max(h[x - 1]!, h[x + 1]!, h[x - N]!, h[x + N]!);
         let cn = cc + D * (c[x - 1]! + c[x + 1]! + c[x - N]! + c[x + N]! - 4 * cc) + kap * (s - cc), ff = f[x]!, hh = h[x]!;
-        const r = (hn > hh ? k2 * cc : k1 * Math.exp(-B / Math.max(cc, 0.02))) * g;
+        const r = (hn > hh ? k2 * cc : 0) * g;
         ff += r; cn -= Q * r;
         if (ff >= 1) { ff -= 1; hh++; }
         h2[x] = hh; f2[x] = ff; c2[x] = Math.max(cn, 0);
@@ -48,7 +49,7 @@ export class HopperSim {
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int;
-uniform sampler2D S; uniform float W0, dl, half_, tnow;   // the atlas of heights; the seed's half-width; a layer's thickness; the faces' lateral half-width
+uniform sampler2D S; uniform float W0, dl, half_;   // the atlas of heights; the seed's half-width; a layer's thickness; the faces' lateral half-width
 vec4 cellAt(int face, vec2 ab) { ivec2 c = clamp(ivec2(floor((ab * 0.5 + 0.5) * ${N}.0)), ivec2(0), ivec2(${N - 1})); return texelFetch(S, ivec2(c.x + (face % 3) * ${N}, c.y + (face / 3) * ${N}), 0); }
 vec2 lat(vec3 P, int k) { return k == 0 ? P.yz : k == 1 ? P.zx : P.xy; }
 bool fails(vec3 P, int k) { float s = P[k]; return abs(s) > W0 + dl * cellAt(2 * k + (s < 0.0 ? 1 : 0), lat(P, k) / half_).r; }
@@ -108,14 +109,14 @@ void main() {
 
 export class Hopper {
   g: GL; sim = new HopperSim(); atlas: Target; drawP: WebGLProgram; buf = new Float32Array(3 * N * 2 * N * 2);
-  tpf = K.tpf; yaw = 0.6; pitch = -0.5; spin = 0.012; moved = false; W0 = 1; dl = 0.11;
+  tpf = K.tpf; yaw = 0.6; pitch = -0.5; spin = 0.012; W0 = 1; dl = 0.11; private up = -1;
   constructor(g: GL) { this.g = g; this.drawP = program(g, DRAW); this.atlas = target(g, 3 * N, 2 * N, 2); }
   start(seed: number) {   // nothing in the rules is random: the seed only turns the crystal to its first view
-    this.sim = new HopperSim(); this.sim.setLever(0); this.yaw = (seed % 628) / 100; this.pitch = -0.5; this.moved = false; }
+    this.sim = new HopperSim(); this.sim.setLever(0); this.yaw = (seed % 628) / 100; this.pitch = -0.5 }
   setLever(v: number) { this.sim.setLever(v); }
-  step(n: number) { this.sim.step(n); }
+  step(n: number) { const t0 = performance.now(); for (let i = 0; i < n; i++) { this.sim.step(1); if (performance.now() - t0 > 6) break; } }   // a slow device takes longer, not more of each frame
   progress() { return Math.min(1, this.sim.rim() / K.reach); }
-  turn(dx: number, dy: number) { this.yaw += dx * 0.008; this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch + dy * 0.008)); this.moved = true; }
+  turn(dx: number, dy: number) { this.yaw += dx * 0.008; this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch + dy * 0.008)) }
   draw(w: number, h: number, tick = true) {
     const { g, sim, buf } = this, now = Math.max(sim.ticks, 1);
     let lo = 1e9; for (let face = 0; face < 6; face++) lo = Math.min(lo, sim.h[face * N * N + (N / 2) * N + N / 2]!);
@@ -125,10 +126,10 @@ export class Hopper {
       const x = face * N * N + j * N + i, o = ((j + Math.floor(face / 3) * N) * 3 * N + i + (face % 3) * N) * 2;
       buf[o] = sim.h[x]!; buf[o + 1] = Math.min(1, (now - sim.layerT[sim.h[x]!]!) / span);
     }
-    upload(g, this.atlas, buf, 2);
+    if (this.up !== sim.ticks) { this.up = sim.ticks; upload(g, this.atlas, buf, 2); }
     const half = this.W0 + this.dl * sim.rim() + 0.001, cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     const rot = [cy, sy, 0, -sy * cp, cy * cp, sp, sy * sp, -cy * sp, cp];   // the columns: where the screen's right, forward and up go (yaw about the vertical, then pitch)
-    pass(g, this.drawP, null, { S: this.atlas, W0: this.W0, dl: this.dl, half_: half, tnow: now, px: [w, h], rot, rb: half * 1.75, film0: 50, film1: 215 }, w, h);
+    pass(g, this.drawP, null, { S: this.atlas, W0: this.W0, dl: this.dl, half_: half, px: [w, h], rot, rb: half * 1.75, film0: 50, film1: 215 }, w, h);
   }
   dispose() { const { gl } = this.g; gl.deleteTexture(this.atlas.tex); gl.deleteFramebuffer(this.atlas.fbo); this.g.bytes = 0; }
 }

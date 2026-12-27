@@ -52,7 +52,7 @@ export const areaOf = (poly: V[]) => { let s: V = [0, 0, 0]; for (let k = 1; k +
 
 export class QuartzSim {
   p = candidates(); d: number[]; ticks = 0; sigma = 0.8; seed: number; ell = 0.12; r0 = 0.5; dt = 0.002;
-  next: number[];   // when each face next starts a layer (the time between layers is v/ell, give or take 40 percent)
+  next: number[];   // when each face next starts a layer (the time between layers is ell/v, give or take 40 percent)
   rings: number[] = [];   // heights on the prism where a termination face last started a layer: the growth lines
   constructor(seed = 1) { this.seed = seed >>> 0; this.d = this.p.map(() => this.r0); this.next = this.p.map((_, i) => this.rand() * this.ell / this.speed(i)); }
   rand() { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296; }
@@ -66,7 +66,7 @@ export class QuartzSim {
         this.next[i]! = now + ((0.6 + 0.8 * this.rand()) * this.ell) / this.speed(i);
         this.d[i]! += this.ell;
         if (i === 6 || i === 7) {   // one r and one z face (the first of each), on the prism face beside them
-           const dm = this.d[0]!, z = (this.d[i]! - dm * Math.cos(R(ALPHA))) / Math.sin(R(ALPHA)); if (z > 0) { this.rings.push(z); if (this.rings.length > 48) this.rings.shift(); } }
+           const dm = this.d[i === 6 ? 0 : 1]!, z = (this.d[i]! - dm * Math.cos(R(ALPHA))) / Math.sin(R(ALPHA)); if (z > 0) { this.rings.push(z); if (this.rings.length > 48) this.rings.shift(); } }
       }
     }
   }
@@ -78,9 +78,9 @@ const NP = candidates().length;
 // pl holds only the faces that are alive, the prism's first; iact of them, and the floor after
 const DRAW = `#version 300 es
 precision highp float; precision highp int;
-uniform vec4 pl[${NP}]; uniform int iact, inm; uniform vec4 rg[12]; uniform vec2 px; uniform vec3 cam, fw, rt, up; uniform float tnow;
+uniform vec4 pl[${NP}]; uniform int iact, inm; uniform vec4 rg[12]; uniform vec2 px; uniform vec3 cam, fw, rt, up;
 out vec4 o;
-const vec3 IOR = vec3(1.536, 1.553, 1.575);   // quartz is about 1.544 to 1.553 from red to blue; the spread is made three times too wide so that the rim shows
+const vec3 IOR = vec3(1.536, 1.553, 1.575);   // quartz is about 1.54 to 1.55 (ordinary and extraordinary); a spread across the colours is made up, and wide, so that a rim shows
 vec3 env(vec3 d) {   // a studio: a big soft lamp upper left, a window on the right, a cold strip behind, dark below
   vec3 e = mix(vec3(0.12, 0.15, 0.22), vec3(0.8, 0.92, 1.1), smoothstep(-0.3, 0.9, d.z));
   e += vec3(1.0, 0.95, 0.88) * 2.4 * smoothstep(0.55, 0.9, dot(d, normalize(vec3(-0.6, 0.5, 0.7))));
@@ -118,7 +118,7 @@ vec3 path(vec3 p, vec3 d, float ior) {   // inside the glass: out by refraction,
     p += d * t1; vec3 n = normalOf(i1);
     if (i1 == iact) return mix(vec3(0.05, 0.055, 0.07), env(vec3(0.0, 0.0, 1.0)) * 0.2, 0.4) * k;   // the base: the glass meets the rock, which it half mirrors
     vec3 r = refract(d, -n, ior);
-    if (dot(r, r) > 0.0) { float c = clamp(-dot(d, -n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - c, 5.0); return env(r) * k * (1.0 - F) + env(reflect(d, n)) * 0.0; }
+    if (dot(r, r) > 0.0) { float c = clamp(-dot(d, -n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - c, 5.0); return env(r) * k * (1.0 - F); }
     d = reflect(d, n); p += d * 1e-3; k *= 0.97;   // total internal reflection
   }
   return env(d) * k * 0.5;
@@ -146,16 +146,16 @@ void main() {
 }`;
 
 export class Quartz {
-  g: GL; sim = new QuartzSim(1); drawP: WebGLProgram; tpf = 0.7; yaw = 0.7; spin = 0.004; elev = 0.17; moved = false;
+  g: GL; sim = new QuartzSim(1); drawP: WebGLProgram; tpf = 0.7; yaw = 0.7; spin = 0.004; elev = 0.17;
   private body = this.sim.body(); private bt = -1; private size = 1; private cz = 0.3;
   constructor(g: GL) { this.g = g; this.drawP = program(g, DRAW); }
-  start(seed: number) { this.sim = new QuartzSim(seed); this.sim.setLever(0); this.bt = -1; this.yaw = (seed % 628) / 100; this.moved = false; this.look(); }
+  start(seed: number) { this.sim = new QuartzSim(seed); this.sim.setLever(0); this.bt = -1; this.yaw = (seed % 628) / 100; this.look(); }
   setLever(v: number) { this.sim.setLever(v); }
   step(n: number) { this.sim.step(n); }
   private look() { if (this.sim.ticks - this.bt >= 8 || this.bt < 0) { this.body = this.sim.body(); this.bt = this.sim.ticks; } }
   /** Growth is by size, seen on a log scale: the pebble's change of shape is early, the prism's lengthening is long. */
   progress() { this.look(); return Math.max(0, Math.min(1, Math.log(this.body.top / this.sim.r0) / Math.log(22))); }
-  turn(dx: number, dy: number) { this.yaw += dx * 0.008; this.elev = Math.max(0.05, Math.min(1.2, this.elev + dy * 0.006)); this.moved = true; }
+  turn(dx: number, dy: number) { this.yaw += dx * 0.008; this.elev = Math.max(0.05, Math.min(1.2, this.elev + dy * 0.006)) }
   draw(w: number, h: number, tick = true) {
     this.look(); const { sim, body } = this;
     if (tick) this.yaw += this.spin;
@@ -166,7 +166,7 @@ export class Quartz {
     const pl = new Float32Array(NP * 4), rg = new Float32Array(48).fill(-1);
     let n = 0, nm = 0; sim.p.forEach((q, i) => { if (!body.alive[i]) return; pl.set([q.n[0], q.n[1], q.n[2], sim.d[i]!], n++ * 4); if (q.kind === "m") nm++; });
     sim.rings.forEach((z, i) => { rg[i] = z; });
-    pass(this.g, this.drawP, null, { pl, rg, iact: n, inm: nm, px: [w, h], cam, fw: f, rt: r, up: u, tnow: sim.ticks }, w, h);
+    pass(this.g, this.drawP, null, { pl, rg, iact: n, inm: nm, px: [w, h], cam, fw: f, rt: r, up: u }, w, h);
   }
   dispose() { /* nothing is held on the chip */ this.g.bytes = 0; }
 }

@@ -2,10 +2,10 @@
 // software renderer, slowly, so snow is grown here on the processor by the same rules the shader uses (src/wardian/snow-ref.ts;
 // tests/e2e/wardian-physics.spec.ts checks the shader against it) and handed to the page to draw; copper is grown by the page's own shader,
 // and bismuth and quartz by their own models in the page, tick by tick (the page's ?wctest&hold mode).
-//   node tools/wardian/grow.mjs <drawer> [--url http://localhost:4321] [--seed 7] [--stills] [--shots dir] [--frames dir --every 60] [--chunk 100]
+//   node tools/wardian/grow.mjs <drawer> [--url http://localhost:4321] [--seed 7] [--stills] [--shots dir] [--frames dir --nframes 240] [--chunk 100]
 // --stills  src/wardian/art/still-<drawer>.webp: the finished crystal, which scripts-off and reduced-motion visitors see
 // --shots   early, middle and late pictures of the whole page at 1180, 820 and 390 wide (dark), and one late picture in the light scheme
-// --frames  a numbered picture of the tray every `every` ticks, for the film
+// --frames  a numbered picture of the tray for each 1/nframes of the specimen's progress, for the film
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
@@ -15,7 +15,7 @@ import { snowParams } from "../../sites/apex/src/wardian/snow.ts";
 
 const args = process.argv.slice(2), drawer = args[0];
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
-const url = opt("url", "http://localhost:4321"), seed = +opt("seed", 7), chunk = +opt("chunk", drawer === "quartz" ? 20 : 100), every = +opt("every", 60), shots = opt("shots", ""), frames = opt("frames", ""), stills = args.includes("--stills");
+const url = opt("url", "http://localhost:4321"), seed = +opt("seed", 7), chunk = +opt("chunk", { quartz: 10, copper: 30, bismuth: 40 }[drawer] ?? 100), nframes = +opt("nframes", 240), shots = opt("shots", ""), frames = opt("frames", ""), stills = args.includes("--stills");
 const art = fileURLToPath(new URL("../../sites/apex/src/wardian/art/", import.meta.url));
 for (const d of [shots, frames]) if (d) mkdirSync(d, { recursive: true });
 
@@ -57,7 +57,7 @@ let pr = 0, t = 0, nextFrame = 0, f = 0;
 while (pr < 1 && t < 60000) {
   if (model) { model.lever(pr); model.step(chunk); pr = model.progress(); t = model.ticks(); }
   else { pr = await p.evaluate((c) => window.__wc.run(c), chunk); t += chunk; }
-  if (frames && t >= nextFrame) { nextFrame += every; if (model) await show(pr); await p.locator(".wc-canvas").screenshot({ path: `${frames}/${drawer}-${String(f++).padStart(4, "0")}.png` }); }
+  if (frames && pr >= nextFrame) { nextFrame += 1 / nframes; if (model) await show(pr); await p.locator(".wc-canvas").screenshot({ timeout: 240000, path: `${frames}/${drawer}-${String(f++).padStart(4, "0")}.png` }); }
   while (shots && marks.length && pr >= marks[0][0]) { if (model) { if (opt("save", "") && drawer === "snow") { writeFileSync(opt("save", ""), Buffer.from(model.pack().buffer)); writeFileSync(opt("save", "") + ".t", String(t)); } await show(pr); } await take(marks.shift()[1], pr); }
   if (t % (chunk * 20) === 0) console.log(drawer, "ticks", t, "progress", pr.toFixed(2));
 }

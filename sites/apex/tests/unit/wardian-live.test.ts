@@ -1,5 +1,5 @@
-// The live crystals (src/wardian): what the rules predict shows up in the numbers they make. The shaders cannot run here, so these run the same
-// arithmetic on the processor (snow-ref.ts, solid-ref.ts: the same rules, line for line); tests/e2e/wardian-physics.spec.ts runs the real
+// The live crystals (src/wardian): what the rules predict shows up in the numbers they make. The shaders cannot run here, so this runs the same
+// arithmetic on the processor (snow-ref.ts: the same rules, line for line); tests/e2e/wardian-physics.spec.ts runs the real
 // shaders in a browser and checks them against these. Nothing here knows a shape.
 import { describe, expect, test } from "vitest";
 import { SnowRef, hexd, rot60 } from "../../src/wardian/snow-ref";

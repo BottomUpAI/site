@@ -7,15 +7,15 @@ import { makeMap, paintCells, blit } from "./paint.ts";
 import type { Crystal } from "./engine.ts";
 
 export function startFlat(root: HTMLElement) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tray = root.querySelector<HTMLElement>("[data-tray]")!;
   const still = tray.querySelector<HTMLImageElement>("img")!;
   const lever = root.querySelector<HTMLInputElement>("[data-lever]")!;
   const again = root.querySelector<HTMLButtonElement>("[data-again]")!;
-  const drawers = [...root.querySelectorAll<HTMLButtonElement>("[data-drawer]")];
+  const drawers = [...root.querySelectorAll<HTMLButtonElement>("[data-drawer]")].filter((d) => calm || MINERALS.some((x) => x.id === d.dataset["drawer"]) || (d.remove(), false));   // the painter has no quartz: with motion that drawer is not offered (reduced motion shows stills, and quartz has one)
   const live = root.querySelector<HTMLElement>("[data-live]")!;
   const card = root.querySelector<HTMLElement>("[data-card]")!;
   const stills = JSON.parse(root.dataset["stills"] || "{}") as Record<string, { src: string; alt: string; line: string; w: number; h: number }>;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("wc-js");
 
   let m: Mineral = MINERALS[0]!;
@@ -30,7 +30,7 @@ export function startFlat(root: HTMLElement) {
 
   function show(id: string) {
     const s = stills[id]!;
-    card.textContent = "Put in: one dissolved substance that spreads, and one rate at which a crystal takes it up, set by how many neighbours are crystal. Came out: what you see. (Your browser cannot run the full model, so this is the first round's simpler drawing of it.)";
+    card.textContent = calm ? s.line : "Put in: one dissolved substance that spreads, and one rate at which a crystal takes it up, set by how many neighbours are crystal. Came out: what you see. (Your browser cannot run the full model, so this is the first round's simpler drawing of it.)";
     if (calm) { still.src = s.src; still.width = s.w; still.height = s.h; } // with motion the drawer's still is never fetched
     still.alt = s.alt; canvas?.setAttribute("aria-label", s.alt);
     drawers.forEach((d) => d.setAttribute("aria-pressed", String(d.dataset["drawer"] === id)));
@@ -39,9 +39,9 @@ export function startFlat(root: HTMLElement) {
 
   function grow(id: string) {
     gen++;
-    m = MINERALS.find((x) => x.id === id)!;
     show(id);
     if (calm) { canvas?.remove(); canvas = null; still.hidden = false; return; }
+    m = MINERALS.find((x) => x.id === id)!;
     manual = false; doneAt = 0; owed = 0; dirty = true;
     setLever(0);
     c = specimen(m, 0, 1 + ((Math.random() * 1e6) | 0));
@@ -89,7 +89,7 @@ export function startFlat(root: HTMLElement) {
     if (dirty && now - lastPaint > (cost > 10 ? 66 : 33)) { lastPaint = now; paint(); }
   }
 
-  drawers.forEach((d) => d.addEventListener("click", () => { grow(d.dataset["drawer"]!); say(`${MINERALS.find((x) => x.id === d.dataset["drawer"])!.name}.`); }));
+  drawers.forEach((d) => d.addEventListener("click", () => { grow(d.dataset["drawer"]!); say(`${d.textContent?.trim() ?? ""}.`); }));
   again.addEventListener("click", () => { const keep = manual, v = lever.value; grow(m.id); if (keep) { manual = true; lever.value = v; } say("Growing again."); });
   lever.addEventListener("input", () => {
     manual = true;

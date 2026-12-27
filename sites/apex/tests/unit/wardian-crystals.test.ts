@@ -86,8 +86,8 @@ describe("the page", () => {
   });
   test("every drawer has alt text and a line of what was put in", () => {
     for (const m of MINERALS) { expect(page).toContain(`id: "${m.id}"`); }
-    expect((page.match(/alt:\s*"/g) ?? []).length).toBe(MINERALS.length);
-    expect((page.match(/line:\s*"Put in:/g) ?? []).length).toBe(MINERALS.length);
+    expect((page.match(/alt:\s*"/g) ?? []).length).toBe(MINERALS.length + 1);   // and quartz, which only the live page has
+    expect((page.match(/line:\s*"Put in:/g) ?? []).length).toBe(MINERALS.length + 1);
   });
   test("every mineral has a lever range inside what was tested", () => {
     for (const m of MINERALS) { expect(m.sigma[0]).toBeLessThan(m.sigma[1]); expect(m.sigma[1]).toBeLessThanOrEqual(3); expect(sigmaAt(m, 0)).toBeCloseTo(m.sigma[0], 6); expect(sigmaAt(m, 1)).toBeCloseTo(m.sigma[1], 6); }
