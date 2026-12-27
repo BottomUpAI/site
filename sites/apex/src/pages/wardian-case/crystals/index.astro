@@ -1,0 +1,75 @@
+---
+// /wardian-case/crystals/: four drawers of crystals, each computed live in the visitor's browser (src/wardian/). Without
+// scripts the page is the still of each drawer; with reduced motion, the stills too. The one script is src/scripts/crystals.ts.
+import Base from "../../../layouts/Base.astro";
+import bismuth from "../../../wardian/art/still-bismuth.webp";
+import copper from "../../../wardian/art/still-copper.webp";
+import quartz from "../../../wardian/art/still-quartz.webp";
+import snow from "../../../wardian/art/still-snow.webp";
+import "../../../rooms/room.css";
+import "../../../styles/wardian.css";
+
+const D = [
+  { id: "bismuth", name: "Bismuth", img: bismuth,
+    alt: "A cube of bismuth from above, each face stepped down in nested squares like a hollow stair, the treads silver, gold, pink, violet and blue, the risers in shadow.",
+    habit: ["flat faces", "stairs", "a hollow"],
+    line: "Put in: a layer starts on a clock at each face's edge and runs inward at a speed set by the supply, which the layers use up. Came out: the terraced hollow (the oxide colours are ours)." },
+  { id: "copper", name: "Copper", img: copper,
+    alt: "A copper dendrite, bright orange on dark blue: four straight arms crossing at the centre, each hung with rows of side branches at right angles to it, so that the whole tree fills a diamond.",
+    habit: ["a stub", "a tree", "a fern"],
+    line: "Put in: a phase-field rule for a freezing metal with a four-fold stiffness, and noise. Came out: four arms on the axes with side branches; the lever cools the whole bath." },
+  { id: "quartz", name: "Quartz", img: quartz,
+    alt: "A prism of clear quartz rising from dark rock: six flat sides and a pointed end of flat faces, glass-clear and lit from beneath, with a thin coloured edge and faint lines across its sides.",
+    habit: ["a long prism", "a prism", "a stubby prism"],
+    line: "Put in: a list of faces and a speed for each (ours). Came out: which faces survive, the slow ones, so the prism and its point." },
+  { id: "snow", name: "Snow", img: snow,
+    alt: "A six-armed crystal of ice on dark blue, pale blue-white with a rainbow sheen: six identical tapering arms from a small centre, each ending in a flat tip with one pair of short side branches, lit from the upper left.",
+    habit: ["a plate", "a sectored plate", "a dendrite"],
+    line: "Put in: Gravner and Griffeath's rules for ice on a hexagonal lattice, from one cell. Came out: six arms alike and, as the vapour thickens, side branches." },
+];
+const stills = Object.fromEntries(D.map((d) => [d.id, { src: d.img.src, alt: d.alt, line: d.line, w: d.img.width, h: d.img.height, name: d.name, habit: d.habit }]));
+const first = D.find((d) => d.id === "snow")!;   // the drawer that is open when the page is; scripts/crystals.ts opens the same one
+---
+
+<Base title="Crystals · The Wardian Case · Bottom-Up Labs" description="Snow, bismuth, copper and quartz, grown live in your browser: a snowflake from Gravner and Griffeath's lattice, a stepped bismuth hopper, a copper dendrite, a quartz prism whose slow faces win." path="/wardian-case/crystals/">
+  <p class="wc-back"><a href="/wardian-case/">The Wardian Case</a></p>
+  <h1 class="wc-title">Crystals</h1>
+  <div class="wc" data-wc data-stills={JSON.stringify(stills)}>
+    <div class="wc-stage">
+      <figure class="wc-tray" data-tray data-mineral={first.id}>
+        <img src={first.img.src} width={first.img.width} height={first.img.height} alt={first.alt} decoding="async" />
+      </figure>
+      <div class="wc-ctl">
+        <div class="wc-drawers" role="group" aria-label="Drawers" data-js hidden>
+          {D.map((d) => <button type="button" class="wc-drawer" data-drawer={d.id} aria-pressed={d.id === first.id ? "true" : "false"}><span class="wc-card">{d.name}</span><span class="wc-pull" aria-hidden="true"></span></button>)}
+        </div>
+        <div class="wc-lever" data-motion hidden>
+          <span class="wc-end" aria-hidden="true">Slow</span>
+          <input type="range" min="0" max="1000" step="1" value="0" data-lever aria-label="How fast the crystal grows, from slow to fast" />
+          <span class="wc-end" aria-hidden="true">Fast</span>
+        </div>
+        <div class="wc-hands"><button type="button" class="wc-again" data-again data-motion hidden>Grow another</button><button type="button" class="wc-again" data-hold hidden>Pause</button></div>
+      </div>
+    </div>
+    <p class="wc-line paper" data-card>{first.line}</p>
+    <p class="wc-sr" role="status" aria-live="polite" data-live></p>
+    <noscript>
+      <ul class="wc-all">
+        {D.filter((d) => d.id !== first.id).map((d) => <li><figure><img src={d.img.src} width={d.img.width} height={d.img.height} alt={d.alt} loading="lazy" /><figcaption>{d.name}</figcaption></figure></li>)}
+      </ul>
+    </noscript>
+  </div>
+  <details class="wc-src paper">
+    <summary>Sources</summary>
+    <p>Computed in your browser, nothing fetched. The lever is how rich the bath is; left alone it rises as the crystal grows. Nothing is measured against a real specimen. Credits has the people and what we read of each.</p>
+    <ul>
+      <li><b>Snow:</b> Gravner and Griffeath, <i>Modeling snow crystal growth II</i> (2008), their rules and the numbers of their Fig. 9 (nudged for each flake), on a hexagonal lattice.</li>
+      <li><b>Bismuth:</b> six faces, each a field of layer heights. A cell beside a step fills at a speed set by the local supply; a flat terrace does not grow; a face is fed from its edges and uses its supply up, so its middle falls behind (Berg, 1938, the usual account of hopper crystals; not read). The clock at the edges, the speeds and the oxide's colour law are ours.</li>
+      <li><b>Copper:</b> a phase-field model of the form Kobayashi gave in 1993. The numbers are ours.</li>
+      <li><b>Quartz:</b> flat faces moving outward at speeds we chose (the kinetic Wulff construction, where surface energy is replaced by growth speed). Which faces survive is the result.</li>
+    </ul>
+  </details>
+  <script>
+    import "../../../scripts/crystals.ts";
+  </script>
+</Base>

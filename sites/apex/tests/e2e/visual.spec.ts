@@ -26,6 +26,8 @@ for (const colorScheme of ["light", "dark"] as const) {
           // The painted stage moves by script, which the screenshot's animation switch does not stop. Hold it by the page's own
           // remembered pause: at rest it takes one pose, the same every time, and the sky comes from the fixed clock.
           if (path === "/") await page.addInitScript(() => localStorage.setItem("stage-paused", "1"));
+          // the crystals are never twice the same: their picture is the page a reader who asked for less motion gets, the stills
+          if (path === "/wardian-case/crystals/") await page.emulateMedia({ reducedMotion: "reduce" });
           // The council page draws its own full fixtures (the flow chart, floored times).
           if (path === "/council/") await serveCouncil(page, FIXTURE_NOW, councilSnapshots(FIXTURE_NOW));
           else await serveLive(page, FIXTURE_NOW, "pictures");
