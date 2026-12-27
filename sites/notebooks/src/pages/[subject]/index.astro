@@ -4,7 +4,7 @@ import Base from "../../layouts/Base.astro";
 import Shelf from "../../components/Shelf.astro";
 import NotebookList from "../../components/NotebookList.astro";
 import { allNotebooks } from "../../lib/content.ts";
-import { subjects, type Notebook, type SubjectGroup } from "../../lib/listing.ts";
+import { KEEPER, describeSubject, subjects, type Notebook, type SubjectGroup } from "../../lib/listing.ts";
 
 export const getStaticPaths = (async () =>
   subjects(await allNotebooks()).map((subject) => ({ params: { subject: subject.id }, props: { subject } }))) satisfies GetStaticPaths;
@@ -16,9 +16,10 @@ interface Props {
 const { subject } = Astro.props;
 ---
 
-<Base title={subject.title} description={subject.description ?? `Notebooks: ${subject.title}.`} path={`/${subject.id}/`}>
+<Base title={subject.title} description={describeSubject(subject)} path={`/${subject.id}/`}>
   <h1>{subject.title}</h1>
   {subject.description !== undefined && <p class="description">{subject.description}</p>}
+  <p class="kept"><span class="vh">Written by an agent: </span><span class="mark" aria-hidden="true">◆</span> Kept by <a href={KEEPER.href}>{KEEPER.name}</a>.</p>
   <Shelf notebooks={subject.notebooks} numbered />
   <NotebookList notebooks={subject.notebooks} />
 </Base>
@@ -26,6 +27,12 @@ const { subject } = Astro.props;
 <style>
   .description {
     margin-bottom: var(--space-5);
+  }
+
+  .kept {
+    margin: var(--space-2) 0 var(--space-4);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
   }
 
   h1 + :global(.notebook-list) {

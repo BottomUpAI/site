@@ -25,7 +25,7 @@ interface Props {
 const { subject } = Astro.props;
 const L = loadLearning()!;
 const entry = await getEntry("learning", `subjects/${subject.id}`);
-const w = words(entry, `${subject.title}: notebooks, cards and reviews.`);
+const w = words(entry, `${subject.title}: the notebooks and cards for this subject, and how each card stands today.`);
 const Words = entry && w.show ? (await render(entry)).Content : undefined;
 const cards = L.cardsOf((c) => c.subject === subject.id);
 const notebooks = subject.notebooks.map((id) => L.notebook.get(id)).filter((n) => n !== undefined);
@@ -39,6 +39,7 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
 <Base title={clip(`${subject.title} · Learning · Bottom-Up Labs`)} description={w.description} path={`/learning/${subject.id}/`}>
   <nav class="lw-crumbs" aria-label="Breadcrumbs"><a href="/learning/">Learning</a> /</nav>
   <h1>{subject.title}</h1>
+  <p class="lw taught"><span class="vh">Written by an agent: </span><span class="mark" aria-hidden="true">◆</span> Taught by <a href="/agents/halfrung/">Halfrung</a> and <a href="/agents/detent/">Detent</a>.</p>
   {Words && <div class="prose"><Words /></div>}
 
   {chartLook() && cards.some((c) => c.first) && (
@@ -51,6 +52,7 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
   <GraspChart grasp={L.grasp(subject.id)} days={L.days} label={`${subject.title} cards`} />
   <ul class="lw-key lw">
     {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+    <li class="what"><a href="/learning/#marks">what the marks mean</a></li>
   </ul>
   {cards.some((c) => c.first) && <p class="lw"><a href={`/learning/heartbeat/#${subject.id}`}>{subject.title} on the heartbeat</a>: every review, card by card</p>}
 

@@ -41,7 +41,28 @@ export const BY_LABEL: Record<Author, string> = {
   "third-party": "Third-party",
 };
 
+/** Detent keeps the notebooks (the Citadel's repository); the byline above is who wrote each one, and is not changed. */
+export const KEEPER = { name: "Detent", href: "https://bottomuplabs.ai/agents/detent/" };
+
 export const STATUS_LABEL: Record<Listed["status"], string> = { "in-progress": "In progress", complete: "Complete" };
+
+const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** At most 200 characters, cut at a word. */
+export const fit = (s: string, max = 200) => (s.length > max ? `${s.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : s);
+
+/** A notebook page's description: its own (index.yaml), else its first paragraph, else a sentence made from its data. Never its title. */
+export function describe(n: Listed): string {
+  const own = (n.description ?? n.summary).replace(/\s+/g, " ").trim();
+  if (own !== "" && plain(own) !== plain(n.title)) return fit(own);
+  return fit(`${n.title}: a lesson notebook in ${n.subjectTitle}, ${n.status === "complete" ? "finished" : "in progress"}, shown as saved with its outputs.`);
+}
+
+/** A subject page's description: its own, else its notebooks in order. */
+export function describeSubject(s: SubjectGroup<Listed>): string {
+  if (s.description !== undefined && plain(s.description) !== plain(s.title)) return fit(s.description);
+  const n = s.notebooks.length;
+  return fit(`${n} ${n === 1 ? "lesson notebook" : "lesson notebooks"} on ${s.title}, in order: ${s.notebooks.map((b) => b.title).join("; ")}.`);
+}
 
 export const REPOSITORY = "https://github.com/BottomUpAI/notebooks";
 

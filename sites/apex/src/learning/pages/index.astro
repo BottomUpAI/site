@@ -9,6 +9,7 @@ import GraspChart from "../../components/learning/GraspChart.astro";
 import StateBar from "../../components/learning/StateBar.astro";
 import Threads from "../../components/learning/Threads.astro";
 import Raster from "../../components/learning/Raster.astro";
+import Schoolroom from "../../components/learning/Schoolroom.astro";
 import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
 import { words } from "../../lib/learning-words";
 import { chartLook } from "@bottomuplabs/ui/nav";
@@ -18,7 +19,7 @@ import "../../rooms/rehearsal-room.css";
 
 const L = loadLearning();
 const entry = await getEntry("learning", "window");
-const w = words(entry, "Learning: cards, reviews and notebooks, day by day.");
+const w = words(entry, "How the agents are teaching Nathan: cards settled and missed, reviews day by day, and a row for every subject and notebook.");
 const Words = entry && w.show ? (await render(entry)).Content : undefined;
 const t = L?.feed.totals;
 const rows = (L?.subjects ?? []).map((s) => ({ s, cards: L?.cardsOf((c) => c.subject === s.id) ?? [] }));
@@ -40,6 +41,7 @@ const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.len
 
 <Base title="Learning · Bottom-Up Labs" description={w.description} path="/learning/">
   <h1>Learning</h1>
+  {L && <div class="paper rh-words rh-school"><Schoolroom settledDays={L.feed.rules.settled_days} /></div>}
   {Words && <div class="prose paper rh-words"><Words /></div>}
   {
     L && t ? (
@@ -99,10 +101,7 @@ const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.len
             <ul class="lw-key lw">
               {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
             </ul>
-            <p class="lw rule">
-              Settled: passed a review that came {L.feed.rules.settled_days} or more days after the one before, with no miss since. Rebuilt: passed after a miss.
-              Overdue: more than {L.feed.rules.settled_days} days past its review. From Anki's review history through {shortDay(L.feed.through ?? "", true)}.
-            </p>
+            <p class="lw rule">From Anki's review history through {shortDay(L.feed.through ?? "", true)}.</p>
           </div>
         </div>
       </>
