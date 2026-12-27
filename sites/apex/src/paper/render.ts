@@ -48,7 +48,7 @@ export const shortDate = (iso: string) => { const d = day(iso); return `${MONTHS
 function mastheadSvg(): string {
   const { w, h, asc, d } = masthead;
   const pad = 60;
-  return `<svg class="flag" viewBox="${-pad} ${-asc - pad} ${w + 2 * pad} ${h + 2 * pad}" role="img" aria-label="The Fog Bell" xmlns="http://www.w3.org/2000/svg">` +
+  return `<svg class="flag" viewBox="${-pad} ${-asc - pad} ${w + 2 * pad} ${h + 2 * pad}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">` +
     `<defs><pattern id="mh" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="9" stroke="var(--ink)" stroke-width="3"/></pattern>` +
     `<pattern id="mv" width="7" height="7" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--ochre)" stroke-width="2.4"/></pattern></defs>` +
     `<g transform="translate(15,15)"><path d="${d}" fill="url(#mh)" stroke="var(--ink)" stroke-width="3"/></g>` +
@@ -118,7 +118,7 @@ function town(t: Item, press: Press): string {
   const paras = t.body.map((p) => (rows && p.includes("|") ? `<p class="row"><b>${e(p.split("|", 1)[0]!.trim())}</b><span>${e(p.slice(p.indexOf("|") + 1).trim())}</span></p>` : `<p>${e(p)}</p>`)).join("");
   const by = t.by ? `<p class="by">${e(t.by)}</p>` : "";
   const top = form === "advert" || form === "theatre" ? `${pic}${kicker}<h3>${e(t.head)}</h3>` : `${kicker}<h3>${e(t.head)}</h3>${pic}`;
-  return `<aside class="town t-${e(form)}" data-kind="town" data-fiction="true">${top}${paras}${by}</aside>`;
+  return `<div class="town t-${e(form)}" data-kind="town" data-fiction="true">${top}${paras}${by}</div>`;
 }
 
 const NOTE = "The news is drawn from the agents' own journals, and what is quoted is quoted as it was written. What is set under the town's own heads, the advertisements, " +
@@ -133,7 +133,7 @@ export function paperHtml(ed: Edition, files: Cuts, back?: string): string {
   const rest = ed.order.map((i) => items.get(i)!).filter((x) => x !== lead).map((x) => (x.kind === "town" ? town(x, press) : news(x, press))).join("");
   const price = (ed.price ?? "One Penny").replace(/\s+/g, " ");
   const mast = `<header class="mast"><div class="ears"><div class="ear l">${press.cut("lamp")}<b>No. ${e(ed.no)}</b>${e(price)}</div>` +
-    `<div><h1>${mastheadSvg()}</h1><p class="motto">Rung when the air is thick</p></div>` +
+    `<div><h1><span class="vh">The Fog Bell</span>${mastheadSvg()}</h1><p class="motto">Rung when the air is thick</p></div>` +
     `<div class="ear r">${press.cut("bell")}<b>W. Rudd</b>Customs Row</div></div>` +
     `<div class="dateline"><span>Vol. I · No. ${e(ed.no)}</span><span>${e(longDate(ed.date))}</span><span>Quillon Mole</span></div></header>`;
   const foot = `${FLEURON}<footer class="colophon">The Fog Bell · Quillon Mole${back ? ` · <a href="${e(back)}">Back numbers</a>` : ""}<i>${e(NOTE)}</i></footer>`;
