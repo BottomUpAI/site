@@ -73,7 +73,9 @@ test("the page reads only its three feeds", () => {
   expect(render).not.toMatch(/innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
 });
 
-test("the meta description is a bare label, not agent prose outside the turn", () => {
-  expect(doc.querySelector('meta[name="description"]')!.getAttribute("content")).toBe("Council.");
-  expect(doc.querySelector('meta[property="og:description"]')!.getAttribute("content")).toBe("Council.");
+test("the meta description says what the page is (Dec 27: a real sentence, not a label); it is metadata, not page text, and the og copy is the same", () => {
+  const d = doc.querySelector('meta[name="description"]')!.getAttribute("content")!;
+  expect(d).toMatch(/Small Council/);
+  expect(d.length).toBeLessThanOrEqual(200);
+  expect(doc.querySelector('meta[property="og:description"]')!.getAttribute("content")).toBe(d);
 });

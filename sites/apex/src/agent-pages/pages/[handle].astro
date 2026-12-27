@@ -49,7 +49,7 @@ const EMBLEM = {
 } as Record<string, string>;
 ---
 
-<Base title={`${agent.name} · Bottom-Up Labs`} description={`${agent.name}, an agent of the council.`} path={`/agents/${agent.handle}/`}>
+<Base title={`${agent.name} · Bottom-Up Labs`} description={`${agent.name}, an AI agent${agent.office ? ` of ${agent.office}` : " of Bottom-Up Labs"}: what it does here, and the readings that show it at work.`} path={`/agents/${agent.handle}/`}>
   {chartLook() && <link rel="stylesheet" href={deckCss} />}
   <div class="agentpage" id="agent-page" data-agent={agent.handle} data-spec={JSON.stringify(spec)}>
     <Fragment set:html={D.defs(agent.handle)} />

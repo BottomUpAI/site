@@ -307,6 +307,8 @@ export const cardPath = (id: string) => `/learning/card/${id}/`;
 export const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** A page title the validator accepts: at most 70 characters. */
+/** A description for the page head: at most 200 characters, cut at a word. */
+export const fit = (s: string, max = 200) => (s.length > max ? `${s.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : s);
 export const clip = (title: string) => (title.length > 70 ? `${title.slice(0, 69).trimEnd()}…` : title);
 
 /**

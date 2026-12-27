@@ -3,7 +3,7 @@
 // drawn and then listed. The deepest layer: a review has no page of its own.
 import Base from "../../../layouts/Base.astro";
 import ReviewStrip from "../../../components/learning/ReviewStrip.astro";
-import { type Card, KIND_LABELS, STATE_LABELS, cardPath, codeSpans, isMiss, loadLearning, notebookPath, shortDay, subjectPath } from "../../../lib/learning";
+import { type Card, KIND_LABELS, fit, STATE_LABELS, cardPath, codeSpans, isMiss, loadLearning, notebookPath, shortDay, subjectPath } from "../../../lib/learning";
 import "../../../styles/learning.css";
 
 export function getStaticPaths() {
@@ -29,7 +29,7 @@ const topLine = top ? codeSpans(top.front.split("\n").find((l) => l.trim() !== "
 const misses = reviews.filter((r) => isMiss(r.grade)).length;
 ---
 
-<Base title={`${kind} card · Learning · Bottom-Up Labs`} description={`A ${kind.toLowerCase()} card and its reviews`} path={cardPath(card.id)}>
+<Base title={`${kind} card · Learning · Bottom-Up Labs`} description={fit(`A ${kind.toLowerCase()} card from ${notebook?.title ?? subject?.title ?? card.subject}: its question, and each review it has had.`)} path={cardPath(card.id)}>
   <nav class="lw-crumbs" aria-label="Breadcrumbs">
     <a href="/learning/">Learning</a> / <a href={subjectPath(card.subject)}>{subject?.title ?? card.subject}</a> /
     {notebook && (<><a href={notebookPath(notebook.id)}>{notebook.title}</a> /</>)}
