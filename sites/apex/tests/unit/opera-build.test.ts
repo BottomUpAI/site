@@ -24,12 +24,13 @@ test("the fixtures hold pieces left out for every reason, each with its own mark
 });
 
 const FIXTURES = {
-  LINES_DIR: fileURLToPath(new URL("../fixtures/lines", import.meta.url)),
+  JOURNALS_DIR: fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url)),
   TIMELINE_DIR: fileURLToPath(new URL("../fixtures/timeline", import.meta.url)),
   HIS_TIMELINE_DIR: `${fileURLToPath(new URL("../fixtures/timeline", import.meta.url))}/his`,
   DAYS_DIR: fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url)),
   HOME_MONTH: "2026-12",
   LEARNING_FEED: "",
+  PAPER_DIR: mkdtempSync(join(tmpdir(), "apex-opera-no-paper-")),   // no newspaper: a printed story may link to a play that was on that day, and the links check answers for it
 };
 const build = (operaDir: string): string => {
   const out = mkdtempSync(join(tmpdir(), "apex-opera-"));

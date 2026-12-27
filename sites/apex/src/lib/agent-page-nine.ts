@@ -17,7 +17,7 @@ import type { PageSpec } from "./agent-page-compose.ts";
 import { feedOf, type FeedName, light, missing, readDays, readQuestions, readQueue, type Reading, type Snaps, sourceOf, stateAt } from "./agent-page-readings.ts";
 
 /** the handles whose page is NinePage (the hero object kind). Listed here, not imported from the heroes' index, so the page script need not load all nine pictures; a test keeps this equal to HERO_ORDER. */
-export const NINE = ["lintel", "tickwright", "detent", "isobath", "collator", "hindcast", "halfrung", "concordator", "evenhand"] as const;
+export const NINE = ["lintel", "tickwright", "detent", "isobath", "collator", "hindcast", "halfrung", "concordator", "evenhand", "cartulary"] as const;
 export const isNine = (h: unknown): boolean => typeof h === "string" && (NINE as readonly string[]).includes(h);
 
 /** the scale of the questions bank: three a day for a rolling seven days (the council's budget) */

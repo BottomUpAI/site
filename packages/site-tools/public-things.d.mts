@@ -17,4 +17,6 @@ export const BY: string[];
 export const MAX_HELD_DAYS: number;
 export function problems(data: unknown): string[];
 export function loadPublicThings(path: string): Thing[];
+/** The Fog Bell's pages, from the pressed editions. */
+export function paperThings(path: string): Thing[];
 export function builds(things: Thing[]): Thing[];

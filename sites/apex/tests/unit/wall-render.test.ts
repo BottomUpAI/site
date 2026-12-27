@@ -72,42 +72,31 @@ describe("the wall from the site's own data", () => {
     expect([...doc.querySelectorAll("h2")].map((h) => h.textContent)).toEqual(["Large things", ...(hasStudy ? ["The research case"] : []), "Things on hooks", "Things on the shelf", "The counter, with drawers"]);
   });
 
-  test("each name says the maker, and a build's name carries its one line and, for an app, the note; both are in the text", () => {
+  test("each name is the title whole, then what it is, who may come in, and who made it (and when); the tooltip says the same", () => {
     for (const t of real.things.filter((x) => x.url)) {
-      const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!;
-      const label = a.getAttribute("aria-label")!;
-      expect(label.startsWith(t.kind === "paper" ? `Study ${t.facts["n"]}: ${t.title}` : t.title), t.id).toBe(true);
-      expect(label.endsWith(`, made by ${t.by}`) || label.endsWith(`. Made by ${t.by}`), t.id).toBe(true);
-      // the name once; never ", made by" after a full stop
-      expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
-      expect(label, t.id).not.toMatch(/[.!?], made by/);
-      if (typeof t.facts["line"] === "string") {
-        expect(label).toContain(t.facts["line"]);
-        expect(a.querySelector(".slip .line")!.textContent).toBe(t.facts["line"]);
-      }
+      const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!, label = a.getAttribute("aria-label")!, tip = a.querySelector(".tip")!;
+      expect(label, t.id).toContain(t.title);
+      expect(label.replace(/Made by [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);   // the title, once
+      expect(tip.querySelector(".tn")!.textContent, t.id).toBe(t.title);
+      const what = t.facts["what"] ?? t.facts["line"];
+      if (typeof what === "string") { expect(label, t.id).toContain(what); expect(tip.querySelector(".tw")!.textContent, t.id).toBe(what); }
+      if (t.by !== t.title) expect(label, t.id).toMatch(new RegExp(`(\\. |, )?Made by ${t.by === "Council" ? "the Council" : t.by}(, \\d{1,2} [A-Z][a-z]{2} \\d{4})?\\.?$`));
       if (t.facts["app"] === true) {
         expect(label).toContain("Sign in with Bluesky, by invitation.");
-        expect(a.querySelector(".slip .note")!.textContent).toBe("Sign in with Bluesky, by invitation.");
-      }
+        expect(tip.querySelector(".tg")!.textContent).toBe("Sign in with Bluesky, by invitation.");
+      } else expect(tip.querySelector(".tg"), t.id).toBeNull();
     }
   });
 
-  test("a build's facts, as the Builds page had them: access, built date (a <time>), host, line, note, in its slip and its name", () => {
+  test("a build's tooltip has no host, no access word for an open build and no count; its day is a plain date", () => {
     const games = real.things.filter((t) => t.kind === "game");
     expect(games.length).toBeGreaterThan(0);
     for (const t of games) {
-      const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!, label = a.getAttribute("aria-label")!, slip = a.querySelector(".slip")!;
-      const access = t.facts["app"] === true ? "Invitation only" : "Open to anyone", host = new URL(t.url!).host;
-      expect(slip.querySelector(".access")!.textContent).toBe(access);
-      expect(slip.querySelector(".host")!.textContent).toBe(host);
-      expect(label).toContain(access);
-      expect(label).toContain(host);
-      if (t.date) {
-        const time = slip.querySelector(".log time")!;
-        expect(time.getAttribute("datetime")).toBe(t.date);
-        expect(slip.querySelector(".log")!.textContent).toMatch(/^Built \d{1,2} [A-Z][a-z]{2} \d{4}$/);
-        expect(label).toContain(slip.querySelector(".log")!.textContent!);
-      }
+      const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!, label = a.getAttribute("aria-label")!, tip = a.querySelector(".tip")!;
+      expect(tip.textContent, t.id).not.toContain(new URL(t.url!).host);
+      expect(label, t.id).not.toContain(new URL(t.url!).host);
+      expect(tip.textContent, t.id).not.toMatch(/Open to anyone|Built |\d+ (runs|studies|sections)/);
+      if (t.date) expect(tip.querySelector(".tm")!.textContent, t.id).toMatch(/^Made by Akmon, \d{1,2} [A-Z][a-z]{2} \d{4}$/);
     }
   });
 
@@ -122,11 +111,12 @@ describe("the wall from the site's own data", () => {
       const o = doc.querySelector(`[data-id="${t.id}"]`)!, a = o.querySelector("a.thing")!, label = a.getAttribute("aria-label")!;
       expect(cs.contains(o), t.id).toBe(true);
       expect(a.getAttribute("href"), t.id).toBe(t.url);
-      expect(o.querySelector(".tag .tt")!.textContent, t.id).toBe(t.title);
+      expect(o.querySelector(".tag .tt")!.textContent, t.id).toBe(t.short ?? t.title);   // the tag is the short name; the title is the card's and the link's
+      expect(o.querySelector(".tag .tn")!.textContent, t.id).toBe(`Study ${t.facts.n}`);
       expect(o.querySelector("svg.plate"), t.id).toBeNull();
-      expect(label.startsWith(`Study ${t.facts.n}: ${t.title}`), t.id).toBe(true);   // the visible tag is in the name
-      expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
-      expect(/(, made by|\. Made by) Council$/.test(label), t.id).toBe(true);
+      expect(label, t.id).toContain(t.title);
+      expect(label.replace(/Made by [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
+      expect(/Made by the Council, \d{1,2} [A-Z][a-z]{2} \d{4}\.?$/.test(label), t.id).toBe(true);
       expect(o.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(300);
     }
     const more = doc.querySelector("li.more");
@@ -156,7 +146,9 @@ describe("the wall from the site's own data", () => {
       // (a notebook's label: its title, the drawing's words, its maker)
       expect(out.lower).toContain(`data-id="${b.id}"`);
       expect(out.upper).not.toContain(`data-id="${b.id}"`);
-      expect(doc.querySelector(`[data-id="${b.id}"] > a`)!.getAttribute("aria-label")).toBe(`${b.title}${/[.!?:]$/.test(b.title) ? " " : ". "}A notebook, made by Nathan`);
+      expect(doc.querySelector(`[data-id="${b.id}"] > a`)!.getAttribute("aria-label")).toMatch(new RegExp(`^${b.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${/[.!?:]$/.test(b.title) ? " " : ". "}A notebook[^]*Made by Nathan(, \\d{1,2} [A-Z][a-z]{2} \\d{4})?$`));
+      expect(doc.querySelector(`[data-id="${b.id}"] .tip .tn`)!.textContent).toBe(b.title);
+      expect(doc.querySelector(`[data-id="${b.id}"] svg.plate`)).toBeNull();   // the title is on the spine, whole; its card is the tooltip
     }
     for (const t of real.things.filter((x) => x.machine && !x.drawer)) expect(out.upper, t.id).toContain(`data-id="${t.id}"`);
   });
@@ -188,11 +180,11 @@ describe("the wall from the site's own data", () => {
 
   test("access is said once in words: an app's drawing does not add 'Locked'; a record door's name has a noun", () => {
     for (const t of real.things.filter((x) => x.kind === "game")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label"), t.id).not.toMatch(/Locked/);
-    for (const t of real.things.filter((x) => x.kind === "flat")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label")).toBe(`${t.title}. A door, made by ${t.by}`);
+    for (const t of real.things.filter((x) => x.kind === "flat")) expect(doc.querySelector(`[data-id="${t.id}"] .thing`)!.getAttribute("aria-label")).toMatch(new RegExp(`^${t.title}\\. ${String(t.facts["what"]).replace(/[.']/g, "\\$&")} A door\\. Made by ${t.by}$`));
   });
 
-  test("a non-link (the tide gauge) says what it is on its slip, in its drawing's words", () => {
-    expect(doc.querySelector('[data-id="tide"] .slip')!.textContent).toBe("Tide at Humboldt Bay");
+  test("a non-link (the tide gauge) says what it is on its card, in its drawing's words", () => {
+    expect(doc.querySelector('[data-id="tide"] .tip .tw')!.textContent).toBe("Tide at Humboldt Bay.");
   });
 
   test("the pictures: the sign first and eager, frames lazy after the first, each with its size", () => {
@@ -223,8 +215,8 @@ describe("whatever the data", () => {
     expect(doc.querySelectorAll("script, b")).toHaveLength(0);
     const a = doc.querySelector("a.thing")!;
     expect(a.getAttribute("href")).toBe(`https://x.example/?a="><script>alert(3)</script>`);
-    expect(a.getAttribute("aria-label")!.startsWith(evil)).toBe(true);
-    expect(a.querySelector(".slip .line")!.textContent).toBe(evil);
+    expect(a.getAttribute("aria-label")).toContain(evil);
+    expect(a.querySelector(".tip .tw")!.textContent).toBe(evil);
   });
 
   // the maker's marks, with the sprite's shared shapes put back in place: a pencil is the mark turned 35 degrees
@@ -258,20 +250,20 @@ describe("whatever the data", () => {
     };
     const out = render(w), m = marks(out);
     expect(out.html).not.toMatch(/<script|<img src=x/i);
-    expect(m["m1"]!.label.endsWith(`, made by ${long}`)).toBe(true);
+    expect(m["m1"]!.label).toMatch(new RegExp(`Made by ${long}(, \\d.*)?$`));
     expect(m["m1"]!.marked && !m["m1"]!.pencil).toBe(true);
     const st = m["m1"]!.stamp!;
     expect(Number(st.getAttribute("width"))).toBeLessThanOrEqual(150 + 24 + 1);
     expect(Number(st.getAttribute("data-fs"))).toBeLessThan(12);
-    expect(m["m5"]!.label).not.toMatch(/made by/);
+    expect(m["m5"]!.label).not.toMatch(/made by/i);
     expect(m["m5"]!.marked).toBe(false);
-    expect(m["m6"]!.label.endsWith(", made by <script>alert(4)</script>")).toBe(true);
-    expect(m["m7"]!.label.endsWith(", made by Nathan")).toBe(true);
+    expect(m["m6"]!.label).toMatch(/Made by <script>alert\(4\)<\/script>(, \d.*)?$/);
+    expect(m["m7"]!.label).toMatch(/Made by Nathan(, \d.*)?$/);
     expect(m["m7"]!.pencil).toBe(true);
-    expect(m["m8"]!.label).not.toMatch(/made by/);
+    expect(m["m8"]!.label).not.toMatch(/made by/i);
     expect(m["m8"]!.marked).toBe(false);
-    expect(m["m9"]!.label.endsWith(", made by 12345")).toBe(true);
-    expect(m["m10"]!.label.endsWith(`, made by ${"x".repeat(80)}`)).toBe(true);
+    expect(m["m9"]!.label).toMatch(/Made by 12345(, \d.*)?$/);
+    expect(m["m10"]!.label).toMatch(new RegExp(`Made by ${"x".repeat(80)}(, \\d.*)?$`));
   });
 
   test("the pencil is on exactly the things marked machine: false; a missing or odd flag is machine work", () => {
@@ -288,11 +280,12 @@ describe("whatever the data", () => {
       ],
     };
     const m = marks(render(w));
-    for (const id of ["f1", "f2", "f3", "f4", "f5", "f6", "f7"]) expect(m[id]!.marked, id).toBe(true);
-    expect(Object.entries(m).filter(([, o]) => o.pencil).map(([id]) => id).sort()).toEqual(["f1", "f5", "f7"]);
+    // (a book on the shelf has no plate: its title is on its spine and its card says who made it)
+    for (const id of ["f1", "f2", "f3", "f4", "f7"]) expect(m[id]!.marked, id).toBe(true);
+    expect(Object.entries(m).filter(([, o]) => o.pencil).map(([id]) => id).sort()).toEqual(["f1", "f7"]);
     // the site's own data: a pencil exactly where the data says machine: false
     const real_ = marks(render(real));
-    for (const t of real.things) if (real_[t.id]) expect(real_[t.id]!.pencil, t.id).toBe(t.machine === false);
+    for (const t of real.things) if (real_[t.id] && t.kind !== "book") expect(real_[t.id]!.pencil, t.id).toBe(t.machine === false);
   });
 
   test("a spine with a forty-word title of long words is fitted fast, and lettered whole", () => {
@@ -456,10 +449,10 @@ describe("the research case, whatever the number of studies", () => {
       const t = byId.get(li.getAttribute("data-id")!)!, a = li.querySelector("a.thing")!, label = a.getAttribute("aria-label")!;
       expect(a.getAttribute("href"), t.id).toBe(t.url);
       expect(a.getAttribute("href"), t.id).toBe(`https://bottomuplabs.ai/research/${t.id.replace(/^study-/, "")}/`);
-      expect(li.querySelector(".tag .tt")!.textContent, t.id).toBe(t.title);
+      expect(li.querySelector(".tag .tt")!.textContent, t.id).toBe(t.short ?? t.title);
       expect(t.title.trim().length, t.id).toBeGreaterThan(0);
-      expect(label.startsWith(`Study ${t.facts.n}: ${t.title}`), t.id).toBe(true);
-      expect(label.replace(/(, made by|\. Made by) [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
+      expect(label, t.id).toContain(t.title);
+      expect(label.replace(/Made by [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
       expect(li.querySelector("svg.plate"), t.id).toBeNull();
       expect(li.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(100);
     }
@@ -541,7 +534,7 @@ describe("the research case, whatever the number of studies", () => {
     expect(labelOfStudy(study({ chart, specimen: "more" })).label).not.toContain("45 more");
   });
 
-  test("a piece hangs as a framed picture of the large tier, with its line on its slip, and links to its page", () => {
+  test("a piece hangs as a framed picture of the large tier, with its line on its card, and links to its page", () => {
     const li = doc60.querySelector('[data-id="piece-weather-map"]')!;
     expect(li.getAttribute("data-kind")).toBe("piece");
     expect(li.classList.contains("tL")).toBe(true);
@@ -549,7 +542,7 @@ describe("the research case, whatever the number of studies", () => {
     expect(li.querySelector("a.thing")!.getAttribute("href")).toBe("https://bottomuplabs.ai/research/weather-map/");
     expect(li.querySelector("span.fr img.frimg")).not.toBeNull();
     expect(li.querySelector("img.pic")!.getAttribute("src")).toBe("/x/still.webp");
-    expect(li.querySelector(".slip .line")!.textContent).toBe("Where the weather went.");
+    expect(li.querySelector(".tip .tw")!.textContent).toBe("Where the weather went.");
     expect(li.querySelector("a.thing")!.getAttribute("aria-label")).toContain("Where the weather went.");
     expect(li.querySelector("svg.plate")).not.toBeNull();
   });
@@ -600,13 +593,14 @@ describe("the generated files are current", () => {
 });
 
 describe("a study whose drawing fails still hangs (review round 1)", () => {
-  test("it is drawn as the folio, with its tag and a name that carries 'Study N'", () => {
+  test("it is drawn as the folio, with its tag and a tag that carries 'Study N'", () => {
     (ART as Record<string, unknown>)["spec-boom"] = { view: [120, 84], frame: false, plate: false, label: () => "x", draw: () => { throw new Error("boom"); } };
     const w = wallFrom({ things: [], studies: [{ file: "1-a.yaml", data: { n: 1, date: "2026-12-01", title: "A question?", specimen: "boom", strength: { kind: "weak", word: "Weak" } } }] });
     const out = renderWall(w, { pics: { frame: { src: "/f.webp", srcset: "/f.webp 1w", sizes: "1px", w: 1, h: 1 }, sign: { src: "/s.webp", srcset: "/s.webp 1w", sizes: "1px", w: 1, h: 1 } }, now: 0 });
     const li = dom(out.html).querySelector('[data-id="study-a"]')!;
     expect(li).not.toBeNull();
     expect(li.querySelector("a")!.getAttribute("aria-label")).toMatch(/^Study 1: A question\?/);
+    expect(li.querySelector(".tag .tn")!.textContent).toBe("Study 1");
     expect(li.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(100);
     delete (ART as Record<string, unknown>)["spec-boom"];
   });

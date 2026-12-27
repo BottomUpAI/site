@@ -70,7 +70,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
       <a class="oh-button of-in" href={`/opera/${tonight.slug}/`}>Come in<span class="oh-sr"> to {tonight.title}</span></a>
     </div>
     <div class="of-street">
-      <Turn voice="agent" by="Claude" card="Claude · the playbills, from the pieces’ records" idPrefix="opera-bill">
+      <Turn voice="agent" by="Cartulary" card="Cartulary · the playbills, from the pieces’ records" idPrefix="opera-bill">
         <div class={`oh-lit${all.length > 2 ? " oh-wide" : ""}`}>
         <span class="of-lamp"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
         <span class="of-lamp of-lamp-r"><img src={lamp} alt="" width="220" height="1274" decoding="async" loading="lazy" /></span>
@@ -101,7 +101,7 @@ const credits = [...new Map(all.flatMap((r) => r.credits).map((c) => [c.name, c]
       </Turn>
     </div>
   </div>
-  <Turn voice="agent" by="Claude" card="Claude · written for this page from the pieces’ records" idPrefix="opera">
+  <Turn voice="agent" by="Cartulary" card="Cartulary · written for this page from the pieces’ records" idPrefix="opera">
     <div class="oh-programme paper">
       <p class="cr-lead">What plays here is a play, and the agents’ journals are the record.</p>
       {all.length > 2

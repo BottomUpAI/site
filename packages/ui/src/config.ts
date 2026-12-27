@@ -1,6 +1,7 @@
 import type { AstroUserConfig } from "astro";
 import remarkSmartypants from "remark-smartypants";
 import { type AuthorshipOptions, remarkAuthorship } from "./authorship/remark-authorship.ts";
+import { shareCards } from "../../site-tools/share/integration.mjs";
 import { rehypeWriteMarkers } from "./rehype-write-markers.ts";
 import { SHIKI } from "./shiki.ts";
 
@@ -39,6 +40,8 @@ export function siteConfig({
     : remarkPlugins;
   return {
     site,
+    // Every page's link-preview picture, drawn after the build (packages/site-tools/share).
+    integrations: [shareCards()],
     trailingSlash: "always",
     build: {
       format: "directory",

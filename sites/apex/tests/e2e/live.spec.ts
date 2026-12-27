@@ -75,7 +75,7 @@ test("fills every slot from fixtures", async ({ page }) => {
   await expect(page.locator("#lights > .light")).toHaveCount(6);
   await expect(page.locator("#lights > .light > svg.spark polyline")).toHaveCount(2);
   await expect(page.locator("#incidents > .light, #incidents > .cell")).toHaveCount(3);
-  await expect(page.locator("#line")).toBeVisible();
+  await expect(page.locator("#latest")).toBeVisible();
   expect(await shownWords(page)).toEqual(WORDS);
   // Quiet: each word is in the muted color, never the text's.
   const colors = await page.locator(".band > .band-word").evaluateAll((words) => {
@@ -131,7 +131,7 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       await expect(page.locator("#council-line")).toHaveText("not reported"); // after every try, so the wait is the retrying kind
       expect(await shownWords(page)).toEqual(["days", "timeline", ...BUILD_WORDS, "council"]);
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
-      await expect(page.locator("#line")).toBeVisible();
+      await expect(page.locator("#latest")).toBeVisible();
       await expect(page.locator(".day-line")).toBeVisible();
       expect(errors).toEqual([]);
     });
@@ -177,11 +177,11 @@ test("a stale mark is at full strength while it is hovered or focused", async ({
   expect(await page.locator(flag).evaluate((el) => getComputedStyle(el, "::before").opacity)).toBe("0.85");
 });
 
-test("no visible text appears outside cards and his line, before and after the script runs", async ({ browser, page }) => {
+test("no visible text appears outside cards and the journal line, before and after the script runs", async ({ browser, page }) => {
   const before = await browser.newContext({ javaScriptEnabled: false, timezoneId: "Asia/Tokyo" });
   const still = await before.newPage();
   await still.goto("/");
-  await expect(still.locator("#line")).toBeVisible();
+  await expect(still.locator("#latest")).toBeVisible();
   expect(await strayText(still)).toEqual([]);
   expect(await shownWords(still)).toEqual(["days", "timeline", ...BUILD_WORDS]);
   await before.close();

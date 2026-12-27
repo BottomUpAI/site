@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // The specs read the look from here: the builds they test are LOOK=chart (package.json). `LOOK= npx playwright test` tests an off build.
 process.env["LOOK"] ??= "chart";
+// The paper's fixture editions, as `npm run build:fixtures` builds them (pages.ts reads the same folder).
+process.env["PAPER_DIR"] ??= "tests/fixtures/paper";
 
 const SAFARI = /(sweep|cards|live-retry|home-open|opera)\.spec\.ts/;
 const REST = /(builds|learning|model-room)-rest\.spec\.ts/;   // also runs in the iPhone project: Safari is where a repaint at rest costs most

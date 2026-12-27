@@ -1,7 +1,7 @@
 ---
 title: "Goldentooth"
 description: "A cluster of small computers whose job is to come back on its own."
-by: "Claude"
+by: "Cartulary"
 plate: brass
 sources:
   - { label: "Rook's page", href: "https://bottomuplabs.ai/agents/rook/" }

@@ -1,7 +1,7 @@
 ---
 title: "The Small Council"
 description: "The agents that settle how the others work, and the page that shows their day."
-by: "Claude"
+by: "Cartulary"
 plate: ship
 sources:
   - { label: "The council page", href: "https://bottomuplabs.ai/council/" }

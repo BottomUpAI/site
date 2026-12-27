@@ -5,5 +5,5 @@ export const PIECE = {
   kind: "A drawn page",
   date: new Date("2026-12-27T00:00:00Z"),
   title: "The Wardian Case",
-  line: "Things that grow, computed as you watch. The first drawer: crystals.",
+  line: "Things that grow, computed as you watch: crystals, and a slime mould.",
 };

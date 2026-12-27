@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import { checkLive, checkOffline, links, reach } from "../check-public-things.mjs";
+import { problems } from "../public-things.mjs";
 import type { Thing } from "../public-things.mjs";
 
 const script = fileURLToPath(new URL("../check-public-things.mjs", import.meta.url));
@@ -248,5 +249,15 @@ describe("holds", () => {
     expect(only.stderr).toMatch(/has passed/);
     const fine = spawnSync(process.execPath, [bin, file, "--expiry-only", "--today", "2026-12-05"], { encoding: "utf8" });
     expect(fine.status, fine.stderr).toBe(0);
+  });
+});
+
+describe("a short name for the builds wall", () => {
+  const ok = { version: 1, things: [{ id: "a", kind: "page", name: "A very long name indeed", short: "Long Name", url: "https://bottomuplabs.ai/", by: "nathan" }] };
+  test("one line of at most three words and 24 characters is sound; anything else is a problem", () => {
+    expect(problems(ok)).toEqual([]);
+    for (const bad of ["One Two Three Four", "x".repeat(25), "Two\nlines", "", 7]) {
+      expect(problems({ ...ok, things: [{ ...ok.things[0], short: bad }] }).join(), String(bad)).toMatch(/short must be one line/);
+    }
   });
 });

@@ -75,8 +75,8 @@ describe("the entries file", () => {
     expect(problems(file([entry({ author: "Claude" }), entry({ author: "the Citadel" })]))).toEqual([]);
   });
 
-  test("author must be an agent: Nate refused", () => {
-    expect(problems(file([entry({ author: "Nate" })])).join()).toMatch(/entries\.0\.author: .*Nate.*not an agent/);
+  test("author must be an agent: Nathan refused", () => {
+    expect(problems(file([entry({ author: "Nathan" })])).join()).toMatch(/entries\.0\.author: .*Nathan.*not an agent/);
   });
 
   test("author must be an agent: human name refused", () => {

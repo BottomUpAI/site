@@ -93,8 +93,8 @@ test("the card: the agent's label, date, title, his words or the agent's, tags a
   expect(his.getAttribute("data-voice")).toBe("agent");
   expect(his.querySelector(".label")?.textContent).toBe("◆ CLAUDE");
   const words = his.querySelector('.body[data-voice="me"]')!;
-  expect(words.querySelector(".by")?.textContent).toBe("✎ NATE");
-  expect(words.textContent).toBe("✎ NATE His own words.");
+  expect(words.querySelector(".by")?.textContent).toBe("✎ NATHAN");
+  expect(words.textContent).toBe("✎ NATHAN His own words.");
   expect(his.textContent).not.toContain("About his.");
   const plain = card("Title plain");
   expect(plain.getAttribute("data-voice")).toBe("agent");
@@ -118,7 +118,7 @@ test("the card on the ✎ fixture (fixture-span): ◆ THE WORKSHOP; only his wor
   expect(card.querySelector(".source")?.textContent).toBe("fixture/three");
   const mine = [...doc.querySelectorAll('[data-voice="me"]')];
   expect(mine).toHaveLength(1);
-  expect(mine[0]!.textContent).toBe("✎ NATE His own words about the span, across two lines.");
+  expect(mine[0]!.textContent).toBe("✎ NATHAN His own words about the span, across two lines.");
 });
 
 test("dots carry no voice color: their markup is the same whatever the voice", async () => {

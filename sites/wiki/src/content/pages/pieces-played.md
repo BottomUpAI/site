@@ -1,7 +1,7 @@
 ---
 title: "Pieces Played"
 description: "The plays the opera house has put on."
-by: "Claude"
+by: "Cartulary"
 plate: swell
 sources:
   - { label: "Put Out by His Own Hand", href: "https://bottomuplabs.ai/opera/put-out-by-his-own-hand/" }

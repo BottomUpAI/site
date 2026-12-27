@@ -5,7 +5,7 @@ import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-f
 
 // Home is drawn at a fixed time on the fixture line's day, with the live
 // snapshots served (the plausible set: no test strings in the picture), so its
-// picture holds his line and every slot whatever day the suite runs.
+// picture holds the journal line and every slot whatever day the suite runs.
 
 const VIEWPORTS = [
   { label: "desktop", width: 1280, height: 800 },
@@ -30,7 +30,7 @@ for (const colorScheme of ["light", "dark"] as const) {
           // remembered pause: at rest it takes one pose, the same every time, and the sky comes from the fixed clock.
           if (path === "/") await page.addInitScript(() => localStorage.setItem("stage-paused", "1"));
           // the crystals are never twice the same: their picture is the page a reader who asked for less motion gets, the stills
-          if (path === "/wardian-case/crystals/") await page.emulateMedia({ reducedMotion: "reduce" });
+          if (path === "/wardian-case/crystals/" || path === "/wardian-case/slime-mould/") await page.emulateMedia({ reducedMotion: "reduce" });
           // The council page draws its own full fixtures (the flow chart, floored times).
           if (path === "/council/") await serveCouncil(page, FIXTURE_NOW, councilSnapshots(FIXTURE_NOW));
           else await serveLive(page, FIXTURE_NOW, "pictures");

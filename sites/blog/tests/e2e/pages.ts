@@ -10,7 +10,7 @@ export const PAGES: PageCase[] = [
   { name: "journal-empty", path: "/collator/", status: 200, visual: false },
   { name: "post-day-data", path: "/2026/01/02/with-day-data/", status: 200, visual: true },
   { name: "post-plain", path: "/2026/01/03/plain/", status: 200, visual: true },
-  // Every authorship tag form: turns by Nate, agents and quoted humans, and an inline quote.
+  // Every authorship tag form: turns by Nathan, agents and quoted humans, and an inline quote.
   { name: "post-voices", path: "/2025/12/30/voices/", status: 200, visual: true },
   // Thirty paragraphs: checked for layout, accessibility and the CSP, but not screenshotted.
   { name: "post-long", path: "/2026/01/01/long/", status: 200, visual: false },

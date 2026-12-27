@@ -6,8 +6,9 @@ import Base from "../../../layouts/Base.astro";
 import NotebookLife from "../../../components/learning/NotebookLife.astro";
 import CardSquares from "../../../components/learning/CardSquares.astro";
 import StateBar from "../../../components/learning/StateBar.astro";
-import { type Card, type Notebook, KIND_LABELS, STACK, STATE_LABELS, loadLearning, shortDay, slug, subjectPath } from "../../../lib/learning";
+import { type Card, type Notebook, KIND_LABELS, STACK, STATE_LABELS, loadLearning, shortDay, fit, slug, subjectPath } from "../../../lib/learning";
 import "../../../styles/learning.css";
+import { agentPagesOn } from "../../../lib/agent-pages.mjs";
 import { clip } from "../../../lib/learning";
 
 export function getStaticPaths() {
@@ -34,7 +35,7 @@ const ladders = cards.filter((c) => rungs(c).length > 0);
 const kinds = [...new Set(cards.map((c) => KIND_LABELS[c.kind] ?? c.kind))].join(", ");
 ---
 
-<Base title={clip(`${notebook.title} · Learning`)} description={notebook.title} path={`/learning/${notebook.id}/`}>
+<Base title={clip(`${notebook.title} · Learning`)} description={fit(`${notebook.title}: a lesson notebook in ${subject?.title ?? notebook.subject}, ${cards.length > 0 ? `with its ${cards.length} ${cards.length === 1 ? "card" : "cards"} and how each stands` : "with its sections and exercises"}.`)} path={`/learning/${notebook.id}/`}>
   <nav class="lw-crumbs" aria-label="Breadcrumbs">
     <a href="/learning/">Learning</a> / <a href={subjectPath(notebook.subject)}>{subject?.title ?? notebook.subject}</a> /
   </nav>
@@ -44,6 +45,7 @@ const kinds = [...new Set(cards.map((c) => KIND_LABELS[c.kind] ?? c.kind))].join
     {notebook.completed && (<><dt>Finished</dt><dd>{shortDay(notebook.completed, true)}</dd></>)}
     {notebook.reset && (<><dt>Second pass from</dt><dd>{shortDay(notebook.reset, true)}</dd></>)}
     <dt>Arranged as</dt><dd>{notebook.sections.length} sections{notebook.exercises.length > 0 && `, ${notebook.exercises.length} named exercises`}</dd>
+    <dt>Kept by</dt><dd>{agentPagesOn() ? <a href="/agents/detent/">Detent</a> : "Detent"}</dd>
     <dt>Cards</dt><dd>{cards.length}{kinds && ` (${kinds})`}</dd>
     {notebook.href && (<><dt>The notebook</dt><dd><a href={notebook.href}>on notebooks.bottomuplabs.ai</a></dd></>)}
   </dl>
@@ -58,6 +60,7 @@ const kinds = [...new Set(cards.map((c) => KIND_LABELS[c.kind] ?? c.kind))].join
         <StateBar cards={cards} />
         <ul class="lw-key lw">
           {STACK.map((s) => <li class={`k-${s}`}>{STATE_LABELS[s].toLowerCase()}</li>)}
+          <li class="what"><a href="/learning/#marks">what the marks mean</a></li>
         </ul>
       </>
     )

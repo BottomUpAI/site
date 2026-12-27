@@ -17,7 +17,9 @@ drawer?, first?, by, machine}]}`. The tests are `sites/apex/tests/unit/wall-thin
 | a card in the Learning drawer | each subject in the learning feed, linking to its page in the learning window | Nathan |
 | a door in The record drawer | the `blog`, `wiki`, `notebooks`, `days` and `timeline` entries of `content/public-things.json`, those that exist | Nathan |
 
-Words are copied as the data has them, never shortened or reworded. An entry missing what it needs (a name, an https
+Words are copied as the data has them, never reworded. The one exception is the name a thing hangs by: a title longer than
+two or three words carries a `short` (`content/public-things.json`, a study's `short:` and `tip:`, a piece's `short` and `tip`), see
+"Names and tooltips" below. Nathan's own titles (notebooks, learning subjects) are never shortened. An entry missing what it needs (a name, an https
 address) is left off rather than breaking the build. The same overrides as the other loaders apply: `PUBLIC_THINGS`,
 `LEARNING_FEED` (so `npm run build:fixtures` works), and `RESEARCH_DIR` for the studies.
 
@@ -58,16 +60,32 @@ No code change for any of these:
 
 What the prototype did in script, the page does in markup and CSS:
 
-- Every thing is an `<a href>` named "name: line. note. access. Built day. host. what the drawing shows, made by maker"
-  (`core.js` `labelFor`: the title is never said twice, and after a full stop it is "Made by"). The tide gauge links
-  nowhere, so it is a focusable `role="img"`; a tap on it only wakes it (nothing is armed or said). Access is said
-  once: where the label says "Invitation only", the booth's drawing does not add "Locked". A record door's name has a
-  noun: "Blog. A door, made by Nathan".
-- With scripts off, every slip shows (a `<noscript>` style in the head; the CSP allows inline styles): a touch screen
-  could not wake one otherwise.
-- A build's slip (in the text always, shown on waking, tucked in the lower part of its frame so it never reaches the next
-  frame; small, 12px, on the frame's lower edge so most of the picture shows) carries every fact the old Builds page printed: its line, an app's note, "Open to anyone" or "Invitation only",
-  "Built <time datetime>25 Dec 2026</time>", and its host. The tide gauge's slip says what it is in its drawing's words.
+- Every thing is an `<a href>` named by its tooltip's parts (`core.js` `labelFor`): the full title, what it is, what the drawing
+  shows (its own words, not said twice), who may come in, who made it and when. The tide gauge links nowhere, so it is a
+  focusable `role="img"`; a tap on it only wakes it (nothing is armed or said). A record door's name has a noun:
+  "Wiki. Pages on the work, with their revisions. A door. Made by Agents".
+- With scripts off, every tooltip shows where it hangs, as a small printed label (a `<noscript>` style in the head; the CSP allows
+  inline styles): nothing could show the card, and a touch screen could not wake one.
+- **Names and tooltips** (Nathan, Dec 27: "the builds with long titles break into two lines, which seems frankly unnecessary";
+  "the content of those tooltips is inconsistent"). *Plates:* every thing is hung by a name of two or three words, on one line
+  (`core.js` `shortOf`: its `short`; else, for a build or a drawn page, what comes before the first colon or dash; a study's tag and every
+  other title as it is). A plate's name is lettered smaller to fit, never broken; a shelf book has no plate (its title is on its spine,
+  whole). `tests/unit/wall-tips.test.ts` fails a thing with a long title and no `short`, a plate of more than one line or letters under
+  8.5 px (13 px on a frame), and `tests/e2e/builds-tips.spec.ts` checks it at 390, 744, 820, 1180 and 1440. *Tooltips:* the same four
+  parts, in this order, for every kind (`core.js` `tipOf`, held by the same test): the full title; one line on what it is (a
+  build's or page's line, a study's answer in its first sentences or its own `tip`, a key's office, a notebook's subject, a door's
+  one line); "Made by <maker>, <day>" (left out for a key, which is its agent, and for a thing with no maker); and, only for an
+  app, "Sign in with Bluesky, by invitation." No host, file fact, count or access word for an open build. Every tooltip is in the markup
+  (`.tip`, hidden, `aria-hidden`: the link's name says the same); `enhance.js` shows it on the wall's one card (`.tipcard`: a printed
+  card, ivory with an oxblood rule and brass corner mounts, the same for every kind, keyboard and touch included) under the thing,
+  over it when the screen has no room under, kept inside the screen's edges, clear of the thing, and taking no pointer.
+  Escape puts it away. A thing woken only by the middle band (a drawing that moves a few seconds as you scroll) shows no card; a
+  tap, a pointer or the keyboard does. The research case's pockets show it to a pointer and the keyboard, and open at once to a tap.
+  Readable at 200% text: the card is in `rem`, as wide as the screen allows, and its place is worked out from its measured size.
+- **Nothing moves under a pointer.** A frame does not lift, a drawing does not turn, a shadow does not shift, a key does not
+  swing or flip, a book does not tip, a card or a flat thing does not lift (all of which `wall.css` once did on hover, at different
+  sizes and speeds, and which moved a box out from under a pointer resting on its edge). A name's plate brightens, and the card
+  appears. What is alive inside a drawing (`ART[key].live`, in `live.js`, and the files of drawings) is untouched.
 - **The research case** (`render.js` `caseSection`, `logic.js` `plan().studies`, styles at the end of `wall.css`): one painted
   specimen case for all the studies, whatever their number. A study takes no frame, no hook and no drawer, so a study that
   arrives never moves a game or a page. The painted frame is `art/case.webp` (a nine-slice border, so the case is as tall as
@@ -78,7 +96,7 @@ What the prototype did in script, the page does in markup and CSS:
   them, each group in study order; the studies not shown are one compartment standing in the gap
   ("N more studies in Research"), and the case's name plate
   (a brass "Research" with the count) and every part of the frame that is not a pocket link to /research/ too. A pocket
-  opens on one tap (there is no slip to wake), so the case is left out of the touch rule in `enhance.js`.
+  opens on one tap, so the case is left out of the touch rule in `enhance.js` (it shows its card to a pointer and the keyboard only).
   Cost of the cap: with 60 studies the wall shows 15 and says "45 more"; the other 45 are one tap away on Research, which lists them all.
   The case is drawn only near the screen (`content-visibility`), as the rail and shelf are.
 - The sign is the stage's painted sign (a picture, no words of the page's own, `alt=""`), hung from the wall's top edge on two
@@ -90,8 +108,8 @@ What the prototype did in script, the page does in markup and CSS:
   wall's left corner: the rail is positioned out of the flow, so it takes no room beside the things (the turn's usual left gutter
   is switched off here). It keeps its tab stop, its `aria-describedby` card and its words.
 - A drawer is `<details>`/`<summary>`. The prototype's button and the tray it slid out are gone.
-- Waking is CSS: `:hover`, `:focus-visible` and the class `on`, which `enhance.js` sets for touch. A key turning, a book
-  tipping out, a card or flat lifting and a build's slip (its line and note) are CSS too.
+- Waking is the class `on`, which `enhance.js` sets for a pointer, the keyboard and touch (and the middle band); the plate brightens
+  on `:hover`, `:focus-visible` and `.on`, and the tooltip card follows `enhance.js`, not CSS.
 - The columns of large frames (`colsFor`) and the even rows of hooks (`rowsFor`) and of the shelf (`render.js`
   `evenRows`: books are of many widths, so the rows are worked out for each 32 px step of the shelf's width, as few as
   fit, the widest as narrow as it can be, so no book stands alone on its plank) are container queries, worked out ahead in
@@ -100,7 +118,7 @@ What the prototype did in script, the page does in markup and CSS:
 - The rail, the shelf and the counter are `content-visibility: auto`, so in Chromium a phone fetches their painted boards
   (rail, plank, slab, drawer fronts) only as they near the screen. In WebKit it does not: a real WebKit run fetched them
   with the first screen, about 53 KB more; each section reaches past the wall's column and above its first row,
-  so a risen plate or a focus ring is never clipped. `enhance.js` asks a section's own box before its things', and loads
+  so a focus ring is never clipped. `enhance.js` asks a section's own box before its things', and loads
   the live drawings only after the page's `load`, when the browser is idle.
 - A drawer's front carries a small brass chevron (a path, no words) that turns over when it is open.
 - Each glyph outline is drawn once, in the page's sprite, and a word is a row of `<use>`s. The sprite holds only the
@@ -126,11 +144,11 @@ What the prototype did in script, the page does in markup and CSS:
   maker), the pencil only on `machine: false`, a long maker shrunk into its stamp; a drawer's tray comes down from
   behind its front and is `display: none` while shut; the two-tap arming sleeps off screen, when the band moves on and on
   `pagehide`/`pageshow`, skips a screen reader's activation and says "Tap again to open" in a hidden live region; a
-  shelf plate is held on the screen; reduced motion covers a tag's children.
+  reduced motion covers a tag's children. (The shelf plate, held on the screen, is gone with the plate: the card is kept on the screen.)
 - A build with no drawing of its own hangs its own picture (`facts.picture`) in the frame. A thing of a kind with no
   drawing still hangs, as a lettered tag.
-- The prototype's notes block, its `noindex` and its `?n=` demo are gone. The page adds no words: the headings and
-  labels left are the prototype's sr-only section names and drawing descriptions.
+- The prototype's notes block, its `noindex` and its `?n=` demo are gone. The page's own words are the tooltips' one-line texts (`wall-things.ts`); the headings and
+  labels left are the prototype's sr-only section names and drawing descriptions. (`art-tide.js` still says the old hover "lifts" things in CSS: it no longer does.)
 
 Changes to the copied drawings, each marked `site:`:
 
@@ -192,9 +210,9 @@ Measured in real WebKit with no graphics chip (iPhone 13, 3x; `tools/` of the wa
   and the porthole component stays for home's builds band.
 - **The old Builds page's screenshots.** The wall draws its own miniature of a build that has a drawing (`GAME_ART`); the
   build's screenshot file stays served (`facts.picture`) and hangs in the frame, lazily, when a build has no drawing. The
-  slip carries every fact in words but not the screenshot: a lazy image inside a slip that is only faded out is still
+  tooltip carries words but not the screenshot: a lazy image inside a tooltip that is only hidden is still
   fetched as it nears the screen, so it would not cost nothing until woken. Cost if wrong: a visitor who wanted the
-  real screenshot of a drawn build sees it only on the build's own page (one tap away); adding it to the slip later is
+  real screenshot of a drawn build sees it only on the build's own page (one tap away); adding it to the card later is
   one `<img loading="lazy">` in `render.js` and about 30 KB a build.
 - **Drawn for the build moment.** A drawing whose picture depends on the time (the sky, the supper, the booth's clock,
   the tide) is drawn at build time for the build's moment, and drawn again with the browser's time when the script wakes
@@ -208,3 +226,9 @@ Measured in real WebKit with no graphics chip (iPhone 13, 3x; `tools/` of the wa
   the nine agents' pages, after the check began following backtick imports, counting a stylesheet's pictures and a
   srcset's largest candidate. Every other entry is as it was; the four pages already over in `budgets.chart.json`
   (hindcast's css, postern's total, the council's css, learning's html) were left over and not re-measured.
+- **The Dec 27 tooltip round.** (1) The shelf's books lose their hover plate and, with it, the pencil mark on it: the card says
+  "Made by Nathan". Cost if wrong: one `svg.mk` on the spine. (2) The research case's pockets stay one tap on touch (as before), with a card
+  for a pointer and the keyboard. Cost if wrong: add `.tier.case .thing` to `things` in `enhance.js` and the two-tap rule applies to them.
+  (3) A key's line is its office ("An agent of the Citadel."), from the agents' data; an agent with no office says "One of the agents."
+  (4) The hover moves of keys, books, cards and flat things were taken out together with the frame's lift (they moved the box
+  itself). Cost if wrong: their rules are in git history (`wall.css`, "the lower half answers").

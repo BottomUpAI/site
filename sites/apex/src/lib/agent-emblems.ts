@@ -10,5 +10,6 @@ export const EMBLEMS: Record<string, string> = {
   hindcast: svg('<path class="em-fill" d="M22 4h4v6h5l2 4v14H15V14l2-4h5ZM11 32h26v4H11ZM21 36h6v8h-6Z"/><rect class="em-cut" x="19" y="14" width="10" height="11" rx="2"/>'),
   halfrung: svg('<path class="em-fill" d="M12 4h5v40h-5ZM31 4h5v40h-5ZM17 12h14v4H17ZM17 22h14v4H17ZM17 32h14v4H17Z"/>'),
   concordator: svg('<path class="em-fill" d="M4 10c8-3 15-2 19 2v28c-4-4-11-5-19-2ZM44 10c-8-3-15-2-19 2v28c4-4 11-5 19-2Z"/><path class="em-cut" d="M8 17h11v2H8ZM8 24h11v2H8ZM8 31h11v2H8Z"/>'),
+  cartulary: svg('<path class="em-fill" d="M4 12c8-4 15-3 20 1 5-4 12-5 20-1v28c-8-4-15-3-20 1-5-4-12-5-20-1Z"/><path class="em-cut" d="M23 13h2v28h-2ZM9 19h11v2H9ZM9 26h11v2H9ZM28 19h11v2H28ZM28 28h11v2H28Z"/>'),
   evenhand: svg('<path class="em-fill" d="M22 6h4v32h-4ZM12 40h24v4H12ZM6 12h36v4H6Z"/><path class="em-fill" d="M3 30h14l-3 6H6ZM31 30h14l-3 6h-8Z"/>'),
 };

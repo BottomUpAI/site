@@ -62,7 +62,7 @@ describe("public entries", () => {
   });
 
   test("an invalid file fails, listing each problem by path", () => {
-    const { dir, his } = scratch([{ ...fixtureEntries().entries[0], author: "Nate" }]);
+    const { dir, his } = scratch([{ ...fixtureEntries().entries[0], author: "Nathan" }]);
     expect(() => loadEntries({ dir, his })).toThrow(TimelineError);
     expect(() => loadEntries({ dir, his })).toThrow(/entries\.json is not a valid timeline:\n {2}entries\.0\.author: /);
   });
@@ -213,7 +213,7 @@ describe("the check CLI", () => {
   });
 
   test("check exits 1 with path: message lines on an invalid file", () => {
-    const { dir } = scratch([{ ...fixtureEntries().entries[0], author: "Nate", tags: ["nope"] }]);
+    const { dir } = scratch([{ ...fixtureEntries().entries[0], author: "Nathan", tags: ["nope"] }]);
     const run = cli("check", join(dir, "entries.json"));
     expect(run.status).toBe(1);
     const lines = run.stderr.trim().split("\n");

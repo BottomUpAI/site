@@ -15,7 +15,7 @@
   --color-marker-fg: #3a2c00;
   --color-code-bg: #f3f0e9;
 
-  /* Who is talking (authorship.css). Signal green is only ever Nate: no other
+  /* Who is talking (authorship.css). Signal green is only ever Nathan: no other
      rule anywhere may use these greens (tests/authorship/green-reserved.test.ts).
      Rails are marks beside the text; the label text tokens reach 4.5:1. */
   --color-voice-me: #12895a;

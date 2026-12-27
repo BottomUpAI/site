@@ -63,7 +63,7 @@ test("every card is the agent's; only his words in the ✎ card use the me voice
   await expect(hisCard.locator(".label")).toHaveCSS("color", agentText);
   await expect(hisCard).toHaveCSS("border-left-color", agentEdge);
   const words = hisCard.locator('.words[data-voice="me"]');
-  await expect(words.locator(".by")).toHaveText("✎ NATE");
+  await expect(words.locator(".by")).toHaveText("✎ NATHAN");
   await expect(words.locator(".by")).toHaveCSS("color", meText);
   await expect(words).toHaveCSS("border-left-color", me);
   for (const part of [".title", ".tags", ".source"]) await expect(hisCard.locator(`[data-voice="me"] ${part}`)).toHaveCount(0);

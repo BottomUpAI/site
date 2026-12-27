@@ -67,7 +67,7 @@ beforeAll(() => {
 
 describe("the fixture site", () => {
   test("has exactly these files: no draft, no archive pages", () => {
-    expect(files(out).filter((path) => !path.startsWith("_astro/"))).toEqual(["404.html", VOICES, TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "days/index.html", "favicon.svg", "index.html", "sitemap.xml", ...JOURNAL_FILES].sort());
+    expect(files(out).filter((path) => !path.startsWith("_astro/") && !path.startsWith("share/"))).toEqual(["404.html", VOICES, TIMELINE, LONG, DAY, PLAIN, FULL, MATH, TWO, "days.json", "days/index.html", "favicon.svg", "index.html", "sitemap.xml", ...JOURNAL_FILES].sort());
   });
 
   test("the index lists the published posts newest first, each with its date", () => {

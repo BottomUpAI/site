@@ -10,6 +10,7 @@ import { AGENT_PAGE_FILE, agentPagesOn, liveNine, NINE_PAGE_DIR } from "./src/li
 import { COUNCIL_PAGE_FILE, councilPageOn } from "./src/lib/council-page.mjs";
 import { hasFeed } from "./src/lib/learning-feed.mjs";
 import { operaPlugin } from "./src/opera/plugin.mjs";
+import { editions } from "./src/paper/gate.mjs";
 
 const config = siteConfig({
   site: "https://bottomuplabs.ai",
@@ -85,7 +86,22 @@ const agentPages = {
     },
   },
 };
+// The Fog Bell: src/paper/pages/*, outside src/pages, added only while a pressed edition is in src/paper/editions (src/paper/gate.mjs):
+// a build with none has no /paper/ at all. The back numbers' page needs a second edition.
+/** @type {import("astro").AstroIntegration} */
+const paper = {
+  name: "paper",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      const found = editions();
+      if (found.length === 0) return;
+      injectRoute({ pattern: "/paper", entrypoint: "./src/paper/pages/latest.astro" });
+      injectRoute({ pattern: "/paper/[date]", entrypoint: "./src/paper/pages/edition.astro" });
+      if (found.length > 1) injectRoute({ pattern: "/paper/back", entrypoint: "./src/paper/pages/back.astro" });
+    },
+  },
+};
 // /build.json: the commit and time of this build, for the live-snapshot check.
-config.integrations = [...(config.integrations ?? []), buildStampIntegration(), preloadHomeIntegration(), learningWindow, councilPage, agentPages];
+config.integrations = [...(config.integrations ?? []), buildStampIntegration(), preloadHomeIntegration(), learningWindow, councilPage, agentPages, paper];
 
 export default defineConfig(config);

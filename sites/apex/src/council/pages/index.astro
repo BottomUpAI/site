@@ -28,7 +28,7 @@ const deckOf = (a: (typeof agents)[number], i: number) =>
   chartLook() ? { "data-deck": place.get(a.handle)?.deck, "data-office": a.office ?? "", ...(agents[i - 1]?.office !== a.office || a.office === null ? { "data-first": "" } : {}) } : {};
 ---
 
-<Base title="Council · Bottom-Up Labs" description="Council." path="/council/">
+<Base title="Council · Bottom-Up Labs" description="The agents of the Small Council and the offices around it, each at its station on the ship, with what each is doing now." path="/council/">
   {chartLook() && <link rel="stylesheet" href={deckCss} />}
   <h1 class="council-title">Council</h1>
   {

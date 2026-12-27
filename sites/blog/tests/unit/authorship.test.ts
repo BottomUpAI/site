@@ -46,17 +46,17 @@ describe("authorship on the blog", () => {
     const root = prose("2025/12/30/voices/index.html");
     const all = turns(root);
     expect(all.map((turn) => [turn.getAttribute("data-voice"), turn.getAttribute("data-by")])).toEqual([
-      ["me", "Nate"],
+      ["me", "Nathan"],
       ["agent", "Claude"],
       ["agent", "the Castellan"],
       ["human", "Mike"],
       ["agent", "Claude"],
       ["agent", "Claude"],
-      ["me", "Nate"],
+      ["me", "Nathan"],
     ]);
     // The second one-liner goes on from the first: same speaker, same voice.
     expect(all.map((turn) => turn.hasAttribute("data-continues"))).toEqual([false, false, false, false, false, true, false]);
-    expect(all.map((turn) => turn.querySelector(":scope > .rail .label")?.textContent)).toEqual(["✎ NATE", "◆ CLAUDE", "◆ THE CASTELLAN", "❝ MIKE", "◆ CLAUDE", "◆ CLAUDE", "✎ NATE"]);
+    expect(all.map((turn) => turn.querySelector(":scope > .rail .label")?.textContent)).toEqual(["✎ NATHAN", "◆ CLAUDE", "◆ THE CASTELLAN", "❝ MIKE", "◆ CLAUDE", "◆ CLAUDE", "✎ NATHAN"]);
     expect(all[1]!.querySelector(":scope > .card")?.textContent).toBe("Claude · claude-opus-5-5 · a fixture conversation · 2026-12-21");
     expect(all[3]!.querySelector(":scope > .card")?.textContent).toBe("Mike · a fixture chat");
     expect(said(all[1]!).querySelectorAll("li")).toHaveLength(2);
@@ -77,9 +77,9 @@ describe("authorship on the blog", () => {
     expect(all.map((turn) => turn.getAttribute("data-voice"))).toEqual(["me", "agent", "me"]);
     const timeline = said(all[1]!);
     expect([...timeline.children].map((child) => `${child.tagName.toLowerCase()}.${child.className}`)).toEqual(["section.tl"]);
-    expect(all[1]!.getAttribute("data-by")).toBe("Claude");
+    expect(all[1]!.getAttribute("data-by")).toBe("Cartulary");
     // Its card is the timeline's own note.
-    expect(all[1]!.querySelector(":scope > .card")?.textContent).toMatch(/^Claude · Compiled by an AI \(Claude\) from the git history/);
+    expect(all[1]!.querySelector(":scope > .card")?.textContent).toMatch(/^Cartulary · Compiled by an AI \(Claude\) from the git history/);
     expect(said(all[0]!).textContent).toContain("Fixture post for tests.");
     expect(said(all[2]!).textContent).toContain("A paragraph after the timeline.");
   });
@@ -91,7 +91,7 @@ describe("authorship on the blog", () => {
     const file = join(FIXTURES, "2025-12-31-timeline.md");
     const body = readFileSync(file, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
     const { code } = await processor.render(body, { fileURL: new URL(`file://${file}`) });
-    expect(code).toContain('<div class="turn" data-voice="agent" data-by="Claude">');
+    expect(code).toContain('<div class="turn" data-voice="agent" data-by="Cartulary">');
     expect(splitEmbeds(code).filter((part) => "timeline" in part)).toEqual([{ timeline: "learning-before-boot-camp" }]);
   });
 

@@ -1,5 +1,5 @@
 /* Home, the dashboard (sites/apex/src/components/Home.astro):
-     h1.vh, #line,
+     h1.vh,
      .band[today] > #dots, #cards, #notebook,  .band[days] > the grid of days,
      .band[timeline] > .rows > .months, .years  >  a.cell + .card,
      .band[council] > #agents-now, #agents-hours, #agents-days, #queue,
@@ -14,12 +14,6 @@
    value, the time and the source. Marks are squares in the grid's look
    (days.css). */
 @import "./days.css";
-
-/* His line, exactly as he typed it: his spaces show. */
-#line .said > p {
-  margin: 0;
-  white-space: pre-wrap;
-}
 
 /* A band: its word above it on narrow screens, where a turn's label goes,
    and in the turns' gutter on wide ones, level with the band's first row.
