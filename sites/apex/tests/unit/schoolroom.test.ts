@@ -2,11 +2,13 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { expect, test } from "vitest";
+import Marks from "../../src/components/learning/Marks.astro";
 import Schoolroom from "../../src/components/learning/Schoolroom.astro";
 import { STACK, STATE_LABELS } from "../../src/lib/learning";
 
 async function room(settledDays = 7) {
-  const html = await (await AstroContainer.create()).renderToString(Schoolroom, { props: { settledDays } });
+  const box = await AstroContainer.create();
+  const html = (await box.renderToString(Schoolroom)) + (await box.renderToString(Marks, { props: { settledDays } }));
   const w = new Window();
   w.document.body.innerHTML = html;
   return w.document as unknown as Document;
@@ -15,6 +17,7 @@ async function room(settledDays = 7) {
 test("two tutors speak, each in an agent's turn, and the pupil is named in one plain clause", async () => {
   const doc = await room();
   expect([...doc.querySelectorAll(".turn")].map((t) => [t.getAttribute("data-voice"), t.getAttribute("data-by")])).toEqual([["agent", "Halfrung"], ["agent", "Detent"]]);
+  expect(doc.querySelectorAll(".card, [tabindex]"), "no card on a page without a script").toHaveLength(0);
   const said = doc.body.textContent!.replace(/\s+/g, " ");
   expect(said).toContain("Nathan Douglas, called Squint along the harbor.");
   expect(said.match(/Squint/g)).toHaveLength(1);
