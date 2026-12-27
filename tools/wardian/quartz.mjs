@@ -18,8 +18,8 @@ const p = await (await b.newContext({ viewport: { width: size, height: size + 20
 p.on("pageerror", (e) => console.log("page error:", e.message)); p.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text().slice(0, 300)); });
 await p.goto(`${url}/wardian-case/crystals/?drawer=quartz&wctest&hold`);
 await p.waitForFunction(() => window.__wc?.spec, null, { timeout: 120000 });
-const shot = async (file) => {   // draw at the wanted size and read the canvas itself, not the page
-  const d = await p.evaluate(([s, n]) => { const w = window.__wc, sp = w.spec; sp.spin = 0; sp.samples = 1; for (let i = 0; i < 14; i++) sp.draw(16, 16, false); sp.samples = n; const c = document.querySelector(".wc-canvas"); c.width = s; c.height = s; sp.draw(s, s, false); return c.toDataURL("image/png"); }, [size, samples]);
+const shot = async (file, mask = 0) => {   // draw at the wanted size and read the canvas itself, not the page
+  const d = await p.evaluate(([s, n, mk]) => { const w = window.__wc, sp = w.spec; sp.spin = 0; sp.samples = 1; for (let i = 0; i < 14; i++) sp.draw(16, 16, false); sp.samples = n; sp.mask = mk; const c = document.querySelector(".wc-canvas"); c.width = s; c.height = s; sp.draw(s, s, false); return c.toDataURL("image/png"); }, [size, samples, mask]);
   await sharp(Buffer.from(d.split(",")[1], "base64")).toFile(file);
 };
 for (const seed of seeds) {
@@ -31,6 +31,7 @@ for (const seed of seeds) {
   }
   const info = await p.evaluate(() => { const s = window.__wc.spec.sim; return { ticks: s.ticks, fe: s.fe, al: s.al, dose: s.dose, heat: s.heat, cracks: s.cracks.length, events: s.events.map((e) => e.kind).join(",") }; });
   await shot(`${out}/q${seed}.png`);
+  if (args.includes("--masks")) await shot(`${out}/m${seed}.png`, 1);
   console.log(seed, JSON.stringify(info), `${Math.round((Date.now() - t0) / 1000)}s`);
 }
 if (args.includes("--still")) await sharp(`${out}/q${seeds[0]}.png`).resize(900).webp({ quality: 84 }).toFile(`${art}still-quartz.webp`);
