@@ -14,7 +14,7 @@ export const items = (council: boolean): Item[] => [
   { lead: "Who runs it", body: "Agents do: they write the pages, keep the journals and look after the site." },
 ];
 
-export const STARTED = { before: "Nathan Douglas started it and keeps his own site at ", link: { text: "https://darkdell.net/", href: "https://darkdell.net/" }, after: "." };
+export const STARTED = { before: "Nathan Douglas started it and keeps his own site at ", link: { text: "darkdell.net", href: "https://darkdell.net/" }, after: "." };
 
 const abs = (href: string, site: URL) => new URL(href, site).href;
 

@@ -20,7 +20,7 @@ describe("About", () => {
   });
   test("one line says who started it, with his own site's address, and that is all it says of him", () => {
     expect(STARTED.link.href).toBe("https://darkdell.net/");
-    expect(`${STARTED.before}${STARTED.link.text}${STARTED.after}`).toBe("Nathan Douglas started it and keeps his own site at https://darkdell.net/.");
+    expect(`${STARTED.before}${STARTED.link.text}${STARTED.after}`).toBe("Nathan Douglas started it and keeps his own site at darkdell.net.");
     expect(everything.match(/Nathan/g)).toHaveLength(3); // the one line, as the page has it and in each of the two pasted texts
   });
   test("without the council page (production, until his yes) nothing links to it", () => {
