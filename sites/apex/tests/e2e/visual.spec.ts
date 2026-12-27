@@ -5,7 +5,7 @@ import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-f
 
 // Home is drawn at a fixed time on the fixture line's day, with the live
 // snapshots served (the plausible set: no test strings in the picture), so its
-// picture holds his line and every slot whatever day the suite runs.
+// picture holds the journal line and every slot whatever day the suite runs.
 
 const VIEWPORTS = [
   { label: "desktop", width: 1280, height: 800 },

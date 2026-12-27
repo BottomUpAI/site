@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { type CollectionEntry, getCollection } from "astro:content";
 import { PagesError, loadPageFiles } from "./pages.ts";
 import { pagesDir } from "./pages-dir.ts";
-import { NO_REVISION, type Revisions, gitRevisionList, historyUrl, isCheckout, isShallow } from "./revised.ts";
+import { NO_REVISION, type Revisions, gitRevisionList, historyUrl, isCheckout, isForeignOwned, isShallow } from "./revised.ts";
 
 export type Page = {
   slug: string;
@@ -34,8 +34,15 @@ function revisions(dir: string, pages: number): { revised: Revisions; list: (fil
   // In CI that is a mistake in the workflow, and what it builds is published:
   // refuse rather than guess.
   const ci = process.env["CI"] !== undefined && process.env["CI"] !== "";
-  if (ci && pages > 0 && (!isCheckout(dir) || isShallow(dir))) {
-    throw new Error("the wiki needs the repository's full history for its revision dates (check out with fetch-depth: 0)");
+  if (ci && pages > 0) {
+    if (isForeignOwned(dir)) {
+      throw new Error(
+        "git refuses to read this checkout because another user owns it, so the wiki cannot get its revision dates (mark it safe: git config --global --add safe.directory <the checkout>)",
+      );
+    }
+    if (!isCheckout(dir) || isShallow(dir)) {
+      throw new Error("the wiki needs the repository's full history for its revision dates (check out with fetch-depth: 0)");
+    }
   }
   // strict: in CI a page with no date is an error too, not "today".
   const list = gitRevisionList(dir);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { BY_LABEL, STATUS_LABEL, dateLine, neighbours, recentlyCompleted, subjects, type Listed } from "../../src/lib/listing.ts";
+import { BY_LABEL, KEEPER, STATUS_LABEL, dateLine, describe as describeNotebook,  describeSubject, neighbours, recentlyCompleted, subjects, type Listed } from "../../src/lib/listing.ts";
 
 const entry = (subject: string, name: string, more: Partial<Listed> = {}): Listed => ({
   id: `${subject}/${name}`,
@@ -97,4 +97,31 @@ test("every author and status has a label", () => {
     "third-party": "Third-party",
   });
   expect(STATUS_LABEL).toEqual({ "in-progress": "In progress", complete: "Complete" });
+});
+
+describe("page descriptions", () => {
+  test("a notebook's own description wins; else its first paragraph; never its title alone", () => {
+    expect(describeNotebook(entry("a", "x", { description: "Its own words here.", summary: "The first paragraph." }))).toBe("Its own words here.");
+    expect(describeNotebook(entry("a", "x", { summary: "The first paragraph." }))).toBe("The first paragraph.");
+    const made = describeNotebook(entry("a", "x", { title: "Arrays 8: running values", summary: "arrays 8 running values" }));
+    expect(made).toBe("Arrays 8: running values: a lesson notebook in A, in progress, shown as saved with its outputs.");
+    expect(describeNotebook(entry("a", "x", { status: "complete", summary: "" }))).toContain("finished");
+  });
+
+  test("a long paragraph is cut at a word, within 200 characters", () => {
+    const d = describeNotebook(entry("a", "x", { summary: "word ".repeat(80) }));
+    expect(d.length).toBeLessThanOrEqual(200);
+    expect(d.endsWith("…")).toBe(true);
+  });
+
+  test("a subject without a description is described by its notebooks, in order", () => {
+    const [s] = subjects([entry("a", "two", { title: "Two", order: 1 }), entry("a", "one", { title: "One", order: 0 })]);
+    expect(describeSubject(s!)).toBe("2 lesson notebooks on A, in order: One; Two.");
+    expect(describeSubject({ ...s!, description: "Its own." })).toBe("Its own.");
+  });
+
+  test("Detent keeps the notebooks, and the byline stays as it was", () => {
+    expect(KEEPER).toEqual({ name: "Detent", href: "https://bottomuplabs.ai/agents/detent/" });
+    expect(BY_LABEL["nathan-and-claude"]).toBe("Nathan Douglas with Claude");
+  });
 });

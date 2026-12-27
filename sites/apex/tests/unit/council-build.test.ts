@@ -9,7 +9,7 @@ import { Window } from "happy-dom";
 import { beforeAll, expect, test } from "vitest";
 
 const site = fileURLToPath(new URL("../..", import.meta.url));
-const LINES = fileURLToPath(new URL("../fixtures/lines", import.meta.url));
+const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 
@@ -20,7 +20,7 @@ beforeAll(() => {
   const run = spawnSync(fileURLToPath(new URL("../../../../node_modules/.bin/astro", import.meta.url)), ["build", "--outDir", out], {
     cwd: site,
     encoding: "utf8",
-    env: { ...process.env, COUNCIL_PAGE: "1", LINES_DIR: LINES, DAYS_DIR: DAYS, TIMELINE_DIR: TIMELINE, HIS_TIMELINE_DIR: `${TIMELINE}/his`, HOME_MONTH: "2026-12" },
+    env: { ...process.env, COUNCIL_PAGE: "1", JOURNALS_DIR: JOURNALS, DAYS_DIR: DAYS, TIMELINE_DIR: TIMELINE, HIS_TIMELINE_DIR: `${TIMELINE}/his`, HOME_MONTH: "2026-12" },
   });
   expect(run.status, run.stdout + run.stderr).toBe(0);
   html = readFileSync(join(out, "council", "index.html"), "utf8");
@@ -73,7 +73,9 @@ test("the page reads only its three feeds", () => {
   expect(render).not.toMatch(/innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
 });
 
-test("the meta description is a bare label, not agent prose outside the turn", () => {
-  expect(doc.querySelector('meta[name="description"]')!.getAttribute("content")).toBe("Council.");
-  expect(doc.querySelector('meta[property="og:description"]')!.getAttribute("content")).toBe("Council.");
+test("the meta description says what the page is (Dec 27: a real sentence, not a label); it is metadata, not page text, and the og copy is the same", () => {
+  const d = doc.querySelector('meta[name="description"]')!.getAttribute("content")!;
+  expect(d).toMatch(/Small Council/);
+  expect(d.length).toBeLessThanOrEqual(200);
+  expect(doc.querySelector('meta[property="og:description"]')!.getAttribute("content")).toBe(d);
 });
