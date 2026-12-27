@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "date": "2026-12-26",
+  "mathacademy": {
+    "xp": 6,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Extending the Trigonometric Ratios to Large Angles",
+        "xp": 6
+      }
+    ]
+  }
+}
