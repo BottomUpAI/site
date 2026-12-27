@@ -240,19 +240,19 @@ describe("remarkAuthorship", () => {
     const html = render("Mine.\n\n<!-- timeline: learning-before-boot-camp -->\n\nMine again.\n");
     const all = turns(html);
     expect(all.map((turn) => turn.getAttribute("data-voice"))).toEqual(["me", "agent", "me"]);
-    expect(all[1]!.getAttribute("data-by")).toBe("Claude");
+    expect(all[1]!.getAttribute("data-by")).toBe("Cartulary");
     expect(html).toMatch(/<div class="said">\n<!-- timeline: learning-before-boot-camp -->\n<\/div>/);
   });
 
-  test("a timeline's card is its note when the site gives one, and Compiled by Claude otherwise", () => {
+  test("a timeline's card is its note when the site gives one, and Kept by Cartulary otherwise", () => {
     const card = (html: string) => dom(html).querySelector('.turn[data-voice="agent"] .card')?.textContent;
     const marker = "<!-- timeline: learning-before-boot-camp -->\n";
-    expect(card(render(marker))).toBe("Compiled by Claude");
+    expect(card(render(marker))).toBe("Kept by Cartulary");
     const asked: string[] = [];
     const note = (name: string) => (asked.push(name), "Compiled from the git history.");
-    expect(card(render(marker, { timelineNote: note }))).toBe("Claude · Compiled from the git history.");
+    expect(card(render(marker, { timelineNote: note }))).toBe("Cartulary · Compiled from the git history.");
     expect(asked).toEqual(["learning-before-boot-camp"]);
-    expect(card(render(marker, { timelineNote: () => undefined }))).toBe("Compiled by Claude");
+    expect(card(render(marker, { timelineNote: () => undefined }))).toBe("Kept by Cartulary");
   });
 
   test("ordinary comments and definitions don't start a turn", () => {

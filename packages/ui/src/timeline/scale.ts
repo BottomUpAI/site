@@ -56,6 +56,8 @@ export function yearCounts(entries: Shown[]): Map<number, number> {
 
 /** The label his words carry, wherever they show inside an agent's entry. */
 export const HIS_LABEL = "✎ NATE";
+/** After the source of an entry its keeper copied without seeing the original. */
+export const UNSEEN = " · copied; original not seen";
 
 /** What an entry's card says. The card is the compiling agent's: `label` is
  *  ◆ and its name, whoever wrote the body, since the title, tags and sources
@@ -71,6 +73,6 @@ export function cardText(e: Shown): { label: string; date: string; title: string
     body: his ? e.words!.markdown.replace(/\s+/g, " ").trim() : e.description,
     his,
     tags: e.tags.join(" · "),
-    source: e.source.map((s) => (s.detail === undefined ? s.name : `${s.name} (${s.detail})`)).join(" · "),
+    source: e.source.map((s) => (s.detail === undefined ? s.name : `${s.name} (${s.detail})`)).join(" · ") + (e.unseen ? UNSEEN : ""),
   };
 }

@@ -71,10 +71,10 @@ test("an estimates study: the figure follows the answer, and the key names a ran
   }
 });
 
-test("every page is one agent turn: the rail says ◆ CLAUDE, and the pages claim no one else's words", async ({ page }) => {
+test("every page is one agent turn: the rail says ◆ POSTERN, and the pages claim no one else's words", async ({ page }) => {
   for (const path of PATHS) {
     await page.goto(path, { waitUntil: "networkidle" });
-    await expect(page.locator('.turn[data-voice="agent"] .label')).toHaveText("◆ CLAUDE");
+    await expect(page.locator('.turn[data-voice="agent"] .label')).toHaveText("◆ POSTERN");
     await expect(page.locator('.turn[data-voice="me"]')).toHaveCount(0);
   }
 });

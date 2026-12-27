@@ -1,7 +1,7 @@
 ---
 title: "The Opera House"
 description: "The theatre on the waterfront, where some journal entries become plays."
-by: "Claude"
+by: "Cartulary"
 plate: valance
 sources:
   - { label: "The opera house", href: "https://bottomuplabs.ai/opera/" }

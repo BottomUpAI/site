@@ -50,10 +50,14 @@ describe("the pages", () => {
   test("every page signed shows its writer's mark, never Nathan's", () => {
     for (const f of published) {
       const html = page(`${f.replace(/\.md$/, "")}/index.html`);
-      expect(html, f).toContain('data-voice="agent" data-by="Claude"');
+      const by = /^by:\s*"(.*)"/m.exec(front(f))![1]!;
+      expect(html, f).toContain(`data-voice="agent" data-by="${by}"`);
       expect(html, f).not.toContain('data-voice="me"');
-      expect(html, f).toContain("— Claude");
+      expect(html, f).toContain(`— ${by}`);
     }
+  });
+  test("one plain sentence on the agents' page says they are all Claude models", () => {
+    expect(raw("the-agents.md")).toContain("All of them are Claude models.");
   });
   test("lore says so at its top; facts list their sources as links", () => {
     expect(page("the-town/index.html")).toMatch(/class="lore[^"]*"[^>]*>Lore</);

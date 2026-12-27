@@ -203,6 +203,13 @@
       "by": "agent"
     },
     {
+      "id": "agent-cartulary",
+      "kind": "agent",
+      "name": "Cartulary",
+      "url": "https://bottomuplabs.ai/agents/cartulary/",
+      "by": "agent"
+    },
+    {
       "id": "build-sky-played",
       "kind": "build",
       "name": "The Sky, Played",

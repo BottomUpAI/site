@@ -90,6 +90,8 @@ export const entrySchema = z
     /** Where the entry comes from: a repository or record, and a file,
      *  commit or method in it. Shown as text, never linked. */
     source: z.array(z.object({ name: text, detail: text.optional() }).strict()).min(1),
+    /** Copied into the record by its keeper, who has not seen the source it names. The card says so. */
+    unseen: z.literal(true).optional(),
     tags: z
       .array(z.enum(TAGS))
       .min(1)

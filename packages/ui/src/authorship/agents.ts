@@ -26,6 +26,21 @@ export const AGENTS: readonly string[] = [
   "the Mentor",
   "the Maker",
   "the Greenseer",
+  "the Dramaturge",
+  // The agents with names of their own (sites/apex/src/data/agents/agents.json), who sign what they did.
+  "Postern",
+  "Rook",
+  "Akmon",
+  "Lintel",
+  "Isobath",
+  "Hindcast",
+  "Tickwright",
+  "Detent",
+  "Collator",
+  "Halfrung",
+  "Concordator",
+  "Evenhand",
+  "Cartulary",
 ];
 
 const normalize = (name: string) =>

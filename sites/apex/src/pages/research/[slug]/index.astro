@@ -30,7 +30,7 @@ const model = rm.models.get(slug);
   <h1 class="rs-title rs-question">{s.title}</h1>
   <Fragment set:html={model ? `${rm.defs}<div class="rm-study-model" aria-hidden="true"><div class="rm-model">${model.svg}</div></div>` : ""} />
   </div>
-  <Turn voice="agent" by="Claude" card="Claude · written for this page from the study's write-up" idPrefix={`research-${slug}`}>
+  <Turn voice="agent" by="Postern" card="Postern · written for this page from the study's write-up" idPrefix={`research-${slug}`}>
     <article class="rs-study rs-study-sheet paper">
       <section class="rs-slip" aria-labelledby="rs-answer">
         <h2 id="rs-answer">The answer</h2>
