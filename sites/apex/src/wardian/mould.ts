@@ -9,8 +9,8 @@
 // them as walkers (tried once at 15% with his 45 and 45: a sheet that shrank to a lump and reached no other flake), his ramifying pair, 22.5 and 45 degrees, offset 9,
 // a deposit of 5 and a loss of 10% a step (his deposit and damping are not in the text read, so these are ours, tuned), a flake that adds
 // 12 a step to a disc 3 cells wide, and light, which is ours. And one thing more that is Jones's in kind and ours in its timing: he
-// raised the sensor angle from 22.5 to 45 by hand when a web had formed, and the web then closed its loops and tightened toward a Steiner tree
-// (2011, the filamentous foraging method). Here the angle rises by itself, from 22.5 to 45 over steps 1500 to 3500 since anything last
+// raised the sensor angle from 22.5 to 45 by hand when a web had formed, and the web then closed its loops and tightened (the 2011 text, the
+// filamentous foraging method, calls the result minimising and Steiner-like; this does not claim to find any best network). Here the angle rises by itself, from 22.5 to 45 over steps 1500 to 3500 since anything last
 // changed (a flake put down or moved, the lamp, a start), so that a new flake is foraged for and the web then tightens again.
 
 export const SIDE = 384;
@@ -48,12 +48,12 @@ export class Mould {
     this.occ.fill(0);
     for (let k = 0; k < this.n; k++) {
       let px = 0, py = 0, tries = 0;
-      do { const t = this.rand() * 6.2832, d = r * Math.sqrt(this.rand()); px = cx + d * Math.cos(t); py = cy + d * Math.sin(t); tries++; if (tries % 20 === 0) r += 1; } while (!this.free(px, py));
+      do { const t = this.rand() * 6.2832, d = r * Math.sqrt(this.rand()); px = Math.fround(cx + d * Math.cos(t)); py = Math.fround(cy + d * Math.sin(t)); tries++; if (tries % 20 === 0) r += 1; } while (!this.free(px, py));
       this.x[k] = px; this.y[k] = py; this.a[k] = this.rand() * 6.2832; this.occ[(py | 0) * SIDE + (px | 0)] = 1;
     }
   }
   /** A walker at each given place, facing the given way (the tests' set-ups). */
-  place(k: number, px: number, py: number, a: number) { this.x[k] = px; this.y[k] = py; this.a[k] = a; this.occ[(py | 0) * SIDE + (px | 0)] = 1; }
+  place(k: number, px: number, py: number, a: number) { px = Math.fround(px); py = Math.fround(py); this.x[k] = px; this.y[k] = py; this.a[k] = a; this.occ[(py | 0) * SIDE + (px | 0)] = 1; }
   private free(px: number, py: number) { const i = (py | 0) * SIDE + (px | 0); return px >= 1 && py >= 1 && px < SIDE - 1 && py < SIDE - 1 && !this.wall[i] && !this.occ[i]; }
 
   /** Light a disc (a window's patch on the agar): the lamp then has something to burn on. */

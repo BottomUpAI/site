@@ -9,7 +9,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
-const url = opt("url", "http://localhost:4321"), seed = +opt("seed", 7), steps = +opt("steps", 3200), shots = opt("shots", ""), stills = args.includes("--stills");
+const url = opt("url", "http://localhost:4321"), seed = +opt("seed", 9), steps = +opt("steps", 3200), shots = opt("shots", ""), stills = args.includes("--stills");
 const art = fileURLToPath(new URL("../../sites/apex/src/wardian/", import.meta.url));
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -24,9 +24,9 @@ const open = async (w, h, scheme, extra = "", dsf = 1) => {
 };
 if (stills) {
   const p = await open(1180, 900, "dark", "", 3);
-  const png = await p.locator(".wc-canvas").screenshot({ timeout: 240000 });
-  await sharp(png).resize(800).webp({ quality: 82 }).toFile(`${art}art/still-mould.webp`);
-  await sharp(png).resize(640).webp({ quality: 80 }).toFile(`${art}wall-mould.webp`);
+  const raw = await p.locator(".wc-canvas").screenshot({ timeout: 240000 }), md = await sharp(raw).metadata(), png = await sharp(raw).extract({ left: 6, top: 6, width: md.width - 12, height: md.height - 12 }).toBuffer();   // the frame's edge is in the box
+  await sharp(png).resize(800, 800, { fit: "fill" }).webp({ quality: 82 }).toFile(`${art}art/still-mould.webp`);
+  await sharp(png).resize(640, 640, { fit: "fill" }).webp({ quality: 80 }).toFile(`${art}wall-mould.webp`);
   console.log("stills written");
 }
 if (shots) {

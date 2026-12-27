@@ -66,14 +66,14 @@ export function glPainter(canvas: HTMLCanvasElement, g: GL): Painter {
   const { gl } = g, tex = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, SIDE, SIDE, 0, gl.RED, gl.UNSIGNED_BYTE, null);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
-  const bytes = new Uint8Array(SIDE * SIDE), fl = new Float32Array(MAXFLAKES * 4);
+  const bytes = new Uint8Array(SIDE * SIDE), fl = new Float32Array(MAXFLAKES * 4), prog = program(g, FRAG);
   return {
     draw(m, s, px) {
       m.pack(bytes); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.bindTexture(gl.TEXTURE_2D, tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SIDE, SIDE, gl.RED, gl.UNSIGNED_BYTE, bytes);
       fl.fill(0); s.flakes.slice(0, MAXFLAKES).forEach((f, i) => { fl[i * 4] = f.x / SIDE; fl[i * 4 + 1] = f.y / SIDE; fl[i * 4 + 2] = 0.05; });
       gl.activeTexture(gl.TEXTURE0);
-      const prog = program(g, FRAG); gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, "uTrail"), 0);
+      gl.useProgram(prog); gl.uniform1i(gl.getUniformLocation(prog, "uTrail"), 0);
       pass(g, prog, null, { uFlake: fl, uPool: [s.pool.x / SIDE, s.pool.y / SIDE, (s.pool.r / SIDE) * 2, 0], uLamp: s.lamp, uPx: px }, px, px);
     },
     dispose() { gl.deleteTexture(tex); },
@@ -106,7 +106,9 @@ export function flatPainter(canvas: HTMLCanvasElement): Painter {
       }
       sc.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true; ctx.drawImage(small, 0, 0, px, px);
-      const k = px / SIDE;
+      const k = px / SIDE, mid = px / 2, wall = 187 * k;                                    // the glass wall: a grey ring, bright at the upper left
+      ctx.lineWidth = 7 * k; ctx.strokeStyle = "#4d5b6a"; ctx.beginPath(); ctx.arc(mid, mid, wall, 0, 6.29); ctx.stroke();
+      ctx.lineWidth = 2.5 * k; ctx.strokeStyle = "#a9b7c5"; ctx.beginPath(); ctx.arc(mid, mid, wall, 3.4, 4.8); ctx.stroke();
       for (const f of s.flakes.slice(0, MAXFLAKES)) {
         ctx.fillStyle = "#0006"; ctx.beginPath(); ctx.ellipse((f.x + 1.5) * k, (f.y + 2) * k, 9 * k, 6 * k, 0.6, 0, 6.3); ctx.fill();
         ctx.fillStyle = "#d9c49a"; ctx.strokeStyle = "#8f7a52"; ctx.lineWidth = 1.2 * k; ctx.beginPath(); ctx.ellipse(f.x * k, f.y * k, 9 * k, 6 * k, 0.6, 0, 6.3); ctx.fill(); ctx.stroke();

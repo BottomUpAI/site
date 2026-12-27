@@ -8,12 +8,15 @@ const sum = (m: Mould, cx: number, cy: number, r: number) => { let s = 0; for (l
 const digest = (m: Mould) => { let h = 0; for (let k = 0; k < m.n; k++) h = (Math.imul(h, 31) + Math.round(m.x[k]! * 100) + 7 * Math.round(m.y[k]! * 100)) | 0; return h; };
 
 describe("the walkers", { timeout: 300000 }, () => {
-  test("none is lost, made or put in the wall, and no two share a cell", () => {
-    const m = new Mould(3); m.flakes = [{ x: 150, y: 190 }, { x: 240, y: 150 }]; m.shine(250, 240, 45); m.lamp = 1; m.sow(150, 190, 14); m.step(300);
+  test("none is lost, made or put in the wall, and no two share a cell, whichever seed (and a restart) it began from", () => {
+    for (const seed of [3, 4, 5, 6]) {
+    const m = new Mould(seed); m.flakes = [{ x: 150, y: 190 }, { x: 240, y: 150 }]; m.shine(250, 240, 45); m.lamp = 1; m.sow(150, 190, 14); m.step(300);
     const seen = new Set<number>(); let bad = 0;
     for (let k = 0; k < m.n; k++) { const i = (m.y[k]! | 0) * SIDE + (m.x[k]! | 0); if (m.wall[i] || seen.has(i) || !Number.isFinite(m.x[k]!)) bad++; seen.add(i); }
-    expect(m.n).toBe(Math.round(0.05 * Math.PI * DISH * DISH)); expect(bad).toBe(0); expect(seen.size).toBe(m.n);
-    for (let k = 0; k < m.trail.length; k++) if (m.wall[k]) { expect(m.trail[k]).toBe(0); break; }
+    expect(m.n).toBe(5089); expect(bad).toBe(0); expect(seen.size).toBe(m.n);   // 5 percent of the dish: pi 180 squared is 101,788 cells
+    let wallTrail = 0; for (let k = 0; k < m.trail.length; k++) if (m.wall[k]) wallTrail += m.trail[k]!;
+    expect(wallTrail).toBe(0);
+    }
   });
 
   // the web is measured as the cells that hold at least 2 of trail (the tubes are about the same width, so this goes with their length), and the
@@ -27,10 +30,10 @@ describe("the walkers", { timeout: 300000 }, () => {
     return { early, late: cells(), joined: F.slice(1).every((f) => pathLength(m.trail, 2, F[0]!, f) < Infinity), m };
   };
   test("the web shortens: left alone it ends with a third less trail than it had at its widest, whatever the seed, and still joins every flake", () => {
-    for (const seed of [2, 4, 6]) { const r = web(seed, 5500); expect(r.early).toBeGreaterThan(9000); expect(r.late).toBeLessThan(r.early * 0.85); expect(r.joined).toBe(true); }
+    for (const seed of [2, 4, 6]) { const r = web(seed, 5500); console.log("WEB", seed, r.early, r.late); expect(r.early).toBeGreaterThan(9000); expect(r.late).toBeLessThan(r.early * 0.85); expect(r.joined).toBe(true); }
   });
   test("it is the tightening that does it: the same walkers kept foraging by being disturbed keep their loops", () => {
-    for (const seed of [2, 4]) { const tight = web(seed, 5500), kept = web(seed, 5500, true); expect(kept.late).toBeGreaterThan(tight.late * 1.15); }
+    for (const seed of [2, 4]) { const tight = web(seed, 5500), kept = web(seed, 5500, true); console.log("KEPT", seed, tight.late, kept.late); expect(kept.late).toBeGreaterThan(tight.late * 1.15); }
   });
 
   test("the seed reaches the randomness: the same seed is the same mould, another is another", () => {

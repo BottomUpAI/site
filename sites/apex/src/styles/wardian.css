@@ -69,6 +69,7 @@ main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 .wm-flake.wm-held { cursor: grabbing; } .wm-flake.wm-out { outline: 2px dashed var(--brass-hi); }
 .wm-hands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .wm-hands .wc-again { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 40rem) { .wm-hands .wc-again { min-height: 2.5rem; padding-block: 0.2rem; } }
 .wm-hands .wc-again[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--brass-hi), 0 2px 3px #0009; filter: brightness(1.12); }
 .wm-hands .wc-again:disabled { opacity: 0.5; cursor: default; }
 @media (min-width: 52rem) { .wm-hands { grid-template-columns: 1fr; } }

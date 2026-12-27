@@ -33,7 +33,7 @@ test("a flake can be put down, moved and lifted out with the keyboard alone, and
   await expect(page.locator("[data-live]")).toContainText("Oat flake 4");
   await page.keyboard.press("Delete");
   await expect(flakeBtns(page)).toHaveCount(3); await expect(page.locator("[data-live]")).toContainText("lifted out");
-  for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Put down a flake" }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Put down a flake" }).click();
   await expect(flakeBtns(page)).toHaveCount(8); await expect(page.getByRole("button", { name: "Put down a flake" })).toBeDisabled();
 });
 
@@ -44,7 +44,7 @@ test("a pointer drags a flake, a tap on the agar puts one down, and a flake drag
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(canvas.x + canvas.width * 0.5, canvas.y + canvas.height * 0.62, { steps: 5 }); await page.mouse.up();
   const after = await page.evaluate(() => ({ ...window.__wm.flakes[0]! }));
   expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(30);
-  await page.locator("canvas.wc-canvas").click({ position: { x: canvas.width * 0.7, y: canvas.height * 0.3 } });
+  await page.locator("canvas.wc-canvas").click({ position: { x: canvas.width * 0.78, y: canvas.height * 0.25 } });
   await expect(flakeBtns(page)).toHaveCount(4);
   const g = (await flakeBtns(page).nth(1).boundingBox())!;
   await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down(); await page.mouse.move(canvas.x + 2, canvas.y + canvas.height / 2, { steps: 5 }); await page.mouse.up();
@@ -80,7 +80,7 @@ test("nothing is computed while the tray is off the screen", async ({ page }) =>
 test("a finger on the tray's edge scrolls the page: only a flake takes the touch, and none sits near the edge", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(PAGE + "?wctest&hold");
-  const touch = (sel: string) => page.locator(sel).evaluate((e) => getComputedStyle(e).touchAction);
+  const touch = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).touchAction);
   expect(await touch("[data-tray]")).toMatch(/pan-y/); expect(await touch(".wm-flake")).toBe("none");
   const tray = (await page.locator("canvas.wc-canvas").boundingBox())!;
   for (const b of await flakeBtns(page).all()) { const r = (await b.boundingBox())!; expect(Math.min(r.x - tray.x, r.y - tray.y, tray.x + tray.width - r.x - r.width, tray.y + tray.height - r.y - r.height)).toBeGreaterThan(12); }
@@ -97,6 +97,15 @@ test("on a 390-pixel phone the dish and its buttons are on the first screen toge
   expect(tray.height).toBeGreaterThan(230); expect(last.y + last.height).toBeLessThanOrEqual(664);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   for (const b of await page.locator(".wm-hands button").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(40);
+});
+
+test("at 390, 744, 820, 1180 and 1440 the dish is square, whole on the screen and never wider than the page, dark and light", async ({ page }) => {
+  for (const scheme of ["dark", "light"] as const) for (const w of [390, 744, 820, 1180, 1440]) {
+    await page.emulateMedia({ colorScheme: scheme }); await page.setViewportSize({ width: w, height: 900 }); await page.goto(PAGE + "?wctest&hold");
+    const t = (await page.locator("canvas.wc-canvas").boundingBox())!;
+    expect(Math.abs(t.width - t.height), `${w} ${scheme}`).toBeLessThan(2); expect(t.x).toBeGreaterThanOrEqual(0); expect(t.x + t.width).toBeLessThanOrEqual(w);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w} ${scheme}`).toBe(true);
+  }
 });
 
 test.describe("no scripts", () => {
