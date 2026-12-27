@@ -159,7 +159,7 @@ void main() {
 }`;
 
 export class Quartz {
-  g: GL; sim = new QuartzSim(1); drawP: WebGLProgram; tpf = 0.7; yaw = 0.7; spin = 0.004; elev = 0.17; samples = 7; mask = 0;
+  g: GL; sim = new QuartzSim(1); drawP: WebGLProgram; tpf = 0.7; yaw = 0.7; spin = 0.004; elev = 0.17; samples = 5; mask = 0;
   private body = this.sim.body(); private bt = -1; private size = 1; private cz = 0.3; private up = -1;
   private ta: Target; private tb: Target; private tt: Target; private kap = { a: kappa("amethyst"), c: kappa("citrine"), g: kappa("green"), s: kappa("smoky") };
   constructor(g: GL) {

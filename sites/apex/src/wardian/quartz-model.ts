@@ -136,8 +136,9 @@ export class QuartzSim {
   ridge(i: number, now: number) {
     const q = this.p[i]!, m = this.p.findIndex((x) => x.kind === "m" && Math.abs(x.n[0] * q.n[1] - x.n[1] * q.n[0]) < 1e-6 && x.n[0] * q.n[0] + x.n[1] * q.n[1] > 0); if (m < 0) return;   // the prism face under this termination face: same azimuth
     const z = (this.d[i]! - this.d[m]! * Math.cos(R(ALPHA))) / Math.sin(R(ALPHA)); if (z <= 0 || z >= ZMAX) return;
-    const k = Math.floor((z / ZMAX) * 1024), amp = 0.035 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.2 + 1.6 * this.rnd.r() ** 2);
-    for (let j = -2; j <= 2; j++) if (k + j >= 0 && k + j < 1024) this.tilt[m * 1024 + k + j] += amp * [0.4, 0.8, 1, 0.8, 0.4][j + 2]!;   // a riser a few pixels wide
+    if (this.rnd.r() < 0.5) return;   // not every layer leaves a ridge: they come in bunches
+    const k = Math.floor((z / ZMAX) * 1024 + 3 * (this.rnd.r() - 0.5)), amp = 0.03 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.2 + 1.6 * this.rnd.r() ** 2);
+    for (let j = -2; j <= 2; j++) if (k + j >= 0 && k + j < 1024) this.tilt[m * 1024 + k + j]! += amp * [0.4, 0.8, 1, 0.8, 0.4][j + 2]!;   // a riser a few pixels wide
   }
   /** The faces that have an area now (above a thousandth of a prism face's square), the highest point and widest. Also marks `ever`. */
   body(polys = polygons) {
