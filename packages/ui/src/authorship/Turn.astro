@@ -21,7 +21,8 @@ import { CHECKS } from "../live/core";
 interface Props {
   voice: "me" | "agent" | "human";
   by: string;
-  card: string;
+  /** What the name's card says. Left out on a page that carries no script (Learning): the name stands alone, with nothing to open. */
+  card?: string | undefined;
   idPrefix: string;
   continues?: boolean;
   check?: "passed" | "sent back, then passed" | "held";
@@ -34,7 +35,7 @@ const id = `${idPrefix}-card`;
 ---
 
 <div class="turn" data-voice={voice} data-by={by} data-continues={continues ? "" : undefined}>
-  <span class="rail" tabindex="0" aria-describedby={id}><span class="label">{`${GLYPH[voice]} ${by.toUpperCase()}`}</span></span>
-  <span class="card" role="tooltip" id={id}>{card}</span>
+  <span class="rail" tabindex={card ? 0 : undefined} aria-describedby={card ? id : undefined}><span class="label">{`${GLYPH[voice]} ${by.toUpperCase()}`}</span></span>
+  {card && <span class="card" role="tooltip" id={id}>{card}</span>}
   <div class="said"><slot />{mark !== undefined && <span class="check-mark" role="img" tabindex="0" data-check={mark} aria-label={mark} />}</div>
 </div>

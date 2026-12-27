@@ -9,11 +9,11 @@ import GraspChart from "../../components/learning/GraspChart.astro";
 import StateBar from "../../components/learning/StateBar.astro";
 import Threads from "../../components/learning/Threads.astro";
 import Raster from "../../components/learning/Raster.astro";
+import Marks from "../../components/learning/Marks.astro";
 import Schoolroom from "../../components/learning/Schoolroom.astro";
 import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
 import { words } from "../../lib/learning-words";
 import { chartLook } from "@bottomuplabs/ui/nav";
-import Cards from "@bottomuplabs/ui/Cards.astro";
 import "../../styles/learning.css";
 import "../../rooms/room.css";
 import "../../rooms/rehearsal-room.css";
@@ -42,7 +42,7 @@ const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.len
 
 <Base title="Learning · Bottom-Up Labs" description={w.description} path="/learning/">
   <h1>Learning</h1>
-  {L && <div class="paper rh-words rh-school"><Schoolroom settledDays={L.feed.rules.settled_days} /></div>}
+  {L && <div class="paper rh-words rh-school"><Schoolroom /></div>}
   {Words && <div class="prose paper rh-words"><Words /></div>}
   {
     L && t ? (
@@ -89,6 +89,8 @@ const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.len
         </a>
         </div>
 
+        <div class="paper rh-words rh-marks"><Marks settledDays={L.feed.rules.settled_days} /></div>
+
         <div class="rh-charts wide">
           {chartLook() && (
             <div class="rh-score paper">
@@ -110,7 +112,6 @@ const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.len
       <p class="lw rh-words paper">No learning feed in this build.</p>
     )
   }
-  <Cards />
 </Base>
 
 <style>

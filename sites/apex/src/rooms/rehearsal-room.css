@@ -8,14 +8,24 @@ main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 main > :is(h1, h2) { color: var(--on-dark); }
 
 /* Learning's sheets: the cream of the stands' sheets, and the cards' light ramp whatever the reader's scheme (the ramp's :root values
-   follow the scheme, and --g-hard and --g-axis are worked out at :root, so each is set again here) */
-.paper {
+   follow the scheme, and --g-hard and --g-axis are worked out at :root, so each is set again here). `main` so it wins over room.css whichever
+   of the two the build puts first */
+main .paper {
+  --color-voice-agent-text: #52657d;   /* the speakers' names: 5 to 1 on the cream */
   --color-bg: var(--cream); --color-muted: #554f46; --color-rule: #ddd3bd;
   --g-missed: #d1532f; --g-hard: #d1532f; --g-learning: #bfe1ee; --g-rebuilt: #4aa3c2; --g-settled: #086f91; --g-overdue: #b9b2a6; --g-good: #2f87a8; --g-easy: #086f91; --g-axis: #ddd3bd;
   border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge);
 }
 .rh-words, .rh-subjects, .rh-score { box-sizing: border-box; padding: var(--space-3); }
 .rh-words { max-width: var(--measure); }
+.rh-marks { margin-top: var(--space-4); }
+/* a phone: the counts and the subjects come first, on the first screen; the tutors speak under them */
+@media (max-width: 47.99rem) {
+  main:has(> .rh-school) { display: flex; flex-direction: column; }
+  main:has(> .rh-school) > .rh-stands { margin-block: 0; }   /* margins do not fold together in a column of boxes: the headings' own do the work */
+  main > :is(.rh-school, .rh-marks, .rh-charts) { order: 1; }
+  main > .rh-school { margin-top: var(--space-4); }
+}
 .rh-words > :first-child { margin-top: 0; }
 .rh-words > :last-child { margin-bottom: 0; }
 
