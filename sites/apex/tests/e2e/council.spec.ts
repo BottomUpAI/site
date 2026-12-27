@@ -220,8 +220,10 @@ test.describe("failures leave the page quiet", () => {
       await page.goto("/council/");
       await expect.poll(() => asked).toBe(3);
       // past the last try of `load` (28 s)
-      if (name === "hung") await page.clock.runFor(31_000);
-      else await page.waitForTimeout(500);
+      if (name === "hung") {
+        await page.clock.runFor(31_000);
+        expect(asked, "every feed was asked twice, then given up on").toBe(6);
+      } else await page.waitForTimeout(500);
       expect(await visiblePanels(page)).toEqual([]);
       await expect(page.locator(".council")).toBeHidden();
       await agentsList(page);

@@ -571,7 +571,7 @@ test("every build of every site has LOOK=chart on", () => {
 // The browser tests in parts, and the one check that waits for them.
 test("'Browser tests' is one job, and waits for every part", () => {
   assert.equal(ci.split('name: "Browser tests"').length, 2, "two jobs have the required check's name");
-  const parts = ci.split("\n").filter((line) => /^  browser-[a-z]+:$/.test(line)).map((line) => line.trim().slice(0, -1));
+  const parts = ci.split("\n").filter((line) => /^  browser-[\w-]+:$/.test(line)).map((line) => line.trim().slice(0, -1));
   assert.deepEqual(parts, BROWSER_PARTS);
   const needs = /needs: \[([^\]]+)\]/.exec(oneJob("browser"))[1].split(", ");
   assert.deepEqual(needs, ["scope", ...BROWSER_PARTS]);
@@ -586,13 +586,15 @@ function verdict(results) {
   const env = Object.fromEntries(Object.entries(results).map(([k, v]) => [k, v]));
   return spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], { env: { PATH: process.env.PATH, ...env }, encoding: "utf8" }).status;
 }
-const PASSED = { APEX: "success", NOTEBOOKS: "success", BLOG: "success", WIKI: "success", WORDS: "success" };
+// The results the check reads, by the name each is given in its env block: one for every part it waits for, and no other.
+const RESULTS = [...oneJob("browser").matchAll(/^ {10}([A-Z]+): \$\{\{ needs\.(browser-[\w-]+)\.result \}\}$/gm)].map((m) => [m[1], m[2]]);
+const PASSED = Object.fromEntries(RESULTS.map(([name]) => [name, "success"]));
 
 test("the required check passes only if every part succeeded: a failed, cancelled, skipped or missing part fails it", () => {
+  assert.deepEqual(RESULTS.map(([, part]) => part), BROWSER_PARTS, "a part is not read by the check");
+  assert.ok(oneJob("browser").includes(`for part in ${Object.keys(PASSED).join(" ")}; do`), "the loop does not read them all");
   assert.equal(verdict(PASSED), 0);
-  const names = Object.keys(PASSED);
-  assert.deepEqual(oneJob("browser").match(/^ {10}[A-Z]+: \$\{\{ needs\.browser-[a-z]+\.result \}\}$/gm).map((l) => l.trim().split(":")[0]), names);
-  for (const part of names) {
+  for (const part of Object.keys(PASSED)) {
     for (const result of ["failure", "cancelled", "skipped", ""]) assert.equal(verdict({ ...PASSED, [part]: result }), 1, `${part} ${result || "(no result)"}`);
   }
 });
