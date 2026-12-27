@@ -65,7 +65,7 @@ export class QuartzSim {
     this.seed = seed >>> 0; const rd = this.rnd = rng(seed * 2654435761 >>> 0 || 1); const { r, g } = rd;
     this.p = candidates(rd); const n = this.p.length;
     this.d = this.p.map(() => this.r0 * Math.exp(0.1 * g()));   // the seed is not a regular pebble
-    this.fe = Math.exp(-2.0 + 1.3 * g()); this.al = Math.exp(-1.9 + 1.1 * g()); this.dose = Math.exp(-0.25 + 0.9 * g());
+    this.fe = Math.exp(-2.8 + 1.3 * g()); this.al = Math.exp(-1.9 + 1.1 * g()); this.dose = Math.exp(-0.25 + 0.9 * g());
     this.heat = r() < 0.78 ? 0 : 400 + 200 * r();
     const gv = dir(360 * r(), 90 * (r() - 0.3)); this.gdir = gv; this.gamt = 0.5 * r();
     this.osc = [0.15 + 0.35 * r(), 3 + 6 * r(), 6.283 * r()]; this.s0 = r() < 0.5 ? 0 : 0.2 + 0.8 * r(); this.tau0 = 0.05 + 0.2 * r();   // the overshoot at nucleation, and how long it takes to relax
