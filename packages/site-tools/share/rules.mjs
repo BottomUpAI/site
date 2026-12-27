@@ -88,8 +88,8 @@ export function cardFor({ host, path, name, nameAt = () => "" }) {
     }
     if (a === "research") return out("research", K.section("Research", [{ file: A.study("wrong-note"), x: 900, y: 320, w: 520, anchor: "cm" }], "Research, in gold on a night sky; a framed model stage with red curtains.", "Bottom-Up Labs"));
     if (a === "wardian-case" && b === "crystals") return out("crystals", kind({ bg: A.skyNight, kicker: "The Wardian Case", name: { text: n, x: 64, y: 190, maxW: 1000 },
-      layers: [harbor(), ...["bismuth", "copper", "quartz", "snow"].map((k, i) => ({ file: A.still(k), x: 40 + i * 285, y: 650, w: 270, anchor: "bl" }))],
-      alt: "The four crystals of the Wardian Case, a bismuth cube, a copper dendrite, a quartz and a snowflake, each on a blue ground, under the name in gold." }));
+      layers: [harbor(), ...["bismuth", "copper", "quartz", "snow", "mould"].map((k, i) => ({ file: A.still(k), x: 24 + i * 232, y: 650, w: 220, anchor: "bl" }))],
+      alt: "The drawers of the Wardian Case, a bismuth cube, a copper dendrite, a quartz, a snowflake and a slime mould, each on its own dark ground, under the name in gold." }));
     if (a === "wardian-case") return out("wardian", K.section(n, [{ file: A.still("copper"), x: 930, y: 330, w: 420, anchor: "cm" }], "The Wardian Case: a copper crystal growing, drawn in light on a deep blue ground."));
     if (a === "builds") return out("builds", K.section(n, ["booth-six", "long-supper", "relay-night-shift", "sky-played"].map((k, i) => ({ file: A.build(k), x: 640 + (i % 2) * 280, y: 130 + Math.floor(i / 2) * 190, w: 260, anchor: "tl" })), "Four builds hung on the wall: Booth Six, The Long Supper, Relay Night Shift, The Sky, Played.", "Bottom-Up Labs", 480));
     if (a === "learning") {
