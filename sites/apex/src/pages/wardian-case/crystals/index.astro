@@ -1,0 +1,76 @@
+---
+// /wardian-case/crystals/: four drawers of crystals, each computed live in the visitor's browser by src/wardian/engine.ts. Without
+// scripts the page is the still of each drawer; with reduced motion, the stills too. The one script is src/scripts/crystals.ts.
+import Base from "../../../layouts/Base.astro";
+import quartz from "../../../wardian/art/still-quartz.webp";
+import bismuth from "../../../wardian/art/still-bismuth.webp";
+import copper from "../../../wardian/art/still-copper.webp";
+import snow from "../../../wardian/art/still-snow.webp";
+import "../../../rooms/room.css";
+import "../../../styles/wardian.css";
+
+const D = [
+  { id: "quartz", name: "Quartz", img: quartz,
+    alt: "A single clear prism of quartz standing on grey rock, six flat sides with fine bands of growth, ending in a pointed tip, lit from the upper left on dark blue cloth.",
+    line: "Put in: bonds a little stronger along the long axis. Came out: flat sides that stay, and the pointed end." },
+  { id: "bismuth", name: "Bismuth", img: bismuth,
+    alt: "A square crystal of bismuth seen from above, built of stair-stepped layers that narrow towards the middle, each step a different colour of the rainbow, from gold and magenta at the centre to blue and silver at the rim.",
+    line: "Put in: square cells, and how fast a cell fills by what it touches. Came out: the stairs, and their colours, from light on a film of oxide that thickens with age." },
+  { id: "copper", name: "Copper", img: copper,
+    alt: "A bright orange copper tree on dark cloth: a straight trunk with arms at right angles, each carrying finer twigs, with a faint glow around it.",
+    line: "Put in: a square lattice, so the arms meet at right angles. Came out: the trunk, the arms and the twigs." },
+  { id: "snow", name: "Snow", img: snow,
+    alt: "A six-armed crystal of ice, pale blue-white and thick as a plate, with six broad arms round a small centre, lit from the upper left.",
+    line: "Put in: a hexagonal lattice, so there are six arms. Came out: the plate, how far the arms reach, and where they thicken." },
+];
+const stills = Object.fromEntries(D.map((d) => [d.id, { src: d.img.src, alt: d.alt, line: d.line, w: d.img.width, h: d.img.height }]));
+const first = D[1]!;
+---
+
+<Base title="Crystals · The Wardian Case · Bottom-Up Labs" description="Quartz, bismuth, copper and snow, grown live in your browser from local rules: flat faces, then stairs, then branches, as the solution is made richer." path="/wardian-case/crystals/">
+  <p class="wc-back"><a href="/wardian-case/">The Wardian Case</a></p>
+  <h1 class="wc-title">Crystals</h1>
+  <div class="wc" data-wc data-stills={JSON.stringify(stills)}>
+    <div class="wc-stage">
+      <figure class="wc-tray" data-tray data-mineral={first.id}>
+        <img src={first.img.src} width={first.img.width} height={first.img.height} alt={first.alt} decoding="async" />
+      </figure>
+      <div class="wc-ctl">
+        <div class="wc-drawers" role="group" aria-label="Drawers" data-js hidden>
+          {D.map((d) => <button type="button" class="wc-drawer" data-drawer={d.id} aria-pressed={d.id === first.id ? "true" : "false"}><span class="wc-card">{d.name}</span><span class="wc-pull" aria-hidden="true"></span></button>)}
+        </div>
+        <div class="wc-lever" data-motion hidden>
+          <span class="wc-end" aria-hidden="true">Slow</span>
+          <input type="range" min="0" max="1000" step="1" value="0" data-lever aria-label="How fast the crystal grows, from slow to fast" />
+          <span class="wc-end" aria-hidden="true">Fast</span>
+        </div>
+        <button type="button" class="wc-again" data-again data-motion hidden>Grow another</button>
+      </div>
+    </div>
+    <p class="wc-line paper" data-card>{first.line}</p>
+    <p class="wc-sr" role="status" aria-live="polite" data-live></p>
+    <noscript>
+      <ul class="wc-all">
+        {D.filter((d) => d.id !== first.id).map((d) => <li><figure><img src={d.img.src} width={d.img.width} height={d.img.height} alt={d.alt} loading="lazy" /><figcaption>{d.name}</figcaption></figure></li>)}
+      </ul>
+    </noscript>
+  </div>
+  <details class="wc-src paper">
+    <summary>Sources</summary>
+    <p>Each drawer is one small program, the same for all: a lattice of cells, a dissolved substance that spreads through the cells that are not crystal, and a rule that a cell touching the crystal takes up substance at a rate set by which of its neighbours are crystal, and freezes when it has taken enough. A drawer differs in its lattice, its rates and the range of the lever. The lever is how rich the solution is, on a log scale; left alone it rises as the crystal grows.</p>
+    <ul>
+      <li>Walther Kossel and Ivan Stranski (1927–28, independently): a cell with more crystal around it holds on harder; kinks and flat faces.</li>
+      <li>W. K. Burton, N. Cabrera and F. C. Frank (1951): crystals grow by steps. A flat face needs a new step to start; the chance of that is taken here in its classical form, a rate that falls as exp(−B/u), u being how rich the solution is.</li>
+      <li>F. C. Frank and the Wulff construction: the slow faces are the ones that survive.</li>
+      <li>W. F. Berg (1938): edges and corners are fed better than the middle of a face, which is how a hopper comes about.</li>
+      <li>W. W. Mullins and R. F. Sekerka (1963): a bump on a growing surface reaches richer solution and outruns the rest, which is how a branch starts.</li>
+      <li>T. A. Witten and L. M. Sander (1981): branches with nothing to hold them flat have dimension about 1.71 in the plane.</li>
+      <li>Clifford Reiter (2005), and Janko Gravner and David Griffeath (2009 and before): snow crystals on a lattice of cells.</li>
+      <li>Light on a thin film: the sum of the two reflections (Airy), with the oxide's index 2.45 and the metal's 2.2 + 5.5i, for the colours of bismuth.</li>
+    </ul>
+    <p>What is ours: the combination, and its numbers. It is a flat picture: quartz and bismuth are seen from the side and from above of a crystal that is really solid, and the layers drawn are the order in which cells froze, not the real terraces. Nothing is measured against a real specimen. The anisotropy of each drawer was put in by hand; see the line under the tray. Also put in by hand: the width of the bands in the relief (a fixed number of ticks, so any growing square shows steps, whatever the physics does; they show where a face lagged and where it ran ahead), the law by which the oxide thickens, and the lever's slow rise as a specimen grows. The people are in <a href="/credits/">Credits</a>.</p>
+  </details>
+  <script>
+    import "../../../scripts/crystals.ts";
+  </script>
+</Base>

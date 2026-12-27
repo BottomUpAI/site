@@ -13,6 +13,17 @@ const WIKI = "https://en.wikipedia.org/wiki/";
 const DWM = "https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/";
 
 export const GROUPS: Group[] = [
+  { h: "The Wardian Case", sub: "The case it is named for, and the people whose models the crystals are computed from. Their pictures are not here; the pictures are ours.", people: [
+    { n: "Nathaniel Bagshaw Ward", l: "London physician and botanist. Kept moth cocoons in sealed bottles, saw a fern and a grass grow there, and had a tightly fitted glass-and-wood case built in which ferns thrived; his first shipping test was in July 1833.", s: WIKI + "Wardian_case" },
+    { n: "Wilson Bentley", d: "1865–1931", l: "Photographed his first snowflake on 15 January 1885 and went on photographing them; Snow Crystals, with William J. Humphreys, came out in 1931.", s: WIKI + "Wilson_Bentley" },
+    { n: "Ukichiro Nakaya", d: "1900–1962", l: "Made the first artificial snow crystal on 12 March 1936, and charted how snow crystals take their shapes.", s: WIKI + "Ukichiro_Nakaya" },
+    { n: "Walther Kossel and Ivan Stranski", d: "1888–1956 and 1897–1979", l: "Each, independently, proposed the terrace–ledge–kink model of crystal growth, the rule that a cell with more crystal around it holds on harder.", s: WIKI + "Ivan_Stranski" },
+    { n: "W. K. Burton, N. Cabrera and F. C. Frank", d: "1951", l: "The theory of how crystals grow by steps, published in the Philosophical Transactions of the Royal Society.", s: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4360084" },
+    { n: "William W. Mullins and Robert F. Sekerka", d: "1963", l: "Showed that a surface growing by diffusion is unstable to bumps: Morphological stability of a particle growing by diffusion or heat flow, Journal of Applied Physics 34.", s: "https://www.scilit.net/publications/01f4843a3dbdd3de452b2c85e16916b0" },
+    { n: "Thomas A. Witten and Leonard M. Sander", d: "1981", l: "Proposed diffusion-limited aggregation; in the plane, free particles make a cluster of fractal dimension about 1.71.", s: WIKI + "Diffusion-limited_aggregation" },
+    { n: "Clifford Reiter", d: "2005", l: "A simple local cellular model of snow crystal growth, Chaos, Solitons & Fractals 23.", s: "https://econpapers.repec.org/RePEc:eee:chsofr:v:23:y:2005:i:4:p:1111-1119" },
+    { n: "Janko Gravner and David Griffeath", d: "2009", l: "A mesoscopic lattice model of snow crystals built on vapour diffusion, anisotropic attachment and a boundary layer, Physical Review E 79.", s: "https://www.math.ucdavis.edu/static/research/infovault/gravner/Phy_Rev_E-79-2009.pdf" },
+  ] },
   { h: "The books we read the stage from", sub: "Four books, 1638 to 1897. Their pictures are not on this site; we looked, and learned.", people: [
     { n: "Nicola Sabbattini", d: "1574–1654", l: "Architect and stage engineer of Pesaro. His Pratica di fabricar scene e machine ne' teatri (1637–38) shows a sea of wave boards lifted in turn, cylinders cut to waves, a ship sliding in a groove and a curtain dropped on cords. He names no earlier maker.", s: "https://www.treccani.it/enciclopedia/nicolo-nicola-sabbatini_(Dizionario-Biografico)/" },
     { n: "Pietro de’ Paoli & Giovanni Battista Giovannelli", d: "Ravenna, 1638", l: "Printers of the edition we read. The woodcuts in it are unsigned; whoever cut them is not named anywhere we looked.", s: IA + "praticadifabrica00sabb" },
