@@ -14,7 +14,7 @@ Four drawers, drawn on the graphics chip (WebGL2, float render targets; nothing 
 | `hopper.ts` | Bismuth: six faces, each a 64 x 64 field of layer heights. A cell beside a step fills at k2 c, a flat terrace does not grow, the solute spreads sideways, is used up where layers are laid and is held at the bath's richness along the face's edge; the edge cells of the cube lay a layer every 1/(ke sigma) ticks, all alike. The crystal is the cube cut by the six height fields, ray-marched; colour from the age of each layer's start. |
 | `quartz.ts` | Quartz: 37 candidate planes with a speed each; the body is the intersection of the half-spaces, the faces advance by jumps, polygons are clipped on the processor (which faces survive), and the picture is a ray tracer: refraction with a spread of indices, total internal reflection, growth lines on the prism faces. |
 | `dendrite.ts` | Copper: the phase-field dendrite model (phase and temperature, four-fold anisotropy, a little noise), 768 x 768; the lever is added to the driving term over the whole bath. |
-| `flat.ts`, `engine.ts`, `minerals.ts`, `paint.ts` | The first round's painter and its CPU engine (cells, quasi-static diffusion): the fallback when there is no WebGL2 or no float targets. |
+| `flat.ts`, `engine.ts`, `minerals.ts`, `paint.ts` | The first round's painter and its CPU engine (cells, quasi-static diffusion): the fallback when there is no WebGL2, no float targets, or no graphics chip (a software renderer managed 4 frames in 5 seconds; `?wctest` skips that check, for the tests). |
 
 `src/scripts/crystals.ts` is the page's only script and chooses live or flat. Texture memory is about 10 MB at most (snow 576 x 576 x 16 B x 2; copper 768 x 768 x 8 B x 2; bismuth's atlas is 192 x 128 x 8 B).
 
