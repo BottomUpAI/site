@@ -221,7 +221,8 @@ describe("other builds", () => {
 
     // A full clone that git refuses to read because another user owns it is
     // not a shallow one, and its fix is not fetch-depth.
-    const foreign = build(join(root, "pages"), { CI: "true", GIT_TEST_ASSUME_DIFFERENT_OWNER: "1" });
+    // Without the machine's own git settings: GitHub's runners trust every folder (safe.directory = *).
+    const foreign = build(join(root, "pages"), { CI: "true", GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" });
     expect(foreign.status, foreign.log).not.toBe(0);
     expect(foreign.log).toContain("git refuses to read this checkout because another user owns it");
     expect(foreign.log).toContain("safe.directory");
