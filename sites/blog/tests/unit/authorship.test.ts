@@ -77,9 +77,9 @@ describe("authorship on the blog", () => {
     expect(all.map((turn) => turn.getAttribute("data-voice"))).toEqual(["me", "agent", "me"]);
     const timeline = said(all[1]!);
     expect([...timeline.children].map((child) => `${child.tagName.toLowerCase()}.${child.className}`)).toEqual(["section.tl"]);
-    expect(all[1]!.getAttribute("data-by")).toBe("Claude");
+    expect(all[1]!.getAttribute("data-by")).toBe("Cartulary");
     // Its card is the timeline's own note.
-    expect(all[1]!.querySelector(":scope > .card")?.textContent).toMatch(/^Claude · Compiled by an AI \(Claude\) from the git history/);
+    expect(all[1]!.querySelector(":scope > .card")?.textContent).toMatch(/^Cartulary · Compiled by AI agents \(Claude models\) from the git history/);
     expect(said(all[0]!).textContent).toContain("Fixture post for tests.");
     expect(said(all[2]!).textContent).toContain("A paragraph after the timeline.");
   });
@@ -91,7 +91,7 @@ describe("authorship on the blog", () => {
     const file = join(FIXTURES, "2025-12-31-timeline.md");
     const body = readFileSync(file, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
     const { code } = await processor.render(body, { fileURL: new URL(`file://${file}`) });
-    expect(code).toContain('<div class="turn" data-voice="agent" data-by="Claude">');
+    expect(code).toContain('<div class="turn" data-voice="agent" data-by="Cartulary">');
     expect(splitEmbeds(code).filter((part) => "timeline" in part)).toEqual([{ timeline: "learning-before-boot-camp" }]);
   });
 

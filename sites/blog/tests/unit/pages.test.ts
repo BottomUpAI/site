@@ -212,7 +212,7 @@ describe("the fixture site", () => {
     expect(before).toBeGreaterThan(-1);
     expect(timeline).toBeGreaterThan(before);
     expect(after).toBeGreaterThan(timeline);
-    expect(text(prose)).toContain("Compiled by an AI (Claude)");
+    expect(text(prose)).toContain("Compiled by AI agents (Claude models)");
     // The one script a post carries is the cards script, an external file.
     for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) expect(tag).toMatch(/ src="\/_astro\/[^"]+\.js"/);
     // Sources are text, never links: the only links are titles with an href.

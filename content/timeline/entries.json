@@ -13,7 +13,7 @@
       "kind": "project",
       "title": "Azymus, a Rust roguelike",
       "description": "Begun after the Rust and tcod roguelike tutorial. The README calls it the fifth or sixth attempt. 152 commits.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/azymus",
@@ -60,8 +60,8 @@
       },
       "kind": "project",
       "title": "Downdelving and Whitegrove",
-      "description": "Two Rust roguelikes built following Bracket's roguelike tutorial.",
-      "author": "Claude",
+      "description": "Downdelving, a Rust roguelike built following Bracket's roguelike tutorial, and Whitegrove, a second and more experimental one.",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/downdelving-old",
@@ -138,7 +138,7 @@
       "kind": "project",
       "title": "Greenstone, an NES emulator",
       "description": "An NES emulator in Rust, begun.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/greenstone",
@@ -232,7 +232,7 @@
       "kind": "book",
       "title": "The Ray Tracer Challenge",
       "description": "Sunhouse, a ray tracer in Rust built while working through the book, test-first with Cucumber. 35 commits.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/sunhouse",
@@ -375,8 +375,8 @@
       },
       "kind": "book",
       "title": "Crafting Interpreters",
-      "description": "Blackpool, a bytecode VM in Rust that began as the book's Lox implementation, with a mark-and-sweep collector, closures and inheritance.",
-      "author": "Claude",
+      "description": "Blackpool, a bytecode VM in Rust that began as the book's Lox implementation, with a mark-and-sweep collector, closures and inheritance. The history before May 5 is in a repository that no longer exists, so that date is the first commit that survives.",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/blackpool",
@@ -486,7 +486,7 @@
       "kind": "project",
       "title": "Distillation",
       "description": "A machine learning project begun right after implementing linear regression. 26 commits to January 2026.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/distillation",
@@ -537,7 +537,7 @@
       "kind": "book",
       "title": "Grokking Machine Learning",
       "description": "Linear regression from scratch in Rust, built while working through the book, to see how gradient descent works.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/linear-regression",
@@ -682,7 +682,7 @@
       "kind": "project",
       "title": "Arborhedron",
       "description": "A differentiable tree-growth simulation in a Jupyter notebook. 38 commits.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/arborhedron",
@@ -773,8 +773,8 @@
       },
       "kind": "project",
       "title": "Lean, through combinator calculus",
-      "description": "A playground for learning Lean by working on combinator calculus, with a ledger of conjectures. The earliest Lean on record. 733 commits.",
-      "author": "Claude",
+      "description": "A playground for learning Lean by working on combinator calculus, with a ledger of conjectures. The earliest Lean on record. 735 commits.",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/CombinatorCalculusPlayground",
@@ -821,7 +821,7 @@
       "kind": "writing",
       "title": "A blog for reading notes",
       "description": "A blog restarted to help structure and retain reading, with monthly reading logs from April to October.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/darkdell",
@@ -893,7 +893,7 @@
       "kind": "exercises",
       "title": "LeetCode, renewed",
       "description": "A blog post records renewing a LeetCode subscription to practice data structures and algorithms.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/darkdell",
@@ -914,7 +914,7 @@
       "kind": "course",
       "title": "Pimsleur French, Level Four",
       "description": "Level Four finished and Level Five begun, alongside InnerFrench and DELF/TCF books.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/darkdell",
@@ -1101,7 +1101,7 @@
       "title": "BlueDot Impact: AGI Strategy",
       "href": "https://bluedot.org/courses/agi-strategy",
       "description": "Completed the course, with a personal action plan on collective AI behavior, evaluation and control.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/resume",
@@ -1127,7 +1127,7 @@
       "kind": "plan",
       "title": "Boot camp begins",
       "description": "The first commit of the boot-camp plan.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "ndouglas/boot-camp",
@@ -1149,11 +1149,11 @@
       "title": "A Legal Warning Can Prevent an LLM Cartel, but Not Break One",
       "href": "https://apartresearch.com/sprints/projects/a-legal-warning-can-prevent-an-llm-cartel-but-not-break-one-s3jy",
       "description": "Solo project in Apart Research's AI Collusion Sprint, placed in the top 25% of submissions. Released 350 runs that reproduce the reported numbers, and got a benchmark fix merged upstream.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "BottomUpAI/site",
-          "detail": "about.md timeline, commit f1707d1"
+          "detail": "about.md timeline, commits f1707d1 and fa1fe19"
         }
       ],
       "tags": [
@@ -1172,7 +1172,7 @@
       "title": "BlueDot Impact: Technical AI Safety",
       "href": "https://bluedot.org/courses/technical-ai-safety",
       "description": "Completed the course.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "BottomUpAI/site",
@@ -1195,7 +1195,7 @@
       "title": "Is This MNIST? Training Choices Steer What LLM Weight Readers Conclude",
       "href": "https://apartresearch.com/sprints/projects/is-this-mnist-training-choices-steer-what-llm-weight-readers-conclude-r93gno0nhd",
       "description": "Solo project in the Swarm Alignment Hackathon (AIAF and Apart Research). Training with Adam instead of SGD made frontier LLMs auditing a net's weights misidentify its training data, with no weight edits. One check re-derives every reported number.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "BottomUpAI/site",
@@ -1218,7 +1218,7 @@
       "title": "Did You Get the Roof Checked? Missing-Fact Probes for LLM Decision Briefings",
       "href": "https://apartresearch.com/sprints/projects/did-you-get-the-roof-checked-missingfact-probes-for-llm-decision-briefings-nqkyx5nrni",
       "description": "Solo project in Apart Research's AI x Epistemics Research Sprint. LLM briefings for personal decisions raised decisive missing facts more often than inert ones, but seldom said what to do about a decisive unknown: 30% told the person to find it out.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "BottomUpAI/site",
@@ -1241,7 +1241,7 @@
       "title": "Agent activity on the home page",
       "href": "https://bottomuplabs.ai/",
       "description": "Live counts of the agents at work: how many now and in what roles, the most at once by hour and day, and the council's queue by office. Designed with Nathan; built by agents and reviewed by a separate one.",
-      "author": "Claude",
+      "author": "Cartulary",
       "source": [
         {
           "name": "BottomUpAI/site",
