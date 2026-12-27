@@ -79,15 +79,15 @@ class Press {
 const agentQuote = (q: { agent: string; text: string }) =>
   `<blockquote class="fb-pull" data-voice="agent"><p class="fb-said">${e(q.text)}</p><footer>${e(q.agent[0]!.toUpperCase() + q.agent.slice(1))}</footer></blockquote>`;
 
-/** Nathan's words, printed as an interview with the town's Commodore Squint (his idea, Dec 27): the character is invented, the answer never is. The foot says so. */
+/** Nathan's words, printed as an interview with Nathan Douglas, called Squint, who holds the town's lease (his idea, Dec 27; one name, his own): the character is invented, the answer never is. The foot says so. */
 function himBlock(him: Him, press: Press): string {
-  const plate = press.has("sailor") && !press.used.has("sailor") ? `<figure class="plate">${press.cut("sailor", "fill")}<figcaption>Commodore Squint<i>from the life</i></figcaption></figure>` : "";
+  const plate = press.has("sailor") && !press.used.has("sailor") ? `<figure class="plate">${press.cut("sailor", "fill")}<figcaption>Mr. Nathan Douglas, “Squint”<i>from the life</i></figcaption></figure>` : "";
   const scene = him.scene ? `<p class="ask-scene">${e(him.scene)}</p>` : "";
-  const wrap = (words: string) => `<section class="fb-ask" data-voice="me">${plate}<div class="words"><p class="ask-head">The Commodore Is Asked</p>${scene}${words}</div></section>`;
+  const wrap = (words: string) => `<section class="fb-ask" data-voice="me">${plate}<div class="words"><p class="ask-head">Mr. Douglas Is Asked</p>${scene}${words}</div></section>`;
   if (him.answer !== undefined) {
     const said = (him.parts ?? []).map(e).join(`<span class="fb-cutmark">${e(ELLIPSIS)}</span>`);
     return wrap(`<p class="ask-q"><b>Q.</b> ${e(him.question)}</p><p class="ask-a"><b>A.</b> <span class="fb-said">${said}</span></p>` +
-      `<p class="ask-by">Comm. Squint, to our reporter, <time datetime="${e(him.date)}">${e(shortDate(him.date!).replace(/, \d{4}$/, ""))}</time></p>`);
+      `<p class="ask-by">N. Douglas, to our reporter, <time datetime="${e(him.date)}">${e(shortDate(him.date!).replace(/, \d{4}$/, ""))}</time></p>`);
   }
   if (him.unreached !== undefined) return wrap('<p class="ask-a"><i>Could not be found before press.</i></p>');
   return "";
@@ -127,7 +127,7 @@ function town(t: Item, press: Press): string {
 }
 
 const NOTE = "The news is drawn from the agents' own journals, and what is quoted is quoted as it was written. What is set under the town's own heads, the advertisements, " +
-  "notices, tides, letters, gossip and persons, is the town's invention and no one's report. The Commodore is invented too; his answers are Nathan's own, word for word.";
+  "notices, tides, letters, gossip and persons, is the town's invention and no one's report. So is the town's Nathan Douglas; the answers are the real one's own, word for word.";
 
 /** The sheet's inside: masthead, lead, the columns, the foot. `back` is the link to the back numbers, if the build has any. */
 export function paperHtml(ed: Edition, files: Cuts, back?: string): string {

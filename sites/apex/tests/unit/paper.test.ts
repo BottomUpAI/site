@@ -120,8 +120,8 @@ describe("the page", () => {
     expect(h).not.toContain('class="blank"');
     expect(h).not.toContain("Could not be found");
   });
-  test("the foot says whose the Commodore's answers are", () => {
-    expect(html(pressed({}, { him }))).toContain("his answers are Nathan&#x27;s own, word for word");
+  test("the foot says whose Mr. Douglas's answers are", () => {
+    expect(html(pressed({}, { him }))).toContain("the answers are the real one&#x27;s own, word for word");
   });
   test("decks are stacked in order, and a scene stands before the question", () => {
     const h = html(pressed({}, { decks: ["One.", "Two."], him: { ...him, scene: "A scene." } }));
@@ -133,7 +133,7 @@ describe("the page", () => {
     const withIt = html(pressed({}, { him }), { ...cuts, sailor: { src: "/c/sailor.webp", w: 600, h: 800 } });
     expect(without).not.toContain("sailor");
     expect(withIt).toContain(`src="/c/sailor.webp" width="600" height="800" alt="${PORTRAIT_ALT}"`);
-    expect(PORTRAIT_ALT).toBe("Commodore Squint, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.");
+    expect(PORTRAIT_ALT).toBe("Nathan Douglas, called Squint, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.");
     expect(withIt.replace(/<figure class="plate">.*?<\/figure>/, "")).toBe(without);
     expect(withIt.match(/sailor\.webp/g)).toHaveLength(1);
   });

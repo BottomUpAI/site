@@ -18,7 +18,7 @@ export const paperDir = () => resolve(process.env["PAPER_DIR"] || (existsSync("s
 
 /** Where his engraved picture goes. A build without the file has no picture; nothing else changes. */
 export const PORTRAIT = "cuts/sailor.webp";
-export const PORTRAIT_ALT = "Commodore Squint, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.";
+export const PORTRAIT_ALT = "Nathan Douglas, called Squint, engraved: a fair-haired man in a waistcoat and neckerchief, tipping a bowler hat, one eye shut.";
 
 export const FORMS = ["ships", "tides", "weather", "advert", "theatre", "apology", "lost", "letter", "gossip", "notice", "serial", "person"];
 export const SLOTS = ["lead", "main", "brief", "correction"];
