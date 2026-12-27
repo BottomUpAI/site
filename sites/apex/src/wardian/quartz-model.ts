@@ -35,7 +35,7 @@ export function candidates(rnd: { r(): number; g(): number }): Plane[] {
   for (let k = 0; k < 3; k++) { f.push({ n: dir(120 * k, ALPHA), kind: "r", A: 3.1, B: 0.7, spiral: sp() }); f.push({ n: dir(120 * k + 60, ALPHA), kind: "z", A: 3.5 * ratio, B: 0.7, spiral: sp() }); }
   f.push({ n: [0, 0, 1], kind: "c", A: 6, B: 0.3, spiral: 0 });
   for (const [az, el, A] of [[30, 20, 5.0], [30, 62, 5.6]] as const) for (let k = 0; k < 6; k++) f.push({ n: dir(60 * k + az, el), kind: "h", A, B: 0.2, spiral: 0 });
-  // s {11-21} and x {51-61}: three of each at the top (the cyclic ones), their speed near r's, so on some specimens they are there and small
+  // s {11-21} and x {51-61}: three of each at the top (the cyclic ones), their speed near r's. s survives on about one specimen in five; x almost never (1 in 100): reported in STUDY.md
   const ss = 0.8 + 0.4 * rnd.r(), xs = 0.8 + 0.4 * rnd.r();
   for (let k = 0; k < 3; k++) {
     for (const [h, kk, l, A, kind] of [[1, 1, 1, 3.45 * ss, "s"], [5, 1, 1, 3.4 * xs, "x"]] as const) { const n = hkl(h, kk, l, hand), az = (Math.atan2(n[1], n[0]) * 180) / Math.PI + 120 * k; f.push({ n: dir(az, (Math.asin(n[2]) * 180) / Math.PI), kind, A, B: 0.7, spiral: 0 }); }
@@ -127,7 +127,7 @@ export class QuartzSim {
       const poly = polygons(this.p, this.d), vs: V[] = []; for (const q of poly) for (const v of q) if (v[2] > 0.3 * top) vs.push(v);
       for (let b = 0; b < 1 + (r() < 0.3 ? 1 : 0) && vs.length; b++) {
         const v = vs[Math.floor(r() * vs.length)]!, n0: V = [v[0] + (r() - 0.5) * 0.5 * w, v[1] + (r() - 0.5) * 0.5 * w, v[2] - 0.35 * top + (r() - 0.5) * 0.3 * w], nl = Math.hypot(...n0), n = n0.map((x) => x / nl) as V, depth = (0.015 + 0.06 * r()) * w;
-        this.p.push({ n, kind: "b", A: 0, B: 0, spiral: 0, hill: localUV(n, v) }); this.d.push(dot(n, v) - depth); this.rate.push(0); this.next.push(1e9); this.lo.push(0); this.ever.push(false); this.brk.push(this.p.length - 1);
+        this.p.push({ n, kind: "b", A: 0, B: 0, spiral: 0, hill: localUV(n, v) }); this.d.push(dot(n, v) - depth); this.rate.push(0); this.next.push(1e9); this.lo.push(0); this.ever.push(false); this.brk.push(this.p.length - 1); { const o = (this.p.length - 1) * NBIN * 4; for (let k = 0; k < NBIN; k++) this.tab[o + k * 4] = -1; }   // a break lays nothing down: arrival before the pebble's, so no layer takes its colour from it (the rest of its row stays zero)   // a break lays nothing down: arrival long ago, so no layer ever takes its colour from it
       }
     }
     for (let i = 0; i < k && this.cracks.length < 4; i++) { const n = dir(360 * r(), 90 * r()), p: V = [(r() - 0.5) * w, (r() - 0.5) * w, (0.15 + 0.7 * r()) * top]; this.cracks.push({ n, c: dot(n, p), p, R: (0.4 + 0.8 * r()) * w, tau: 1e9, w: 0.05, s: 1, open: true, t0: 250 + 500 * r() }); }

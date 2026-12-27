@@ -110,7 +110,7 @@ vec3 path(vec3 p, vec3 d, float jit) {   // inside the glass: absorbed, scattere
   for (int b = 0; b < 5; b++) {
     float t0, t1; int i0, i1;
     if (!body(p, d, t0, t1, i0, i1) || i1 < 0) return L + T * k * env(d, 0.0);
-    float ds = t1 / float(isamp);
+    float ds = t1 / float(min(isamp, 32));
     for (int s = 0; s < 32; s++) {
       if (s >= isamp) break;
       vec3 kap, scol; float sc; mat(p + d * ((float(s) + jit) * ds), kap, sc, scol);
@@ -177,7 +177,7 @@ export class Quartz {
   step(n: number) { this.sim.step(n); }
   private look() { if (this.sim.ticks - this.bt >= 8 || this.bt < 0) { this.body = this.sim.body(polygons); this.bt = this.sim.ticks; } }
   /** Growth is by size, seen on a log scale: the pebble's change of shape is early, the prism's lengthening is long. */
-  progress() { this.look(); const p = Math.max(0, Math.min(1, Math.log(this.body.top / this.sim.r0) / Math.log(22))); if (p >= 1 && !this.sim.done) { this.sim.finish(this.body.top); this.bt = -1; this.look(); } return p; }
+  progress() { this.look(); const p = Math.max(0, Math.min(1, Math.log(this.body.top / this.sim.r0) / Math.log(22))); if (p >= 1 && !this.sim.done) { this.sim.finish(this.body.top); this.bt = -1; this.up = -1; this.look(); } return p; }
   turn(dx: number, dy: number) { this.yaw += dx * 0.008; this.elev = Math.max(0.05, Math.min(1.2, this.elev + dy * 0.006)); }
   private put(t: Target, d: Float32Array, w: number, h: number, f: number) { const { gl } = this.g; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, f === 4 ? gl.RGBA : gl.RED, gl.FLOAT, d); }
   draw(w: number, h: number, tick = true) {

@@ -127,3 +127,15 @@ describe("quartz: striations", () => {
     const early = grow(3, 0.35).s; expect(sum(early.tilt)).toBeLessThan(sum(s.tilt));
   });
 });
+
+describe("a knocked corner", () => {
+  test("lays nothing down: no point of a specimen takes its layer from a break", () => {
+    let seen = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+      const { s, b } = grow(seed); s.finish(b.top); s.body();
+      for (const i of s.brk) { seen++; expect(s.tab[(i * 256 + 100) * 4]).toBeLessThan(-0.5); }
+      for (const q of [[0, 0, 0.1 * b.top], [0.02, 0.01, 0.2 * b.top]] as const) expect(s.p[layerAt(s, [...q]).face]!.kind).not.toBe("b");
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});
