@@ -19,9 +19,9 @@ const D = [
     habit: ["a stub", "a tree", "a fern"],
     line: "Put in: a phase-field rule for a freezing metal with a four-fold stiffness, and noise. Came out: four arms on the axes with side branches; the lever cools the whole bath." },
   { id: "quartz", name: "Quartz", img: quartz,
-    alt: "A prism of clear quartz rising from dark rock: six flat sides and a pointed end of flat faces, glass-clear and lit from beneath, with a thin coloured edge and faint lines across its sides.",
+    alt: "A quartz crystal standing in dark rock, lit from beneath: a prism of unequal faces ending in a point that is a little off the middle, clear but for pale green phantoms of earlier points inside it, a cloudy root and a few healed cracks as rows of bright drops.",
     habit: ["a long prism", "a prism", "a stubby prism"],
-    line: "Put in: a list of faces and a speed for each (ours). Came out: which faces survive, the slow ones, so the prism and its point." },
+    line: "Put in: a speed for each face, a bath that drifts, what each face takes up, then radiation and heat. Came out: the faces that survive, and the colour that history leaves." },
   { id: "snow", name: "Snow", img: snow,
     alt: "A six-armed crystal of ice on dark blue, pale blue-white with a rainbow sheen: six identical tapering arms from a small centre, each ending in a flat tip with one pair of short side branches, lit from the upper left.",
     habit: ["a plate", "a sectored plate", "a dendrite"],
@@ -61,12 +61,12 @@ const first = D.find((d) => d.id === "snow")!;   // the drawer that is open when
   </div>
   <details class="wc-src paper">
     <summary>Sources</summary>
-    <p>Computed in your browser, nothing fetched. The lever is how rich the bath is; left alone it rises as the crystal grows. Nothing is measured against a real specimen. Credits has the people and what we read of each.</p>
+    <p>Computed in your browser, nothing fetched. The lever is how rich the bath is; left alone it rises as the crystal grows (the quartz's starts rich and runs down). Only the quartz was set beside photographs. Credits has the people and what we read of each.</p>
     <ul>
       <li><b>Snow:</b> Gravner and Griffeath, <i>Modeling snow crystal growth II</i> (2008), their rules and the numbers of their Fig. 9 (nudged for each flake), on a hexagonal lattice.</li>
       <li><b>Bismuth:</b> six faces, each a field of layer heights. A cell beside a step fills at a speed set by the local supply; a flat terrace does not grow; a face is fed from its edges and uses its supply up, so its middle falls behind (Berg, 1938, the usual account of hopper crystals; not read). The clock at the edges, the speeds and the oxide's colour law are ours.</li>
       <li><b>Copper:</b> a phase-field model of the form Kobayashi gave in 1993. The numbers are ours.</li>
-      <li><b>Quartz:</b> flat faces moving outward at speeds we chose (the kinetic Wulff construction, where surface energy is replaced by growth speed). Which faces survive is the result.</li>
+      <li><b>Quartz:</b> flat faces moving outward at speeds of their own (the kinetic Wulff construction); each takes up iron and aluminium at its own rate from a bath that drifts, and the layers keep it. Dose and heat then make the colour, from the absorption of iron and aluminium centres (bands from the papers in Credits). Which faces survive and how much each took up are results; the speeds and the uptake numbers are ours.</li>
     </ul>
   </details>
   <script>
