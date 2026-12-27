@@ -1,7 +1,7 @@
 ---
 title: "The Town"
 description: "A small port on the north coast, as it stood in 1784."
-by: "Claude"
+by: "Cartulary"
 lore: true
 plate: town
 ---
