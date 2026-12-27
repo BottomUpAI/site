@@ -1,12 +1,13 @@
 // Quartz: the growth model (quartz-model.ts) and the colour centres (quartz-colour.ts). What is checked is what comes out of the rules, and that each flaw has its cause: nothing is checked against a picture.
 import { describe, expect, test } from "vitest";
-import { QuartzSim, polygons, areaOf, layerAt } from "../../src/wardian/quartz-model";
+import { QuartzSim, polygons, areaOf, layerAt, groupOf, NBIN } from "../../src/wardian/quartz-model";
+import { rigOf, bake, EW, EH } from "../../src/wardian/quartz-light";
 import { CENTRES, fitError, heatFactors, kappa, transmit } from "../../src/wardian/quartz-colour";
 
-/** Grow a specimen as the page does: the lever falls from 1 to 0 as the crystal reaches 22 times its seed's size. */
+/** Grow a specimen as the page does: the model runs its own bath (the lever falls from 1 to 0 as the crystal reaches 22 times its seed's size) and finishes itself. */
 function grow(seed: number, until = 1) {
-  const s = new QuartzSim(seed); let p = 0, b = s.body();
-  while (p < until && s.ticks < 6000) { s.setLever(1 - p); s.step(20); b = s.body(); p = Math.log(b.top / s.r0) / Math.log(22); }
+  const s = new QuartzSim(seed); let b = s.body();
+  while (s.prog < until && s.ticks < 6000) { s.step(20); b = s.body(); }
   return { s, b };
 }
 const kinds = (s: QuartzSim, alive: boolean[]) => s.p.filter((_, i) => alive[i]).map((q) => q.kind);
@@ -29,10 +30,13 @@ describe("quartz: the faces", () => {
     expect(withC).toBeLessThanOrEqual(2);           // a flat basal end is rare, and a result, not a rule
   });
 
-  test("the slowest faces are the ones that survive", () => {
-    const { s, b } = done.get(3)!, v = s.p.map((q, i) => s.speed(i) / q.A);   // speed against its own scale, so m (slow) and r (quick) compare as faces of their kind
-    const alive = v.filter((_, i) => b.alive[i]), dead = v.filter((_, i) => !b.alive[i]);
-    expect(alive.length).toBeGreaterThan(5); expect(Math.max(...alive)).toBeLessThan(Math.max(...dead));
+  test("the slowest faces are the ones that survive: on every one of 40 seeds the faces still alive run slower (against their own scale) than the ones that died, by a factor of two or more in the median", () => {
+    let wins = 0, n = 0; const ratio: number[] = [];
+    for (let seed = 1; seed <= 40; seed++) {
+      const { s, b } = grow(seed), v = s.p.map((q, i) => (q.kind === "b" ? NaN : s.speed(i) / q.A)), al = v.filter((x, i) => b.alive[i] && !isNaN(x)), de = v.filter((x, i) => !b.alive[i] && s.ever[i] && !isNaN(x));
+      if (!de.length) continue; n++; const m = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length; if (m(al) < m(de)) wins++; ratio.push(m(al) / m(de));
+    }
+    expect(wins).toBeGreaterThanOrEqual(n - 1); expect(ratio.sort((x, y) => x - y)[ratio.length >> 1]!).toBeLessThan(0.5);   // measured: 40 of 40, median 0.41
   });
 });
 
@@ -43,7 +47,16 @@ describe("quartz: flaws from causes", () => {
     expect(corr(sp, d)).toBeGreaterThan(0.3);
     const q = (f: (x: number) => boolean) => { const v = d.filter((_, i) => f(sp[i]!)); return v.reduce((a, c) => a + c, 0) / v.length; };
     expect(q((x) => x > 0.8)).toBeGreaterThan(q((x) => x === 0));   // a face with a dislocation of its own is further out than one with none
-    expect(corr(sp, area)).toBeLessThan(0);
+  });
+
+  test("and within one specimen, over 60 seeds, a prism face with a dislocation is smaller than one without in at least 60 percent of the specimens that have both (measured 70)", () => {
+    let pairs = 0, wins = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const { s, b } = grow(seed), tot = b.area.slice(0, 6).reduce((a, c) => a + c, 0), sp: number[] = [], no: number[] = [];
+      for (let i = 0; i < 6; i++) (s.p[i]!.spiral > 0 ? sp : no).push(b.area[i]! / tot);
+      if (sp.length && no.length) { pairs++; if (sp.reduce((a, c) => a + c, 0) / sp.length < no.reduce((a, c) => a + c, 0) / no.length) wins++; }
+    }
+    expect(pairs).toBeGreaterThan(40); expect(wins / pairs).toBeGreaterThan(0.6);
   });
 
   test("the prism faces of a specimen are not equal, and the faces that make the point are not all alike", () => {
@@ -93,9 +106,15 @@ describe("quartz: flaws from causes", () => {
     expect(cols.size).toBeGreaterThanOrEqual(5);   // clear, smoky, amethyst, heated, cracked and combinations
   });
 
-  test("the lever is a cause: a richer bath at the start leaves the shape rounder, a leaner one longer", () => {
-    const at = (lv: number) => { const s = new QuartzSim(2); s.setLever(lv); for (let k = 0; k < 40; k++) s.step(10); const b = s.body(); return b.top / b.wide; };
-    expect(at(0)).toBeGreaterThan(at(1) * 0.9);
+  test("the lever is a cause: held lean (0) a specimen grows 2 to 4 times as elongated as held rich (1), on every one of eight seeds", () => {
+    const at = (seed: number, lv: number) => { const s = new QuartzSim(seed); s.manual = true; for (let k = 0; k < 40; k++) { s.setLever(lv); s.step(10); } const b = s.body(); return b.top / b.wide; };
+    for (let seed = 1; seed <= 8; seed++) expect(at(seed, 0) / at(seed, 1)).toBeGreaterThan(1.8);   // measured 2.1 to 4.2 over 20 seeds
+  });
+
+  test("the same seed is the same crystal at any frame rate: steps of 1, 7, 13, 20 and 37 ticks end alike, to the last number of the table", () => {
+    const run = (chunk: number) => { const s = new QuartzSim(5); while (s.ticks < 1200) s.step(Math.min(chunk, 1200 - s.ticks)); return s; };
+    const a = run(20);
+    for (const c of [1, 7, 13, 37]) { const b = run(c); expect(Array.from(b.d)).toEqual(Array.from(a.d)); expect(Array.from(b.tab)).toEqual(Array.from(a.tab)); expect(Array.from(b.tilt)).toEqual(Array.from(a.tilt)); expect(b.cracks.length).toBe(a.cracks.length); expect(b.fe).toBe(a.fe); }
   });
 });
 
@@ -137,5 +156,64 @@ describe("a knocked corner", () => {
       for (const q of [[0, 0, 0.1 * b.top], [0.02, 0.01, 0.2 * b.top]] as const) expect(s.p[layerAt(s, [...q]).face]!.kind).not.toBe("b");
     }
     expect(seen).toBeGreaterThan(0);
+  });
+});
+
+describe("quartz: striations on the steep faces too", () => {
+  test("every face that stands as a prism, m or the steep t a few degrees off it, has ridges across it: 100 seeds, none bare (the first round left them off 194 of 300)", () => {
+    let steep = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const { s, b } = grow(seed);
+      s.p.forEach((q, i) => {
+        if (!b.alive[i] || (q.kind !== "m" && q.kind !== "t")) return;
+        if (q.kind === "t") steep++;
+        const row = ((Math.round((Math.atan2(q.n[1], q.n[0]) * 3) / Math.PI) % 6) + 6) % 6;
+        expect(s.tilt.slice(row * 1024, (row + 1) * 1024).some((v) => v > 0), `seed ${seed} face ${i} (${q.kind})`).toBe(true);
+      });
+    }
+    expect(steep).toBeGreaterThan(50);   // the steep faces really were among the prisms
+  });
+});
+
+describe("quartz: a group from one wall", () => {
+  test("a seed's group is its own: the same each time, 4 in 10 single, the others two to four, the oldest first and with the wall under all of them", () => {
+    const sizes = Array.from({ length: 200 }, (_, i) => groupOf(i + 1).length);
+    expect(groupOf(7)).toEqual(groupOf(7));
+    expect(sizes.filter((k) => k === 1).length / 200).toBeGreaterThan(0.3); expect(sizes.filter((k) => k === 1).length / 200).toBeLessThan(0.5);
+    expect(Math.max(...sizes)).toBe(4); expect(sizes.filter((k) => k > 1).length).toBeGreaterThan(80);
+    for (let seed = 1; seed <= 60; seed++) {
+      const g = groupOf(seed);
+      for (let k = 1; k < g.length; k++) expect(g[k]!.a).toBeLessThanOrEqual(g[k - 1]!.a);
+      for (const m of g) { expect(m.o[2]).toBe(0); expect(m.R[2][2]).toBeGreaterThan(0.8); for (const c of m.R) expect(Math.hypot(...c)).toBeCloseTo(1, 5); }   // leans under 37 degrees, an orthonormal frame
+    }
+  });
+  test("the group crowds: in most groups two neighbours' bodies overlap (their feet are nearer than the sum of their radii), so there is a face where they met", () => {
+    let multi = 0, touch = 0;
+    for (let seed = 1; seed <= 80; seed++) {
+      const g = groupOf(seed); if (g.length < 2) continue; multi++;
+      const { s } = grow(seed), w = (s.d.slice(0, 6).reduce((x, y) => x + y, 0) / 6) * 1.15, near = Math.min(...g.slice(1).map((m) => Math.hypot(m.o[0], m.o[1])));
+      if (near < w * (1 + g[1]!.a)) touch++;
+    }
+    expect(touch / multi).toBeGreaterThan(0.7);
+  });
+});
+
+describe("quartz: the light", () => {
+  test("a photographer's rig, not a room: much more light behind the specimen than in front of it, small hard glints, no big pale card in front, and it differs from seed to seed", () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 24; seed++) {
+      const tex = bake(rigOf(seed)); let front = 0, back = 0, nf = 0, nb = 0, glint = 0;
+      for (let j = 0; j < EH; j++) for (let i = 0; i < EW; i++) {
+        const o = (j * EW + i) * 4, lum = (tex[o]! + tex[o + 1]! + tex[o + 2]!) / 3, az = Math.abs(((i + 0.5) / EW - 0.5) * 360), z = ((j + 0.5) / EH - 0.5) * 2;
+        if (z < -0.1 || z > 0.7) continue;
+        if (az < 45) { front += lum; nf++; } else if (az > 135) { back += lum; nb++; }
+        if (lum > 12) glint++;
+        expect(Number.isFinite(lum)).toBe(true);
+      }
+      expect(back / nb).toBeGreaterThan(2.5 * (front / nf)); expect(glint).toBeGreaterThan(20); expect(glint / (EW * EH)).toBeLessThan(0.02);
+      expect(front / nf).toBeLessThan(0.7);   // nothing to make a white rectangle of in the front faces: the front of the room is dark
+      seen.add(rigOf(seed).lights.map((l) => Math.round(l.az)).join());
+    }
+    expect(seen.size).toBeGreaterThan(20);
   });
 });

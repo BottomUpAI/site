@@ -90,8 +90,8 @@ void cracks(vec3 p, vec3 d, float t1, inout vec3 L, inout vec3 T, float k, float
       if (open < 0.01) continue;
       vec3 nr = normalize(n + 0.07 * vec3(vnoise(q * 7.0 + sd) - 0.5, vnoise(q * 7.0 + sd + 9.0) - 0.5, vnoise(q * 5.0 + sd + 4.0) - 0.5));   // a fracture surface is not a mirror
       float ca = abs(dot(nr, d)), si = sqrt(max(0.0, 1.0 - ca * ca)), tir = step(1.0, si * 1.546);
-      vec3 Rf = mix(film(gap, ca) * 1.2, vec3(0.9) * (1.0 - exp(-gap / 70.0)), tir) * open;   // total only where the gap is wide enough for the light not to leak across it
-      L += T * k * Rf * env(reflect(d, nr), 0.05); T *= 1.0 - Rf;
+      vec3 Rf = mix(film(gap, ca) * 1.8 + 0.05, vec3(0.9) * (1.0 - exp(-gap / 70.0)), tir) * open;   // total only where the gap is wide enough for the light not to leak across it
+      L += T * k * Rf * (1.1 * envL(vec3(-yc.x, -yc.y, 0.25), 4.0) + envL(reflect(d, nr), 3.0)); T *= 1.0 - Rf;   // what a crack shows is the light round the stone, broadly, not one strip of it
     } else {
       int bj; float hh; vec4 w = lay(x, bj, hh);
       if (w.x > ck2[c].x) continue;   // what grew after the crack grew over it
@@ -106,7 +106,7 @@ vec3 ground(vec3 q, vec3 rd, float tf) {   // the wall the group stands on: dark
   float n = vnoise(q.xy * 1.7) * 0.6 + vnoise(q.xy * 6.0) * 0.3 + vnoise(q.xy * 23.0) * 0.3;
   vec3 rock = mix(vec3(0.02, 0.018, 0.02), vec3(0.07, 0.06, 0.065), n);
   vec2 g = q.xy * 5.5, ci = floor(g), cf = fract(g) - 0.5, j = vec2(hash(ci + 1.3), hash(ci + 7.1)) - 0.5;
-  float m = smoothstep(0.1 + 0.22 * hash(ci + 4.4), 0.05, length(cf - 0.5 * j)) * step(0.55, hash(ci + 9.9)) * (1.0 - smoothstep(0.5, 1.4, tf));
+  float m = smoothstep(0.1 + 0.22 * hash(ci + 4.4), 0.05, length(cf - 0.5 * j)) * step(0.72, hash(ci + 9.9)) * (1.0 - smoothstep(0.5, 1.4, tf));
   vec3 fn = normalize(vec3((hash(ci + 3.3) - 0.5) * 1.5, (hash(ci + 5.5) - 0.5) * 1.5, 1.0));
   float ao = 1.0; for (int c = 0; c < 4; c++) { if (c >= icl) break; ao = min(ao, smoothstep(0.7, 2.4, length(q.xy - cB[c].xy) / max(cB[c].w, 0.3))); }
   return (rock * (0.5 + 0.5 * n) + m * (vec3(0.03, 0.03, 0.035) + 0.12 * envL(reflect(rd, fn), 1.5))) * (0.25 + 0.75 * ao);
@@ -217,7 +217,7 @@ export class Quartz {
   }
   start(seed: number) {
     const { gl } = this.g, { r } = rng((seed * 7919 + 31) >>> 0);
-    this.sim = new QuartzSim(seed); this.grp = groupOf(seed); this.cs = []; this.csAt = -1; this.up = -1; this.f = SHARP; this.cache.clear();
+    this.sim = new QuartzSim(seed); this.grp = groupOf(seed); this.samples = this.grp.length > 1 ? 4 : 5;   // a group fills about 1.6 times the pixels of a single point: a sample less, and a wider frame, keep a frame's cost near a single crystal's this.cs = []; this.csAt = -1; this.up = -1; this.f = SHARP; this.cache.clear();
     this.yaw = 6.283 * r(); this.elev = 0.06 + 0.5 * r() ** 1.6; this.roll = r() < 0.5 ? 0 : (r() - 0.5) * 0.3;   // turned and tilted as the seed says
     gl.bindTexture(gl.TEXTURE_2D, this.envT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, EW, EH, gl.RGBA, gl.FLOAT, bake(rigOf(seed))); gl.generateMipmap(gl.TEXTURE_2D);
   }
@@ -242,7 +242,7 @@ export class Quartz {
     const cr = this.cs, tip = (c: Cr): V => [c.m.o[0] + c.m.R[2][0] * c.top, c.m.o[1] + c.m.R[2][1] * c.top, c.m.o[2] + c.m.R[2][2] * c.top];
     const T = Math.max(...cr.map((c) => tip(c)[2])), mx = cr.reduce((a, c) => a + (c.m.o[0] + tip(c)[0]) / 2, 0) / cr.length, my = cr.reduce((a, c) => a + (c.m.o[1] + tip(c)[1]) / 2, 0) / cr.length;
     const H = Math.max(...cr.map((c) => Math.max(Math.hypot(c.m.o[0] - mx, c.m.o[1] - my) + c.wide, Math.hypot(tip(c)[0] - mx, tip(c)[1] - my) + 0.5 * c.wide)));
-    const tz = T * 0.42, sz = Math.max(T * 0.62, H * 0.95) + 0.3;
+    const tz = T * 0.42, sz = (Math.max(T * 0.62, H * 0.95) + 0.3) * (cr.length > 1 ? 1.1 : 1);
     this.size += (sz - this.size) * 0.3; this.cz += (tz - this.cz) * 0.3; this.tx += (mx - this.tx) * 0.3; this.ty += (my - this.ty) * 0.3;
     const D = this.size * 3.2, ce = Math.cos(this.elev), se = Math.sin(this.elev), cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), ro = Math.cos(this.roll), rs = Math.sin(this.roll);
     const cam: V = [this.tx + D * ce * cy, this.ty + D * ce * sy, this.cz + D * se], f: V = [-ce * cy, -ce * sy, -se], r0: V = [-sy, cy, 0], u0: V = [-se * cy, -se * sy, ce];
