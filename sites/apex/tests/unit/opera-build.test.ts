@@ -24,7 +24,7 @@ test("the fixtures hold pieces left out for every reason, each with its own mark
 });
 
 const FIXTURES = {
-  LINES_DIR: fileURLToPath(new URL("../fixtures/lines", import.meta.url)),
+  JOURNALS_DIR: fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url)),
   TIMELINE_DIR: fileURLToPath(new URL("../fixtures/timeline", import.meta.url)),
   HIS_TIMELINE_DIR: `${fileURLToPath(new URL("../fixtures/timeline", import.meta.url))}/his`,
   DAYS_DIR: fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url)),

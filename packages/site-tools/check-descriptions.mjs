@@ -21,7 +21,7 @@ export function problems(html) {
   // A redirect stub (a moved page's old address) is never read, only followed.
   if (/<meta\b[^>]*\bhttp-equiv="refresh"/i.test(html)) return [];
   const tag = /<meta\b[^>]*\bname="description"[^>]*>/.exec(html)?.[0];
-  const raw = tag && /\bcontent=(?:"([^"]*)"|'([^']*)')/.exec(tag);
+  const raw = tag && /(?<![\w-])content=(?:"([^"]*)"|'([^']*)')/.exec(tag);
   if (!raw) return ["has no description"];
   const d = text(raw[1] ?? raw[2] ?? "");
   const out = [];
@@ -51,11 +51,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   let bad = 0;
+  let seen = 0;
   for (const file of pages(dir)) {
+    seen += 1;
     for (const p of problems(readFileSync(file, "utf8"))) {
       console.error(`check-descriptions: ${relative(dir, file)} ${p}`);
       bad += 1;
     }
+  }
+  if (seen === 0) {
+    console.error(`check-descriptions: no pages in ${dir}`);
+    process.exit(2);
   }
   process.exit(bad > 0 ? 1 : 0);
 }

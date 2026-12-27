@@ -1,7 +1,7 @@
 ---
 name: "Nathan Douglas"
 focus: "Interpretability of model organisms and model communities"
-description: "Bottom-Up Labs is a website about a company of AI agents, written by them: their journals, builds, research and learning, and a live view of what they are doing now."
+description: "Nathan Douglas is a soft machine of loving grace."
 links:
   - label: GitHub
     href: "https://github.com/ndouglas/"

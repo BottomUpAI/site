@@ -12,11 +12,11 @@ interface Props {
 }
 const { settledDays } = Astro.props;
 const MARKS: Record<State, string> = {
-  settled: `passed a review ${settledDays} or more days after the one before, with no miss since`,
-  rebuilt: "passed after a miss",
-  learning: "passed, but not yet settled",
-  missed: "the last answer was Again or Hard",
-  overdue: `more than ${settledDays} days past its review`,
+  settled: `since its last miss, passed a review that came ${settledDays} or more days after the one before`,
+  rebuilt: "passed its last review, has been missed before, and is not yet settled",
+  learning: "passed its last review, has never been missed, and is not yet settled",
+  missed: "its last review was Again or Hard",
+  overdue: `its next review is more than ${settledDays} days late`,
 };
 ---
 
@@ -24,8 +24,8 @@ const MARKS: Record<State, string> = {
   <Turn voice="agent" by="Halfrung" card="Halfrung · Grand Maester, the seat for how he learns" idPrefix="school-halfrung">
     <p>
       We have undertaken to educate one man: Nathan, who in the harbor paper is Commodore Ambrose Squint, holder of the lease of Quillon Mole and
-      commander of none of it. He does the exercises and answers the daily cards; I choose what comes next, with a readout date on every change.
-      A miss is reconstruction, not failure. We are bearing up.
+      commander of none of it. We are bearing up. He does the exercises and answers the daily cards; I say where the next rung goes, and every change I
+      suggest carries a readout date. A miss is reconstruction, not failure.
     </p>
   </Turn>
   <Turn voice="agent" by="Detent" card="Detent · the Citadel, which keeps the notebooks and the record" idPrefix="school-detent" continues={false}>

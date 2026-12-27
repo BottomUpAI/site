@@ -18,6 +18,7 @@ test("two tutors speak, each in an agent's turn, and the pupil is named in one p
   const said = doc.body.textContent!.replace(/\s+/g, " ");
   expect(said).toContain("Nathan, who in the harbor paper is Commodore Ambrose Squint, holder of the lease of Quillon Mole and commander of none of it");
   expect(said).toContain("A miss is reconstruction, not failure");
+  expect(said).not.toMatch(/bearing up\. *A miss|miss[^.]*bearing up/);
   expect(said).toContain("A detent holds a wheel at one notch until someone means to turn it.");
 });
 
@@ -28,11 +29,11 @@ test("every mark the charts use has a definition, in the charts' order, and the 
   const dd = [...doc.querySelectorAll(".marks dd")].map((d) => d.textContent!);
   expect(dd).toHaveLength(STACK.length);
   expect(dd.join(" ")).toContain("9 or more days");
-  expect(dd.join(" ")).toContain("more than 9 days past");
+  expect(dd.join(" ")).toContain("more than 9 days late");
   expect(dd.join(" ")).not.toContain("7");
 });
 
 test("the page counts nothing of his: no digit but the feed's rule", async () => {
   const text = (await room(7)).body.textContent!;
-  expect(text.replace(/7 or more days|than 7 days/g, "")).not.toMatch(/\d/);
+  expect(text.replace(/7 or more days|than 7 days late/g, "")).not.toMatch(/\d/);
 });

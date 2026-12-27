@@ -37,7 +37,15 @@ test("fails a description that repeats the title, with or without the site name 
 
 test("fails a description over 200 characters, counting what the reader sees (entities decoded)", () => {
   expect(problems(page("T", `${"word ".repeat(40)}end`))[0]).toContain("characters");
-  expect(problems(page("T", `${"a &amp; b ".repeat(20)}`).replace("a &amp; b", "a &amp; b"))).toEqual([]);
+  // 40 x "a &amp; b " is 400 characters raw but 280 as read: under the limit once decoded would be wrong, so use one that only passes decoded
+  const raw = "&quot;x&quot; ".repeat(18).trim(); // 216 raw, 108 read
+  expect(raw.length).toBeGreaterThan(200);
+  expect(problems(page("T", raw))).toEqual([]);
+});
+
+test("reads a single-quoted attribute and does not mistake data-content for content", () => {
+  expect(problems("<title>T</title><meta name=\"description\" content='Quiet, plain words here.'>")).toEqual([]);
+  expect(problems('<title>T</title><meta name="description" data-content="Quiet, plain words here.">')).toEqual(["has no description"]);
 });
 
 test("the command names each failing page and exits 1", () => {
@@ -50,4 +58,6 @@ test("the command names each failing page and exits 1", () => {
   expect(r.stderr).toContain("builds/index.html");
   expect(r.stderr).not.toContain("check-descriptions: index.html");
   expect(spawnSync(process.execPath, [fileURLToPath(new URL("../check-descriptions.mjs", import.meta.url)), join(dir, "nope")]).status).toBe(2);
+  const empty = mkdtempSync(join(tmpdir(), "descr-empty-"));
+  expect(spawnSync(process.execPath, [fileURLToPath(new URL("../check-descriptions.mjs", import.meta.url)), empty]).status).toBe(2);
 });

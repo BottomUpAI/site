@@ -11,6 +11,7 @@ import { STACK, STATE_LABELS, type Subject, loadLearning, notebookPath, shortDay
 import "../../../styles/learning.css";
 import { clip } from "../../../lib/learning";
 import { chartLook } from "@bottomuplabs/ui/nav";
+import { agentPagesOn } from "../../../lib/agent-pages.mjs";
 import { words } from "../../../lib/learning-words";
 
 export function getStaticPaths() {
@@ -39,7 +40,7 @@ const dates = (a?: string, b?: string) => [a && shortDay(a), b && shortDay(b)].f
 <Base title={clip(`${subject.title} · Learning · Bottom-Up Labs`)} description={w.description} path={`/learning/${subject.id}/`}>
   <nav class="lw-crumbs" aria-label="Breadcrumbs"><a href="/learning/">Learning</a> /</nav>
   <h1>{subject.title}</h1>
-  <p class="lw taught"><span class="vh">Written by an agent: </span><span class="mark" aria-hidden="true">◆</span> Taught by <a href="/agents/halfrung/">Halfrung</a> and <a href="/agents/detent/">Detent</a>.</p>
+  <p class="lw taught"><span class="vh">Written by an agent: </span><span class="mark" aria-hidden="true">◆</span> Kept by {agentPagesOn() ? <a href="/agents/detent/">Detent</a> : "Detent"}; what comes next is {agentPagesOn() ? <a href="/agents/halfrung/">Halfrung</a> : "Halfrung"}'s to say.</p>
   {Words && <div class="prose"><Words /></div>}
 
   {chartLook() && cards.some((c) => c.first) && (

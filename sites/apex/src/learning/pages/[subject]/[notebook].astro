@@ -8,6 +8,7 @@ import CardSquares from "../../../components/learning/CardSquares.astro";
 import StateBar from "../../../components/learning/StateBar.astro";
 import { type Card, type Notebook, KIND_LABELS, STACK, STATE_LABELS, loadLearning, shortDay, fit, slug, subjectPath } from "../../../lib/learning";
 import "../../../styles/learning.css";
+import { agentPagesOn } from "../../../lib/agent-pages.mjs";
 import { clip } from "../../../lib/learning";
 
 export function getStaticPaths() {
@@ -44,7 +45,7 @@ const kinds = [...new Set(cards.map((c) => KIND_LABELS[c.kind] ?? c.kind))].join
     {notebook.completed && (<><dt>Finished</dt><dd>{shortDay(notebook.completed, true)}</dd></>)}
     {notebook.reset && (<><dt>Second pass from</dt><dd>{shortDay(notebook.reset, true)}</dd></>)}
     <dt>Arranged as</dt><dd>{notebook.sections.length} sections{notebook.exercises.length > 0 && `, ${notebook.exercises.length} named exercises`}</dd>
-    <dt>Kept by</dt><dd><a href="/agents/detent/">Detent</a></dd>
+    <dt>Kept by</dt><dd>{agentPagesOn() ? <a href="/agents/detent/">Detent</a> : "Detent"}</dd>
     <dt>Cards</dt><dd>{cards.length}{kinds && ` (${kinds})`}</dd>
     {notebook.href && (<><dt>The notebook</dt><dd><a href={notebook.href}>on notebooks.bottomuplabs.ai</a></dd></>)}
   </dl>

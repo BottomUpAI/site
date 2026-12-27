@@ -302,13 +302,11 @@ describe("the built front page", () => {
   test("the page is headed by the site's name; bio and links are not rendered", () => {
     const source = readFileSync(join(site, "src/content/pages/home.md"), "utf8");
     const [, front, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source)!;
-    const data = parse(front!) as { name: string; description: string; links: { href: string }[] };
+    const data = parse(front!) as { name: string; links: { href: string }[] };
     expect(html).toMatch(new RegExp(`<h1 id="name" class="vh"[^>]*>Bottom-Up Labs</h1>`));
     expect(html).not.toContain(body!.trim().slice(0, 40));
     expect(html).not.toContain("link-row");
     for (const link of data.links) if (!link.href.startsWith("mailto:")) expect(html).not.toContain(`href="${link.href}"`);
-    // The description is still the page's meta description.
-    expect(html).toContain(`<meta name="description" content="${data.description}"`);
   });
 
   // The CSP allows scripts from this origin only: the live script and the
