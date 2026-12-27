@@ -1,7 +1,6 @@
 import type { AstroUserConfig } from "astro";
 import remarkSmartypants from "remark-smartypants";
 import { type AuthorshipOptions, remarkAuthorship } from "./authorship/remark-authorship.ts";
-// @ts-expect-error: plain .mjs in the sibling package, no types
 import { shareCards } from "../../site-tools/share/integration.mjs";
 import { rehypeWriteMarkers } from "./rehype-write-markers.ts";
 import { SHIKI } from "./shiki.ts";

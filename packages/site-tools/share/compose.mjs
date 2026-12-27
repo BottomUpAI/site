@@ -1,15 +1,16 @@
 // Draws one 1200 x 630 link-preview picture from a spec (see rules.mjs):
 // painted boards from the repo, laid out on a stage, and a name set large as a painted sign.
 // No browser, no network, no clock: the same spec gives the same bytes on the same sharp.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { create as openFont } from "fontkitten";
 
 const require = createRequire(import.meta.url);
 const sharp = require("sharp");
-const { create: openFont } = await import(require.resolve("fontkitten"));
 
 export const W = 1200;
+const FALLBACK_BG = "sites/apex/src/stage/art/sky-night-l.webp";
 export const H = 630;
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -107,8 +108,10 @@ async function board(file, { w, h, cover, flop, rotate, opacity, tint }) {
  */
 export async function renderCard(spec) {
   const comps = [];
-  const bg = await board(spec.bg, { w: W, h: H, cover: true, tint: spec.bgTint });
-  for (const l of spec.layers ?? []) {
+  // A picture that is not there (a new play with no poster yet) is left out; the card is still made.
+  const there = (f) => existsSync(ROOT + f);
+  const bg = await board(there(spec.bg) ? spec.bg : FALLBACK_BG, { w: W, h: H, cover: true, tint: spec.bgTint });
+  for (const l of (spec.layers ?? []).filter((l) => there(l.file))) {
     const b = await board(l.file, l);
     const a = l.anchor ?? "tl";
     const left = Math.round(l.x - (a.includes("c") ? b.w / 2 : a.includes("r") ? b.w : 0));
@@ -140,7 +143,7 @@ export async function renderCard(spec) {
   const vignette = `<rect width="${W}" height="${H}" fill="url(#vg)"/>`;
   const base = await sharp(bg.buf).flatten({ background: "#0d0a08" }).toBuffer();
   const above = [];
-  for (const l of spec.above ?? []) {
+  for (const l of (spec.above ?? []).filter((l) => there(l.file))) {
     const b = await board(l.file, l);
     const a = l.anchor ?? "tl";
     above.push({ input: b.buf, left: Math.max(0, Math.round(l.x - (a.includes("c") ? b.w / 2 : a.includes("r") ? b.w : 0))), top: Math.max(0, Math.round(l.y - (a.includes("m") ? b.h / 2 : a.includes("b") ? b.h : 0))) });
