@@ -114,7 +114,7 @@ export class Hopper {
   start(seed: number) {   // nothing in the rules is random: the seed only turns the crystal to its first view
     this.sim = new HopperSim(); this.sim.setLever(0); this.yaw = (seed % 628) / 100; this.pitch = -0.5 }
   setLever(v: number) { this.sim.setLever(v); }
-  step(n: number) { const t0 = performance.now(); for (let i = 0; i < n; i++) { this.sim.step(1); if (performance.now() - t0 > 6) break; } }   // a slow device takes longer, not more of each frame
+  step(n: number, until = Infinity) { for (let i = 0; i < n; i++) { this.sim.step(1); if (performance.now() > until) break; } }   // `until`: a slow device takes longer, not more of each frame
   progress() { return Math.min(1, this.sim.rim() / K.reach); }
   turn(dx: number, dy: number) { this.yaw += dx * 0.008; this.pitch = Math.max(-1.2, Math.min(1.2, this.pitch + dy * 0.008)) }
   draw(w: number, h: number, tick = true) {

@@ -12,7 +12,7 @@ export interface Specimen {
   tpf: number;                          // ticks a frame at 60 frames a second, before the governor
   start(seed: number): void;
   setLever(v: number): void;
-  step(n: number): void;
+  step(n: number, until?: number): void;   // until: a clock time (performance.now) after which a model on the processor stops early
   draw(w: number, h: number): void;
   progress(): number;                   // 0 to 1; reading it may read back from the chip, so it is asked for a few times a second
   turn?(dx: number, dy: number): void;   // a drag, in pixels (the solid ones)
@@ -58,7 +58,7 @@ export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: bo
       if (ema > 24) { gov = Math.max(0.25, gov * 0.97); if (ema > 34) scale = Math.max(0.55, scale * 0.98); } else if (ema < 18) { gov = Math.min(1.4, gov * 1.01); scale = Math.min(1, scale * 1.004); }
       if (!t0) t0 = now;
       carry += spec.tpf * gov * speed * dt * 60; const n = Math.floor(carry); carry -= n;
-      spec.step(n); frames++;
+      spec.step(n, performance.now() + 6); frames++;
       if (frames % 15 === 0) {
         const p = spec.progress(); tray.dataset["progress"] = String(Math.round(p * 100));   // read by the tests and the screenshots
         // pacing: a specimen should take about 45 seconds whatever the device; ticks a frame follow how far behind that line the crystal is
