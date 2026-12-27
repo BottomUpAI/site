@@ -21,21 +21,28 @@ const r1 = (n) => Math.round(n * 10) / 10;
 // the maker's name, as data gives it: any value made a string, controls and direction marks dropped, spaces closed up, held to 80 letters; blank is no maker
 const makerOf = (t) => (t && t.by != null && typeof t.by !== 'object' ? String(t.by) : t && Array.isArray(t.by) ? t.by.join(', ') : '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
 const madeBy = (t) => { const by = makerOf(t); return by ? ', made by ' + by : ''; };   // the maker, said at the end of every label
-// the label's first part: the name, and (site) the one line and the note a build carries on the Builds page
-const named = (t) => { const f = (t && t.facts) || {}, rest = joinS(f.line, f.note); return t.title + (rest ? (f.line ? ': ' : '. ') + rest : ''); };
-// site: a build's facts as the Builds page printed them: who may use it, the day it was built, its host
+// site: the one tooltip every thing has (docs/builds-wall.md), the same parts in the same order: the full title; one line on what it
+// is; who made it, and when; and, only where it matters, who may come in. The link's accessible name says the same, with what the
+// drawing shows (its own words, the title not said twice) after the line.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayText = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m && MONTHS[+m[2] - 1] ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : ''; };
-const buildFacts = (t) => { const f = (t && t.facts) || {}, d = typeof f.access === 'string' ? dayText(t.date) : '';
-  return [typeof f.access === 'string' ? f.access : '', d ? 'Built ' + d : '', typeof f.host === 'string' ? f.host : '']; };
-// site: a thing's whole label, the same at build and when a live drawing rewrites it: the name (with a build's line, note
-// and facts), what the drawing shows (its own words, the name not said twice) and the maker, joined as one sentence
-const labelFor = (t, words) => {
-  let w = String(words || ''); const ti = String(t.title);
-  if (ti && w.startsWith(ti)) w = w.slice(ti.length).replace(/^[\s:.,;]+/, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
-  const s = joinS(named(t), ...buildFacts(t), w), by = makerOf(t);
-  return by ? s + (/[.!?]$/.test(s) ? ' Made by ' : ', made by ') + by : s;
+// the name a thing hangs by: its `short`; else, for a build or a drawn page, what comes before the first colon or dash; any other title is its own name (Nathan's are never shortened)
+const shortOf = (t) => { const ti = String(t.title); if (t.short) return String(t.short); if (t.kind !== 'game' && t.kind !== 'piece') return ti; return ti.split(/:\s|\s[\u2013\u2014-]\s/)[0].trim() || ti; };
+/** @returns {{ name: string, what: string, made: string, who: string }} the tooltip's four parts (an empty one is left out); `own` is what a thing that links nowhere says of itself */
+const tipOf = (t, own = '') => {
+  const f = (t && t.facts) || {}, by = makerOf(t), day = dayText(t.date), str = (v) => (typeof v === 'string' ? v : '');
+  return { name: String(t.title), what: str(f.what) || str(f.line) || (own && !/[.!?]$/.test(own) ? own + '.' : own),
+    made: by && by !== t.title ? 'Made by ' + by + (day ? ', ' + day : '') : '', who: str(f.note) };
 };
+// a thing's whole label, the same at build and when a live drawing rewrites it
+const labelFor = (t, words) => {
+  let w = String(words || ''); const ti = String(t.title), p = tipOf(t);
+  if (ti && w.startsWith(ti)) w = w.slice(ti.length).replace(/^[\s:.,;]+/, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+  const said = (x) => String(x).toLowerCase().replace(/[.\s]+$/, '');
+  if (w && p.what && said(p.what).includes(said(w))) w = '';        // what the line already says is not said twice
+  return joinS(p.name, p.what, w, p.who, p.made);
+};
+const named = (t) => String(t.title);
 
 // ---- lettering as paths. fonts: 'sign' (heavy display) and 'ital' (light italic). Text is never set in a live font.
 // site: the outlines are given, not imported: the build has them all (glyphs.js), the browser only those its live pictures
@@ -122,4 +129,4 @@ function relPath(d) {
   return out;
 }
 
-export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, dayText, labelFor, useGlyphs, lettering, fit, glyphTokens, glyphId, glyphDefs, measure, letters };
+export { PAL, ART, hash, rng, uid, resetUid, shared, takeShared, joinS, esc, r1, makerOf, madeBy, named, dayText, shortOf, tipOf, labelFor, useGlyphs, lettering, fit, glyphTokens, glyphId, glyphDefs, measure, letters };

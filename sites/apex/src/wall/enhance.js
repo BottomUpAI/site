@@ -5,7 +5,9 @@
 //     scrolling it off the screen, the band moving on, or leaving the page. A click, a pen, Enter, and a screen reader's
 //     activation (a click with no pointer, or on the thing that already had focus) open at once. A thing that links
 //     nowhere (the tide gauge) only wakes: nothing is armed and nothing is said.
-//   - a shelf thing's plate, risen as it wakes, is moved in to stay on a narrow screen
+//   - the tooltip: every thing's .tip (in the markup) is shown on the wall's one card, under the thing, or above it where the
+//     screen has no room below, kept inside the screen's edges and clear of the thing; Escape puts it away. A thing woken by the
+//     middle band (nobody's hand) moves its drawing a few seconds but does not show its card
 //   - on a touch screen, of the things on screen, the one nearest the middle (inside the middle band) wakes
 //   - the live drawings (live.js), loaded only after the page has loaded and the browser is idle, and then only once a
 //     drawing that has one comes near the screen (the first screen is drawn without them)
@@ -21,23 +23,35 @@ function start(wall) {
   // a polite word for a screen reader, never shown
   const sayEl = document.createElement('div'); sayEl.className = 'sr'; sayEl.setAttribute('aria-live', 'polite'); wall.append(sayEl);
   const say = (s) => { sayEl.textContent = ''; requestAnimationFrame(() => { sayEl.textContent = s; }); };
-  // a shelf thing's plate rises over it as it wakes; near the edge of a narrow screen it is moved in to stay on the screen
-  const clampPlate = (a) => {
-    const p = a.querySelector('svg.plate'); if (!p) return;
-    const o = a.closest('.obj').getBoundingClientRect(), w = p.getBoundingClientRect().width, l = (o.left + o.right) / 2 - w / 2, W = document.documentElement.clientWidth, m = 4;
-    const dx = l < m ? m - l : l + w > W - m ? W - m - l - w : 0;
-    p.style.setProperty('--px', Math.ceil(dx) + 'px');
+  // the one card: filled from a thing's .tip, put where it is clear of the thing and inside the screen (viewport coordinates, then the wall's)
+  const card = document.createElement('div'); card.className = 'tipcard'; card.setAttribute('aria-hidden', 'true'); wall.append(card);
+  let owner = null;
+  const showTip = (a) => {
+    const tip = a.querySelector('.tip'); if (!tip) return;
+    owner = a; card.innerHTML = tip.innerHTML;
+    const r = a.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, m = 8, gap = 10, w = card.offsetWidth, h = card.offsetHeight;
+    const below = H - r.bottom - gap - m, above = r.top - gap - m;
+    let y = below >= h || (above < h && below >= above) ? r.bottom + gap : r.top - gap - h;      // under it; else over it; else the side with more room
+    y = Math.max(m, Math.min(y, H - m - h));                                                      // and never past the screen's edge
+    const x = Math.max(m, Math.min((r.left + r.right) / 2 - w / 2, W - m - w)), o = wall.getBoundingClientRect();
+    card.style.left = Math.round(x - o.left) + 'px'; card.style.top = Math.round(y - o.top) + 'px'; card.dataset.on = '';
   };
+  const hideTip = (a) => { if (owner === a) { owner = null; delete card.dataset.on; } };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && owner) hideTip(owner); });
   // `band`: it is the middle band that wakes it, not a hand or a finger; a live drawing then moves for a few seconds only (live.js)
   const attend = (a, on, band = false) => {
-    if (on && a.closest('.tS')) clampPlate(a);
     const was = a.classList.contains('on'), by = on && band && (!was || a.wallBand === true);
     if (was === on && !!a.wallBand === by) return;
-    a.wallBand = by; a.classList.toggle('on', on);
+    a.wallBand = by; a.classList.toggle('on', on); if (on && !by) showTip(a); else hideTip(a);
     if (!on) { a.wallArmed = false; if (held === a) held = null; if (bandOn === a) bandOn = null; }
     const h = hooks.get(a); if (h) try { h(on, by); } catch (e) { console.warn(e); }
   };
-  const things = [...wall.querySelectorAll('.thing:not(.tier.case .thing)')];   // the research case's links open at once: their names are on their tags
+  const things = [...wall.querySelectorAll('.thing:not(.tier.case .thing)')];   // the research case's links open at once (their names are on their tags): they only show their card, to a pointer or the keyboard
+  for (const a of wall.querySelectorAll('.tier.case .thing')) {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') showTip(a); });
+    a.addEventListener('pointerleave', () => hideTip(a));
+    a.addEventListener('focus', () => showTip(a)); a.addEventListener('blur', () => hideTip(a));
+  }
   // the rail, the shelf and the counter are drawn only near the screen (content-visibility, wall.css); asking where a thing
   // in one is would draw it at once, and fetch its painted board, so a section's own box is asked first
   const LAZY = '.tier.hooks, .tier.shelf, .drawers';
