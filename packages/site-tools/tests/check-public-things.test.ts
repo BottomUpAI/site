@@ -254,9 +254,9 @@ describe("holds", () => {
 
 describe("a short name for the builds wall", () => {
   const ok = { version: 1, things: [{ id: "a", kind: "page", name: "A very long name indeed", short: "Long Name", url: "https://bottomuplabs.ai/", by: "nathan" }] };
-  test("one line of at most three words and 28 characters is sound; anything else is a problem", () => {
+  test("one line of at most three words and 24 characters is sound; anything else is a problem", () => {
     expect(problems(ok)).toEqual([]);
-    for (const bad of ["One Two Three Four", "x".repeat(29), "Two\nlines", "", 7]) {
+    for (const bad of ["One Two Three Four", "x".repeat(25), "Two\nlines", "", 7]) {
       expect(problems({ ...ok, things: [{ ...ok.things[0], short: bad }] }).join(), String(bad)).toMatch(/short must be one line/);
     }
   });

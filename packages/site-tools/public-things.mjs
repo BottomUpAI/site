@@ -61,7 +61,7 @@ export function problems(data) {
     }
     if (t.line !== undefined && (!isStr(t.line) || t.line.length > 200 || /[\r\n]/.test(t.line))) out.push(`${at}: line must be one line of at most 200 characters`);
     // the name the /builds/ wall hangs it by, one line of at most three words where the name is longer (the name stays whole in the tooltip)
-    if (t.short !== undefined && (!isStr(t.short) || t.short.length > 28 || t.short.trim().split(/\s+/).length > 3 || /[\r\n]/.test(t.short))) out.push(`${at}: short must be one line of at most 28 characters and three words`);
+    if (t.short !== undefined && (!isStr(t.short) || t.short.trim().length > 24 || t.short.trim().split(/\s+/).length > 3 || /[\r\n]/.test(t.short))) out.push(`${at}: short must be one line of at most 24 characters and three words`);
     if (t.kind === "build") {
       if (!isStr(t.line)) out.push(`${at}: a build needs its one line`);
       if (!isStr(t.picture) || !/^\/builds\/[a-z0-9-]+\.jpg$/.test(t.picture)) out.push(`${at}: a build's picture must be /builds/<name>.jpg`);

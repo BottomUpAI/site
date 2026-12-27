@@ -6,7 +6,7 @@
 //   - a drawer is <details>/<summary>, so its things are reachable with no script
 //   - waking (hover, focus, and the class `on` that enhance.js sets for touch) is CSS (wall.css)
 //   - the large frames' columns and the hooks' even rows are container queries (wall-layout.css), not a resize handler
-// The page adds no words of its own: the names, lines and notes are the data's; the sr-only headings and the labels are
+// The page's words are the data's and the tooltips' one-line texts (wall-things.ts: a key's office, a notebook's subject, a door's line); the names, lines and notes are the data's; the sr-only headings and the labels are
 // the prototype's. No script is needed to reach or read any link or any fact.
 import { GLYPHS } from './glyphs.js';
 import { PAL, ART, rng, hash, uid, resetUid, esc, letters, measure, makerOf, madeBy, named, joinS, shortOf, tipOf, labelFor, shared, takeShared, useGlyphs, lettering, glyphDefs } from './core.js';

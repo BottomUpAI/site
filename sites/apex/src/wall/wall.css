@@ -1,6 +1,6 @@
 /* The builds wall (render.js makes the markup). The prototype's page styles (research/prototypes/cabinet/src/page.html
    and its extra.css), scoped to .wall and set in the site's page: what the prototype woke with script (the class `on`) wakes
-   here on :hover and :focus-visible too, and the class stays for touch (enhance.js). The drawers are <details>. */
+   here the class `on` (enhance.js: a pointer, the keyboard, touch) brightens a plate and shows the tooltip card; nothing moves. The drawers are <details>. */
 @import "./wall-layout.css";
 
 html:has(.wall) { overflow-x: clip; }

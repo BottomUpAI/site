@@ -53,7 +53,9 @@ describe("plates: a name, on one line", () => {
       const li = doc.querySelector(`[data-id="${t.id}"]`);
       if (!li) continue;                                                              // a study beyond the case's cap is counted, not hung
       expect(li.querySelector(".tip .tn")!.textContent, t.id).toBe(t.title);
-      expect(li.querySelector("a.thing")!.getAttribute("aria-label")!.startsWith(t.title), t.id).toBe(true);
+      const label = li.querySelector("a.thing")!.getAttribute("aria-label")!;
+      expect(label, t.id).toContain(t.title);
+      expect(label.toLowerCase(), `${t.id}: what is read on the plate is in the name`).toContain(shortOf(t).toLowerCase());
     }
   });
 });

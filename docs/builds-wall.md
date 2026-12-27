@@ -147,8 +147,8 @@ What the prototype did in script, the page does in markup and CSS:
   reduced motion covers a tag's children. (The shelf plate, held on the screen, is gone with the plate: the card is kept on the screen.)
 - A build with no drawing of its own hangs its own picture (`facts.picture`) in the frame. A thing of a kind with no
   drawing still hangs, as a lettered tag.
-- The prototype's notes block, its `noindex` and its `?n=` demo are gone. The page adds no words: the headings and
-  labels left are the prototype's sr-only section names and drawing descriptions.
+- The prototype's notes block, its `noindex` and its `?n=` demo are gone. The page's own words are the tooltips' one-line texts (`wall-things.ts`); the headings and
+  labels left are the prototype's sr-only section names and drawing descriptions. (`art-tide.js` still says the old hover "lifts" things in CSS: it no longer does.)
 
 Changes to the copied drawings, each marked `site:`:
 

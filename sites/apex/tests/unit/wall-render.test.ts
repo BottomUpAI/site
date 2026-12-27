@@ -75,8 +75,8 @@ describe("the wall from the site's own data", () => {
   test("each name is the title whole, then what it is, who may come in, and who made it (and when); the tooltip says the same", () => {
     for (const t of real.things.filter((x) => x.url)) {
       const a = doc.querySelector(`[data-id="${t.id}"] > a.thing`)!, label = a.getAttribute("aria-label")!, tip = a.querySelector(".tip")!;
-      expect(label.startsWith(t.title), t.id).toBe(true);
-      expect(label.split(t.title).length - 1, t.id).toBe(1);   // the title, once
+      expect(label, t.id).toContain(t.title);
+      expect(label.replace(/Made by [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);   // the title, once
       expect(tip.querySelector(".tn")!.textContent, t.id).toBe(t.title);
       const what = t.facts["what"] ?? t.facts["line"];
       if (typeof what === "string") { expect(label, t.id).toContain(what); expect(tip.querySelector(".tw")!.textContent, t.id).toBe(what); }
@@ -114,8 +114,8 @@ describe("the wall from the site's own data", () => {
       expect(o.querySelector(".tag .tt")!.textContent, t.id).toBe(t.short ?? t.title);   // the tag is the short name; the title is the card's and the link's
       expect(o.querySelector(".tag .tn")!.textContent, t.id).toBe(`Study ${t.facts.n}`);
       expect(o.querySelector("svg.plate"), t.id).toBeNull();
-      expect(label.startsWith(t.title), t.id).toBe(true);
-      expect(label.split(t.title).length - 1, t.id).toBe(1);
+      expect(label, t.id).toContain(t.title);
+      expect(label.replace(/Made by [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
       expect(/Made by Council, \d{1,2} [A-Z][a-z]{2} \d{4}\.?$/.test(label), t.id).toBe(true);
       expect(o.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(300);
     }
@@ -215,7 +215,7 @@ describe("whatever the data", () => {
     expect(doc.querySelectorAll("script, b")).toHaveLength(0);
     const a = doc.querySelector("a.thing")!;
     expect(a.getAttribute("href")).toBe(`https://x.example/?a="><script>alert(3)</script>`);
-    expect(a.getAttribute("aria-label")!.startsWith(evil)).toBe(true);
+    expect(a.getAttribute("aria-label")).toContain(evil);
     expect(a.querySelector(".tip .tw")!.textContent).toBe(evil);
   });
 
@@ -451,8 +451,8 @@ describe("the research case, whatever the number of studies", () => {
       expect(a.getAttribute("href"), t.id).toBe(`https://bottomuplabs.ai/research/${t.id.replace(/^study-/, "")}/`);
       expect(li.querySelector(".tag .tt")!.textContent, t.id).toBe(t.short ?? t.title);
       expect(t.title.trim().length, t.id).toBeGreaterThan(0);
-      expect(label.startsWith(t.title), t.id).toBe(true);
-      expect(label.split(t.title).length - 1, t.id).toBe(1);
+      expect(label, t.id).toContain(t.title);
+      expect(label.replace(/Made by [^]*$/, "").split(t.title).length - 1, t.id).toBe(1);
       expect(li.querySelector("svg.plate"), t.id).toBeNull();
       expect(li.querySelector("svg.art")!.innerHTML.length, t.id).toBeGreaterThan(100);
     }
@@ -599,7 +599,7 @@ describe("a study whose drawing fails still hangs (review round 1)", () => {
     const out = renderWall(w, { pics: { frame: { src: "/f.webp", srcset: "/f.webp 1w", sizes: "1px", w: 1, h: 1 }, sign: { src: "/s.webp", srcset: "/s.webp 1w", sizes: "1px", w: 1, h: 1 } }, now: 0 });
     const li = dom(out.html).querySelector('[data-id="study-a"]')!;
     expect(li).not.toBeNull();
-    expect(li.querySelector("a")!.getAttribute("aria-label")).toMatch(/^A question\?/);
+    expect(li.querySelector("a")!.getAttribute("aria-label")).toMatch(/^Study 1: A question\?/);
     expect(li.querySelector(".tag .tn")!.textContent).toBe("Study 1");
     expect(li.querySelector("svg.art")!.innerHTML.length).toBeGreaterThan(100);
     delete (ART as Record<string, unknown>)["spec-boom"];

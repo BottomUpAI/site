@@ -32,7 +32,7 @@ const shortOf = (t) => { const ti = String(t.title); if (t.short) return String(
 const tipOf = (t, own = '') => {
   const f = (t && t.facts) || {}, by = makerOf(t), day = dayText(t.date), str = (v) => (typeof v === 'string' ? v : '');
   return { name: String(t.title), what: str(f.what) || str(f.line) || (own && !/[.!?]$/.test(own) ? own + '.' : own),
-    made: by && by !== t.title ? 'Made by ' + by + (day ? ', ' + day : '') : '', who: str(f.note) };
+    made: by && (by !== t.title || t.kind !== 'key') ? 'Made by ' + by + (day ? ', ' + day : '') : '', who: str(f.note) };
 };
 // a thing's whole label, the same at build and when a live drawing rewrites it
 const labelFor = (t, words) => {
@@ -40,7 +40,10 @@ const labelFor = (t, words) => {
   if (ti && w.startsWith(ti)) w = w.slice(ti.length).replace(/^[\s:.,;]+/, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
   const said = (x) => String(x).toLowerCase().replace(/[.\s]+$/, '');
   if (w && p.what && said(p.what).includes(said(w))) w = '';        // what the line already says is not said twice
-  return joinS(p.name, p.what, w, p.who, p.made);
+  // what the tag or plate says is in the name (a voice user says what they read): a short name the title does not hold goes first
+  const sh = shortOf(t), n = t.kind === 'paper' && t.facts && typeof t.facts.n === 'number' ? `Study ${t.facts.n}: ` : '';
+  const pre = (n + (sh !== ti && !ti.toLowerCase().includes(sh.toLowerCase()) ? sh : '')).trim();
+  return joinS(pre, p.name, p.what, w, p.who, p.made);
 };
 const named = (t) => String(t.title);
 

@@ -300,8 +300,8 @@ test("with scripts off, every tooltip shows (a touch screen could not wake one)"
   const ctx = await browser.newContext({ javaScriptEnabled: false, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto("/builds/");
-  const tips = page.locator(".wall .thing .tip");
-  expect(await tips.count()).toBeGreaterThan(15);
+  const tips = page.locator(".wall :is(.tL, .tM, .tC, .tF) .thing .tip");   // (a shelf spine and a study's pocket are too narrow: their cards are for scripts)
+  expect(await tips.count()).toBeGreaterThan(5);
   for (const d of await tips.evaluateAll((ts) => ts.map((t) => getComputedStyle(t).display))) expect(d).toBe("block");
   await ctx.close();
 });
