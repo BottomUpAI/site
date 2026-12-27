@@ -210,14 +210,18 @@ test.describe("failures leave the page quiet", () => {
       test.setTimeout(60_000);
       const errors = watchErrors(page);
       let asked = 0;
-      await page.clock.setFixedTime(NOW);
+      // The hung feed is given up on by the page's own timers: on the page's clock, so its 28 s are run, not waited for.
+      if (name === "hung") await page.clock.install({ time: NOW });
+      else await page.clock.setFixedTime(NOW);
       await page.route("**/live/v1/*.json", (route) => {
         asked++;
         return handler(route);
       });
       await page.goto("/council/");
       await expect.poll(() => asked).toBe(3);
-      await page.waitForTimeout(name === "hung" ? 31_000 : 500); // past the last try of `load` (28 s)
+      // past the last try of `load` (28 s)
+      if (name === "hung") await page.clock.runFor(31_000);
+      else await page.waitForTimeout(500);
       expect(await visiblePanels(page)).toEqual([]);
       await expect(page.locator(".council")).toBeHidden();
       await agentsList(page);
