@@ -19,7 +19,7 @@
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",
     "@bottomuplabs/ui": "*",
-    "astro": "7.5.2"
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -29,7 +29,7 @@
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "happy-dom": "21.0.4",
-    "html-validate": "11.29.0",
+    "html-validate": "11.30.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
     "yaml": "2.9.1"
