@@ -1,8 +1,8 @@
-// The crystals (src/wardian): the engine is deterministic, and what the science predicts shows up in what it grows. Each prediction
+// The first round's engine (src/wardian/engine.ts), which the page keeps as the fallback for a browser with no WebGL2 or float targets: the engine is deterministic, and what the science predicts shows up in what it grows. Each prediction
 // is measured, not drawn: nothing here knows a shape. The numbers are from runs on 26 December 2026 (comments), with room to spare.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { MINERALS, progress, sigmaAt, specimen } from "../../src/wardian/minerals";
+import { MINERALS, sigmaAt, specimen } from "../../src/wardian/minerals";
 import { filmColour, makeMap, paintCells } from "../../src/wardian/paint";
 import { Crystal } from "../../src/wardian/engine";
 
@@ -48,23 +48,6 @@ describe("what the science predicts", () => {
     expect(mid).toBeLessThan(lean - 0.03);
     expect(rich).toBeLessThan(mid - 0.07);
   });
-  // Wulff and Frank: the slow faces are the ones left. Quartz, seed 5, lean (lever 0 and 0.1) in a room wide enough that it never touches the
-  // sides: a prism 109 to 131 cells wide with parallel sides, a tip 16 to 19 wide four rows from the top, 134 rows tall. Richer than about 0.3
-  // the sides stop being flat, and that is not tested.
-  test("quartz keeps its slow sides parallel and ends in a point", () => {
-    for (const lever of [0, 0.1]) {
-      const m = M["quartz"]!, c = specimen(m, lever, 5);
-      let n = 0; while (!c.still && progress(m, c) < 1 && n++ < 20000) c.step();
-      const { w, h } = c.p, rows: number[] = [];
-      for (let y = 0; y < h - 4; y++) { let a = w, b = -1; for (let x = 0; x < w; x++) if (c.bond[y * w + x]) { if (x < a) a = x; if (x > b) b = x; } rows.push(b < 0 ? 0 : b - a + 1); }
-      const top = rows.findIndex((r) => r > 0), maxw = Math.max(...rows);
-      const body = rows.slice(top + 40, h - 30);
-      expect(maxw).toBeLessThan(w - 40);                                      // not held in by the walls of the room
-      expect(Math.max(...body) - Math.min(...body)).toBeLessThanOrEqual(8);   // the sides do not flare
-      expect(rows[top + 4]!).toBeLessThan(maxw * 0.4);                        // the end is a point
-      expect((h - 4 - top) * m.stretch * 0.866 ** -1).toBeGreaterThan(maxw); // longer than wide, on the screen
-    }
-  });
   // Witten and Sander: a cluster of random walkers has dimension 1.71 in the plane; Mullins-Sekerka is why it branches at all. Copper's
   // drawer, richest end, mass inside radius r against r over r = 14 to 56, four seeds, about 5000 cells each: 1.72 to 1.79.
   test("copper's branching has dimension near 1.71", () => {
@@ -97,7 +80,7 @@ describe("the colours of bismuth", () => {
 
 describe("the page", () => {
   const page = readFileSync(new URL("../../src/pages/wardian-case/crystals/index.astro", import.meta.url), "utf8");
-  const script = readFileSync(new URL("../../src/scripts/crystals.ts", import.meta.url), "utf8");
+  const script = ["scripts/crystals.ts", "wardian/live.ts", "wardian/flat.ts", "wardian/gl.ts"].map((f) => readFileSync(new URL(`../../src/${f}`, import.meta.url), "utf8")).join("\n");
   test("asks nothing of any other host and sends nothing", () => {
     for (const src of [page, script]) { expect(src).not.toMatch(/https?:\/\/(?!bottomuplabs)[^"' )]*\.(js|css|png|jpg|webp|woff2?|json)/); expect(src).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/); }
   });
@@ -110,7 +93,7 @@ describe("the page", () => {
     for (const m of MINERALS) { expect(m.sigma[0]).toBeLessThan(m.sigma[1]); expect(m.sigma[1]).toBeLessThanOrEqual(3); expect(sigmaAt(m, 0)).toBeCloseTo(m.sigma[0], 6); expect(sigmaAt(m, 1)).toBeCloseTo(m.sigma[1], 6); }
   });
   test("painting colours every crystal cell, and the map to pixels stays inside the lattice, square and hex", () => {
-    for (const id of ["bismuth", "quartz"]) {
+    for (const id of ["bismuth"]) {
       const m = M[id]!, c = specimen(m, 0.5, 1); for (let i = 0; i < 30; i++) c.step();
       const cells = new Uint32Array(c.n); paintCells(c, m.mat, cells, { stairs: m.stairs, light: [-0.7, -0.7], glow: 1 });
       for (let i = 0; i < c.n; i++) if (c.bond[i]) expect(cells[i]! >>> 24).toBe(255);

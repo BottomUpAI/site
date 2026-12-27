@@ -4,7 +4,7 @@ import { Crystal } from "./engine.ts";
 import type { Material } from "./paint.ts";
 
 export interface Mineral {
-  id: "quartz" | "bismuth" | "copper" | "snow";
+  id: "bismuth" | "copper" | "snow";
   name: string;
   mat: Material;
   kind: "square" | "hex";
@@ -24,16 +24,6 @@ export interface Mineral {
 const block = (c: Crystal, cx: number, cy: number, hw: number, hh: number) => { for (let y = cy - hh; y <= cy + hh; y++) for (let x = cx - hw; x <= cx + hw; x++) c.put(y * c.p.w + x); };
 
 export const MINERALS: Mineral[] = [
-  {
-    cps: 230, id: "quartz", name: "Quartz", mat: "quartz", kind: "hex", w: 170, h: 150, scale: 3, stretch: 1.7,
-    bonds: [1.3, 1.3, 1, 1, 1, 1], temper: 3, k0: 0.3, noise: 0.15, sigma: [0.04, 0.25], stairs: 20, wall: true,
-    seed(c) {
-      const { w, h } = c.p, cx = w >> 1;
-      for (let x = 0; x < w; x++) for (let y = h - 3; y < h; y++) c.put(y * w + x, true);
-      for (let x = 0; x < w; x++) if (Math.abs(x - cx) > 6) c.put((h - 4) * w + x, true);
-      for (let dy = 0; dy < 4; dy++) for (let dx = -6; dx <= 6; dx++) c.put((h - 4 - dy) * w + cx + dx);
-    },
-  },
   {
     cps: 145, id: "bismuth", name: "Bismuth", mat: "bismuth", kind: "square", w: 140, h: 140, scale: 4, stretch: 1,
     bonds: [1, 1, 1, 1, 0.4, 0.4, 0.4, 0.4], temper: 4, k0: 3, noise: 0.15, sigma: [0.04, 0.7], stairs: 120, wall: false,

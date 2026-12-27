@@ -2,7 +2,6 @@
 // /wardian-case/crystals/: four drawers of crystals, each computed live in the visitor's browser by src/wardian/engine.ts. Without
 // scripts the page is the still of each drawer; with reduced motion, the stills too. The one script is src/scripts/crystals.ts.
 import Base from "../../../layouts/Base.astro";
-import quartz from "../../../wardian/art/still-quartz.webp";
 import bismuth from "../../../wardian/art/still-bismuth.webp";
 import copper from "../../../wardian/art/still-copper.webp";
 import snow from "../../../wardian/art/still-snow.webp";
@@ -10,24 +9,24 @@ import "../../../rooms/room.css";
 import "../../../styles/wardian.css";
 
 const D = [
-  { id: "quartz", name: "Quartz", img: quartz,
-    alt: "A single clear prism of quartz standing on grey rock, six flat sides with fine bands of growth, ending in a pointed tip, lit from the upper left on dark blue cloth.",
-    line: "Put in: bonds a little stronger along the long axis. Came out: flat sides that stay, and the pointed end." },
   { id: "bismuth", name: "Bismuth", img: bismuth,
     alt: "A square crystal of bismuth seen from above, built of stair-stepped layers that narrow towards the middle, each step a different colour of the rainbow, from gold and magenta at the centre to blue and silver at the rim.",
-    line: "Put in: square cells, and how fast a cell fills by what it touches. Came out: the stairs, and their colours, from light on a film of oxide that thickens with age." },
+    habit: ["flat faces", "stairs", "a hollow"],
+    line: "Put in: a cubic lattice, and that a cell fills slowly on a flat face and fast beside a step. Came out: the hollow and its stairs, because the face's edges are fed better than its middle; each step's colour is how long its oxide has had to thicken (that law is ours)." },
   { id: "copper", name: "Copper", img: copper,
     alt: "A bright orange copper tree on dark cloth: a straight trunk with arms at right angles, each carrying finer twigs, with a faint glow around it.",
-    line: "Put in: a square lattice, so the arms meet at right angles. Came out: the trunk, the arms and the twigs." },
+    habit: ["a stub", "a tree", "a fern"],
+    line: "Put in: Kobayashi's phase-field rule for a freezing metal, with a four-fold preference for the lattice's directions. Came out: four arms alike, and side branches along the other axes, started by a little noise." },
   { id: "snow", name: "Snow", img: snow,
     alt: "A six-armed crystal of ice, pale blue-white and thick as a plate, with six broad arms round a small centre, lit from the upper left.",
-    line: "Put in: a hexagonal lattice, so there are six arms. Came out: the plate, how far the arms reach, and where they thicken." },
+    habit: ["a plate", "a sectored plate", "a dendrite"],
+    line: "Put in: Gravner and Griffeath's rules for ice (diffusion, freezing, attachment, melting) on a hexagonal lattice, from one cell. Came out: six arms alike, which the lattice and the lone cell make; ridges and side branches come from the rules, and more as the vapour thickens." },
 ];
-const stills = Object.fromEntries(D.map((d) => [d.id, { src: d.img.src, alt: d.alt, line: d.line, w: d.img.width, h: d.img.height }]));
-const first = D[1]!;
+const stills = Object.fromEntries(D.map((d) => [d.id, { src: d.img.src, alt: d.alt, line: d.line, w: d.img.width, h: d.img.height, name: d.name, habit: d.habit }]));
+const first = D.find((d) => d.id === "snow")!;   // the drawer that is open when the page is; scripts/crystals.ts opens the same one
 ---
 
-<Base title="Crystals · The Wardian Case · Bottom-Up Labs" description="Quartz, bismuth, copper and snow, grown live in your browser from local rules: flat faces, then stairs, then branches, as the solution is made richer." path="/wardian-case/crystals/">
+<Base title="Crystals · The Wardian Case · Bottom-Up Labs" description="Snow, bismuth and copper, grown live in your browser from local rules: a snowflake from Gravner and Griffeath's lattice, a hopper crystal of bismuth in three dimensions, a copper dendrite." path="/wardian-case/crystals/">
   <p class="wc-back"><a href="/wardian-case/">The Wardian Case</a></p>
   <h1 class="wc-title">Crystals</h1>
   <div class="wc" data-wc data-stills={JSON.stringify(stills)}>
@@ -57,18 +56,13 @@ const first = D[1]!;
   </div>
   <details class="wc-src paper">
     <summary>Sources</summary>
-    <p>Each drawer is one small program, the same for all: a lattice of cells, a dissolved substance that spreads through the cells that are not crystal, and a rule that a cell touching the crystal takes up substance at a rate set by which of its neighbours are crystal, and freezes when it has taken enough. A drawer differs in its lattice, its rates and the range of the lever. The lever is how rich the solution is, on a log scale; left alone it rises as the crystal grows.</p>
+    <p>Nothing here is drawn in advance. Each drawer is a lattice of cells and a rule for what a cell does given its neighbours, run on your graphics chip (a browser without one gets the first version, a flat picture on a coarse lattice). The lever is how rich the solution is; left alone it rises as the crystal grows.</p>
     <ul>
-      <li>Walther Kossel and Ivan Stranski (1927–28, independently): a cell with more crystal around it holds on harder; kinks and flat faces.</li>
-      <li>W. K. Burton, N. Cabrera and F. C. Frank (1951): crystals grow by steps. A flat face needs a new step to start; the chance of that is taken here in its classical form, a rate that falls as exp(−B/u), u being how rich the solution is.</li>
-      <li>F. C. Frank and the Wulff construction: the slow faces are the ones that survive.</li>
-      <li>W. F. Berg (1938): edges and corners are fed better than the middle of a face, which is how a hopper comes about.</li>
-      <li>W. W. Mullins and R. F. Sekerka (1963): a bump on a growing surface reaches richer solution and outruns the rest, which is how a branch starts.</li>
-      <li>T. A. Witten and L. M. Sander (1981): branches with nothing to hold them flat have dimension about 1.71 in the plane.</li>
-      <li>Clifford Reiter (2005), and Janko Gravner and David Griffeath (2009 and before): snow crystals on a lattice of cells.</li>
-      <li>Light on a thin film: the sum of the two reflections (Airy), with the oxide's index 2.45 and the metal's 2.2 + 5.5i, for the colours of bismuth.</li>
+      <li><b>Snow</b> runs the model of Janko Gravner and David Griffeath, <i>Modeling snow crystal growth II: a mesoscopic lattice map with plausible dynamics</i> (2008): vapour spreads by diffusion, freezes at the crystal's edge into a film, and a cell joins the crystal by a threshold on that film that depends on how many neighbours it has; a little melts back. We read their revised manuscript, and the numbers are theirs (the set of their Fig. 9, nudged a little for each flake), with vapour density on the lever from their plate to their dendrite. Six arms alike follows from the lattice and a start from one cell; nothing in the picture is a copy of a photograph.</li>
+      <li><b>Bismuth</b> is a three-dimensional crystal on a cubic lattice. A cell next to one face of the crystal waits for a new layer to start (the rate falls as exp(−B/c), after Burton, Cabrera and Frank), and a cell beside a step or in a corner fills at once; solute is used up where the crystal takes it, so a face is fed from its edges and its middle falls behind (the account W. F. Berg gave of hopper crystals in 1938). The layers are rows of cells that froze at different times, and the colour of each is that of light on a film of oxide whose thickness grows with the time since the cell froze. The sizes of the rates, the oxide's growth law and the lever's slow rise are ours.</li>
+      <li><b>Copper</b> is a phase-field model of dendrites in the form Ryo Kobayashi gave it in 1993: the phase (metal or liquid) and the temperature on a lattice, with the interface's stiffness depending four-fold on its direction, which is a cubic metal's whole contribution. Side branches start from a little noise. The numbers are ours.</li>
     </ul>
-    <p>What is ours: the combination, and its numbers. It is a flat picture: quartz and bismuth are seen from the side and from above of a crystal that is really solid, and the layers drawn are the order in which cells froze, not the real terraces. Nothing is measured against a real specimen. The anisotropy of each drawer was put in by hand; see the line under the tray. Also put in by hand: the width of the bands in the relief (a fixed number of ticks, so any growing square shows steps, whatever the physics does; they show where a face lagged and where it ran ahead), the law by which the oxide thickens, and the lever's slow rise as a specimen grows. The people are in <a href="/credits/">Credits</a>.</p>
+    <p>Nothing is measured against a real specimen, and the specimens are small: a flake 300 cells across, a crystal 80 cells wide. The people, and what we read of each, are in <a href="/credits/">Credits</a>. A drawer of quartz was tried and left out: its prism and its pointed end did not come out of the rules we tried.</p>
   </details>
   <script>
     import "../../../scripts/crystals.ts";

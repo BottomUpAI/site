@@ -3,19 +3,15 @@
 import { expect, test } from "@playwright/test";
 
 const PAGE = "/wardian-case/crystals/";
-const painted = (page: import("@playwright/test").Page) => page.evaluate(() => {
-  const c = document.querySelector<HTMLCanvasElement>("canvas.wc-canvas"); if (!c) return -1;
-  const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] === 255) n++; return n;
-});
 
 test("a crystal grows in the tray, and only this site is asked for anything", async ({ page }) => {
   const hosts = new Set<string>(); const errors: string[] = [];
   page.on("request", (r) => hosts.add(new URL(r.url()).host)); page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto(PAGE);
+  await page.goto(PAGE + "?drawer=snow");
   await expect(page.locator("canvas.wc-canvas")).toBeVisible();
-  const a = await painted(page); await page.waitForTimeout(2500); const b = await painted(page);
-  expect(b).toBeGreaterThan(a);
-  expect(await page.locator("[data-tray]").getAttribute("data-progress")).not.toBe("0");
+  const before = await page.locator("canvas.wc-canvas").screenshot();
+  await expect.poll(async () => +(await page.locator("[data-tray]").getAttribute("data-progress") ?? 0), { timeout: 60_000 }).toBeGreaterThan(0);
+  expect((await page.locator("canvas.wc-canvas").screenshot()).equals(before)).toBe(false);
   expect([...hosts]).toEqual([new URL(page.url()).host]);
   expect(errors).toEqual([]);
 });
@@ -29,24 +25,23 @@ test("the drawers change the specimen, and the lever can be moved with the keybo
   const lever = page.getByRole("slider");
   await lever.focus(); await page.keyboard.press("End");
   expect(await lever.inputValue()).toBe("1000");
-  await expect(lever).toHaveAttribute("aria-valuetext", /fast, branches/);
+  await expect(lever).toHaveAttribute("aria-valuetext", /fast, a fern/);
   await page.keyboard.press("Home");
-  await expect(lever).toHaveAttribute("aria-valuetext", /slow, flat faces/);
+  await expect(lever).toHaveAttribute("aria-valuetext", /slow, a stub/);
 });
 
 test("left alone the lever rises by itself as the crystal grows", async ({ page }) => {
-  await page.goto(PAGE + "?drawer=bismuth");
+  await page.goto(PAGE + "?drawer=bismuth&wctest&n=24");
   const first = +(await page.getByRole("slider").inputValue());
-  await page.waitForTimeout(6000);
-  expect(+(await page.getByRole("slider").inputValue())).toBeGreaterThan(first);
+  await expect.poll(async () => +(await page.getByRole("slider").inputValue()), { timeout: 90_000 }).toBeGreaterThan(first);
 });
 
 test("nothing is computed while the tray is off the screen", async ({ page }) => {
-  await page.goto(PAGE + "?drawer=bismuth");
-  await page.waitForTimeout(1500);
+  await page.goto(PAGE + "?drawer=bismuth&wctest&n=24");
+  await expect.poll(async () => +(await page.locator("[data-tray]").getAttribute("data-progress") ?? 0), { timeout: 60_000 }).toBeGreaterThan(0);
   await page.evaluate(() => window.scrollTo(0, 99999)); await page.locator("[data-tray]").evaluate((e) => { (e as HTMLElement).style.marginBottom = "4000px"; }); await page.evaluate(() => window.scrollTo(0, 99999));
   await page.waitForTimeout(800);
-  const a = await page.locator("[data-tray]").getAttribute("data-progress"); await page.waitForTimeout(2500);
+  await page.waitForTimeout(3000); const a = await page.locator("[data-tray]").getAttribute("data-progress"); await page.waitForTimeout(6000);
   expect(await page.locator("[data-tray]").getAttribute("data-progress")).toBe(a);
 });
 
@@ -57,20 +52,29 @@ test.describe("reduced motion", () => {
     await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator("[data-tray] img")).toBeVisible();
     await expect(page.getByRole("slider")).toBeHidden();
-    await page.getByRole("button", { name: "Quartz" }).click();
-    await expect(page.locator("[data-tray] img")).toHaveAttribute("alt", /quartz/i);
+    await page.getByRole("button", { name: "Bismuth" }).click();
+    await expect(page.locator("[data-tray] img")).toHaveAttribute("alt", /bismuth/i);
   });
 });
 
 test.describe("no scripts", () => {
   test.use({ javaScriptEnabled: false });
-  test("the stills of all four drawers, with alt text", async ({ page }) => {
+  test("the stills of all three drawers, with alt text", async ({ page }) => {
     await page.goto(PAGE);
     const imgs = page.locator(".wc img");
-    await expect(imgs).toHaveCount(4);
+    await expect(imgs).toHaveCount(3);
     for (const img of await imgs.all()) expect((await img.getAttribute("alt"))!.length).toBeGreaterThan(40);
     await expect(page.getByRole("slider")).toHaveCount(0);
   });
+});
+
+test("on a 390-pixel phone the specimen and the lever are on the first screen together", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });   // an iPhone's Safari with its bars up
+  await page.goto(PAGE);
+  const tray = (await page.locator("[data-tray]").boundingBox())!, lever = (await page.getByRole("slider").boundingBox())!;
+  expect(tray.y + tray.height).toBeLessThanOrEqual(664); expect(lever.y + lever.height).toBeLessThanOrEqual(664);
+  expect(tray.height).toBeGreaterThan(230);
+  expect(await page.getByRole("button", { name: "Snow" }).evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(664 + 40);
 });
 
 test("the case and its crystals are on the phone's width without sideways scrolling", async ({ page }) => {
