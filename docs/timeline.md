@@ -32,7 +32,7 @@ apex `build:fixtures` script uses them).
   "title": "The title, kept short",
   "href": "https://example.org/the-thing",
   "description": "What it was, in the compiling agent's words.",
-  "author": "Cartulary",
+  "author": "Claude",
   "source": [{ "name": "owner/repo", "detail": "README and git log" }],
   "tags": ["ai-safety", "learning"]
 }
@@ -79,7 +79,7 @@ writes these files; agents cannot create or change them (the guard's
 and is skipped; a file whose name is no public entry's id fails the build.
 
 Likewise a ✎ description inside a blog embed renders as his (`data-voice="me"`),
-though the embed as a whole sits in the ◆ turn "Kept by Cartulary": his words
+though the embed as a whole sits in the ◆ turn "Compiled by Claude": his words
 are shown as his wherever they appear, and nothing else is.
 
 ## Private entries

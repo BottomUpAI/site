@@ -33,7 +33,7 @@ export type AuthorshipOptions = {
   /** The site owner's display name, whose voice unmarked blocks are. */
   me?: string;
   /** What a timeline says about where it came from (its JSON's `note`), shown
-   *  on its card. Without one, the card reads "Kept by Cartulary". */
+   *  on its card. Without one, the card reads "Compiled by Claude". */
   timelineNote?: (name: string) => string | undefined;
 };
 
@@ -297,10 +297,10 @@ export function remarkAuthorship(this: Processor, options: AuthorshipOptions) {
           fail(node, "<!-- end-quote --> has no <!-- begin-quote … --> before it");
           continue;
         case "timeline": {
-          // An embedded timeline, kept by the Historical Society (each entry names the agent that compiled it).
-          // The marker stays for the page, which renders the timeline where it stands.
+          // An embedded timeline, compiled by Claude. The marker stays for the
+          // page, which renders the timeline where it stands.
           const note = timelineNote?.(tag.name);
-          startTurn("agent", { by: "Cartulary" }, [node], { card: note ? cardText({ by: "Cartulary", from: note }) : "Kept by Cartulary" });
+          startTurn("agent", { by: "Claude" }, [node], { card: note ? cardText({ by: "Claude", from: note }) : "Compiled by Claude" });
           continue;
         }
       }

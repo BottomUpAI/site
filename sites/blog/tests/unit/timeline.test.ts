@@ -22,7 +22,7 @@ describe("the real view", () => {
   });
 
   test("the note says an AI compiled it and from what", () => {
-    expect(t.note).toMatch(/AI agents \(Claude models\)/);
+    expect(t.note).toMatch(/AI \(Claude\)/);
     expect(t.note).toMatch(/repositories/);
   });
 
