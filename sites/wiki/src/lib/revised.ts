@@ -67,6 +67,13 @@ export function isShallow(dir: string): boolean {
   return shallow.status === 0 && shallow.stdout.trim() === "true";
 }
 
+/** Whether git refuses to read the checkout `dir` is in because another user owns it. */
+export function isForeignOwned(dir: string): boolean {
+  // LC_ALL=C: the check reads git's English wording.
+  const inside = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], { cwd: dir, encoding: "utf8", env: { ...process.env, LC_ALL: "C" } });
+  return inside.status !== 0 && inside.stderr.includes("dubious ownership");
+}
+
 /** Where a reader sees every version of a page. */
 export function historyUrl(file: string): string {
   return `https://github.com/BottomUpAI/site/commits/main/sites/wiki/src/content/pages/${file}`;

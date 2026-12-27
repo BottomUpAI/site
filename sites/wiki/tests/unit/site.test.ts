@@ -217,6 +217,16 @@ describe("other builds", () => {
     const refused = build(join(shallow, "pages"), { CI: "true" });
     expect(refused.status, refused.log).not.toBe(0);
     expect(refused.log).toContain("the wiki needs the repository's full history for its revision dates");
+    expect(refused.log).not.toContain("another user owns it");
+
+    // A full clone that git refuses to read because another user owns it is
+    // not a shallow one, and its fix is not fetch-depth.
+    // Without the machine's own git settings: GitHub's runners trust every folder (safe.directory = *).
+    const foreign = build(join(root, "pages"), { CI: "true", GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" });
+    expect(foreign.status, foreign.log).not.toBe(0);
+    expect(foreign.log).toContain("git refuses to read this checkout because another user owns it");
+    expect(foreign.log).toContain("safe.directory");
+    expect(foreign.log).not.toContain("needs the repository's full history");
   }, 360_000);
 
   test("in CI, pages that are not in a repository at all are refused too", () => {
