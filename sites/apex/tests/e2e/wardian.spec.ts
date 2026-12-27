@@ -1,5 +1,6 @@
 // The crystals (/wardian-case/crystals/): the specimen is computed live and painted, the lever and the drawers work from the keyboard,
 // the page asks nothing of any other host, and with no script or with reduced motion it is a complete still.
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const PAGE = "/wardian-case/crystals/";
@@ -91,4 +92,44 @@ test("with no WebGL2 the first round's painter takes over, and offers only the d
   await expect(page.getByRole("button", { name: "Copper" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("canvas.wc-canvas")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("Pause stops the crystal, and Carry on lets it grow again", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(PAGE + "?drawer=copper&wctest&L=96");
+  const at = async () => +(await page.locator("[data-tray]").getAttribute("data-progress") ?? 0);
+  await expect.poll(at, { timeout: 60_000 }).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.waitForTimeout(500); const a = await at(); await page.waitForTimeout(3000);
+  expect(await at()).toBe(a);
+  await page.getByRole("button", { name: "Carry on" }).click();
+  await expect.poll(at, { timeout: 60_000 }).not.toBe(a);
+});
+
+test("when the graphics chip lets go, the open drawer's own still stands in, and the crystal starts again when it returns", async ({ page }) => {
+  const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(PAGE + "?drawer=copper&wctest&hold&L=96");
+  await page.evaluate(() => { const w = window as unknown as { __wc: { g: { gl: WebGL2RenderingContext } }; lose: WEBGL_lose_context }; w.lose = w.__wc.g.gl.getExtension("WEBGL_lose_context")!; w.lose.loseContext(); });
+  const still = page.locator("[data-tray] img");
+  await expect(still).toBeVisible(); await expect(still).toHaveAttribute("alt", /copper/i);
+  await page.getByRole("button", { name: "Bismuth" }).click();
+  await expect(still).toHaveAttribute("alt", /bismuth/i); await expect(page.locator("canvas.wc-canvas")).toBeHidden();
+  await page.evaluate(() => (window as unknown as { lose: WEBGL_lose_context }).lose.restoreContext());
+  await expect(page.locator("canvas.wc-canvas")).toBeVisible(); await expect(still).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+// this browser has no graphics chip, so without ?wctest it is the visitor the painter is for
+test("a browser that would draw it on the processor gets the painter, and the page stays usable", async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator("canvas.wc-canvas")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quartz" })).toHaveCount(0);
+  const frames = await page.evaluate(() => new Promise<number>((ok) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t > 2000) ok(n); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+  expect(frames).toBeGreaterThan(20);   // ten a second; the chip's version managed under one here
+});
+
+test("the live page, its clock held: no axe violations", async ({ page }) => {
+  await page.goto(PAGE + "?wctest&hold");
+  await expect(page.locator("canvas.wc-canvas")).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
 });

@@ -29,7 +29,7 @@ export interface Hooks { say(s: string): void; setLever(v: number): void; lever(
 export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: boolean) {
   const hold = wctest && new URLSearchParams(location.search).has("hold");   // ?wctest&hold: the tests' own clock
   const tray = canvas.parentElement!;
-  let said = false, id = "", t0 = 0, speed = 1, spec: Specimen | null = null, manual = false, state: "grow" | "done" | "fade" = "grow", doneAt = 0, frames = 0, last = 0, gov = 1, ema = 16.7, scale = 1, onScreen = true, paused = hold, dirty = true, carry = 0;
+  let said = false, id = "", ran = 0, speed = 1, spec: Specimen | null = null, manual = false, state: "grow" | "done" | "fade" = "grow", doneAt = 0, frames = 0, last = 0, gov = 1, ema = 16.7, scale = 1, onScreen = true, paused = hold, dirty = true, carry = 0;
   let seq = 0;
 
   const size = () => {
@@ -39,12 +39,13 @@ export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: bo
     return s;
   };
 
-  function open(next: string) {
+  /** `keep`: a hand is on the lever, so the next one grows at the richness it was left at. */
+  function open(next: string, keep = false) {
     spec?.dispose(); id = next; seq++;
     spec = MAKE[id]!(g);
-    manual = false; state = "grow"; frames = 0; carry = 0; dirty = true; t0 = 0; speed = 1;
+    manual = keep; state = "grow"; frames = 0; carry = 0; dirty = true; ran = 0; speed = 1;
     spec.start(1 + ((Math.random() * 1e6) | 0));
-    h.setLever(0);
+    if (keep) spec.setLever(h.lever()); else h.setLever(0);
     canvas.classList.remove("wc-faded");
   }
   const draw = () => { if (spec) { const s = size(); spec.draw(s, s); dirty = false; } };
@@ -55,22 +56,22 @@ export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: bo
     const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
     if (state === "grow") {
       ema += (dt * 1000 - ema) * 0.05;
-      if (ema > 24) { gov = Math.max(0.25, gov * 0.97); if (ema > 34) scale = Math.max(0.55, scale * 0.98); } else if (ema < 18) { gov = Math.min(1.4, gov * 1.01); scale = Math.min(1, scale * 1.004); }
-      if (!t0) t0 = now;
-      carry += spec.tpf * gov * speed * dt * 60; const n = Math.floor(carry); carry -= n;
+      if (ema > 24) { gov = Math.max(0.25, gov * 0.97); if (ema > 34) scale = Math.max(0.4, scale * 0.98); } else if (ema < 18) { gov = Math.min(1.4, gov * 1.01); scale = Math.min(1, scale * 1.004); }
+      ran += dt * 1000;                                          // the time it has been growing, not the time since it began: a hidden page is not behind
+      carry += spec.tpf * gov * speed * dt * 60; const n = Math.min(Math.floor(carry), Math.ceil(spec.tpf * 6 * gov)); carry = Math.min(1, carry - n);   // a slow frame never asks for more than a fast one: the debt is dropped
       spec.step(n, performance.now() + 6); frames++;
       if (frames % 15 === 0) {
         const p = spec.progress(); tray.dataset["progress"] = String(Math.round(p * 100));   // read by the tests and the screenshots
-        // pacing: a specimen should take about 45 seconds whatever the device; ticks a frame follow how far behind that line the crystal is
-        speed = Math.max(0.2, Math.min(6, speed * (p < Math.min(1, (now - t0) / 45000) ? 1.12 : 0.92)));
+        // pacing: a specimen should take about 45 seconds whatever the device; ticks a frame follow how far behind that line the crystal is, and a device that is already late is not asked for more
+        speed = Math.max(0.2, Math.min(6, speed * (p < Math.min(1, ran / 45000) && ema < 24 ? 1.12 : 0.92)));
         if (!manual) { h.setLever(ramp(p)); spec.setLever(ramp(p)); }
         if (p >= 1) { state = "done"; doneAt = now; if (!manual && !said) { said = true; h.say("Finished. It grows again by itself."); } }
       }
       draw();
     } else if (state === "done") {
       if (dirty) draw();                                         // the last picture, again if it was resized or turned by hand; otherwise nothing at all
-      if (now - doneAt > 9000 && !manual) { state = "fade"; doneAt = now; canvas.classList.add("wc-faded"); }
-    } else if (now - doneAt > 1500) open(id);                    // faded out: the next one starts in the dark and comes up by itself
+      if (now - doneAt > 9000) { state = "fade"; doneAt = now; canvas.classList.add("wc-faded"); }
+    } else if (now - doneAt > 1500) open(id, manual);            // faded out: the next one starts in the dark and comes up by itself
   }
   new ResizeObserver(() => { dirty = true; if (state !== "grow") requestAnimationFrame(() => spec && draw()); }).observe(tray);
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { onScreen = es[es.length - 1]!.isIntersecting; }, { rootMargin: "80px" }).observe(tray);
@@ -84,7 +85,7 @@ export function startLive(canvas: HTMLCanvasElement, g: GL, h: Hooks, wctest: bo
   requestAnimationFrame(frame);
   const ramp = (p: number) => id === "snow" || id === "copper" ? Math.sqrt(p) : p;   // these two leave the lean end early, or a minute goes on a plain plate or bare needles
   const api = {
-    open, again: () => open(id), manual: () => { manual = true; spec?.setLever(h.lever()); if (state !== "grow") dirty = true; },
+    open, again: () => open(id, manual), manual: () => { manual = true; if (state === "grow") spec?.setLever(h.lever()); else open(id, true); },   // a hand on a finished one starts another
     get id() { return id; }, get spec() { return spec; }, get g() { return g; },
     // for the tests: stop the clock and drive the chip by hand
     run(n: number) { spec!.step(n); const p = spec!.progress(); if (!manual) { h.setLever(ramp(p)); spec!.setLever(ramp(p)); } draw(); return p; },

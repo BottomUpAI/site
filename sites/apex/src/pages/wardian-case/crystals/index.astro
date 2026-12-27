@@ -48,7 +48,7 @@ const first = D.find((d) => d.id === "snow")!;   // the drawer that is open when
           <input type="range" min="0" max="1000" step="1" value="0" data-lever aria-label="How fast the crystal grows, from slow to fast" />
           <span class="wc-end" aria-hidden="true">Fast</span>
         </div>
-        <button type="button" class="wc-again" data-again data-motion hidden>Grow another</button>
+        <div class="wc-hands"><button type="button" class="wc-again" data-again data-motion hidden>Grow another</button><button type="button" class="wc-again" data-hold hidden>Pause</button></div>
       </div>
     </div>
     <p class="wc-line paper" data-card>{first.line}</p>

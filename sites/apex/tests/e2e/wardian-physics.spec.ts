@@ -38,7 +38,7 @@ test("snow: the shader and the processor version agree, and the six arms are ali
 // copper, with the lever held by hand at one end or the other (the slider, then the page's `manual`)
 async function copper(page: Page, L: number, ticks: number, lever: number, noise = 0) {
   await open(page, `drawer=copper&L=${L}&noise=${noise}`);
-  await page.evaluate((v) => { (document.querySelector("[data-lever]") as HTMLInputElement).value = String(v * 1000); (window as unknown as { __wc: { manual(): void } }).__wc.manual(); }, lever);
+  await page.evaluate((v) => { (document.querySelector("[data-lever]") as HTMLInputElement).value = String(v * 1000); const w = (window as unknown as { __wc: { manual(): void; spec: { start(n: number): void } } }).__wc; w.spec.start(1); w.manual(); }, lever);   // a fixed seed: the noise differs from one crystal to the next
   await grow(page, ticks);
   return field(page);
 }

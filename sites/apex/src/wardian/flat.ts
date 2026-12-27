@@ -28,11 +28,12 @@ export function startFlat(root: HTMLElement) {
   const habit = (v: number) => (v < 0.34 ? "flat faces" : v < 0.67 ? "stairs" : "branches");
   const setLever = (v: number) => { lever.value = String(Math.round(v * 1000)); lever.setAttribute("aria-valuetext", `${v < 0.5 ? "slow" : "fast"}, ${habit(v)}`); };
 
+  const label = (id: string) => `${MINERALS.find((x) => x.id === id)?.name ?? id}, growing: a flat picture in small cells, drawn live from local rules.`;
   function show(id: string) {
     const s = stills[id]!;
-    card.textContent = calm ? s.line : "Put in: one dissolved substance that spreads, and one rate at which a crystal takes it up, set by how many neighbours are crystal. Came out: what you see. (Your browser cannot run the full model, so this is the first round's simpler drawing of it.)";
+    card.textContent = calm ? s.line : "Put in: one dissolved substance that spreads, and one rate at which a crystal takes it up, set by how many neighbours are crystal. Came out: what you see. (This browser can't run the full model, so this is a simpler one.)";
     if (calm) { still.src = s.src; still.width = s.w; still.height = s.h; } // with motion the drawer's still is never fetched
-    still.alt = s.alt; canvas?.setAttribute("aria-label", s.alt);
+    still.alt = s.alt; canvas?.setAttribute("aria-label", label(id));
     drawers.forEach((d) => d.setAttribute("aria-pressed", String(d.dataset["drawer"] === id)));
     tray.dataset["mineral"] = id;
   }
@@ -47,7 +48,7 @@ export function startFlat(root: HTMLElement) {
     c = specimen(m, 0, 1 + ((Math.random() * 1e6) | 0));
     const v = makeMap(m.kind, m.w, m.h, m.scale, m.stretch);
     map = v.map; cells = new Uint32Array(c.n); px = new Uint32Array(v.W * v.H);
-    if (!canvas) { canvas = document.createElement("canvas"); canvas.className = "wc-canvas"; canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", stills[id]!.alt); tray.append(canvas); ctx = canvas.getContext("2d"); }
+    if (!canvas) { canvas = document.createElement("canvas"); canvas.className = "wc-canvas"; canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", label(id)); tray.append(canvas); ctx = canvas.getContext("2d"); }
     canvas.width = v.W; canvas.height = v.H;
     img = new ImageData(new Uint8ClampedArray(px.buffer as ArrayBuffer), v.W, v.H);
     paint();
@@ -99,7 +100,7 @@ export function startFlat(root: HTMLElement) {
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { onScreen = es[es.length - 1]!.isIntersecting; }, { rootMargin: "80px" }).observe(tray);
 
   const first = new URLSearchParams(location.search).get("drawer");
-  grow(MINERALS.some((x) => x.id === first) ? first! : "bismuth");
+  grow(MINERALS.some((x) => x.id === first) ? first! : "snow");
   root.querySelectorAll<HTMLElement>("[data-js]").forEach((e) => { e.hidden = false; });
   if (!calm) root.querySelectorAll<HTMLElement>("[data-motion]").forEach((e) => { e.hidden = false; });
   requestAnimationFrame(frame);

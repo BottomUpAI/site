@@ -16,6 +16,8 @@ export const EXCEPTIONS = [
   { sel: ".hb-door", skip: "right", why: "the Heartbeat door is a link as wide as its words, so its focus ring is not the width of the page" },
   { sel: ".room-plate", skip: "right", why: "the door plate is a brass plaque as wide as its name" },
   { sel: ".rs-gh", skip: "right", why: "the model room's brass label for a group of studies is as wide as its words" },
+  { sel: ".wc-tray", skip: "right", why: "the Wardian Case's tray is a square picture that takes what the drawers beside it leave" },
+  { sel: ".wc-drawer", skip: "all", why: "the Wardian Case's drawers stand two abreast on a tablet, as drawers do" },
   { sel: ".skip-link, .vh", skip: "all", why: "not drawn" },
   { sel: ".tl", skip: "right", why: "a post's embedded timeline starts on the left line and runs wider than the prose, for its sixteen half-years" },
   { sel: ".turn:has(> .rail)", skip: "inset", why: "below 56rem a turn's rail stands on the line and what it says starts one rail-width in" },

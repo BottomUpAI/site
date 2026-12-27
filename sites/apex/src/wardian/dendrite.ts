@@ -63,7 +63,7 @@ void main() {
   o = vec4(mix(haze, metal, cover), 1.0);
 }`;
 
-const U0 = 1, LO = 0.8, HI = 1.05;   // undercooling the bath starts at, and the lever's range: near 1 the arms throw side branches all along, at 0.8 hardly any
+const U0 = 1, LO = 0.72, HI = 1.05;   // undercooling the bath starts at, and the lever's range: near 1 the arms throw side branches all along, at 0.72 they grow at two thirds the speed and stay bare
 
 export class Dendrite {
   g: GL; sim: WebGLProgram; drawP: WebGLProgram; a: Target; b: Target; L: number;
@@ -90,18 +90,18 @@ export class Dendrite {
     const { g, P, L } = this;
     for (let i = 0; i < n; i++) {
       this.ticks++;
-      pass(g, this.sim, this.b, { S: this.a, iL: L, iTick: this.ticks, ...P, delta: P.delta, t0: this.t0(), cool: this.under - U0 });
+      pass(g, this.sim, this.b, { S: this.a, iL: L, iTick: this.ticks + (this.seed % 1000000) * 1999, ...P, delta: P.delta, t0: this.t0(), cool: this.under - U0 });
       [this.a, this.b] = [this.b, this.a];
     }
   }
   private lastReach = -1e9; private lastR = 0;
-  reach(): number {   // (a whole-field read, so no more than once in 300 ticks)
+  reach(): number {   // (two thin reads, and no more than once in 300 ticks)
     if (this.ticks - this.lastReach < 300 && this.ticks >= this.lastReach) return this.lastR;
     this.lastReach = this.ticks; return (this.lastR = this.reach0());
   }
   private reach0(): number {   // the arms stand on the axes: read along them, in cells
-    const { L } = this, f = read(this.g, this.a, 0, 0, L, L), c = L / 2; let r = 0;
-    for (let i = 0; i < c; i++) for (const [sx, sy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (f[((c + sy * i) * L + c + sx * i) * 4]! > 0.5) r = Math.max(r, i);
+    const { L } = this, c = L / 2, row = read(this.g, this.a, 0, c, L, 1), col = read(this.g, this.a, c, 0, 1, L); let r = 0;
+    for (let i = 0; i < L; i++) if (row[i * 4]! > 0.5 || col[i * 4]! > 0.5) r = Math.max(r, Math.abs(i - c));
     return r;
   }
   progress() { this.reached = this.reach(); return Math.min(1, this.reached / (this.L * 0.42)); }

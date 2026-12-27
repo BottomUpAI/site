@@ -5,10 +5,10 @@
 main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 .wc-title { color: var(--on-dark); }
 .wc-back { margin: 0; } .wc-back a { color: var(--brass-hi); }
-.wc-foot { max-width: 34rem; color: var(--on-dark-soft); font-style: italic; }
+.wc-foot { max-width: var(--measure); color: var(--on-dark-soft); font-style: italic; }
 
 /* the home: a case of drawers */
-.wc-case { box-sizing: border-box; max-width: 40rem; padding: 14px; border: 14px solid transparent; border-image: url("../wall/art/case.webp") 56 / 14px stretch; background: #1b2c44 url("../wall/art/cloth.webp") 0 0 / 128px; background-clip: padding-box; }
+.wc-case { box-sizing: border-box; max-width: var(--measure); padding: 14px; border: 14px solid transparent; border-image: url("../wall/art/case.webp") 56 / 14px stretch; background: #1b2c44 url("../wall/art/cloth.webp") 0 0 / 128px; background-clip: padding-box; }
 .wc-front { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .wc-door { margin: 0; }
 .wc-door > a, .wc-door.wc-shut { position: relative; min-width: 0; display: block; box-sizing: border-box; min-height: 5.2rem; padding: 0.6rem; color: #1c1608; text-decoration: none; border-radius: 2px;
@@ -20,12 +20,11 @@ main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 .wc-door > a:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 3px; }
 
 /* the piece: the tray, then the hand */
-.wc { max-width: 56rem; }
 .wc-stage { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 52rem) { .wc-stage { grid-template-columns: minmax(0, 1fr) 15rem; } }
 .wc-tray { margin: 0; box-sizing: border-box; display: grid; place-items: center; aspect-ratio: 1; max-height: 78vh; width: 100%; overflow: hidden;
   border: 14px solid transparent; border-image: url("../wall/art/case.webp") 56 / 14px stretch; background: radial-gradient(80% 70% at 50% 45%, #2e3a52, #161d2c 85%), #1b2c44; background-clip: padding-box; }
-.wc-tray { position: relative; touch-action: pan-y; }
+.wc-tray { position: relative; touch-action: pan-y pinch-zoom; }
 /* a phone: the specimen, the lever and the drawers on the first screen together (header, title, a tray no taller than 44% of the screen, then these) */
 @media (max-width: 40rem) {
   .wc-title { margin: 0 0 var(--space-2); font-size: var(--step-2); line-height: 1.1; }
@@ -53,13 +52,14 @@ main { padding-bottom: var(--space-6); --color-focus: var(--brass-hi); }
 .wc-drawer:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 3px; }
 .wc-lever { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; border-radius: 3px; background: linear-gradient(#2a2a30, #1a1a20); box-shadow: inset 0 0 0 1px #0009, inset 0 2px 6px #000a, 0 1px 0 #ffffff22; }
 .wc-end { overflow-wrap: anywhere; font-size: var(--step--1); letter-spacing: 0.06em; text-transform: uppercase; color: var(--brass-hi); }
-.wc-lever input { width: 100%; height: 2.4rem; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: pan-y; }
+.wc-lever input { width: 100%; height: 2.4rem; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; touch-action: pan-y pinch-zoom; }
 .wc-lever input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(#050508, #20202a); box-shadow: 0 1px 0 #ffffff33; }
 .wc-lever input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(#050508, #20202a); box-shadow: 0 1px 0 #ffffff33; }
 .wc-lever input::-webkit-slider-thumb { -webkit-appearance: none; width: 2rem; height: 2rem; margin-top: calc(-1rem + 3px); border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: 0 3px 5px #000b, inset 0 0 0 2px #0003; }
 .wc-lever input::-moz-range-thumb { width: 2rem; height: 2rem; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: 0 3px 5px #000b, inset 0 0 0 2px #0003; }
 .wc-lever input:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 2px; border-radius: 4px; }
-.wc-again { justify-self: start; min-height: 2.75rem; padding: 0.4rem 1rem; color: #1c1608; font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 2px; background: linear-gradient(var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: 0 2px 3px #0009; }
+.wc-hands { display: flex; flex-wrap: wrap; gap: 8px; }
+.wc-again { min-height: 2.75rem; padding: 0.4rem 1rem; color: #1c1608; font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 2px; background: linear-gradient(var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: 0 2px 3px #0009; }
 .wc-again:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 3px; }
 .wc-line { max-width: var(--measure); box-sizing: border-box; margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); color: #2b2418; background: var(--cream); border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge); }
 .wc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

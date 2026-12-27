@@ -138,7 +138,7 @@ void main() {
     vec3 refl = env(reflect(rd, n)); float c = clamp(-dot(rd, n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - c, 5.0);
     vec3 tr = vec3(path(p0, refract(rd, n, 1.0 / IOR.r), IOR.r).r, path(p0, refract(rd, n, 1.0 / IOR.g), IOR.g).g, path(p0, refract(rd, n, 1.0 / IOR.b), IOR.b).b);
     // faint growth lines on the prism faces: the heights at which a termination face last started a layer
-    float s = 0.0; if (i0 < inm) for (int k = 0; k < 12; k++) for (int j = 0; j < 4; j++) s += exp(-pow((p0.z - rg[k][j]) / 0.035, 2.0)) * step(0.0, rg[k][j]);
+    float s = 0.0; if (i0 < inm) for (int k = 0; k < 12; k++) { vec4 q = (p0.z - rg[k]) / 0.035; s += dot(exp(-q * q), step(0.0, rg[k])); }
     col = tr * (1.0 - F) * (1.0 - 0.22 * min(s, 1.0)) + refl * F * (1.0 + 0.6 * min(s, 1.0));
     col += vec3(0.02, 0.03, 0.05);   // a faint body colour: smoky
   } else if (tf < 1e8) {

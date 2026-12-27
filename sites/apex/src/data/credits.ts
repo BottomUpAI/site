@@ -13,7 +13,7 @@ const WIKI = "https://en.wikipedia.org/wiki/";
 const DWM = "https://library.oarcloud.noaa.gov/docs.lib/htdocs/rescue/dwm/";
 
 export const GROUPS: Group[] = [
-  { h: "The Wardian Case", sub: "The case it is named for, and the people whose models the crystals are computed from, and what we read of each. Their pictures are not here; the pictures are ours.", people: [
+  { h: "The Wardian Case", sub: "The case it is named for, and the people whose models, pictures and measurements the crystals lean on, and what we read of each. Their pictures are not here; the pictures are ours.", people: [
     { n: "Nathaniel Bagshaw Ward", l: "London physician and botanist. Kept moth cocoons in sealed bottles, saw a fern and a grass grow there, and had a tightly fitted glass-and-wood case built in which ferns thrived; his first shipping test was in July 1833.", s: WIKI + "Wardian_case" },
     { n: "Wilson Bentley", d: "1865–1931", l: "Photographed his first snowflake on 15 January 1885 and went on photographing them; Snow Crystals, with William J. Humphreys, came out in 1931.", s: WIKI + "Wilson_Bentley" },
     { n: "Ukichiro Nakaya", d: "1900–1962", l: "Made the first artificial snow crystal on 12 March 1936, and charted how snow crystals take their shapes.", s: WIKI + "Ukichiro_Nakaya" },
