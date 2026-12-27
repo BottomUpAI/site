@@ -80,7 +80,7 @@ export function paperPages(): PageCase[] {
   const all = editions();
   if (all.length === 0) return [];
   return [
-    { name: "paper", path: "/paper/", status: 200, visual: false },
+    { name: "paper", path: "/paper/", status: 200 },
     ...all.map((e) => ({ name: `paper (${e.date})`, path: `/paper/${e.date}/`, status: 200, visual: false })),
     ...(all.length > 1 ? [{ name: "paper (back numbers)", path: "/paper/back/", status: 200, visual: false }] : []),
   ];
