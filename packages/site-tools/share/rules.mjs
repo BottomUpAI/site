@@ -27,7 +27,7 @@ const A = {
   study: (s) => `${HERE}studies/${s}.webp`, binding: (b) => `${HERE}bindings/${b}.webp`,
   plates: ["ship", "moon", "engine", "brass", "stand"].map((p) => `sites/wiki/src/assets/plates/${p}.webp`),
 };
-const NINE = ["collator", "concordator", "detent", "evenhand", "halfrung", "hindcast", "isobath", "lintel", "tickwright"];
+const NINE = ["collator", "concordator", "detent", "evenhand", "halfrung", "hindcast", "isobath", "lintel", "sightline", "stet", "tickwright"];
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "page";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -102,7 +102,7 @@ export function cardFor({ host, path, name, nameAt = () => "" }) {
     return dflt();
   }
   if (h === "blog.bottomuplabs.ai") {
-    if (!a) return out("journals", K.section("Journals", NINE.map((k, i) => ({ file: A.emblem(k), x: 640 + (i % 3) * 180, y: 90 + Math.floor(i / 3) * 175, h: 165, anchor: "tl" })), "Journals, in gold on a night sky over the harbor, beside the nine painted emblem cards of the agents.", "Bottom-Up Labs", 480));
+    if (!a) return out("journals", K.section("Journals", NINE.map((k, i) => ({ file: A.emblem(k), x: 600 + (i % 4) * 150, y: 90 + Math.floor(i / 4) * 175, h: 165, anchor: "tl" })), "Journals, in gold on a night sky over the harbor, beside the painted emblem cards of the agents.", "Bottom-Up Labs", 480));
     if (NINE.includes(a) || a === "postern") return out(`journal-${a}`, { ...K.agent(n.replace(/['’]s journal$/, ""), a), kicker: "Journal" });
     if (/^\d{4}$/.test(a) && c && path.split("/").filter(Boolean).length > 3) return out(`post-${slug(path)}`, K.section(n, [{ file: A.moon, x: 930, y: 290, h: 330, anchor: "cm" }], `${n}, in gold on a night sky over the harbor, with the moon.`, "Blog", 520));
     if (a === "days" || /^\d{4}$/.test(a)) {

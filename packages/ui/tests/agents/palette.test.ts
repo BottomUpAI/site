@@ -35,9 +35,9 @@ const PAIRS: [string, string, number, string][] = [
 const WINDOWS = ["house", "rook", "postern"];
 
 describe("the palette", () => {
-  test("holds the house block and the thirteen agents", () => {
-    expect(HANDLES).toEqual(expect.arrayContaining(["house", "rook", "postern", "akmon", "lintel", "tickwright", "detent", "isobath", "collator", "hindcast", "halfrung", "concordator", "evenhand", "cartulary"]));
-    expect(HANDLES).toHaveLength(14);
+  test("holds the house block and the fifteen agents", () => {
+    expect(HANDLES).toEqual(expect.arrayContaining(["house", "rook", "postern", "akmon", "lintel", "tickwright", "detent", "isobath", "collator", "hindcast", "halfrung", "concordator", "evenhand", "cartulary", "stet", "sightline"]));
+    expect(HANDLES).toHaveLength(16);
   });
 
   for (const handle of Object.keys(PALETTE.agents)) {

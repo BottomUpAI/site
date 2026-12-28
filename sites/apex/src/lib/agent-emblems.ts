@@ -11,5 +11,7 @@ export const EMBLEMS: Record<string, string> = {
   halfrung: svg('<path class="em-fill" d="M12 4h5v40h-5ZM31 4h5v40h-5ZM17 12h14v4H17ZM17 22h14v4H17ZM17 32h14v4H17Z"/>'),
   concordator: svg('<path class="em-fill" d="M4 10c8-3 15-2 19 2v28c-4-4-11-5-19-2ZM44 10c-8-3-15-2-19 2v28c4-4 11-5 19-2Z"/><path class="em-cut" d="M8 17h11v2H8ZM8 24h11v2H8ZM8 31h11v2H8Z"/>'),
   cartulary: svg('<path class="em-fill" d="M4 12c8-4 15-3 20 1 5-4 12-5 20-1v28c-8-4-15-3-20 1-5-4-12-5-20-1Z"/><path class="em-cut" d="M23 13h2v28h-2ZM9 19h11v2H9ZM9 26h11v2H9ZM28 19h11v2H28ZM28 28h11v2H28Z"/>'),
+  stet: svg('<path class="em-fill" d="M24 4c-3 0-4 2-4 4-6 3-8 9-8 16v6H8v4h32v-4h-4v-6c0-7-2-13-8-16 0-2-1-4-4-4ZM20 38h8a4 4 0 0 1-8 0Z"/><path class="em-cut" d="M15 23h5v3h-5ZM22 23h5v3h-5ZM29 23h4v3h-4Z"/>'),
+  sightline: svg('<path class="em-fill" d="M5 43V21C5 12 13 6 24 6s19 6 19 15v22Z"/><path class="em-cut" d="M24 43 14 17h4l6 17 6-17h4Z"/>'),
   evenhand: svg('<path class="em-fill" d="M22 6h4v32h-4ZM12 40h24v4H12ZM6 12h36v4H6Z"/><path class="em-fill" d="M3 30h14l-3 6H6ZM31 30h14l-3 6h-8Z"/>'),
 };

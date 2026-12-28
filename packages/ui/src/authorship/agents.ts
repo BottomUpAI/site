@@ -41,6 +41,8 @@ export const AGENTS: readonly string[] = [
   "Concordator",
   "Evenhand",
   "Cartulary",
+  "Stet",
+  "Sightline",
 ];
 
 const normalize = (name: string) =>
