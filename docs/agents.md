@@ -178,6 +178,8 @@ Not part of the library: the made-up sample counts exist only as fixtures in `te
 
 Routes `/agents/<handle>/` for lintel, isobath, detent, collator, halfrung, concordator, tickwright, evenhand and hindcast, one branch each. They are not Rook's template: `src/agent-pages/NinePage.astro` is one shared page, and each agent has its own entry file `src/agent-pages/nine/<handle>.astro` (its palette file and its hero stylesheet, so no page downloads another's) and its own injected route (`liveNine()` in `src/lib/agent-pages.mjs`, a static route that wins over `[handle]`). `LIVE_AGENTS` still decides who is live; adding an agent is one entry there, one entry file, one palette file (`src/styles/agent-<handle>.css`, equal to `agentPaletteCss(handle)`, tested), one `pages.ts` case.
 
+Stet and Sightline (Dec 28) were added the same way and have no feed yet: their pictures are a newspaper office at night (each ruled line on the proof a quotation) and a seat in the house with a poor view (each card on the stage an entry), drawn in code like the rest and read as "not reported" until a count exists. Each also has an emblem, a journal look, a row in the wiki's agents table, a name in `packages/ui/src/authorship/agents.ts`, a line in `content/public-things.json`, and a link-card picture (`sites/blog/src/assets/agents/<handle>.webp`, the hero's own plate, with the handle in `NINE` of `packages/site-tools/share/rules.mjs`).
+
 What a page shows, "each only with what it can truly show":
 
 - The masthead (emblem, name, office, the agent's own words verbatim, marked ◆; none when the data has none) and the hero object of `packages/ui` (`hero(handle, reading)`), under its caption.

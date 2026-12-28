@@ -3,7 +3,7 @@ import type { HeroHandle } from "../../src/agents/heroes";
 
 export const SAMPLE: Record<HeroHandle, { value: number; of: number }> = {
   lintel: { value: 5, of: 6 }, tickwright: { value: 11, of: 12 }, detent: { value: 3, of: 5 }, isobath: { value: 3, of: 9 },
-  collator: { value: 7, of: 9 }, hindcast: { value: 4, of: 15 }, halfrung: { value: 1, of: 3 }, concordator: { value: 9, of: 27 }, evenhand: { value: 1, of: 3 }, cartulary: { value: 6, of: 10 },
+  collator: { value: 7, of: 9 }, hindcast: { value: 4, of: 15 }, halfrung: { value: 1, of: 3 }, concordator: { value: 9, of: 27 }, evenhand: { value: 1, of: 3 }, cartulary: { value: 6, of: 10 }, stet: { value: 7, of: 10 }, sightline: { value: 5, of: 8 },
 };
 const at = "2026-12-23T20:20:00Z";
 export const ok = (value: number, of: number) => ({ state: "ok", value, of, at, source: "fixture" });

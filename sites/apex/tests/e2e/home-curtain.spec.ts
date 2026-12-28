@@ -89,7 +89,7 @@ for (const late of [9_000, "parted"] as const) {
     await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector(".drape.l")!).opacity))).toBeGreaterThan(0.9); // (it fades in with the house)
     expect(card.clip, "the cloth is drawn across: its edge is straight").not.toBe("none");
     expect(card.signAbove).toBe(true);
-    expect(card.tab, "the painted tab curtains are not shown while the cloth is across").toBe("0");
+    expect(Number(card.tab), "the painted tab curtains are not shown while the cloth is across").toBeLessThan(0.05); // (what counts as seen in `record` too: GitHub's WebKit once read 0.005 here, never reproduced in 36 loads)
     if (late !== "parted") {
       // the script is on its way: the curtains do not part before the stage has put every board in place
       await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 40_000 });

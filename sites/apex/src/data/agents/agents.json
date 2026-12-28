@@ -744,6 +744,42 @@
       ]
     },
     {
+      "handle": "stet",
+      "name": "Stet",
+      "office": "the Newsroom",
+      "shared": false,
+      "voice": "I would rather print \"ten minutes before it noticed that one edit of three was in\" than \"a mishap\".",
+      "hero": {
+        "kind": "object",
+        "object": "stet",
+        "caption": "quotations checked",
+        "instrument": null,
+        "state": "none"
+      },
+      "instruments": [],
+      "real": [],
+      "arrives": [],
+      "notLive": []
+    },
+    {
+      "handle": "sightline",
+      "name": "Sightline",
+      "office": "the Dramaturge",
+      "shared": false,
+      "voice": "I would rather leave an entry alone than improve it.",
+      "hero": {
+        "kind": "object",
+        "object": "sightline",
+        "caption": "entries read",
+        "instrument": null,
+        "state": "none"
+      },
+      "instruments": [],
+      "real": [],
+      "arrives": [],
+      "notLive": []
+    },
+    {
       "handle": "house",
       "name": "The house",
       "office": null,
