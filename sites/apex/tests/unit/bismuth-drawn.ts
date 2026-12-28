@@ -1,5 +1,5 @@
 // What is drawn, measured on the CPU: a port of the shader's inside test (hopper.ts: phi, marginOf, inC) reading the atlas that pack() fills, so the smoothing is in it. Used by the tests and tools/wardian/pieces.mjs.
-import { Cluster, DL, AW, AH, type Crystal } from "../../src/wardian/bismuth-model";
+import { Cluster, DL, AW, AH, type Crystal } from "../../src/wardian/bismuth-model.ts";
 
 /** The shader's inC for crystal c: is the lattice point u inside the solid? `buf` is the packed atlas. */
 export function drawnTest(cl: Cluster, c: Crystal, buf: Float32Array) {
@@ -10,8 +10,9 @@ export function drawnTest(cl: Cluster, c: Crystal, buf: Float32Array) {
     const m = (x: number, y: number, t: number) => x + (y - x) * t;
     return m(m(cell(f, ia, ib), cell(f, ja, ib), wa), m(cell(f, ia, jb), cell(f, ja, jb), wa), wb);
   };
-  const margin = (u: number[], k: number) => c.W0 + DL * Math.floor(phi(2 * k + (u[k]! < 0 ? 1 : 0), u[(k + 1) % 3]!, u[(k + 2) % 3]!) + 1e-3) - Math.abs(u[k]!);
-  return { half, inC: (u: number[]) => margin(u, 0) >= 0 && margin(u, 1) >= 0 && margin(u, 2) >= 0 };
+  const height = (f: number, a: number, b: number) => c.W0 + DL * Math.floor(phi(f, a, b) + 1e-3);
+  const margin = (u: number[], k: number) => height(2 * k + (u[k]! < 0 ? 1 : 0), u[(k + 1) % 3]!, u[(k + 2) % 3]!) - Math.abs(u[k]!);
+  return { half, height, inC: (u: number[]) => margin(u, 0) >= 0 && margin(u, 1) >= 0 && margin(u, 2) >= 0 };
 }
 
 const toU = (c: Crystal, p: number[]) => [0, 1, 2].map((k) => c.r[k]![0]! * (p[0]! - c.c[0]) + c.r[k]![1]! * (p[1]! - c.c[1]) + c.r[k]![2]! * (p[2]! - c.c[2]));
@@ -22,11 +23,14 @@ export function pieces(cl: Cluster, buf?: Float32Array) {
   const act = cl.active(), root: number[] = [], find = (a: number): number => (root[a] === a ? a : (root[a] = find(root[a]!)));
   const comps: { crystal: number; size: number; cells: Int32Array; label: number; box?: number[][] | undefined }[] = [], per = new Map<number, { lab: Int32Array; s: number; B: number[] }>();
   for (const c of act) {
-    const { half, inC } = drawnTest(cl, c, buf), s = 2 * half / c.N, B = [0, 1, 2].map((k) => { let m = 0; const n2 = c.N * c.N; for (let x = 2 * k * n2; x < (2 * k + 2) * n2; x++) if (c.h[x]! > m) m = c.h[x]!; return c.W0 + DL * (m + 1); });
+    const { half, height } = drawnTest(cl, c, buf), s = 2 * half / c.N, B = [0, 1, 2].map((k) => { let m = 0; const n2 = c.N * c.N; for (let x = 2 * k * n2; x < (2 * k + 2) * n2; x++) if (c.h[x]! > m) m = c.h[x]!; return c.W0 + DL * (m + 1); });
     const d = B.map((b) => Math.ceil(2 * b / s) + 1), at = (i: number, j: number, k: number) => (i * d[1]! + j) * d[2]! + k, lab = new Int32Array(d[0]! * d[1]! * d[2]!).fill(-1), solid = new Uint8Array(lab.length);
+    // inC over the whole grid: a face's height depends on two of the three coordinates, so each face's is worked out once for the grid (the same numbers as inC, in about half the time)
+    const co = [0, 1, 2].map((a) => Float64Array.from({ length: d[a]! }, (_, i) => -B[a]! + (i + 0.5) * s));
+    const tall = [0, 1, 2, 3, 4, 5].map((f) => { const p = co[((f >> 1) + 1) % 3]!, q = co[((f >> 1) + 2) % 3]!, t = new Float64Array(p.length * q.length); for (let a = 0; a < p.length; a++) for (let b = 0; b < q.length; b++) t[a * q.length + b] = height(f, p[a]!, q[b]!); return t; });
     for (let i = 0; i < d[0]!; i++) for (let j = 0; j < d[1]!; j++) for (let k = 0; k < d[2]!; k++) {
-      const u = [-B[0]! + (i + 0.5) * s, -B[1]! + (j + 0.5) * s, -B[2]! + (k + 0.5) * s];
-      if (inC(u)) solid[at(i, j, k)] = 1;   // under the floor too: it is not drawn, but the metal there joins what stands on it (counted below)
+      const x = co[0]![i]!, y = co[1]![j]!, z = co[2]![k]!;
+      if (tall[x < 0 ? 1 : 0]![j * d[2]! + k]! - Math.abs(x) >= 0 && tall[y < 0 ? 3 : 2]![k * d[0]! + i]! - Math.abs(y) >= 0 && tall[z < 0 ? 5 : 4]![i * d[1]! + j]! - Math.abs(z) >= 0) solid[at(i, j, k)] = 1;   // under the floor too: it is not drawn, but the metal there joins what stands on it (counted below)
     }
     for (let st = 0; st < solid.length; st++) {
       if (!solid[st] || lab[st]! >= 0) continue;
