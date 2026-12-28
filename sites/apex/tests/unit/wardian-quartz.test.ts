@@ -1,6 +1,6 @@
 // Quartz: the growth model (quartz-model.ts) and the colour centres (quartz-colour.ts). What is checked is what comes out of the rules, and that each flaw has its cause: nothing is checked against a picture.
 import { describe, expect, test } from "vitest";
-import { QuartzSim, polygons, areaOf, layerAt, groupOf, NBIN } from "../../src/wardian/quartz-model";
+import { QuartzSim, polygons, areaOf, layerAt, groupOf } from "../../src/wardian/quartz-model";
 import { rigOf, bake, EW, EH } from "../../src/wardian/quartz-light";
 import { CENTRES, fitError, heatFactors, kappa, transmit } from "../../src/wardian/quartz-colour";
 

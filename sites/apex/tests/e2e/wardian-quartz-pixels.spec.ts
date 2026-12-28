@@ -28,3 +28,14 @@ test("no pure-blue slivers at the edges of the crystals, over twelve seeds", asy
   expect(b / n).toBeLessThan(0.0001);                      // under 0.01 percent of all crystal pixels
   for (const r of rows) expect(r.blue, `seed ${r.seed}`).toBeLessThan(0.0003 * r.crystal + 3);
 });
+
+test("on the page, the same seed is the same crystal whatever the frame rate: steps of 3 and of 23 ticks end with the same faces and the same table", async ({ page }) => {
+  await page.goto("/wardian-case/crystals/?drawer=quartz&wctest&hold");
+  await page.waitForFunction(() => (window as unknown as { __wc?: { spec?: unknown } }).__wc?.spec, null, { timeout: 120_000 });
+  const [a, b] = await page.evaluate(() => {
+    type Sp = { start(s: number): void; step(n: number): void; progress(): number; sim: { d: number[]; tab: Float32Array; cracks: unknown[] } };
+    const sp = (window as unknown as { __wc: { spec: Sp } }).__wc.spec, run = (chunk: number) => { sp.start(207); const sim = sp.sim as unknown as { ticks: number }; while (sim.ticks < 1500) sp.step(Math.min(chunk, 1500 - sim.ticks)); return JSON.stringify([sp.sim.d, Array.from(sp.sim.tab).filter((_, i) => i % 97 === 0), sp.sim.cracks.length]); };
+    return [run(3), run(23)];
+  });
+  expect(a).toBe(b);
+});
