@@ -28,6 +28,13 @@ export const HNAME = {
   joists: 'joists', trap: 'trap', timber: 'post-dessous', windlass: 'windlass', cwt: 'cwbox', brass: 'plate-brass', lever: 'lever',
   lampD: 'lantern-dark', lampL: 'lantern-lit', pulley: 'pulley', weight: 'weight', doubter: 'doubter', doubterH: 'doubter-head', barrel: 'barrel', broom: 'broom', cloth: 'plate-wide', tile: 'tile',
 };
+/** The engine's four mouths, on its picture (fractions): the middle, half the opening's width, and the opening's middle and half its height. A neck rises out of a mouth: the whole engine stands behind
+ *  the necks, and its front (all but the mouths, down to the near lip) stands before them. */
+export const MOUTHS = [[0.2415, 0.0592], [0.4305, 0.0598], [0.612, 0.0589], [0.7957, 0.0592]].map(([x, rx]) => ({ x, rx, y: 0.0495, ry: 0.032 }));
+/** How far below the lip a neck is pinned (of the engine's height): its cut foot is never seen in the mouth. */
+export const SINK = 0.075;
+/** The front of the engine, as a clip: its whole outline with the four mouths let out of the top edge. */
+export const frontOf = (ms) => `polygon(0% 0%,${ms.flatMap(({ x, rx, y, ry }) => [[x - rx, 0], ...Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (1 - i / 12); return [x + rx * Math.cos(a), y + ry * Math.sin(a)]; }), [x + rx, 0]]).map(([a, b]) => `${(a * 100).toFixed(2)}% ${(b * 100).toFixed(2)}%`).join(',')},100% 0%,100% 100%,0% 100%)`;
 /** Defaults (and the placeholders' measures): w, h in plate units at scale 1 (the drawn boards are 2 px a unit; the painted ones are taken at the same); pin and anchors as fractions of the board. */
 export const HDEF = {
   quay: { w: 1024, h: 1536, pin: [0.5, 0.5] }, quayDawn: { w: 1024, h: 1536, pin: [0.5, 0.5] },
@@ -322,11 +329,13 @@ export function hLife(t) {
 }
 function hHeads(t, L, ox, lanternX, P, R_, E) {
   const es = L.es, hs = L.hs, eng = [L.engine + ox, FEET + 2], m = HM.engine, life = hLife(t), bw = E.bow ?? { A: 0, B: 0, C: 0, D: 0 }; // bw: how far each head is bowed (0..1), in the call
-  const sock = m.sockets.map((f) => hPtOn('engine', [eng[0], eng[1], 0, es, -1], f)).sort((p, q) => p[0] - q[0]); // the engine is turned about: its fire-door to the left
+  const sock = m.sockets.map((f) => hPtOn('engine', [eng[0], eng[1], 0, es, -1], [f[0], f[1] + SINK])).sort((p, q) => p[0] - q[0]); // the engine is turned about: its fire-door to the left
   const tw = (t0) => Math.min(t, t0); // each works until its own death begins (the engine's stop does not stop a man under the stage)
   const heads = {};
   const hk = L.hk ?? { A: 1, B: 1, C: 1, D: 1 }, sq = {}; // each neck's own scale, so that its head stays under the joists in this cut
-  const place = (k, roles, dirs, base, headRole, tilt, sy = 1) => {
+  const deep = (m.sockets[0][1] + SINK - MOUTHS[0].y) * m.h * es; // from the opening's middle down to the pin
+  const place = (k, roles, dirs, pin, headRole, tilt, sy = 1) => {
+    const base = [pin[0] - Math.tan(clamp(dirs[0], -50, 50) * hR) * deep, pin[1]]; // the foot goes to and fro under the lip, so that the neck comes up through the opening however it leans
     const hsk = hs * hk[k.slice(1)]; sq[k] = { base, deg: 0, sy, hs: hsk };
     const ch = hChain(roles, base, dirs, hsk, sy); sq[k].deg = ch.poses[0][2];
     ch.poses.forEach((p, i) => { if (i === 0) P[`${k}0`] = sy === 1 ? p : [...p, 1, sy]; else R_[`${k}${i}`] = p[2] - ch.poses[i - 1][2]; });
@@ -366,7 +375,7 @@ function hHeads(t, L, ox, lanternX, P, R_, E) {
   // it topples forward, toward the house (seen foreshortened along its length), in one long fall with a small bounce
   { const fa = L.fanA ?? 26, tt = tw(HT.dieA), a0 = fa + 8 * Math.sin((2 * Math.PI * tt) / 4.6), v = hBounce(life.A.d, 0.56, [0.08, 0.03]), dir = lerp(a0, fa, v) + 30 * bw.A, sy = 1 - 0.8 * v;
     place('nA', ['segL', 'segL'], [dir, dir - 3], sock[2], 'headA', lerp(-2 - 0.9 * (a0 - fa), -6, v), sy);
-    P.nAstick = [sock[2][0], sock[2][1], dir, hs];
+    P.nAstick = [...heads.nA.base, dir, hs];
   }
   // the eyes (lamps behind silk), the rosin flash at C's mouth, the jaw's cord and weight, B's line, pulley and box
   for (const k of ['A', 'B', 'C', 'D']) { const h = heads['n' + k], e = headPt('n' + k, HM['head' + k].eye ?? [0.4, 0.35]); E.eyes[k] = [e[0], e[1], life[k].eye]; }
@@ -438,7 +447,7 @@ export function hFrame(t, o = {}) {
   const jTop = L.joistY - 80, trapBot = jTop + HM.joists.trap[2] * HM.joists.h;
   P.cloth = D_([512 + xd, 768, 0]); P.joists = D_([512 + xd, jTop, 0]); P.darkBand = D_([512 + xd, jTop + 2, 0]); P.trapLt = D_([L.ladder + xd, trapBot - 4, 0, ss]); P.jhole = D_([L.hand + 6 * ss + xd, L.joistY + 30, 0, ss]); E.jh = [L.hand + 6 * ss + xd, L.joistY + 30];
   P.ladder = D_([L.ladder + xd, FEET + 2, 0]); P.timberL = D_([L.ladder - 150 * ss + xd, FEET + 4, 0, ss]); P.timberR = D_([L.engine + 250 * L.es + xd, FEET + 4, 0, ss]); P.windlass = D_([L.engine + 196 * L.es + xd, FEET + 2, 0, ss]);
-  const engP = [L.engine + xd, FEET + 2, 0, L.es, -1]; P.engine = D_(engP); P.brass = D_([L.browX + xd, L.browY, 0, L.es * L.plateS]);
+  const engP = [L.engine + xd, FEET + 2, 0, L.es, -1]; P.engine = D_(engP); P.engineF = P.engine; P.brass = D_([L.browX + xd, L.browY, 0, L.es * L.plateS]);
   // ---- the Keeper: in I and III on the quay's flats, in II on the Dessous'; hidden only while below the boards or above the joists
   const kv = seg(TB.K, t), kw = bob(kv.walk), ox = t < T.II ? xq : t < T.III ? xd : xq, kx = kv.v[0] + ox, kdy = kv.v[1], turn = kv.v[3] >= 0 ? Math.max(0.03, kv.v[3]) : Math.min(-0.03, kv.v[3]);
   const kOn = t < T.down + 3.7 || (t >= T.II && t < T.sl2 + 2.3) || t >= T.up;
@@ -619,7 +628,7 @@ export function hBoards(cut) {
     J('nBp', 'pulley', { z: 9 }), cordB('nBl', 9, 5), cordB('nBwl', 9, 5), J('nBw', 'cwt', { z: 9 }),
     J('nAstick', null, { w: 9, h: 120, z: 12, pin: [0.5, 0.04], css: 'background:linear-gradient(90deg,#3a2a18,#7a5a34,#3a2a18);border-radius:3px' }),
     ...chain('nC', ['segS', 'segS', 'segS', 'segS', 'segS', 'segS'], 'headC', 'jawC', 13), ...chain('nB', ['segS', 'segS', 'segS', 'segS'], 'headB', null, 14), ...chain('nA', ['segL', 'segL'], 'headA', null, 15), ...chain('nD', ['segL'], 'headD', 'jawD', 16),
-    J('engine', 'engine', { z: 17, dk: 0.1 }), J('brass', 'brass', { z: 18 }),
+    J('engine', 'engine', { z: 11, dk: 0.1 }), J('engineF', 'engine', { z: 17, dk: 0.1, css: `clip-path:${frontOf(MOUTHS)}` }), J('brass', 'brass', { z: 18 }),
     cordB('nCcord', 18, 3), cordB('nCwl', 18, 3), J('nCw', 'weight', { z: 18 }),
     J('nDrod', null, { w: 8, h: 100, z: 18, pin: [0.5, 0.04], css: 'background:linear-gradient(90deg,#5a4520,#c9a24a,#5a4520);border-radius:3px' }), J('nDw', 'weight', { z: 19 }),
     J('lever', 'lever', { z: 19 }), J('stopPul', 'pulley', { z: 19 }), cordB('stopA', 19, 5), cordB('stopB', 20, 5),
