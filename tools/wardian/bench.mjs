@@ -1,0 +1,19 @@
+// What a bismuth tick costs, seed by seed, worst tick included, with the machine's load beside it (the numbers mean little without it).
+//   node tools/wardian/bench.mjs --seeds 1-60 [--model path/to/bismuth-model.ts] [--pack] [--out file.json]
+// --pack: also fill the atlas after every tick, as the page's worker does after every batch (the page asks for about one tick a frame)
+import { loadavg, cpus } from "node:os";
+import { writeFileSync } from "node:fs";
+const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
+const [a, b] = opt("seeds", "1-20").split("-").map(Number), model = opt("model", new URL("../../sites/apex/src/wardian/bismuth-model.ts", import.meta.url).pathname), pack = args.includes("--pack");
+const M = await import(model), rows = [];
+const buf = pack && M.AW ? new Float32Array(M.AW * M.AH * 4) : null, cr = new Float32Array(480);
+for (let seed = a; seed <= (b ?? a); seed++) {
+  const c = new M.Cluster(seed), t = []; let n = 0; const L0 = loadavg()[0];
+  while (c.progress() < 1) { c.setLever(c.progress()); const t0 = performance.now(); c.step(1); if (buf) { c.pack(buf); c.frame(cr); } t.push(performance.now() - t0); n++; }
+  const s = [...t].sort((x, y) => x - y), sum = t.reduce((x, y) => x + y, 0), at = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))];
+  rows.push({ seed, crystals: c.cr.length, ticks: n, meanMs: +(sum / n).toFixed(2), p99Ms: +at(0.99).toFixed(1), worstMs: +s.at(-1).toFixed(1), totalS: +(sum / 1000).toFixed(1), paceMs: +(45000 / n).toFixed(1), load: +((L0 + loadavg()[0]) / 2).toFixed(1) });
+  console.log(JSON.stringify(rows.at(-1)));
+}
+const f = (k) => rows.map((r) => r[k]).sort((x, y) => x - y), q = (k, p) => f(k)[Math.min(rows.length - 1, Math.floor(p * rows.length))];
+const sum = { seeds: rows.length, cpus: cpus().length, loadMean: +(rows.reduce((x, r) => x + r.load, 0) / rows.length).toFixed(1), meanMs: { median: q("meanMs", 0.5), p90: q("meanMs", 0.9), max: q("meanMs", 1 - 1e-9) }, worstMs: { median: q("worstMs", 0.5), p90: q("worstMs", 0.9), max: q("worstMs", 1 - 1e-9) }, overPace: rows.filter((r) => r.meanMs > r.paceMs).length };
+console.log("SUMMARY " + JSON.stringify(sum)); const o = opt("out", ""); if (o) writeFileSync(o, JSON.stringify({ model, pack, sum, rows }, null, 1));
