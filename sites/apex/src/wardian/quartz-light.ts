@@ -15,8 +15,8 @@ export function rigOf(seed: number): Rig {
   const lights: Strip[] = [], cards: Strip[] = [];
   const side = r() < 0.5 ? 1 : -1;
   lights.push({ az: 180 + u(-25, 25), hw: u(28, 55), z0: u(-0.15, 0.05), z1: u(0.5, 0.85), soft: u(0.18, 0.3), rgb: pick([white, cool, warm]), power: u(4, 7) });   // behind: the stone glows from within
-  lights.push({ az: side * u(70, 115), hw: u(8, 24), z0: u(-0.2, 0), z1: u(0.55, 0.95), soft: u(0.15, 0.3), rgb: warm, power: u(4, 8) });
-  if (r() < 0.65) lights.push({ az: -side * u(80, 140), hw: u(5, 16), z0: u(-0.1, 0.1), z1: u(0.5, 0.9), soft: u(0.12, 0.25), rgb: cool, power: u(3, 7) });
+  lights.push({ az: side * u(85, 120), hw: u(8, 20), z0: u(-0.2, 0), z1: u(0.55, 0.95), soft: u(0.15, 0.3), rgb: warm, power: u(4, 8) });
+  if (r() < 0.65) lights.push({ az: -side * u(85, 140), hw: u(5, 16), z0: u(-0.1, 0.1), z1: u(0.5, 0.9), soft: u(0.12, 0.25), rgb: cool, power: u(3, 7) });
   if (r() < 0.55) lights.push({ az: u(-40, 40) + 180, hw: u(60, 90), z0: u(0.78, 0.9), z1: 1.3, soft: 0.3, rgb: white, power: u(1.2, 2.5) });   // a soft sky over and behind
   for (let k = 0, n = 2 + Math.floor(r() * 4); k < n; k++) lights.push({ az: u(-180, 180), hw: u(0.8, 2.2), z0: u(-0.2, 0.4), z1: u(0.3, 0.9), soft: 0.012, rgb: pick([white, warm, cool]), power: u(18, 60) });   // glints: small and hard
   for (let k = 0; k < 2; k++) lights.push({ az: u(-180, 180), hw: u(3, 8), z0: u(-0.3, 0.1), z1: u(0.4, 0.8), soft: 0.02, rgb: white, power: u(6, 14) });

@@ -211,7 +211,9 @@ describe("quartz: the light", () => {
         expect(Number.isFinite(lum)).toBe(true);
       }
       expect(back / nb).toBeGreaterThan(2.5 * (front / nf)); expect(glint).toBeGreaterThan(20); expect(glint / (EW * EH)).toBeLessThan(0.02);
-      expect(front / nf).toBeLessThan(0.7);   // nothing to make a white rectangle of in the front faces: the front of the room is dark
+      let run = 0, widest = 0;   // nothing to make a white rectangle of in the front faces: in the front 120 degrees, at the heights a face reflects, no bright stretch is wider than 24 degrees (the first round's lightbox had strips 60 and 120 wide)
+      for (let j = EH / 2; j < EH * 0.75; j++) { run = 0; for (let i = 0; i < EW; i++) { const az = ((i + 0.5) / EW - 0.5) * 360, o = (Math.floor(j) * EW + i) * 4; if (Math.abs(az) > 60) { run = 0; continue; } run = (tex[o]! + tex[o + 1]! + tex[o + 2]!) / 3 > 1.5 ? run + 1 : 0; widest = Math.max(widest, (run * 360) / EW); } }
+      expect(widest).toBeLessThan(24);
       seen.add(rigOf(seed).lights.map((l) => Math.round(l.az)).join());
     }
     expect(seen.size).toBeGreaterThan(20);
