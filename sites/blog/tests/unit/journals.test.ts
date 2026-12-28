@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { evidence, excerpt, linkLabel, paragraphs } from "../../src/lib/journals.ts";
+import { evidence, excerpt, linkLabel, paragraphs, signers } from "../../src/lib/journals.ts";
 import { forwardedTo } from "../../src/lib/forward.ts";
 import { LOOKS, lookOf, scene } from "../../src/lib/journal-look.ts";
 
@@ -74,5 +74,15 @@ describe("the forwarding switch", () => {
     expect(forwardedTo(post, { on: false, map })).toBeUndefined();
     expect(forwardedTo(post, { on: true, map })).toBe("https://darkdell.net/blog/y/");
     expect(() => forwardedTo({ url: "/2026/10/21/z/" }, { on: true, map })).toThrow(/no address/);
+  });
+});
+
+describe("who signs", () => {
+  const ada = { handle: "ada", name: "Ada", office: "the Loom" };
+  test("an agent with no page yet is left out while nothing of theirs is here", () => {
+    expect(signers(["ada", "newcomer"], [{ handle: "ada" }], [ada])).toEqual([ada]);
+  });
+  test("an entry by an agent with no page fails the build", () => {
+    expect(() => signers(["ada", "newcomer"], [{ handle: "newcomer" }], [ada])).toThrow(/newcomer: an entry, but no page/);
   });
 });
