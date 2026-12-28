@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import manifest from "../stage/art/manifest.json";
 import { CLOUDS, COAST, EYES, FAR_SHIPS, LAMPS, PARTS, PORT, ROWS, ROW_COPIES, SIGN, SKIES } from "../lib/stage.ts";
-import { moonShadow } from "../lib/stage.ts";
+import { MOON_DISC, moonShadow } from "../lib/stage.ts";
 import { hourOf, lightValues } from "../lib/depth-light.ts";
 import { skyAt } from "../lib/sky.ts";
 
@@ -54,7 +54,6 @@ const lf = lightValues(hourOf(skyAt(new Date(Date.UTC(2026, 11, 25, 20, 30)))));
 const filters = Object.entries(lf).map(([id, v]) => `<filter id="lf-${id}" color-interpolation-filters="sRGB" x="-5%" y="-10%" width="110%" height="120%"><feColorMatrix type="matrix" values="${v}"/></filter>`).join("");
 const kids = PARTS.filter((p) => p.id !== "ship");
 const ports = Array.from({ length: PORT.n }, (_, i) => `<i class="port n${i}"></i>`).join("");
-const MOON_R = 11;
 const tiles = [0, 1, 2, 3, 4, 5, 6];
 const skySet = (k: string) => `${url(k, "s")} ${widths.get(`../stage/art/${k}-s.webp`)}w, ${url(k, "l")} ${widths.get(`../stage/art/${k}-l.webp`)}w`;
 /** What a hung board hangs by, as its own children (so it stands at its depth wherever it goes): the wire, ending in the ring, the one ring of them all. Placed by /stage-boards.css. */
@@ -83,7 +82,7 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       <div class="hang" id="moon" hidden>
         <Fragment set:html={hung} />
         <div set:html={pic("moon", 12, "", false, "low")} />
-        <svg class="phase" viewBox={`${-MOON_R * 1.3} ${-MOON_R * 1.3} ${MOON_R * 2.6} ${MOON_R * 2.6}`} focusable="false"><path id="moon-dark" d={moonShadow(0.5, true, MOON_R)} /></svg>
+        <svg class="phase" viewBox="0 0 100 102.5" preserveAspectRatio="xMidYMin meet" focusable="false"><clipPath id="moon-disc"><circle r={MOON_DISC.r} /></clipPath><g transform={`translate(${MOON_DISC.x} ${MOON_DISC.y})`} clip-path="url(#moon-disc)"><path id="moon-dark" d={moonShadow(0.5, true, MOON_DISC.r)} /></g></svg>
       </div>
       {CLOUDS.map((c, i) => <div class={`hang cloud${c.wide ? " wide" : ""}`} id={`cloud${i}`}><Fragment set:html={hung} /><div set:html={pic(c.art, c.w, "", false, "low")} /></div>)}
       <div class="hang gull" id="gull" hidden><Fragment set:html={hung} /><div set:html={pic("gull", 7, "", false, "low")} /></div>

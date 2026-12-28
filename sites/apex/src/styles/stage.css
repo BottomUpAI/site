@@ -49,7 +49,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 .stage.still #sun, .stage.still #moon, .stage.still .sky { transition: none; }
 .stage.resizing #sun, .stage.resizing #moon { transition: none !important; } /* a new window size is not the passing of time (stage.ts, measure) */
 .phase { position: absolute; inset: 0; width: 100%; height: 100%; }
-.phase path { fill: #0b1220; opacity: 0.86; }
+.phase path { fill: #0b1220; opacity: 0.84; filter: blur(1.4px); }
 #sun { opacity: var(--glow); }
 #moon { opacity: 0; }
 .coast .windows { position: absolute; inset: 0; background: radial-gradient(circle at 30% 70%, #ffc86a 0 2.2%, transparent 6%), radial-gradient(circle at 52% 66%, #ffc86a 0 2%, transparent 6%), radial-gradient(circle at 70% 72%, #ffc86a 0 2%, transparent 6%); opacity: calc(var(--night) * 0.9); mix-blend-mode: screen; }
