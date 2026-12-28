@@ -13,6 +13,16 @@ import type { V } from "./quartz-geom.ts";
 
 export { QuartzSim, candidates, polygons, areaOf } from "./quartz-model.ts";
 const NP = NPLANE, SHARP = 12;
+// backdrop (edge, centre) and rock (dark, light), as the display shows them, and how much the druse of small points glints; one a seed
+const PALETTES = [
+  { bgB: [0.075, 0.095, 0.15], bgA: [0.17, 0.215, 0.32], rkA: [0.02, 0.018, 0.02], rkB: [0.07, 0.06, 0.065], spk: 0.3 },
+  { bgB: [0.05, 0.05, 0.055], bgA: [0.2, 0.2, 0.21], rkA: [0.025, 0.025, 0.027], rkB: [0.09, 0.09, 0.095], spk: 0.2 },
+  { bgB: [0.07, 0.05, 0.035], bgA: [0.27, 0.2, 0.14], rkA: [0.03, 0.02, 0.015], rkB: [0.11, 0.08, 0.06], spk: 0.4 },
+  { bgB: [0.05, 0.065, 0.055], bgA: [0.19, 0.23, 0.2], rkA: [0.02, 0.025, 0.02], rkB: [0.08, 0.09, 0.075], spk: 0.2 },
+  { bgB: [0.07, 0.05, 0.075], bgA: [0.26, 0.2, 0.26], rkA: [0.025, 0.02, 0.025], rkB: [0.1, 0.085, 0.1], spk: 0.3 },
+  { bgB: [0.3, 0.3, 0.31], bgA: [0.58, 0.58, 0.59], rkA: [0.12, 0.115, 0.115], rkB: [0.3, 0.29, 0.285], spk: 0.1 },
+  { bgB: [0.02, 0.02, 0.022], bgA: [0.09, 0.09, 0.1], rkA: [0.015, 0.015, 0.016], rkB: [0.05, 0.048, 0.05], spk: 0.15 },
+] as const;
 
 const DRAW = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
@@ -20,7 +30,7 @@ const int NP = ${NP};
 uniform vec4 pl[NP]; uniform vec4 dk[NP]; uniform vec4 rf[NP]; uniform vec4 cR[12], cO[4], cB[4], cW[4]; uniform vec4 ck[4], ck2[4], ck3[4];
 uniform int inev, isamp, incr, imask, icl;
 uniform sampler2D tabA, tabB, tilt, envT, prevT;
-uniform vec2 px, yc; uniform vec3 cam, fw, rt, up, gdir, cA, cC, cG, cS; uniform float dose, gamt, acc, fr;
+uniform vec2 px, yc; uniform vec3 cam, fw, rt, up, gdir, cA, cC, cG, cS; uniform float dose, gamt, acc, fr, spk; uniform vec3 bgA, bgB, rkA, rkB;
 out vec4 o;
 const vec3 IOR = vec3(1.5420, 1.5462, 1.5535);   // quartz's ordinary index at about 656, 546 and 436 nm (from memory of Cauchy-fit tables, not checked)
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -64,7 +74,7 @@ void mat(vec3 x, float D, out vec3 kap, out float sc, out vec3 scol) {
     w.y *= max(0.15, 1.0 + min(1.0, amp * 40.0) * (2.2 * exp(-dot(qq, qq) / 2.4) - 0.7));
   }
   float dust = 0.0, e1 = exp(-D), rad = 1.0 - e1;
-  if ((int(pl[bj].w) & 1) == 1) dust = texture(tabB, vec2(hh / ${HMAX.toFixed(1)}, (floor(pl[bj].w * 0.0625) + 0.5) / ${NROW.toFixed(1)})).x * step(0.45, hash3(floor(x * 16.0)));   // dust is grains: a grain is there or not; read only for faces that had any
+  if ((int(pl[bj].w) & 1) == 1) dust = texture(tabB, vec2(hh / ${HMAX.toFixed(1)}, (floor(pl[bj].w * 0.0625) + 0.5) / ${NROW.toFixed(1)})).x * (0.2 + 0.8 * clamp(0.5 + 0.35 * sin(dot(x, vec3(4.1, 3.3, 5.2))) + 0.3 * sin(dot(x, vec3(-2.9, 5.6, 3.1)) + 1.7), 0.0, 1.0)) * (0.55 + 0.45 * step(0.3, hash3(floor(x * 24.0))));   // dust is a veil that thickens and thins, with grains in it; read only for faces that had any
   kap = w.y * (rad * (cA + cG) + (0.3 + 0.7 * rad) * cC) + w.z * (1.0 - exp(-1.3 * D)) * cS + dust * vec3(16.0, 7.0, 18.0);
   sc = w.w + 8.0 * dust; scol = mix(vec3(0.9, 0.94, 1.0), vec3(0.5, 0.62, 0.42), min(1.0, dust * 2.0));
 }
@@ -104,12 +114,12 @@ void cracks(vec3 p, vec3 d, float t1, inout vec3 L, inout vec3 T, float k, float
 }
 vec3 ground(vec3 q, vec3 rd, float tf) {   // the wall the group stands on: dark rock, with a druse of small points that glint, darker round the crystals' feet
   float n = vnoise(q.xy * 1.7) * 0.6 + vnoise(q.xy * 6.0) * 0.3 + vnoise(q.xy * 23.0) * 0.3;
-  vec3 rock = mix(vec3(0.02, 0.018, 0.02), vec3(0.07, 0.06, 0.065), n);
+  vec3 rock = mix(rkA, rkB, n);
   vec2 g = q.xy * 5.5, ci = floor(g), cf = fract(g) - 0.5, j = vec2(hash(ci + 1.3), hash(ci + 7.1)) - 0.5;
-  float m = smoothstep(0.1 + 0.22 * hash(ci + 4.4), 0.05, length(cf - 0.5 * j)) * step(0.72, hash(ci + 9.9)) * (1.0 - smoothstep(0.5, 1.4, tf));
+  float m = smoothstep(0.1 + 0.22 * hash(ci + 4.4), 0.05, length(cf - 0.5 * j)) * step(0.72, hash(ci + 9.9)) * (1.0 - smoothstep(0.5, 1.4, tf)) * spk;
   vec3 fn = normalize(vec3((hash(ci + 3.3) - 0.5) * 1.5, (hash(ci + 5.5) - 0.5) * 1.5, 1.0));
   float ao = 1.0; for (int c = 0; c < 4; c++) { if (c >= icl) break; ao = min(ao, smoothstep(0.7, 2.4, length(q.xy - cB[c].xy) / max(cB[c].w, 0.3))); }
-  return (rock * (0.5 + 0.5 * n) + m * (vec3(0.03, 0.03, 0.035) + 0.12 * envL(reflect(rd, fn), 1.5))) * (0.25 + 0.75 * ao);
+  return (rock * (0.5 + 0.5 * n) + m * (vec3(0.03, 0.03, 0.035) + 0.12 * envL(reflect(rd, fn), 1.5))) * (0.12 + 0.88 * ao);
 }
 vec3 path(vec3 p, vec3 d, int c, float jit) {   // inside the glass: absorbed, scattered, out by refraction (a share) or round again by reflection
   vec3 L = vec3(0.0), T = vec3(1.0); float k = 1.0; int nb = 0;
@@ -137,7 +147,7 @@ vec3 path(vec3 p, vec3 d, int c, float jit) {   // inside the glass: absorbed, s
     }
     if (c == 0) cracks(pl_, dl_, te, L, T, k, amb);
     p += d * te;
-    if (sw >= 0) { L += T * k * 0.07 * vec3(0.9, 0.94, 1.0) * amb * (0.5 + 0.5 * abs(dot(cn, d))); T *= 0.94; c = sw; p += d * 2e-3; continue; }   // a contact face: a faint sheet where two crystals met
+    if (sw >= 0) { L += T * k * 0.16 * vec3(0.9, 0.94, 1.0) * amb * (0.5 + 0.5 * abs(dot(cn, d))); T *= 0.9; c = sw; p += d * 2e-3; continue; }   // a contact face: a faint sheet where two crystals met
     vec3 n = i1 == NP ? vec3(0.0, 0.0, -1.0) : toW(c, pl[i1].xyz);
     if (i1 == NP) return L + T * k * vec3(0.05, 0.045, 0.045) * (0.4 + 0.6 * amb);   // the rock the crystal stands in, seen through its foot
     float cc = clamp(dot(d, n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - cc, 5.0), ro = rf[i1].x;
@@ -159,7 +169,7 @@ void main() {
   vec2 jp = acc > 0.0 ? vec2(fract(fr * 0.7548777) - 0.5, fract(fr * 0.5698403) - 0.5) : vec2(0.0);
   vec2 uv = (gl_FragCoord.xy + jp - 0.5 * px) / px.y;
   vec3 rd = normalize(fw + rt * uv.x * 0.75 + up * uv.y * 0.75), ro = cam;
-  vec3 bg = pow(mix(vec3(0.075, 0.095, 0.15), vec3(0.17, 0.215, 0.32), smoothstep(1.0, 0.0, length(uv * 1.5))), vec3(2.2));
+  vec3 bg = pow(mix(bgB, bgA, smoothstep(1.0, 0.0, length(uv * 1.5))), vec3(2.2));
   float cd = length(ro - cB[0].xyz);
   vec3 col = bg; float tf = rd.z < -1e-4 ? -ro.z / rd.z : 1e9;
   int c0 = -1, h0 = -1; float th = 1e9;
@@ -178,6 +188,7 @@ void main() {
       vec3 u = normalize(cross(nn, abs(nn.z) > 0.9 ? vec3(1, 0, 0) : vec3(0, 0, 1))), v = cross(nn, u); vec2 qq = vec2(dot(u, pL), dot(v, pL)) - rr.zw; float r = length(qq) + 1e-3; vec3 rad = (u * qq.x + v * qq.y) / r;
       nl = normalize(nl + (rr.y > 0.0 ? rr.y * smoothstep(0.0, 0.5, r) : 0.01 * sin(r * 30.0) * smoothstep(0.0, 0.3, r)) * rad);
     }
+    nl = normalize(nl + (vec3(vnoise(pL.yz * 3.0), vnoise(pL.zx * 3.0), vnoise(pL.xy * 3.0)) - 0.5) * 0.024 + (vec3(vnoise(pL.yz * 22.0), vnoise(pL.zx * 22.0), vnoise(pL.xy * 22.0)) - 0.5) * 0.008);   // no face is a mirror: a slow waviness of growth and a fine etch
     vec3 n = toW(c0, nl);
     float ro2 = rr.x, cs = clamp(-dot(rd, n), 0.0, 1.0), F = 0.04 + 0.96 * pow(1.0 - cs, 5.0);
     vec3 refl = env(reflect(rd, n), ro2);
@@ -199,6 +210,7 @@ type Cr = { m: Member; d: number[]; alive: boolean[]; top: number; wide: number;
 export class Quartz {
   g: GL; sim = new QuartzSim(1); drawP: WebGLProgram; copyP: WebGLProgram; tpf = 0.7; yaw = 0.7; spin = 0.004; elev = 0.17; roll = 0; samples = 5; mask = 0;
   private grp: Member[] = [{ o: [0, 0, 0], R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], a: 1 }]; private cs: Cr[] = []; private csAt = -1; private size = 1; private cz = 0.3; private tx = 0; private ty = 0; private up = -1;
+  private pal = PALETTES[0]!;
   private ta: Target; private tb: Target; private tt: Target; private envT: WebGLTexture; private ac: Target[] = []; private f = SHARP; private cache = new Map<number, { alive: boolean[]; top: number; wide: number }>();
   private kap = { a: kappa("amethyst"), c: kappa("citrine"), g: kappa("green"), s: kappa("smoky") };
   constructor(g: GL) {
@@ -218,6 +230,7 @@ export class Quartz {
   start(seed: number) {
     const { gl } = this.g, { r } = rng((seed * 7919 + 31) >>> 0);
     this.sim = new QuartzSim(seed); this.grp = groupOf(seed); this.samples = this.grp.length > 1 ? 4 : 5;   // a group fills about 1.6 times the pixels of a single point: a sample less, and a wider frame, keep a frame's cost near a single crystal's this.cs = []; this.csAt = -1; this.up = -1; this.f = SHARP; this.cache.clear();
+    this.pal = PALETTES[Math.floor(r() * PALETTES.length)]!;
     this.yaw = 6.283 * r(); this.elev = 0.06 + 0.5 * r() ** 1.6; this.roll = r() < 0.5 ? 0 : (r() - 0.5) * 0.3;   // turned and tilted as the seed says
     gl.bindTexture(gl.TEXTURE_2D, this.envT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, EW, EH, gl.RGBA, gl.FLOAT, bake(rigOf(seed))); gl.generateMipmap(gl.TEXTURE_2D);
   }
@@ -269,7 +282,7 @@ export class Quartz {
     sim.cracks.slice(0, 4).forEach((c, i) => { ck.set([...c.n, c.c], i * 4); ck2.set([c.tau, c.w, c.open ? c.t0 : c.s, c.open ? 1 : 0], i * 4); ck3.set([...c.p, c.R], i * 4); });
     const hf = heatFactors(sim.heat), k = this.kap, sc = (a: number, v: readonly number[]) => v.map((x) => x * a);
     pass(this.g, this.drawP, to, { pl, dk, rf, cR, cO, cB, cW, ck, ck2, ck3, inev: ne, isamp: this.samples, incr: Math.min(4, sim.cracks.length), imask: this.mask, icl: cs.length, tabA: this.ta, tabB: this.tb, tilt: this.tt, envT: { tex: this.envT } as Target, prevT: prev ?? this.ta, px: [w, h], yc: [Math.cos(this.yaw), Math.sin(this.yaw)], cam, fw: f, rt: r, up: u,
-      gdir: sim.gdir, gamt: sim.gamt, dose: sim.dose, cA: sc(1.8 * hf.amethyst, k.a), cC: sc(2.6 * hf.citrine, k.c), cG: sc(1.3 * hf.green, k.g), cS: sc(0.9 * hf.smoky, k.s), acc: mix, fr }, w, h);
+      gdir: sim.gdir, gamt: sim.gamt, dose: sim.dose, cA: sc(1.8 * hf.amethyst, k.a), cC: sc(2.6 * hf.citrine, k.c), cG: sc(1.3 * hf.green, k.g), cS: sc(0.9 * hf.smoky, k.s), acc: mix, fr, spk: this.pal.spk, bgA: this.pal.bgA, bgB: this.pal.bgB, rkA: this.pal.rkA, rkB: this.pal.rkB }, w, h);
     void tick;
   }
   draw(w: number, h: number, tick = true) {

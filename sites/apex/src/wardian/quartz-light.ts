@@ -20,9 +20,9 @@ export function rigOf(seed: number): Rig {
   if (r() < 0.55) lights.push({ az: u(-40, 40) + 180, hw: u(60, 90), z0: u(0.78, 0.9), z1: 1.3, soft: 0.3, rgb: white, power: u(1.2, 2.5) });   // a soft sky over and behind
   for (let k = 0, n = 2 + Math.floor(r() * 4); k < n; k++) lights.push({ az: u(-180, 180), hw: u(0.8, 2.2), z0: u(-0.2, 0.4), z1: u(0.3, 0.9), soft: 0.012, rgb: pick([white, warm, cool]), power: u(18, 60) });   // glints: small and hard
   for (let k = 0; k < 2; k++) lights.push({ az: u(-180, 180), hw: u(3, 8), z0: u(-0.3, 0.1), z1: u(0.4, 0.8), soft: 0.02, rgb: white, power: u(6, 14) });
-  cards.push({ az: u(-12, 12), hw: u(55, 75), z0: -1, z1: 1.2, soft: 0.12, rgb: [0, 0, 0], power: 0.22 });   // the black card behind the camera: no pale rectangle in the front faces
-  for (let k = 0; k < 3; k++) cards.push({ az: u(-180, 180), hw: u(4, 12), z0: -1, z1: 1.2, soft: 0.04, rgb: [0, 0, 0], power: u(0.08, 0.25) });   // flags that leave a dark gap beside a light, so an edge is drawn
-  return { lights, cards, ambient: u(0.07, 0.12) };
+  cards.push({ az: u(-12, 12), hw: u(55, 75), z0: -1, z1: 1.2, soft: 0.12, rgb: [0, 0, 0], power: 0.4 });   // the dark card behind the camera: no pale rectangle in the front faces
+  for (let k = 0; k < 3; k++) cards.push({ az: u(-180, 180), hw: u(4, 12), z0: -1, z1: 1.2, soft: 0.04, rgb: [0, 0, 0], power: u(0.2, 0.45) });   // flags that leave a dark gap beside a light, so an edge is drawn
+  return { lights, cards, ambient: u(0.13, 0.2) };
 }
 const sm = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function amount(s: Strip, az: number, z: number) {

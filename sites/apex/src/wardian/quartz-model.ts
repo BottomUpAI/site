@@ -155,7 +155,7 @@ export class QuartzSim {
     }
     void sa; if (best < 0) return;
     if (this.rnd.r() < 0.5) return;   // not every layer leaves a ridge: they come in bunches
-    const z = bz, k = Math.floor((z / ZMAX) * 1024 + 3 * (this.rnd.r() - 0.5)), amp = 0.03 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.2 + 1.6 * this.rnd.r() ** 2);
+    const z = bz, k = Math.floor((z / ZMAX) * 1024 + 3 * (this.rnd.r() - 0.5)), amp = 0.022 * (1 + 2.5 * Math.max(0, this.sigma(now) / 1.25 - 1)) * (0.2 + 1.6 * this.rnd.r() ** 2);
     for (let j = -2; j <= 2; j++) if (k + j >= 0 && k + j < 1024) this.tilt[row * 1024 + k + j]! += amp * [0.4, 0.8, 1, 0.8, 0.4][j + 2]!;   // a riser a few pixels wide
   }
   /** The faces that have an area now (above a thousandth of a prism face's square), the highest point and widest. Also marks `ever`. */
