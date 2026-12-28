@@ -22,10 +22,6 @@ const { ids, text = [], templates = false } = Astro.props;
 {
   templates && (
     <>
-      <template id="tpl-dot">
-        <span class="dot" role="img" tabindex="-1" />
-        <span class="card" role="tooltip" />
-      </template>
       <template id="tpl-light">
         <span class="light" role="img" tabindex="-1" data-state="unknown" />
         <span class="card" role="tooltip" />

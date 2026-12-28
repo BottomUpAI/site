@@ -119,7 +119,7 @@ function describe(el: Element, card: Element, name: string, text: string): void 
 }
 
 /** A mark and its card, cloned from one of LiveSlots' templates. */
-function fromTemplate(doc: Document, id: "tpl-dot" | "tpl-light"): [HTMLElement, HTMLElement] | undefined {
+function fromTemplate(doc: Document, id: "tpl-light"): [HTMLElement, HTMLElement] | undefined {
   const tpl = doc.getElementById(id) as HTMLTemplateElement | null;
   const frag = tpl?.content.cloneNode(true) as DocumentFragment | undefined;
   const mark = frag?.firstElementChild as HTMLElement | null | undefined;
@@ -181,68 +181,6 @@ function stamp(doc: Document, feed: string, at: string, now: Date): void {
   if (!slot) return;
   slot.textContent = asOfLine(clock(oldest, now, false), SOURCES.filter((f) => all.has(f)), isStale(oldest, now));
   slot.hidden = false;
-}
-
-// --- today: the day's items, the card counts, the notebook ----------------
-
-const CARDS = [
-  ["due", "cards due"],
-  ["new", "new cards"],
-  ["settled", "cards settled"],
-] as const;
-
-/** The day's items as dots, the card counts and the notebook. A snapshot of
- *  another day than today in New York is not drawn at all. */
-export function renderToday(doc: Document, snap: unknown, now: Date): void {
-  const s = shaped("today", snap);
-  if (!s || s.date !== todayIn(HOME_ZONE, now)) return;
-  const old = isStale(s.at as string, now);
-
-  const dots: Node[] = [];
-  for (const item of s.items as unknown[]) {
-    if (!isObj(item) || !isStr(item.title) || typeof item.done !== "boolean") continue;
-    const made = fromTemplate(doc, "tpl-dot");
-    if (!made) break;
-    const [dot, card] = made;
-    describe(dot, card, item.title, `${item.title} · ${item.done ? "done" : "open"}`);
-    if (item.done) dot.setAttribute("data-done", "");
-    stale([dot], old);
-    dots.push(dot, card);
-  }
-  fill(doc, "dots", dots);
-
-  const counts: Node[] = [];
-  const c = isObj(s.cards) ? (s.cards as Record<string, unknown>) : {};
-  type Count = { value: number; at: string; source: string; what: string };
-  const readings: Count[] = [];
-  for (const [key, what] of CARDS) {
-    const r = c[key];
-    if (isObj(r) && isInt(r.value) && isTime(r.at) && isStr(r.source)) readings.push({ value: r.value, at: r.at, source: r.source, what });
-  }
-  for (const r of readings) {
-    const what = r.what;
-    const [el, card] = cell(doc, level(r.value, readings.map((x) => x.value)));
-    describe(el, card, `${what}: ${r.value}`, `${what}: ${r.value} · ${r.source} · ${clock(r.at, now)}`);
-    stale([el], isStale(r.at, now));
-    counts.push(el, card);
-  }
-  fill(doc, "cards", counts);
-
-  const nb = s.notebook;
-  const book: Node[] = [];
-  if (isObj(nb) && isStr(nb.title) && isTime(nb.at) && isStr(nb.source)) {
-    const el = doc.createElement("span");
-    el.className = "nb";
-    el.setAttribute("tabindex", "-1");
-    el.textContent = nb.title;
-    const card = doc.createElement("span");
-    card.className = "card";
-    card.setAttribute("role", "tooltip");
-    describe(el, card, nb.title, `notebook in progress · ${nb.source} · ${clock(nb.at, now, false)}`);
-    stale([el], old);
-    book.push(el, card);
-  }
-  fill(doc, "notebook", book);
 }
 
 // --- council: today's turns and the one sentence --------------------------
@@ -496,7 +434,7 @@ export function spark(doc: Document, samples: unknown): SVGSVGElement | undefine
   return svg;
 }
 
-/** One light per reading, colored by its state, with its spark when it has one. */
+/** One light per reading, colored by its state, with its spark when it has one. An unknown one is left out. */
 export function renderSystems(doc: Document, snap: unknown, now: Date): void {
   const s = shaped("systems", snap);
   if (!s) return;
@@ -505,7 +443,8 @@ export function renderSystems(doc: Document, snap: unknown, now: Date): void {
   for (const light of s.lights as unknown[]) {
     if (!isObj(light) || !(LIGHT_IDS as readonly unknown[]).includes(light.id) || !isTime(light.at) || !isStr(light.source)) continue;
     const value = valueText(light, now);
-    const made = value === undefined ? undefined : fromTemplate(doc, "tpl-light");
+    // A flag with nothing to report is not drawn here (the council's page keeps every state).
+    const made = value === undefined || value === "unknown" || light.state === "unknown" ? undefined : fromTemplate(doc, "tpl-light");
     if (!made) continue;
     const [el, card] = made;
     const what = WHAT[light.id as LightId];
@@ -603,8 +542,7 @@ export function settleAgents(doc: Document): void {
 }
 
 /** Each feed's renderer. */
-export const RENDER: Record<Feed, (doc: Document, snap: unknown, now: Date) => void> = {
-  today: renderToday,
+export const RENDER: Record<Exclude<Feed, "today">, (doc: Document, snap: unknown, now: Date) => void> = {
   council: renderCouncil,
   systems: renderSystems,
   incidents: renderIncidents,

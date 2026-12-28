@@ -108,12 +108,12 @@ function news(a: Item, press: Press): string {
   const cutbox = a.cut ? `<figure class="cutbox">${press.cut(a.cut, NARROW.has(a.cut) ? "narrow" : "fill")}</figure>` : "";
   if (slot === "lead") {
     const body = a.body.map((p) => `<p>${set(p)}</p>`).join("");
-    return `<article class="lead">${head}<div class="lbody">${cutbox}${body}${quotes}${him}${more}</div></article>`;
+    return `<article id="a-${e(a.id)}" class="lead">${head}<div class="lbody">${cutbox}${body}${quotes}${him}${more}</div></article>`;
   }
   const cls = ({ brief: "story brief", correction: "story corr" } as Record<string, string>)[slot] ?? "story";
   // the picture sits after the first paragraph, as in a printed column
   const [first = "", ...rest] = a.body;
-  return `<article class="${cls}">${head}<p>${set(first)}</p>${cutbox}${rest.map((p) => `<p>${set(p)}</p>`).join("")}${quotes}${him}${more}</article>`;
+  return `<article id="a-${e(a.id)}" class="${cls}">${head}<p>${set(first)}</p>${cutbox}${rest.map((p) => `<p>${set(p)}</p>`).join("")}${quotes}${him}${more}</article>`;
 }
 
 function town(t: Item, press: Press): string {

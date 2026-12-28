@@ -11,7 +11,7 @@ import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Home from "../../src/components/Home.astro";
 import { latestJournal } from "../../src/lib/latest-journal";
 import { arrowTarget } from "../../src/scripts/roving";
-import { https, load, shaped, renderActivity, renderCouncil, renderIncidents, renderSystems, renderToday, settleAgents } from "../../src/scripts/render";
+import { https, load, shaped, renderActivity, renderCouncil, renderIncidents, renderSystems, settleAgents } from "../../src/scripts/render";
 
 const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
@@ -41,72 +41,23 @@ async function home(): Promise<Document> {
 const $ = (doc: Document, sel: string) => [...doc.querySelectorAll(sel)];
 const cardOf = (doc: Document, el: Element) => doc.getElementById(el.getAttribute("aria-describedby")!)!.textContent;
 
-describe("today", () => {
-  test("dots: one per item, filled when done, accessible name is the title", async () => {
-    const doc = await home();
-    const snap = fixture("today");
-    renderToday(doc, snap, NOW);
-    const dots = $(doc, "#dots > .dot");
-    expect(doc.getElementById("dots")!.hidden).toBe(false);
-    expect(dots).toHaveLength(snap.items.length);
-    dots.forEach((dot, i) => {
-      const item = snap.items[i];
-      expect(dot.getAttribute("role")).toBe("img");
-      expect(dot.getAttribute("aria-label")).toBe(item.title);
-      expect(dot.hasAttribute("data-done")).toBe(item.done);
-      expect(cardOf(doc, dot)).toBe(`${item.title} · ${item.done ? "done" : "open"}`);
-      expect(dot.hasAttribute("data-stale")).toBe(false);
-    });
-    // Card ids are unique.
-    const ids = $(doc, "[aria-describedby]").map((el) => el.getAttribute("aria-describedby"));
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
-  test("card counts and the notebook are readings with their cards", async () => {
-    const doc = await home();
-    renderToday(doc, fixture("today"), NOW);
-    const counts = $(doc, "#cards > .cell");
-    expect(counts.map((c) => cardOf(doc, c))).toEqual([
-      "cards due: 42 · day file · Dec 21 06:30",
-      "new cards: 10 · day file · Dec 21 06:30",
-      "cards settled: 7 · drill log · 08:58",
-    ]);
-    // 06:30 is over 20 minutes old at 09:10: stale, so it shows its date.
-    expect(counts.map((c) => c.hasAttribute("data-stale"))).toEqual([true, true, false]);
-    const nb = doc.querySelector("#notebook > .nb")!;
-    expect(nb.textContent).toBe("nn.Linear by hand");
-    expect(cardOf(doc, nb)).toBe("notebook in progress · notebooks index · Dec 20 11:00");
-  });
-
-  test("yesterday's today snapshot is not drawn", async () => {
-    // 00:30 on Dec 22 in New York: the Dec 21 snapshot is yesterday's.
-    const after = await home();
-    renderToday(after, fixture("today"), new Date("2026-12-22T05:30:00Z"));
-    for (const id of ["dots", "cards", "notebook"]) {
-      expect(after.getElementById(id)!.hidden).toBe(true);
-      expect(after.getElementById(id)!.childNodes).toHaveLength(0);
-    }
-    // 23:30 on Dec 21 in New York, though Dec 22 in UTC: still today.
-    const before = await home();
-    renderToday(before, fixture("today"), new Date("2026-12-22T04:30:00Z"));
-    expect($(before, "#dots > .dot")).toHaveLength(9);
-  });
-
-  test("summary with markup renders as text", async () => {
+describe("render.ts", () => {
+  test("a summary with markup renders as text", async () => {
     const doc = await home();
     const evil = "<img src=x onerror=alert(1)>";
     const council = fixture("council");
     council.today[4].summary = evil;
-    const today = fixture("today");
-    today.items[0].title = `${evil}</script>[[link]] &amp;`;
-    today.notebook.title = evil;
     renderCouncil(doc, council, NOW);
-    renderToday(doc, today, NOW);
-    // (The page's own cards script is in the document; none may be in a slot.)
-    expect(doc.querySelector("img, #council-today script, #dots script, #notebook script")).toBeNull();
+    expect(doc.querySelector("img, #council-today script")).toBeNull();
     expect(doc.querySelector("#council-today .said")!.textContent).toBe(evil);
-    expect(doc.querySelector("#dots > .dot")!.getAttribute("aria-label")).toBe(`${evil}</script>[[link]] &amp;`);
-    expect(doc.querySelector("#notebook > .nb")!.textContent).toBe(evil);
+  });
+
+  test("the page has no today row: the day's own feed is not asked for or drawn here", async () => {
+    const doc = await home();
+    for (const id of ["dots", "cards", "notebook"]) expect(doc.getElementById(id), id).toBeNull();
+    expect(doc.getElementById("tpl-dot")).toBeNull();
+    const live = readFileSync(new URL("../../src/scripts/live.ts", import.meta.url), "utf8");
+    expect(live).toMatch(/FEEDS\.filter\(\(feed\) => feed !== "today"\)/);
   });
 
   test("render.ts never writes markup", () => {
@@ -663,6 +614,19 @@ describe("systems", () => {
     expect(svgs[0]!.getAttribute("aria-hidden")).toBe("true");
   });
 
+  test("a flag that says unknown is not drawn, and the line's time is the oldest of those that are", async () => {
+    const doc = await home();
+    const snap = fixture("systems");
+    for (const l of snap.lights) if (l.id === "cluster-flux") Object.assign(l, { value: "unknown", state: "unknown" });
+    renderSystems(doc, snap, NOW);
+    expect($(doc, "#lights > .light")).toHaveLength(snap.lights.length - 1);
+    expect($(doc, "#lights .light").some((l) => /Flux/.test(l.getAttribute("aria-label") ?? ""))).toBe(false);
+    const alone = await home();
+    for (const l of snap.lights) Object.assign(l, { value: "unknown", state: "unknown" });
+    renderSystems(alone, snap, NOW);
+    expect(alone.getElementById("lights")!.hidden).toBe(true);
+  });
+
   test("a spark with a non-number draws nothing, and an unknown light is skipped", async () => {
     const doc = await home();
     const snap = fixture("systems");
@@ -787,10 +751,9 @@ describe("load", () => {
 });
 
 describe("tab stops: each filled slot is one row", () => {
-  const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
-  const MARKS = ".cell, .dot, .light, .nb, .rail, .check-mark";
+  const SLOTS = ["agents-now", "agents-hours", "council-today", "lights", "incidents"];
+  const MARKS = ".cell, .light, .rail, .check-mark";
   const drawAll = (doc: Document) => {
-    renderToday(doc, fixture("today"), NOW);
     renderCouncil(doc, fixture("council"), NOW);
     renderActivity(doc, fixture("activity"), NOW);
     renderSystems(doc, fixture("systems"), NOW);
@@ -859,14 +822,6 @@ describe("tab stops: each filled slot is one row", () => {
     renderActivity(doc, fixture("activity"), NOW);
     expect(stops(doc, "agents-now")).toEqual([mark(2)]);
     expect(doc.activeElement).not.toBe(mark(2));
-    // Fewer marks: the last.
-    $(doc, "#dots > .dot")[7]!.setAttribute("tabindex", "0");
-    ($(doc, "#dots > .dot")[7] as HTMLElement).focus();
-    const snap = fixture("today");
-    snap.items = snap.items.slice(0, 3);
-    renderToday(doc, snap, NOW);
-    expect(doc.activeElement).toBe($(doc, "#dots > .dot")[2]);
-    expect(stops(doc, "dots")).toEqual([doc.activeElement]);
   });
 
   test("a second drawing replaces the nodes and still leaves one stop", async () => {
@@ -874,11 +829,6 @@ describe("tab stops: each filled slot is one row", () => {
     drawAll(doc);
     drawAll(doc);
     for (const id of SLOTS) expect(stops(doc, id), id).toHaveLength(1);
-    // Fewer marks the second time (a shorter feed): still one.
-    const snap = fixture("today");
-    snap.items = snap.items.slice(0, 2);
-    renderToday(doc, snap, NOW);
-    expect(stops(doc, "dots")).toEqual([$(doc, "#dots > .dot")[0]]);
   });
 
   test("a redraw of another feed does not disturb a slot's stop", async () => {
@@ -887,15 +837,13 @@ describe("tab stops: each filled slot is one row", () => {
     const week = $(doc, "#agents-now > .light");
     week[0]!.setAttribute("tabindex", "-1");
     week[3]!.setAttribute("tabindex", "0");
-    renderToday(doc, fixture("today"), NOW);
+    renderSystems(doc, fixture("systems"), NOW);
     expect(stops(doc, "agents-now")).toEqual([week[3]]);
   });
 
   test("a slot that has nothing stays hidden and has no stop; a late feed fills and settles its slots", async () => {
     const doc = await home();
-    renderToday(doc, fixture("today"), NOW);
     expect(stops(doc, "lights")).toEqual([]);
-    expect(stops(doc, "dots")).toHaveLength(1);
     renderSystems(doc, fixture("systems"), NOW);
     expect(stops(doc, "lights")).toHaveLength(1);
   });

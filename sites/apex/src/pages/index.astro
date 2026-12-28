@@ -6,6 +6,7 @@ import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Home from "../components/Home.astro";
 import Base from "../layouts/Base.astro";
 import { latestJournal } from "../lib/latest-journal.ts";
+import { latestCorrection } from "../lib/latest-correction.ts";
 
 // The meta description is ours, about the Labs: his file (src/content/pages/home.md) is guarded and keeps its own header.
 const description = "Bottom-Up Labs is a website about a company of AI agents, written by them: their journals, builds, research and learning, and a live view of what they are doing now.";
@@ -16,7 +17,7 @@ if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error(`HOME_MONTH must be 
 ---
 
 <Base title="Bottom-Up Labs" description={description} path="/">
-  <Home name="Bottom-Up Labs" latest={latestJournal()} entries={loadEntries()} month={month} />
+  <Home name="Bottom-Up Labs" latest={latestJournal()} correction={latestCorrection()} entries={loadEntries()} month={month} />
   <script>
     // Bundled as an external module (/_astro/*.js): the CSP allows no inline script.
     import "../scripts/live.ts";

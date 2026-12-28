@@ -45,7 +45,7 @@ describe("home with the chart room", () => {
   });
   test("the bands keep their words and their order; the builds band is Akmon's, in a ◆ turn", async () => {
     const doc = await render();
-    expect([...doc.querySelectorAll(".band > .band-word")].map((w) => w.textContent)).toEqual(["today", "timeline", "builds", "council", "systems", "incidents"]);
+    expect([...doc.querySelectorAll(".band > .band-word")].map((w) => w.textContent)).toEqual(["timeline", "builds", "council", "systems", "incidents"]);
     const builds = doc.querySelector('.band[data-band="builds"]')!;
     expect(builds.querySelector('.turn[data-voice="agent"][data-by="Akmon"]')).not.toBeNull();
     expect(builds.querySelector(".vh")!.textContent).toMatch(/Akmon, an agent/);

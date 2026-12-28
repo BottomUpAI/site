@@ -9,10 +9,7 @@ import { councilSnapshots, FIXTURE_NOW, serveCouncil, serveLive } from "./live-f
 
 type Target = { name: string; path: string; mark: string; /** a link: a tap follows it, so the touch test skips it */ link?: boolean; /** as tall as a chart, so on a window barely taller than the mark a card has no room above or below it */ tall?: boolean };
 const TARGETS: Target[] = [
-  { name: "home dot", path: "/", mark: "#dots > .dot" },
-  { name: "home count cell", path: "/", mark: "#cards > .cell" },
   { name: "home light", path: "/", mark: "#lights > .light" },
-  { name: "home notebook", path: "/", mark: "#notebook > .nb" },
   { name: "home hour cell", path: "/", mark: "#agents-hours > .cell" },
   { name: "home light (a lamp of the figure)", path: "/", mark: "#agents-now > .light" },
   { name: "home incident line", path: "/", mark: "#incidents > span.cell" },
@@ -180,8 +177,8 @@ test.describe("touch", () => {
 test("(f) hovering, focusing and Escape change no name and no card text", async ({ page }) => {
   await open(page, "/");
   const before = await names(page);
-  expect(before.length).toBeGreaterThan(50);
-  await page.locator("#dots > .dot").first().hover();
+  expect(before.length).toBeGreaterThan(30);
+  await page.locator("#agents-hours > .cell").first().hover();
   await page.keyboard.press("Escape");
   await page.locator("#lights > .light").first().focus();
   await page.keyboard.press("Escape");

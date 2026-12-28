@@ -12,7 +12,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     test.use({ colorScheme });
 
     // A card is page content too: with one open, nothing new may fail (contrast, names).
-    for (const [name, path, mark] of [["home", "/", "#dots > .dot"], ["timeline", "/timeline/", ".dot"]] as const) {
+    for (const [name, path, mark] of [["home", "/", "#lights > .light"], ["timeline", "/timeline/", ".dot"]] as const) {
       test(`${name}: no axe violations with a card open`, async ({ page }) => {
         await page.clock.setFixedTime(FIXTURE_NOW);
         await serveLive(page, FIXTURE_NOW, "pictures");

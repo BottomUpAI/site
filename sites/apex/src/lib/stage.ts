@@ -4,6 +4,9 @@
 // Units: 1 u = 1% of the set's width (CSS: calc(var(--su) * n)); y is height above the floor. A board hangs from a pin: a point of
 // its own picture (fractions, x right, y down). Everything is a rigid board: it slides, tilts or pivots; nothing bends or fades,
 // and nothing swaps for another picture in view. What a stagehand could do with a flat board, a pin, a rail, a string or a lamp.
+import { HOME_ZONE, todayIn } from "@bottomuplabs/ui/live/core";
+import { minutesInZone } from "./sky.ts";
+
 
 export const SET_H = 116; // the set's height in u (the clouds and the gull are tuned to it)
 /** The proscenium opening is as wide as the window, up to this many u (1600 px at 6.4 px a u); a window narrower than 100 u scales the whole set down, a wider one shows more stage at the same scale, and past this the house is dark. */
@@ -107,6 +110,42 @@ export const GULL_PIN = [0.45, 0.285] as const;
 /** Two far ships on the horizon of a wide opening (not drawn on a phone): x is the share of the opening's width where each stands, by its middle. */
 export const FAR_SHIPS = [{ x: 0.62, w: 11, flip: false }, { x: 0.87, w: 9, flip: true }];
 export const FAR_SHIP_Y = 47.4;
+/** The passing ship's night: one course a day, drawn from the date in New York, so everyone who looks that night sees the same ship in the same place.
+ *  She runs along a straight track at the horizon (behind the farthest swell, as the far ships stand), enters from one edge and leaves by the other, and between
+ *  crossings the stage is empty. Which way, how near (size and height), how long a crossing takes, how long the stage waits and when the first crossing starts are
+ *  the night's. Every crossing ends before midnight, and none is on stage at midnight, so the course never changes under a visitor's eyes. */
+export type Course = { dir: 1 | -1; w: number; y: number; cross: number; cycle: number; first: number };
+const hash = (str: string): number => {
+  let h = 2166136261;
+  for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+};
+/** A small seeded sequence in [0, 1). */
+const seeded = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+export function courseOf(day: string): Course {
+  const r = seeded(hash(`pass:${day}`));
+  const near = Math.floor(r() * 3); // 0 far and small, 2 near, large and lower
+  const cross = 240 + Math.floor(r() * 180); // seconds from one edge to the other
+  const cycle = cross + 480 + Math.floor(r() * 600); // a crossing, then the stage waits
+  return { dir: r() < 0.5 ? 1 : -1, w: [8.5, 10.5, 12.5][near]!, y: [48.4, 47.4, 46.5][near]!, cross, cycle, first: Math.floor(r() * cycle) };
+}
+/** How far along the track she is, 0 at the edge she enters by to 1 at the edge she leaves by; undefined while she is off the stage. `sod`: seconds since midnight in New York. */
+export function passAt(c: Course, sod: number): number | undefined {
+  if (sod < c.first) return undefined;
+  const k = Math.floor((sod - c.first) / c.cycle);
+  const into = sod - c.first - k * c.cycle;
+  return into < c.cross && c.first + k * c.cycle + c.cross <= 86400 ? into / c.cross : undefined;
+}
+/** The New York day and the seconds since its midnight, at `ms` (the zone's offset is whole minutes, so the seconds are the clock's own). */
+export function newYorkClock(ms: number): { day: string; sod: number } {
+  const t = new Date(ms);
+  return { day: todayIn(HOME_ZONE, t), sod: minutesInZone(t, HOME_ZONE) * 60 + t.getUTCSeconds() };
+}
 export const BODY_W = { sun: 14, moon: 12, gull: 7 };
 export const GULL_Y = 72;
 export const LAMPS = [7.2, 20.4, 34.7, 49.5, 62.2, 78.6, 92.8];

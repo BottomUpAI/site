@@ -159,7 +159,7 @@ test("nothing shifts while it opens: the stage, the plaques, the wake and every 
     }).observe({ type: "layout-shift", buffered: true });
   });
   const boxes = () =>
-    page.evaluate(() => Object.fromEntries(["#stage", "#plaques", "#scene-wake", ".band[data-band=today]", ".band[data-band=days]", ".band[data-band=council]"].map((s) => { const e = document.querySelector(s); const r = e?.getBoundingClientRect(); return [s, r ? [Math.round(r.top + scrollY), Math.round(r.height)] : null]; })));
+    page.evaluate(() => Object.fromEntries(["#stage", "#plaques", "#scene-wake", ".band[data-band=council]"].map((s) => { const e = document.querySelector(s); const r = e?.getBoundingClientRect(); return [s, r ? [Math.round(r.top + scrollY), Math.round(r.height)] : null]; })));
   for (const [w, h] of [[390, 844], [820, 1180], [1024, 1366]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto("/", { waitUntil: "load" });

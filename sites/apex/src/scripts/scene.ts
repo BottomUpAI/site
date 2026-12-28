@@ -217,14 +217,38 @@ export function paintFeeds(doc: Document, snaps: Partial<Record<string, unknown>
   renderWake(doc, snaps["activity"], now, snaps["council"]);
 }
 
+/** Lights the tick of the reader's own minute (their clock, not New York's); one class moves, nothing else is written. */
+export function paintTicks(doc: Document, now: Date): void {
+  const ticks = $(doc, "ticks");
+  if (!ticks) return;
+  ticks.querySelector(".now")?.classList.remove("now");
+  ticks.children[now.getMinutes()]?.classList.add("now");
+}
+
+/** The ticks follow the clock to the minute's edge, and sleep while the tab is hidden (the first look on return catches up). */
+function startTicks(doc: Document, win: Window): void {
+  let timer = 0;
+  const step = () => {
+    win.clearTimeout(timer);
+    if (doc.hidden) return;
+    const now = new Date();
+    paintTicks(doc, now);
+    timer = win.setTimeout(step, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 20);
+  };
+  doc.addEventListener("visibilitychange", step);
+  step();
+}
+
 /** Starts the stage: the sky now and each minute, and a redraw of the wake when the width changes. */
 export function startScene(doc: Document, win: Window, getSnaps: () => Partial<Record<string, unknown>>): void {
   stage = startStage(win);
   paintSky(doc, new Date());
+  startTicks(doc, win);
   let ticks = 0;
   win.setInterval(() => {
     const now = new Date();
     paintSky(doc, now);
+    stage?.tick();
     // Readings age while the page is open: every five minutes the feeds are judged again (fresh, old, or from another day).
     if (++ticks % 5 === 0) paintFeeds(doc, getSnaps(), now);
   }, 60000);

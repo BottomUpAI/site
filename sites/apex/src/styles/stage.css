@@ -68,7 +68,9 @@ html[data-look="chart"] body { overflow-x: clip; }
    #lf-*, in HomeStage.astro; the script writes their values), alpha untouched, put on the board's own picture (not on its lamps, wires or rings). No gel, veil or blend lies over a board. The front row's crests also catch the footlights: a lit copy of
    its picture over its top band (.lit). The rows' own filters are in /stage-boards.css. */
 #coast img { filter: url(#lf-town); }
-.far-ship img { filter: url(#lf-farship); }
+.far-ship img, .pass img { filter: url(#lf-farship); }
+.pass { will-change: transform; }
+.stage.still .pass { will-change: auto; }
 .p[data-depth="2"] > img.pi { filter: url(#lf-ship); }
 .p[data-depth="3"] > img.pi { filter: url(#lf-beast); }
 .cloud > div > img { filter: url(#lf-cloud); }
