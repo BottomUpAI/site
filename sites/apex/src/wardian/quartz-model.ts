@@ -219,7 +219,7 @@ export function groupOf(seed: number, W = 2.7): Member[] {
   out.push({ o: [0, 0, 0], R: rot(K > 1 ? 10 * r() : 6 * r(), 360 * r(), 360 * r()), a: 1 });
   const phi0 = 360 * r();
   for (let k = 1; k < K; k++) {
-    const phi = phi0 + (360 * (k - 1)) / Math.max(1, K - 1) + 50 * (r() - 0.5), a = 0.5 + 0.42 * r(), dist = W * (1.15 + 0.7 * r()) * (0.75 + 0.25 * a), lean = 6 + 24 * r(), out_ = r() < 0.75;
+    const phi = phi0 + (360 * (k - 1)) / Math.max(1, K - 1) + 50 * (r() - 0.5), a = 0.5 + 0.42 * r(), dist = W * (0.85 + 0.55 * r()) * (0.75 + 0.25 * a), lean = 6 + 24 * r(), out_ = r() < 0.75;
     out.push({ o: [dist * Math.cos(R(phi)), dist * Math.sin(R(phi)), 0], R: rot(lean, out_ ? phi : phi + 180 + 60 * (r() - 0.5), 360 * r()), a });
   }
   return out.sort((x, y) => y.a - x.a);   // oldest first
