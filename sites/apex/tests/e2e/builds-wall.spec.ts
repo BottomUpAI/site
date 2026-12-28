@@ -215,6 +215,20 @@ test("the page does not shift as it loads and wakes (CLS under 0.02)", async ({ 
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.02);
 });
 
+test("the lantern under the sign: asleep it keeps its place, with no script there is none, and pressed it goes through one of the wall's doors", async ({ browser }) => {
+  const bare = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await bare.goto("/builds/");
+  await expect(bare.locator("[data-stumble]")).toHaveCSS("display", "none");
+  const page = await (await browser.newContext({ reducedMotion: "reduce" })).newPage();
+  let went = "";
+  await page.route((u) => !u.pathname.startsWith("/_astro") && u.pathname !== "/builds/", (r) => { if (r.request().isNavigationRequest()) went = r.request().url(); return r.request().isNavigationRequest() ? r.abort() : r.continue(); });
+  await page.goto("/builds/");
+  const doors = JSON.parse((await page.locator("[data-stumble]").getAttribute("data-doors"))!) as string[];
+  await page.getByRole("button", { name: "Any Door" }).press("Enter");
+  await expect.poll(() => went).not.toBe("");
+  expect(doors).toContain(went);
+});
+
 // ---- the old Builds page's facts, the wall's honesty about bytes, and its layout on the production's counts (Dec 25 review)
 
 test("every build's tooltip has its title, its line, who made it and when, and (an app) who may come in; its name says them too; its picture is served", async ({ browser }) => {

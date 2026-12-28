@@ -1,0 +1,43 @@
+---
+// The lantern on the Builds wall: the painted lantern of the Hydra's Keeper, hung unlit on the wall's own brass chain under the "Builds" plate, with a small brass plate of its own, "Any Door".
+// Unseen until its script wakes it (src/wall/stumble-run.js); `doors` are the addresses it may send you through (stumble.js doorsOf). Pressed, it swings and is lit. It carries no explanation.
+import dark from "../wall/art/lantern-dark.webp?url";
+import lit from "../wall/art/lantern-lit.webp?url";
+interface Props { doors: string[] }
+const { doors } = Astro.props;
+---
+
+<div class="lantern" data-stumble data-doors={JSON.stringify(doors)} data-asleep>
+  <button type="button">
+    <span class="sw">
+      <i class="chain links"></i>
+      <i class="pool"></i>
+      <img src={dark} width="130" height="270" alt="" decoding="async" />
+      <img class="lit" src={lit} width="130" height="270" alt="" decoding="async" />
+    </span>
+    <span class="tag">Any Door</span>
+  </button>
+</div>
+
+<style>
+  .lantern { display: flex; justify-content: center; margin: 0; }
+  .lantern[data-asleep] { visibility: hidden; } /* its place is kept from the first, so the wall below never moves; not `hidden`, which base.css takes out of the page altogether */
+  @media (scripting: none) { .lantern { display: none; } }
+  .lantern button { display: flex; flex-direction: column; align-items: center; padding: 0 10px 6px; border: 0; background: none; color: #14202e; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+  .lantern .sw { position: relative; display: block; width: 62px; height: 143px; transform-origin: 50% 0; }
+  /* two links and a bit of the chain the sign hangs on (wall.css .chain) */
+  .lantern .chain.links { left: 50%; top: -3px; bottom: auto; height: 19px; }
+  .lantern img { position: absolute; left: 0; top: 14px; width: 62px; height: auto; }
+  .lantern .lit { opacity: 0; transition: opacity .5s ease; }
+  .lantern .pool { position: absolute; left: 50%; top: 100px; width: 240px; height: 240px; margin: -120px 0 0 -120px; background: radial-gradient(closest-side, rgba(255, 196, 104, .5), rgba(255, 176, 74, .16) 55%, transparent); opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+  /* a pointer or the keyboard only warms the glass: nothing slides under the hand */
+  .lantern button:is(:hover, :focus-visible) .lit { opacity: .45; }
+  .lantern button:focus-visible { outline: 2px solid #e2bd6a; outline-offset: 3px; border-radius: 3px; }
+  .lantern .tag { position: relative; margin-top: 7px; padding: 1px 9px 2px; border-radius: 2px; background: linear-gradient(#e2bd6a, #b58a3c 55%, #8f6a22); font: italic .875rem/1.35 Georgia, "Times New Roman", serif; letter-spacing: .03em; box-shadow: 0 3px 6px rgba(0, 0, 0, .6); }
+  /* pressed: it is knocked, swings to rest, and is lit as it goes (no flash: one slow ramp) */
+  .lantern.going .sw { animation: lt-swing 1.05s cubic-bezier(.3, .1, .3, 1) both; }
+  .lantern.going button .lit { opacity: 1; }
+  .lantern.going .pool { opacity: 1; transition-duration: 1s; }
+  @keyframes lt-swing { 0% { transform: rotate(0); } 18% { transform: rotate(13deg); } 42% { transform: rotate(-9deg); } 64% { transform: rotate(5deg); } 82% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
+  @media (prefers-reduced-motion: reduce) { .lantern :is(.pool, .lit) { transition: none; } .lantern.going .sw { animation: none; } }
+</style>
