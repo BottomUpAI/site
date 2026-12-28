@@ -102,7 +102,7 @@ export class Crystal {
     for (let dir = 0; dir < 2; dir++) {
       const at = dir ? j : i; if (at !== 0 && at !== N - 1) continue;
       const st = (at === 0 ? 1 : -1) * (dir ? N : 1), top = Math.min(N / 2 - 1, Math.ceil(hn / g));
-      for (let d = 1, x = o + j * N + i + st; d <= top; d++, x += st) { const need = Math.ceil(hn - d * g); if (need <= 0) break; if (h2[x]! < need && !blk[x] && !air[x]) h2[x] = need; }
+      for (let d = 1, x = o + j * N + i + st; d <= top; d++, x += st) { const need = Math.ceil(hn - d * g), a = x - o, xi = a % N, xj = (a - xi) / N; if (need <= 0) break; if (xi > 0 && xj > 0 && xi < N - 1 && xj < N - 1 && h2[x]! < need && !blk[x] && !air[x]) h2[x] = need; }   // (the border lines are the rim's own)
     }
   }
   /** Which edge of the cube a rim cell is on, and how far along it: index into `edge` (12 edges of N samples). */
