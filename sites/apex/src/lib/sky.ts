@@ -157,7 +157,8 @@ export function skyAt(t: Date): Sky {
   let mh = hourAngle - (360 * m.age) / SYNODIC;
   mh = ((((mh + 180) % 360) + 360) % 360) - 180;
   const malt = Math.asin(Math.cos(LAT * RAD) * Math.cos(mh * RAD)) / RAD;
-  const moonVisible = malt > 3 && alt < 4 && m.lit > 0.04;
+  // it is up while it is really up (above 3 degrees), by day as by night: it leaves by setting, not when the sun comes up
+  const moonVisible = malt > 3 && m.lit > 0.04;
   const gel = gelAt(alt, hourAngle < 0);
   const vars = {
     "--sky-top": p.top,

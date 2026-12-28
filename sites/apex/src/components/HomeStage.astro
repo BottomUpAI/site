@@ -63,13 +63,15 @@ const tileSizes = "(max-width: 600px) 40vw, 600px";
 const tileSet = (n: string) => `${url(n, "s")} ${widths.get(`../stage/art/${n}-s.webp`)}w, ${url(n, "l")} ${widths.get(`../stage/art/${n}-l.webp`)}w`;
 const signSizes = `(max-width: 600px) ${Math.round(SIGN.w * 0.4)}vw, min(${SIGN.w}vw, ${SIGN.w * 6.4}px)`;
 const tabUrl = url("tab", "s");
+const drapeUrl = url("drape", "s");
 const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
 ---
 
 <link rel="preload" as="image" imagesrcset={tileSet(SIGN.art)} imagesizes={signSizes} fetchpriority="high" />
 <link rel="preload" as="image" imagesrcset={tileSet("valance")} imagesizes={tileSizes} fetchpriority="high" />
 <link rel="preload" as="image" imagesrcset={tileSet("footlights")} imagesizes={tileSizes} fetchpriority="high" />
-<link rel="preload" as="image" href={tabUrl} fetchpriority="high" />
+<link rel="preload" as="image" href={drapeUrl} fetchpriority="high" />
+<link rel="preload" as="image" href={tabUrl} />
 <section class="scene" id="scene" aria-labelledby="name">
   <div class="stage" id="stage" >
     <div class="skies" aria-hidden="true">
@@ -101,6 +103,8 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
       <div class="p eyes" id="b-eyes" data-depth="3"><Fragment set:html={pic(EYES.art, EYES.w, "pi", true)} /></div>
     </div>
     <i class="lights" aria-hidden="true"></i>
+    {/* the curtains drawn across, while the set is put up: they part, and are drawn up to the tabs at the sides, when everything stands in its place (scripts/opening.ts) */}
+    <i class="drape l" aria-hidden="true"></i><i class="drape r" aria-hidden="true"></i>
     <div class="glow" aria-hidden="true">{[-1, 0, 1].flatMap(() => LAMPS.map(() => <i></i>))}</div>
     {/* the sign: the site's name painted on a board that hangs by two wires from behind the valance. The h1 is the real name (read, searched, and shown if the picture is not) */}
     <div class="sign" id="sign">

@@ -220,6 +220,7 @@ export function startStage(win: Window): Stage | undefined {
   let lastSky: Sky | undefined;
   const root = $("scene")!;
   const matrices: Record<string, Element | null> = {};
+  let first = true;
   const setSky = (sky: Sky) => {
     lastSky = sky;
     for (const [k, v] of Object.entries(sky.vars)) root.style.setProperty(k, v);
@@ -258,12 +259,22 @@ export function startStage(win: Window): Stage | undefined {
       place(moon, sky.moon.x, sky.moon.alt, DISC.moon);
       moon.dataset["placed"] = "1";
     } else if (!moon.dataset["placed"]) place(moon, sky.moon.x, -12, DISC.moon);
-    moon.style.opacity = sky.moon.visible ? "1" : "0";
+    moon.style.opacity = sky.moon.visible ? (0.78 + 0.22 * sky.night).toFixed(2) : "0"; // paler against a day sky
     $("moon-dark")?.setAttribute("d", moonShadow(sky.moon.lit, sky.moon.waxing, MOON_DISC.r));
+    if (first) {
+      first = false;
+      settled();
+    }
   };
   measure();
   wake();
-  win.setTimeout(() => stage.classList.add("ready"), 50);
+  // `ready`: every board is in its place (the first sky has stood the sun, the moon and the clouds). The opening waits for it (opening.ts); the glides of the sun and the moon begin after it.
+  // (A script that comes after the curtains have parted, on a slow line, finds the hung boards lifted out of sight by the style, and they are lowered on their wires once it has placed them: stage.css.)
+  win.setTimeout(() => stage.classList.add("ready"), 3000); // if no sky ever comes, the stage is not held for ever
+  const settled = () => {
+    win.setTimeout(() => stage.classList.add("ready"), 50);
+    win.setTimeout(() => stage.classList.add("glide"), 6000); // the sun and the moon glide to each minute's place only once any lowering is over
+  };
 
   return {
     sky: setSky,
