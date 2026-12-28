@@ -2,6 +2,7 @@ import type { AstroUserConfig } from "astro";
 import remarkSmartypants from "remark-smartypants";
 import { type AuthorshipOptions, remarkAuthorship } from "./authorship/remark-authorship.ts";
 import { shareCards } from "../../site-tools/share/integration.mjs";
+import { sheetsInHeadIntegration } from "../../site-tools/sheets-in-head.mjs";
 import { rehypeWriteMarkers } from "./rehype-write-markers.ts";
 import { SHIKI } from "./shiki.ts";
 
@@ -41,7 +42,8 @@ export function siteConfig({
   return {
     site,
     // Every page's link-preview picture, drawn after the build (packages/site-tools/share).
-    integrations: [shareCards()],
+    // And no stylesheet left in a page's body, where it would not hold the page back (site-tools/sheets-in-head.mjs).
+    integrations: [shareCards(), sheetsInHeadIntegration()],
     trailingSlash: "always",
     build: {
       format: "directory",
