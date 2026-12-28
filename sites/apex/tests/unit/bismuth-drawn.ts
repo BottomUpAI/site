@@ -19,8 +19,8 @@ const toU = (c: Crystal, p: number[]) => [0, 1, 2].map((k) => c.r[k]![0]! * (p[0
 /** How many separate pieces the drawn metal is in: each active crystal's solid on a grid (voxel = one cell wide, 26-connected, above the floor), and a piece of a child that lies in its parent's solid joins the parent's. */
 export function pieces(cl: Cluster, buf?: Float32Array) {
   buf ??= new Float32Array(AW * AH * 4); cl.pack(buf);
-  const act = cl.active(), id = new Map<number, number>(), root: number[] = [], find = (a: number): number => (root[a] === a ? a : (root[a] = find(root[a]!)));
-  const comps: { crystal: number; size: number; cells: Int32Array; label: number; box?: number[][] }[] = [], per = new Map<number, { lab: Int32Array; d: number; s: number; B: number[]; test: (u: number[]) => boolean }>();
+  const act = cl.active(), root: number[] = [], find = (a: number): number => (root[a] === a ? a : (root[a] = find(root[a]!)));
+  const comps: { crystal: number; size: number; cells: Int32Array; label: number; box?: number[][] | undefined }[] = [], per = new Map<number, { lab: Int32Array; s: number; B: number[] }>();
   for (const c of act) {
     const { half, inC } = drawnTest(cl, c, buf), s = 2 * half / c.N, B = [0, 1, 2].map((k) => { let m = 0; const n2 = c.N * c.N; for (let x = 2 * k * n2; x < (2 * k + 2) * n2; x++) if (c.h[x]! > m) m = c.h[x]!; return c.W0 + DL * (m + 1); });
     const d = B.map((b) => Math.ceil(2 * b / s) + 1), at = (i: number, j: number, k: number) => (i * d[1]! + j) * d[2]! + k, lab = new Int32Array(d[0]! * d[1]! * d[2]!).fill(-1), solid = new Uint8Array(lab.length);
@@ -41,7 +41,7 @@ export function pieces(cl: Cluster, buf?: Float32Array) {
       const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const v of list) { const q = [Math.floor(v / (d[2]! * d[1]!)), Math.floor(v / d[2]!) % d[1]!, v % d[2]!]; for (let a = 0; a < 3; a++) { const x = -B[a]! + (q[a]! + 0.5) * s; lo[a] = Math.min(lo[a]!, x); hi[a] = Math.max(hi[a]!, x); } }
       comps.push({ crystal: c.id, size: drawn, cells: Int32Array.from(list), label: my, box: [lo.map((x) => +x.toFixed(2)), hi.map((x) => +x.toFixed(2))] }); root.push(my);
     }
-    per.set(c.id, { lab, d: 0, s, B, test: inC }); void d;
+    per.set(c.id, { lab, s, B });
   }
   // a piece of one crystal that lies in another's solid is one with that crystal's piece there: first with its parent, then (for what is still apart) with any other
   const link = (comp: (typeof comps)[number], pa: Crystal) => {
@@ -58,7 +58,7 @@ export function pieces(cl: Cluster, buf?: Float32Array) {
   for (const comp of comps) { const c = cl.cr[comp.crystal]!; if (c.parent) link(comp, c.parent); }
   const big = comps.length ? find(comps.reduce((a, b) => (b.size > a.size ? b : a)).label) : -1;
   for (const comp of comps) if (find(comp.label) !== big) for (const o of act) if (find(comp.label) !== big) link(comp, o);
-  const groups = new Map<number, { size: number; crystals: Set<number>; box?: number[][] }>(); for (const comp of comps) { const r = find(comp.label), g = groups.get(r) ?? { size: 0, crystals: new Set<number>(), box: comp.box }; g.size += comp.size; g.crystals.add(comp.crystal); groups.set(r, g); }
+  const groups = new Map<number, { size: number; crystals: Set<number>; box?: number[][] | undefined }>(); for (const comp of comps) { const r = find(comp.label), g = groups.get(r) ?? { size: 0, crystals: new Set<number>(), box: comp.box }; g.size += comp.size; g.crystals.add(comp.crystal); groups.set(r, g); }
   const detail = [...groups.values()].filter((g) => g.size > 0).sort((a, b) => b.size - a.size).map((g) => ({ size: g.size, crystals: [...g.crystals], box: g.box })), sizes = detail.map((g) => g.size), total = sizes.reduce((a, b) => a + b, 0);
   return { pieces: sizes.length, stray: total - (sizes[0] ?? 0), total, sizes, detail };
 }
