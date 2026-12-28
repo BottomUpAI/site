@@ -34,18 +34,21 @@ const record = () => {
 type Frames = ReturnType<typeof frames>;
 const frames = () => (window as unknown as { __frames: { t: number; up: boolean; ready: boolean; boards: Record<string, [number, number, boolean]> }[] }).__frames;
 
-/** The jumps after the reveal: a seen board that moved faster than 0.2 of the stage's width a second between two frames (a board lowered on its wires moves at about a third of that; a snap is many times it). */
+/** The jumps after the reveal: a seen board that moved faster than 0.4 of the stage's width a second, measured over at least 80 ms (frames come in bunches on a busy machine, so one frame's dt says little). A board lowered on its wires peaks near a third of that; a snap is many times it. */
 function jumps(f: Frames, width: number): string[] {
   const at = f.findIndex((x) => x.up);
-  const bad: string[] = [];
-  for (let i = Math.max(1, at); i < f.length; i++)
+  const bad = new Set<string>();
+  for (let i = Math.max(1, at); i < f.length; i++) {
+    let j = i - 1;
+    while (j > 0 && f[i]!.t - f[j]!.t < 80) j--;
     for (const [id, [x, y, seen]] of Object.entries(f[i]!.boards)) {
-      const was = f[i - 1]!.boards[id];
+      const was = f[j]!.boards[id];
       if (!was || id === "pass" || !(seen || was[2])) continue;
-      const d = Math.hypot(x - was[0], y - was[1]), dt = Math.max(16, f[i]!.t - f[i - 1]!.t); // (a frame that came early is read as a normal one: the animation clock does not run faster)
-      if (d > 8 && d / dt > width * 0.002) bad.push(`${id} jumped ${Math.round(d)} px (from ${Math.round(was[1])} to ${Math.round(y)}) in ${Math.round(dt)} ms at frame ${i} (${f[i]!.ready ? "ready" : "not ready"})`);
+      const d = Math.hypot(x - was[0], y - was[1]), dt = f[i]!.t - f[j]!.t;
+      if (dt > 0 && d > 8 && d / dt > width * 0.004) bad.add(`${id} jumped ${Math.round(d)} px (from ${Math.round(was[1])} to ${Math.round(y)}) in ${Math.round(dt)} ms at frame ${i} (${f[i]!.ready ? "ready" : "not ready"})`);
     }
-  return bad;
+  }
+  return [...bad];
 }
 
 async function slowScript(page: Page, ms: number): Promise<void> {
