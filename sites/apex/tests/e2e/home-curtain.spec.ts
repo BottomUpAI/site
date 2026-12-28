@@ -8,22 +8,24 @@ import { FIXTURE_NOW, serveLive } from "./live-fixtures";
 test.skip(process.env["LOOK"] !== "chart", "the stage is the chart look's");
 test.use({ storageState: { cookies: [], origins: [] }, timezoneId: "Asia/Tokyo", viewport: { width: 390, height: 844 } });
 
-/** Every frame, the place of every board that is seen: [id, x, y, opacity, visible]. Written by the page itself, so a jump between two frames cannot be missed by the test's own pace. */
+/** Every frame, the place of every board: [x, y, seen, how far it still has to be lowered (undefined: it is not on its wires)]. Written by the page itself, so a jump between two frames cannot be missed by the test's own pace. */
 const record = () => {
   const sel = ".p, .hang, #coast, .row, .far-ship";
-  const frames: { t: number; up: boolean; ready: boolean; boards: Record<string, [number, number, boolean]> }[] = [];
+  const frames: { t: number; up: boolean; ready: boolean; boards: Record<string, [number, number, boolean, number | undefined]> }[] = [];
   (window as unknown as { __frames: typeof frames }).__frames = frames;
   const tick = () => {
     const st = document.getElementById("stage");
     if (st) {
-      const box = st.getBoundingClientRect(), boards: Record<string, [number, number, boolean]> = {};
+      const box = st.getBoundingClientRect(), boards: Record<string, [number, number, boolean, number | undefined]> = {};
       let n = 0;
       for (const e of document.querySelectorAll<HTMLElement>(sel)) {
         const r = e.getBoundingClientRect();
         let o = 1;
         for (let n: HTMLElement | null = e; n && n !== st; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
         const seen = getComputedStyle(e).visibility === "visible" && o > 0.05 && r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
-        boards[e.id || `${e.className}#${n++}`] = [r.x, r.y, seen];
+        // on its wires: a slow transition of its `translate` (a second at least) is under way, and this is what is left of it
+        const lowered = e.classList.contains("hang") && e.getAnimations().some((a) => (a as CSSTransition).transitionProperty === "translate" && Number(a.effect?.getTiming().duration) >= 1000);
+        boards[e.id || `${e.className}#${n++}`] = [r.x, r.y, seen, lowered ? Number.parseFloat(getComputedStyle(e).translate.split(" ")[1] ?? "0") || 0 : undefined];
       }
       frames.push({ t: performance.now(), up: st.classList.contains("up"), ready: st.classList.contains("ready"), boards });
     }
@@ -32,39 +34,48 @@ const record = () => {
   requestAnimationFrame(tick);
 };
 type Frames = ReturnType<typeof frames>;
-const frames = () => (window as unknown as { __frames: { t: number; up: boolean; ready: boolean; boards: Record<string, [number, number, boolean]> }[] }).__frames;
+const frames = () => (window as unknown as { __frames: { t: number; up: boolean; ready: boolean; boards: Record<string, [number, number, boolean, number | undefined]> }[] }).__frames;
 
-/** The jumps after the reveal: a seen board that moved faster than 0.4 of the stage's width a second, measured over at least 80 ms (frames come in bunches on a busy machine, so one frame's dt says little). A board lowered on its wires peaks near a third of that; a snap is many times it. */
+/** The jumps after the reveal: a seen board that moved faster than 0.4 of the stage's width a second, measured over at least 80 ms (frames come in bunches on a busy machine, so one frame's dt says little). A board lowered on its wires peaks near a third of that; a snap is many times it.
+ * A board on its wires is judged by the place it is lowered to, which may not move at all: how evenly the lowering is drawn is the browser's doing, not the page's. (A WebKit with no graphics chip, under load, draws
+ * nothing for seconds, and its animations' clock runs up to 2.4 s behind and catches up in leaps: recorded on Dec 28.) A board put in place with no lowering, which was the fault, is judged by where it stands. */
 function jumps(f: Frames, width: number): string[] {
   const at = f.findIndex((x) => x.up);
   const bad = new Set<string>();
   for (let i = Math.max(1, at); i < f.length; i++) {
     let j = i - 1;
     while (j > 0 && f[i]!.t - f[j]!.t < 80) j--;
-    for (const [id, [x, y, seen]] of Object.entries(f[i]!.boards)) {
+    for (const [id, [x, nowY, seen, left]] of Object.entries(f[i]!.boards)) {
       const was = f[j]!.boards[id];
+      const wires = was?.[3] !== undefined || left !== undefined;
+      const y = wires ? nowY - (left ?? 0) : nowY;
       if (!was || id === "pass" || !(seen || was[2])) continue;
-      const d = Math.hypot(x - was[0], y - was[1]), dt = f[i]!.t - f[j]!.t;
-      if (dt > 0 && d > 8 && d / dt > width * 0.004) bad.add(`${id} jumped ${Math.round(d)} px (from ${Math.round(was[1])} to ${Math.round(y)}) in ${Math.round(dt)} ms at frame ${i} (${f[i]!.ready ? "ready" : "not ready"})`);
+      const wasY = wires ? was[1] - (was[3] ?? 0) : was[1];
+      const d = Math.hypot(x - was[0], y - wasY), dt = f[i]!.t - f[j]!.t;
+      if (dt > 0 && d > 8 && d / dt > width * 0.004) bad.add(`${id} jumped ${Math.round(d)} px (from ${Math.round(wasY)} to ${Math.round(y)}${wires ? ", the place it is lowered to" : ""}) in ${Math.round(dt)} ms at frame ${i} (${f[i]!.ready ? "ready" : "not ready"})`);
     }
   }
   return [...bad];
 }
 
-async function slowScript(page: Page, ms: number): Promise<void> {
+/** `late`: how late the page's own script comes; "parted": only once the curtains have parted without it (its longest wait is over), whatever the machine's pace. */
+async function slowScript(page: Page, late: number | "parted"): Promise<void> {
   await page.clock.setFixedTime(FIXTURE_NOW);
   await serveLive(page, FIXTURE_NOW);
   // the page's own script (the stage's mover) is late; the opening's own entry is not
   await page.route(/\/_astro\/.*\.js$/, async (route) => {
-    if (!/HomeStage\.astro/.test(route.request().url())) await new Promise((r) => setTimeout(r, ms));
+    if (!/HomeStage\.astro/.test(route.request().url())) {
+      if (late === "parted") await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 60_000 }).catch(() => undefined);
+      await new Promise((r) => setTimeout(r, late === "parted" ? 1_500 : late));
+    }
     await route.continue().catch(() => undefined);
   });
   await page.addInitScript(() => sessionStorage.removeItem("stage-opened"));
   await page.addInitScript(record);
 }
 
-for (const late of [9_000, 17_000]) {
-  test(`(touch) the page's script ${late / 1000} s late: the curtains stay closed (or part and the set is lowered in), and no board jumps after the reveal`, async ({ page, viewport }) => {
+for (const late of [9_000, "parted"] as const) {
+  test(`(touch) the page's script ${late === "parted" ? "later than the curtains wait" : `${late / 1000} s late`}: the curtains stay closed (or part and the set is lowered in), and no board jumps after the reveal`, async ({ page, viewport }) => {
     test.setTimeout(90_000);
     await slowScript(page, late);
     await page.goto("/", { waitUntil: "commit" });
@@ -79,7 +90,7 @@ for (const late of [9_000, 17_000]) {
     expect(card.clip, "the cloth is drawn across: its edge is straight").not.toBe("none");
     expect(card.signAbove).toBe(true);
     expect(card.tab, "the painted tab curtains are not shown while the cloth is across").toBe("0");
-    if (late < 14_000) {
+    if (late !== "parted") {
       // the script is on its way: the curtains do not part before the stage has put every board in place
       await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 40_000 });
       expect(await page.evaluate(() => document.getElementById("stage")!.classList.contains("ready"))).toBe(true);
@@ -90,8 +101,8 @@ for (const late of [9_000, 17_000]) {
     expect(f.length, "frames were recorded").toBeGreaterThan(20);
     expect(jumps(f, viewport!.width)).toEqual([]);
     // drawn up: the cloth is gone, the painted tab curtains stand
-    const end = await page.evaluate(() => ({ cloth: getComputedStyle(document.querySelector(".drape.l")!).opacity, tab: getComputedStyle(document.querySelector(".tab.l")!).opacity }));
-    expect(end).toEqual({ cloth: "0", tab: "1" });
+    const end = () => page.evaluate(() => ({ cloth: getComputedStyle(document.querySelector(".drape.l")!).opacity, tab: getComputedStyle(document.querySelector(".tab.l")!).opacity }));
+    await expect.poll(end, { timeout: 15_000 }).toEqual({ cloth: "0", tab: "1" }); // (polled: when WebKit has drawn nothing for seconds it gives a finished fade's old value for a second more)
   });
 }
 

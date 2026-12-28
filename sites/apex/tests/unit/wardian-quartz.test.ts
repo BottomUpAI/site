@@ -220,5 +220,5 @@ describe("quartz: the light", () => {
       seen.add(rigOf(seed).lights.map((l) => Math.round(l.az)).join());
     }
     expect(seen.size).toBeGreaterThan(20);
-  });
+  }, 120_000);   // 24 whole lights are drawn: about ten seconds alone, over thirty on a busy machine
 });
