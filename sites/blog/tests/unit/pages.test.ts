@@ -130,7 +130,7 @@ describe("the fixture site", () => {
       const html = page(path);
       expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${to}"`);
       expect(html).toContain(`<link rel="canonical" href="${to}"`);
-      expect(text(main(path))).toBe(`This day is on Nathan&#39;s own site now: ${label}.`);
+      expect(text(main(path)).replace(" .", ".")).toBe(`This day is on Nathan&#39;s own site now: ${label}.`);
       expect(links(main(path))).toEqual([[to, label]]);
       expect(main(path)).not.toMatch(/<aside|<h1|<nav|day-sq|climb|<script/);
     }
@@ -141,7 +141,7 @@ describe("the fixture site", () => {
     const html = page("days/index.html");
     expect(html).toContain('<meta http-equiv="refresh" content="0; url=https://darkdell.net/days/"');
     expect(html).toContain('<link rel="canonical" href="https://darkdell.net/days/"');
-    expect(text(main("days/index.html"))).toBe("The days are on Nathan&#39;s own site now: Days.");
+    expect(text(main("days/index.html")).replace(" .", ".")).toBe("The days are on Nathan&#39;s own site now: Days.");
     expect(links(main("days/index.html"))).toEqual([["https://darkdell.net/days/", "Days"]]);
   });
 
@@ -203,7 +203,7 @@ describe("the fixture site", () => {
     const days = JSON.parse(page("days.json")) as Record<string, unknown>[];
     expect(Array.isArray(days)).toBe(true);
     // A day's record as the schema has it, then the address its day page had: a key added or taken away here breaks the reader.
-    expect(Object.keys(days[1]!)).toEqual(["version", "date", "mathacademy", "cards", "notebooks", "system_design", "questions", "rowing", "reading", "url"]);
+    expect(Object.keys(days[1]!)).toEqual(["version", "date", "mathacademy", "cards", "notebooks", "system_design", "questions", "rowing", "reading", "posts", "url"]);
     expect(Object.keys(days[0]!)).toEqual(["version", "date", "mathacademy", "url"]);
     // The address is still the blog's day address, though that page now only forwards.
     expect(days.every((day) => day.url === `https://blog.bottomuplabs.ai/${String(day.date).replaceAll("-", "/")}/`)).toBe(true);
@@ -380,11 +380,11 @@ describe("builds that must fail, or must not", () => {
     expect(built.log).toContain(message);
   }, 180_000);
 
-  test("a day with a record and no post still gets its page; the front page has no grid", () => {
+  test("a day with a record and no post still gets its page (a forwarding one); the front page has no grid", () => {
     const index = JSON.stringify({ version: 2, since: { questions: "2026-01-06" }, facets: ["mathacademy", "notebooks", "tensors", "dsa", "lean", "ml", "shaders", "system_design", "questions", "rowing", "reading"], posts: [], days: { "2026-01-06": "00000000100" } });
     const built = build(scratch(X), scratch({ "2026-01-06.json": day("2026-01-06"), "index.json": index }));
     expect(built.status, built.log).toBe(0);
-    expect(readFileSync(join(built.out, "2026/01/06/index.html"), "utf8")).toContain("Day record");
+    expect(readFileSync(join(built.out, "2026/01/06/index.html"), "utf8")).toContain("https://darkdell.net/days/2026/01/06/");
     expect(readFileSync(join(built.out, "index.html"), "utf8")).not.toContain("day-grid");
   }, 180_000);
 

@@ -1,6 +1,6 @@
 ---
 // Home is the dashboard, one scroll with time as distance: the newest journal
-// line (an agent's), the day's slots, the line of days, the timeline's coarser rows, then the
+// line (an agent's), the day's slots, the timeline's coarser rows, then the
 // council's slots (the lean band: the agents working now, the strip of hours and one
 // sentence; then up to four turns), the systems' (a signal hoist) and the
 // incidents' (log lines), then the agents' side's one source-and-time line. Each band but the journal line and the council's
@@ -9,8 +9,6 @@
 // drawn here; the live slots stay empty and hidden until the live script
 // fills them.
 import Cards from "@bottomuplabs/ui/Cards.astro";
-import DayLine from "@bottomuplabs/ui/DayLine.astro";
-import { BLOG, type Day, type DayIndex } from "@bottomuplabs/ui/days";
 import type { Shown } from "@bottomuplabs/ui/timeline/load";
 import "@bottomuplabs/ui/styles/home.css";
 import "@bottomuplabs/ui/styles/agents-tokens.css";
@@ -37,14 +35,12 @@ interface Props {
   name: string;
   /** The newest journal entry, an agent's own line (lib/latest-journal.ts). */
   latest: LatestEntry | undefined;
-  days: Day[];
-  index: DayIndex | undefined;
   entries: Shown[];
   /** This month, "YYYY-MM", for the timeline's month row. */
   month: string;
 }
 
-const { name, latest, days, index, entries, month } = Astro.props;
+const { name, latest, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
 // Only a build with LOOK=chart carries the stage and its pictures: __CHART__ is false elsewhere, so the import is dropped from the bundle.
@@ -70,13 +66,6 @@ const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : unde
 <Latest latest={latest} />
 <Cards />
 <Band word="today" live><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
-{
-  index !== undefined && (
-    <Band word="days">
-      <DayLine days={days} index={index} href={`${BLOG}/days/`} />
-    </Band>
-  )
-}
 {
   entries.length > 0 && (
     <Band word="timeline">

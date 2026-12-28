@@ -13,12 +13,17 @@ import Marks from "../../components/learning/Marks.astro";
 import Schoolroom from "../../components/learning/Schoolroom.astro";
 import { type Card, STACK, STATE_LABELS, fmt, loadLearning, shortDay, subjectPath } from "../../lib/learning";
 import { words } from "../../lib/learning-words";
+import DayLine from "@bottomuplabs/ui/DayLine.astro";
+import { loadDays } from "@bottomuplabs/ui/days";
 import { chartLook } from "@bottomuplabs/ui/nav";
+import { daysDir } from "../../lib/days-dir.ts";
 import "../../styles/learning.css";
 import "../../rooms/room.css";
 import "../../rooms/rehearsal-room.css";
 
 const L = loadLearning();
+// The line of days: the signal flags, newest at the right, leading to his days on darkdell.net.
+const { days, index } = loadDays(daysDir());
 const entry = await getEntry("learning", "window");
 const w = words(entry, "How the agents are teaching Nathan: cards settled and missed, reviews day by day, and a row for every subject and notebook.");
 const Words = entry && w.show ? (await render(entry)).Content : undefined;
@@ -58,6 +63,13 @@ const stands = [figures.slice(0, half), figures.slice(half)].filter((g) => g.len
             </div>
           ))}
         </section>
+
+        {index !== undefined && (
+          <div class="paper rh-words rh-days">
+            <p>One flag a day, with a band for each kind of work done on it.</p>
+            <DayLine days={days} index={index} href="https://darkdell.net/days/" />
+          </div>
+        )}
 
         <h2>Subjects</h2>
         <div class="rh-subjects paper wide">
