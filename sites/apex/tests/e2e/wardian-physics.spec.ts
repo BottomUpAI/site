@@ -76,7 +76,7 @@ for (const drawer of ["bismuth", "quartz"]) {
     await page.evaluate(() => { (window as unknown as { __wc: { spec: { spin: number } } }).__wc.spec.spin = 0; });   // the picture must change because the crystal grew, not because it turns
     await grow(page, 1);
     const a = await page.locator("canvas.wc-canvas").screenshot();
-    const p = await grow(page, drawer === "bismuth" ? 7000 : 600);
+    const p = await grow(page, drawer === "bismuth" ? 2500 : 600);
     expect(p).toBeGreaterThan(0.2);
     expect((await page.locator("canvas.wc-canvas").screenshot()).equals(a)).toBe(false);
   });
