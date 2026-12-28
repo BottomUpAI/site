@@ -14,7 +14,6 @@
     "./authorship/Turn.astro": "./src/authorship/Turn.astro",
     "./Base.astro": "./src/Base.astro",
     "./Cards.astro": "./src/Cards.astro",
-    "./DayGlyph.astro": "./src/DayGlyph.astro",
     "./DayLine.astro": "./src/DayLine.astro",
     "./SiteNav.astro": "./src/SiteNav.astro",
     "./Text.astro": "./src/Text.astro",

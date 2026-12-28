@@ -10,9 +10,9 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
 const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
-/** The bands' words (his calls, Dec 21); the live script fills all but days and timeline. */
+/** The bands' words (his calls, Dec 21); the live script fills all but timeline. */
 const BUILD_WORDS = ["builds"];
-const WORDS = ["today", "days", "timeline", ...BUILD_WORDS, "council", "systems", "incidents"];
+const WORDS = ["today", "timeline", ...BUILD_WORDS, "council", "systems", "incidents"];
 const LIVE_WORDS = ["today", "council", "systems", "incidents"];
 
 test.use({ timezoneId: "Asia/Tokyo" });
@@ -131,10 +131,10 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       expect(room).toEqual(SLOTS.map((id) => [id, "none", 0]));
       // A band with nothing to show hides with its word; the council band, once every feed has had its turn, says "not reported" once.
       await expect(page.locator("#council-line")).toHaveText("not reported"); // after every try, so the wait is the retrying kind
-      expect(await shownWords(page)).toEqual(["days", "timeline", ...BUILD_WORDS, "council"]);
+      expect(await shownWords(page)).toEqual(["timeline", ...BUILD_WORDS, "council"]);
       for (const word of LIVE_WORDS.filter((w) => w !== "council")) await expect(page.locator(`.band[data-band="${word}"]`)).toBeHidden();
       await expect(page.locator("#latest")).toBeVisible();
-      await expect(page.locator(".day-line")).toBeVisible();
+      await expect(page.locator(".day-line")).toHaveCount(0);
       expect(errors).toEqual([]);
     });
   }
@@ -185,7 +185,7 @@ test("no visible text appears outside cards and the journal line, before and aft
   await still.goto("/");
   await expect(still.locator("#latest")).toBeVisible();
   expect(await strayText(still)).toEqual([]);
-  expect(await shownWords(still)).toEqual(["days", "timeline", ...BUILD_WORDS]);
+  expect(await shownWords(still)).toEqual(["timeline", ...BUILD_WORDS]);
   await before.close();
 
   await serveLive(page, NOW);
@@ -432,7 +432,7 @@ test.describe("each filled slot is one Tab stop", () => {
       if (here === "end") break;
       seen.push(here);
     }
-    // Each slot once (the council band's skip link and the line of days are "other").
+    // Each slot once (the council band's skip link is "other").
     expect(seen.filter((s) => s !== "other")).toEqual(SLOTS.filter((id) => seen.includes(id)));
     expect(new Set(seen.filter((s) => s !== "other"))).toEqual(new Set(SLOTS));
     // Home was ~100 stops with these fixtures (181 live marks on the real feeds): now 60, the footer's links included.
@@ -569,25 +569,6 @@ test.describe("each filled slot is one Tab stop", () => {
     await expect(page.locator("#lights > .light")).toHaveCount(6);
     expect(await page.locator("#lights [tabindex='0']").count()).toBe(1);
     expect(await page.locator("#dots [tabindex='0']").count()).toBe(1);
-  });
-
-  test("the line of days is one Tab stop, outside every roving row", async ({ page }) => {
-    await serveLive(page, NOW);
-    await open(page);
-    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
-    expect(await page.locator("[data-row] .dl, .day-line [data-row]").count()).toBe(0);
-    const link = page.getByRole("link", { name: /^Days, .* to .*: all the days/ });
-    await expect(link).toHaveCount(1);
-    expect(await link.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(0);
-    // The latest fourteen days on a phone, twenty-four from 36rem.
-    const shown = () => page.locator(".dl-flags > *").evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== "none").length);
-    await page.setViewportSize({ width: 390, height: 844 });
-    expect(await shown()).toBe(14);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    expect(await shown()).toBe(24);
-    await link.focus();
-    await expect(link).toBeFocused();
-    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 });
 

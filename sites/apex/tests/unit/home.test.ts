@@ -1,4 +1,4 @@
-// Home is the dashboard: the newest journal line (an agent's), the line of days, the timeline's coarser
+// Home is the dashboard: the newest journal line (an agent's), the timeline's coarser
 // rows, and empty slots the live script fills, each band under one quiet word.
 // Nothing else shows as text.
 import { spawnSync } from "node:child_process";
@@ -10,29 +10,25 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { beforeAll, describe, expect, test } from "vitest";
 import { parse } from "yaml";
-import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Home from "../../src/components/Home.astro";
 import { latestJournal } from "../../src/lib/latest-journal";
 
 const site = fileURLToPath(new URL("../..", import.meta.url));
 const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
-const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
+const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 
 const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-line", "council-today", "lights", "incidents", "agents-asof"];
 /** The bands' words, in page order (his calls, Dec 21). */
-const WORDS = ["today", "days", "timeline", "builds", "council", "systems", "incidents"];
+const WORDS = ["today", "timeline", "builds", "council", "systems", "incidents"];
 
 type Props = Parameters<typeof Home>[0];
 
 function props(over: Partial<Props> = {}): Props {
-  const { days, index } = loadDays(DAYS);
   return {
     name: "Nathan Douglas",
     latest: latestJournal(JOURNALS),
-    days,
-    index,
     entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }),
     month: "2026-12",
     ...over,
@@ -105,7 +101,8 @@ test("each band has its one word, in page order, hidden from screen readers", as
     expect(band.getAttribute("role"), band.getAttribute("data-band")!).toBe(live ? "group" : null);
     expect(band.getAttribute("aria-label"), band.getAttribute("data-band")!).toBe(live ? band.getAttribute("data-band") : null);
   }
-  expect(doc.querySelector('[data-band="days"] .day-line')!.getAttribute("aria-label")).toMatch(/^Days, /);
+  // The line of days is on the Learning page now (day-line.test.ts); home has none.
+  expect(doc.querySelector(".day-line, [data-band=\"days\"]")).toBeNull();
   expect(doc.querySelector('[data-band="timeline"] .rows')!.getAttribute("aria-label")).toBe("Timeline, by month and year");
   // The journal line and the council's turns have their own labels, and no word.
   expect(doc.querySelector("#latest")!.closest(".band")).toBeNull();
@@ -115,12 +112,11 @@ test("each band has its one word, in page order, hidden from screen readers", as
   expect(slots("council")).toEqual(["agents-now", "agents-hours", "council-line"]);
   expect(slots("systems")).toEqual(["lights"]);
   expect(slots("incidents")).toEqual(["incidents"]);
-  expect(doc.querySelector('[data-band="days"] > .band-body > .day-line')).not.toBeNull();
   expect(doc.querySelector('[data-band="timeline"] > .band-body > .rows')).not.toBeNull();
 });
 
-test("a band with no data isn't drawn: no grid, no days word; no entries, no timeline word", async () => {
-  const doc = await render({ index: undefined, entries: [] });
+test("a band with no data isn't drawn: no entries, no timeline word", async () => {
+  const doc = await render({ entries: [] });
   expect([...doc.querySelectorAll("main > .band")].map((b) => b.getAttribute("data-band"))).toEqual(["today", "builds", "council", "systems", "incidents"]);
   expect(strayText(doc)).toEqual([]);
 });
@@ -164,7 +160,7 @@ test("his greeting and his day line are not on home", async () => {
   expect(doc.body.textContent).not.toMatch(/I'm Nate|✎/);
 });
 
-test("the page order: hidden name, journal line, top slots, grid, rows, the rest of the slots", async () => {
+test("the page order: hidden name, journal line, top slots, rows, the rest of the slots", async () => {
   const doc = await render();
   const order = [...doc.querySelectorAll("main > :not(template, script), main > .band > .band-body > *")].map((el) =>
     el.classList.contains("band") ? `band ${el.getAttribute("data-band")}` : el.id === "" ? el.className.split(" ")[0] : `#${el.id}`,
@@ -176,8 +172,6 @@ test("the page order: hidden name, journal line, top slots, grid, rows, the rest
     "#dots",
     "#cards",
     "#notebook",
-    "band days",
-    "day-line",
     "band timeline",
     "rows",
     "band builds",

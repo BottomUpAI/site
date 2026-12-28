@@ -2,14 +2,14 @@
 
 The apex home page (`sites/apex/src/pages/index.astro`, body in
 `sites/apex/src/components/Home.astro`) is a dashboard with no captions: his
-line, the day, the line of days (a row of signal flags that leads to the blog's `/days/`), the timeline's coarser rows, the council and
+line, the day, the timeline's coarser rows, the council and
 the systems. Each band has one quiet word in the label column, where a turn's
-label sits (`Band.astro`): `today`, `days`, `timeline`, `council`, `systems`,
-`incidents`. His line keeps its ✎ NATHAN label and the council's turns their
+label sits (`Band.astro`): `today`, `timeline`, `council`, `systems`,
+`incidents`. (The line of days left the front page on Dec 27, 2026; it is on Learning.) His line keeps its ✎ NATHAN label and the council's turns their
 office labels. A band with nothing to show hides with its word. The words are
 for the eye only (`aria-hidden`); each mark has its own accessible name. Every
 figure is a mark whose value, time and source show in a card on hover or
-focus. The build draws what it knows (his line, the line of days, the
+focus. The build draws what it knows (his line and the
 timeline rows). Everything else comes from live snapshots, which a script on
 the page fetches after load.
 
@@ -59,7 +59,7 @@ in the row (`keepPosition`); `watchRoving` settles
 every row again when the window is resized. `#council-today` is one row of every
 turn's rail and check mark in document order: one stop for the slot, and an
 arrow steps rail, check mark, next rail. Names, cards, hover and tap are
-unchanged, and the line of days (one link) is not in a row. A screen
+unchanged. A screen
 reader's browse mode may take the arrow keys for itself and never pass them to
 the page; the marks stay reachable there by its own commands. The rows have no
 `toolbar` or `grid` role, since that would add words the page does not have.

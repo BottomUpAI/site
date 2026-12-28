@@ -67,3 +67,14 @@ test("timeline.json carries no file paths", async () => {
   expect(text).not.toContain(FIXTURES);
   expect(text).not.toMatch(/\.md"/);
 });
+
+// Darkdell is built from /timeline.json and from the blog's /days.json (the days left the blog for darkdell.net, these two stayed): same address, same shape.
+test("timeline.json keeps its shape: {entries: [...]}, and each entry the keys it has always had", async () => {
+  const body = (await (await call()).json()) as { entries: Record<string, unknown>[] };
+  expect(Object.keys(body)).toEqual(["entries"]);
+  const keys = new Set(body.entries.flatMap((e) => Object.keys(e)));
+  // Every key any fixture entry carries; the schema (packages/ui/src/timeline/schema.ts) is the rest.
+  expect([...keys].sort()).toEqual(["author", "date", "description", "end", "href", "id", "kind", "source", "tags", "title", "voice", "words"]);
+  expect(Object.keys(body.entries.find((e) => e["id"] === "fixture-span")!)).toContain("words");
+  expect(Object.keys((body.entries.find((e) => e["id"] === "fixture-span")!["words"]) as object)).toEqual(["markdown"]);
+});

@@ -5,14 +5,12 @@ import { fileURLToPath } from "node:url";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
-import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Home from "../../src/components/Home.astro";
 import { latestJournal } from "../../src/lib/latest-journal";
 
 const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
-const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 const PUBLIC_THINGS = fileURLToPath(new URL("../fixtures/public-things.json", import.meta.url));
 
 let before: { look?: string | undefined; things?: string | undefined };
@@ -29,9 +27,8 @@ afterAll(() => {
 });
 
 async function render(): Promise<Document> {
-  const { days, index } = loadDays(DAYS);
   const html = await (await AstroContainer.create()).renderToString(Home, {
-    props: { name: "Bottom-Up Labs", latest: latestJournal(JOURNALS), days, index, entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
+    props: { name: "Bottom-Up Labs", latest: latestJournal(JOURNALS), entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
   });
   const w = new Window();
   w.document.body.innerHTML = `<main>${html}</main>`;
@@ -48,7 +45,7 @@ describe("home with the chart room", () => {
   });
   test("the bands keep their words and their order; the builds band is Akmon's, in a ◆ turn", async () => {
     const doc = await render();
-    expect([...doc.querySelectorAll(".band > .band-word")].map((w) => w.textContent)).toEqual(["today", "days", "timeline", "builds", "council", "systems", "incidents"]);
+    expect([...doc.querySelectorAll(".band > .band-word")].map((w) => w.textContent)).toEqual(["today", "timeline", "builds", "council", "systems", "incidents"]);
     const builds = doc.querySelector('.band[data-band="builds"]')!;
     expect(builds.querySelector('.turn[data-voice="agent"][data-by="Akmon"]')).not.toBeNull();
     expect(builds.querySelector(".vh")!.textContent).toMatch(/Akmon, an agent/);

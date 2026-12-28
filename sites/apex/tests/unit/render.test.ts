@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import Home from "../../src/components/Home.astro";
@@ -16,7 +15,6 @@ import { https, load, shaped, renderActivity, renderCouncil, renderIncidents, re
 
 const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
-const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 const GOOD = new URL("../../../../packages/ui/tests/live/fixtures/good/", import.meta.url);
 
 /** 09:10 in New York on Dec 21, five minutes after the fixtures' snapshots. */
@@ -31,10 +29,9 @@ const fixture = (feed: string): Json => {
 };
 
 async function home(): Promise<Document> {
-  const { days, index } = loadDays(DAYS);
   const container = await AstroContainer.create();
   const html = await container.renderToString(Home, {
-    props: { name: "Nathan Douglas", latest: latestJournal(JOURNALS), days, index, entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
+    props: { name: "Nathan Douglas", latest: latestJournal(JOURNALS), entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
   });
   const window = new Window();
   window.document.body.innerHTML = `<main>${html}</main>`;
