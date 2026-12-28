@@ -17,12 +17,13 @@ const record = () => {
     const st = document.getElementById("stage");
     if (st) {
       const box = st.getBoundingClientRect(), boards: Record<string, [number, number, boolean]> = {};
+      let n = 0;
       for (const e of document.querySelectorAll<HTMLElement>(sel)) {
         const r = e.getBoundingClientRect();
         let o = 1;
         for (let n: HTMLElement | null = e; n && n !== st; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
         const seen = getComputedStyle(e).visibility === "visible" && o > 0.05 && r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
-        boards[e.id || e.className] = [r.x, r.y, seen];
+        boards[e.id || `${e.className}#${n++}`] = [r.x, r.y, seen];
       }
       frames.push({ t: performance.now(), up: st.classList.contains("up"), ready: st.classList.contains("ready"), boards });
     }
@@ -41,8 +42,8 @@ function jumps(f: Frames, width: number): string[] {
     for (const [id, [x, y, seen]] of Object.entries(f[i]!.boards)) {
       const was = f[i - 1]!.boards[id];
       if (!was || id === "pass" || !(seen || was[2])) continue;
-      const d = Math.hypot(x - was[0], y - was[1]), dt = f[i]!.t - f[i - 1]!.t;
-      if (d > 8 && d / dt > width * 0.002) bad.push(`${id} jumped ${Math.round(d)} px in ${Math.round(dt)} ms at frame ${i} (${f[i]!.ready ? "ready" : "not ready"})`);
+      const d = Math.hypot(x - was[0], y - was[1]), dt = Math.max(16, f[i]!.t - f[i - 1]!.t); // (a frame that came early is read as a normal one: the animation clock does not run faster)
+      if (d > 8 && d / dt > width * 0.002) bad.push(`${id} jumped ${Math.round(d)} px (from ${Math.round(was[1])} to ${Math.round(y)}) in ${Math.round(dt)} ms at frame ${i} (${f[i]!.ready ? "ready" : "not ready"})`);
     }
   return bad;
 }
@@ -72,7 +73,7 @@ for (const late of [9_000, 17_000]) {
     });
     expect(card.up).toBe(false);
     await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector(".drape.l")!).opacity))).toBeGreaterThan(0.9); // (it fades in with the house)
-    void card.opacity;
+    expect(card.clip, "the cloth is drawn across: its edge is straight").not.toBe("none");
     expect(card.signAbove).toBe(true);
     expect(card.tab, "the painted tab curtains are not shown while the cloth is across").toBe("0");
     if (late < 14_000) {

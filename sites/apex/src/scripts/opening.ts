@@ -22,6 +22,7 @@ export function openStage(doc: Document, win: Window): void {
   const stage = doc.getElementById("stage");
   if (!stage) return;
   stage.classList.add("scripted"); // from here the script's limits decide, not the style's fallbacks
+  win.setTimeout(() => stage.classList.add("ready"), 30_000); // if the stage's own script never comes, what is lifted out of sight (stage.css) is not held for ever
   let paused = false;
   let played = false;
   try {

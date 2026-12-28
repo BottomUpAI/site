@@ -524,7 +524,7 @@ export function hFrame(t, o = {}) {
   E.glows.gDoor = [door[0], door[1], gd]; if (gd > 0.02) E.lights.push([door[0], door[1], 330 * L.es * gd]);
   for (const k of ['A', 'B', 'C', 'D']) { const e = E.eyes[k], v = sl.dessOn ? e[2] * (0.86 + 0.1 * a * Math.sin(t * 7 + k.charCodeAt(0))) : 0; E.glows['gEye' + k] = [e[0], e[1], v]; if (v > 0.03) E.lights.push([e[0], e[1], 120 * L.hs * v]); }
   // each neck is lit along its length by its own head's fire (a hole in the dark at every joint, and one at the socket where it leaves the engine), and goes dark as its head is stopped
-  if (sl.dessOn) for (const k of ['A', 'B', 'C', 'D']) { const h = E.heads[k], v = E.eyes[k][2]; if (v < 0.03) continue; const pts = [...h.joints, h.tip]; pts.forEach((q, i) => E.lights.push([q[0], q[1], (i === 0 ? 105 : 80) * L.hs * v])); }
+  if (sl.dessOn) for (const k of ['A', 'B', 'C', 'D']) { const h = E.heads[k], v = E.eyes[k][2]; if (v < 0.03) continue; const j = h.joints, n = j.length > 3 ? 2 : 1, pts = [...j.filter((_q, i) => i % n === 0), h.tip]; pts.forEach((q, i) => E.lights.push([q[0], q[1], (i === 0 ? 105 : 80 * n) * L.hs * v])); } // (every second joint of a long chain: a hole costs a gradient in the mask, redrawn as the neck moves)
   E.glows.gSpark = [E.spark[0], E.spark[1], sl.dessOn ? E.spark[2] : 0];
   E.glows.gTrap = [L.ladder + xd, L.joistY + 30, sl.dessOn ? 0.75 : 0]; if (sl.dessOn) E.lights.push([L.ladder + xd, L.joistY + 30, 300 * ss]); // the grey of the trap above
   E.glows.gFill = [L.engine + xd - 60 * L.es, FEET - 220 * L.es, sl.dessOn ? 0.6 : 0]; // cool light falling through the planks: dark, never black

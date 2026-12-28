@@ -271,7 +271,10 @@ export function startStage(win: Window): Stage | undefined {
   // `ready`: every board is in its place (the first sky has stood the sun, the moon and the clouds). The opening waits for it (opening.ts); the glides of the sun and the moon begin after it.
   // (A script that comes after the curtains have parted, on a slow line, finds the hung boards lifted out of sight by the style, and they are lowered on their wires once it has placed them: stage.css.)
   win.setTimeout(() => stage.classList.add("ready"), 3000); // if no sky ever comes, the stage is not held for ever
-  const settled = () => win.setTimeout(() => stage.classList.add("ready"), 50);
+  const settled = () => {
+    win.setTimeout(() => stage.classList.add("ready"), 50);
+    win.setTimeout(() => stage.classList.add("glide"), 6000); // the sun and the moon glide to each minute's place only once any lowering is over
+  };
 
   return {
     sky: setSky,

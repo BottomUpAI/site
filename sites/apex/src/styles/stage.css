@@ -44,8 +44,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .rig .ring { position: absolute; max-width: none; height: auto; }
 .hang > div, .hang > img { width: 100%; }
 #sun, #moon { left: 0; top: 0; }
-.stage.ready #sun { transition: transform 58s linear; }
-.stage.ready #moon { transition: transform 58s linear, opacity 8s linear; }
+.stage.glide #sun { transition: transform 58s linear; }
+.stage.glide #moon { transition: transform 58s linear, opacity 8s linear; }
 .stage.still #sun, .stage.still #moon, .stage.still .sky { transition: none; }
 .stage.resizing #sun, .stage.resizing #moon { transition: none !important; } /* a new window size is not the passing of time (stage.ts, measure) */
 .phase { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -57,8 +57,8 @@ html[data-look="chart"] body { overflow-x: clip; }
 .strip { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
 .strip .rw { position: absolute; top: 0; clip-path: inset(0 0.7% 0 0.7%); }
 .fill { position: absolute; left: calc(var(--su) * -230); width: calc(var(--su) * 640); bottom: 0; }
-.p { width: 0; height: 0; will-change: transform; visibility: hidden; } /* a board shows only when the mover has put it where it stands (stage.ts writes `visible`): the ship's own is shown by the style, the rest are under the sea until then */
-#b-ship { visibility: visible; }
+.p { width: 0; height: 0; will-change: transform; }
+.stage.scripted .p:not(#b-ship) { visibility: hidden; } /* with script, a board shows only when the mover has put it where it stands (stage.ts writes `visible`); the ship's own is shown by the style. Without script nothing is moved and every board is drawn as it always was */
 /* nothing is moving: boards are drawn once, at rest, so a held stage is the same picture every time */
 .stage.still .p, .stage.still .row { will-change: auto; }
 .p > img.pi { position: absolute; }
@@ -155,10 +155,12 @@ html[data-look="chart"] #latest { margin-top: var(--space-4); }
   .pause { transition: opacity 1s ease 0.5s; }
   /* the boards that hang come in last: one whose picture is not in when the lights come up is lifted out of sight (instantly, under the dark) and lowered on its wires when it is; any other board fades in */
   .hang { transition: translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
-  .stage.ready:not(.still) #sun { transition: transform 58s linear, translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
-  .stage.ready:not(.still) #moon { transition: transform 58s linear, opacity 8s linear, translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
+  .stage.ready:not(.still) :is(#sun, #moon) { transition: opacity 1.6s ease, translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); } /* the sun and the moon that come late are brought up out of the haze, not lowered: WebKit drops a frame of a board that has a transform, a filter and a lowering at once. The glide of their transform is only given later (`glide`, stage.ts) */
+  .stage.glide:not(.still) #sun { transition: transform 58s linear, translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
+  .stage.glide:not(.still) #moon { transition: transform 58s linear, opacity 8s linear, translate 2.4s cubic-bezier(0.25, 0.6, 0.3, 1); }
   .set img, .skies img { transition: opacity 1s ease; }
-  .hang.wait, .stage.up:not(.ready) .hang { translate: 0 calc(var(--su) * -130); transition: none !important; } /* (the second: the curtains parted before the stage's own script had placed the boards (a slow line): they are lowered when it has) */
+  .stage.up:not(.ready):not(.now) :is(#sun, #moon) { translate: none; opacity: 0 !important; transition: none !important; }
+  .hang.wait, .stage.up:not(.ready):not(.now) .hang { translate: 0 calc(var(--su) * -130); transition: none !important; } /* (the second: the curtains parted before the stage's own script had placed the boards (a slow line): they are lowered when it has) */
   .set img.wait, .skies img.wait { opacity: 0; transition: none; }
   .stage.up .lights { opacity: 0; }
   .stage:not(.dressed) .tiles { opacity: 0; animation: cue 0.9s 5s forwards; }
