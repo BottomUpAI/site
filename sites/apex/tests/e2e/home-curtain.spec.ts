@@ -1,0 +1,133 @@
+import { expect, test, type Page } from "@playwright/test";
+import { FIXTURE_NOW, serveLive } from "./live-fixtures";
+
+// The curtains on home's stage (src/scripts/opening.ts, stage.css "the opening"): they stand closed, the sign hung before them as the title, while the set is put up, and they part
+// when every board is in and in its place. Nathan, Dec 28: "sometimes individual sprites are loaded and rendered onscreen before snapping into position."
+// The fault: when the page's own script came late (a slow phone) the lights came up before it had put the sun, the moon and the clouds where they hang, and they were seen to jump.
+// What these hold: at no frame after the reveal does a board stand somewhere it then jumps from (so, on the old page, the test with a late script fails); and the curtains are closed until the set is up.
+test.skip(process.env["LOOK"] !== "chart", "the stage is the chart look's");
+test.use({ storageState: { cookies: [], origins: [] }, timezoneId: "Asia/Tokyo", viewport: { width: 390, height: 844 } });
+
+/** Every frame, the place of every board that is seen: [id, x, y, opacity, visible]. Written by the page itself, so a jump between two frames cannot be missed by the test's own pace. */
+const record = () => {
+  const sel = ".p, .hang, #coast, .row, .far-ship";
+  const frames: { t: number; up: boolean; ready: boolean; boards: Record<string, [number, number, boolean]> }[] = [];
+  (window as unknown as { __frames: typeof frames }).__frames = frames;
+  const tick = () => {
+    const st = document.getElementById("stage");
+    if (st) {
+      const box = st.getBoundingClientRect(), boards: Record<string, [number, number, boolean]> = {};
+      for (const e of document.querySelectorAll<HTMLElement>(sel)) {
+        const r = e.getBoundingClientRect();
+        let o = 1;
+        for (let n: HTMLElement | null = e; n && n !== st; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+        const seen = getComputedStyle(e).visibility === "visible" && o > 0.05 && r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
+        boards[e.id || e.className] = [r.x, r.y, seen];
+      }
+      frames.push({ t: performance.now(), up: st.classList.contains("up"), ready: st.classList.contains("ready"), boards });
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+type Frames = ReturnType<typeof frames>;
+const frames = () => (window as unknown as { __frames: { t: number; up: boolean; ready: boolean; boards: Record<string, [number, number, boolean]> }[] }).__frames;
+
+/** The jumps after the reveal: a seen board that moved faster than 0.2 of the stage's width a second between two frames (a board lowered on its wires moves at about a third of that; a snap is many times it). */
+function jumps(f: Frames, width: number): string[] {
+  const at = f.findIndex((x) => x.up);
+  const bad: string[] = [];
+  for (let i = Math.max(1, at); i < f.length; i++)
+    for (const [id, [x, y, seen]] of Object.entries(f[i]!.boards)) {
+      const was = f[i - 1]!.boards[id];
+      if (!was || id === "pass" || !(seen || was[2])) continue;
+      const d = Math.hypot(x - was[0], y - was[1]), dt = f[i]!.t - f[i - 1]!.t;
+      if (d > 8 && d / dt > width * 0.002) bad.push(`${id} jumped ${Math.round(d)} px in ${Math.round(dt)} ms at frame ${i} (${f[i]!.ready ? "ready" : "not ready"})`);
+    }
+  return bad;
+}
+
+async function slowScript(page: Page, ms: number): Promise<void> {
+  await page.clock.setFixedTime(FIXTURE_NOW);
+  await serveLive(page, FIXTURE_NOW);
+  // the page's own script (the stage's mover) is late; the opening's own entry is not
+  await page.route(/\/_astro\/.*\.js$/, async (route) => {
+    if (!/HomeStage\.astro/.test(route.request().url())) await new Promise((r) => setTimeout(r, ms));
+    await route.continue().catch(() => undefined);
+  });
+  await page.addInitScript(() => sessionStorage.removeItem("stage-opened"));
+  await page.addInitScript(record);
+}
+
+for (const late of [9_000, 17_000]) {
+  test(`(touch) the page's script ${late / 1000} s late: the curtains stay closed (or part and the set is lowered in), and no board jumps after the reveal`, async ({ page, viewport }) => {
+    test.setTimeout(90_000);
+    await slowScript(page, late);
+    await page.goto("/", { waitUntil: "commit" });
+    await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("draped") === true, undefined, { timeout: 30_000 });
+    // closed cloth on the title card, before the set: the curtains stand across, the sign hangs in front of them
+    const card = await page.evaluate(() => {
+      const q = (s: string) => document.querySelector(s)!, st = getComputedStyle;
+      return { up: q("#stage").classList.contains("up"), opacity: st(q(".drape.l")).opacity, clip: st(q(".drape.l")).clipPath, signAbove: Number(st(q(".sign")).zIndex) > Number(st(q(".drape.l")).zIndex), tab: st(q(".tab.l")).opacity };
+    });
+    expect(card.up).toBe(false);
+    await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector(".drape.l")!).opacity))).toBeGreaterThan(0.9); // (it fades in with the house)
+    void card.opacity;
+    expect(card.signAbove).toBe(true);
+    expect(card.tab, "the painted tab curtains are not shown while the cloth is across").toBe("0");
+    if (late < 14_000) {
+      // the script is on its way: the curtains do not part before the stage has put every board in place
+      await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 40_000 });
+      expect(await page.evaluate(() => document.getElementById("stage")!.classList.contains("ready"))).toBe(true);
+    }
+    await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true && document.getElementById("stage")?.classList.contains("ready") === true, undefined, { timeout: 60_000 });
+    await page.waitForTimeout(6_000); // the cloth is drawn up and the late boards are lowered
+    const f = await page.evaluate(frames);
+    expect(f.length, "frames were recorded").toBeGreaterThan(20);
+    expect(jumps(f, viewport!.width)).toEqual([]);
+    // drawn up: the cloth is gone, the painted tab curtains stand
+    const end = await page.evaluate(() => ({ cloth: getComputedStyle(document.querySelector(".drape.l")!).opacity, tab: getComputedStyle(document.querySelector(".tab.l")!).opacity }));
+    expect(end).toEqual({ cloth: "0", tab: "1" });
+  });
+}
+
+test("(touch) when a picture never comes the curtains part anyway, and what is late is lowered on its wires", async ({ page, viewport }) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(FIXTURE_NOW);
+  await serveLive(page, FIXTURE_NOW);
+  await page.addInitScript(() => sessionStorage.removeItem("stage-opened"));
+  await page.addInitScript(record);
+  await page.route(/\/_astro\/(sun|cloud\d)-[sl]\.[\w-]+\.webp$/, () => undefined); // never answered
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 45_000 });
+  await page.waitForTimeout(6_000);
+  expect(jumps(await page.evaluate(frames), viewport!.width)).toEqual([]);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".drape.l")!).opacity)).toBe("0");
+});
+
+test("(touch) a turned window while the set loads: the curtains part on a set standing in its place", async ({ page, viewport }) => {
+  test.setTimeout(90_000);
+  await slowScript(page, 3_000);
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("draped") === true, undefined, { timeout: 30_000 });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 40_000 });
+  await page.waitForTimeout(5_000);
+  expect(jumps(await page.evaluate(frames), 844)).toEqual([]);
+  void viewport;
+});
+
+test("(touch) a second visit in the tab: the short opening still closes and parts the curtains, with no board jumping", async ({ page, viewport }) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(FIXTURE_NOW);
+  await serveLive(page, FIXTURE_NOW);
+  await page.addInitScript(record);
+  await page.goto("/", { waitUntil: "load" });
+  await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 45_000 });
+  await page.goto("/about/", { waitUntil: "load" });
+  await page.goto("/", { waitUntil: "load" });
+  expect(await page.evaluate(() => document.getElementById("stage")!.classList.contains("quick"))).toBe(true);
+  await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 45_000 });
+  await page.waitForTimeout(4_000);
+  expect(jumps(await page.evaluate(frames), viewport!.width)).toEqual([]);
+});

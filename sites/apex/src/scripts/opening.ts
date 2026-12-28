@@ -1,14 +1,14 @@
 // How home's stage opens (HomeStage.astro; the holds are in stage.css, "the opening"): the house first, then the set.
-// The title card stands first: the valance, the footlights and the curtains drawn across, on a dark stage, and the sign lowered on its wires. When
-// the set behind it is in (its pictures decoded, and the stage's own script has set the sun and the sky by the clock), the lights come up
-// over it and the curtains draw back. Nothing here moves a board: it adds classes to #stage (dressed, draped, hung, up), and the style does the rest, by
+// The title card stands first: the valance, the footlights and the curtains drawn across, on a dark stage, and the sign (the title) hung in front of the cloth on
+// its wires. When the set behind it is in and in its place (its pictures decoded, and the stage's own script has put every board where it hangs: it adds `ready`),
+// the curtains part and are drawn up to their tiebacks. Nothing here moves a board: it adds classes to #stage (dressed, draped, hung, up), and the style does the rest, by
 // transitions. Reduced motion, a paused stage, and a page without script have no opening: the stage is whole at once (the style holds
 // nothing then). If this script never runs, the style opens the stage by itself after a while (stage.css).
 const PAUSED = "stage-paused"; // the stage's own pause mark (stage.ts)
 const OFF = "stage-opening"; // "off" in local storage: no opening at all (the tests' hand: it has no control on the page)
 const PLAYED = "stage-opened"; // in session storage once the opening has been played: the next time home is shown in the tab, it is played short
 const HOUSE_MS = 4500; // the longest the title card waits for its pictures
-const SET_MS = 7500; // the longest the lights wait for the set
+const SET_MS = 14000; // the longest the curtains wait for the set (and for the stage's own script, which on a slow phone queues behind the fonts): after it they part anyway, and the script, when it comes, lowers what it places
 const LATE_MS = 9000; // the longest a board that came after the lights is kept waiting
 const BEAT_MS = 500; // the title card is seen this long before the lights come up, when the set came later (not when the opening is played short)
 
@@ -30,16 +30,22 @@ export function openStage(doc: Document, win: Window): void {
     win.sessionStorage.setItem(PLAYED, "1");
   } catch {}
   if (played) stage.classList.add("quick");
-  // a script that comes after the style's own fallbacks have begun (5 s) finds the stage already opening itself: it is shown whole, not darkened again
-  if (paused || win.performance.now() > 5000 || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // a script that comes after the style's own fallbacks have shown the set (8 s) finds the stage already open: it is shown whole, not darkened again
+  if (paused || win.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     stage.classList.add("now", "dressed", "draped", "hung", "up");
+    return;
+  }
+  if (win.performance.now() > 8000) {
+    stage.classList.add("dressed", "draped", "hung", "up");
     return;
   }
   // the house, piece by piece as each comes: the valance and the footlights, the curtains (a background of the style's: its picture is asked for by the same address), the sign
   const loadedAll = (sel: string) => Promise.all([...stage.querySelectorAll<HTMLImageElement>(sel)].map(loaded));
-  const tab = /url\(["']?([^"')]+)/.exec(win.getComputedStyle(stage.querySelector(".tab")!).backgroundImage)?.[1];
-  const cloth = new Image();
-  if (tab) cloth.src = tab;
+  const cloth = (sel: string) => {
+    const u = /url\(["']?([^"')]+)/.exec(win.getComputedStyle(stage.querySelector(sel)!).backgroundImage)?.[1];
+    return u ? Object.assign(new Image(), { src: u }) : undefined;
+  };
+  const drape = cloth(".drape"), tab = cloth(".tab"); // the cloth is on the title card; the tab curtains (the cloth drawn up) come in as it is drawn, so they are in before the curtains part
   // the set: when the stage's script has stood the sun and the sky (it adds `ready`), and the boards that stand have their pictures. The boards that hang
   // (the sun, the clouds) are asked for last; those that are not in by then are flown in on their wires when they come (see `late` below), none popped in.
   const inView = (i: HTMLImageElement) => !i.dataset["srcset"] && i.getClientRects().length > 0 && !i.closest("#sky-dusk, #sky-night");
@@ -49,13 +55,13 @@ export function openStage(doc: Document, win: Window): void {
     const observer = new MutationObserver(check);
     observer.observe(stage, { attributes: true, attributeFilter: ["class"] });
     check();
-  }).then(() => Promise.all(seen().filter((i) => !i.closest(".hang")).map(decoded)));
+  }).then(() => Promise.all([...seen().filter((i) => !i.closest(".hang")).map(decoded), tab ? within(loaded(tab), HOUSE_MS) : undefined]));
   const cue = (name: string, wait: Promise<unknown>) =>
     within(wait, HOUSE_MS).then(() => {
       stage.classList.add(name);
       return win.performance.now();
     });
-  const house = [cue("dressed", loadedAll(".tiles img")), cue("draped", tab ? loaded(cloth) : Promise.resolve()), cue("hung", loadedAll("#sign img"))];
+  const house = [cue("dressed", loadedAll(".tiles img")), cue("draped", drape ? loaded(drape) : Promise.resolve()), cue("hung", loadedAll("#sign img"))];
   const lit = within(ready, SET_MS);
   void Promise.all([...house, lit]).then((done) => {
     const wait = Math.max(0, (stage.classList.contains("quick") ? 0 : BEAT_MS) - (win.performance.now() - Math.max(...(done.slice(0, 3) as number[]))));
