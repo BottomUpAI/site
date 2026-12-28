@@ -10,7 +10,7 @@ const PLAYED = "stage-opened"; // in session storage once the opening has been p
 const HOUSE_MS = 4500; // the longest the title card waits for its pictures
 const SET_MS = 14000; // the longest the curtains wait for the set (and for the stage's own script, which on a slow phone queues behind the fonts): after it they part anyway, and the script, when it comes, lowers what it places
 const LATE_MS = 9000; // the longest a board that came after the lights is kept waiting
-const BEAT_MS = 500; // the title card is seen this long before the lights come up, when the set came later (not when the opening is played short)
+const BEAT_MS = 1000; // the title card is seen this long before the lights come up, when the set came later (not when the opening is played short)
 
 const quiet = (p: Promise<unknown>) => p.catch(() => undefined);
 const within = (p: Promise<unknown>, ms: number) => Promise.race([quiet(p), new Promise((r) => setTimeout(r, ms))]);
