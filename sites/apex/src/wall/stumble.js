@@ -1,4 +1,4 @@
-// stumble.js: the lantern on the Builds wall. A lamplighter's lantern on a bracket; press it and it swings, the light climbs,
+// stumble.js: the lantern on the Builds wall. A lamplighter's lantern on a bracket; press it and it swings and is lit,
 // and you are sent through one door of the wall that opens on something. Pure parts here (tested in tests/unit/wall-stumble.test.ts);
 // the page's script is stumble-run.js.
 

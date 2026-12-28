@@ -59,13 +59,13 @@ describe("the lantern's script", () => {
   const ALL = ["https://a.example/", "https://b.example/", "https://c.example/"];
   const store = new Map<string, string>();
   let assign: ReturnType<typeof vi.fn>;
-  let lamp: { hidden: boolean; classList: { add: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }; getAttribute: () => string | null; querySelector: () => unknown };
+  let lamp: { asleep: boolean; removeAttribute: (n: string) => void; classList: { add: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }; getAttribute: () => string | null; querySelector: () => unknown };
   let click: () => void, pageshow: () => void, still: boolean, dataDoors: string | null, present: boolean;
   const boot = async () => { vi.resetModules(); await import("../../src/wall/stumble-run.js"); };
   beforeEach(() => {
     vi.useFakeTimers(); store.clear(); still = false; present = true; dataDoors = JSON.stringify(ALL);
     assign = vi.fn();
-    lamp = { hidden: true, classList: { add: vi.fn(), remove: vi.fn() }, getAttribute: () => dataDoors, querySelector: () => ({ addEventListener: (e: string, f: () => void) => { if (e === "click") click = f; } }) };
+    lamp = { asleep: true, removeAttribute: (n) => { if (n === "data-asleep") lamp.asleep = false; }, classList: { add: vi.fn(), remove: vi.fn() }, getAttribute: () => dataDoors, querySelector: () => ({ addEventListener: (e: string, f: () => void) => { if (e === "click") click = f; } }) };
     vi.stubGlobal("document", { querySelector: () => (present ? lamp : null) });
     vi.stubGlobal("location", { href: "https://x.example/builds/", assign });
     vi.stubGlobal("matchMedia", () => ({ get matches() { return still; } }));
@@ -76,13 +76,13 @@ describe("the lantern's script", () => {
 
   it("shows the lantern, swings it, then goes through one door", async () => {
     await boot();
-    expect(lamp.hidden).toBe(false);
+    expect(lamp.asleep).toBe(false);
     click();
     expect(lamp.classList.add).toHaveBeenCalledWith("going");
     expect(assign).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1200);
     expect(assign).toHaveBeenCalledTimes(1);
-    expect(ALL).toContain(assign.mock.calls[0][0]);
+    expect(ALL).toContain(assign.mock.calls[0]![0]);
   });
   it("with reduced motion goes at once, with no swing", async () => {
     still = true; await boot();
@@ -107,14 +107,14 @@ describe("the lantern's script", () => {
     click(); vi.advanceTimersByTime(1200);
     expect(assign).toHaveBeenCalledTimes(2);
   });
-  it("stays hidden with no doors, with the page's own address as the only door, or with data that is broken", async () => {
+  it("stays asleep with no doors, with the page's own address as the only door, or with data that is broken", async () => {
     for (const d of ["[]", "not json", JSON.stringify(["https://x.example/builds/"]), JSON.stringify([5, null])]) {
-      dataDoors = d; lamp.hidden = true; await boot();
-      expect(lamp.hidden, d).toBe(true);
+      dataDoors = d; lamp.asleep = true; await boot();
+      expect(lamp.asleep, d).toBe(true);
     }
   });
   it("does nothing on a page with no lantern", async () => {
     present = false; await boot();
-    expect(lamp.hidden).toBe(true);
+    expect(lamp.asleep).toBe(true);
   });
 });

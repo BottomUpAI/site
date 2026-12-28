@@ -1,4 +1,4 @@
-// stumble-run.js: wakes the lantern (markup in src/components/Lantern.astro). Without script the lantern stays hidden and the wall
+// stumble-run.js: wakes the lantern (markup in src/components/Lantern.astro). Without script there is no lantern and the wall
 // reads as before. Pressing it, by hand, finger or keyboard, swings it (CSS) and, after the swing, goes through the chosen door.
 // With reduced motion there is no swing: the door opens at once.
 import { pick } from './stumble.js';
@@ -13,7 +13,7 @@ if (lamp) {
   const here = location.href;
   doors = doors.filter((d) => d !== here);
   if (doors.length) {
-    lamp.hidden = false;
+    lamp.removeAttribute('data-asleep');
     const btn = lamp.querySelector('button');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     let last = ''; try { last = sessionStorage.getItem(KEY) || ''; } catch { /* private mode: no memory of the last door */ }
