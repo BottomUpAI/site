@@ -30,11 +30,12 @@ export function forwardedTo(post: Pick<Post, "url">, setting: Forward = forwardS
 /** The days page on darkdell.net: where /days/ goes, and a day that has no page of its own there. */
 export const DAYS_HOME = `${HOST}days/`;
 
-// Darkdell makes a page for a day at /days/YYYY/MM/DD/, from days.json. These days have none there (looked at Dec 27, 2026; Dec 26 had none yet either, being the day before: left off, its page comes at Darkdell's next build); they go to its days page.
-// A new day on this site goes to its page: the days are built there from days.json, and a day with a page here gets one there at its next build.
+// The days that had a page of their own here go to their page on Darkdell, /days/YYYY/MM/DD/. Two of them have none there (looked at Dec 27, 2026).
+// For a day after LAST_DAY (Dec 26 was public here for one day), Darkdell's page for it comes only at its next build, so it goes to the days page, which always exists.
 const NO_DAY_PAGE = new Set(["2026-10-29", "2026-11-01"]);
+const LAST_DAY = "2026-12-25";
 
 /** Where a day's page goes: its page on Darkdell, or its days page when it has none. */
 export function dayForwardedTo(date: string): string {
-  return NO_DAY_PAGE.has(date) ? DAYS_HOME : `${DAYS_HOME}${date.replaceAll("-", "/")}/`;
+  return date > LAST_DAY || NO_DAY_PAGE.has(date) ? DAYS_HOME : `${DAYS_HOME}${date.replaceAll("-", "/")}/`;
 }
