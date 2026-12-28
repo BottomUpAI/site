@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import scene from "../../src/opera/pieces/the-hydra-of-the-rookery-stair/scene.js";
-import { hPlay, hBoards, hCardAt, hBackTo, hLay, hReadFor, HM, HCARDS, HSTILLS, HCUES, HEND, HL, HT } from "../../src/opera/pieces/the-hydra-of-the-rookery-stair/hydra.js";
+import { hPlay, hBoards, hCardAt, hBackTo, hLay, hReadFor, HM, HCARDS, HSTILLS, HCUES, HEND, HL, HT, MOUTHS } from "../../src/opera/pieces/the-hydra-of-the-rookery-stair/hydra.js";
 import { CUTS, FEET } from "../../src/opera/pieces/the-hydra-of-the-rookery-stair/stage.js";
 import { stageNoise } from "../../src/opera/engine/noise.js";
 
@@ -144,6 +144,36 @@ describe("the necks are lit (Nathan, Dec 28: the heads did not look joined to th
       const mid = F(HT.dieB + 5.5, { cut }).E; // B was stopped first: its neck is dark while A, C and D are still lit
       expect(near(mid, "B"), "B stopped").toBe(0);
       for (const k of "ACD") expect(near(mid, k), `${k} still lit`).toBe(1);
+    });
+  }
+});
+
+// Nathan, twice (Dec 28): "I'm... definitely not seeing the hydra necks joined to the engine." They stood behind it, and its four mouths stood empty.
+const T = HT as unknown as Record<string, number>, mouths = MOUTHS as { x: number; rx: number; y: number; ry: number }[];
+describe("the necks rise out of the engine's mouths", () => {
+  for (const cut of cuts) {
+    test(`${cut}: the engine behind, the necks, then the engine's front with its mouths open; the two in one place`, () => {
+      const by = new Map((hBoards(cut) as { id: string; z: number; art: string; css?: string }[]).map((b) => [b.id, b]));
+      const back = by.get("engine")!, front = by.get("engineF")!;
+      for (const k of "ABCD") { expect(by.get(`n${k}0`)!.z).toBeGreaterThan(back.z); expect(by.get(`n${k}0`)!.z).toBeLessThan(front.z); }
+      expect(front.art).toBe(back.art);
+      expect(front.css).toMatch(/^clip-path:polygon\(/);
+      const { P } = F(T["II"]! + 3, { cut }); expect(P["engineF"]).toEqual(P["engine"]);
+    });
+    test(`${cut}: at every moment each neck's foot is under the near lip of its own mouth, and the neck comes up through the opening`, () => {
+      const m = (HM as unknown as Record<string, { w: number; h: number }>)["engine"]!, es = (hLay(cut) as { es: number }).es;
+      for (let t = T["II"]!; t < T["sl2"]!; t += 0.25) {
+        const { P, E } = F(t, { cut }), [ex, ey] = P["engine"] as [number, number];
+        const at = (q: number[]) => [0.5 - (q[0]! - ex) / (m.w * es), 1 + (q[1]! - ey) / (m.h * es)] as const; // a point on the engine's picture (it stands turned about)
+        const seen = new Set<number>();
+        for (const k of "ABCD") {
+          const j = E["heads"][k].joints as number[][], [x, y] = at(j[0]!), i = mouths.findIndex((q) => Math.abs(q.x - x) < q.rx);
+          expect(i, `${k} at ${t}: over a mouth`).toBeGreaterThanOrEqual(0); seen.add(i);
+          const q = mouths[i]!; expect(y, `${k} at ${t}: under the lip`).toBeGreaterThan(q.y + q.ry + 0.04);
+          const [x2, y2] = at(j[1] ?? E["heads"][k].tip); if (E["life"][k].d === 0) expect(Math.abs(x + ((x2 - x) * (y - q.y)) / (y - y2) - q.x), `${k} at ${t}: through the opening`).toBeLessThan(q.rx * 0.7);
+        }
+        expect(seen.size).toBe(4);
+      }
     });
   }
 });
