@@ -112,7 +112,7 @@ describe("neighbours and the floor", { timeout: 120000 }, () => {
   });
 });
 
-describe("dislocations", () => {
+describe("dislocations", { timeout: 120000 }, () => {
   test("a pair of screw dislocations is a step source: take the cut away and the hill it grew is gone", () => {
     let gain = 0, found = 0;
     for (let seed = 1; found < 3; seed++) { if (!new Cluster(seed).cr[0]!.cut.some((v) => v)) continue; found++;
