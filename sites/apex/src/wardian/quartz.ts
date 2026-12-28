@@ -5,8 +5,8 @@
 // healed cracks) and so colour. At each exit face a share leaves by refraction (three indices, so the edge shows a fringe) and the rest goes on inside as a reflection: up to five exits.
 // A group is up to four crystals from one wall. Each is the same history (the tables are shared) at its own age, turned and leant (a rotation and an origin a crystal); the oldest holds
 // the space where two meet, and where a ray passes from one into the next it crosses a contact face (a faint sheet), so no table, plane list or sample costs more than for one crystal.
-import { program, pass, target, type GL, type Target } from "./gl.ts";
-import { QuartzSim, groupOf, polygons, ZMAX, HMAX, NBIN, NROW, NPLANE, rng, type Member } from "./quartz-model.ts";
+import { program, pass, type GL, type Target } from "./gl.ts";
+import { QuartzSim, groupOf, wallLocal, tiltRow, polygons, ZMAX, HMAX, NBIN, NROW, NPLANE, rng, type Member } from "./quartz-model.ts";
 import { kappa, heatFactors } from "./quartz-colour.ts";
 import { rigOf, bake, EW, EH } from "./quartz-light.ts";
 import type { V } from "./quartz-geom.ts";
@@ -14,7 +14,8 @@ import type { V } from "./quartz-geom.ts";
 export { QuartzSim, candidates, polygons, areaOf } from "./quartz-model.ts";
 const NP = NPLANE, SHARP = 12;
 // backdrop (edge, centre) and rock (dark, light), as the display shows them, and how much the druse of small points glints; one a seed
-const PALETTES = [
+interface Pal { bgA: number[]; bgB: number[]; rkA: number[]; rkB: number[]; spk: number }
+const PALETTES: Pal[] = [
   { bgB: [0.075, 0.095, 0.15], bgA: [0.17, 0.215, 0.32], rkA: [0.02, 0.018, 0.02], rkB: [0.07, 0.06, 0.065], spk: 0.3 },
   { bgB: [0.05, 0.05, 0.055], bgA: [0.2, 0.2, 0.21], rkA: [0.025, 0.025, 0.027], rkB: [0.09, 0.09, 0.095], spk: 0.2 },
   { bgB: [0.07, 0.05, 0.035], bgA: [0.27, 0.2, 0.14], rkA: [0.03, 0.02, 0.015], rkB: [0.11, 0.08, 0.06], spk: 0.4 },
@@ -22,7 +23,7 @@ const PALETTES = [
   { bgB: [0.07, 0.05, 0.075], bgA: [0.26, 0.2, 0.26], rkA: [0.025, 0.02, 0.025], rkB: [0.1, 0.085, 0.1], spk: 0.3 },
   { bgB: [0.3, 0.3, 0.31], bgA: [0.58, 0.58, 0.59], rkA: [0.12, 0.115, 0.115], rkB: [0.3, 0.29, 0.285], spk: 0.1 },
   { bgB: [0.02, 0.02, 0.022], bgA: [0.09, 0.09, 0.1], rkA: [0.015, 0.015, 0.016], rkB: [0.05, 0.048, 0.05], spk: 0.15 },
-] as const;
+];
 
 const DRAW = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
@@ -38,7 +39,7 @@ float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 // the lightbox is a picture (quartz-light.ts), turned with the camera; a rougher surface, or a wider spread of the three colours' directions, reads a coarser mip level
 float lodOf(float s) { return log2(max(s, 0.012) / 0.01227); }
-vec3 envL(vec3 d, float lod) { vec2 q = vec2(yc.x * d.x + yc.y * d.y, -yc.y * d.x + yc.x * d.y); return textureLod(envT, vec2(atan(q.y, q.x) * 0.15915494 + 0.5, asin(clamp(d.z, -1.0, 1.0)) * 0.31830989 + 0.5), lod).rgb; }
+vec3 envL(vec3 d, float lod) { vec2 q = vec2(yc.x * d.x + yc.y * d.y + 1e-6, -yc.y * d.x + yc.x * d.y); return textureLod(envT, vec2(atan(q.y, q.x) * 0.15915494 + 0.5, asin(clamp(d.z, -1.0, 1.0)) * 0.31830989 + 0.5), lod).rgb; }
 vec3 env(vec3 d, float ro) { return envL(d, lodOf(0.012 + ro * 0.7)) / (1.0 + 4.0 * ro); }
 vec3 toL(int c, vec3 v) { return vec3(dot(cR[3 * c].xyz, v), dot(cR[3 * c + 1].xyz, v), dot(cR[3 * c + 2].xyz, v)); }
 vec3 toW(int c, vec3 v) { return cR[3 * c].xyz * v.x + cR[3 * c + 1].xyz * v.y + cR[3 * c + 2].xyz * v.z; }
@@ -125,7 +126,7 @@ vec3 path(vec3 p, vec3 d, int c, float jit) {   // inside the glass: absorbed, s
   vec3 L = vec3(0.0), T = vec3(1.0); float k = 1.0; int nb = 0;
   for (int b = 0; b < 8; b++) {
     vec3 pl_ = toL(c, p - cB[c].xyz), dl_ = toL(c, d); float t0, t1; int i0, i1;
-    if (!bodyL(c, pl_, dl_, t0, t1, i0, i1)) return L + T * k * env(d, 0.0);
+    if (!bodyL(c, pl_, dl_, t0, t1, i0, i1) || i1 < 0) return L + T * k * env(d, 0.0);
     float te = t1; int sw = -1; vec3 cn = vec3(0.0);
     for (int q = 0; q < 4; q++) {   // an older crystal ahead takes the glass over where its face is; failing that, a younger one carries on where this one ends (a contact face either way)
       if (q >= c) break;
@@ -135,7 +136,7 @@ vec3 path(vec3 p, vec3 d, int c, float jit) {   // inside the glass: absorbed, s
     if (sw < 0 && i1 < NP) for (int q = 1; q < 4; q++) {
       if (q >= icl) break; if (q <= c) continue;
       vec3 a = toL(q, p - cB[q].xyz), b2 = toL(q, d); float u0, u1; int j0, j1;
-      if (hitS(q, p, d) && bodyL(q, a, b2, u0, u1, j0, j1) && u0 <= t1 + 1e-3 && u1 > t1 + 1e-3) { sw = q; cn = toW(c, pl[i1].xyz); break; }
+      if (hitS(q, p, d) && bodyL(q, a, b2, u0, u1, j0, j1) && u0 <= t1 + 1e-3 && u1 > t1 + 4e-3) { sw = q; cn = toW(c, pl[i1].xyz); break; }
     }
     float ds = te / float(min(isamp, 32)), amb = 0.3 + 0.35 * env(d, 0.9).g;
     float D0 = dose * (1.0 + gamt * dot(gdir, pl_) * 0.25), D1 = dose * gamt * dot(gdir, dl_) * 0.25 * ds;
@@ -160,8 +161,8 @@ vec3 path(vec3 p, vec3 d, int c, float jit) {   // inside the glass: absorbed, s
       L += T * k * (1.0 - F) * e; k *= F;
       if (k < 0.01) return L;
     }
-    if (++nb >= 5) break;
     d = reflect(d, n); p += d * 1e-3;
+    if (++nb >= 5) break;
   }
   return L + T * k * env(d, 0.0) * 0.5;
 }
@@ -210,7 +211,7 @@ type Cr = { m: Member; d: number[]; alive: boolean[]; top: number; wide: number;
 export class Quartz {
   g: GL; sim = new QuartzSim(1); drawP: WebGLProgram; copyP: WebGLProgram; tpf = 0.7; yaw = 0.7; spin = 0.004; elev = 0.17; roll = 0; samples = 5; mask = 0;
   private grp: Member[] = [{ o: [0, 0, 0], R: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], a: 1 }]; private cs: Cr[] = []; private csAt = -1; private size = 1; private cz = 0.3; private tx = 0; private ty = 0; private up = -1;
-  private pal = PALETTES[0]!;
+  private pal: Pal = PALETTES[0]!;
   private ta: Target; private tb: Target; private tt: Target; private envT: WebGLTexture; private ac: Target[] = []; private f = SHARP; private cache = new Map<number, { alive: boolean[]; top: number; wide: number }>();
   private kap = { a: kappa("amethyst"), c: kappa("citrine"), g: kappa("green"), s: kappa("smoky") };
   constructor(g: GL) {
@@ -229,7 +230,8 @@ export class Quartz {
   }
   start(seed: number) {
     const { gl } = this.g, { r } = rng((seed * 7919 + 31) >>> 0);
-    this.sim = new QuartzSim(seed); this.grp = groupOf(seed); this.samples = this.grp.length > 1 ? 4 : 5;   // a group fills about 1.6 times the pixels of a single point: a sample less, and a wider frame, keep a frame's cost near a single crystal's this.cs = []; this.csAt = -1; this.up = -1; this.f = SHARP; this.cache.clear();
+    this.sim = new QuartzSim(seed); this.grp = groupOf(seed); this.samples = this.grp.length > 1 ? 4 : 5;   // a group fills about 1.6 times the pixels of a single point: a sample less, and a wider frame, keep a frame's cost near a single crystal's
+    this.cs = []; this.csAt = -1; this.up = -1; this.f = SHARP; this.cache.clear();
     this.pal = PALETTES[Math.floor(r() * PALETTES.length)]!;
     this.yaw = 6.283 * r(); this.elev = 0.06 + 0.5 * r() ** 1.6; this.roll = r() < 0.5 ? 0 : (r() - 0.5) * 0.3;   // turned and tilted as the seed says
     gl.bindTexture(gl.TEXTURE_2D, this.envT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, EW, EH, gl.RGBA, gl.FLOAT, bake(rigOf(seed))); gl.generateMipmap(gl.TEXTURE_2D);
@@ -256,7 +258,7 @@ export class Quartz {
     const T = Math.max(...cr.map((c) => tip(c)[2])), mx = cr.reduce((a, c) => a + (c.m.o[0] + tip(c)[0]) / 2, 0) / cr.length, my = cr.reduce((a, c) => a + (c.m.o[1] + tip(c)[1]) / 2, 0) / cr.length;
     const H = Math.max(...cr.map((c) => Math.max(Math.hypot(c.m.o[0] - mx, c.m.o[1] - my) + c.wide, Math.hypot(tip(c)[0] - mx, tip(c)[1] - my) + 0.5 * c.wide)));
     const tz = T * 0.42, sz = (Math.max(T * 0.62, H * 0.95) + 0.3) * (cr.length > 1 ? 1.1 : 1);
-    this.size += (sz - this.size) * 0.3; this.cz += (tz - this.cz) * 0.3; this.tx += (mx - this.tx) * 0.3; this.ty += (my - this.ty) * 0.3;
+    if (!prev) { this.size += (sz - this.size) * 0.3; this.cz += (tz - this.cz) * 0.3; this.tx += (mx - this.tx) * 0.3; this.ty += (my - this.ty) * 0.3; }   // the camera settles in live frames, not while a still is being averaged
     const D = this.size * 3.2, ce = Math.cos(this.elev), se = Math.sin(this.elev), cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), ro = Math.cos(this.roll), rs = Math.sin(this.roll);
     const cam: V = [this.tx + D * ce * cy, this.ty + D * ce * sy, this.cz + D * se], f: V = [-ce * cy, -ce * sy, -se], r0: V = [-sy, cy, 0], u0: V = [-se * cy, -se * sy, ce];
     const r: V = [r0[0] * ro + u0[0] * rs, r0[1] * ro + u0[1] * rs, r0[2] * ro + u0[2] * rs], u: V = [-r0[0] * rs + u0[0] * ro, -r0[1] * rs + u0[1] * ro, -r0[2] * rs + u0[2] * ro];
@@ -266,7 +268,7 @@ export class Quartz {
     let ne = 0;
     sim.p.forEach((q, i) => {
       if (!sim.ever[i]) return;
-      const az = Math.atan2(q.n[1], q.n[0]), tr = q.kind === "m" || q.kind === "t" ? ((Math.round((az * 3) / Math.PI) % 6) + 6) % 6 : -1, hl = q.hill ?? [0, 0];
+      const tr = tiltRow(q), hl = q.hill ?? [0, 0];
       pl.set([q.n[0], q.n[1], q.n[2], i * 16 + (tr + 1) * 2 + (sim.dusty[i] ? 1 : 0)], ne * 4);
       rf.set(q.kind === "b" ? [0.3, -1, hl[0], hl[1]] : [0.003 + 0.03 * (1 - Math.exp(-sim.rate[i]! / 2.5)), q.spiral > 0 ? 0.03 * (q.spiral / (1 + q.spiral)) : 0, hl[0], hl[1]], ne * 4);
       cs.forEach((c, k) => { if (c.alive[i]) dk[ne * 4 + k] = c.d[i]!; });
@@ -275,9 +277,9 @@ export class Quartz {
     cs.forEach((c, k) => {
       const R = c.m.R; for (let a = 0; a < 3; a++) cR.set([...R[a]!, 0], (3 * k + a) * 4);
       const mid: V = [0, 0, c.top / 2], wc: V = [R[0][0] * mid[0] + R[1][0] * mid[1] + R[2][0] * mid[2], R[0][1] * mid[0] + R[1][1] * mid[1] + R[2][1] * mid[2], R[0][2] * mid[0] + R[1][2] * mid[1] + R[2][2] * mid[2]];
-      cO.set([c.m.o[0] + wc[0], c.m.o[1] + wc[1], c.m.o[2] + wc[2], Math.hypot(c.wide, c.top / 2) + 0.3], k * 4);
+      cO.set([c.m.o[0] + wc[0], c.m.o[1] + wc[1], c.m.o[2] + wc[2], Math.hypot(c.wide, c.top / 2 + c.wide * Math.tan(Math.acos(Math.min(1, R[2][2])))) + 0.3], k * 4);   // down to where the wall cuts a leaning foot
       cB.set([c.m.o[0], c.m.o[1], c.m.o[2], 1.2 * (c.d.slice(0, 6).reduce((a, b) => a + b, 0) / 6)], k * 4);
-      cW.set([-R[2][0], -R[2][1], -R[2][2], 0], k * 4);   // the wall z = 0 in the crystal's own frame: its outward normal is R^T (0, 0, -1)
+      cW.set([...wallLocal(c.m), 0], k * 4);   // the wall z = 0 in the crystal's own frame
     });
     sim.cracks.slice(0, 4).forEach((c, i) => { ck.set([...c.n, c.c], i * 4); ck2.set([c.tau, c.w, c.open ? c.t0 : c.s, c.open ? 1 : 0], i * 4); ck3.set([...c.p, c.R], i * 4); });
     const hf = heatFactors(sim.heat), k = this.kap, sc = (a: number, v: readonly number[]) => v.map((x) => x * a);
@@ -292,11 +294,20 @@ export class Quartz {
   /** Once the crystal is finished and nothing moves: a few more frames, each with other sample positions and a shift of under a pixel, averaged. Returns whether another is wanted. */
   sharpen(w: number, h: number) {
     if (!this.sim.done || this.f >= SHARP || this.mask) return false;
-    if (!this.ac.length || this.ac[0]!.w !== w) { for (const t of this.ac) this.g.gl.deleteTexture(t.tex); this.ac = [target(this.g, w, h), target(this.g, w, h)]; }
+    if (!this.ac.length || this.ac[0]!.w !== w) { this.freeAcc(); this.ac = [this.acc8(w, h), this.acc8(w, h)]; }
     const to = this.ac[this.f & 1]!, prev = this.ac[(this.f + 1) & 1]!;
     this.frame(w, h, to, prev, this.f === 0 ? 1 : 1 / (this.f + 1), this.f + 1, false); this.f++;
     pass(this.g, this.copyP, null, { src: to }, w, h);
     return this.f < SHARP;
   }
-  dispose() { const { gl } = this.g; for (const t of [this.ta, this.tb, this.tt, ...this.ac]) gl.deleteTexture(t.tex); gl.deleteTexture(this.envT); this.g.bytes = 0; }
+  /** 8-bit targets for the sharpening: the mean of up to 12 frames of what the screen would show anyway (4 MB each at 1000 px, where a float target is 16). */
+  private acc8(w: number, h: number): Target {
+    const { gl } = this.g, tex = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]] as const) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    const fbo = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    this.g.bytes += w * h * 4; return { tex, fbo, w, h };
+  }
+  private freeAcc() { const { gl } = this.g; for (const t of this.ac) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); this.g.bytes -= t.w * t.h * 4; } this.ac = []; }
+  dispose() { const { gl } = this.g; this.freeAcc(); for (const t of [this.ta, this.tb, this.tt]) gl.deleteTexture(t.tex); gl.deleteTexture(this.envT); this.g.bytes = 0; }
 }

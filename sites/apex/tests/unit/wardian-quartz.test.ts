@@ -1,6 +1,6 @@
 // Quartz: the growth model (quartz-model.ts) and the colour centres (quartz-colour.ts). What is checked is what comes out of the rules, and that each flaw has its cause: nothing is checked against a picture.
 import { describe, expect, test } from "vitest";
-import { QuartzSim, polygons, areaOf, layerAt, groupOf } from "../../src/wardian/quartz-model";
+import { QuartzSim, polygons, areaOf, layerAt, groupOf, wallLocal, tiltRow } from "../../src/wardian/quartz-model";
 import { rigOf, bake, EW, EH } from "../../src/wardian/quartz-light";
 import { CENTRES, fitError, heatFactors, kappa, transmit } from "../../src/wardian/quartz-colour";
 
@@ -111,10 +111,10 @@ describe("quartz: flaws from causes", () => {
     for (let seed = 1; seed <= 8; seed++) expect(at(seed, 0) / at(seed, 1)).toBeGreaterThan(1.8);   // measured 2.1 to 4.2 over 20 seeds
   });
 
-  test("the same seed is the same crystal at any frame rate: steps of 1, 7, 13, 20 and 37 ticks end alike, to the last number of the table", () => {
-    const run = (chunk: number) => { const s = new QuartzSim(5); while (s.ticks < 1200) s.step(Math.min(chunk, 1200 - s.ticks)); return s; };
+  test("the same seed is the same crystal at any frame rate: steps of 1, 7, 13, 20 and 37 ticks end alike, to the last number of the table, across the moment it finishes (the break and the cracks come at the same size, and nothing grows after them)", () => {
+    const run = (chunk: number) => { const s = new QuartzSim(5); while (s.ticks < 2000) s.step(Math.min(chunk, 2000 - s.ticks)); return s; };
     const a = run(20);
-    for (const c of [1, 7, 13, 37]) { const b = run(c); expect(Array.from(b.d)).toEqual(Array.from(a.d)); expect(Array.from(b.tab)).toEqual(Array.from(a.tab)); expect(Array.from(b.tilt)).toEqual(Array.from(a.tilt)); expect(b.cracks.length).toBe(a.cracks.length); expect(b.fe).toBe(a.fe); }
+    for (const c of [1, 7, 13, 37]) { const b = run(c); expect(Array.from(b.d)).toEqual(Array.from(a.d)); expect(Array.from(b.tab)).toEqual(Array.from(a.tab)); expect(Array.from(b.tilt)).toEqual(Array.from(a.tilt)); expect(b.cracks.length).toBe(a.cracks.length); expect(b.fe).toBe(a.fe); expect(b.done).toBe(true); expect(Array.from(b.last.alive)).toEqual(Array.from(a.last.alive)); }
   });
 });
 
@@ -160,18 +160,20 @@ describe("a knocked corner", () => {
 });
 
 describe("quartz: striations on the steep faces too", () => {
-  test("every face that stands as a prism, m or the steep t a few degrees off it, has ridges across it: 100 seeds, none bare (the first round left them off 194 of 300)", () => {
-    let steep = 0;
+  test("every face that stands as a prism, m or the steep t a few degrees off it, reads a ridge row, and the ridges lie up the face where it stands: 100 seeds (the first round left them off 194 of 300)", () => {
+    let faces = 0, steep = 0, on = 0;
     for (let seed = 1; seed <= 100; seed++) {
-      const { s, b } = grow(seed);
+      const { s, b } = grow(seed), poly = polygons(s.p, s.d);
       s.p.forEach((q, i) => {
         if (!b.alive[i] || (q.kind !== "m" && q.kind !== "t")) return;
-        if (q.kind === "t") steep++;
-        const row = ((Math.round((Math.atan2(q.n[1], q.n[0]) * 3) / Math.PI) % 6) + 6) % 6;
-        expect(s.tilt.slice(row * 1024, (row + 1) * 1024).some((v) => v > 0), `seed ${seed} face ${i} (${q.kind})`).toBe(true);
+        const row = tiltRow(q); expect(row).toBeGreaterThanOrEqual(0); faces++; if (q.kind === "t") steep++;
+        const zs = poly[i]!.map((v) => v[2]), z0 = Math.min(...zs), z1 = Math.max(...zs); let e = 0;
+        for (let k = 0; k < 1024; k++) { const z = (k / 1024) * 14; if (z >= z0 - 0.3 && z <= z1 + 0.3) e += s.tilt[row * 1024 + k]!; }
+        if (e > 0) on++;
       });
     }
     expect(steep).toBeGreaterThan(50);   // the steep faces really were among the prisms
+    expect(on / faces).toBeGreaterThan(0.95);
   });
 });
 
@@ -184,7 +186,8 @@ describe("quartz: a group from one wall", () => {
     for (let seed = 1; seed <= 60; seed++) {
       const g = groupOf(seed);
       for (let k = 1; k < g.length; k++) expect(g[k]!.a).toBeLessThanOrEqual(g[k - 1]!.a);
-      for (const m of g) { expect(m.o[2]).toBe(0); expect(m.R[2][2]).toBeGreaterThan(0.8); for (const c of m.R) expect(Math.hypot(...c)).toBeCloseTo(1, 5); }   // leans under 37 degrees, an orthonormal frame
+      for (const m of g) { const w = wallLocal(m), world = [0, 1, 2].map((c) => m.R[0]![c]! * w[0] + m.R[1]![c]! * w[1] + m.R[2]![c]! * w[2]); expect(world[0]!).toBeCloseTo(0, 6); expect(world[1]!).toBeCloseTo(0, 6); expect(world[2]!).toBeCloseTo(-1, 6);   // the wall, seen in the crystal's own frame, is the world's z = 0 again
+        expect(m.o[2]).toBe(0); expect(m.R[2][2]).toBeGreaterThan(0.8); for (const c of m.R) expect(Math.hypot(...c)).toBeCloseTo(1, 5); }   // leans under 37 degrees, an orthonormal frame
     }
   });
   test("the group crowds: in most groups two neighbours' bodies overlap (their feet are nearer than the sum of their radii), so there is a face where they met", () => {

@@ -25,21 +25,19 @@ export function rigOf(seed: number): Rig {
   return { lights, cards, ambient: u(0.13, 0.2) };
 }
 const sm = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-function amount(s: Strip, az: number, z: number) {
-  let da = az - s.az; da = Math.atan2(Math.sin(da), Math.cos(da));   // radians
-  const hw = (s.hw * Math.PI) / 180;
-  return sm(hw + s.soft, hw - s.soft * 0.5, Math.abs(da)) * sm(s.z0 - s.soft, s.z0 + s.soft * 0.5, z) * sm(s.z1 + s.soft, s.z1 - s.soft * 0.5, z);
-}
 /** The rig as RGBA floats, EW x EH, equirectangular: u = azimuth (0 in the middle), v = elevation (the shader's d.z is sin of it). */
 export function bake(rig: Rig): Float32Array {
-  const out = new Float32Array(EW * EH * 4), L = rig.lights.map((s) => ({ ...s, az: (s.az * Math.PI) / 180 })), C = rig.cards.map((s) => ({ ...s, az: (s.az * Math.PI) / 180 }));
+  const out = new Float32Array(EW * EH * 4), zs = Array.from({ length: EH }, (_, j) => Math.sin(((j + 0.5) / EH - 0.5) * Math.PI));
+  // a strip's weight is a product of one term in azimuth and one in height, so each is worked out once a column and once a row, not once a texel
+  const cols = (s: Strip) => { const hw = (s.hw * Math.PI) / 180, az0 = (s.az * Math.PI) / 180; return Float32Array.from({ length: EW }, (_, i) => { const da = Math.atan2(Math.sin(((i + 0.5) / EW - 0.5) * 2 * Math.PI - az0), Math.cos(((i + 0.5) / EW - 0.5) * 2 * Math.PI - az0)); return sm(hw + s.soft, hw - s.soft * 0.5, Math.abs(da)); }); };
+  const rows = (s: Strip) => Float32Array.from(zs, (z) => sm(s.z0 - s.soft, s.z0 + s.soft * 0.5, z) * sm(s.z1 + s.soft, s.z1 - s.soft * 0.5, z));
+  const L = rig.lights.map((s) => ({ s, c: cols(s), r: rows(s) })), C = rig.cards.map((s) => ({ s, c: cols(s), r: rows(s) }));
   for (let j = 0; j < EH; j++) {
-    const z = Math.sin(((j + 0.5) / EH - 0.5) * Math.PI);
+    const z = zs[j]!;
     for (let i = 0; i < EW; i++) {
-      const az = ((i + 0.5) / EW - 0.5) * 2 * Math.PI;
       let R = rig.ambient * (0.6 + 0.8 * sm(-0.2, 0.9, z)), G = R * 1.02, B = R * 1.15;
-      for (const s of L) { const a = amount(s, az, z) * s.power; if (a > 1e-4) { R += a * s.rgb[0]; G += a * s.rgb[1]; B += a * s.rgb[2]; } }
-      let k = 1; for (const s of C) k *= 1 - amount(s, az, z) * (1 - s.power);
+      for (const { s, c, r } of L) { const a = c[i]! * r[j]! * s.power; if (a > 1e-4) { R += a * s.rgb[0]; G += a * s.rgb[1]; B += a * s.rgb[2]; } }
+      let k = 1; for (const { s, c, r } of C) k *= 1 - c[i]! * r[j]! * (1 - s.power);
       if (z < 0) k *= 1 - 0.9 * sm(0, -0.3, z);
       const o = (j * EW + i) * 4; out[o] = R * k; out[o + 1] = G * k; out[o + 2] = B * k; out[o + 3] = 1;
     }

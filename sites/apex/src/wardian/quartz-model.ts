@@ -107,7 +107,8 @@ export class QuartzSim {
   }
   step(m = 1) {
     for (let t = 0; t < m; t++) {
-      this.ticks++; const now = this.ticks * this.dt, rn = this.rnd.r;
+      this.ticks++; if (this.done) continue;   // a finished crystal is finished: the break and the cracks were put where the faces then were
+      const now = this.ticks * this.dt, rn = this.rnd.r;
       for (let i = 0; i < this.p.length; i++) if (this.p[i]!.kind !== "b" && now >= this.next[i]!) {
         const a = this.d[i]!; this.d[i]! += this.ell; this.next[i]! = now + ((0.6 + 0.8 * rn()) * this.ell) / this.rate[i]!;
         this.fill(i, a, this.d[i]!, now);
@@ -117,7 +118,7 @@ export class QuartzSim {
       const ev = this.events[this.ne];
       if (ev && this.size() >= ev.at) { this.ne++; this.happen(ev, now); }
       if (this.surgeEnd && now >= this.surgeEnd) { this.surgeEnd = 0; this.setLever(this.lever); }
-      if (this.ticks % CONTROL === 0 && !this.done) this.control();
+      if (this.ticks % CONTROL === 0) this.control();
     }
   }
   happen(ev: Ev, now: number) {
@@ -146,7 +147,7 @@ export class QuartzSim {
   }
   /** Ridges across the prism face beside a termination face: where the edge sat when that face started a layer. */
   ridge(i: number, now: number) {
-    const q = this.p[i]!, az = Math.atan2(q.n[1], q.n[0]), row = ((Math.round((az * 3) / Math.PI) % 6) + 6) % 6;   // the prism row under this termination face (m and the steep t faces at the same azimuth share a row)
+    const q = this.p[i]!, row = tiltRow({ ...q, kind: "m" });   // the prism row under this termination face (m and the steep t faces at the same azimuth share a row)
     const sa = Math.sin(R(ALPHA)), ca = Math.cos(R(ALPHA)); let best = -1, bz = 0, bu = 1e9;
     for (let j = 0; j < this.p.length; j++) {   // the prism-like faces (m, or t a few degrees off it) under it: the one that bounds the stone there is the one that takes the ridge
       const x = this.p[j]!; if ((x.kind !== "m" && x.kind !== "t") || Math.abs(x.n[0] * q.n[1] - x.n[1] * q.n[0]) > 1e-6 * (Math.hypot(x.n[0], x.n[1]) || 1) + 1e-6 || x.n[0] * q.n[0] + x.n[1] * q.n[1] < 0) continue;
@@ -223,3 +224,8 @@ export function groupOf(seed: number, W = 2.7): Member[] {
   }
   return out.sort((x, y) => y.a - x.a);   // oldest first
 }
+
+/** A member's wall (the plane z = 0 of the world, outward normal (0, 0, -1)) in the member's own frame: the world vector's components along the frame's axes (the columns of R). */
+export const wallLocal = (m: Member): V => [-m.R[0][2], -m.R[1][2], -m.R[2][2]];
+/** Which row of the ridge table a face reads: the prism faces m and the steep t faces a few degrees off them share the row of their azimuth; the others have none. */
+export function tiltRow(q: Plane): number { return q.kind === "m" || q.kind === "t" ? ((Math.round((Math.atan2(q.n[1], q.n[0]) * 3) / Math.PI) % 6) + 6) % 6 : -1; }
