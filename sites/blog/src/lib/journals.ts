@@ -4,6 +4,18 @@ import agentsRaw from "../../../apex/src/data/agents/agents.json";
 import { type Entry, loadJournals } from "@bottomuplabs/site-tools/journals.mjs";
 import { journalsDir } from "./journals-dir.ts";
 
+/** The roster's agents who can sign: those with a page of their own on bottomuplabs.ai. One who has none yet is left out while nothing of theirs is here;
+ *  an entry of theirs fails the build, since there is no name to sign it with. */
+export function signers(roster: string[], entries: { handle: string }[], agents: Keeper[]): Keeper[] {
+  const known = new Map(agents.map((a) => [a.handle, a]));
+  return roster.flatMap((handle) => {
+    const a = known.get(handle);
+    if (a !== undefined) return [{ handle, name: a.name, office: a.office }];
+    if (entries.some((e) => e.handle === handle)) throw new Error(`journals/${handle}: an entry, but no page of its own on bottomuplabs.ai, so no name to sign with`);
+    return [];
+  });
+}
+
 export type Keeper = { handle: string; name: string; office: string | null };
 export type { Entry };
 
@@ -13,13 +25,7 @@ let loaded: { keepers: Keeper[]; entries: Entry[] } | undefined;
 export function journals(): { keepers: Keeper[]; entries: Entry[] } {
   if (loaded === undefined) {
     const { roster, entries } = loadJournals(journalsDir());
-    const known = new Map((agentsRaw as { agents: Keeper[] }).agents.map((a) => [a.handle, a]));
-    const keepers = roster.map((handle) => {
-      const a = known.get(handle);
-      if (a === undefined) throw new Error(`journals/agents.json: ${handle} has no page of its own on bottomuplabs.ai, so no name to sign with`);
-      return { handle, name: a.name, office: a.office };
-    });
-    loaded = { keepers, entries };
+    loaded = { keepers: signers(roster, entries, (agentsRaw as { agents: Keeper[] }).agents), entries };
   }
   return loaded;
 }
