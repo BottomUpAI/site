@@ -18,6 +18,8 @@ export const LOOKS: Record<string, Look> = {
   concordator: { hi: "#eadfd0", mid: "#8a6f8e", deep: "#4a3550", shape: "hills" },
   evenhand: { hi: "#d3dae5", mid: "#6b7f9a", deep: "#2f3d52", shape: "swell" },
   cartulary: { hi: "#ece1c8", mid: "#b8923f", deep: "#323e4e", shape: "hills" },
+  stet: { hi: "#e6dcc6", mid: "#4e6285", deep: "#232c42", shape: "peaks" },
+  sightline: { hi: "#d3e0e2", mid: "#4f7782", deep: "#26404a", shape: "swell" },
 };
 
 export const lookOf = (handle: string): Look => (Object.hasOwn(LOOKS, handle) ? LOOKS[handle]! : HOUSE);
