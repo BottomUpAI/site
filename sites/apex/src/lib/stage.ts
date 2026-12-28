@@ -293,6 +293,9 @@ export function flash(t: number, open: boolean): number {
 export const HANG = { sun: [0.5, 0], moon: [0.5, 0.02] } as const;
 /** Where each disc's centre is in its picture, as fractions of the picture's WIDTH (x, y down): the ring and the brass cap are above it. */
 export const DISC = { sun: [0.5, 0.522], moon: [0.5, 0.5275] } as const;
+/** The painted moon's disc in hundredths of the picture's width: its centre, and the radius its dark part is drawn to, just inside the pale sawn rim
+ *  (measured on moon-l.webp: centre 49.85, 52.27, outer radius 49.7). The picture is taller than it is wide: the ring's plate stands above the disc. */
+export const MOON_DISC = { x: 49.85, y: 52.27, r: 48.6 } as const;
 /** The tab curtains (the `tab` board, mirrored for the right): u. The cloth hangs from behind the valance and its foot rests on the boards. */
 /** u; `left`: where its wall side stands from the set's edge (negative: past it). */
 export const TAB = { w: 18.7, h: 106, top: 2, left: -0.5 }; // painted at 269 x 1525 and drawn at that ratio: 106 u high is 18.7 u wide, never squeezed

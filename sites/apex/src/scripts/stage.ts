@@ -1,7 +1,7 @@
 // What moves home's stage (HomeStage.astro; LOOK=chart): transforms only, one loop, and only while the stage is on screen and
 // allowed to move. The poses are lib/stage.ts's; the readings (the clock's sky, the feeds' count of agents and incidents) come from
 // scene.ts. Nothing is invented here: the kraken rises for an open incident the feed reported fresh, and for nothing else.
-import { CLOUDS, DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, courseOf, flash, gullAt, newYorkClock, passAt, rowPose, shipRoll, sign, signSway, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
+import { CLOUDS, DISC, MOON_DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, courseOf, flash, gullAt, newYorkClock, passAt, rowPose, shipRoll, sign, signSway, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
 import type { Sky } from "../lib/sky.ts";
 import { footlight, hourOf, lightValues } from "../lib/depth-light.ts";
 
@@ -259,7 +259,7 @@ export function startStage(win: Window): Stage | undefined {
       moon.dataset["placed"] = "1";
     } else if (!moon.dataset["placed"]) place(moon, sky.moon.x, -12, DISC.moon);
     moon.style.opacity = sky.moon.visible ? "1" : "0";
-    $("moon-dark")?.setAttribute("d", moonShadow(sky.moon.lit, sky.moon.waxing, 11));
+    $("moon-dark")?.setAttribute("d", moonShadow(sky.moon.lit, sky.moon.waxing, MOON_DISC.r));
   };
   measure();
   wake();
