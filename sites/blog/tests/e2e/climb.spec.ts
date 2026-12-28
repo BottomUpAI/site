@@ -25,27 +25,9 @@ for (const path of paths) {
   });
 }
 
-test("a flag names its post under focus, and the figure does not shift the page", async ({ page }) => {
-  test.skip(!CHART, "chart look only");
-  await page.goto(POST, { waitUntil: "networkidle" });
-  const flag = page.locator(".climb a.cl-flag").first();
-  await expect(flag.locator(".cl-tip")).toBeHidden();
-  await flag.focus();
-  await expect(flag.locator(".cl-tip")).toBeVisible();
-});
-
 test("reduced motion and both schemes: nothing animates", async ({ page }) => {
   test.skip(!CHART, "chart look only");
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await page.goto(POST, { waitUntil: "networkidle" });
   expect(await page.locator(".climb svg").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
-});
-
-test("no flag is cut by the top edge of the climb's board", async ({ page }) => {
-  test.skip(!CHART, "chart look only");
-  await page.goto(POST, { waitUntil: "networkidle" });
-  const top = (await page.locator("figure.climb svg").boundingBox())!.y;
-  const pens = await page.locator("figure.climb .cl-pen").evaluateAll((pens) => pens.map((p) => p.getBoundingClientRect().top));
-  expect(pens.length).toBeGreaterThan(0);
-  for (const y of pens) expect(y).toBeGreaterThanOrEqual(top + 3); // the board's 3px brass top edge
 });

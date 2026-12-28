@@ -18,12 +18,13 @@ main .paper {
 }
 .rh-words, .rh-subjects, .rh-score { box-sizing: border-box; padding: var(--space-3); }
 .rh-words { max-width: var(--measure); }
-.rh-marks { margin-top: var(--space-4); }
+.rh-marks, .rh-days { margin-top: var(--space-4); }
 /* a phone: the counts and the subjects come first, on the first screen; the tutors speak under them */
 @media (max-width: 47.99rem) {
   main:has(> .rh-school) { display: flex; flex-direction: column; }
   main:has(> .rh-school) > .rh-stands { margin-block: 0; }   /* margins do not fold together in a column of boxes: the headings' own do the work */
-  main > :is(.rh-school, .rh-marks, .rh-charts) { order: 1; }
+  main > .rh-days { order: 1; }                               /* the line of days: under the subjects, so the table is still on the first screen */
+  main > :is(.rh-school, .rh-marks, .rh-charts) { order: 2; }
   main > .rh-school { margin-top: var(--space-4); }
 }
 .rh-words > :first-child { margin-top: 0; }
@@ -42,7 +43,7 @@ main .paper {
    crown and feet grow with its width); the subjects follow close under them */
 @media (max-width: 39.99rem) {
   .rh-half { justify-self: center; width: 100%; max-width: 9.5rem; }
-  .rh-stands + h2 { margin-top: var(--space-3); }
+  .rh-stands + h2, .rh-days + h2 { margin-top: var(--space-3); }
 }
 /* the floor: boards running back to the wall, darker where they meet it, a skirting board along the join */
 .rh-stands::before {

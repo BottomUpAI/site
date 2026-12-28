@@ -113,9 +113,10 @@ for (const width of [320, 360, 390, 430, 600]) {
     await floorAndInk(page);
     // the subjects table fits its sheet: nothing hidden until scrolled
     expect(await page.locator(".rh-subjects").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
-    // the next thing is the subjects' heading, then the table, and the table starts on the first screen
+    // the next thing is the line of days (which a phone draws under the subjects), then the subjects' heading and the table, and the table starts on the first screen
     await page.evaluate(() => scrollTo(0, 0));
-    expect(await page.locator(".rh-stands").evaluate((e) => e.nextElementSibling?.textContent)).toBe("Subjects");
+    expect(await page.locator(".rh-stands").evaluate((e) => e.nextElementSibling?.className)).toContain("rh-days");
+    expect(await page.locator(".rh-days").evaluate((e) => e.nextElementSibling?.textContent)).toBe("Subjects");
     expect((await page.locator("table.subjects").boundingBox())!.y).toBeLessThan(844 - 60);
   });
 }
