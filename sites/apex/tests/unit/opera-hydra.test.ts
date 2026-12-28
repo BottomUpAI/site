@@ -130,3 +130,17 @@ describe("the end of the play", () => {
     }
   });
 });
+
+describe("the necks are lit (Nathan, Dec 28: the heads did not look joined to the engine)", () => {
+  // a hole in the dark at every joint and the tip of a neck whose head lives, and none where it is stopped
+  for (const cut of cuts) {
+    test(`${cut}: a living neck is lit along its length, a stopped one goes dark with its head`, () => {
+      const near = (E: Record<string, any>, k: string) => {
+        const h = E["heads"][k], pts = [...h.joints, h.tip] as number[][];
+        return pts.filter((q) => (E["lights"] as number[][]).some((l) => Math.hypot(l[0]! - q[0]!, l[1]! - q[1]!) < 1 && l[2]! > 1)).length / pts.length;
+      };
+      const alive = F(HT.STOP - 1, { cut }).E, dead = F(HT.dead + 1, { cut }).E;
+      for (const k of "ABCD") { expect(near(alive, k), `${k} alive`).toBe(1); expect(near(dead, k), `${k} dead`).toBe(0); }
+    });
+  }
+});
