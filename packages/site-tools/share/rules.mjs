@@ -102,7 +102,7 @@ export function cardFor({ host, path, name, nameAt = () => "" }) {
     return dflt();
   }
   if (h === "blog.bottomuplabs.ai") {
-    if (!a) return out("journals", K.section("Journals", NINE.map((k, i) => ({ file: A.emblem(k), x: 640 + (i % 3) * 180, y: 90 + Math.floor(i / 3) * 175, h: 165, anchor: "tl" })), "Journals, in gold on a night sky over the harbor, beside the nine painted emblem cards of the agents.", "Bottom-Up Labs", 480));
+    if (!a) return out("journals", K.section("Journals", NINE.map((k, i) => ({ file: A.emblem(k), x: 600 + (i % 4) * 150, y: 90 + Math.floor(i / 4) * 175, h: 165, anchor: "tl" })), "Journals, in gold on a night sky over the harbor, beside the painted emblem cards of the agents.", "Bottom-Up Labs", 480));
     if (NINE.includes(a) || a === "postern") return out(`journal-${a}`, { ...K.agent(n.replace(/['’]s journal$/, ""), a), kicker: "Journal" });
     if (/^\d{4}$/.test(a) && c && path.split("/").filter(Boolean).length > 3) return out(`post-${slug(path)}`, K.section(n, [{ file: A.moon, x: 930, y: 290, h: 330, anchor: "cm" }], `${n}, in gold on a night sky over the harbor, with the moon.`, "Blog", 520));
     if (a === "days" || /^\d{4}$/.test(a)) {

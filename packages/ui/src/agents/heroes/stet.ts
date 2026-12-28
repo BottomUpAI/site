@@ -22,7 +22,7 @@ function draw(K: Kit, r: Reading) {
   const body = `<rect x="64" y="78" width="190" height="300" rx="4" class="hf-m-lo"/>
 <rect x="76" y="90" width="166" height="276" fill="${night}"/>
 <path d="M118 252V152h82v100M118 152l41-26 41 26" class="hk-a-edge" fill="none" stroke-width="6" stroke-linejoin="round"/>
-<path d="M159 140v22" class="hk-a-edge" stroke-width="4"/><path d="M136 214c0-26 10-44 23-44s23 18 23 44Zm-8 0h62v10h-62Z" fill="${brass}" class="hk-a-edge" stroke-width="3" stroke-linejoin="round"/><circle cx="159" cy="232" r="5" class="hf-a-edge"/>
+<path d="M159 152v18" class="hk-a-edge" stroke-width="4"/><path d="M136 214c0-26 10-44 23-44s23 18 23 44Zm-8 0h62v10h-62Z" fill="${brass}" class="hk-a-edge" stroke-width="3" stroke-linejoin="round"/><circle cx="159" cy="232" r="5" class="hf-a-edge"/>
 <rect x="76" y="236" width="166" height="130" fill="${fog}"/>
 <path d="M159 90v276M76 228h166" class="hk-m-lo" fill="none" stroke-width="7"/>
 <rect x="76" y="90" width="166" height="276" fill="none" class="hk-m-mid" stroke-width="3"/>
@@ -35,7 +35,7 @@ ${rows}
 <circle cx="478" cy="430" r="150" fill="${halo}" class="h-halo"/>
 <path d="M40 500h520l20 70H20Z" fill="${wood}" class="hk-o-edge" stroke-width="3"/>
 <rect x="90" y="470" width="30" height="30" rx="5" class="hf-m-lo"/><path d="M96 470l4-10h10l4 10" class="hk-m-mid" fill="none" stroke-width="3"/>
-<path d="M130 492l70-26" class="hk-a-edge" stroke-width="4" stroke-linecap="round"/>
+<path d="M108 480l62-34" class="hk-a-edge" stroke-width="4" stroke-linecap="round"/>
 <rect x="224" y="486" width="96" height="14" rx="2" fill="${paper}" class="hk-o-lo" stroke-width="1.5"/><rect x="232" y="472" width="88" height="14" rx="2" fill="${paper}" class="hk-o-lo" stroke-width="1.5"/>
 <path d="M478 500v-30M478 470l-22-34" class="hk-a-edge" fill="none" stroke-width="5" stroke-linecap="round"/>
 <path d="M430 430l30-22 30 22Z" fill="${brass}" class="hk-a-edge" stroke-width="2.5"/>
@@ -46,7 +46,7 @@ ${rows}
 }
 
 export const stet: HeroSpec = {
-  handle: "stet", name: "Stet", office: "the newsroom", caption: "Quotations checked", label: "QUOTES",
+  handle: "stet", name: "Stet", office: "the Newsroom", caption: "Quotations checked", label: "QUOTES",
   means: "Each ruled line on the proof is a quotation. A solid line has been found word for word in its source; a dashed outline has not.",
   cap: 14, dflt: 10, draw,
 };
