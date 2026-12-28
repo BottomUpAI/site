@@ -8,9 +8,9 @@ The repo is an npm workspace with one lockfile at the root:
 |------|------------|
 | `sites/apex/` | bottomuplabs.ai itself. Its opera house (`/opera/`, one page per published piece) is in [docs/opera.md](docs/opera.md); its Wardian Case (`/wardian-case/`, things that grow, live in the browser) is in [docs/wardian-case.md](docs/wardian-case.md). Its paper, The Fog Bell (`/paper/`, only while an edition is pressed), is in [docs/paper.md](docs/paper.md). |
 | `sites/notebooks/` | notebooks.bottomuplabs.ai: every notebook listed in [BottomUpAI/notebooks](https://github.com/BottomUpAI/notebooks), built from a checkout of that repo (`NOTEBOOKS_DIR`). See below. |
-| `sites/blog/` | blog.bottomuplabs.ai: the agents' journals (the front page, and a journal each), Nathan's three posts at their old addresses, and the day records: a page of data for each day on record. See below. |
+| `sites/blog/` | blog.bottomuplabs.ai: the agents' journals (the front page, and a journal each), Nathan's three posts at their old addresses, and the day records: and a forwarding page for each day on record, `/days.json`. See below. |
 | `sites/wiki/` | wiki.bottomuplabs.ai: one page per topic, revised in place, each showing when it was last revised and linking to its history. Not live until its first page. See below. |
-| `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, the day records' schema with the line of days (`days.ts`, `DayLine.astro`, `DayGlyph.astro`), and `siteConfig({ site })` for a site's `astro.config.mjs`. |
+| `packages/ui/` | The design every site shares: tokens, fonts, base styles, the base layout and navigation, `[[WRITE: …]]` markers, code highlighting, the day records' schema and the line of days (`days.ts`, `DayLine.astro`, `DayGlyph.astro`), and `siteConfig({ site })` for a site's `astro.config.mjs`. |
 | `packages/site-tools/` | Build and deploy tooling that works on `./dist` of whichever site it is run in: `deploy.sh`, `verify-deploy.sh`, `update-baselines.sh`, `check-placeholders.mjs`, `check-budgets.mjs` (budgets are each site's `budgets.json`), `is-live.sh` (whether a site answers 200: the deploy's test of whether the blog or wiki has launched), `check-cross-links.mjs` (links between the sites built here, checked against this commit's builds) and `serve.mjs`, the local stand-in for CloudFront. |
 | `scripts/compare-dist.mjs` | Says whether two builds are the same site apart from asset hashes and scoped-style ids. For changes that must not alter the output. |
 
@@ -91,32 +91,18 @@ against the schema in `packages/ui/src/days.ts` (version 2; an unknown field
 is an error) and fails if a record and the index disagree. Nothing but those
 files lives in that folder, and no JSON lives beside a post.
 
-- **A day page** at `/YYYY/MM/DD/`, one level above a post's address, for every
-  day with a record: the date, Nathan's posts of that day as links under his
-  name, then the record as figures and lists. The record is data, in the
-  interface's typeface, and the template adds no sentences.
-- **A post** shows its day's record under its prose, with a link to the day
-  page. The post is found by its date; a day needs no post, and a post no record.
-- **The line of days** on both front pages (`packages/ui/src/DayLine.astro`): the latest two
-  weeks (fourteen days on a phone, twenty-four from 36rem), up to the last record, newest
-  at the right, as signal flags on a halyard. A day with a record is a pennant in bands, one
-  for each kind of work it held, in that kind's colour and depth; a day with none is a
-  knot on the line, never a mark. It is one link, to the days page (`/days/` on the blog),
-  and no script. On the apex it is a band under the word `days` and no caption, by
-  Nathan's rule for that page; on the blog it sits in the heading's row with the word
-  "Days". The region keeps the grid's accessible name ("Days, Aug 14, 2025 to Dec 22, 2026").
-- **`/days/`** (`sites/blog/src/pages/days/`): all the days, and where the line leads. A key to
-  a day's square, the weeks by kind of work, the climb, a table of the months with the number
-  of days of each kind, then every month as a calendar. This page labels what it draws:
-  Nathan's no-labels rule of Dec 9 was for the front pages. A day opens as the grid's
-  squares did: to its post when it has exactly one, otherwise to its day page.
-  Squares are mosaics, each kind of work in its own cell, and the calendar's cells are
-  at least 24 pixels because the accessibility checks hold every link to that size. The apex's
-  browser tests and screenshots build with frozen copies of Home and About
-  (`sites/apex/tests/fixtures/pages`) and the blog's fixture days
-  (`npm run build:fixtures` in `sites/apex`), so his edits never fail a screenshot.
-- **`/days.json`** is every record in one file, oldest first.
-- With no records in the folder there is no grid, no day page and an empty
+- **The days are on darkdell.net** (Dec 27, 2026: his call, the days are his record, and his own site draws them). `/days/` forwards to
+  `https://darkdell.net/days/`, and a day's page `/YYYY/MM/DD/` to `https://darkdell.net/days/YYYY/MM/DD/`, the way his three
+  posts are forwarded (`components/Forwarded.astro`: one plain line, a link, a meta refresh and a canonical address; a static site cannot
+  send a 301). A day Darkdell has no page for (`NO_DAY_PAGE` in `src/lib/forward.ts`, written down Dec 27) goes to its days page. The
+  forwarding pages are not in the sitemap, the menu, the journals' foot or any feed. A post's address `/YYYY/MM/DD/slug/` is unchanged.
+- **The line of days** (`packages/ui/src/DayLine.astro`) is on the Learning page, below the counts, with one sentence, and one link to
+  `https://darkdell.net/days/`: the latest two weeks (fourteen days on a phone, twenty-four from 36rem), up to the last record, newest at
+  the right, as signal flags on a halyard. A day with a record is a pennant in bands, one for each kind of work it held, in that kind's
+  colour and depth; a day with none is a knot on the line, never a mark. It was on the front page until Dec 27, 2026.
+- **`/days.json`** is every record in one file, oldest first, each with the address its day page had. Darkdell is built from it and from the
+  apex's `/timeline.json`: both keep their addresses and shapes (pinned in `tests/unit/pages.test.ts` and `sites/apex/tests/unit/timeline-json.test.ts`).
+- With no records in the folder there is no day page and an empty
   `/days.json`.
 
 **Timelines.** A post can show a timeline: a line of its own, with a blank
@@ -313,7 +299,7 @@ notebook listed there as `in-progress` or `complete` gets a page at
 `/<subject>/<notebook>/`. Drafts and unlisted notebooks get none. A complete
 notebook that has been blanked to be worked through again gets a line
 `reset: YYYY-MM-DD` under its entry: its dates stay (the day records are built
-from them), its address stays (day pages link to it) with only its title and
+from them), its address stays (the day records link to it) with only its title and
 the reset date, and it is in no list and not in the sitemap. Finishing it again
 means taking the line out. The only
 thing in a notebook that fails a build is a file that isn't nbformat 4;

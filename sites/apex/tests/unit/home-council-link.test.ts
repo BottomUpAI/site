@@ -5,21 +5,18 @@ import { fileURLToPath } from "node:url";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { afterEach, expect, test, vi } from "vitest";
-import { loadDays } from "@bottomuplabs/ui/days";
 import { loadEntries } from "@bottomuplabs/ui/timeline/load";
 import Home from "../../src/components/Home.astro";
 import { latestJournal } from "../../src/lib/latest-journal";
 
 const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
-const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 
 afterEach(() => vi.unstubAllEnvs());
 
 async function render(): Promise<Document> {
-  const { days, index } = loadDays(DAYS);
   const html = await (await AstroContainer.create()).renderToString(Home, {
-    props: { name: "Nathan Douglas", latest: latestJournal(JOURNALS), days, index, entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
+    props: { name: "Nathan Douglas", latest: latestJournal(JOURNALS), entries: loadEntries({ dir: TIMELINE, his: `${TIMELINE}/his` }), month: "2026-12" },
   });
   const window = new Window();
   window.document.body.innerHTML = `<main>${html}</main>`;

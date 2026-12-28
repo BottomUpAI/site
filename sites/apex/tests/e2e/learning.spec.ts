@@ -124,3 +124,20 @@ test("subject: a notebook's status is its own line under the title, and its bar 
     expect(Math.abs(bar.y + bar.height / 2 - (firstLine.top + firstLine.bottom) / 2)).toBeLessThan(6);
   }
 });
+
+test("the line of days on the overview is one link to darkdell.net/days/ and one Tab stop, flags by width", async ({ page }) => {
+  await page.goto("/learning/", { waitUntil: "networkidle" });
+  const link = page.getByRole("link", { name: /^Days, .* to .*: all the days/ });
+  await expect(link).toHaveCount(1);
+  expect(await link.getAttribute("href")).toBe("https://darkdell.net/days/");
+  expect(await link.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(0);
+  // The latest fourteen days on a phone, twenty-four from 36rem.
+  const shown = () => page.locator(".dl-flags > *").evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== "none").length);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await shown()).toBe(14);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect(await shown()).toBe(24);
+  await link.focus();
+  await expect(link).toBeFocused();
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
