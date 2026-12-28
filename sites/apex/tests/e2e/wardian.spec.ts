@@ -2,6 +2,7 @@
 // the page asks nothing of any other host, and with no script or with reduced motion it is a complete still.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { keepsPace } from "./pace";
 
 const PAGE = "/wardian-case/crystals/";
 
@@ -124,8 +125,7 @@ test("a browser that would draw it on the processor gets the painter, and the pa
   await page.goto(PAGE);
   await expect(page.locator("canvas.wc-canvas")).toBeVisible();
   await expect(page.getByRole("button", { name: "Quartz" })).toHaveCount(0);
-  const frames = await page.evaluate(() => new Promise<number>((ok) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t > 2000) ok(n); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
-  expect(frames).toBeGreaterThan(20);   // ten a second; the chip's version managed under one here
+  await keepsPace(page, 20);   // ten a second; the chip's version managed under one here
 });
 
 test("the live page, its clock held: no axe violations", async ({ page }) => {
