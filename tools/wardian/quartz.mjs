@@ -34,5 +34,5 @@ for (const seed of seeds) {
   if (args.includes("--masks")) await shot(`${out}/m${seed}.png`, 1);
   console.log(seed, JSON.stringify(info), `${Math.round((Date.now() - t0) / 1000)}s`);
 }
-if (args.includes("--still")) await sharp(`${out}/q${seeds[0]}.png`).resize(900).webp({ quality: 84 }).toFile(`${art}still-quartz.webp`);
+if (args.includes("--still")) await sharp(`${out}/q${seeds[0]}.png`).resize(+opt("still-size", 720)).webp({ quality: +opt("q", 78) }).toFile(`${art}still-quartz.webp`);
 await b.close();

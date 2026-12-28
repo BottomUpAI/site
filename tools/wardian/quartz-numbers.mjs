@@ -9,8 +9,9 @@ const spiral = [], dm = [], area = [];
 let taperMain = 0, withPoint = 0, withS = 0, withX = 0, taper = 0, tipRicher = 0, tipN = 0, cloudyRoot = 0, tipDarker = 0;
 const cnt = { r: 0, z: 0, m: 0 }, fePerSector = { r: 0, z: 0, m: 0 }, spread = [], rr = [], off = [], aspect = [];
 for (let seed = 1; seed <= N; seed++) {
-  const s = new QuartzSim(seed); let p = 0, b = s.body();
-  while (p < 1 && s.ticks < 8000) { s.setLever(1 - p); s.step(20); b = s.body(); p = Math.log(b.top / s.r0) / Math.log(22); }
+  const s = new QuartzSim(seed); s.finish = function () { this.done = true; };   // the claims are about the grown crystal: no knocked corner or cracks put on after it
+  let b = s.body();
+  while (!s.done && s.ticks < 8000) { s.step(20); b = s.body(); }
   const kinds = s.p.map((q, i) => (b.alive[i] ? q.kind : ""));
   if (kinds.includes("r") || kinds.includes("z")) withPoint++; if (kinds.includes("s")) withS++; if (kinds.includes("x")) withX++; if (kinds.includes("t")) taper++; if (kinds.filter((k) => k === "m").length <= 3 && kinds.filter((k) => k === "t").length >= 3) taperMain++;
   const dmean = s.d.slice(0, 6).reduce((a, c) => a + c, 0) / 6; spread.push(Math.max(...s.d.slice(0, 6)) / Math.min(...s.d.slice(0, 6)));
