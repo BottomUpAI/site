@@ -1,0 +1,23 @@
+---
+// A page that has moved to Nathan's own site: one plain line and a link, and a refresh and a canonical address for the browsers
+// and crawlers that follow them (a static site cannot send a 301). The way his three posts are forwarded too (forward.ts).
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  title: string;
+  path: string;
+  /** Where it went. */
+  to: string;
+  /** The line, up to the link. */
+  line: string;
+  /** The link's words. */
+  label: string;
+}
+
+const { title, path, to, line, label } = Astro.props;
+---
+
+<Base title={`${title} · Bottom-Up Labs`} description={`${line} ${label}.`} path={path} canonical={to}>
+  <meta slot="head" http-equiv="refresh" content={`0; url=${to}`} />
+  <p>{line} <a href={to}>{label}</a>.</p>
+</Base>
