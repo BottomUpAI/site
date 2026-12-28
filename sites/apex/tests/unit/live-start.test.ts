@@ -22,6 +22,6 @@ test("a setup step that throws does not keep the feeds from being asked for and 
   // The throw surfaces as an unhandled error on the module; the feeds must have been asked for and drawn anyway.
   await import("../../src/scripts/live.ts").catch(() => undefined);
   await new Promise((r) => setTimeout(r, 20));
-  expect(asked.sort()).toEqual(["activity", "council", "incidents", "systems", "today"]);
-  expect(drawn.sort()).toEqual(["activity", "council", "incidents", "systems", "today"]);
+  expect(asked.sort()).toEqual(["activity", "council", "incidents", "systems"]);
+  expect(drawn.sort()).toEqual(["activity", "council", "incidents", "systems"]);
 });

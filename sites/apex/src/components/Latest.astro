@@ -3,11 +3,16 @@
 // visitor's greeting used to have, under the stage. Nothing renders when there is no published entry.
 import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import type { Latest } from "../lib/latest-journal.ts";
+import type { Correction } from "../lib/latest-correction.ts";
 
 interface Props {
   latest: Latest | undefined;
+  /** The Fog Bell's newest correction, while it is under a week old (lib/latest-correction.ts). */
+  correction?: Correction | undefined;
 }
-const { latest } = Astro.props;
+const { latest, correction } = Astro.props;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const day = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 ---
 
 {
@@ -17,6 +22,11 @@ const { latest } = Astro.props;
         <p><a href={latest.href}>{latest.title}</a></p>
         <p>{latest.text}</p>
       </Turn>
+      {correction && (
+        <p class="corrected" data-date={correction.date}>
+          <a href={correction.href}>Corrected, {day(correction.date)}: {correction.head}</a>
+        </p>
+      )}
     </div>
   )
 }

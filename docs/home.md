@@ -2,10 +2,10 @@
 
 The apex home page (`sites/apex/src/pages/index.astro`, body in
 `sites/apex/src/components/Home.astro`) is a dashboard with no captions: his
-line, the day, the timeline's coarser rows, the council and
+line, the timeline's coarser rows, the council and
 the systems. Each band has one quiet word in the label column, where a turn's
-label sits (`Band.astro`): `today`, `timeline`, `council`, `systems`,
-`incidents`. (The line of days left the front page on Dec 27, 2026; it is on Learning.) His line keeps its ✎ NATHAN label and the council's turns their
+label sits (`Band.astro`): `timeline`, `council`, `systems`,
+`incidents`. (The line of days left the front page on Dec 27, 2026; it is on Learning. The `today` row of dots, card counts and notebook left the same day: the page no longer asks for the `today` feed, which is still published, same shape, same address.) His line keeps its ✎ NATHAN label and the council's turns their
 office labels. A band with nothing to show hides with its word. The words are
 for the eye only (`aria-hidden`); each mark has its own accessible name. Every
 figure is a mark whose value, time and source show in a card on hover or
@@ -22,9 +22,6 @@ from its feed and shows it. A slot with nothing to draw stays empty and hidden.
 | Slot | Feed | What it draws |
 |---|---|---|
 | `#line` | (build) | His line for the day, as a ✎ turn. Hidden once its New York day is over. |
-| `#dots` | `today` | One dot per day-file item, filled when done. |
-| `#cards` | `today` | Cards due, new and settled. |
-| `#notebook` | `today` | The notebook he is on, by title. |
 | `#agents-now` | `activity` | The figure ("5 agents working now") and one lamp per agent working now, by role, at most 40; one unlit cell when there are none. |
 | `#agents-hours` | `activity` | One window per hour the feed lists, shaded by the most agents at once; an hour not reported yet is hatched. |
 | `#council-line` | `council` | One sentence about today's turns (offices, last turn, how many held). |
@@ -35,7 +32,7 @@ from its feed and shows it. A slot with nothing to draw stays empty and hidden.
 
 Between the timeline and the council is one more band, `builds` (above the council, systems and incidents bands on purpose: a band under the ones the script fills is pushed out of the window after the first paint, a layout shift that cost home its Lighthouse performance floor): Akmon's build names under a ◆, its word the one link to `/builds/` (the list is `content/public-things.json`; the fixtures build uses `tests/fixtures/public-things.json`). The council, systems and incidents bands are drawn in the agents' language (docs/agents.md, "Home's agents' side"). The days, the queue and the week and month rows are on `/council/` only.
 
-The script builds marks only from the `tpl-dot`, `tpl-light` and `tpl-turn`
+The script builds marks only from the , `tpl-light` and `tpl-turn`
 templates and sets text with `textContent`, never as markup.
 
 ### One Tab stop per slot
@@ -66,7 +63,7 @@ the page; the marks stay reachable there by its own commands. The rows have no
 
 ## The snapshot contract
 
-The snapshots are five files at `/live/v1/<feed>.json`, same origin:
+The snapshots are five files (the page draws four of them) at `/live/v1/<feed>.json`, same origin:
 `today`, `council`, `systems`, `incidents` and `activity`. Plan 2's writer, the house's
 publisher, publishes them after its gate validates each one. The deploy never deletes
 anything under `live/`.
@@ -271,3 +268,10 @@ A new system light is a contract change, made in two repos.
 
 A light must not need anything on the never-list. A new kind of public data
 needs his yes first.
+
+## Also on the front page (Dec 27, 2026)
+
+- A flag in `#lights` whose value or state is `unknown` is not drawn; `/council/` keeps every state.
+- Under the three plaques, `#ticks`: sixty ticks, every fifth amber, the reader's own minute lit (scene.ts `paintTicks`). No words, hidden from screen readers.
+- Under the newest journal entry, `.corrected`: the newest correction The Fog Bell printed (an article in a pressed edition's `correction` slot), linked to it, while its edition is under a week old in New York (`lib/latest-correction.ts`; the build leaves it out, and live.ts removes it from a page built earlier). Nothing when there is none.
+- On the stage, `#pass`: one ship on a track at the horizon, her course the date's in New York (`courseOf`, lib/stage.ts), her place the New York clock's. She never leaves the horizon lanes, far below the sign (tests/e2e/front-page.spec.ts).
