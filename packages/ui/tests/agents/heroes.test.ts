@@ -139,7 +139,7 @@ describe("good readings", () => {
       expect(hero(h, ok(s.of, s.of))).toContain(`>${s.of}<span class="hero-of">of ${s.of}</span>`);
     });
     test(`${h}: a count past what the picture can show still draws, and a lit mark is never none for a real count`, () => {
-      const mark = ({ lintel: "hk-now", halfrung: "hk-now", concordator: "hf-now", collator: "hf-carve", cartulary: "hf-carve", evenhand: "hk-gold-hi" } as Record<string, string>)[h] ?? "hk-lit-edge";
+      const mark = ({ lintel: "hk-now", halfrung: "hk-now", concordator: "hf-now", collator: "hf-carve", cartulary: "hf-carve", stet: "hf-carve", evenhand: "hk-gold-hi" } as Record<string, string>)[h] ?? "hk-lit-edge";
       const lit = (v: number, of: number) => (hero(h, ok(v, of)).match(new RegExp(`class="[^"]*\\b${mark}\\b`, "g")) ?? []).length;
       expect(lit(1, 100)).toBeGreaterThan(0);
       expect(lit(0, 100)).toBe(0);
@@ -240,6 +240,7 @@ const SEPARATION: [HeroHandle, string, string, number, string][] = [
   ["detent", "lit-edge", "f-hi", 3, "a lit window's edge"],
   ["collator", "carve", "sky-top", 4.5, "a checked line on the glass"],
   ["cartulary", "carve", "sky-top", 4.5, "a signed line on the page"],
+  ["stet", "carve", "sky-top", 4.5, "a checked line on the proof"],
   ["hindcast", "lit", "unlit", 3, "a lit peg from an unlit one"],
   ["hindcast", "lit-edge", "ring", 3, "a lit peg on the board"],
   ["hindcast", "unlit-edge", "ring", 3, "an unlit peg on the board"],
@@ -403,8 +404,8 @@ describe("isobath: every contour stands off what it sits on", () => {
 });
 
 describe("the sample counts are only fixtures", () => {
-  test("every fixture reads as a good reading and the registry holds exactly the ten", () => {
-    expect(HERO_ORDER).toHaveLength(10);
+  test("every fixture reads as a good reading and the registry holds exactly the twelve", () => {
+    expect(HERO_ORDER).toHaveLength(12);
     for (const h of HERO_ORDER) {
       expect(isHeroHandle(h)).toBe(true);
       expect(isGood(ok(SAMPLE[h].value, SAMPLE[h].of))).toBe(true);

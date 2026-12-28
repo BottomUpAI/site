@@ -210,6 +210,20 @@
       "by": "agent"
     },
     {
+      "id": "agent-stet",
+      "kind": "agent",
+      "name": "Stet",
+      "url": "https://bottomuplabs.ai/agents/stet/",
+      "by": "agent"
+    },
+    {
+      "id": "agent-sightline",
+      "kind": "agent",
+      "name": "Sightline",
+      "url": "https://bottomuplabs.ai/agents/sightline/",
+      "by": "agent"
+    },
+    {
       "id": "build-sky-played",
       "kind": "build",
       "name": "The Sky, Played",

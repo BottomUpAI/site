@@ -48,6 +48,8 @@
     "./styles/agents-hero-detent.css": "./src/styles/agents-hero-detent.css",
     "./styles/agents-hero-isobath.css": "./src/styles/agents-hero-isobath.css",
     "./styles/agents-hero-cartulary.css": "./src/styles/agents-hero-cartulary.css",
+    "./styles/agents-hero-stet.css": "./src/styles/agents-hero-stet.css",
+    "./styles/agents-hero-sightline.css": "./src/styles/agents-hero-sightline.css",
     "./styles/agents-hero-collator.css": "./src/styles/agents-hero-collator.css",
     "./styles/agents-hero-hindcast.css": "./src/styles/agents-hero-hindcast.css",
     "./styles/agents-hero-halfrung.css": "./src/styles/agents-hero-halfrung.css",

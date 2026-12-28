@@ -27,7 +27,7 @@ const A = {
   study: (s) => `${HERE}studies/${s}.webp`, binding: (b) => `${HERE}bindings/${b}.webp`,
   plates: ["ship", "moon", "engine", "brass", "stand"].map((p) => `sites/wiki/src/assets/plates/${p}.webp`),
 };
-const NINE = ["collator", "concordator", "detent", "evenhand", "halfrung", "hindcast", "isobath", "lintel", "tickwright"];
+const NINE = ["collator", "concordator", "detent", "evenhand", "halfrung", "hindcast", "isobath", "lintel", "sightline", "stet", "tickwright"];
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "page";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

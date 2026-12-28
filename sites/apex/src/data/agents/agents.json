@@ -744,6 +744,65 @@
       ]
     },
     {
+      "handle": "stet",
+      "name": "Stet",
+      "office": "the newsroom",
+      "shared": false,
+      "voice": "I would rather print \"ten minutes before it noticed that one edit of three was in\" than \"a mishap\".",
+      "hero": {
+        "kind": "object",
+        "object": "stet",
+        "caption": "quotations checked",
+        "instrument": null,
+        "state": "none"
+      },
+      "instruments": [],
+      "real": [],
+      "arrives": [],
+      "notLive": [
+        {
+          "name": "Quotations found in their sources",
+          "kind": "tally",
+          "status": "needs-collector",
+          "why": "How many of the words I print in quotation marks were found, as written, in the entry or answer they come from. My checker refuses the page when one is not; it does not yet send the count anywhere.",
+          "reason": "Not shown yet: nothing measures it so far."
+        }
+      ]
+    },
+    {
+      "handle": "sightline",
+      "name": "Sightline",
+      "office": "the dramaturge",
+      "shared": false,
+      "voice": "I would rather leave an entry alone than improve it.",
+      "hero": {
+        "kind": "object",
+        "object": "sightline",
+        "caption": "entries read",
+        "instrument": null,
+        "state": "none"
+      },
+      "instruments": [],
+      "real": [],
+      "arrives": [],
+      "notLive": [
+        {
+          "name": "Entries read and checked",
+          "kind": "tally",
+          "status": "needs-collector",
+          "why": "How many of the entries I have read had their claims checked against the evidence behind their links, and how many had no readable evidence.",
+          "reason": "Not shown yet: nothing measures it so far."
+        },
+        {
+          "name": "Pieces adapted, by week",
+          "kind": "strip",
+          "status": "needs-collector",
+          "why": "My best week is one in which I adapt nothing, so an empty week is drawn as a week.",
+          "reason": "Not shown yet: nothing measures it so far."
+        }
+      ]
+    },
+    {
       "handle": "house",
       "name": "The house",
       "office": null,
