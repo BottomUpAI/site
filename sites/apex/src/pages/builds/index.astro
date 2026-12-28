@@ -16,6 +16,8 @@ import Base from "../../layouts/Base.astro";
 import { AGENTS } from "../../lib/agent-data.ts";
 import { loadWallThings } from "../../lib/wall-things.ts";
 import { renderWall } from "../../wall/render.js";
+import { doorsOf } from "../../wall/stumble.js";
+import Lantern from "../../components/Lantern.astro";
 import "../../wall/wall.css";
 import frame640 from "../../wall/art/frame-640.webp?url";
 import frame960 from "../../wall/art/frame-960.webp?url";
@@ -30,7 +32,10 @@ const pics = {
   sign: { src: signS, srcset: `${signS} 760w, ${signL} 1516w`, sizes: "(max-width: 480px) 250px, (max-width: 700px) 84vw, min(84vw, 640px)", w: 1516, h: 501 },
 };
 const offices = Object.fromEntries(AGENTS.map((a) => [a.handle, a.office]));   // a key says which office its agent is in
-const wall = renderWall(loadWallThings(offices), { pics, now: Date.now() });
+const things = loadWallThings(offices);
+const wall = renderWall(things, { pics, now: Date.now() });
+// the lantern's doors: the wall's own links that open on something (stumble.js)
+const doors = doorsOf(things.things, new URL("/builds/", things.site.url).href);
 ---
 
 <Base title="Builds · Bottom-Up Labs" description="A wall of the things made here, one framed picture each: games, notebooks and studies, with who may open each." path="/builds/" room={false}>
@@ -39,7 +44,7 @@ const wall = renderWall(loadWallThings(offices), { pics, now: Date.now() });
   <div class="wall" data-wall>
     <Fragment set:html={wall.defs} />
     <div class="wall-in">
-      <div class="wall-sign"><Fragment set:html={wall.sign} /></div>
+      <div class="wall-sign"><Fragment set:html={wall.sign} /><Lantern doors={doors} /></div>
       {
         wall.upper && (
           <Turn voice="agent" by="the Workshop" card="the Workshop · builds, studies and keys" idPrefix="builds">
@@ -55,4 +60,5 @@ const wall = renderWall(loadWallThings(offices), { pics, now: Date.now() });
 
 <script>
   import "../../wall/enhance.js";
+  import "../../wall/stumble-run.js";
 </script>

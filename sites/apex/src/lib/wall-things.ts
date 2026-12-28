@@ -64,6 +64,8 @@ export const GAME_ART: Record<string, string> = {
   "build-booth-six": "game-booth",
   "build-relay-night-shift": "game-relay",
 };
+/** Builds made by someone other than Akmon, by public-things id. */
+export const BUILD_MAKER: Record<string, string> = { "build-inquest": "Council" };
 /** The record drawer's doors, by public-things id, in the order they lie. */
 export const RECORD_DOORS = ["blog", "wiki", "notebooks", "days", "timeline"];
 /** What each record door is, in one line (its tooltip's second part). */
@@ -116,7 +118,7 @@ function games(things: Loose[]): WallThing[] {
     if (picture) facts["picture"] = picture;
     if (app) facts["note"] = APP_NOTE;
     const art = GAME_ART[id];
-    out.push({ id, kind: "game", title, ...(short ? { short } : {}), url, date: day(t["built"]), facts, ...(art ? { art } : {}), by: "Akmon", machine: true });
+    out.push({ id, kind: "game", title, ...(short ? { short } : {}), url, date: day(t["built"]), facts, ...(art ? { art } : {}), by: BUILD_MAKER[id] ?? "Akmon", machine: true });
   }
   return out;
 }

@@ -224,6 +224,17 @@
       "by": "agent"
     },
     {
+      "id": "build-inquest",
+      "kind": "build",
+      "name": "The Inquest",
+      "url": "https://inquest.build.bitterbridge.net/",
+      "by": "agent",
+      "line": "The keeper of the Mole Head Light is drowned, and you are foreman of the jury.",
+      "picture": "/builds/inquest.jpg",
+      "built": "2026-12-28",
+      "source": "builds"
+    },
+    {
       "id": "build-sky-played",
       "kind": "build",
       "name": "The Sky, Played",
