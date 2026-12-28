@@ -45,8 +45,8 @@ describe("reduced motion", () => {
       const moving = rules.filter((r) => /transition\s*:(?!\s*none)/.test(r.body));
       expect(moving.length).toBeGreaterThan(0);
       for (const r of moving) {
-        expect(r.sel, r.sel).toMatch(/^\.stage\.ready /);
-        for (const one of r.sel.split(",").map((x) => x.trim().replace(".stage.ready ", ""))) {
+        expect(r.sel, r.sel).toMatch(/^\.stage\.(ready|glide) /); // (glide: the script adds it a few seconds after ready, for the minute glides of the sun and the moon)
+        for (const one of r.sel.split(",").map((x) => x.trim().replace(/^\.stage\.(ready|glide) /, ""))) {
           expect(rules.some((o) => /transition\s*:\s*none/.test(o.body) && o.sel.split(",").some((x) => x.trim() === `.stage.still ${one}`)), `${one} is not stilled`).toBe(true);
         }
       }
