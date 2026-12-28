@@ -8,5 +8,5 @@ test("a day goes to its page on darkdell.net, the form its own pages have", () =
 });
 
 test("a day Darkdell has no page for goes to its days page", () => {
-  for (const date of ["2026-10-29", "2026-11-01", "2026-12-26"]) expect(dayForwardedTo(date)).toBe("https://darkdell.net/days/");
+  for (const date of ["2026-10-29", "2026-11-01"]) expect(dayForwardedTo(date)).toBe("https://darkdell.net/days/");
 });

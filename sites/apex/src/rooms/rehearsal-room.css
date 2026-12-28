@@ -14,6 +14,7 @@ main .paper {
   --color-voice-agent-text: #52657d;   /* the speakers' names: 5 to 1 on the cream */
   --color-bg: var(--cream); --color-muted: #554f46; --color-rule: #ddd3bd;
   --g-missed: #d1532f; --g-hard: #d1532f; --g-learning: #bfe1ee; --g-rebuilt: #4aa3c2; --g-settled: #086f91; --g-overdue: #b9b2a6; --g-good: #2f87a8; --g-easy: #086f91; --g-axis: #ddd3bd;
+  --day-m: #257de0; --day-n: #f47230; --day-c: #00b894; --day-s: #f2a600; --day-q: #ee7fac; --day-r: #008a17; --day-e: #6a4ce2; --day-empty: #f2eee6;   /* the line of days: the light hues, on cream in either scheme */
   border-radius: 2px; box-shadow: 0 14px 22px -14px #000c, inset 0 0 0 1px var(--cream-edge);
 }
 .rh-words, .rh-subjects, .rh-score { box-sizing: border-box; padding: var(--space-3); }
