@@ -41,7 +41,7 @@ describe("the wall from the site's own data", () => {
       expect(g.date).toBe(b.built);
       expect(g.facts["app"]).toBe(b.app === true);
       expect(g.facts["note"]).toBe(b.app === true ? APP_NOTE : undefined);
-      expect([g.by, g.machine]).toEqual(["Akmon", true]);
+      expect([g.by, g.machine]).toEqual([g.id === "build-inquest" ? "Council" : "Akmon", true]);
     }
     expect(games.find((g) => g.id === "build-booth-six")?.title).toBe("Booth Six: a night-shift horror game starring your moots");
     expect(APP_NOTE).toBe("Sign in with Bluesky, by invitation.");

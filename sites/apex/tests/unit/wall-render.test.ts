@@ -96,7 +96,7 @@ describe("the wall from the site's own data", () => {
       expect(tip.textContent, t.id).not.toContain(new URL(t.url!).host);
       expect(label, t.id).not.toContain(new URL(t.url!).host);
       expect(tip.textContent, t.id).not.toMatch(/Open to anyone|Built |\d+ (runs|studies|sections)/);
-      if (t.date) expect(tip.querySelector(".tm")!.textContent, t.id).toMatch(/^Made by Akmon, \d{1,2} [A-Z][a-z]{2} \d{4}$/);
+      if (t.date) expect(tip.querySelector(".tm")!.textContent, t.id).toMatch(/^Made by (?:Akmon|the Council), \d{1,2} [A-Z][a-z]{2} \d{4}$/);
     }
   });
 
