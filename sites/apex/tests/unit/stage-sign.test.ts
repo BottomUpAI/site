@@ -28,7 +28,7 @@ async function cloth(from: number, to: number): Promise<number> {
 describe("the sign's size and place", () => {
   test("it is drawn at its own ratio and the two wires end at the picture's two rings", () => {
     expect(man["sign"]).toEqual({ w: 1516, h: 501 });
-    const css = stageCss(man as never, { tab: "x", ply: "y", cream: "z" });
+    const css = stageCss(man as never, { tab: "x", drape: "d", ply: "y", cream: "z" });
     expect(css).toContain(`.sign{z-index:${SIGN.z};left:50%;top:0;`);
     // each wire is as long as the drop from the stage's top to the ring's hole
     for (const [i, r] of SIGN.ring.entries()) expect(css).toContain(`.sign .wire.${i ? "r" : "l"}{left:calc(${+(r[0] * 100).toFixed(2)}% - 0.5px);height:calc(var(--su) * ${+(SIGN.top + r[1] * SH).toFixed(3)})}`);

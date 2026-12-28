@@ -28,6 +28,23 @@ describe("the moon", () => {
   test("a known new moon", () => {
     expect(moonAt(new Date("2026-12-09T23:52:00Z")).lit).toBeLessThan(0.03);
   });
+  test("the moon stays up by day while it is really up, and leaves by setting (Dec 28: it hid as soon as the sun passed 4 degrees, 2 hours before it set)", () => {
+    const at = (iso: string) => skyAt(new Date(iso));
+    const day = at("2026-12-28T13:30:00Z"); // 08:30 New York
+    expect(day.alt).toBeGreaterThan(9);
+    expect(day.moon.visible).toBe(true);
+    expect(at("2026-12-28T14:15:00Z").moon.visible).toBe(true); // 09:15: just above the sea
+    expect(at("2026-12-28T14:45:00Z").moon.visible).toBe(false); // set
+  });
+  test("over a year the moon is shown exactly when it is above 3 degrees and not new, whatever the sun does", () => {
+    let day = 0;
+    for (let m = 0; m < 365 * 24 * 4; m++) {
+      const sky = skyAt(new Date(Date.UTC(2026, 0, 1) + m * 15 * 60000));
+      expect(sky.moon.visible).toBe(sky.moon.alt > 3 && sky.moon.lit > 0.04);
+      if (sky.moon.visible && sky.alt > 4) day++;
+    }
+    expect(day).toBeGreaterThan(300);
+  });
 });
 
 describe("the ship's bells", () => {

@@ -9,7 +9,7 @@ test.skip(process.env["LOOK"] !== "chart", "the stage is the chart look's");
 // the other specs are told to skip the opening (playwright.config.ts); these play it
 test.use({ storageState: { cookies: [], origins: [] }, timezoneId: "Asia/Tokyo", viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
 
-const HOUSE = /\/(sign|valance|footlights|tab)-[sl]\.[\w-]+\.webp$/;
+const HOUSE = /\/(sign|valance|footlights|drape)-[sl]\.[\w-]+\.webp$/;
 const SCRIPTS = /\/_astro\/(render|preload-helper|scene)\.[\w-]+\.js$/;
 const HUNG = /\/(sun|moon|cloud\d|gull)-[sl]\.[\w-]+\.webp$/;
 const AFTER_THE_SET = /\/(churn|grip|coil|head-open|sailor|arm-curl|eyes-pair|sky-dusk|sky-night)[\w-]*\.[\w-]+\.webp$/;
@@ -53,7 +53,7 @@ test("the scripts and the title card's four pictures are asked for before any bo
   const scripts = asked.filter((r) => SCRIPTS.test(r.url));
   const house = asked.filter((r) => HOUSE.test(r.url));
   expect(scripts.map((r) => /(render|preload-helper|scene)/.exec(r.url)![1]).sort(), "the page's three script chunks are each asked for once, up front").toEqual(["preload-helper", "render", "scene"]);
-  expect(house.map((r) => /\/(\w+)-[sl]/.exec(r.url)![1]).sort(), "the title card is four pictures").toEqual(["footlights", "sign", "tab", "valance"]);
+  expect(house.map((r) => /\/(\w+)-[sl]/.exec(r.url)![1]).sort(), "the title card is four pictures").toEqual(["drape", "footlights", "sign", "valance"]);
   const firstOfTheSet = asked.findIndex((r) => PICTURE.test(r.url) && !HOUSE.test(r.url));
   expect(firstOfTheSet).toBeGreaterThan(0);
   for (const r of [...scripts, ...house]) expect(asked.indexOf(r), `${r.url} comes before the first board of the set`).toBeLessThan(firstOfTheSet);

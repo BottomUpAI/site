@@ -5,7 +5,7 @@ process.env["LOOK"] ??= "chart";
 // The paper's fixture editions, as `npm run build:fixtures` builds them (pages.ts reads the same folder).
 process.env["PAPER_DIR"] ??= "tests/fixtures/paper";
 
-const SAFARI = /(sweep|cards|live-retry|home-open|opera)\.spec\.ts/;
+const SAFARI = /(sweep|cards|live-retry|home-open|home-curtain|opera)\.spec\.ts/;
 const REST = /(builds|learning|model-room)-rest\.spec\.ts/;   // also runs in the iPhone project: Safari is where a repaint at rest costs most
 // A WebKit that is not Playwright's own (no root: the WPE build); unset in CI. It applies to both WebKit projects and every spec they match (docs/opera.md).
 const WEBKIT = process.env["WEBKIT_EXECUTABLE_PATH"] ? { launchOptions: { executablePath: process.env["WEBKIT_EXECUTABLE_PATH"] } } : {};
