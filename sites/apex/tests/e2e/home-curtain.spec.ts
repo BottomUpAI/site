@@ -15,7 +15,10 @@ const record = () => {
   (window as unknown as { __frames: typeof frames }).__frames = frames;
   const tick = () => {
     const st = document.getElementById("stage");
-    if (st) {
+    // a frame with a stylesheet still on its way is not painted (the sheets stand in the head: site-tools/sheets-in-head.mjs), so it is not looked at
+    const bare = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].some((l) => !l.sheet);
+    if (bare && st?.classList.contains("up")) (window as unknown as { __early: boolean }).__early = true;
+    if (st && !bare) {
       const box = st.getBoundingClientRect(), boards: Record<string, [number, number, boolean, number | undefined]> = {};
       let n = 0;
       for (const e of document.querySelectorAll<HTMLElement>(sel)) {
@@ -144,5 +147,20 @@ test("(touch) a second visit in the tab: the short opening still closes and part
   expect(await page.evaluate(() => document.getElementById("stage")!.classList.contains("quick"))).toBe(true);
   await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 45_000 });
   await page.waitForTimeout(4_000);
+  expect(jumps(await page.evaluate(frames), viewport!.width)).toEqual([]);
+});
+
+test("(touch) a stylesheet that comes late: no curtain parts before it, and no board jumps after it", async ({ page, viewport }) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(FIXTURE_NOW);
+  await serveLive(page, FIXTURE_NOW);
+  await page.route(/\/_astro\/stage\.[^/]*\.css$/, async (route) => { await new Promise((r) => setTimeout(r, 3_000)); await route.continue().catch(() => undefined); });
+  await page.addInitScript(() => sessionStorage.setItem("stage-opened", "1"));
+  await page.addInitScript(record);
+  await page.goto("/", { waitUntil: "commit" });
+  await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 45_000 });
+  await page.waitForTimeout(3_000);
+  expect(await page.evaluate(() => (window as unknown as { __early?: boolean }).__early ?? false)).toBe(false);
+  expect(await page.locator('body link[rel="stylesheet"]').count()).toBe(0);
   expect(jumps(await page.evaluate(frames), viewport!.width)).toEqual([]);
 });

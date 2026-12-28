@@ -13,7 +13,7 @@ test("every site is built the same way, apart from its address", () => {
     build: { format: "directory", inlineStylesheets: "never" },
     compressHTML: true,
     // The link-preview pictures, drawn after the build (packages/site-tools/share).
-    integrations: [expect.objectContaining({ name: "share-cards" })],
+    integrations: [expect.objectContaining({ name: "share-cards" }), expect.objectContaining({ name: "sheets-in-head" })],
     // No script is ever inlined: the CSP (script-src 'self') blocks one.
     vite: { build: { assetsInlineLimit: 0 } },
     markdown: { remarkPlugins: [], rehypePlugins: [rehypeWriteMarkers], shikiConfig: SHIKI },
