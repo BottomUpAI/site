@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { Cluster } from "../../src/wardian/bismuth-model";
 import { pieces } from "./bismuth-drawn";
 
-const SEEDS = [1, 2, 3, 4, 5, 6, 8, 9], MOMENTS = [1, 2, 4, 8, 16, 30, 55, 90, 140, 200, 300, 450, 700, 1100, 1700, 2800], SPECK = 25;   // a speck is under 25 voxels (a voxel is one cell wide): a bit of a thin tread the grid cannot hold, not a sliver
+const SEEDS = [1, 2, 3, 5, 7, 9, 11, 13], MOMENTS = [1, 2, 4, 8, 16, 30, 55, 90, 150, 250, 350, 500, 700, 1100, 1700, 2800], SPECK = 25;   // a speck is under 25 voxels (a voxel is one cell wide): a bit of a thin tread the grid cannot hold, not a sliver
 
 describe("the young crystal is one piece", { timeout: 900000 }, () => {
   for (const seed of SEEDS) test(`seed ${seed}: one piece at ${MOMENTS.length} moments from the first tick to the end`, () => {
