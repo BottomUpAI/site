@@ -2,7 +2,7 @@
 // Every flaw has a cause in here, and nothing is noise painted on the picture (the seed picks causes: how many crystals, how they sit, where the draught comes from).
 //  - A crystal is a skewed cube (three axes 87.6 degrees apart, as the pseudocubic cell of bismuth is) cut by six height fields (solid on solid).
 //  - The bath is a field. Every face and edge of every crystal is a point sink worth what it takes up each tick, and the bath is stirred beyond a screening length (K.lam), so only
-//    near neighbours matter: the undercooling at an edge is the bath's, divided by 1 + the depletion there (ours). A crowded corner is starved, an open one runs on, and a starved
+//    near neighbours matter: the undercooling at an edge is the bath's, times 0.2 plus 0.8 over 1 + the depletion there (ours; the bath is never wholly shut off, as it is stirred). A crowded corner is starved, an open one runs on, and a starved
 //    edge takes less, which eases its neighbours. Neighbours stop a layer outright (a cell cannot lay into solid), and so does the floor.
 //  - Pairs of screw dislocations of opposite sign are step sources: a cut of one layer between two cores. Impurity pins hold a step back (it bows between them), and a step cannot
 //    move below a threshold of solute (K.c0), so a step stalls where it is starved and breaks off.
@@ -13,7 +13,7 @@
 import { rng } from "./mould.ts";
 
 export const N = 48, DL = 0.085, MAXC = 24, PG = 2000, PD = 800, AW = 3 * N, AH = 2048;   // cells a face side, a layer's thickness, most crystals, phase length of growth and of pouring and cooling; the atlas
-export const K = { k2: 0.04, ke: 0.027, Q: 0.04, D: 0.1, kap: 0.0012, alpha: 200, s0: 1.5, lam: 1.6, c0: 0.2, pin: 0.15, kox: 3600, qr: 14100, tm: 544, ta: 300, tau: 65 };
+export const K = { k2: 0.04, ke: 0.027, Q: 0.04, D: 0.1, kap: 0.0012, alpha: 150, s0: 0.9, fl: 0.2, lam: 1.6, c0: 0.2, pin: 0.15, kox: 3600, qr: 14100, tm: 544, ta: 300, tau: 65 };
 export const SIGMA: [number, number] = [0.6, 1];
 export type V3 = [number, number, number];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -39,7 +39,7 @@ export class Crystal {
     for (let f = 0; f < 6; f++) if (rand() < 0.3) this.pair(f, rand);
     const first = new Int32Array(12 * nn).fill(-1); this.partner = new Int32Array(m).fill(-1);   // on each edge of the cube the two faces' border cells are one row of the crystal: they must not part
     for (let f = 0; f < 6; f++) for (let j = 0; j < nn; j++) for (let i = 0; i < nn; i++) if (i === 0 || j === 0 || i === nn - 1 || j === nn - 1) { const x = f * nn * nn + j * nn + i, e = this.edgeOf(f, i, j); if (first[e]! < 0) first[e] = x; else { this.partner[x] = first[e]!; this.partner[first[e]!] = x; } }
-    const pr = rng(pseed), dens = 0.002 + 0.012 * pr() ** 2;   // impurities that hold a step back: a density of its own for each crystal
+    const pr = rng(pseed), dens = 0.006 + 0.03 * pr() ** 2;   // impurities that hold a step back: a density of its own for each crystal
     for (let x = 0; x < m; x++) if (pr() < dens) this.pin[x] = 1;
   }
   /** Two screw dislocations of opposite sign d cells apart: a one-layer cut between them. The cells either side of the cut see each other one layer higher and lower. */
@@ -103,7 +103,7 @@ export class Crystal {
   }
 }
 
-export const SMOOTH = 0;
+export const SMOOTH = 1;
 const SC = { p: new Float32Array(N * N), q: new Float32Array(N * N) };   // scratch for the smoothing
 
 /** The whole specimen: crystals, bath, floor, the pouring off. */
@@ -175,7 +175,7 @@ export class Cluster {
       const k = Math.floor(e / 4), smp: number[] = [];
       for (let q = 0; q <= 8; q++) {
         const u: V3 = [0, 0, 0]; u[k] = (q / 4 - 1) * half; u[(k + 1) % 3] = (e & 2 ? -1 : 1) * w; u[(k + 2) % 3] = (e & 1 ? -1 : 1) * w;
-        smp.push(K.s0 / (1 + this.depletion(c.world(u), c.id)) * this.sigma);
+        smp.push(K.s0 * (K.fl + (1 - K.fl) / (1 + this.depletion(c.world(u), c.id))) * this.sigma);
       }
       for (let s = 0; s < N; s++) { const x = s / (N - 1) * 8, i0 = Math.min(7, Math.floor(x)); c.edge[e * N + s] = smp[i0]! + (smp[i0 + 1]! - smp[i0]!) * (x - i0); }
     }

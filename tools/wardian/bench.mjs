@@ -6,10 +6,10 @@ import { writeFileSync } from "node:fs";
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };
 const [a, b] = opt("seeds", "1-20").split("-").map(Number), model = opt("model", new URL("../../sites/apex/src/wardian/bismuth-model.ts", import.meta.url).pathname), pack = args.includes("--pack");
 const M = await import(model), rows = [];
-const buf = pack && M.AW ? new Float32Array(M.AW * M.AH * 4) : null, cr = new Float32Array(480);
+const old = pack && !M.AW, buf = pack ? new Float32Array(144 * 2048 * (old ? 2 : 4)) : null, cr = new Float32Array(480);   // (a model without pack() is round one's: its page packed the atlas in draw(), as below)
 for (let seed = a; seed <= (b ?? a); seed++) {
   const c = new M.Cluster(seed), t = []; let n = 0; const L0 = loadavg()[0];
-  while (c.progress() < 1) { c.setLever(c.progress()); const t0 = performance.now(); c.step(1); if (buf) { c.pack(buf); c.frame(cr); } t.push(performance.now() - t0); n++; }
+  while (c.progress() < 1) { c.setLever(c.progress()); const t0 = performance.now(); c.step(1); if (old) { let sx = 0, sy = 0, rh = 0; for (const k of c.active()) { const n = k.N; if (sx + 3 * n > 144) { sx = 0; sy += rh; rh = 0; } for (let f = 0; f < 6; f++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = f * n * n + j * n + i, o = ((sy + Math.floor(f / 3) * n + j) * 144 + sx + (f % 3) * n + i) * 2; buf[o] = k.h[x] + k.f[x]; buf[o + 1] = k.air[x] ? M.Cluster.thick(k.ox[x]) : 0; } sx += 3 * n; rh = Math.max(rh, 2 * n); } } else if (buf) { c.pack(buf); c.frame(cr); } t.push(performance.now() - t0); n++; }
   const s = [...t].sort((x, y) => x - y), sum = t.reduce((x, y) => x + y, 0), at = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))];
   rows.push({ seed, crystals: c.cr.length, ticks: n, meanMs: +(sum / n).toFixed(2), p99Ms: +at(0.99).toFixed(1), worstMs: +s.at(-1).toFixed(1), totalS: +(sum / 1000).toFixed(1), paceMs: +(45000 / n).toFixed(1), load: +((L0 + loadavg()[0]) / 2).toFixed(1) });
   console.log(JSON.stringify(rows.at(-1)));

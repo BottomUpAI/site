@@ -37,14 +37,15 @@ float sdAll(vec3 P) { float d = 1e9; for (int i = 0; i < ${MAXC}; i++) { if (i >
 const DRAW = `${HEAD}
 uniform vec2 px, jv; uniform mat3 rot; uniform float rb, flr; uniform vec3 tgt;
 out vec4 o;
-const vec3 K1 = vec3(-0.5486, -0.2494, 0.7980), K2 = vec3(0.9302, 0.1642, 0.3283), K3 = vec3(0.2643, 0.9513, 0.1586), K4 = vec3(-0.9533, 0.2804, -0.1122), G1 = vec3(0.1662, -0.7754, 0.6092), G2 = vec3(-0.7220, 0.3094, 0.6189);   // the room, in the camera's frame (right, forward, up)
+const vec3 K1 = vec3(-0.5486, -0.2494, 0.7980), G1 = vec3(0.1662, -0.7754, 0.6092), G2 = vec3(-0.7220, 0.3094, 0.6189);   // where the key box sits in the camera's frame (right, forward, up): for the shadow
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-vec3 env(vec3 d, float rg) {   // the room: the case's dark blue, a big soft box up on the left, a tall cool strip, a soft top, dark cards beside them, and a few small sharp lamps that show on edges
+float panel(vec3 e, vec2 c, vec2 h, float s) { vec2 q = abs(vec2(atan(e.x, e.y), asin(clamp(e.z, -1.0, 1.0))) - c) - h; return 1.0 - smoothstep(-s, s, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0)); }   // a rounded rectangle in angle: azimuth from the camera's forward, elevation
+vec3 env(vec3 d, float rg) {   // the room, fixed to the camera so the specimen turns under it: the case's dark blue, a big soft box up on the left, a tall cool strip on the right, a soft ceiling, dark cards that take the light away where a flat top would look, and a few small sharp lamps that show on edges
   vec3 e = vec3(dot(d, rot[0]), dot(d, rot[1]), dot(d, rot[2]));
-  vec3 c = mix(vec3(0.016, 0.022, 0.042), vec3(0.05, 0.065, 0.11), smoothstep(-0.4, 0.7, e.z));
-  c += vec3(1.0, 0.95, 0.88) * 4.5 * smoothstep(0.5 - rg, 0.98, dot(e, K1)) + vec3(0.75, 0.85, 1.0) * 2.2 * smoothstep(0.8 - rg, 0.97, dot(e, K2)) + vec3(0.9, 0.93, 1.0) * 0.9 * smoothstep(0.55, 1.0, e.z);
-  c *= 1.0 - 0.95 * min(smoothstep(0.8, 0.88, dot(e, K3)) + smoothstep(0.78, 0.86, dot(e, K4)), 1.0);
-  return c + vec3(1.0, 0.97, 0.9) * 70.0 * smoothstep(0.9975, 0.9992, dot(e, G1)) + vec3(0.9, 0.95, 1.0) * 50.0 * smoothstep(0.997, 0.999, dot(e, G2));
+  vec3 c = mix(vec3(0.02, 0.027, 0.05), vec3(0.06, 0.08, 0.14), smoothstep(-0.5, 0.9, e.z)) + vec3(0.05, 0.06, 0.09) * smoothstep(0.35, 0.0, abs(e.z));
+  c += vec3(1.0, 0.95, 0.88) * 5.0 * panel(e, vec2(-0.95, 0.85), vec2(0.4, 0.28), 0.16 + rg) + vec3(0.72, 0.84, 1.0) * 2.6 * panel(e, vec2(1.25, 0.3), vec2(0.07, 0.55), 0.1 + rg) + vec3(1.0, 0.92, 0.82) * 1.5 * panel(e, vec2(0.7, 1.2), vec2(0.5, 0.1), 0.15) + vec3(0.9, 0.95, 1.0) * 0.8 * panel(e, vec2(-0.2, -0.1), vec2(0.5, 0.05), 0.2);
+  c *= 1.0 - 0.9 * max(panel(e, vec2(0.15, 0.62), vec2(0.38, 0.2), 0.1), panel(e, vec2(-2.0, 0.1), vec2(0.35, 0.4), 0.1));
+  return c + vec3(1.0, 0.97, 0.9) * 90.0 * smoothstep(0.9975, 0.9992, dot(e, G1)) + vec3(0.9, 0.95, 1.0) * 60.0 * smoothstep(0.997, 0.999, dot(e, G2));
 }
 vec3 filmAt(float d, float cv) { vec3 t = texture(F, vec2((d / ${FILM_MAX}.0) * (1.0 - 1.0 / ${FILM_D}.0) + 0.5 / ${FILM_D}.0, clamp(cv, 0.03, 0.99))).rgb; t = t * t; return mix(t, vec3(dot(t, vec3(0.33))), 0.3); }   // a little of the light is scattered by the rough surface, which has no film's colour
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
