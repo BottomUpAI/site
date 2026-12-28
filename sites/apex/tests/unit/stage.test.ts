@@ -1,7 +1,7 @@
 // The stage's rules (src/lib/stage.ts): pure functions, no DOM. The look is held by the browser tests (tests/e2e/stage.spec.ts).
 import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
-import { SET_H, STAGE_H, approach, SIGN, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
+import { MOON_DISC, SET_H, STAGE_H, approach, SIGN, beastPoses, cloudShare, FAR_SHIPS, openingW, OPEN_MAX, ROW_COPIES, ROW_LEFT, ROW_PITCH, ROW_W, EYES, beastStart, beastStep, beastTarget, bodyAt, bodyY, CLOUDS, COAST, cloudX, flash, gullAt, HORIZON_Y, moonShadow, PLANES, ROWS, PARTS, RISE_S, rowPose, shipRoll, sign, skyMix, SINK_S, STAGES, stageAt, TAB } from "../../src/lib/stage.ts";
 import { gelAt, skyAt } from "../../src/lib/sky.ts";
 import { stageCss } from "../../src/lib/stage-css.ts";
 
@@ -239,6 +239,12 @@ describe("the hour", () => {
       return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
     };
     expect((lum(val("--cream-c")) + 0.05) / (lum(val("--ink")) + 0.05)).toBeGreaterThan(10);
+  });
+  test("the moon's dark part is drawn to the painted disc, not to the picture's box", () => {
+    // moon-l.webp, measured: 400 wide, the disc's centre at 49.85, 52.27 and its outer radius 49.7, in hundredths of the width
+    expect(Math.hypot(MOON_DISC.x - 49.85, MOON_DISC.y - 52.27)).toBeLessThan(0.5);
+    expect(MOON_DISC.r).toBeGreaterThan(47.5);
+    expect(MOON_DISC.r).toBeLessThan(49.7);
   });
   test("the moon's dark part is a closed shape for any phase", () => {
     for (const lit of [0.04, 0.25, 0.5, 0.75, 0.99]) for (const waxing of [true, false]) expect(moonShadow(lit, waxing, 11)).toMatch(/^M0 -11A11 11 0 0 [01] 0 11A[\d.]+ 11 0 0 [01] 0 -11$/);
