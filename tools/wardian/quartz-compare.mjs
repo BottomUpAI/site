@@ -1,6 +1,6 @@
 // Numbers that can be measured on a photograph and on our picture alike, for the quartz STUDY. Each image is cut to its crystal (ours: the mask the shader writes with --masks;
 // a photograph: the pixels unlike its own border, by Otsu's threshold on colour distance, kept only if they fill 5 to 70 percent of the frame) and measured at 256 pixels.
-//   node tools/wardian/compare.mjs manifest.json > stats.json      manifest: [{ id, set: "photo"|"ours", file, mask? }]
+//   node tools/wardian/quartz-compare.mjs manifest.json > stats.json      manifest: [{ id, set: "photo"|"ours", file, mask? }]
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 
