@@ -1,5 +1,5 @@
 // Grows bismuth specimens by seed in the page (the model runs in the page, tick by tick; the shader draws them, on the browser's software renderer if there is no chip) and takes their pictures.
-//   node tools/wardian/bismuth.mjs --seeds 1,2,3 --out dir [--p 1] [--size 1000] [--url http://localhost:4321] [--yaw 0.6] [--pitch -0.5] [--ss 2] [--scheme dark] [--film n] [--zoom 1] [--sx 0 --sy 0] [--worker]
+//   node tools/wardian/bismuth.mjs --seeds 1,2,3 --out dir [--p 1] [--size 1000] [--url http://localhost:4321] [--yaw 0.6] [--pitch -0.5] [--ss 2] [--scheme dark] [--film n] [--zoom 1] [--sx 0 --sy 0]
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(`--${k}`); return i < 0 ? d : args[i + 1]; };

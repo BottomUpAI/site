@@ -27,7 +27,7 @@ function rot(u: V3, t: number): V3[] {
 const apply = (R: V3[], a: V3): V3 => [0, 1, 2].map((r) => R[0]![r]! * a[0] + R[1]![r]! * a[1] + R[2]![r]! * a[2]) as V3;
 
 export class Crystal {
-  rate = 1; a: V3[]; r: V3[]; c: V3; W0: number; t0: number; twin: boolean; N: number; n: number; E: number; id = 0; live = false;
+  rate = 1; a: V3[]; r: V3[]; c: V3; W0: number; t0: number; twin: boolean; N: number; n: number; E: number; id = 0; live = false; parent?: Crystal; placed = false; dir: V3 = [0, 0, 1];
   h!: Int16Array; f!: Float32Array; cs!: Float32Array; ox!: Float32Array; h2!: Int16Array; f2!: Float32Array; cs2!: Float32Array; cut!: Int8Array; blk!: Uint8Array; pin!: Uint8Array; air!: Float32Array; edge!: Float32Array; shelter!: Float32Array;
   rimv = 0; up = new Float32Array(6); oxl!: Int32Array; nox = 0; oxPh = 0; partner!: Int32Array;
   constructor(a: V3[], c: V3, W0: number, t0: number, twin: boolean, rand: () => number, nn = N, pseed = 1) {
@@ -72,7 +72,7 @@ export class Crystal {
   tick(g: number, s: number) {
     const N = this.N, { k2, ke, Q, D, kap, c0, pin: kp } = K, { h, f, cs, h2, f2, cs2, blk, cut, air, edge, up, pin } = this, k2g = k2 * g * this.rate / (1 - c0), kg = ke * g * this.rate;
     for (let face = 0; face < 6; face++) {
-      const o = face * N * N; let upf = 0;
+      const o = face * N * N, hf = this.half(this.rimv); let upf = 0;
       for (let j = 1; j < N - 1; j++) for (let x = o + j * N + 1, e = x + N - 2; x < e; x++) {
         if (air[x]) continue;
         const cc = cs[x]!, hh = h[x]!; let r = 0;
@@ -84,7 +84,8 @@ export class Crystal {
       for (let q = 0; q < 4 * N; q++) {   // the rim: the four lines of the face's border
         const i = q < N ? q : q < 2 * N ? 0 : q < 3 * N ? q - 2 * N : N - 1, j = q < N ? 0 : q < 2 * N ? q - N : q < 3 * N ? N - 1 : q - 3 * N, x = o + j * N + i;
         if (air[x]) continue;
-        const ei = edge[this.edgeOf(face, i, j)]!; const pt = this.partner[x]!; let ff = f[x]! + (blk[x] || (pt >= 0 && blk[pt]) ? 0 : kg * ei), hh = h[x]!; if (ff >= 1) { ff -= 1; hh++; }
+        const ei = edge[this.edgeOf(face, i, j)]!; const pt = this.partner[x]!; let ff = f[x]! + (blk[x] || (pt >= 0 && blk[pt]) ? 0 : kg * ei), hh = h[x]!;
+        if (ff >= 1) { if (this.zOf(face, i, j, hh + 1, hf) < 0) { blk[x] = 2; ff = 0.999; } else { ff -= 1; hh++; } }   // a layer that would go under the floor does not
         h2[x] = hh; f2[x] = ff; cs2[x] = ei;
       }
     }
@@ -116,10 +117,11 @@ export class Cluster {
       const cz = Math.cos(skew), ax: V3 = [1, 0, 0], ay: V3 = [cz, Math.sin(skew), 0], zx = cz, zy = (cz - cz * cz) / Math.sin(skew), az: V3 = [zx, zy, Math.sqrt(1 - zx * zx - zy * zy)];
       return [ax, ay, az].map((v) => apply(R, v));
     };
+    const t0s = Array.from({ length: n }, () => (0.03 + rand() * 0.7) * PG).sort((a, b) => a - b); t0s[0] = 0;   // start times first and in order, so a parent always exists before its child
     const tilt = rot(unit([rand() - 0.5, rand() - 0.5, 1e-4]), rand() * 0.9), yaw = rot([0, 0, 1], rand() * 6.28), sizes: number[] = [];   // the first crystal stands on the floor: on a face, or tilted up onto an edge
     this.wind = unit([rand() - 0.5, rand() - 0.5, 0.2]); this.windK = 0.15 + rand() * 0.45; this.draught = 0.7 + rand() * 0.7; this.kox = K.kox * (0.5 + rand() * 1.1);
     for (let i = 0; i < n; i++) {
-      const t0 = i === 0 ? 0 : (0.03 + rand() * 0.7) * PG, W0 = i === 0 ? 0.9 : 0.15 + 0.5 * rand() * rand(), rate = 0.5 + 0.6 * rand(), Wf = W0 + DL * 0.0124 * (PG - t0) * rate; sizes.push(Wf);
+      const t0 = t0s[i]!, W0 = i === 0 ? 0.9 : 0.15 + 0.5 * rand() * rand(), rate = 0.5 + 0.6 * rand(), Wf = W0 + DL * 0.0124 * (PG - t0) * rate; sizes.push(Wf);
       const nn = Math.min(N, Math.max(16, 4 * Math.round((14 + 34 * Math.pow(Wf / 2.3, 1.3)) / 4))), ps = seed * 7919 + i * 104729 + 3;   // a small crystal needs fewer cells
       let cr: Crystal;
       if (i === 0) { const a = mk(tilt).map((v) => apply(yaw, v)) as V3[], E = Math.abs(a[0]![2]) + Math.abs(a[1]![2]) + Math.abs(a[2]![2]); cr = new Crystal(a, [0, 0, W0 * E + 0.02], W0, 0, false, rand, nn, ps); }
@@ -130,7 +132,7 @@ export class Cluster {
         const az = rand() * 6.28, el = rand() * 1.2 - 0.1, dir: V3 = [Math.cos(az) * Math.cos(el), Math.sin(az) * Math.cos(el), Math.sin(el)];
         const hp = p.W0 + DL * 0.0124 * (t0 - p.t0) * p.rate, reach = Math.max(...p.r.map((q) => Math.abs(dot(q, dir)))), d = (hp + 0.5 * W0) / reach;   // it starts on the surface the parent has by then, partly in it
         const E = Math.abs(base[0]![2]) + Math.abs(base[1]![2]) + Math.abs(base[2]![2]);
-        cr = new Crystal(base, [p.c[0] + d * dir[0], p.c[1] + d * dir[1], Math.max(p.c[2] + d * dir[2], 0.9 * W0 * E + 0.02)], W0, t0, twin, rand, nn, ps);
+        cr = new Crystal(base, [p.c[0] + d * dir[0], p.c[1] + d * dir[1], Math.max(p.c[2] + d * dir[2], 0.9 * W0 * E + 0.02)], W0, t0, twin, rand, nn, ps); cr.parent = p; cr.dir = dir;
       }
       cr.rate = rate; cr.id = i; this.cr.push(cr);
     }
@@ -207,10 +209,18 @@ export class Cluster {
       }
     }
   }
+  /** A child starts on the surface its parent really has by then: from the parent's centre out along the child's direction to where the parent's solid ends, then half the child's width back in. */
+  private place(c: Crystal) {
+    const p = c.parent!; c.placed = true; if (!p.live) return;
+    const half = p.half(p.rimv), d = c.dir; let t = 0;
+    while (t < 12 && p.has(p.c[0] + t * d[0], p.c[1] + t * d[1], p.c[2] + t * d[2], half)) t += 0.04;
+    t = Math.max(0, t - 0.5 * c.W0); c.c = [p.c[0] + t * d[0], p.c[1] + t * d[1], Math.max(p.c[2] + t * d[2], 0.9 * c.W0 * c.E + 0.02)];
+  }
   step(m = 1) {
     const g = this.gain, s = this.sigma;
     for (let t = 0; t < m && this.ph < PG + PD; t++) {
       const T = ++this.ticks; this.ph += g; const act = this.active(), pour = this.ph > PG;
+      for (const c of act) if (c.parent && !c.placed) this.place(c);
       if (T % 48 === 1) this.gather(act);
       if (pour) this.level = this.zTop * (1 - Math.min(1, (this.ph - PG) / (PD * 0.4))) - 0.1;
       for (const c of act) {   // each crystal's slow chores on a tick of its own
@@ -229,11 +239,11 @@ export class Cluster {
       const n = c.N, [sx, sy] = this.slots[c.id]!, p = SC.p, q = SC.q;
       for (let f = 0; f < 6; f++) {
         for (let x = 0; x < n * n; x++) p[x] = c.h[f * n * n + x]! + c.f[f * n * n + x]!;
-        for (let pass = 0; pass < SMOOTH; pass++) {   // [1 2 1] along rows then along columns, twice
+        for (let pass = 0; pass < SMOOTH; pass++) {   // [1 2 1] along rows then along columns; only the fraction within a layer is taken from it, so a layer is never drawn lower than the model has it
           for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = j * n + i; q[x] = (p[x - (i ? 1 : 0)]! + 2 * p[x]! + p[x + (i < n - 1 ? 1 : 0)]!) / 4; }
           for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = j * n + i; p[x] = (q[x - (j ? n : 0)]! + 2 * q[x]! + q[x + (j < n - 1 ? n : 0)]!) / 4; }
         }
-        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = f * n * n + j * n + i, o = ((sy + Math.floor(f / 3) * n + j) * AW + sx + (f % 3) * n + i) * 4; buf[o] = p[j * n + i]!; buf[o + 1] = c.air[x] ? Cluster.thick(c.ox[x]!) : 0; buf[o + 2] = c.cs[x]!; }
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = f * n * n + j * n + i, o = ((sy + Math.floor(f / 3) * n + j) * AW + sx + (f % 3) * n + i) * 4; const hb = c.h[x]!; buf[o] = hb + Math.min(0.999, Math.max(0, p[j * n + i]! - hb)); buf[o + 1] = c.air[x] ? Cluster.thick(c.ox[x]!) : 0; buf[o + 2] = c.cs[x]!; }
       }
     });
   }

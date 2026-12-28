@@ -1,6 +1,7 @@
 // The bismuth drawer grows its crystals in a Web Worker: the page only uploads what the worker hands over. This runs the live page (no ?hold: the page's own pacing), under the
 // production CSP, and checks the worker started from this origin, nothing was blocked, the specimen grows, and (as a number, not a limit) how long the page's own thread stalls.
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 
 test.setTimeout(180_000);
 type W = Window & { __long?: number[]; __up?: number[]; __wc?: { spec: unknown } };
@@ -35,8 +36,9 @@ for (const scheme of ["light", "dark"] as const) for (const width of [390, 744, 
     await page.waitForFunction(() => (window as W).__wc?.spec, null, { timeout: 60_000 });
     await page.evaluate(() => { const wc = (window as unknown as { __wc: { run(n: number): number } }).__wc; wc.run(1200); });
     const shot = await page.locator("canvas.wc-canvas").screenshot();
-    const { PNG } = await import("pngjs").catch(() => ({ PNG: null }));
-    if (PNG) { const im = PNG.sync.read(shot); const seen = new Set<number>(); for (let i = 0; i < im.data.length; i += 4 * 97) seen.add(im.data[i]! >> 3); expect(seen.size).toBeGreaterThan(6); } else expect(shot.length).toBeGreaterThan(4000);
+    const { data } = await sharp(shot).removeAlpha().raw().toBuffer({ resolveWithObject: true }), seen = new Set<number>();
+    for (let i = 0; i < data.length; i += 3 * 97) seen.add(data[i]! >> 3);
+    expect(seen.size).toBeGreaterThan(6);   // shown wrong if the tray is one colour
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   });
 }
