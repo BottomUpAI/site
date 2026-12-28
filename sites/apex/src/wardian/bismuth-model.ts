@@ -13,7 +13,7 @@
 import { rng } from "./mould.ts";
 
 export const N = 48, DL = 0.085, MAXC = 24, PG = 2000, PD = 800, AW = 3 * N, AH = 2048;   // cells a face side, a layer's thickness, most crystals, phase length of growth and of pouring and cooling; the atlas
-export const K = { k2: 0.04, ke: 0.027, Q: 0.04, D: 0.1, kap: 0.0012, alpha: 150, s0: 0.9, fl: 0.2, lam: 1.6, c0: 0.2, pin: 0.15, kox: 3600, qr: 14100, tm: 544, ta: 300, tau: 65 };
+export const K = { k2: 0.04, ke: 0.027, Q: 0.04, D: 0.1, kap: 0.0012, alpha: 150, s0: 0.9, fl: 0.2, lam: 1.6, c0: 0.2, pin: 0.15, kox: 3600, qr: 14100, tm: 544, ta: 300, tau: 65, slope: 0.8 };
 export const SIGMA: [number, number] = [0.6, 1];
 export type V3 = [number, number, number];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -85,7 +85,7 @@ export class Crystal {
         const i = q < N ? q : q < 2 * N ? 0 : q < 3 * N ? q - 2 * N : N - 1, j = q < N ? 0 : q < 2 * N ? q - N : q < 3 * N ? N - 1 : q - 3 * N, x = o + j * N + i;
         if (air[x]) continue;
         const ei = edge[this.edgeOf(face, i, j)]!; const pt = this.partner[x]!; let ff = f[x]! + (blk[x] || (pt >= 0 && blk[pt]) ? 0 : kg * ei), hh = h[x]!;
-        if (ff >= 1) { if (this.zOf(face, i, j, hh + 1, hf) < 0) { blk[x] = 2; ff = 0.999; } else { ff -= 1; hh++; } }   // a layer that would go under the floor does not
+        if (ff >= 1) { if (this.zOf(face, i, j, hh + 1, hf) < 0) { blk[x] = 2; ff = 0.999; } else { ff -= 1; hh++; this.foot(o, i, j, hh, hf); } }   // a layer that would go under the floor does not
         h2[x] = hh; f2[x] = ff; cs2[x] = ei;
       }
     }
@@ -95,6 +95,15 @@ export class Crystal {
   oxidise(ph: number, kox: number, draught: number) {
     const dt = ph - this.oxPh; this.oxPh = ph; const { air, shelter, ox, oxl } = this;
     for (let k = 0; k < this.nox; k++) { const x = oxl[k]!, T = K.ta + (K.tm - K.ta) * Math.exp(-(ph - air[x]!) / (K.tau * Math.exp(2.4 * shelter[x]!) * draught)); ox[x] = ox[x]! + dt * kox * Math.exp(-K.qr * (1 / T - 1 / K.tm)); }
+  }
+  /** A rim cell has laid layer hn: the stairs inward of it rise to hold it to the core. The drawn solid is the cube cut by three slabs, so a rim standing over low cells is a wire along the edges, not metal:
+   *  the heights must fall inward no faster than K.slope of a cell's width (2 half / N) to a layer's thickness (DL), and the stairs follow the rim down to that, at the rim's own pace. */
+  foot(o: number, i: number, j: number, hn: number, half: number) { const N = this.N, g = K.slope * 2 * half / (N * DL), { h2, blk, air } = this;
+    for (let dir = 0; dir < 2; dir++) {
+      const at = dir ? j : i; if (at !== 0 && at !== N - 1) continue;
+      const st = (at === 0 ? 1 : -1) * (dir ? N : 1), top = Math.min(N / 2 - 1, Math.ceil(hn / g));
+      for (let d = 1, x = o + j * N + i + st; d <= top; d++, x += st) { const need = Math.ceil(hn - d * g); if (need <= 0) break; if (h2[x]! < need && !blk[x] && !air[x]) h2[x] = need; }
+    }
   }
   /** Which edge of the cube a rim cell is on, and how far along it: index into `edge` (12 edges of N samples). */
   edgeOf(f: number, i: number, j: number): number { const N = this.N;
