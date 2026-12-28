@@ -29,7 +29,7 @@ for (const [way, fail] of Object.entries(WAYS)) {
     await page.goto("/", { waitUntil: "load" });
     await expect(page.locator("#agents-hours > .cell").first()).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("#agents-now > .light").first()).toBeVisible();
-    expect(asked.size).toBe(5);
+    expect(asked.size).toBe(4);
   });
 }
 

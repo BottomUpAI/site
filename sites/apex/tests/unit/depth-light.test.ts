@@ -61,17 +61,21 @@ describe("depth light", () => {
     expect(lum("far-a")).toBeGreaterThan(lum("foam") + 0.08);
   });
   test("over minutes nothing steps (no entry moves more than 0.012 in a minute), on a December day and in June", () => {
+    let seen = 0;
     for (const day of ["2026-12-25", "2026-06-21"]) {
       let prev: Record<string, string> | null = null;
       for (let m = 0; m < 1440; m++) {
         const v = lightValues(at(m, day));
         if (prev) for (const id of ids) {
           const a = prev[id]!.split(" ").map(Number), b = v[id]!.split(" ").map(Number);
-          for (let i = 0; i < 20; i++) expect(Math.abs(a[i]! - b[i]!), `${day} ${id} entry ${i} at ${m}`).toBeLessThan(0.012);
+          // all twenty entries are looked at, and only one that steps (or is no number) is handed to expect: half a million calls to it took the test's whole time limit
+          for (let i = 0; i < 20; i++) { const d = Math.abs(a[i]! - b[i]!); if (!(d < 0.012)) expect(d, `${day} ${id} entry ${i} at ${m}`).toBeLessThan(0.012); }
+          seen++;
         }
         prev = v;
       }
     }
+    expect(seen).toBe(2 * 1439 * ids.length); // every board, every minute of both days
   });
   test("the footlights come up as the day dims, and never take a board's opacity", () => {
     expect(footlight(at(12 * 60))).toBeLessThan(footlight(at(16 * 60 + 20)));

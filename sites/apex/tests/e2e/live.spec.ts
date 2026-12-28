@@ -9,11 +9,11 @@ import { FIXTURE_NOW, serveLive, snapshots } from "./live-fixtures";
 
 /** 09:10 on Dec 21 in New York (23:10 in Tokyo): his line's day. */
 const NOW = FIXTURE_NOW;
-const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-today", "lights", "incidents"];
+const SLOTS = ["agents-now", "agents-hours", "council-today", "lights", "incidents"];
 /** The bands' words (his calls, Dec 21); the live script fills all but timeline. */
 const BUILD_WORDS = ["builds"];
-const WORDS = ["today", "timeline", ...BUILD_WORDS, "council", "systems", "incidents"];
-const LIVE_WORDS = ["today", "council", "systems", "incidents"];
+const WORDS = ["timeline", ...BUILD_WORDS, "council", "systems", "incidents"];
+const LIVE_WORDS = ["council", "systems", "incidents"];
 
 test.use({ timezoneId: "Asia/Tokyo" });
 
@@ -61,10 +61,6 @@ test("fills every slot from fixtures", async ({ page }) => {
   await serveLive(page, NOW);
   await open(page);
   for (const id of SLOTS) await expect(page.locator(`#${id}`)).toBeVisible();
-  await expect(page.locator("#dots > .dot")).toHaveCount(9);
-  await expect(page.locator("#dots > .dot[data-done]")).toHaveCount(3);
-  await expect(page.locator("#cards > .cell")).toHaveCount(3);
-  await expect(page.locator("#notebook > .nb")).toHaveText("nn.Linear by hand");
   await expect(page.locator("#council-today > .turn[data-voice=agent]")).toHaveCount(4);
   await expect(page.locator("#agents-now > .light")).toHaveCount(5);
   await expect(page.locator("#agents-hours > .cell")).toHaveCount(2);
@@ -111,13 +107,13 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
       // The hung feed is given up on by the page's own timers: on the page's clock, so its 28 s are run, not waited for.
       if (name === "hung") await page.clock.install({ time: NOW });
       await open(page);
-      await expect.poll(() => asked).toBe(5);
+      await expect.poll(() => asked).toBe(4);
       // Past the script's last try (5 s, then 10 s, then 10 s, with 1 s and 2 s between: 28 s; on the council and agent pages one retry: 16 s), so a hung fetch has given up.
       if (name === "hung") {
         // A second at a time, so that each try has reached the network before the clock gives up on it (a jump of 31 s lost some on a busy machine).
-        await expect.poll(async () => (await page.clock.runFor(1000), asked), { message: "every feed was asked three times", timeout: 30_000 }).toBe(15);
+        await expect.poll(async () => (await page.clock.runFor(1000), asked), { message: "every feed was asked three times", timeout: 30_000 }).toBe(12);
         await page.clock.runFor(16_000);
-        expect(asked, "then given up on").toBe(15);
+        expect(asked, "then given up on").toBe(12);
       } else await page.waitForTimeout(500);
       for (const id of SLOTS) {
         await expect(page.locator(`#${id}`)).toBeHidden();
@@ -143,14 +139,13 @@ test.describe("404, html, truncated and hung feeds leave slots empty", () => {
 test("hover and focus show a reading's card", async ({ page }) => {
   await serveLive(page, NOW);
   await open(page);
-  const dot = page.locator("#dots > .dot").first();
-  const dotCard = page.locator("#dots > .dot + .card").first();
-  await expect(dotCard).toBeHidden();
-  await dot.focus();
-  await expect(dotCard).toBeVisible();
-  await expect(dotCard).toHaveText("Anki: Code · done");
-  await dot.blur();
-  await expect(dotCard).toBeHidden();
+  const cell = page.locator("#agents-hours > .cell").first();
+  const cellCard = page.locator("#agents-hours > .cell + .card").first();
+  await expect(cellCard).toBeHidden();
+  await cell.focus();
+  await expect(cellCard).toBeVisible();
+  await cell.blur();
+  await expect(cellCard).toBeHidden();
 
   const light = page.locator("#lights > .light").first();
   const lightCard = page.locator("#lights > .light + .card").first();
@@ -166,7 +161,7 @@ test("a stale mark is at full strength while it is hovered or focused", async ({
   await page.goto("/");
   const opacity = (sel: string) => page.locator(sel).evaluate((el) => getComputedStyle(el).opacity);
   const light = "#agents-now > .light[data-stale] >> nth=0";
-  const cell = "#cards > .cell[data-stale] >> nth=0";
+  const cell = "#agents-hours > .cell[data-stale] >> nth=0";
   expect(Number(await opacity(light))).toBeLessThan(1);
   await page.locator(light).hover();
   expect(await opacity(light)).toBe("1");
@@ -192,7 +187,6 @@ test("no visible text appears outside cards and the journal line, before and aft
   await open(page);
   await expect(page.locator("#incidents")).toBeVisible();
   await expect(page.locator("#council-today")).toBeVisible();
-  await expect(page.locator("#notebook")).toBeVisible();
   expect(await strayText(page)).toEqual([]);
 });
 
@@ -485,10 +479,10 @@ test.describe("each filled slot is one Tab stop", () => {
   test("a click on a mark makes it the row's stop", async ({ page }) => {
     await serveLive(page, NOW);
     await open(page);
-    await expect(page.locator("#dots > .dot")).toHaveCount(9);
-    await page.locator("#dots > .dot").nth(4).click();
-    expect(await page.locator("#dots > .dot[tabindex='0']").evaluateAll((els) => els.map((e) => e === document.activeElement))).toEqual([true]);
-    expect(await page.locator("#dots > .dot[tabindex='0']").count()).toBe(1);
+    await expect(page.locator("#agents-hours > .cell")).toHaveCount(2);
+    await page.locator("#agents-hours > .cell").nth(1).click();
+    expect(await page.locator("#agents-hours > .cell[tabindex='0']").evaluateAll((els) => els.map((e) => e === document.activeElement))).toEqual([true]);
+    expect(await page.locator("#agents-hours > .cell[tabindex='0']").count()).toBe(1);
   });
 
   test("the turns are one row: each rail and check mark in order, one stop", async ({ page }) => {
@@ -528,9 +522,9 @@ test.describe("each filled slot is one Tab stop", () => {
     await open(page);
     await expect(page.locator("#agents-now > .light")).toHaveCount(5);
     const read = () =>
-      page.evaluate((ids) => ids.flatMap((id) => [...document.querySelectorAll(`#${id} :is(.cell, .dot, .light, .nb, .rail, .check-mark)`)].map((m) => [id, m.getAttribute("role"), m.getAttribute("aria-label") ?? m.textContent])), SLOTS);
+      page.evaluate((ids) => ids.flatMap((id) => [...document.querySelectorAll(`#${id} :is(.cell, .light, .rail, .check-mark)`)].map((m) => [id, m.getAttribute("role"), m.getAttribute("aria-label") ?? m.textContent])), SLOTS);
     const golden = JSON.parse(readFileSync(new URL("./live-names.golden.json", import.meta.url), "utf8"));
-    expect(golden).toHaveLength(35);
+    expect(golden).toHaveLength(22);
     expect(await read()).toEqual(golden);
     // Moving about changes nothing.
     await page.locator("#lights > .light").first().focus();
@@ -563,12 +557,12 @@ test.describe("each filled slot is one Tab stop", () => {
       await route.fallback();
     });
     await open(page);
-    await expect(page.locator("#dots > .dot")).toHaveCount(9);
+    await expect(page.locator("#agents-now > .light")).toHaveCount(5);
     await expect(page.locator("#lights")).toBeHidden();
     release();
     await expect(page.locator("#lights > .light")).toHaveCount(6);
     expect(await page.locator("#lights [tabindex='0']").count()).toBe(1);
-    expect(await page.locator("#dots [tabindex='0']").count()).toBe(1);
+    expect(await page.locator("#agents-now [tabindex='0']").count()).toBe(1);
   });
 });
 
@@ -585,7 +579,7 @@ test("the council word is a link to /council/ with the ring on focus, and the sa
     const s = getComputedStyle(el);
     return [s.color, s.fontFamily, s.fontSize, s.textDecorationLine, s.letterSpacing];
   };
-  expect(await link.evaluate(look)).toEqual(await page.locator('.band[data-band="today"] > .band-word').evaluate(look));
+  expect(await link.evaluate(look)).toEqual(await page.locator('.band[data-band="systems"] > .band-word').evaluate(look));
   // The link is the word, not the gutter or the row beside it.
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });

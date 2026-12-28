@@ -1,11 +1,10 @@
 /* Home, the dashboard (sites/apex/src/components/Home.astro):
      h1.vh,
-     .band[today] > #dots, #cards, #notebook,  .band[days] > the grid of days,
      .band[timeline] > .rows > .months, .years  >  a.cell + .card,
      .band[council] > #agents-now, #agents-hours, #agents-days, #queue,
        #council-week, #council-month,  #council-today,
      .band[systems] > #lights,  .band[incidents] > #incidents
-   (each .band is .band-word + .band-body). The live slots (#dots and on) are
+   (each .band is .band-word + .band-body). The live slots (#lights and on) are
    filled by src/scripts/live.ts in apex. One scroll, time as distance: each
    row under the grid is coarser and fainter than the one above, through
    --fade as the grid's weeks fade (it dims marks, never text). A band's one
@@ -165,9 +164,6 @@
 }
 
 .rows > div,
-#dots,
-#cards,
-#notebook,
 #agents-now,
 #agents-hours,
 #agents-days,
@@ -185,7 +181,6 @@
 
 /* A mark: the grid's square. Any text that lands in one takes no room. */
 .cell,
-.dot,
 .light {
   display: block;
   width: 1.5rem;
@@ -223,14 +218,26 @@ a.cell {
   --shade: 100%;
 }
 
-/* A day's item: open, or filled once done. */
-.dot {
-  background: var(--day-empty);
-  box-shadow: inset 0 0 0 1px var(--color-muted);
+/* The timeline's cells are bars on one floor: the height is the count against the row's busiest (the shade says it too), the box stays a square to touch. */
+.rows > div > .cell {
+  --bar: 3px;
+  background: linear-gradient(color-mix(in srgb, var(--color-muted) var(--shade), var(--day-empty)) 0 0) bottom / 100% var(--bar) no-repeat;
 }
 
-.dot[data-done] {
-  background: var(--color-muted);
+.rows > div > .cell[data-level="1"] {
+  --bar: 40%;
+}
+
+.rows > div > .cell[data-level="2"] {
+  --bar: 60%;
+}
+
+.rows > div > .cell[data-level="3"] {
+  --bar: 80%;
+}
+
+.rows > div > .cell[data-level="4"] {
+  --bar: 100%;
 }
 
 /* A status light: round, colored by its state. */
@@ -276,11 +283,6 @@ a.cell {
   --voice: color-mix(in srgb, var(--color-voice-agent) 50%, transparent);
 }
 
-/* The notebook in progress: its title is data, shown as text. */
-.nb {
-  cursor: help;
-}
-
 /* A mark being read is at full strength, old or not. */
 :is(.cell, .dot, .light):is(:hover, :focus-visible),
 :is(.cell, .dot, .light)[data-stale]:is(:hover, :focus-visible) {
@@ -293,14 +295,14 @@ a.cell {
 
 /* A mark's card (the box is cards.css): below its row, from the row's left
    edge. With the script (cards.ts) it goes under the mark itself. */
-:is(.cell, .dot, .light, .nb) + .card {
+:is(.cell, .dot, .light) + .card {
   top: calc(100% + var(--space-1));
   left: 0;
   width: max-content;
   max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
 }
 
-:is(.cell, .dot, .light, .nb):is(:hover, :focus-visible) + .card {
+:is(.cell, .dot, .light):is(:hover, :focus-visible) + .card {
   display: block;
 }
 

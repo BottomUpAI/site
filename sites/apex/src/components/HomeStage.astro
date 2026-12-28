@@ -92,6 +92,7 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
         <i class="windows"></i>
       </div>
       {FAR_SHIPS.map((_f, i) => <div class={`far-ship wide f${i}`} data-depth="0" set:html={pic("ship", 12)} />)}
+      <div class="pass" id="pass" data-depth="0" hidden set:html={pic("ship", 12)} />
       <Fragment set:html={ROWS.map(row).join("")} />
       <div class="p" id="b-ship" data-depth="2">
         <Fragment set:html={pic("ship", 34, "pi")} />
@@ -117,6 +118,8 @@ const hung = `<i class="rig"><i class="wire"></i>${rig}</i>`;
     <li class="p-work" id="p-work"><b></b><span></span></li>
     <li class="p-inc" id="p-inc"><b></b><span></span></li>
   </ul>
+  {/* sixty ticks engraved in a brass rule: every fifth inlaid amber, the visitor's own minute lit (scene.ts). Nothing to read, so nothing for a reader to hear. */}
+  <div class="ticks" id="ticks" aria-hidden="true">{Array.from({ length: 60 }, (_, m) => <i class={m % 5 === 0 ? "q" : ""}></i>)}</div>
   <p class="moon-name vh" id="moon-name"></p>
   <div class="scene-wake" id="scene-wake">
     <div class="wake-window">

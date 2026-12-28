@@ -1,70 +1,5 @@
 [
  [
-  "dots",
-  "img",
-  "Anki: Code"
- ],
- [
-  "dots",
-  "img",
-  "Lesson: Integration by Parts"
- ],
- [
-  "dots",
-  "img",
-  "DSA"
- ],
- [
-  "dots",
-  "img",
-  "System design: Design Uber (Hello Interview)"
- ],
- [
-  "dots",
-  "img",
-  "Questions"
- ],
- [
-  "dots",
-  "img",
-  "Read: Toy Models of Superposition"
- ],
- [
-  "dots",
-  "img",
-  "Row: 2.5 km in 12 min"
- ],
- [
-  "dots",
-  "img",
-  "nn.Linear by hand"
- ],
- [
-  "dots",
-  "img",
-  "Read: Node.js docs"
- ],
- [
-  "cards",
-  "img",
-  "cards due: 42"
- ],
- [
-  "cards",
-  "img",
-  "new cards: 10"
- ],
- [
-  "cards",
-  "img",
-  "cards settled: 7"
- ],
- [
-  "notebook",
-  null,
-  "nn.Linear by hand"
- ],
- [
   "agents-now",
   "img",
   "the Castellan: 1 working"
@@ -102,7 +37,7 @@
  [
   "council-today",
   null,
-  "◆ THE LIBRARY"
+  "\u25c6 THE LIBRARY"
  ],
  [
   "council-today",
@@ -112,7 +47,7 @@
  [
   "council-today",
   null,
-  "◆ THE WORKSHOP"
+  "\u25c6 THE WORKSHOP"
  ],
  [
   "council-today",
@@ -122,12 +57,12 @@
  [
   "council-today",
   null,
-  "◆ THE NIGHT'S WATCH"
+  "\u25c6 THE NIGHT'S WATCH"
  ],
  [
   "council-today",
   null,
-  "◆ THE WORKSHOP"
+  "\u25c6 THE WORKSHOP"
  ],
  [
   "lights",

@@ -19,9 +19,9 @@ const JOURNALS = fileURLToPath(new URL("../../../blog/tests/fixtures/journals", 
 const DAYS = fileURLToPath(new URL("../../../blog/tests/fixtures/days", import.meta.url));
 const TIMELINE = fileURLToPath(new URL("../fixtures/timeline", import.meta.url));
 
-const SLOTS = ["dots", "cards", "notebook", "agents-now", "agents-hours", "council-line", "council-today", "lights", "incidents", "agents-asof"];
+const SLOTS = ["agents-now", "agents-hours", "council-line", "council-today", "lights", "incidents", "agents-asof"];
 /** The bands' words, in page order (his calls, Dec 21). */
-const WORDS = ["today", "timeline", "builds", "council", "systems", "incidents"];
+const WORDS = ["timeline", "builds", "council", "systems", "incidents"];
 
 type Props = Parameters<typeof Home>[0];
 
@@ -65,7 +65,7 @@ function strayText(doc: Document): string[] {
   const walker = doc.createTreeWalker(main, 4 /* NodeFilter.SHOW_TEXT */);
   const stray: string[] = [];
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, #notebook, .builds-line")) continue;
+    if (node.parentElement?.closest(".card, .vh, template, .skip, .turn > .rail .label, .turn .said, .builds-line")) continue;
     if (node.parentElement?.matches(".band > .band-word") && WORDS.includes(node.textContent!)) continue;
     if (node.textContent!.trim() !== "") stray.push(node.textContent!);
   }
@@ -79,7 +79,7 @@ test("home has no visible text but the journal line and the bands' words", async
   // The exceptions hold only what they should: one turn (an agent's, the newest journal entry), no notebook yet.
   const latest = latestJournal(JOURNALS)!;
   expect([...doc.querySelectorAll("main .turn .said")].map((s) => s.textContent!.replace(/\s+/g, " ").trim())).toEqual([`${latest.title} ${latest.text}`]);
-  expect(doc.getElementById("notebook")!.textContent).toBe("");
+  expect(doc.getElementById("notebook")).toBeNull();
 });
 
 test("each band has its one word, in page order, hidden from screen readers", async () => {
@@ -97,7 +97,7 @@ test("each band has its one word, in page order, hidden from screen readers", as
   // The live bands are groups named by their word; the grid and the rows
   // are named regions already, so their bands are plain.
   for (const band of bands) {
-    const live = ["today", "council", "systems", "incidents"].includes(band.getAttribute("data-band")!);
+    const live = ["council", "systems", "incidents"].includes(band.getAttribute("data-band")!);
     expect(band.getAttribute("role"), band.getAttribute("data-band")!).toBe(live ? "group" : null);
     expect(band.getAttribute("aria-label"), band.getAttribute("data-band")!).toBe(live ? band.getAttribute("data-band") : null);
   }
@@ -108,7 +108,7 @@ test("each band has its one word, in page order, hidden from screen readers", as
   expect(doc.querySelector("#latest")!.closest(".band")).toBeNull();
   expect(doc.querySelector("#council-today")!.closest(".band")).toBeNull();
   const slots = (word: string) => [...doc.querySelectorAll(`[data-band="${word}"] > .band-body > [id]`)].map((el) => el.id);
-  expect(slots("today")).toEqual(["dots", "cards", "notebook"]);
+  expect(doc.querySelector('[data-band="today"]')).toBeNull();
   expect(slots("council")).toEqual(["agents-now", "agents-hours", "council-line"]);
   expect(slots("systems")).toEqual(["lights"]);
   expect(slots("incidents")).toEqual(["incidents"]);
@@ -117,7 +117,7 @@ test("each band has its one word, in page order, hidden from screen readers", as
 
 test("a band with no data isn't drawn: no entries, no timeline word", async () => {
   const doc = await render({ entries: [] });
-  expect([...doc.querySelectorAll("main > .band")].map((b) => b.getAttribute("data-band"))).toEqual(["today", "builds", "council", "systems", "incidents"]);
+  expect([...doc.querySelectorAll("main > .band")].map((b) => b.getAttribute("data-band"))).toEqual(["builds", "council", "systems", "incidents"]);
   expect(strayText(doc)).toEqual([]);
 });
 
@@ -168,10 +168,6 @@ test("the page order: hidden name, journal line, top slots, rows, the rest of th
   expect(order).toEqual([
     "#name",
     "#latest",
-    "band today",
-    "#dots",
-    "#cards",
-    "#notebook",
     "band timeline",
     "rows",
     "band builds",
@@ -271,7 +267,6 @@ test("every live slot is present, empty and hidden", async () => {
   }
   // The markup the script clones.
   const tpl = (id: string) => (doc.getElementById(id) as HTMLTemplateElement | null)?.content;
-  expect(tpl("tpl-dot")?.querySelector(".dot + .card[role=tooltip]")).not.toBeNull();
   expect(tpl("tpl-light")?.querySelector(".light + .card[role=tooltip]")).not.toBeNull();
   const turn = tpl("tpl-turn")?.querySelector(".turn")!;
   expect(turn.getAttribute("data-voice")).toBe("agent");

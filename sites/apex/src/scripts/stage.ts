@@ -1,7 +1,7 @@
 // What moves home's stage (HomeStage.astro; LOOK=chart): transforms only, one loop, and only while the stage is on screen and
 // allowed to move. The poses are lib/stage.ts's; the readings (the clock's sky, the feeds' count of agents and incidents) come from
 // scene.ts. Nothing is invented here: the kraken rises for an open incident the feed reported fresh, and for nothing else.
-import { CLOUDS, DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, flash, gullAt, rowPose, shipRoll, sign, signSway, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
+import { CLOUDS, DISC, moonShadow, openingW, STAGE_H, PARTS, ROWS, approach, beastPoses, beastStart, beastStep, beastTarget, bodyAt, cloudX, courseOf, flash, gullAt, newYorkClock, passAt, rowPose, shipRoll, sign, signSway, skyMix, STILL_P, type Pose } from "../lib/stage.ts";
 import type { Sky } from "../lib/sky.ts";
 import { footlight, hourOf, lightValues } from "../lib/depth-light.ts";
 
@@ -13,6 +13,8 @@ export type Stage = {
   work(n: number | undefined, faded: boolean): void;
   /** `open`: incidents open in a fresh reading; undefined: no fresh reading (missing, old, or from another day): he stays under. */
   incident(open: number | undefined): void;
+  /** Each minute: a stage at rest (reduced motion, paused) moves the passing ship in place. */
+  tick(): void;
 };
 
 export function startStage(win: Window): Stage | undefined {
@@ -26,7 +28,7 @@ export function startStage(win: Window): Stage | undefined {
   try {
     paused = win.localStorage.getItem(KEY) === "1";
   } catch {}
-  const S = { t: 0, last: 0, raf: 0, visible: true, hold: false, open: false, beast: beastStart(), P: 0, eyes: 0, su: 4, W: 100, loaded: false, wasStill: false };
+  const S = { at: undefined as number | undefined, ny: undefined as ReturnType<typeof newYorkClock> | undefined, nyAt: 0, setW: 0, shape: "", t: 0, last: 0, raf: 0, visible: true, hold: false, open: false, beast: beastStart(), P: 0, eyes: 0, su: 4, W: 100, loaded: false, wasStill: false };
   const still = () => reducedMq.matches || paused;
   const el = (id: string) => $(id);
   const rows = ROWS.map((r) => ({ r, e: el(`r-${r.id}`)! }));
@@ -40,6 +42,21 @@ export function startStage(win: Window): Stage | undefined {
   if (signPic.complete && !signPic.naturalWidth) noPic();
   signPic.addEventListener("error", noPic);
   const gull = el("gull")!, flashEl = el("flash")!, sun = el("sun")!, moon = el("moon")!;
+
+  // the passing ship rides a track at the horizon: her course is the night's (lib/stage.ts), her place is the New York clock's, so it is the same for everyone
+  const pass = el("pass")!, setEl = stage.querySelector<HTMLElement>(".set")!;
+  const place = () => {
+    const ms = S.at ?? Date.now();
+    if (!S.ny || Math.abs(ms - S.nyAt) > 30_000 || S.ny.sod + (ms - S.nyAt) / 1000 >= 86400) [S.ny, S.nyAt] = [newYorkClock(ms), ms];
+    const c = courseOf(S.ny.day);
+    const p = passAt(c, S.ny.sod + (ms - S.nyAt) / 1000);
+    if (pass.hidden !== (p === undefined)) pass.hidden = p === undefined;
+    if (p === undefined) return;
+    const shape = `${S.ny.day}:${S.su}`;
+    if (S.shape !== shape) [S.shape, pass.style.width, pass.style.bottom] = [shape, `${c.w * S.su}px`, `${c.y * S.su}px`];
+    const w = c.w * S.su, x = (c.dir > 0 ? p : 1 - p) * (S.setW + w) - w;
+    pass.style.transform = `translate3d(${x.toFixed(1)}px,0,0)${c.dir < 0 ? " scaleX(-1)" : ""}`;
+  };
 
   // a hung board's wire and ring are its own children (HomeStage.astro): they move with it and stand in its plane, so the board is all that moves here
   const hung = [sun, moon, ...clouds, gull].map((b) => ({ b }));
@@ -94,6 +111,7 @@ export function startStage(win: Window): Stage | undefined {
       // her wake and bow wave ride with her, level; the rest are the beast's
       tr(e, b.parts[id] ?? [sh[0], sh[1], 0], e.hasAttribute("data-flip"));
     }
+    place();
     signEl.style.transform = quiet ? "" : `rotate(${signSway(t, false).toFixed(3)}deg)`;
     put(eyes, "visibility", S.eyes > 0.01 ? "visible" : "hidden");
     tr(eyes, [0, -9 * (1 - S.eyes), 0]);
@@ -155,9 +173,10 @@ export function startStage(win: Window): Stage | undefined {
 
   // The tests' hand: `stage:pose` stops the loop and puts the set at a given P and time, so every pose can be looked at.
   stage.addEventListener("stage:pose", (e) => {
-    const d = (e as CustomEvent<{ p: number; t: number; eyes?: number }>).detail;
+    const d = (e as CustomEvent<{ p: number; t: number; eyes?: number; at?: string }>).detail;
     if (!d || !Number.isFinite(d.p) || !Number.isFinite(d.t)) return;
     S.hold = true;
+    if (d.at !== undefined) S.at = Date.parse(d.at);
     win.cancelAnimationFrame(S.raf);
     S.raf = 0;
     S.t = d.t;
@@ -168,6 +187,7 @@ export function startStage(win: Window): Stage | undefined {
   });
   const measure = () => {
     S.su = Math.min(stage.clientWidth / 100, 6.4);
+    S.setW = setEl.offsetWidth;
     S.W = openingW(stage.clientWidth, S.su);
     pose();
     if (!lastSky) return;
@@ -247,6 +267,7 @@ export function startStage(win: Window): Stage | undefined {
 
   return {
     sky: setSky,
+    tick: () => still() && place(),
     work: (n, faded) => {
       stage.querySelectorAll(".port").forEach((p, i) => p.classList.toggle("lit", n !== undefined && i < Math.min(12, n)));
       ship.classList.toggle("faded", faded);

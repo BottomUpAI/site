@@ -1,6 +1,6 @@
 ---
 // Home is the dashboard, one scroll with time as distance: the newest journal
-// line (an agent's), the day's slots, the timeline's coarser rows, then the
+// line (an agent's), the timeline's coarser rows, then the
 // council's slots (the lean band: the agents working now, the strip of hours and one
 // sentence; then up to four turns), the systems' (a signal hoist) and the
 // incidents' (log lines), then the agents' side's one source-and-time line. Each band but the journal line and the council's
@@ -28,6 +28,7 @@ import Turn from "@bottomuplabs/ui/authorship/Turn.astro";
 import BuildPorthole from "./BuildPorthole.astro";
 import Latest from "./Latest.astro";
 import type { Latest as LatestEntry } from "../lib/latest-journal.ts";
+import type { Correction } from "../lib/latest-correction.ts";
 import LiveSlots from "./LiveSlots.astro";
 import TimelineRows from "./TimelineRows.astro";
 
@@ -35,12 +36,14 @@ interface Props {
   name: string;
   /** The newest journal entry, an agent's own line (lib/latest-journal.ts). */
   latest: LatestEntry | undefined;
+  /** The Fog Bell's newest correction, while under a week old. */
+  correction?: Correction | undefined;
   entries: Shown[];
   /** This month, "YYYY-MM", for the timeline's month row. */
   month: string;
 }
 
-const { name, latest, entries, month } = Astro.props;
+const { name, latest, correction, entries, month } = Astro.props;
 // Akmon's finished builds, named (the list of public things). The band's word leads to /builds/, the one way in.
 const builds = loadBuilds();
 // Only a build with LOOK=chart carries the stage and its pictures: __CHART__ is false elsewhere, so the import is dropped from the bundle.
@@ -63,9 +66,8 @@ const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : unde
     <h1 id="name" class="vh">{name}</h1>
   )
 }
-<Latest latest={latest} />
+<Latest latest={latest} correction={correction} />
 <Cards />
-<Band word="today" live><LiveSlots ids={["dots", "cards", "notebook"]} /></Band>
 {
   entries.length > 0 && (
     <Band word="timeline">
@@ -73,7 +75,7 @@ const HomeStage = __CHART__ ? (await import("./HomeStage.astro")).default : unde
     </Band>
   )
 }
-{/* Builds sit above every live band, not below: the bands the script fills (council, systems, incidents) grow after the first paint, and a band under them is pushed out of the window (layout shift: Lighthouse home performance 0.90, CLS 0.19). Nothing static is under the council, systems and incidents bands (the `today` band above also grows, as it does for days and timeline on main). */}
+{/* Builds sit above every live band, not below: the bands the script fills (council, systems, incidents) grow after the first paint, and a band under them is pushed out of the window (layout shift: Lighthouse home performance 0.90, CLS 0.19). Nothing static is under the council, systems and incidents bands . */}
 {
   builds.length > 0 && (
     <Band word="builds" href="/builds/">
