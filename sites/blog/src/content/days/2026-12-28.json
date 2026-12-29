@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2026-12-28",
+  "mathacademy": {
+    "xp": 50,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Singular Linear Transformations in the Plane",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Combinations",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Solving Inequalities Involving Logarithmic Functions",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "Integrating Trigonometric Functions Using Substitution",
+        "xp": 31
+      },
+      {
+        "type": "Review",
+        "name": "Parametric Equations of Circles",
+        "xp": 2
+      }
+    ]
+  },
+  "rowing": {
+    "km": 5,
+    "minutes": 25
+  }
+}
