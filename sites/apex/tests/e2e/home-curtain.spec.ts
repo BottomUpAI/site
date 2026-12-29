@@ -86,13 +86,13 @@ for (const late of [9_000, "parted"] as const) {
     // closed cloth on the title card, before the set: the curtains stand across, the sign hangs in front of them
     const card = await page.evaluate(() => {
       const q = (s: string) => document.querySelector(s)!, st = getComputedStyle;
-      return { up: q("#stage").classList.contains("up"), opacity: st(q(".drape.l")).opacity, clip: st(q(".drape.l")).clipPath, signAbove: Number(st(q(".sign")).zIndex) > Number(st(q(".drape.l")).zIndex), tab: st(q(".tab.l")).opacity };
+      return { up: q("#stage").classList.contains("up"), opacity: st(q(".drape.l")).opacity, frames: [...document.querySelectorAll(".drape.l > i")].map((i) => st(i).opacity), signAbove: Number(st(q(".sign")).zIndex) > Number(st(q(".drape.l")).zIndex) };
     });
     expect(card.up).toBe(false);
     await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector(".drape.l")!).opacity))).toBeGreaterThan(0.9); // (it fades in with the house)
-    expect(card.clip, "the cloth is drawn across: its edge is straight").not.toBe("none");
+    expect(card.frames, "the cloth is closed: of its painted frames the first shows").toEqual(["1", "0", "0", "0", "0"]);
     expect(card.signAbove).toBe(true);
-    expect(Number(card.tab), "the painted tab curtains are not shown while the cloth is across").toBeLessThan(0.05); // (what counts as seen in `record` too: GitHub's WebKit once read 0.005 here, never reproduced in 36 loads)
+    await expect.poll(() => page.evaluate(() => Number(getComputedStyle(document.querySelector(".tab.l")!).opacity)), "the tab curtains stand in front of the closed cloth").toBeGreaterThan(0.9);
     if (late !== "parted") {
       // the script is on its way: the curtains do not part before the stage has put every board in place
       await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 40_000 });
@@ -103,9 +103,9 @@ for (const late of [9_000, "parted"] as const) {
     const f = await page.evaluate(frames);
     expect(f.length, "frames were recorded").toBeGreaterThan(20);
     expect(jumps(f, viewport!.width)).toEqual([]);
-    // drawn up: the cloth is gone, the painted tab curtains stand
-    const end = () => page.evaluate(() => ({ cloth: getComputedStyle(document.querySelector(".drape.l")!).opacity, tab: getComputedStyle(document.querySelector(".tab.l")!).opacity }));
-    await expect.poll(end, { timeout: 15_000 }).toEqual({ cloth: "0", tab: "1" }); // (polled: when WebKit has drawn nothing for seconds it gives a finished fade's old value for a second more)
+    // drawn open: every frame of the cloth is gone, the tab curtains stand
+    const end = () => page.evaluate(() => ({ cloth: [...document.querySelectorAll(".drape > i")].map((i) => getComputedStyle(i).opacity).join(""), tab: getComputedStyle(document.querySelector(".tab.l")!).opacity }));
+    await expect.poll(end, { timeout: 15_000 }).toEqual({ cloth: "0".repeat(10), tab: "1" }); // (polled: when WebKit has drawn nothing for seconds it gives a finished fade's old value for a second more)
   });
 }
 
@@ -120,7 +120,7 @@ test("(touch) when a picture never comes the curtains part anyway, and what is l
   await page.waitForFunction(() => document.getElementById("stage")?.classList.contains("up") === true, undefined, { timeout: 45_000 });
   await page.waitForTimeout(6_000);
   expect(jumps(await page.evaluate(frames), viewport!.width)).toEqual([]);
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector(".drape.l")!).opacity)).toBe("0");
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".drape > i")].map((i) => getComputedStyle(i).opacity).join(""))).toBe("0".repeat(10));
 });
 
 test("(touch) a turned window while the set loads: the curtains part on a set standing in its place", async ({ page, viewport }) => {

@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { BODY_W, bodyAt, CLOUDS, COAST, EYES, GULL_Y, PARTS, SET_H, SIGN, STAGE_H, TAB, beastPoses, cloudShare, cloudX, openingW, signSway } from "../../src/lib/stage.ts";
-import { stageCss } from "../../src/lib/stage-css.ts";
+import { DRAWN, stageCss } from "../../src/lib/stage-css.ts";
 
 const man = JSON.parse(readFileSync(new URL("../../src/stage/art/manifest.json", import.meta.url), "utf8")) as Record<string, { w: number; h: number }>;
 const art = (n: string) => new URL(`../../src/stage/art/${n}.webp`, import.meta.url).pathname;
@@ -28,7 +28,7 @@ async function cloth(from: number, to: number): Promise<number> {
 describe("the sign's size and place", () => {
   test("it is drawn at its own ratio and the two wires end at the picture's two rings", () => {
     expect(man["sign"]).toEqual({ w: 1516, h: 501 });
-    const css = stageCss(man as never, { tab: "x", drape: "d", ply: "y", cream: "z" });
+    const css = stageCss(man as never, { tab: "x", drape: "d", drawn: ["d1", "d2", "d3", "d4"], ply: "y", cream: "z" });
     expect(css).toContain(`.sign{z-index:${SIGN.z};left:50%;top:0;`);
     // each wire is as long as the drop from the stage's top to the ring's hole
     for (const [i, r] of SIGN.ring.entries()) expect(css).toContain(`.sign .wire.${i ? "r" : "l"}{left:calc(${+(r[0] * 100).toFixed(2)}% - 0.5px);height:calc(var(--su) * ${+(SIGN.top + r[1] * SH).toFixed(3)})}`);
@@ -150,4 +150,14 @@ describe("the letters are readable in every light", () => {
     expect(openingW(1440, 6.4)).toBeCloseTo(225);
     expect([cloudX(0, 0, true), cloudX(1, 0, true)]).toEqual([0, 0]);
   });
+});
+
+test("the curtain's painted frames hand over with the leading edge in the same place, and only ever move to the wall", () => {
+  expect(DRAWN[0]).toMatchObject({ at: 0, lead: 1 });
+  for (let i = 1; i < DRAWN.length; i++) {
+    expect(DRAWN[i]!.at).toBeGreaterThan(DRAWN[i - 1]!.at);
+    expect(DRAWN[i]!.lead).toBeLessThan(DRAWN[i - 1]!.lead);
+  }
+  const css = stageCss(man as never, { tab: "x", drape: "d", drawn: ["d1", "d2", "d3", "d4"], ply: "y", cream: "z" });
+  DRAWN.slice(1).forEach((f, i) => expect(css, `frame ${i} is squeezed to where frame ${i + 1} begins`).toContain(`scaleX(${+(f.lead / DRAWN[i]!.lead).toFixed(3)})`));
 });

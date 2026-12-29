@@ -351,3 +351,33 @@ The entries above for head-lidded, head-look, the three-arm set, arm-curl-l, arm
 - `ring`: the sun's own hanging ring, cut out of its art (its lower arc rebuilt from the top, for a closed loop). One ring for every hung piece; the sun and the moon lost their painted rings (cropped 20 rows at the top).
 - `tab`: a stand-in tab curtain made in code from the old `curtain-side` painting (its velvet grain, rope, tassel and fringe) with generated folds; the old `curtain-side` is deleted. `PAINT.md` in the handoff has the prompt for one new painted curtain.
 - `surf-line` and `calm-strip` deleted: stones, sand and a flat band of water read as a beach in the midfield; the sea is open waves from the quay to the footlights.
+
+## The curtain drawn open (Dec 28, 2026)
+Nathan: "let's just generate a few different frames of curtains, bunching as they are pulled to the sides of the stage, behind the current curtains". Five painted frames; when each stands is DRAWN in src/lib/stage-css.ts. The right half is the left one mirrored. Cut to the cloth, 700 px high closed and 540 in motion; the half-drawn frame's rows are squeezed to the wall towards the foot, so its hem trails the frame before it and never flies back.
+
+> House style, as in the reference of the tied-back curtain: one flat of a scenic painter's stage set of the 1890s, distemper and glue-size paint with visible brush strokes and fine ink engraving hatching in the shadows of the folds, muted oxblood velvet with ochre-lit ridges and ink-dark hollows, a gold bullion fringe along the hem, firm ink outline. Lit from below by footlights. Grave, handsome, handmade; not photographic, not glossy, not cartoon. No text, no signature, no rod, no rings, no rope, no tassel, no tieback, no valance, no floor, no wall. Isolated on a transparent background.
+
+## drape
+- model: `gpt-image-2.6-sunburst`, 1024x1024, quality medium, background transparent, refs: tab-l.webp
+- file: art/drape-s.webp
+- prompt: The left half of a theatre's great house curtain, fully closed: one wide sheet of heavy velvet hanging straight down in about nine broad, soft, evenly irregular vertical folds, filling the whole width of the picture from the left edge to the right edge. The cloth fills the picture from the very top edge to just above the bottom edge, where the fringed hem hangs; its LEFT edge runs straight down along the picture's left edge. Its right edge is the leading edge of the curtain, a straight vertical hem with a narrow gold braid. The hem at the bottom is gently scalloped where the folds meet the stage. [+the curtain's style, above]
+
+## drape-1
+- model: `gpt-image-2.6-sunburst`, 1024x1024, quality medium, background transparent, refs: tab-l.webp, drape (this list)
+- file: art/drape-1-s.webp
+- prompt: The same left-hand house curtain as in the second reference, a moment after it begins to be pulled open toward the left. The cloth fills the picture from the very top edge to just above the bottom edge, where the fringed hem hangs; its LEFT edge runs straight down along the picture's left edge. The cloth is wide at the top left and is being hauled by its leading edge: the folds are deeper and closer together than before, about twelve, crowding toward the leading edge; the leading edge on the right, with its narrow gold braid, leans: its top is ahead (further left) and its lower part trails behind to the right in a slow curve, the fringed hem dragging and swinging out. Outside the leading edge is transparent. [+the curtain's style, above]
+
+## drape-2
+- model: `gpt-image-2.6-sunburst`, 1024x1536, quality medium, background transparent, refs: tab-l.webp, drape (this list)
+- file: art/drape-2-s.webp
+- prompt: The same left-hand house curtain as in the second reference, half drawn open toward the left, in motion. The cloth fills the picture from the very top edge to just above the bottom edge, where the fringed hem hangs; its LEFT edge runs straight down along the picture's left edge. The cloth has gathered into about ten deep, narrow, heavy pleats pressed against each other like an accordion, with rounded ridges and black hollows; the leading edge on the right, with its narrow gold braid, billows: pulled in at the top, bellying out to the right about two thirds down, the fringed hem trailing behind and lifting a little. Outside the leading edge is transparent. The bunched cloth is about half as wide as it is tall. [+the curtain's style, above]
+
+## drape-3
+- model: `gpt-image-2.6-sunburst`, 1024x1536, quality medium, background transparent, refs: tab-l.webp, drape (this list)
+- file: art/drape-3-s.webp
+- prompt: The same left-hand house curtain as in the second reference, nearly all the way open, bunched up at the left. The cloth fills the picture from the very top edge to just above the bottom edge, where the fringed hem hangs; its LEFT edge runs straight down along the picture's left edge. All of its cloth is crushed together into a thick tall bundle of about eight tight, deep, rope-like pleats, bulging, some overlapping others, the fringe at the hem gathered into a crowded ruffle that still swings to the right; the leading edge with its narrow gold braid folds over the front. The bundle is about a third as wide as it is tall. Outside it is transparent. [+the curtain's style, above]
+
+## drape-4
+- model: `gpt-image-2.6-sunburst`, 1024x1536, quality medium, background transparent, refs: drape-3 (this list), drape (this list)
+- file: art/drape-4-s.webp
+- prompt: The same left-hand house curtain as in the first reference, now fully open and at rest at the left. The cloth fills the picture from the very top edge to just above the bottom edge, where the fringed hem hangs; its LEFT edge runs straight down along the picture's left edge. The same tight bundle of about eight deep rope-like pleats, but the swing has gone out of it: the pleats hang straight and heavy side by side, the leading edge with its narrow gold braid falls nearly plumb on the right, the fringe is crowded into a small still ruffle. The bundle is narrow, about a quarter as wide as it is tall. Outside it is transparent. [+the curtain's style, above]
