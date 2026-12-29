@@ -3,13 +3,15 @@
 // file before it to its own end, in seconds, so what a file does before its first test (a `beforeAll` that builds the site) counts too: the report's own
 // start and end times for a file leave that out (opera-house.test.ts: 0.8 s by them, 36 s by the clock). The largest of the reports is kept.
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { relative } from "node:path";
+const site = fileURLToPath(new URL("..", import.meta.url));      // keys are paths from the site's folder, wherever this is run from
 const w = {};
 for (const f of process.argv.slice(2)) {
   const rep = JSON.parse(readFileSync(f, "utf8"));
   let last = rep.startTime;
   for (const r of [...rep.testResults].sort((a, b) => a.endTime - b.endTime)) {
-    const k = relative(process.cwd(), r.name), s = Math.max(0.1, Math.round(((r.endTime - last) / 1000) * 10) / 10);
+    const k = relative(site, r.name), s = Math.max(0.1, Math.round(((r.endTime - last) / 1000) * 10) / 10);
     last = r.endTime; w[k] = Math.max(w[k] ?? 0, s);
   }
 }

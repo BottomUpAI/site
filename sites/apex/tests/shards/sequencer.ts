@@ -24,9 +24,10 @@ export default class TimedSequencer extends BaseSequencer {
     const key = (f: (typeof files)[number]) => relative(root, f.moduleId).split("\\").join("/");
     const byKey = new Map(files.map((f) => [key(f), f]));
     const all = deal([...byKey.keys()], weights, count);
-    // the proof, run in every shard: the shards together are exactly the files there are, each once; a file in no shard fails the run
+    // run in every shard: the shards together are exactly the files vitest gave us, each once (two files with one key count as a failure); a file in no shard fails the run.
+    // This guards the dealing; that the shard processes agree rests on one tree, one weights.json and `deal` being a pure function (tests/unit/shard-deal.test.ts)
     const flat = all.flat();
-    if (flat.length !== byKey.size || new Set(flat).size !== byKey.size || flat.some((k) => !byKey.has(k))) throw new Error("shards do not add up to the test files: a file is in none or in two");
+    if (byKey.size !== files.length || flat.length !== byKey.size || new Set(flat).size !== byKey.size || flat.some((k) => !byKey.has(k))) throw new Error("shards do not add up to the test files: a file is in none or in two");
     return all[index - 1]!.map((k) => byKey.get(k)!);
   }
 }

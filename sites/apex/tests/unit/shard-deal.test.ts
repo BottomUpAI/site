@@ -4,7 +4,8 @@ import { describe, expect, test } from "vitest";
 import { deal } from "../shards/sequencer";
 
 const weights = JSON.parse(readFileSync(new URL("../shards/weights.json", import.meta.url), "utf8")) as Record<string, number>;
-const files = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".test.ts")).map((f) => `tests/unit/${f}`);
+const fallback = Object.values(weights).sort((a, b) => a - b)[Object.keys(weights).length >> 1]!;   // what `deal` counts for a file nobody has weighed
+const files = readdirSync(new URL(".", import.meta.url), { recursive: true }).map(String).filter((f) => f.endsWith(".test.ts")).map((f) => `tests/unit/${f}`);
 
 describe("the shards", () => {
   test("together they are exactly the test files, each once, for any number of shards (a file in no shard would never run)", () => {
@@ -23,7 +24,7 @@ describe("the shards", () => {
   });
   test("by measured time: no shard is more than a third over the mean unless one file alone is that long", () => {
     for (const n of [4, 6]) {
-      const load = deal(files, weights, n).map((s) => s.reduce((t, f) => t + (weights[f] ?? 0), 0)), mean = load.reduce((a, b) => a + b, 0) / n, longest = Math.max(...files.map((f) => weights[f] ?? 0));
+      const load = deal(files, weights, n).map((s) => s.reduce((t, f) => t + (weights[f] ?? fallback), 0)), mean = load.reduce((a, b) => a + b, 0) / n, longest = Math.max(...files.map((f) => weights[f] ?? fallback));
       expect(Math.max(...load)).toBeLessThanOrEqual(Math.max(mean * 1.34, longest + 1));
     }
   });
