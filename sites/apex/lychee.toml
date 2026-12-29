@@ -5,5 +5,6 @@ index_files = ["index.html"]
 max_retries = 3
 accept = ["200..=299", "429"]
 
-# LinkedIn answers automated requests with status 999.
-exclude = ["^https://(www\\.)?linkedin\\.com/"]
+# LinkedIn answers automated requests with status 999. makingscience.royalsociety.org serves its certificate without the intermediate: a browser fetches the missing
+# one and opens the page (checked, Dec 28: 200 in Chromium), curl and lychee cannot verify the chain (credits page: Bernal's referee's report on Berg's paper).
+exclude = ["^https://(www\\.)?linkedin\\.com/", "^https://makingscience\\.royalsociety\\.org/"]

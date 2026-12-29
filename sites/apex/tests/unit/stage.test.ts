@@ -109,7 +109,7 @@ describe("the sea (note 1): open water from the quay to the footlights", () => {
 
 describe("the town (note 3)", () => {
   const man = Object.fromEntries(["ring", "tab"].map((k) => [k, { w: 300, h: 1320 }]));
-  const css = stageCss(new Proxy(man, { get: (t, k: string) => t[k] ?? { w: 1000, h: 300 } }) as never, { tab: "x", drape: "d", ply: "y", cream: "z" });
+  const css = stageCss(new Proxy(man, { get: (t, k: string) => t[k] ?? { w: 1000, h: 300 } }) as never, { tab: "x", drape: "d", drawn: ["d1", "d2", "d3", "d4"], ply: "y", cream: "z" });
   test("its straight cut side stands inside the set's edge, under the tab curtain on that side, and the curtain's wall side is at the edge or past it", () => {
     const cutX = COAST.mirror ? COAST.x : 100 - (COAST.x + COAST.w); // distance of the cut from the set's edge it runs off, u
     expect(cutX).toBeGreaterThanOrEqual(0); // nothing of the board lies outside the set's edge, where a wide window would show it beyond the curtain
@@ -317,7 +317,7 @@ describe("a wide opening (stage-wide): the same scale, composed again", () => {
     }
   });
   test("the sheet puts everything by the opening: the set and the sky are --op wide, boards keep to the middle or an edge, clouds by their share", () => {
-    const css = stageCss(new Proxy({}, { get: () => ({ w: 1000, h: 300 }) }) as never, { tab: "x", drape: "d", ply: "y", cream: "z" });
+    const css = stageCss(new Proxy({}, { get: () => ({ w: 1000, h: 300 }) }) as never, { tab: "x", drape: "d", drawn: ["d1", "d2", "d3", "d4"], ply: "y", cream: "z" });
     expect(css).toContain("#b-ship{left:calc(50% + var(--su) * -19)");
     expect(css).toContain("#cloud1{");
     expect(css).toMatch(/#cloud3\{z-index:7;left:calc\(\(100% - var\(--su\) \* 30\) \* 0\.26\)/);
