@@ -49,7 +49,7 @@ html[data-look="chart"] body { overflow-x: clip; }
 .stage.still #sun, .stage.still #moon, .stage.still .sky { transition: none; }
 .stage.resizing #sun, .stage.resizing #moon { transition: none !important; } /* a new window size is not the passing of time (stage.ts, measure) */
 .phase { position: absolute; inset: 0; width: 100%; height: 100%; }
-.phase path { fill: color-mix(in srgb, #0b1220 calc(var(--night) * 100%), var(--sky-mid)); opacity: calc(0.84 + (1 - var(--night)) * 0.14); filter: blur(1.4px); } /* by day the dark part is the sky's own colour, never black */
+.phase path { fill: color-mix(in srgb, #0b1220 calc(var(--night) * 100%), #4f5d66); opacity: calc(0.84 + (1 - var(--night)) * 0.06); filter: blur(1.4px); } /* by day the dark part is the painted sky's slate, never black, and always darker than the painted moon: paler than it, it read as the lit side, turned from the sun */
 #sun { opacity: var(--glow); }
 #moon { opacity: 0; }
 .coast .windows { position: absolute; inset: 0; background: radial-gradient(circle at 30% 70%, #ffc86a 0 2.2%, transparent 6%), radial-gradient(circle at 52% 66%, #ffc86a 0 2%, transparent 6%), radial-gradient(circle at 70% 72%, #ffc86a 0 2%, transparent 6%); opacity: calc(var(--night) * 0.9); mix-blend-mode: screen; }

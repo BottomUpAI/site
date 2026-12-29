@@ -246,6 +246,23 @@ describe("the hour", () => {
     expect(MOON_DISC.r).toBeGreaterThan(47.5);
     expect(MOON_DISC.r).toBeLessThan(49.7);
   });
+  test("the moon's dark part is darker than the painted moon by day and by night (paler, it reads as the lit side, turned from the sun)", () => {
+    const css = readFileSync(new URL("../../src/styles/stage.css", import.meta.url), "utf8"), rule = /\.phase path \{ fill: ([^;]+);/.exec(css)![1]!;
+    expect(rule).not.toContain("--sky"); // the sky's flat colours are not the painted sky's: its midday one is near white
+    const hexes = rule.match(/#[0-9a-f]{6}/g)!;
+    expect(hexes).toHaveLength(2);
+    for (const h of hexes) expect(Math.max(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)))).toBeLessThan(0x70); // the lit part's paint is about #b0a594
+  });
+  test("the lit side faces the sun whenever both are up", () => {
+    let both = 0;
+    for (let h = 0; h < 60 * 24; h++) {
+      const s = skyAt(new Date(Date.UTC(2026, 11, 1, h)));
+      if (!s.sun.visible || !s.moon.visible) continue;
+      both++;
+      expect(s.moon.waxing, new Date(Date.UTC(2026, 11, 1, h)).toISOString()).toBe(s.sun.x > s.moon.x); // moonShadow darkens a waxing moon's left
+    }
+    expect(both).toBeGreaterThan(200);
+  });
   test("the moon's dark part is a closed shape for any phase", () => {
     for (const lit of [0.04, 0.25, 0.5, 0.75, 0.99]) for (const waxing of [true, false]) expect(moonShadow(lit, waxing, 11)).toMatch(/^M0 -11A11 11 0 0 [01] 0 11A[\d.]+ 11 0 0 [01] 0 -11$/);
   });
