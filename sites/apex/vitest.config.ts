@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { getViteConfig } from "astro/config";
+import TimedSequencer from "./tests/shards/sequencer.ts";
 
 export default getViteConfig({
   test: {
@@ -9,5 +10,7 @@ export default getViteConfig({
     // Two test files build this site (home, day-line). Astro keeps its
     // content cache in the project, so two builds at once corrupt each other.
     fileParallelism: false,
+    // `--shard=I/N` deals the files out by measured time (tests/shards/weights.json), each file once; vitest's own deal is by a hash of the name
+    sequence: { sequencer: TimedSequencer },
   },
 });

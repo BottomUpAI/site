@@ -22,7 +22,13 @@ describe("the walkers", { timeout: 300000 }, () => {
   // the web is measured as the cells that hold at least 2 of trail (the tubes are about the same width, so this goes with their length), and the
   // flakes are asked whether the web reaches them. Own measurements, 27 Dec 2026, three flakes, 5 percent walkers: seeds 2, 4 and 6 had 11,850, 11,418 and 12,077 cells at
   // 2,500 steps and 9,501, 8,390 and 9,579 at 5,500 (0.80, 0.73, 0.79); six seeds measured to 7,000 steps ended at about two thirds. Every flake joined at the end.
+  const grown = new Map<string, ReturnType<typeof grow>>();   // a left-alone web is the same web whichever test asks for it (seeds 2 and 4 are asked twice): grown once, only read
   const web = (seed: number, steps: number, keep = false) => {
+    if (keep) return grow(seed, steps, keep);
+    const k = `${seed}/${steps}`; if (!grown.has(k)) grown.set(k, grow(seed, steps, keep));
+    return grown.get(k)!;
+  };
+  const grow = (seed: number, steps: number, keep: boolean) => {
     const F = [{ x: 140, y: 192 }, { x: 250, y: 130 }, { x: 245, y: 270 }], m = new Mould(seed); m.flakes = F; m.sow(F[0]!.x, F[0]!.y, 14);
     const cells = () => { let c = 0; for (const v of m.trail) if (v >= 2) c++; return c; };
     m.step(2500); const early = cells();
