@@ -271,8 +271,11 @@ export function startStage(win: Window): Stage | undefined {
   // `ready`: every board is in its place (the first sky has stood the sun, the moon and the clouds). The opening waits for it (opening.ts); the glides of the sun and the moon begin after it.
   // (A script that comes after the curtains have parted, on a slow line, finds the hung boards lifted out of sight by the style, and they are lowered on their wires once it has placed them: stage.css.)
   win.setTimeout(() => stage.classList.add("ready"), 3000); // if no sky ever comes, the stage is not held for ever
+  // The curtains part on `ready` (opening.ts), so the boards must have been *drawn* in their places, and have stood there a beat, before it: not 50 ms after the script wrote them,
+  // when a slow machine's last frame before the reveal may still show the sun and the moon at the stage's corner (a frame 80 ms before the curtains moved is the beat the specs hold to).
+  const STAND_MS = 100;
   const settled = () => {
-    win.setTimeout(() => stage.classList.add("ready"), 50);
+    win.requestAnimationFrame(() => win.setTimeout(() => stage.classList.add("ready"), STAND_MS));
     win.setTimeout(() => stage.classList.add("glide"), 6000); // the sun and the moon glide to each minute's place only once any lowering is over
   };
 
