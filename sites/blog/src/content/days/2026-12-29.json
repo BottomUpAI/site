@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "date": "2026-12-29",
+  "mathacademy": {
+    "xp": 55,
+    "tasks": [
+      {
+        "type": "Review",
+        "name": "Solving Rational Inequalities",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Determining Circle Properties by Completing the Square",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Using the First Derivative Test to Classify Local Extrema",
+        "xp": 19
+      },
+      {
+        "type": "Review",
+        "name": "The Discriminant of a Quadratic Function",
+        "xp": 6
+      },
+      {
+        "type": "Assessment",
+        "name": "Quiz 30",
+        "xp": 17
+      }
+    ]
+  },
+  "rowing": {
+    "km": 2,
+    "minutes": 10
+  }
+}
