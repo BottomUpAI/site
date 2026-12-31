@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "date": "2026-12-30",
+  "mathacademy": {
+    "xp": 38,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Integrating Exponential Functions Using Substitution",
+        "xp": 21
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of the Cross Product",
+        "xp": 10
+      },
+      {
+        "type": "Review",
+        "name": "Relating Concavity to the Second Derivative",
+        "xp": 7
+      }
+    ]
+  }
+}
