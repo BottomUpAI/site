@@ -31,6 +31,13 @@
       }
     ]
   },
+  "cards": {
+    "tensors": 13,
+    "dsa": 22,
+    "lean": 4,
+    "ml": 6,
+    "shaders": 4
+  },
   "rowing": {
     "km": 2.12,
     "minutes": 10

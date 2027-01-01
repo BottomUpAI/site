@@ -35,5 +35,12 @@
         "xp": 6
       }
     ]
+  },
+  "cards": {
+    "tensors": 14,
+    "dsa": 20,
+    "lean": 3,
+    "ml": 9,
+    "shaders": 6
   }
 }

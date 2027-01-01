@@ -10,5 +10,11 @@
         "xp": 6
       }
     ]
+  },
+  "cards": {
+    "tensors": 9,
+    "dsa": 4,
+    "ml": 3,
+    "shaders": 2
   }
 }
