@@ -20,5 +20,16 @@
         "xp": 7
       }
     ]
+  },
+  "cards": {
+    "tensors": 12,
+    "dsa": 12,
+    "lean": 1,
+    "ml": 6,
+    "shaders": 5
+  },
+  "rowing": {
+    "km": 1,
+    "minutes": 5
   }
 }

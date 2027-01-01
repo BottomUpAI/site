@@ -11,6 +11,13 @@
       }
     ]
   },
+  "cards": {
+    "tensors": 14,
+    "dsa": 15,
+    "lean": 3,
+    "ml": 5,
+    "shaders": 3
+  },
   "notebooks": [
     {
       "id": "rays/01-a-line-from-a-parameter",

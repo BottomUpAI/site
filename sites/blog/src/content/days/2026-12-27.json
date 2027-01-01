@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "date": "2026-12-27",
+  "cards": {
+    "tensors": 25,
+    "dsa": 31,
+    "lean": 6,
+    "ml": 10,
+    "shaders": 10
+  }
+}

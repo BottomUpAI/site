@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "date": "2026-12-31",
+  "mathacademy": {
+    "xp": 36,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Further Properties of Infinite Series",
+        "xp": 9
+      },
+      {
+        "type": "Review",
+        "name": "Graphing Curves Defined Parametrically",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Equations of Ellipses Centered at a General Point",
+        "xp": 4
+      },
+      {
+        "type": "Review",
+        "name": "Right-Angle Rotations as Linear Transformations",
+        "xp": 6
+      },
+      {
+        "type": "Lesson",
+        "name": "Calculating the Definite Integral of a Function Given Its Graph",
+        "xp": 11
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 16,
+    "dsa": 15,
+    "ml": 6,
+    "shaders": 3
+  }
+}
