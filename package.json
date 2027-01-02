@@ -18,6 +18,7 @@
     "verify": "npm run verify --workspaces --if-present",
     "test:e2e": "npm run test:e2e --workspaces --if-present",
     "test:words": "playwright test -c tests/words/playwright.config.ts",
-    "test:tools": "node --test tests/ tools/vscode-said/test/ tools/builds/test/"
+    "test:tmp-clean": "node packages/site-tools/check-test-tmp.mjs",
+    "test:tools": "node packages/site-tools/test-tmp.mjs node --test tests/ tools/vscode-said/test/ tools/builds/test/"
   }
 }
