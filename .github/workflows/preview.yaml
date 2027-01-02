@@ -121,7 +121,7 @@ jobs:
           path: preview/
 
       - name: Assume IAM Role
-        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        uses: bitterbridge/github-actions/assume-iam-role@84d7bf8192e7ed8c3a06d5d3cd58a8f82c8949ce # v0.0.56
         with:
           role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE }}
 
@@ -226,7 +226,7 @@ jobs:
 
       - name: Assume IAM Role
         if: ${{ steps.state.outputs.state == 'closed' }}
-        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        uses: bitterbridge/github-actions/assume-iam-role@84d7bf8192e7ed8c3a06d5d3cd58a8f82c8949ce # v0.0.56
         with:
           role-to-assume: ${{ vars.PREVIEW_DEPLOY_ROLE }}
 
