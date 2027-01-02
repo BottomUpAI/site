@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "date": "2027-01-01",
+  "mathacademy": {
+    "xp": 51,
+    "tasks": [
+      {
+        "type": "Lesson",
+        "name": "Calculating the Cross Product Using Determinants",
+        "xp": 8
+      },
+      {
+        "type": "Review",
+        "name": "Parametric Equations of Ellipses",
+        "xp": 6
+      },
+      {
+        "type": "Review",
+        "name": "Determining Characteristics of Moving Objects Using Differentiation",
+        "xp": 7
+      },
+      {
+        "type": "Review",
+        "name": "Modeling With the Geometric Distribution",
+        "xp": 6
+      },
+      {
+        "type": "Multistep",
+        "name": "Definite Integrals of Functions From Graphs",
+        "xp": 5
+      },
+      {
+        "type": "Lesson",
+        "name": "Properties of Roots of Unity",
+        "xp": 11
+      },
+      {
+        "type": "Review",
+        "name": "Using the First Derivative Test to Classify Local Extrema",
+        "xp": 8
+      }
+    ]
+  },
+  "cards": {
+    "tensors": 17,
+    "dsa": 9,
+    "lean": 2,
+    "ml": 5,
+    "shaders": 4
+  }
+}
