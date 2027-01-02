@@ -8,7 +8,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -20,13 +20,27 @@ const fail = [];
 const toolsScript = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts["test:tools"];
 if (!toolsScript.includes("packages/site-tools/test-tmp.mjs")) fail.push(`package.json test:tools does not run through test-tmp.mjs: ${toolsScript}`);
 
+// Every vitest config must load the setup, or that workspace's tests leak again.
+for (const parent of ["packages", "sites"]) {
+  for (const name of readdirSync(join(root, parent))) {
+    const config = join(root, parent, name, "vitest.config.ts");
+    let text;
+    try {
+      text = readFileSync(config, "utf8");
+    } catch {
+      continue;
+    }
+    if (!/globalSetup:\s*\[[^\]]*test-tmp\.mjs/.test(text)) fail.push(`${parent}/${name}/vitest.config.ts has no globalSetup of test-tmp.mjs`);
+  }
+}
+
 const runs = [
   // These two make folders with mkdtempSync and never remove them.
   { name: "vitest", cwd: here, cmd: ["npx", "vitest", "run", "tests/count-posts.test.ts", "tests/check-budgets.test.ts"] },
   { name: "node --test", cwd: root, cmd: ["node", wrapper, "node", "--test", "tests/preview-origins.test.mjs", "tests/compare-dist.test.mjs"] },
 ];
 
-const base = mkdtempSync(join(tmpdir(), "check-test-tmp-"));
+const base = mkdtempSync(join(resolve(tmpdir()), "check-test-tmp-"));
 try {
   for (const { name, cwd, cmd } of runs) {
     const fresh = mkdtempSync(join(base, "run-"));

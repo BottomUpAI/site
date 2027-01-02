@@ -9,7 +9,7 @@
 // vitest: `globalSetup: [".../packages/site-tools/test-tmp.mjs"]` (setup, teardown).
 // node --test: `node packages/site-tools/test-tmp.mjs node --test ...` runs the
 // command with the same folder and exits with its status.
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,12 +38,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
   setup();
-  let run;
-  try {
-    run = spawnSync(command, args, { stdio: "inherit" });
-  } finally {
+  const child = spawn(command, args, { stdio: "inherit" });
+  // Ctrl-C reaches the child too (same process group); this process waits for it
+  // so the folder is removed after it stops. A plain kill is passed on.
+  process.on("SIGINT", () => {});
+  process.on("SIGTERM", () => child.kill("SIGTERM"));
+  child.on("error", (error) => {
+    console.error(error.message);
     teardown();
-  }
-  if (run.error) console.error(run.error.message);
-  process.exit(run.status ?? (run.signal ? 128 : 1));
+    process.exit(1);
+  });
+  child.on("close", (status, signal) => {
+    teardown();
+    process.exit(status ?? (signal ? 128 : 1));
+  });
 }
