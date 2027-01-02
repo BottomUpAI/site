@@ -19,6 +19,7 @@ npm ci                 # at the root, once
 npm run check          # type checks, every workspace
 npm run test:unit      # unit tests, every workspace
 npm run test:tools     # tests for scripts/
+npm run test:tmp-clean # tests leave nothing in the temp folder
 
 cd sites/apex
 npm run dev            # local server
